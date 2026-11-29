@@ -74,7 +74,7 @@ export class PrismaStudioStore implements StudioStore {
     return r;
   }
 
-  async createQuestion(input: QuestionDraftInput, authorId: string | null, _at: Date) {
+  async createQuestion(input: QuestionDraftInput, authorId: string | null) {
     return this.prisma.$transaction(async (tx) => {
       const source = await tx.source.create({
         data: { citation: input.source.citation.trim(), url: input.source.url || null, kind: input.source.kind },
@@ -143,7 +143,7 @@ export class PrismaStudioStore implements StudioStore {
     });
   }
 
-  async createLesson(input: LessonDraftInput, readingMinutes: number, authorId: string | null, _at: Date) {
+  async createLesson(input: LessonDraftInput, readingMinutes: number, authorId: string | null) {
     const last = await this.prisma.lesson.findFirst({ where: { topicId: input.topicId }, orderBy: { version: "desc" }, select: { version: true } });
     const l = await this.prisma.lesson.create({
       data: {
