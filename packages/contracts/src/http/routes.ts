@@ -24,7 +24,21 @@ import { GlossaryList, GlossaryQuery, Lesson, StudyMap } from "./study.js";
 import { studyRoutes } from "./routes-study.js";
 import { ExpoChallenge, ExpoChallengeResult, MyStickerCode, RedeemStickerCodeBody, StallStats, StickerCodeRedeemed, SubmitExpoChallengeBody } from "./expo.js";
 import { gamesRoutes } from "./routes-games.js";
+import {
+  LessonForReview,
+  QuestionForReview,
+  ReportStatusBody,
+  ReportStatusResult,
+  ReviewDecisionBody,
+  ReviewDecisionResult,
+  ReviewQueuePage,
+  ReviewQueueQuery,
+  ReviewReportPage,
+  ReviewReportQuery,
+  ReviewSummary,
+} from "./review.js";
 import { GrantStaffRoleBody, ResetStaffTotpBody, RevokeStaffRoleBody, StaffList, StaffRoleChanged, StaffTotpReset } from "./staff.js";
+const uuidParam = (name: string) => z.object({ [name]: z.uuid() });
 
 const json = <T extends z.ZodType>(schema: T) => ({ content: { "application/json": { schema } } });
 const err = (description: string) => ({ description, ...json(ErrorEnvelope) });
@@ -267,6 +281,61 @@ export const routes: HmRoute[] = [
     summary: "Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.",
     request: { headers: idempotency, body: json(ResetStaffTotpBody) },
     responses: { 200: { description: "Reset", ...json(StaffTotpReset) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/review/summary", tags: ["content", "desk"], operationId: "reviewSummary",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 300, windowSeconds: 600 }],
+    summary: "Review Desk counts. Role REVIEWER or ADMIN.",
+    responses: { 200: { description: "Counts", ...json(ReviewSummary) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/review/queue", tags: ["content", "desk"], operationId: "reviewQueue",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 300, windowSeconds: 600 }],
+    summary: "Questions and lessons waiting for review, oldest first. Role REVIEWER or ADMIN.",
+    request: { query: ReviewQueueQuery },
+    responses: { 200: { description: "Queue", ...json(ReviewQueuePage) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/review/questions/{questionId}", tags: ["content", "desk"], operationId: "questionForReview",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 600, windowSeconds: 600 }],
+    summary: "One question with its marked answer and source. Role REVIEWER or ADMIN.",
+    request: { params: uuidParam("questionId") },
+    responses: { 200: { description: "Question", ...json(QuestionForReview) }, 404: err("QUESTION_NOT_FOUND"), ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/review/lessons/{lessonId}", tags: ["content", "desk"], operationId: "lessonForReview",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 600, windowSeconds: 600 }],
+    summary: "One lesson with its source. Role REVIEWER or ADMIN.",
+    request: { params: uuidParam("lessonId") },
+    responses: { 200: { description: "Lesson", ...json(LessonForReview) }, 404: err("LESSON_NOT_FOUND"), ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/review/decisions", tags: ["content", "desk"], operationId: "reviewDecide",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 600, windowSeconds: 600 }],
+    summary: "Verify (publishes), send back with a note, or reject with a note. Role REVIEWER or ADMIN. Audited.",
+    request: { headers: idempotency, body: json(ReviewDecisionBody) },
+    responses: { 200: { description: "Decided", ...json(ReviewDecisionResult) }, 404: err("NOT_FOUND"), 409: err("ALREADY_REVIEWED"), 422: err("REVIEW_NOTE_REQUIRED"), ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/review/reports", tags: ["content", "desk"], operationId: "reviewReports",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 300, windowSeconds: 600 }],
+    summary: "Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.",
+    request: { query: ReviewReportQuery },
+    responses: { 200: { description: "Reports", ...json(ReviewReportPage) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/review/reports/{reportId}/status", tags: ["content", "desk"], operationId: "setReportStatus",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 300, windowSeconds: 600 }],
+    summary: "Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.",
+    request: { params: uuidParam("reportId"), headers: idempotency, body: json(ReportStatusBody) },
+    responses: { 200: { description: "Updated", ...json(ReportStatusResult) }, 404: err("NOT_FOUND"), ...authErrors },
   },
   {
     method: "get", path: "/v1/desk/stall", tags: ["expo", "desk"], operationId: "getStallStats",

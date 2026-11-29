@@ -76,18 +76,32 @@ Class | Method | HTTP request | Description
 *AuthApi* | [**verifyDeskTotp**](doc//AuthApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *AuthApi* | [**verifyOtp**](doc//AuthApi.md#verifyotp) | **POST** /v1/auth/otp/verify | Exchange email + code for a session bound to this device (or a Desk 2FA challenge). With a guest token it keeps the guest progress (see guestProgress).
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
+*ContentApi* | [**lessonForReview**](doc//ContentApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
 *ContentApi* | [**listContentPacks**](doc//ContentApi.md#listcontentpacks) | **GET** /v1/content/packs | Offline packs for an exam with SHA-256 checksums (§39). Free users: free packs only.
+*ContentApi* | [**questionForReview**](doc//ContentApi.md#questionforreview) | **GET** /v1/desk/review/questions/{questionId} | One question with its marked answer and source. Role REVIEWER or ADMIN.
 *ContentApi* | [**reportQuestion**](doc//ContentApi.md#reportquestion) | **POST** /v1/questions/{questionId}/reports | Report a problem with a question (§19.4 Q34). Goes to the content fix loop.
+*ContentApi* | [**reviewDecide**](doc//ContentApi.md#reviewdecide) | **POST** /v1/desk/review/decisions | Verify (publishes), send back with a note, or reject with a note. Role REVIEWER or ADMIN. Audited.
+*ContentApi* | [**reviewQueue**](doc//ContentApi.md#reviewqueue) | **GET** /v1/desk/review/queue | Questions and lessons waiting for review, oldest first. Role REVIEWER or ADMIN.
+*ContentApi* | [**reviewReports**](doc//ContentApi.md#reviewreports) | **GET** /v1/desk/review/reports | Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.
+*ContentApi* | [**reviewSummary**](doc//ContentApi.md#reviewsummary) | **GET** /v1/desk/review/summary | Review Desk counts. Role REVIEWER or ADMIN.
+*ContentApi* | [**setReportStatus**](doc//ContentApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
 *DeskApi* | [**approveExamChange**](doc//DeskApi.md#approveexamchange) | **POST** /v1/desk/exam-changes/{changeId}/approve | Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
 *DeskApi* | [**enrollDeskTotp**](doc//DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
 *DeskApi* | [**getStallStats**](doc//DeskApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
 *DeskApi* | [**grantStaffRole**](doc//DeskApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
+*DeskApi* | [**lessonForReview**](doc//DeskApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
 *DeskApi* | [**listExamChanges**](doc//DeskApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
 *DeskApi* | [**listStaff**](doc//DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
+*DeskApi* | [**questionForReview**](doc//DeskApi.md#questionforreview) | **GET** /v1/desk/review/questions/{questionId} | One question with its marked answer and source. Role REVIEWER or ADMIN.
 *DeskApi* | [**redeemStickerCode**](doc//DeskApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
 *DeskApi* | [**rejectExamChange**](doc//DeskApi.md#rejectexamchange) | **POST** /v1/desk/exam-changes/{changeId}/reject | 
 *DeskApi* | [**resetStaffAuthenticator**](doc//DeskApi.md#resetstaffauthenticator) | **POST** /v1/desk/admin/staff/reset-authenticator | Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
+*DeskApi* | [**reviewDecide**](doc//DeskApi.md#reviewdecide) | **POST** /v1/desk/review/decisions | Verify (publishes), send back with a note, or reject with a note. Role REVIEWER or ADMIN. Audited.
+*DeskApi* | [**reviewQueue**](doc//DeskApi.md#reviewqueue) | **GET** /v1/desk/review/queue | Questions and lessons waiting for review, oldest first. Role REVIEWER or ADMIN.
+*DeskApi* | [**reviewReports**](doc//DeskApi.md#reviewreports) | **GET** /v1/desk/review/reports | Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.
+*DeskApi* | [**reviewSummary**](doc//DeskApi.md#reviewsummary) | **GET** /v1/desk/review/summary | Review Desk counts. Role REVIEWER or ADMIN.
 *DeskApi* | [**revokeStaffRole**](doc//DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+*DeskApi* | [**setReportStatus**](doc//DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
 *DeskApi* | [**verifyDeskTotp**](doc//DeskApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *EconomyApi* | [**checkIn**](doc//EconomyApi.md#checkin) | **POST** /v1/me/check-in | Daily check-in, once per IST day: small XP + Points. Missing a day resets nothing.
 *EconomyApi* | [**getMyProgress**](doc//EconomyApi.md#getmyprogress) | **GET** /v1/me/progress | XP and level (from learning only), Points (never bought) and trophies.
@@ -251,6 +265,7 @@ Class | Method | HTTP request | Description
  - [LeaderboardOptInBody](doc//LeaderboardOptInBody.md)
  - [Lesson](doc//Lesson.md)
  - [LessonCompleteBody](doc//LessonCompleteBody.md)
+ - [LessonForReview](doc//LessonForReview.md)
  - [LessonSource](doc//LessonSource.md)
  - [MarkingScheme](doc//MarkingScheme.md)
  - [MarkingSection](doc//MarkingSection.md)
@@ -303,6 +318,9 @@ Class | Method | HTTP request | Description
  - [PyqPage](doc//PyqPage.md)
  - [Qualification](doc//Qualification.md)
  - [Question](doc//Question.md)
+ - [QuestionForReview](doc//QuestionForReview.md)
+ - [QuestionForReviewPyq](doc//QuestionForReviewPyq.md)
+ - [QuestionForReviewSource](doc//QuestionForReviewSource.md)
  - [QuestionKind](doc//QuestionKind.md)
  - [QuestionOption](doc//QuestionOption.md)
  - [QuestionReportAck](doc//QuestionReportAck.md)
@@ -323,7 +341,19 @@ Class | Method | HTTP request | Description
  - [RejectExamChangeBody](doc//RejectExamChangeBody.md)
  - [RelightItem](doc//RelightItem.md)
  - [RelightQueue](doc//RelightQueue.md)
+ - [ReportStatus](doc//ReportStatus.md)
+ - [ReportStatusBody](doc//ReportStatusBody.md)
+ - [ReportStatusResult](doc//ReportStatusResult.md)
  - [ResetStaffTotpBody](doc//ResetStaffTotpBody.md)
+ - [ReviewDecision](doc//ReviewDecision.md)
+ - [ReviewDecisionBody](doc//ReviewDecisionBody.md)
+ - [ReviewDecisionResult](doc//ReviewDecisionResult.md)
+ - [ReviewKind](doc//ReviewKind.md)
+ - [ReviewQueueItem](doc//ReviewQueueItem.md)
+ - [ReviewQueuePage](doc//ReviewQueuePage.md)
+ - [ReviewReport](doc//ReviewReport.md)
+ - [ReviewReportPage](doc//ReviewReportPage.md)
+ - [ReviewSummary](doc//ReviewSummary.md)
  - [RevokeStaffRoleBody](doc//RevokeStaffRoleBody.md)
  - [RingCounts](doc//RingCounts.md)
  - [Role](doc//Role.md)

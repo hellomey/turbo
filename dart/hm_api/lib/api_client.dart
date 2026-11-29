@@ -344,6 +344,8 @@ class ApiClient {
           return Lesson.fromJson(value);
         case 'LessonCompleteBody':
           return LessonCompleteBody.fromJson(value);
+        case 'LessonForReview':
+          return LessonForReview.fromJson(value);
         case 'LessonSource':
           return LessonSource.fromJson(value);
         case 'MarkingScheme':
@@ -448,6 +450,12 @@ class ApiClient {
           return QualificationTypeTransformer().decode(value);
         case 'Question':
           return Question.fromJson(value);
+        case 'QuestionForReview':
+          return QuestionForReview.fromJson(value);
+        case 'QuestionForReviewPyq':
+          return QuestionForReviewPyq.fromJson(value);
+        case 'QuestionForReviewSource':
+          return QuestionForReviewSource.fromJson(value);
         case 'QuestionKind':
           return QuestionKindTypeTransformer().decode(value);
         case 'QuestionOption':
@@ -488,8 +496,32 @@ class ApiClient {
           return RelightItem.fromJson(value);
         case 'RelightQueue':
           return RelightQueue.fromJson(value);
+        case 'ReportStatus':
+          return ReportStatusTypeTransformer().decode(value);
+        case 'ReportStatusBody':
+          return ReportStatusBody.fromJson(value);
+        case 'ReportStatusResult':
+          return ReportStatusResult.fromJson(value);
         case 'ResetStaffTotpBody':
           return ResetStaffTotpBody.fromJson(value);
+        case 'ReviewDecision':
+          return ReviewDecisionTypeTransformer().decode(value);
+        case 'ReviewDecisionBody':
+          return ReviewDecisionBody.fromJson(value);
+        case 'ReviewDecisionResult':
+          return ReviewDecisionResult.fromJson(value);
+        case 'ReviewKind':
+          return ReviewKindTypeTransformer().decode(value);
+        case 'ReviewQueueItem':
+          return ReviewQueueItem.fromJson(value);
+        case 'ReviewQueuePage':
+          return ReviewQueuePage.fromJson(value);
+        case 'ReviewReport':
+          return ReviewReport.fromJson(value);
+        case 'ReviewReportPage':
+          return ReviewReportPage.fromJson(value);
+        case 'ReviewSummary':
+          return ReviewSummary.fromJson(value);
         case 'RevokeStaffRoleBody':
           return RevokeStaffRoleBody.fromJson(value);
         case 'RingCounts':

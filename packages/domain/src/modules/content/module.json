@@ -19,7 +19,8 @@
   ],
   "dependsOn": [
     "syllabus",
-    "ai"
+    "ai",
+    "audit"
   ],
   "publishes": [
     "content.corrected",
