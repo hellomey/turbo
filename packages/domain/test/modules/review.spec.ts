@@ -36,7 +36,7 @@ function setup(over: Partial<QuestionForReview> = {}) {
     }),
     question: async (id) => (id === Q ? { ...q, status } : null),
     lesson: async () => null,
-    decide: async (_k, _id, decision, _by, _at, _note) => {
+    decide: async (_k, _id, decision) => {
       if (status !== "in_review" && status !== "draft") return false;
       status = decision === "verify" ? "published" : decision === "needs_changes" ? "draft" : "retired";
       return true;
