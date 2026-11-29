@@ -29,6 +29,8 @@ export const SubmitExpoChallengeBody = z
         }),
       )
       .max(50),
+    /** Times the app went to the background during the challenge (switching apps, e.g. to search). */
+    leftApp: z.number().int().min(0).max(100).optional(),
   })
   .openapi("SubmitExpoChallengeBody");
 
@@ -43,6 +45,10 @@ export const ExpoChallengeResult = z
       z.object({ questionId: z.uuid(), correct: z.boolean(), correctOptionId: z.string(), explanation: z.string() }),
     ),
     stickerCode: StickerCode.nullable(),
+    /** Why no sticker code came with this result; null when one did. */
+    stickerWithheld: z.enum(["low_score", "left_app"]).nullable(),
+    /** Right answers needed for a sticker. */
+    passMark: z.number().int().min(0),
   })
   .openapi("ExpoChallengeResult");
 
@@ -57,3 +63,18 @@ export const StickerCodeRedeemed = z
   /** `redeemed` is always true on success (a boolean rather than a literal, so the Dart client generates cleanly). */
   .object({ redeemed: z.boolean(), redeemedAt: z.iso.datetime() })
   .openapi("StickerCodeRedeemed");
+
+/** Desk stall dashboard (BOLT-0122): live counts for the expo. Only real rows, never padded. */
+export const StallStats = z
+  .object({
+    challengesStarted: z.number().int().min(0),
+    challengesSubmitted: z.number().int().min(0),
+    /** Submitted attempts that reached the pass mark. */
+    challengesPassed: z.number().int().min(0),
+    codesIssued: z.number().int().min(0),
+    codesRedeemed: z.number().int().min(0),
+    recentRedemptions: z.array(z.object({ code: StickerCode, redeemedAt: z.iso.datetime() })).max(20),
+    /** This week's board: real users who opted in, by display name only. */
+    leaderboard: z.array(z.object({ rank: z.number().int().min(1), displayName: z.string(), xp: z.number().int().min(0) })).max(50),
+  })
+  .openapi("StallStats");

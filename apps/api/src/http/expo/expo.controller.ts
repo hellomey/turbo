@@ -47,6 +47,15 @@ export class ExpoController {
     return this.expo.myStickerCode(requireAuth(req).userId);
   }
 
+  /** Stall dashboard for Desk (same roles as redeem). */
+  @Get("v1/desk/stall")
+  async stall(@Req() req: HmRequest) {
+    const auth = requireAuth(req);
+    if (!canRedeemStickerCodes(auth.roles)) throw new DomainError("FORBIDDEN");
+    const [stats, board] = await Promise.all([this.expo.stallStats(), this.economy.weeklyLeaderboard(auth.userId)]);
+    return { ...stats, leaderboard: board.entries.map((e) => ({ rank: e.rank, displayName: e.displayName, xp: e.xp })) };
+  }
+
   @Post("v1/desk/sticker-codes/redeem")
   @HttpCode(200)
   redeem(@Req() req: HmRequest, @Body() body: unknown) {

@@ -71,12 +71,20 @@ class ExpoResult {
     required this.total,
     required this.results,
     required this.stickerCode,
+    this.stickerWithheld,
+    this.passMark = 6,
   });
 
   final int score;
   final int total;
   final List<ExpoQuestionResult> results;
   final String? stickerCode;
+
+  /// Why no code came back: `low_score` or `left_app`; null when a code did.
+  final String? stickerWithheld;
+
+  /// Right answers needed for a sticker.
+  final int passMark;
 }
 
 class StickerCode {
@@ -112,6 +120,8 @@ abstract final class ExpoJson {
     score: json['score'] is int ? json['score'] as int : 0,
     total: json['total'] is int ? json['total'] as int : 0,
     stickerCode: json['stickerCode'] as String?,
+    stickerWithheld: json['stickerWithheld'] as String?,
+    passMark: json['passMark'] is int ? json['passMark'] as int : 6,
     results: [
       for (final r in (json['results'] as List? ?? const []))
         if (r is Map)

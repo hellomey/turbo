@@ -52,6 +52,12 @@ function module(randoms?: number[]) {
   });
 }
 
+/** A full-marks attempt (every key is "b"), which earns a code. */
+async function pass(expo: ReturnType<typeof module>, user: string) {
+  const c = await expo.startChallenge(user);
+  return expo.submit(user, c.challengeId, { answers: c.questions.map((q) => ({ questionId: q.id, optionId: "b", ms: 1000 })) });
+}
+
 describe("expo on Postgres", () => {
   it("picks only published questions of the expo set", async () => {
     expect(await createQuestionSetReader({ prisma }).publishedIdsInSet(EXPO_CONFIG.setName)).toHaveLength(10);
@@ -72,10 +78,11 @@ describe("expo on Postgres", () => {
   it("draws again on a code collision, keeps one code per user, redeems once", async () => {
     const a = randomUUID();
     const b = randomUUID();
-    const expo = module([5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6]);
-    await prisma.userTopicState.createMany({ data: [a, b].map((userId) => ({ userId, topicId: TOPIC, goldAt: new Date() })) });
-    const ca = (await expo.myStickerCode(a)).code;
-    const cb = (await expo.myStickerCode(b)).code;
+    // Each start shuffles 10 questions (9 draws); then 4 draws per code. b collides once with a.
+    const shuffle = Array<number>(9).fill(0);
+    const expo = module([...shuffle, 5, 5, 5, 5, ...shuffle, 5, 5, 5, 5, 6, 6, 6, 6]);
+    const ca = (await pass(expo, a)).stickerCode;
+    const cb = (await pass(expo, b)).stickerCode;
     expect(ca).toBe("HM-7777");
     expect(cb).toBe("HM-8888");
     expect((await expo.myStickerCode(a)).code).toBe(ca);
@@ -90,9 +97,8 @@ describe("expo on Postgres", () => {
 
   it("rolls the redeem back when the audit hook fails", async () => {
     const user = randomUUID();
-    await prisma.userTopicState.create({ data: { userId: user, topicId: TOPIC, litAt: new Date() } });
-    const expo = module([9, 9, 9, 9]);
-    const code = String((await expo.myStickerCode(user)).code);
+    const expo = module([...Array<number>(9).fill(0), 9, 9, 9, 9]);
+    const code = String((await pass(expo, user)).stickerCode);
     await expect(expo.redeem(randomUUID(), code, async () => Promise.reject(new Error("audit down")))).rejects.toThrow("audit down");
     expect((await expo.myStickerCode(user)).redeemed).toBe(false);
   });

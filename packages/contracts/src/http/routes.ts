@@ -22,7 +22,7 @@ import { ConsentChoicesBody, ConsentNotice, ConsentState, Me, ProfileAnswers, Up
 import { EligibilityCheckBody, EligibilityResult, ExamCode, ExamDetail, ExamList, UserExams, UserExamsBody } from "./exams.js";
 import { GlossaryList, GlossaryQuery, Lesson, StudyMap } from "./study.js";
 import { studyRoutes } from "./routes-study.js";
-import { ExpoChallenge, ExpoChallengeResult, MyStickerCode, RedeemStickerCodeBody, StickerCodeRedeemed, SubmitExpoChallengeBody } from "./expo.js";
+import { ExpoChallenge, ExpoChallengeResult, MyStickerCode, RedeemStickerCodeBody, StallStats, StickerCodeRedeemed, SubmitExpoChallengeBody } from "./expo.js";
 import { gamesRoutes } from "./routes-games.js";
 
 const json = <T extends z.ZodType>(schema: T) => ({ content: { "application/json": { schema } } });
@@ -233,8 +233,15 @@ export const routes: HmRoute[] = [
   {
     method: "get", path: "/v1/me/sticker-code", tags: ["expo"], operationId: "getMyStickerCode",
     auth: "user", idempotent: false, security: bearer,
-    summary: "My sticker code, earned by finishing the expo challenge or lighting a first lamp. null until earned.",
+    summary: "My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.",
     responses: { 200: { description: "Code", ...json(MyStickerCode) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/stall", tags: ["expo", "desk"], operationId: "getStallStats",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
+    summary: "Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.",
+    responses: { 200: { description: "Counts", ...json(StallStats) }, ...authErrors },
   },
   {
     method: "post", path: "/v1/desk/sticker-codes/redeem", tags: ["expo", "desk"], operationId: "redeemStickerCode",

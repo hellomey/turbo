@@ -26,6 +26,38 @@ class _ExpoChallengeScreenState extends ConsumerState<ExpoChallengeScreen> {
   void initState() {
     super.initState();
     Future.microtask(() => ref.read(expoControllerProvider.notifier).start());
+    // Switching away mid-question (to search or another app) is counted and sent with the answers; leaving more
+    // than once withholds the sticker. A screenshot itself cannot be detected, so it is never counted.
+    _life = AppLifecycleListener(onHide: _onHide);
+  }
+
+  late final AppLifecycleListener _life;
+  int _hides = 0;
+
+  void _onHide() {
+    final n = ref.read(expoControllerProvider.notifier).noteLeftApp();
+    if (n == _hides) return;
+    _hides = n;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              n <= 1
+                  ? 'You left the challenge. Stay in the app: leaving again means no sticker.'
+                  : 'You left the challenge again. This attempt will not earn a sticker.',
+            ),
+          ),
+        );
+    });
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
   }
 
   @override
@@ -482,15 +514,41 @@ class _ResultView extends StatelessWidget {
           style: text.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
         ),
         const SizedBox(height: HmSpace.lg),
-        HmPrimaryButton(
-          key: const Key('expo-collect-sticker'),
-          label: 'Collect your sticker',
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => StickerScreen(initialCode: result.stickerCode),
+        if (result.stickerCode != null)
+          HmPrimaryButton(
+            key: const Key('expo-collect-sticker'),
+            label: 'Collect your sticker',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => StickerScreen(initialCode: result.stickerCode),
+              ),
+            ),
+          )
+        else
+          HmCard(
+            key: const Key('expo-no-sticker'),
+            color: HmTint.cream,
+            child: Row(
+              children: [
+                HmPicture(
+                  result.stickerWithheld == 'left_app'
+                      ? HmPic.meyWorried
+                      : HmPic.meyOops,
+                  height: 72,
+                ),
+                const SizedBox(width: HmSpace.md),
+                Expanded(
+                  child: Text(
+                    result.stickerWithheld == 'left_app'
+                        ? 'You left the app during the challenge, so this attempt does not earn a sticker. '
+                              'Try again and stay in the app.'
+                        : 'A sticker needs ${result.passMark} right answers. You can try again with new questions.',
+                    style: text.bodyLarge,
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
         const HmSectionTitle('Your answers'),
         for (final q in challenge.questions)
           if (_resultFor(q.id) case final r?)

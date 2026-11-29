@@ -89,6 +89,18 @@ beforeEach(() => {
   clientIp = `198.51.100.${++ipSeq}`;
 });
 
+/** Right answers from the stored key, so an attempt passes. */
+async function rightAnswers(questions: { id: string }[]) {
+  const keys = await prisma.questionVersion.findMany({
+    where: { questionId: { in: questions.map((q) => q.id) } },
+    orderBy: { version: "desc" },
+    select: { questionId: true, correctOptionIds: true },
+  });
+  const key = new Map<string, string>();
+  for (const k of keys) if (!key.has(k.questionId)) key.set(k.questionId, k.correctOptionIds[0] ?? "");
+  return questions.map((q) => ({ questionId: q.id, optionId: key.get(q.id) ?? null, ms: 5000 }));
+}
+
 describe("expo challenge", () => {
   it("guest plays 10 questions without answers, submits once and gets a sticker code", async () => {
     const token = await guest();
@@ -101,7 +113,7 @@ describe("expo challenge", () => {
     expect(body.secondsPerQuestion).toBe(20);
     expect(JSON.stringify(body)).not.toMatch(/correct|explanation/i);
 
-    const answers = body.questions.map((q: { id: string; options: { id: string }[] }) => ({ questionId: q.id, optionId: q.options[0]!.id, ms: 5000 }));
+    const answers = await rightAnswers(body.questions);
     const url = `/v1/expo/challenge/${body.challengeId}/submit`;
     expect((await call("POST", url, { token, body: { answers }, key: null })).statusCode).toBe(400);
     const key = randomUUID();
@@ -122,11 +134,24 @@ describe("expo challenge", () => {
     expect((await call("GET", "/v1/expo/challenge")).statusCode).toBe(401);
   });
 
-  it("a lit lamp earns a code without the challenge", async () => {
+  it("a lit lamp no longer earns a code; a low score or leaving the app withholds it", async () => {
     const token = await guest();
     const me = (await call("GET", "/v1/me", { token })).json();
     await prisma.userTopicState.create({ data: { userId: me.id, topicId: "0199f5a0-0101-7000-8000-000000000101", litAt: new Date() } });
-    expect((await call("GET", "/v1/me/sticker-code", { token })).json().code).toMatch(/^HM-[2-9A-HJ-NP-Z]{4}$/);
+    expect((await call("GET", "/v1/me/sticker-code", { token })).json().code).toBeNull();
+
+    const low = (await call("GET", "/v1/expo/challenge", { token })).json();
+    const lowR = (await call("POST", `/v1/expo/challenge/${low.challengeId}/submit`, { token, body: { answers: [] } })).json();
+    expect(lowR).toMatchObject({ stickerCode: null, stickerWithheld: "low_score", passMark: 6 });
+
+    const left = (await call("GET", "/v1/expo/challenge", { token })).json();
+    const leftR = (
+      await call("POST", `/v1/expo/challenge/${left.challengeId}/submit`, {
+        token,
+        body: { answers: await rightAnswers(left.questions), leftApp: 3 },
+      })
+    ).json();
+    expect(leftR).toMatchObject({ score: 10, stickerCode: null, stickerWithheld: "left_app" });
   });
 });
 
@@ -134,7 +159,9 @@ describe("Desk redeem", () => {
   it("staff redeem once with an audit row; wrong role, unknown and reused codes are refused", async () => {
     const token = await guest();
     const c = (await call("GET", "/v1/expo/challenge", { token })).json();
-    const code = (await call("POST", `/v1/expo/challenge/${c.challengeId}/submit`, { token, body: { answers: [] } })).json().stickerCode as string;
+    const code = (
+      await call("POST", `/v1/expo/challenge/${c.challengeId}/submit`, { token, body: { answers: await rightAnswers(c.questions) } })
+    ).json().stickerCode as string;
 
     const reviewer = await deskSignIn("reviewer-sticker@heymey.app", "REVIEWER");
     expect((await call("POST", "/v1/desk/sticker-codes/redeem", { token: reviewer, body: { code } })).statusCode).toBe(403);
@@ -143,6 +170,11 @@ describe("Desk redeem", () => {
     const staff = await deskSignIn("support-sticker@heymey.app", "SUPPORT_AGENT");
     const ok = await call("POST", "/v1/desk/sticker-codes/redeem", { token: staff, body: { code: ` ${code.toLowerCase()} ` } });
     expect(ok.statusCode).toBe(200);
+    const stall = await call("GET", "/v1/desk/stall", { token: staff });
+    expect(stall.statusCode).toBe(200);
+    expect(stall.json().codesRedeemed).toBeGreaterThanOrEqual(1);
+    expect(stall.json().recentRedemptions[0].code).toBe(code);
+    expect((await call("GET", "/v1/desk/stall", { token: reviewer })).statusCode).toBe(403);
     expect(ok.json()).toEqual({ redeemed: true, redeemedAt: expect.any(String) });
     expect(await prisma.auditLog.count({ where: { action: "sticker_code.redeem", target: `sticker_code:${code}` } })).toBe(1);
     expect((await call("GET", "/v1/me/sticker-code", { token })).json()).toEqual({ code, redeemed: true });

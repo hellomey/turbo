@@ -53,11 +53,24 @@ class MemRepo implements ExpoRepository {
   async getChallenge(id: string) {
     return this.challenges.get(id) ?? null;
   }
-  async markSubmitted(id: string, at: Date) {
+  scores = new Map<string, number>();
+  async markSubmitted(id: string, at: Date, score: number) {
     const c = this.challenges.get(id);
     if (!c || c.submittedAt) return false;
     c.submittedAt = at;
+    this.scores.set(id, score);
     return true;
+  }
+  async stallCounts() {
+    const subs = [...this.challenges.values()].filter((c) => c.submittedAt);
+    const codes = [...this.codes.values()];
+    return {
+      started: this.challenges.size,
+      submitted: subs.map((c) => ({ score: this.scores.get(c.id) ?? 0, total: c.questionIds.length })),
+      issued: codes.length,
+      redeemed: codes.filter((c) => c.redeemedAt).length,
+      recent: codes.flatMap((c) => (c.redeemedAt ? [{ code: c.code, redeemedAt: c.redeemedAt }] : [])),
+    };
   }
   async stickerCodeOf(userId: string) {
     const c = this.codes.get(userId);
@@ -99,6 +112,15 @@ function setup(opts: { questions?: number; lit?: Set<string>; randoms?: number[]
   return { expo, repo, clock };
 }
 
+/** Answers every question right (all keys are "a"); `leftApp` is how often the app was left. */
+async function pass(expo: ReturnType<typeof setup>["expo"], user: string, leftApp = 0) {
+  const c = await expo.startChallenge(user);
+  return expo.submit(user, c.challengeId, {
+    answers: c.questions.map((q) => ({ questionId: q.id, optionId: "a", ms: 3000 })),
+    leftApp,
+  });
+}
+
 describe("expo challenge", () => {
   it("serves 10 distinct questions with 20 seconds each and no answers", async () => {
     const { expo } = setup();
@@ -115,7 +137,7 @@ describe("expo challenge", () => {
     await expect(setup({ questions: 0 }).expo.startChallenge(U1)).rejects.toMatchObject({ code: "EXPO_CHALLENGE_UNAVAILABLE" });
   });
 
-  it("grades on the server, counts unanswered as wrong and awards a sticker code for finishing", async () => {
+  it("grades on the server, counts unanswered as wrong and gives no code below the pass mark", async () => {
     const { expo } = setup();
     const c = await expo.startChallenge(U1);
     const [q0, q1] = c.questions.map((q) => q.id) as [string, string];
@@ -131,8 +153,22 @@ describe("expo challenge", () => {
     expect(r.results[0]).toEqual({ questionId: q0, correct: true, correctOptionId: "a", explanation: expect.stringMatching(/^Because/) });
     expect(r.results[1]?.correct).toBe(false);
     expect(r.results[2]?.correct).toBe(false);
-    expect(r.stickerCode).toMatch(/^HM-[2-9A-HJ-NP-Z]{4}$/);
-    expect(await expo.myStickerCode(U1)).toEqual({ code: r.stickerCode, redeemed: false });
+    expect(r.stickerCode).toBeNull();
+    expect(r.stickerWithheld).toBe("low_score");
+    expect(r.passMark).toBe(6);
+    expect(await expo.myStickerCode(U1)).toEqual({ code: null, redeemed: false });
+  });
+
+  it("gives a code for a pass, and none when the app was left during the challenge", async () => {
+    const { expo } = setup();
+    const ok = await pass(expo, U1);
+    expect(ok.stickerCode).toMatch(/^HM-[2-9A-HJ-NP-Z]{4}$/);
+    expect(ok.stickerWithheld).toBeNull();
+    const left = await pass(expo, U2, 2);
+    expect(left.score).toBe(10);
+    expect(left.stickerCode).toBeNull();
+    expect(left.stickerWithheld).toBe("left_app");
+    expect((await pass(expo, U2, 1)).stickerCode).toMatch(/^HM-/);
   });
 
   it("ignores answers to questions that were not in the challenge", async () => {
@@ -157,8 +193,9 @@ describe("expo challenge", () => {
 
   it("keeps the first code when the same user finishes again", async () => {
     const { expo } = setup();
-    const a = await expo.submit(U1, (await expo.startChallenge(U1)).challengeId, { answers: [] });
-    const b = await expo.submit(U1, (await expo.startChallenge(U1)).challengeId, { answers: [] });
+    const a = await pass(expo, U1);
+    const b = await pass(expo, U1);
+    expect(a.stickerCode).toMatch(/^HM-/);
     expect(b.stickerCode).toBe(a.stickerCode);
   });
 });
@@ -168,30 +205,39 @@ describe("sticker codes", () => {
     expect(await setup().expo.myStickerCode(U1)).toEqual({ code: null, redeemed: false });
   });
 
-  it("earns a code once a first lamp is lit", async () => {
-    const { expo, repo } = setup({ lit: new Set([U1]) });
-    const mine = await expo.myStickerCode(U1);
-    expect(mine.code).toMatch(/^HM-[2-9A-HJ-NP-Z]{4}$/);
-    expect(repo.codes.get(U1)?.reason).toBe("first_lamp");
-    expect((await expo.myStickerCode(U1)).code).toBe(mine.code);
+  it("no longer earns a code for lighting a lamp", async () => {
+    const { expo } = setup({ lit: new Set([U1]) });
+    expect(await expo.myStickerCode(U1)).toEqual({ code: null, redeemed: false });
   });
 
   it("retries when a generated code is already taken", async () => {
     // User 1 draws index 0 four times = HM-2222; user 2 first draws the same, then index 1 four times = HM-3333.
-    const { expo } = setup({ lit: new Set([U1, U2]), randoms: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1] });
-    expect((await expo.myStickerCode(U1)).code).toBe("HM-2222");
-    expect((await expo.myStickerCode(U2)).code).toBe("HM-3333");
+    const { expo } = setup({ questions: 1, randoms: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1] });
+    expect((await pass(expo, U1)).stickerCode).toBe("HM-2222");
+    expect((await pass(expo, U2)).stickerCode).toBe("HM-3333");
   });
 
   it("redeems a code once, forgiving case and spaces, with an audit hook", async () => {
-    const { expo, clock } = setup({ lit: new Set([U1]) });
-    const code = String((await expo.myStickerCode(U1)).code);
+    const { expo, clock } = setup();
+    const code = String((await pass(expo, U1)).stickerCode);
     const audited: string[] = [];
     const r = await expo.redeem(STAFF, `  ${code.toLowerCase()} `, async () => void audited.push(code));
     expect(r).toEqual({ redeemed: true, redeemedAt: clock.now().toISOString() });
     expect(audited).toEqual([code]);
     expect(await expo.myStickerCode(U1)).toEqual({ code, redeemed: true });
     await expect(expo.redeem(STAFF, code)).rejects.toMatchObject({ code: "STICKER_CODE_ALREADY_REDEEMED" });
+  });
+
+  it("counts the stall for Desk: started, submitted, passed, issued, redeemed", async () => {
+    const { expo } = setup();
+    await expo.startChallenge(U1);
+    const fail = await expo.startChallenge(U2);
+    await expo.submit(U2, fail.challengeId, { answers: [] });
+    const ok = await pass(expo, U1);
+    await expo.redeem(STAFF, String(ok.stickerCode));
+    const s = await expo.stallStats();
+    expect(s).toMatchObject({ challengesStarted: 3, challengesSubmitted: 2, challengesPassed: 1, codesIssued: 1, codesRedeemed: 1 });
+    expect(s.recentRedemptions).toEqual([{ code: ok.stickerCode, redeemedAt: expect.any(String) }]);
   });
 
   it("refuses unknown or malformed codes", async () => {

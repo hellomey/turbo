@@ -4,6 +4,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_ops/presentation/sticker_codes_screen.dart';
+import '../../desk_ops/presentation/stall_screen.dart';
 import '../../sign_in/application/desk_sign_in_controller.dart';
 
 /// Plain-English role names (§16).
@@ -39,6 +40,13 @@ const deskAreas = [
 ];
 
 /// Stall sticker check (CLAUDE.md section 8). Shown first, and only to roles in [stickerCodeRoles].
+/// Stall dashboard (BOLT-0122): counts, stickers given and the weekly board.
+const stallArea = (
+  'Stall',
+  "Expo counts, stickers given and this week's leaderboard.",
+  Icons.storefront_outlined,
+);
+
 const stickerCodesArea = (
   'Sticker codes',
   "Check a visitor's code and give one sticker.",
@@ -58,6 +66,8 @@ class DeskHome extends ConsumerWidget {
     final open = <String, Widget Function()>{
       if (held.contains('OPS') || held.contains('ADMIN'))
         'Ops Desk': () => const ExamChangesScreen(),
+      if (held.any(stickerCodeRoles.contains))
+        stallArea.$1: () => const StallScreen(),
       if (held.any(stickerCodeRoles.contains))
         stickerCodesArea.$1: () => const StickerCodesScreen(),
     };
@@ -102,6 +112,7 @@ class DeskHome extends ConsumerWidget {
                 childAspectRatio: 1.8,
                 children: [
                   for (final (title, body, icon) in [
+                    if (open.containsKey(stallArea.$1)) stallArea,
                     if (open.containsKey(stickerCodesArea.$1)) stickerCodesArea,
                     ...deskAreas,
                   ])

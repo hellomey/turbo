@@ -138,8 +138,8 @@ What we have: a flex banner, take-away posters and stickers for people who actua
 - **One QR everywhere → `heymey.app/try`.** The page detects the device: Android → download the APK from `dl.heymey.app`
   with a 3-step visual install guide; iPhone or laptop → open `app.heymey.app` instantly; under 18 → waitlist.
 - Each print piece carries its own QR source tag (`?src=flex`, `?src=poster`) for PostHog.
-- **Sticker earned in-app:** after a visitor lights a first lamp, the app shows a "Collect your sticker" screen with a one-time
-  code that staff verify on a Desk page. Only people who tried get a sticker, and it cannot be faked.
+- **Sticker earned in-app:** a visitor who passes the Expo Challenge (6 of 10, without leaving the app) gets a one-time
+  code that staff verify on Desk. One code per person for the whole stall, one sticker per code (D-2026-11-29-01).
 - **Take-away poster:** an A3/A4 Group 4 syllabus checklist with the QR. It is useful on its own wall, so it keeps working
   after the expo.
 - No deploys during stall hours. Critical fixes only, after hours.
