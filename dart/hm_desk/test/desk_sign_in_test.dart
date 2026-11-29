@@ -77,7 +77,9 @@ Future<void> pumpDesk(WidgetTester tester, FakeDeskAuth fake) async {
     ProviderScope(
       overrides: [
         deskAuthRepositoryProvider.overrideWithValue(fake),
-        dashboardStallProvider.overrideWith((_) async => {'challengesStarted': 3, 'challengesPassed': 2}),
+        dashboardStallProvider.overrideWith(
+          (_) async => {'challengesStarted': 3, 'challengesPassed': 2},
+        ),
         pendingExamChangesProvider.overrideWith((_) async => []),
         staffListProvider.overrideWith((_) async => []),
       ],
