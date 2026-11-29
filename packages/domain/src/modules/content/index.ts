@@ -140,3 +140,61 @@ export function createReviewDesk(
     setReportStatus: (actor, id, s) => review.setReportStatus(d, actor, id, s),
   };
 }
+
+// ---- BOLT-0127 (Studio): creators write drafts and send them for review. Never publishes.
+import * as studio from "./application/studio.js";
+import { PrismaStudioStore } from "./infrastructure/prisma-studio-store.js";
+export type { LessonDraftInput, QuestionDraftInput, StudioCounts, StudioRow, StudioStore } from "./application/studio.js";
+export { lessonProblems, questionProblems, readingMinutes } from "./application/studio.js";
+
+export interface StudioApi {
+  counts(actor: Actor): Promise<studio.StudioCounts>;
+  list(actor: Actor, status: string | null, offset: number, limit: number): Promise<{ items: studio.StudioRow[]; total: number }>;
+  question(actor: Actor, id: string): ReturnType<typeof review.questionForReview>;
+  lesson(actor: Actor, id: string): ReturnType<typeof review.lessonForReview>;
+  saveQuestion(actor: Actor, input: studio.QuestionDraftInput, id?: string, submit?: boolean): ReturnType<typeof studio.saveQuestion>;
+  saveLesson(actor: Actor, input: studio.LessonDraftInput, id?: string, submit?: boolean): ReturnType<typeof studio.saveLesson>;
+  submit(actor: Actor, kind: review.ReviewKind, id: string): ReturnType<typeof studio.submitForReview>;
+  importQuestions(actor: Actor, rows: studio.QuestionDraftInput[]): ReturnType<typeof studio.importQuestions>;
+  topics(examCode: string): Promise<{ id: string; name: string; subject: string }[]>;
+}
+
+export function createStudio(
+  deps: ({ prisma: PrismaClient } | { store: studio.StudioStore; reviewStore: review.ReviewStore }) & {
+    audit: AuditApi;
+    syllabus: Pick<SyllabusApi, "topic" | "topicsForExam">;
+    now?: () => Date;
+  },
+): StudioApi {
+  const now = deps.now ?? (() => new Date());
+  const d: studio.StudioDeps = {
+    store: "store" in deps ? deps.store : new PrismaStudioStore(deps.prisma),
+    audit: deps.audit,
+    topics: deps.syllabus,
+    now,
+  };
+  const r: review.ReviewDeps = {
+    store: "store" in deps ? deps.reviewStore : new PrismaReviewStore(deps.prisma),
+    audit: deps.audit,
+    topics: deps.syllabus,
+    now,
+  };
+  return {
+    counts: (a) => studio.studioCounts(d, a),
+    list: (a, s, o, l) => studio.studioList(d, a, s, o, l),
+    question: async (a, id) => {
+      await studio.assertCanRead(d, a, "question", id);
+      return review.questionForReview(r, id);
+    },
+    lesson: async (a, id) => {
+      await studio.assertCanRead(d, a, "lesson", id);
+      return review.lessonForReview(r, id);
+    },
+    saveQuestion: (a, i, id, s) => studio.saveQuestion(d, a, i, id, s),
+    saveLesson: (a, i, id, s) => studio.saveLesson(d, a, i, id, s),
+    submit: (a, k, id) => studio.submitForReview(d, a, k, id),
+    importQuestions: (a, rows) => studio.importQuestions(d, a, rows),
+    topics: async (examCode) =>
+      (await deps.syllabus.topicsForExam(examCode)).map((t) => ({ id: t.id, name: t.name, subject: t.subject.name })),
+  };
+}

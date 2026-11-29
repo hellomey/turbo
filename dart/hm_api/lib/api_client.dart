@@ -344,6 +344,8 @@ class ApiClient {
           return Lesson.fromJson(value);
         case 'LessonCompleteBody':
           return LessonCompleteBody.fromJson(value);
+        case 'LessonDraft':
+          return LessonDraft.fromJson(value);
         case 'LessonForReview':
           return LessonForReview.fromJson(value);
         case 'LessonSource':
@@ -450,6 +452,14 @@ class ApiClient {
           return QualificationTypeTransformer().decode(value);
         case 'Question':
           return Question.fromJson(value);
+        case 'QuestionDraft':
+          return QuestionDraft.fromJson(value);
+        case 'QuestionDraftOptionsInner':
+          return QuestionDraftOptionsInner.fromJson(value);
+        case 'QuestionDraftPyq':
+          return QuestionDraftPyq.fromJson(value);
+        case 'QuestionDraftSource':
+          return QuestionDraftSource.fromJson(value);
         case 'QuestionForReview':
           return QuestionForReview.fromJson(value);
         case 'QuestionForReviewPyq':
@@ -528,10 +538,14 @@ class ApiClient {
           return RingCounts.fromJson(value);
         case 'Role':
           return RoleTypeTransformer().decode(value);
+        case 'SaveLessonBody':
+          return SaveLessonBody.fromJson(value);
         case 'SaveMockAnswersBody':
           return SaveMockAnswersBody.fromJson(value);
         case 'SaveMockAnswersBodyAnswersInner':
           return SaveMockAnswersBodyAnswersInner.fromJson(value);
+        case 'SaveQuestionBody':
+          return SaveQuestionBody.fromJson(value);
         case 'SavedMockAnswer':
           return SavedMockAnswer.fromJson(value);
         case 'SectionResult':
@@ -580,6 +594,28 @@ class ApiClient {
           return StickerCodeRedeemed.fromJson(value);
         case 'StretchPhase':
           return StretchPhaseTypeTransformer().decode(value);
+        case 'StudioCounts':
+          return StudioCounts.fromJson(value);
+        case 'StudioImportBody':
+          return StudioImportBody.fromJson(value);
+        case 'StudioImportResult':
+          return StudioImportResult.fromJson(value);
+        case 'StudioImportResultErrorsInner':
+          return StudioImportResultErrorsInner.fromJson(value);
+        case 'StudioItem':
+          return StudioItem.fromJson(value);
+        case 'StudioPage':
+          return StudioPage.fromJson(value);
+        case 'StudioSaved':
+          return StudioSaved.fromJson(value);
+        case 'StudioSourceKind':
+          return StudioSourceKindTypeTransformer().decode(value);
+        case 'StudioSubmitBody':
+          return StudioSubmitBody.fromJson(value);
+        case 'StudioTopics':
+          return StudioTopics.fromJson(value);
+        case 'StudioTopicsTopicsInner':
+          return StudioTopicsTopicsInner.fromJson(value);
         case 'StudyMap':
           return StudyMap.fromJson(value);
         case 'StudyMapSubjectsInner':

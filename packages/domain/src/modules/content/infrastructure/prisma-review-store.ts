@@ -140,20 +140,20 @@ export class PrismaReviewStore implements ReviewStore {
       : null;
   }
 
-  async decide(kind: ReviewKind, id: string, decision: ReviewDecision, reviewerId: string | null, at: Date) {
+  async decide(kind: ReviewKind, id: string, decision: ReviewDecision, reviewerId: string | null, at: Date, note: string | null) {
     const status = statusAfter(kind, decision);
     const published = decision === "verify";
     if (kind === "lesson") {
       const r = await this.prisma.lesson.updateMany({
         where: { id, status: { in: waiting } },
-        data: { status, reviewedBy: reviewerId, publishedAt: published ? at : null },
+        data: { status, reviewNote: note, reviewedBy: reviewerId, publishedAt: published ? at : null },
       });
       return r.count > 0;
     }
     return this.prisma.$transaction(async (tx) => {
       const q = await tx.question.findUnique({ where: { id }, select: { currentVersion: true } });
       if (!q) return false;
-      const r = await tx.question.updateMany({ where: { id, status: { in: waiting } }, data: { status } });
+      const r = await tx.question.updateMany({ where: { id, status: { in: waiting } }, data: { status, reviewNote: note } });
       if (r.count === 0) return false;
       await tx.questionVersion.updateMany({
         where: { questionId: id, version: q.currentVersion },
