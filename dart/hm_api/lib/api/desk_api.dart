@@ -79,6 +79,65 @@ class DeskApi {
     return null;
   }
 
+  /// Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] replyId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> deleteSavedReplyWithHttpInfo(String replyId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/support/saved-replies/{replyId}/delete'
+      .replaceAll('{replyId}', replyId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] replyId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<ReplyDeleted?> deleteSavedReply(String replyId, String idempotencyKey,) async {
+    final response = await deleteSavedReplyWithHttpInfo(replyId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReplyDeleted',) as ReplyDeleted;
+    
+    }
+    return null;
+  }
+
   /// First Desk sign-in: create the authenticator secret for this staff/partner account.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -947,6 +1006,108 @@ class DeskApi {
     return null;
   }
 
+  /// Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SaveReplyBody] saveReplyBody:
+  Future<Response> saveSavedReplyWithHttpInfo(String idempotencyKey, { SaveReplyBody? saveReplyBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/support/saved-replies';
+
+    // ignore: prefer_final_locals
+    Object? postBody = saveReplyBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SaveReplyBody] saveReplyBody:
+  Future<SavedReply?> saveSavedReply(String idempotencyKey, { SaveReplyBody? saveReplyBody, }) async {
+    final response = await saveSavedReplyWithHttpInfo(idempotencyKey,  saveReplyBody: saveReplyBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SavedReply',) as SavedReply;
+    
+    }
+    return null;
+  }
+
+  /// Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> savedRepliesWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/support/saved-replies';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
+  Future<SavedReplies?> savedReplies() async {
+    final response = await savedRepliesWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SavedReplies',) as SavedReplies;
+    
+    }
+    return null;
+  }
+
   /// Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -1511,6 +1672,360 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudioTopics',) as StudioTopics;
+    
+    }
+    return null;
+  }
+
+  /// Support inbox. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] view:
+  ///
+  /// * [TicketCategory] category:
+  ///
+  /// * [int] offset:
+  ///
+  /// * [int] limit:
+  Future<Response> supportInboxWithHttpInfo({ String? view, TicketCategory? category, int? offset, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/support/tickets';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (view != null) {
+      queryParams.addAll(_queryParams('', 'view', view));
+    }
+    if (category != null) {
+      queryParams.addAll(_queryParams('', 'category', category));
+    }
+    if (offset != null) {
+      queryParams.addAll(_queryParams('', 'offset', offset));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Support inbox. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] view:
+  ///
+  /// * [TicketCategory] category:
+  ///
+  /// * [int] offset:
+  ///
+  /// * [int] limit:
+  Future<SupportInbox?> supportInbox({ String? view, TicketCategory? category, int? offset, int? limit, }) async {
+    final response = await supportInboxWithHttpInfo( view: view, category: category, offset: offset, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SupportInbox',) as SupportInbox;
+    
+    }
+    return null;
+  }
+
+  /// Reply to the user, or add an internal note. Can solve the ticket. Audited. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] ticketId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskReplyBody] deskReplyBody:
+  Future<Response> supportReplyWithHttpInfo(String ticketId, String idempotencyKey, { DeskReplyBody? deskReplyBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/support/tickets/{ticketId}/replies'
+      .replaceAll('{ticketId}', ticketId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskReplyBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Reply to the user, or add an internal note. Can solve the ticket. Audited. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] ticketId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskReplyBody] deskReplyBody:
+  Future<DeskTicket?> supportReply(String ticketId, String idempotencyKey, { DeskReplyBody? deskReplyBody, }) async {
+    final response = await supportReplyWithHttpInfo(ticketId, idempotencyKey,  deskReplyBody: deskReplyBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskTicket',) as DeskTicket;
+    
+    }
+    return null;
+  }
+
+  /// Show the user's email to the agent. Audited. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] ticketId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> supportRevealEmailWithHttpInfo(String ticketId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/support/tickets/{ticketId}/reveal-email'
+      .replaceAll('{ticketId}', ticketId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Show the user's email to the agent. Audited. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] ticketId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<RevealedEmail?> supportRevealEmail(String ticketId, String idempotencyKey,) async {
+    final response = await supportRevealEmailWithHttpInfo(ticketId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RevealedEmail',) as RevealedEmail;
+    
+    }
+    return null;
+  }
+
+  /// Support counts and median first reply this week. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> supportSummaryWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/support/summary';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Support counts and median first reply this week. Role SUPPORT_AGENT or ADMIN.
+  Future<SupportSummary?> supportSummary() async {
+    final response = await supportSummaryWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SupportSummary',) as SupportSummary;
+    
+    }
+    return null;
+  }
+
+  /// One ticket with internal notes; the user's email is masked. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] ticketId (required):
+  Future<Response> supportTicketWithHttpInfo(String ticketId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/support/tickets/{ticketId}'
+      .replaceAll('{ticketId}', ticketId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// One ticket with internal notes; the user's email is masked. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] ticketId (required):
+  Future<DeskTicket?> supportTicket(String ticketId,) async {
+    final response = await supportTicketWithHttpInfo(ticketId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskTicket',) as DeskTicket;
+    
+    }
+    return null;
+  }
+
+  /// Assign, unassign, set status or priority on one or more tickets. Audited. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [TicketUpdateBody] ticketUpdateBody:
+  Future<Response> supportUpdateWithHttpInfo(String idempotencyKey, { TicketUpdateBody? ticketUpdateBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/support/tickets/update';
+
+    // ignore: prefer_final_locals
+    Object? postBody = ticketUpdateBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Assign, unassign, set status or priority on one or more tickets. Audited. Role SUPPORT_AGENT or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [TicketUpdateBody] ticketUpdateBody:
+  Future<TicketUpdated?> supportUpdate(String idempotencyKey, { TicketUpdateBody? ticketUpdateBody, }) async {
+    final response = await supportUpdateWithHttpInfo(idempotencyKey,  ticketUpdateBody: ticketUpdateBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TicketUpdated',) as TicketUpdated;
     
     }
     return null;

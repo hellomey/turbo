@@ -99,4 +99,4 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`liveops`](../../packages/domain/src/modules/liveops/MODULE.md) | 4 | 70% | yes | LiveEvent, FeatureFlag, EmergencySwitch | audit |
 | [`marketplace`](../../packages/domain/src/modules/marketplace/MODULE.md) | 4 | 90% | yes | Creator, CreatorItem, Payout, Publisher, Book, BookOrder | content, billing, audit |
 | [`moderation`](../../packages/domain/src/modules/moderation/MODULE.md) | 4 | 70% | yes | ModerationCase, Sanction, Appeal | users, ai, audit |
-| [`support`](../../packages/domain/src/modules/support/MODULE.md) | 4 | 70% | — | Ticket, TicketMessage | users, billing, audit |
+| [`support`](../../packages/domain/src/modules/support/MODULE.md) | 4 | 70% | — | Ticket, TicketMessage, SavedReply | users, billing, audit |

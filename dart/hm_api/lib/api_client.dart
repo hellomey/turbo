@@ -242,6 +242,12 @@ class ApiClient {
           return DeleteAccountResponse.fromJson(value);
         case 'DeskChallenge':
           return DeskChallenge.fromJson(value);
+        case 'DeskReplyBody':
+          return DeskReplyBody.fromJson(value);
+        case 'DeskTicket':
+          return DeskTicket.fromJson(value);
+        case 'DeskTicketUser':
+          return DeskTicketUser.fromJson(value);
         case 'DeskTotpEnrollBody':
           return DeskTotpEnrollBody.fromJson(value);
         case 'DeskTotpEnrollResponse':
@@ -392,8 +398,14 @@ class ApiClient {
           return MyProgress.fromJson(value);
         case 'MyStickerCode':
           return MyStickerCode.fromJson(value);
+        case 'MyTicketThread':
+          return MyTicketThread.fromJson(value);
+        case 'MyTickets':
+          return MyTickets.fromJson(value);
         case 'OkResponse':
           return OkResponse.fromJson(value);
+        case 'OpenTicketBody':
+          return OpenTicketBody.fromJson(value);
         case 'OtpPurpose':
           return OtpPurposeTypeTransformer().decode(value);
         case 'OtpRequestBody':
@@ -506,6 +518,8 @@ class ApiClient {
           return RelightItem.fromJson(value);
         case 'RelightQueue':
           return RelightQueue.fromJson(value);
+        case 'ReplyDeleted':
+          return ReplyDeleted.fromJson(value);
         case 'ReportStatus':
           return ReportStatusTypeTransformer().decode(value);
         case 'ReportStatusBody':
@@ -514,6 +528,8 @@ class ApiClient {
           return ReportStatusResult.fromJson(value);
         case 'ResetStaffTotpBody':
           return ResetStaffTotpBody.fromJson(value);
+        case 'RevealedEmail':
+          return RevealedEmail.fromJson(value);
         case 'ReviewDecision':
           return ReviewDecisionTypeTransformer().decode(value);
         case 'ReviewDecisionBody':
@@ -546,8 +562,14 @@ class ApiClient {
           return SaveMockAnswersBodyAnswersInner.fromJson(value);
         case 'SaveQuestionBody':
           return SaveQuestionBody.fromJson(value);
+        case 'SaveReplyBody':
+          return SaveReplyBody.fromJson(value);
         case 'SavedMockAnswer':
           return SavedMockAnswer.fromJson(value);
+        case 'SavedReplies':
+          return SavedReplies.fromJson(value);
+        case 'SavedReply':
+          return SavedReply.fromJson(value);
         case 'SectionResult':
           return SectionResult.fromJson(value);
         case 'SessionGranted':
@@ -638,6 +660,10 @@ class ApiClient {
           return SundayReportPage.fromJson(value);
         case 'SundayReportSummary':
           return SundayReportSummary.fromJson(value);
+        case 'SupportInbox':
+          return SupportInbox.fromJson(value);
+        case 'SupportSummary':
+          return SupportSummary.fromJson(value);
         case 'SyncAction':
           return SyncAction.fromJson(value);
         case 'SyncActionOneOf':
@@ -656,6 +682,22 @@ class ApiClient {
           return SyncBatchResult.fromJson(value);
         case 'TextbookRef':
           return TextbookRef.fromJson(value);
+        case 'Ticket':
+          return Ticket.fromJson(value);
+        case 'TicketCategory':
+          return TicketCategoryTypeTransformer().decode(value);
+        case 'TicketMessage':
+          return TicketMessage.fromJson(value);
+        case 'TicketPriority':
+          return TicketPriorityTypeTransformer().decode(value);
+        case 'TicketReplyBody':
+          return TicketReplyBody.fromJson(value);
+        case 'TicketStatus':
+          return TicketStatusTypeTransformer().decode(value);
+        case 'TicketUpdateBody':
+          return TicketUpdateBody.fromJson(value);
+        case 'TicketUpdated':
+          return TicketUpdated.fromJson(value);
         case 'TodayScreen':
           return TodayScreen.fromJson(value);
         case 'TodayScreenRelight':

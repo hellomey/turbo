@@ -194,6 +194,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const EXAM_CHANGE_ALREADY_REVIEWED = ErrorEnvelopeErrorCodeEnum._(r'EXAM_CHANGE_ALREADY_REVIEWED');
   static const ALREADY_REVIEWED = ErrorEnvelopeErrorCodeEnum._(r'ALREADY_REVIEWED');
   static const REVIEW_NOTE_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'REVIEW_NOTE_REQUIRED');
+  static const TICKET_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'TICKET_NOT_FOUND');
   static const STUDIO_INVALID = ErrorEnvelopeErrorCodeEnum._(r'STUDIO_INVALID');
   static const STUDIO_NOT_DRAFT = ErrorEnvelopeErrorCodeEnum._(r'STUDIO_NOT_DRAFT');
   static const REVIEW_SOURCE_MISSING = ErrorEnvelopeErrorCodeEnum._(r'REVIEW_SOURCE_MISSING');
@@ -271,6 +272,7 @@ class ErrorEnvelopeErrorCodeEnum {
     EXAM_CHANGE_ALREADY_REVIEWED,
     ALREADY_REVIEWED,
     REVIEW_NOTE_REQUIRED,
+    TICKET_NOT_FOUND,
     STUDIO_INVALID,
     STUDIO_NOT_DRAFT,
     REVIEW_SOURCE_MISSING,
@@ -383,6 +385,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'EXAM_CHANGE_ALREADY_REVIEWED': return ErrorEnvelopeErrorCodeEnum.EXAM_CHANGE_ALREADY_REVIEWED;
         case r'ALREADY_REVIEWED': return ErrorEnvelopeErrorCodeEnum.ALREADY_REVIEWED;
         case r'REVIEW_NOTE_REQUIRED': return ErrorEnvelopeErrorCodeEnum.REVIEW_NOTE_REQUIRED;
+        case r'TICKET_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.TICKET_NOT_FOUND;
         case r'STUDIO_INVALID': return ErrorEnvelopeErrorCodeEnum.STUDIO_INVALID;
         case r'STUDIO_NOT_DRAFT': return ErrorEnvelopeErrorCodeEnum.STUDIO_NOT_DRAFT;
         case r'REVIEW_SOURCE_MISSING': return ErrorEnvelopeErrorCodeEnum.REVIEW_SOURCE_MISSING;

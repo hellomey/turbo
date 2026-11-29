@@ -130,6 +130,15 @@ String parameterToString(dynamic value) {
   if (value is StudioSourceKind) {
     return StudioSourceKindTypeTransformer().encode(value).toString();
   }
+  if (value is TicketCategory) {
+    return TicketCategoryTypeTransformer().encode(value).toString();
+  }
+  if (value is TicketPriority) {
+    return TicketPriorityTypeTransformer().encode(value).toString();
+  }
+  if (value is TicketStatus) {
+    return TicketStatusTypeTransformer().encode(value).toString();
+  }
   if (value is TrophyCode) {
     return TrophyCodeTypeTransformer().encode(value).toString();
   }

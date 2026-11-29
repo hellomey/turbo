@@ -95,6 +95,7 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**studioSummary**](doc//ContentApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
 *ContentApi* | [**studioTopics**](doc//ContentApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
 *DeskApi* | [**approveExamChange**](doc//DeskApi.md#approveexamchange) | **POST** /v1/desk/exam-changes/{changeId}/approve | Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
+*DeskApi* | [**deleteSavedReply**](doc//DeskApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**enrollDeskTotp**](doc//DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
 *DeskApi* | [**getStallStats**](doc//DeskApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
 *DeskApi* | [**grantStaffRole**](doc//DeskApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
@@ -110,6 +111,8 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**reviewReports**](doc//DeskApi.md#reviewreports) | **GET** /v1/desk/review/reports | Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.
 *DeskApi* | [**reviewSummary**](doc//DeskApi.md#reviewsummary) | **GET** /v1/desk/review/summary | Review Desk counts. Role REVIEWER or ADMIN.
 *DeskApi* | [**revokeStaffRole**](doc//DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+*DeskApi* | [**saveSavedReply**](doc//DeskApi.md#savesavedreply) | **POST** /v1/desk/support/saved-replies | Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**savedReplies**](doc//DeskApi.md#savedreplies) | **GET** /v1/desk/support/saved-replies | Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**setReportStatus**](doc//DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
 *DeskApi* | [**studioImport**](doc//DeskApi.md#studioimport) | **POST** /v1/desk/studio/import | Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
 *DeskApi* | [**studioItems**](doc//DeskApi.md#studioitems) | **GET** /v1/desk/studio/items | My questions and lessons, newest first. Role CREATOR or ADMIN.
@@ -120,6 +123,12 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**studioSubmit**](doc//DeskApi.md#studiosubmit) | **POST** /v1/desk/studio/submit | Send a draft for review. Role CREATOR or ADMIN. Audited.
 *DeskApi* | [**studioSummary**](doc//DeskApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
 *DeskApi* | [**studioTopics**](doc//DeskApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
+*DeskApi* | [**supportInbox**](doc//DeskApi.md#supportinbox) | **GET** /v1/desk/support/tickets | Support inbox. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**supportReply**](doc//DeskApi.md#supportreply) | **POST** /v1/desk/support/tickets/{ticketId}/replies | Reply to the user, or add an internal note. Can solve the ticket. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**supportRevealEmail**](doc//DeskApi.md#supportrevealemail) | **POST** /v1/desk/support/tickets/{ticketId}/reveal-email | Show the user's email to the agent. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**supportSummary**](doc//DeskApi.md#supportsummary) | **GET** /v1/desk/support/summary | Support counts and median first reply this week. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**supportTicket**](doc//DeskApi.md#supportticket) | **GET** /v1/desk/support/tickets/{ticketId} | One ticket with internal notes; the user's email is masked. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**supportUpdate**](doc//DeskApi.md#supportupdate) | **POST** /v1/desk/support/tickets/update | Assign, unassign, set status or priority on one or more tickets. Audited. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**verifyDeskTotp**](doc//DeskApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *EconomyApi* | [**checkIn**](doc//EconomyApi.md#checkin) | **POST** /v1/me/check-in | Daily check-in, once per IST day: small XP + Points. Missing a day resets nothing.
 *EconomyApi* | [**getMyProgress**](doc//EconomyApi.md#getmyprogress) | **GET** /v1/me/progress | XP and level (from learning only), Points (never bought) and trophies.
@@ -188,6 +197,19 @@ Class | Method | HTTP request | Description
 *RolesApi* | [**listStaff**](doc//RolesApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
 *RolesApi* | [**resetStaffAuthenticator**](doc//RolesApi.md#resetstaffauthenticator) | **POST** /v1/desk/admin/staff/reset-authenticator | Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
 *RolesApi* | [**revokeStaffRole**](doc//RolesApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+*SupportApi* | [**deleteSavedReply**](doc//SupportApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+*SupportApi* | [**myTicket**](doc//SupportApi.md#myticket) | **GET** /v1/support/tickets/{ticketId} | One of my help requests with replies (internal notes are never included).
+*SupportApi* | [**myTickets**](doc//SupportApi.md#mytickets) | **GET** /v1/support/tickets | My help requests, newest first.
+*SupportApi* | [**openTicket**](doc//SupportApi.md#openticket) | **POST** /v1/support/tickets | Ask for help. Billing requests start at high priority. Never include card details.
+*SupportApi* | [**replyToMyTicket**](doc//SupportApi.md#replytomyticket) | **POST** /v1/support/tickets/{ticketId}/replies | Reply to my help request. Reopens a solved request.
+*SupportApi* | [**saveSavedReply**](doc//SupportApi.md#savesavedreply) | **POST** /v1/desk/support/saved-replies | Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+*SupportApi* | [**savedReplies**](doc//SupportApi.md#savedreplies) | **GET** /v1/desk/support/saved-replies | Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
+*SupportApi* | [**supportInbox**](doc//SupportApi.md#supportinbox) | **GET** /v1/desk/support/tickets | Support inbox. Role SUPPORT_AGENT or ADMIN.
+*SupportApi* | [**supportReply**](doc//SupportApi.md#supportreply) | **POST** /v1/desk/support/tickets/{ticketId}/replies | Reply to the user, or add an internal note. Can solve the ticket. Audited. Role SUPPORT_AGENT or ADMIN.
+*SupportApi* | [**supportRevealEmail**](doc//SupportApi.md#supportrevealemail) | **POST** /v1/desk/support/tickets/{ticketId}/reveal-email | Show the user's email to the agent. Audited. Role SUPPORT_AGENT or ADMIN.
+*SupportApi* | [**supportSummary**](doc//SupportApi.md#supportsummary) | **GET** /v1/desk/support/summary | Support counts and median first reply this week. Role SUPPORT_AGENT or ADMIN.
+*SupportApi* | [**supportTicket**](doc//SupportApi.md#supportticket) | **GET** /v1/desk/support/tickets/{ticketId} | One ticket with internal notes; the user's email is masked. Role SUPPORT_AGENT or ADMIN.
+*SupportApi* | [**supportUpdate**](doc//SupportApi.md#supportupdate) | **POST** /v1/desk/support/tickets/update | Assign, unassign, set status or priority on one or more tickets. Audited. Role SUPPORT_AGENT or ADMIN.
 *SyllabusApi* | [**getStudyMap**](doc//SyllabusApi.md#getstudymap) | **GET** /v1/exams/{code}/study-map | 
 *SyllabusApi* | [**searchGlossary**](doc//SyllabusApi.md#searchglossary) | **GET** /v1/glossary | 
 *SyncApi* | [**syncStudyActions**](doc//SyncApi.md#syncstudyactions) | **POST** /v1/sync/study-actions | Offline outbox batch (§39). Each clientActionId is accepted once; returns authoritative lamp states.
@@ -232,6 +254,9 @@ Class | Method | HTTP request | Description
  - [DeleteAccountBody](doc//DeleteAccountBody.md)
  - [DeleteAccountResponse](doc//DeleteAccountResponse.md)
  - [DeskChallenge](doc//DeskChallenge.md)
+ - [DeskReplyBody](doc//DeskReplyBody.md)
+ - [DeskTicket](doc//DeskTicket.md)
+ - [DeskTicketUser](doc//DeskTicketUser.md)
  - [DeskTotpEnrollBody](doc//DeskTotpEnrollBody.md)
  - [DeskTotpEnrollResponse](doc//DeskTotpEnrollResponse.md)
  - [DeskTotpVerifyBody](doc//DeskTotpVerifyBody.md)
@@ -307,7 +332,10 @@ Class | Method | HTTP request | Description
  - [MockSummary](doc//MockSummary.md)
  - [MyProgress](doc//MyProgress.md)
  - [MyStickerCode](doc//MyStickerCode.md)
+ - [MyTicketThread](doc//MyTicketThread.md)
+ - [MyTickets](doc//MyTickets.md)
  - [OkResponse](doc//OkResponse.md)
+ - [OpenTicketBody](doc//OpenTicketBody.md)
  - [OtpPurpose](doc//OtpPurpose.md)
  - [OtpRequestBody](doc//OtpRequestBody.md)
  - [OtpRequestResponse](doc//OtpRequestResponse.md)
@@ -364,10 +392,12 @@ Class | Method | HTTP request | Description
  - [RejectExamChangeBody](doc//RejectExamChangeBody.md)
  - [RelightItem](doc//RelightItem.md)
  - [RelightQueue](doc//RelightQueue.md)
+ - [ReplyDeleted](doc//ReplyDeleted.md)
  - [ReportStatus](doc//ReportStatus.md)
  - [ReportStatusBody](doc//ReportStatusBody.md)
  - [ReportStatusResult](doc//ReportStatusResult.md)
  - [ResetStaffTotpBody](doc//ResetStaffTotpBody.md)
+ - [RevealedEmail](doc//RevealedEmail.md)
  - [ReviewDecision](doc//ReviewDecision.md)
  - [ReviewDecisionBody](doc//ReviewDecisionBody.md)
  - [ReviewDecisionResult](doc//ReviewDecisionResult.md)
@@ -384,7 +414,10 @@ Class | Method | HTTP request | Description
  - [SaveMockAnswersBody](doc//SaveMockAnswersBody.md)
  - [SaveMockAnswersBodyAnswersInner](doc//SaveMockAnswersBodyAnswersInner.md)
  - [SaveQuestionBody](doc//SaveQuestionBody.md)
+ - [SaveReplyBody](doc//SaveReplyBody.md)
  - [SavedMockAnswer](doc//SavedMockAnswer.md)
+ - [SavedReplies](doc//SavedReplies.md)
+ - [SavedReply](doc//SavedReply.md)
  - [SectionResult](doc//SectionResult.md)
  - [SessionGranted](doc//SessionGranted.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
@@ -430,6 +463,8 @@ Class | Method | HTTP request | Description
  - [SundayReport](doc//SundayReport.md)
  - [SundayReportPage](doc//SundayReportPage.md)
  - [SundayReportSummary](doc//SundayReportSummary.md)
+ - [SupportInbox](doc//SupportInbox.md)
+ - [SupportSummary](doc//SupportSummary.md)
  - [SyncAction](doc//SyncAction.md)
  - [SyncActionOneOf](doc//SyncActionOneOf.md)
  - [SyncActionOneOf1](doc//SyncActionOneOf1.md)
@@ -439,6 +474,14 @@ Class | Method | HTTP request | Description
  - [SyncBatchBody](doc//SyncBatchBody.md)
  - [SyncBatchResult](doc//SyncBatchResult.md)
  - [TextbookRef](doc//TextbookRef.md)
+ - [Ticket](doc//Ticket.md)
+ - [TicketCategory](doc//TicketCategory.md)
+ - [TicketMessage](doc//TicketMessage.md)
+ - [TicketPriority](doc//TicketPriority.md)
+ - [TicketReplyBody](doc//TicketReplyBody.md)
+ - [TicketStatus](doc//TicketStatus.md)
+ - [TicketUpdateBody](doc//TicketUpdateBody.md)
+ - [TicketUpdated](doc//TicketUpdated.md)
  - [TodayScreen](doc//TodayScreen.md)
  - [TodayScreenRelight](doc//TodayScreenRelight.md)
  - [TokenPair](doc//TokenPair.md)

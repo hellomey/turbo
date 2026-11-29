@@ -6,6 +6,7 @@ import { AuthHttpModule } from "./http/auth/auth.http-module.js";
 import { ContentHttpModule } from "./http/content/content.http-module.js";
 import { EconomyHttpModule } from "./http/economy/economy.http-module.js";
 import { GamesHttpModule } from "./http/games/games.http-module.js";
+import { SupportHttpModule } from "./http/support/support.http-module.js";
 import { ExamHallHttpModule } from "./http/exam-hall/exam-hall.http-module.js";
 import { ExamAlertsHttpModule } from "./http/exams/exam-alerts.http-module.js";
 import { ExamsHttpModule } from "./http/exams/exams.http-module.js";
@@ -49,6 +50,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     ExpoHttpModule, // BOLT-0112
     EconomyHttpModule, // BOLT-0113
     GamesHttpModule, // BOLT-0115
+    SupportHttpModule, // BOLT-0128
   ],
   controllers: [HealthController],
   providers: [
