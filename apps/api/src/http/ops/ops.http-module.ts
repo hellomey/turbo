@@ -1,0 +1,34 @@
+import { Module } from "@nestjs/common";
+import type { PrismaClient } from "@heymey/db";
+import { createAuditReader, type AuditApi } from "@heymey/domain/modules/audit";
+import { createOpsDesk } from "@heymey/domain/modules/exams";
+import { createLiveopsModule } from "@heymey/domain/modules/liveops";
+import type { Clock } from "@heymey/domain/shared";
+import type { JobQueue } from "../../platform/infra.module.js";
+import { AUDIT_API, AUDIT_READER, CLOCK, JOB_QUEUE, LIVEOPS_API, OPS_DESK_API, PRISMA } from "../../platform/tokens.js";
+import { jobEventPublisher } from "../exams/exam-alerts.http-module.js";
+import { OpsController } from "./ops.controller.js";
+
+/** Ops and Admin Desk (BOLT-0130): Exam Alert drafts (exams), flags and switches (liveops), audit log (audit). */
+@Module({
+  controllers: [OpsController],
+  providers: [
+    {
+      provide: OPS_DESK_API,
+      inject: [PRISMA, AUDIT_API, CLOCK, JOB_QUEUE],
+      useFactory: (prisma: PrismaClient, audit: AuditApi, clock: Clock, jobs: JobQueue) =>
+        createOpsDesk({ prisma, audit, clock, events: jobEventPublisher(jobs) }),
+    },
+    {
+      provide: LIVEOPS_API,
+      inject: [PRISMA, AUDIT_API],
+      useFactory: (prisma: PrismaClient, audit: AuditApi) => createLiveopsModule({ prisma, audit }),
+    },
+    {
+      provide: AUDIT_READER,
+      inject: [PRISMA],
+      useFactory: (prisma: PrismaClient) => createAuditReader({ prisma }),
+    },
+  ],
+})
+export class OpsHttpModule {}

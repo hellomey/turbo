@@ -5,6 +5,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
+import '../../desk_ops/presentation/ops_screens.dart';
 import '../../desk_review/presentation/review_screens.dart';
 import '../../desk_moderation/presentation/moderation_screens.dart';
 import '../../desk_studio/presentation/studio_screens.dart';
@@ -13,6 +14,7 @@ import '../../desk_ops/presentation/stall_screen.dart';
 import '../../desk_ops/presentation/sticker_codes_screen.dart';
 import '../../sign_in/application/desk_sign_in_controller.dart';
 import 'desk_dashboard.dart';
+import 'desk_global.dart';
 import 'desk_ui.dart';
 
 /// Plain-English role names (§16).
@@ -52,11 +54,24 @@ enum DeskSection {
     {'REVIEWER', 'ADMIN'},
   ),
   studio('Content', 'Studio', Icons.edit_note_rounded, {'CREATOR', 'ADMIN'}),
+  opsHome('Operations', 'Ops', Icons.dashboard_customize_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
   examChanges('Operations', 'Exam changes', Icons.event_note_outlined, {
     'OPS',
     'ADMIN',
   }),
-  staff('Admin', 'Staff and roles', Icons.group_outlined, {'ADMIN'});
+  examAlerts('Operations', 'Exam Alerts', Icons.campaign_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
+  flags('Operations', 'Flags and switches', Icons.toggle_on_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
+  staff('Admin', 'Staff and roles', Icons.group_outlined, {'ADMIN'}),
+  audit('Admin', 'Audit log', Icons.receipt_long_outlined, {'ADMIN'});
 
   const DeskSection(this.group, this.label, this.icon, this.roles);
   final String group;
@@ -68,7 +83,7 @@ enum DeskSection {
       ? held.any(deskRoleLabels.containsKey)
       : held.any(roles.contains);
 
-  Widget build() => switch (this) {
+  Widget build(List<String> held) => switch (this) {
     DeskSection.home => const DeskDashboard(),
     DeskSection.stall => const StallScreen(),
     DeskSection.stickers => const StickerCodesScreen(),
@@ -77,8 +92,12 @@ enum DeskSection {
     DeskSection.review => const _ReviewHost(),
     DeskSection.corrections => const CorrectionLogScreen(),
     DeskSection.studio => const StudioScreen(),
+    DeskSection.opsHome => const _OpsHost(),
     DeskSection.examChanges => const ExamChangesScreen(),
+    DeskSection.examAlerts => const ExamAlertsScreen(),
+    DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.staff => const StaffScreen(),
+    DeskSection.audit => const AuditLogScreen(),
   };
 }
 
@@ -148,13 +167,17 @@ class DeskHome extends ConsumerWidget {
             Expanded(
               child: Column(
                 children: [
-                  _Header(section: current, showMenu: mode == _NavMode.drawer),
+                  _Header(
+                    section: current,
+                    showMenu: mode == _NavMode.drawer,
+                    sections: sections,
+                  ),
                   Expanded(
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 220),
                       child: KeyedSubtree(
                         key: ValueKey(current),
-                        child: current.build(),
+                        child: current.build(held),
                       ),
                     ),
                   ),
@@ -407,9 +430,14 @@ class _NavItem extends StatelessWidget {
 }
 
 class _Header extends ConsumerWidget {
-  const _Header({required this.section, required this.showMenu});
+  const _Header({
+    required this.section,
+    required this.showMenu,
+    required this.sections,
+  });
   final DeskSection section;
   final bool showMenu;
+  final List<DeskSection> sections;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -456,6 +484,10 @@ class _Header extends ConsumerWidget {
               style: const TextStyle(fontSize: 17),
             ),
           ),
+          DeskSearchButton(sections: sections),
+          const SizedBox(width: 8),
+          const DeskBell(),
+          const SizedBox(width: 8),
           DeskChip(
             staging ? 'Staging' : 'Production',
             color: staging ? DeskColors.info : DeskColors.danger,
@@ -491,4 +523,17 @@ class _ReviewHost extends ConsumerWidget {
     onOpenCorrections: () =>
         ref.read(deskSectionProvider.notifier).go(DeskSection.corrections),
   );
+}
+
+class _OpsHost extends ConsumerWidget {
+  const _OpsHost();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    void go(DeskSection s) => ref.read(deskSectionProvider.notifier).go(s);
+    return OpsHomeScreen(
+      onExamChanges: () => go(DeskSection.examChanges),
+      onAlerts: () => go(DeskSection.examAlerts),
+      onFlags: () => go(DeskSection.flags),
+    );
+  }
 }

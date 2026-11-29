@@ -32,3 +32,15 @@ export function createAuditModule(deps: { prisma: PrismaClient } | { repository:
     recordIn: (tx, entry) => recordAudit(new PrismaAuditRepository(tx), entry),
   };
 }
+
+// ---- BOLT-0130 (Admin Desk): read-only search over the append-only log.
+import { searchAudit, type AuditFilter, type AuditRow } from "./application/search-audit.js";
+export type { AuditFilter, AuditRow } from "./application/search-audit.js";
+
+export interface AuditReader {
+  search(f: AuditFilter): Promise<{ items: AuditRow[]; nextBeforeId: bigint | null }>;
+}
+
+export function createAuditReader(deps: { prisma: PrismaClient }): AuditReader {
+  return { search: (f) => searchAudit(deps.prisma, f) };
+}

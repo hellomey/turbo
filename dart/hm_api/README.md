@@ -47,15 +47,20 @@ import 'package:hm_api/api.dart';
 // String yourTokenGeneratorFunction() { ... }
 //defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
 
-final api_instance = AuthApi();
-final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
-final deleteAccountBody = DeleteAccountBody(); // DeleteAccountBody | 
+final api_instance = AuditApi();
+final action = action_example; // String | 
+final actorId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final target = target_example; // String | 
+final from = 2013-10-20T19:20:30+01:00; // DateTime | 
+final to = 2013-10-20T19:20:30+01:00; // DateTime | 
+final before = before_example; // String | 
+final limit = 56; // int | 
 
 try {
-    final result = api_instance.deleteAccount(idempotencyKey, deleteAccountBody);
+    final result = api_instance.searchAudit(action, actorId, target, from, to, before, limit);
     print(result);
 } catch (e) {
-    print('Exception when calling AuthApi->deleteAccount: $e\n');
+    print('Exception when calling AuditApi->searchAudit: $e\n');
 }
 
 ```
@@ -66,6 +71,7 @@ All URIs are relative to *https://api.heymey.app*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*AuditApi* | [**searchAudit**](doc//AuditApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
 *AuthApi* | [**deleteAccount**](doc//AuthApi.md#deleteaccount) | **POST** /v1/auth/delete-account | Confirm account deletion with a `delete_account` code. 7-day grace period (§38.7).
 *AuthApi* | [**enrollDeskTotp**](doc//AuthApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
 *AuthApi* | [**logout**](doc//AuthApi.md#logout) | **POST** /v1/auth/logout | End this session.
@@ -94,13 +100,18 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**studioSubmit**](doc//ContentApi.md#studiosubmit) | **POST** /v1/desk/studio/submit | Send a draft for review. Role CREATOR or ADMIN. Audited.
 *ContentApi* | [**studioSummary**](doc//ContentApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
 *ContentApi* | [**studioTopics**](doc//ContentApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
+*DeskApi* | [**alertDrafts**](doc//DeskApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
+*DeskApi* | [**approveAlertDraft**](doc//DeskApi.md#approvealertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/approve | Publish a draft to everyone following the exam. The author cannot approve. Role OPS or ADMIN. Audited.
 *DeskApi* | [**approveExamChange**](doc//DeskApi.md#approveexamchange) | **POST** /v1/desk/exam-changes/{changeId}/approve | Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
+*DeskApi* | [**createAlertDraft**](doc//DeskApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
 *DeskApi* | [**deleteSavedReply**](doc//DeskApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**discardAlertDraft**](doc//DeskApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 *DeskApi* | [**enrollDeskTotp**](doc//DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
 *DeskApi* | [**getStallStats**](doc//DeskApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
 *DeskApi* | [**grantStaffRole**](doc//DeskApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
 *DeskApi* | [**lessonForReview**](doc//DeskApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
 *DeskApi* | [**listExamChanges**](doc//DeskApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
+*DeskApi* | [**listFlags**](doc//DeskApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
 *DeskApi* | [**listStaff**](doc//DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
 *DeskApi* | [**moderationAppeals**](doc//DeskApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
 *DeskApi* | [**moderationCase**](doc//DeskApi.md#moderationcase) | **GET** /v1/desk/moderation/cases/{caseId} | One case with reports and the earlier cases of its author. Role MODERATOR or ADMIN.
@@ -111,6 +122,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**moderationLookup**](doc//DeskApi.md#moderationlookup) | **POST** /v1/desk/moderation/lookup | Find a user by email for their safety record. Audited. Role MODERATOR or ADMIN.
 *DeskApi* | [**moderationSummary**](doc//DeskApi.md#moderationsummary) | **GET** /v1/desk/moderation/summary | Moderation counts. Role MODERATOR or ADMIN.
 *DeskApi* | [**moderationUserRecord**](doc//DeskApi.md#moderationuserrecord) | **GET** /v1/desk/moderation/users/{userId} | Safety record of one user: cases, sanctions and appeals (display name only). Role MODERATOR or ADMIN.
+*DeskApi* | [**opsSummary**](doc//DeskApi.md#opssummary) | **GET** /v1/desk/ops/summary | Ops home: exam changes waiting, alert drafts waiting, alerts sent this week, flags on, watched official pages. Role OPS or ADMIN.
 *DeskApi* | [**questionForReview**](doc//DeskApi.md#questionforreview) | **GET** /v1/desk/review/questions/{questionId} | One question with its marked answer and source. Role REVIEWER or ADMIN.
 *DeskApi* | [**redeemStickerCode**](doc//DeskApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
 *DeskApi* | [**rejectExamChange**](doc//DeskApi.md#rejectexamchange) | **POST** /v1/desk/exam-changes/{changeId}/reject | 
@@ -122,7 +134,11 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**revokeStaffRole**](doc//DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
 *DeskApi* | [**saveSavedReply**](doc//DeskApi.md#savesavedreply) | **POST** /v1/desk/support/saved-replies | Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**savedReplies**](doc//DeskApi.md#savedreplies) | **GET** /v1/desk/support/saved-replies | Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**searchAudit**](doc//DeskApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
+*DeskApi* | [**sentAlerts**](doc//DeskApi.md#sentalerts) | **GET** /v1/desk/ops/alerts | Exam Alerts already sent, newest first. Role OPS or ADMIN.
+*DeskApi* | [**setFlag**](doc//DeskApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
 *DeskApi* | [**setReportStatus**](doc//DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
+*DeskApi* | [**setSwitch**](doc//DeskApi.md#setswitch) | **POST** /v1/desk/ops/switches | Turn an emergency switch on (reason required) or off. Role OPS or ADMIN. Audited.
 *DeskApi* | [**studioImport**](doc//DeskApi.md#studioimport) | **POST** /v1/desk/studio/import | Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
 *DeskApi* | [**studioItems**](doc//DeskApi.md#studioitems) | **GET** /v1/desk/studio/items | My questions and lessons, newest first. Role CREATOR or ADMIN.
 *DeskApi* | [**studioLesson**](doc//DeskApi.md#studiolesson) | **GET** /v1/desk/studio/lessons/{lessonId} | One of my lessons for editing. Role CREATOR or ADMIN.
@@ -195,6 +211,15 @@ Class | Method | HTTP request | Description
 *NotificationsApi* | [**getAlertSettings**](doc//NotificationsApi.md#getalertsettings) | **GET** /v1/me/alert-settings | 
 *NotificationsApi* | [**putAlertSettings**](doc//NotificationsApi.md#putalertsettings) | **PUT** /v1/me/alert-settings | Offers can be on only with the offers consent; dailyLimit is capped at 3.
 *NotificationsApi* | [**registerPushToken**](doc//NotificationsApi.md#registerpushtoken) | **POST** /v1/me/push-tokens | 
+*OpsApi* | [**alertDrafts**](doc//OpsApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
+*OpsApi* | [**approveAlertDraft**](doc//OpsApi.md#approvealertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/approve | Publish a draft to everyone following the exam. The author cannot approve. Role OPS or ADMIN. Audited.
+*OpsApi* | [**createAlertDraft**](doc//OpsApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
+*OpsApi* | [**discardAlertDraft**](doc//OpsApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
+*OpsApi* | [**listFlags**](doc//OpsApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
+*OpsApi* | [**opsSummary**](doc//OpsApi.md#opssummary) | **GET** /v1/desk/ops/summary | Ops home: exam changes waiting, alert drafts waiting, alerts sent this week, flags on, watched official pages. Role OPS or ADMIN.
+*OpsApi* | [**sentAlerts**](doc//OpsApi.md#sentalerts) | **GET** /v1/desk/ops/alerts | Exam Alerts already sent, newest first. Role OPS or ADMIN.
+*OpsApi* | [**setFlag**](doc//OpsApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
+*OpsApi* | [**setSwitch**](doc//OpsApi.md#setswitch) | **POST** /v1/desk/ops/switches | Turn an emergency switch on (reason required) or off. Role OPS or ADMIN. Audited.
 *PlanApi* | [**getMyPlan**](doc//PlanApi.md#getmyplan) | **GET** /v1/me/plan | 
 *PlanApi* | [**getPlanDays**](doc//PlanApi.md#getplandays) | **GET** /v1/me/plan/days | Calendar view (max 62 days per request).
 *PlanApi* | [**getToday**](doc//PlanApi.md#gettoday) | **GET** /v1/me/today | 
@@ -244,12 +269,19 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AlertDraft](doc//AlertDraft.md)
+ - [AlertDraftBody](doc//AlertDraftBody.md)
+ - [AlertDraftDecided](doc//AlertDraftDecided.md)
+ - [AlertDrafts](doc//AlertDrafts.md)
+ - [AlertKind](doc//AlertKind.md)
  - [AlertSettings](doc//AlertSettings.md)
  - [AlertSettingsQuietHours](doc//AlertSettingsQuietHours.md)
  - [AnswerInput](doc//AnswerInput.md)
  - [AppealBody](doc//AppealBody.md)
  - [ApproveExamChangeBody](doc//ApproveExamChangeBody.md)
  - [ApproveExamChangeBodyNewStageDate](doc//ApproveExamChangeBodyNewStageDate.md)
+ - [AuditEntryView](doc//AuditEntryView.md)
+ - [AuditPage](doc//AuditPage.md)
  - [CheckInResult](doc//CheckInResult.md)
  - [CheckInResultAwarded](doc//CheckInResultAwarded.md)
  - [CheckKind](doc//CheckKind.md)
@@ -314,6 +346,10 @@ Class | Method | HTTP request | Description
  - [ExpoChallengeQuestionsInnerOptionsInner](doc//ExpoChallengeQuestionsInnerOptionsInner.md)
  - [ExpoChallengeResult](doc//ExpoChallengeResult.md)
  - [ExpoChallengeResultResultsInner](doc//ExpoChallengeResultResultsInner.md)
+ - [FlagSet](doc//FlagSet.md)
+ - [FlagsView](doc//FlagsView.md)
+ - [FlagsViewFlagsInner](doc//FlagsViewFlagsInner.md)
+ - [FlagsViewSwitchesInner](doc//FlagsViewSwitchesInner.md)
  - [GameRules](doc//GameRules.md)
  - [GameRulesDailySpin](doc//GameRulesDailySpin.md)
  - [GameRulesSleep](doc//GameRulesSleep.md)
@@ -379,6 +415,8 @@ Class | Method | HTTP request | Description
  - [MyTickets](doc//MyTickets.md)
  - [OkResponse](doc//OkResponse.md)
  - [OpenTicketBody](doc//OpenTicketBody.md)
+ - [OpsSummary](doc//OpsSummary.md)
+ - [OpsSummarySourcesInner](doc//OpsSummarySourcesInner.md)
  - [OtpPurpose](doc//OtpPurpose.md)
  - [OtpRequestBody](doc//OtpRequestBody.md)
  - [OtpRequestResponse](doc//OtpRequestResponse.md)
@@ -462,7 +500,11 @@ Class | Method | HTTP request | Description
  - [SavedReplies](doc//SavedReplies.md)
  - [SavedReply](doc//SavedReply.md)
  - [SectionResult](doc//SectionResult.md)
+ - [SentAlert](doc//SentAlert.md)
+ - [SentAlerts](doc//SentAlerts.md)
  - [SessionGranted](doc//SessionGranted.md)
+ - [SetFlagBody](doc//SetFlagBody.md)
+ - [SetSwitchBody](doc//SetSwitchBody.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
  - [SiteChangeWebhookBody](doc//SiteChangeWebhookBody.md)
  - [SpecialCategory](doc//SpecialCategory.md)
@@ -508,6 +550,7 @@ Class | Method | HTTP request | Description
  - [SundayReportSummary](doc//SundayReportSummary.md)
  - [SupportInbox](doc//SupportInbox.md)
  - [SupportSummary](doc//SupportSummary.md)
+ - [SwitchSet](doc//SwitchSet.md)
  - [SyncAction](doc//SyncAction.md)
  - [SyncActionOneOf](doc//SyncActionOneOf.md)
  - [SyncActionOneOf1](doc//SyncActionOneOf1.md)

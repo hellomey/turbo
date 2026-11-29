@@ -5,6 +5,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../desk_admin/presentation/staff_screen.dart';
 import '../../sign_in/application/desk_sign_in_controller.dart';
+import 'desk_global.dart';
 import 'desk_home.dart';
 import 'desk_ui.dart';
 
@@ -83,6 +84,7 @@ class DeskDashboard extends ConsumerWidget {
         ref.invalidate(dashboardStallProvider);
         ref.invalidate(pendingExamChangesProvider);
         ref.invalidate(staffListProvider);
+        ref.invalidate(deskNoticesProvider);
       },
       actions: [
         if (canStickers)
@@ -150,14 +152,10 @@ class DeskDashboard extends ConsumerWidget {
         DeskGrid(
           flex: const [3, 2],
           children: [
-            DeskCard(
+            const DeskCard(
               title: 'Your queue',
               subtitle: 'What is waiting for you now',
-              child: _Queue(
-                canOps: canOps,
-                changes: changes,
-                onOpen: () => go(DeskSection.examChanges),
-              ),
+              child: _Queue(),
             ),
             if (canStall)
               DeskCard(
@@ -228,39 +226,30 @@ class DeskDashboard extends ConsumerWidget {
   }
 }
 
-class _Queue extends StatelessWidget {
-  const _Queue({
-    required this.canOps,
-    required this.changes,
-    required this.onOpen,
-  });
-  final bool canOps;
-  final AsyncValue<List<Map<String, dynamic>>>? changes;
-  final VoidCallback onOpen;
+/// Waiting work across every queue the roles can open (the same live counts as the bell).
+class _Queue extends ConsumerWidget {
+  const _Queue();
 
   @override
-  Widget build(BuildContext context) {
-    if (!canOps || changes == null) {
-      return const DeskState(
-        message: 'All clear. Nothing waiting for your role.',
-      );
-    }
-    return changes!.when(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notices = ref.watch(deskNoticesProvider);
+    return notices.when(
       loading: () => const DeskLoading(),
       error: (e, _) => DeskState.error(
-        message: e is HmApiException ? e.message : 'Could not load your queue.',
-        onAction: onOpen,
+        message: 'Could not load your queue.',
+        onAction: () => ref.invalidate(deskNoticesProvider),
       ),
       data: (items) => items.isEmpty
           ? const DeskState(message: 'All clear. Nothing waiting.')
           : Column(
               children: [
-                for (final c in items.take(5))
+                for (final n in items)
                   DeskRow(
-                    title: '${c['title'] ?? c['summary'] ?? 'Exam change'}',
-                    chip: const DeskChip('Exam change'),
-                    trailing: deskAgo('${c['receivedAt'] ?? ''}'),
-                    onTap: onOpen,
+                    leading: Icon(n.section.icon, color: DeskColors.amber),
+                    title: '${n.count} ${n.text}',
+                    chip: DeskChip(n.section.label),
+                    onTap: () =>
+                        ref.read(deskSectionProvider.notifier).go(n.section),
                   ),
               ],
             ),
