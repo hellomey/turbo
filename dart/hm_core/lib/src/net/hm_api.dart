@@ -1200,6 +1200,92 @@ class HmApi {
   Future<void> deleteSavedReply(String id) =>
       _write('POST', '/v1/desk/support/saved-replies/$id/delete', null);
 
+  // ---------------------------------------------------------- Moderation (BOLT-0129)
+
+  /// `GET /v1/me/sanctions` (aspirant)
+  Future<Map<String, dynamic>> mySanctions() async =>
+      _map(await _get('/v1/me/sanctions'));
+
+  /// `POST /v1/me/sanctions/{id}/appeal` (aspirant)
+  Future<Map<String, dynamic>> appealSanction(
+    String id,
+    String message,
+  ) async => _map(
+    await _write('POST', '/v1/me/sanctions/$id/appeal', {'message': message}),
+  );
+
+  /// `GET /v1/desk/moderation/summary`
+  Future<Map<String, dynamic>> moderationSummary() async =>
+      _map(await _get('/v1/desk/moderation/summary'));
+
+  /// `GET /v1/desk/moderation/cases`
+  Future<Map<String, dynamic>> moderationCases({
+    String tab = 'waiting',
+    int offset = 0,
+    int limit = 20,
+  }) async => _map(
+    await _get(
+      '/v1/desk/moderation/cases${_query({'tab': tab, 'offset': offset, 'limit': limit})}',
+    ),
+  );
+
+  /// `GET /v1/desk/moderation/cases/{id}`
+  Future<Map<String, dynamic>> moderationCase(String id) async =>
+      _map(await _get('/v1/desk/moderation/cases/$id'));
+
+  /// `POST /v1/desk/moderation/cases/{id}/decide`
+  Future<Map<String, dynamic>> moderationDecide(
+    String id, {
+    required String action,
+    String? reasonShown,
+    String? internalNote,
+  }) async => _map(
+    await _write('POST', '/v1/desk/moderation/cases/$id/decide', {
+      'action': action,
+      'reasonShown': ?reasonShown,
+      if (internalNote != null && internalNote.trim().isNotEmpty)
+        'internalNote': internalNote.trim(),
+    }),
+  );
+
+  /// `GET /v1/desk/moderation/users/{id}`
+  Future<Map<String, dynamic>> moderationUserRecord(String userId) async =>
+      _map(await _get('/v1/desk/moderation/users/$userId'));
+
+  /// `POST /v1/desk/moderation/lookup` (audited): user id for an email.
+  Future<String> moderationLookup(String email) async =>
+      '${_map(await _write('POST', '/v1/desk/moderation/lookup', {'email': email}))['userId']}';
+
+  /// `POST /v1/desk/moderation/sanctions/{id}/lift`
+  Future<void> moderationLift(String sanctionId, {String? note}) => _write(
+    'POST',
+    '/v1/desk/moderation/sanctions/$sanctionId/lift',
+    {'note': ?note},
+  );
+
+  /// `GET /v1/desk/moderation/appeals`
+  Future<Map<String, dynamic>> moderationAppeals({
+    String? status,
+    int offset = 0,
+    int limit = 20,
+  }) async => _map(
+    await _get(
+      '/v1/desk/moderation/appeals${_query({'status': status, 'offset': offset, 'limit': limit})}',
+    ),
+  );
+
+  /// `POST /v1/desk/moderation/appeals/{id}/decide`
+  Future<Map<String, dynamic>> moderationDecideAppeal(
+    String id, {
+    required String decision,
+    String? note,
+  }) async => _map(
+    await _write('POST', '/v1/desk/moderation/appeals/$id/decide', {
+      'decision': decision,
+      'note': ?note,
+    }),
+  );
+
   void dispose() {
     _http.close();
     updateRequired.dispose();

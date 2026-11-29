@@ -188,6 +188,8 @@ class ApiClient {
           return AlertSettingsQuietHours.fromJson(value);
         case 'AnswerInput':
           return AnswerInput.fromJson(value);
+        case 'AppealBody':
+          return AppealBody.fromJson(value);
         case 'ApproveExamChangeBody':
           return ApproveExamChangeBody.fromJson(value);
         case 'ApproveExamChangeBodyNewStageDate':
@@ -394,8 +396,52 @@ class ApiClient {
           return MockSectionView.fromJson(value);
         case 'MockSummary':
           return MockSummary.fromJson(value);
+        case 'ModAction':
+          return ModActionTypeTransformer().decode(value);
+        case 'ModAppeal':
+          return ModAppeal.fromJson(value);
+        case 'ModAppealDecideBody':
+          return ModAppealDecideBody.fromJson(value);
+        case 'ModAppealDecided':
+          return ModAppealDecided.fromJson(value);
+        case 'ModAppealPage':
+          return ModAppealPage.fromJson(value);
+        case 'ModCase':
+          return ModCase.fromJson(value);
+        case 'ModCaseDetail':
+          return ModCaseDetail.fromJson(value);
+        case 'ModCaseDetailReportsInner':
+          return ModCaseDetailReportsInner.fromJson(value);
+        case 'ModCasePage':
+          return ModCasePage.fromJson(value);
+        case 'ModDecideBody':
+          return ModDecideBody.fromJson(value);
+        case 'ModDecided':
+          return ModDecided.fromJson(value);
+        case 'ModDecidedSanction':
+          return ModDecidedSanction.fromJson(value);
+        case 'ModLiftBody':
+          return ModLiftBody.fromJson(value);
+        case 'ModLifted':
+          return ModLifted.fromJson(value);
+        case 'ModLookup':
+          return ModLookup.fromJson(value);
+        case 'ModLookupBody':
+          return ModLookupBody.fromJson(value);
+        case 'ModSanction':
+          return ModSanction.fromJson(value);
+        case 'ModSummary':
+          return ModSummary.fromJson(value);
+        case 'ModUserRecord':
+          return ModUserRecord.fromJson(value);
+        case 'ModUserRecordUser':
+          return ModUserRecordUser.fromJson(value);
         case 'MyProgress':
           return MyProgress.fromJson(value);
+        case 'MySanctions':
+          return MySanctions.fromJson(value);
+        case 'MySanctionsItemsInner':
+          return MySanctionsItemsInner.fromJson(value);
         case 'MyStickerCode':
           return MyStickerCode.fromJson(value);
         case 'MyTicketThread':

@@ -6,6 +6,7 @@ import 'package:hm_design/hm_design.dart';
 import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
+import '../../desk_moderation/presentation/moderation_screens.dart';
 import '../../desk_studio/presentation/studio_screens.dart';
 import '../../desk_support/presentation/support_screens.dart';
 import '../../desk_ops/presentation/stall_screen.dart';
@@ -39,6 +40,10 @@ enum DeskSection {
     'SUPPORT_AGENT',
     'ADMIN',
   }),
+  moderation('People', 'Moderation', Icons.shield_outlined, {
+    'MODERATOR',
+    'ADMIN',
+  }),
   review('Content', 'Review', Icons.fact_check_outlined, {'REVIEWER', 'ADMIN'}),
   corrections(
     'Content',
@@ -68,6 +73,7 @@ enum DeskSection {
     DeskSection.stall => const StallScreen(),
     DeskSection.stickers => const StickerCodesScreen(),
     DeskSection.support => const SupportScreen(),
+    DeskSection.moderation => const ModerationScreen(),
     DeskSection.review => const _ReviewHost(),
     DeskSection.corrections => const CorrectionLogScreen(),
     DeskSection.studio => const StudioScreen(),

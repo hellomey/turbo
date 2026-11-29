@@ -3,6 +3,7 @@
   "summary": "Reports, cases, sanctions, chat filter, self-harm protocol.",
   "owns": [
     "ModerationCase",
+    "CaseReport",
     "Sanction",
     "Appeal"
   ],
