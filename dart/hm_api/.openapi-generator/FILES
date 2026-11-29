@@ -170,6 +170,7 @@ doc/RegisterPushTokenBody.md
 doc/RejectExamChangeBody.md
 doc/RelightItem.md
 doc/RelightQueue.md
+doc/ResetStaffTotpBody.md
 doc/RevokeStaffRoleBody.md
 doc/RingCounts.md
 doc/Role.md
@@ -188,6 +189,7 @@ doc/StaffMember.md
 doc/StaffMemberRolesInner.md
 doc/StaffRole.md
 doc/StaffRoleChanged.md
+doc/StaffTotpReset.md
 doc/StallStats.md
 doc/StallStatsLeaderboardInner.md
 doc/StallStatsRecentRedemptionsInner.md
@@ -418,6 +420,7 @@ lib/model/register_push_token_body.dart
 lib/model/reject_exam_change_body.dart
 lib/model/relight_item.dart
 lib/model/relight_queue.dart
+lib/model/reset_staff_totp_body.dart
 lib/model/revoke_staff_role_body.dart
 lib/model/ring_counts.dart
 lib/model/role.dart
@@ -435,6 +438,7 @@ lib/model/staff_member.dart
 lib/model/staff_member_roles_inner.dart
 lib/model/staff_role.dart
 lib/model/staff_role_changed.dart
+lib/model/staff_totp_reset.dart
 lib/model/stall_stats.dart
 lib/model/stall_stats_leaderboard_inner.dart
 lib/model/stall_stats_recent_redemptions_inner.dart
@@ -647,6 +651,7 @@ test/register_push_token_body_test.dart
 test/reject_exam_change_body_test.dart
 test/relight_item_test.dart
 test/relight_queue_test.dart
+test/reset_staff_totp_body_test.dart
 test/revoke_staff_role_body_test.dart
 test/ring_counts_test.dart
 test/role_test.dart
@@ -665,6 +670,7 @@ test/staff_member_roles_inner_test.dart
 test/staff_member_test.dart
 test/staff_role_changed_test.dart
 test/staff_role_test.dart
+test/staff_totp_reset_test.dart
 test/stall_stats_leaderboard_inner_test.dart
 test/stall_stats_recent_redemptions_inner_test.dart
 test/stall_stats_test.dart

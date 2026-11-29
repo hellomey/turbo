@@ -122,6 +122,8 @@ export interface TwoFactorRepository {
    * the counter restarts at 0. Returns the count including this failure and whether this call set the lock.
    */
   recordFailure(userId: string, max: number, lockUntil: Date): Promise<{ failedAttempts: number; locked: boolean }>;
+  /** Removes the authenticator so the user sets it up again (Admin reset, BOLT-0124). True if one existed. */
+  remove(userId: string): Promise<boolean>;
   /** Replaces the sealed secret if it is still `expectedEnc` (re-seal of a legacy secret with AAD, SEC-L6). */
   reseal(userId: string, expectedEnc: string, secretEnc: string): Promise<void>;
 }

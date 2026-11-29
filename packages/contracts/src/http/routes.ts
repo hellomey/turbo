@@ -24,7 +24,7 @@ import { GlossaryList, GlossaryQuery, Lesson, StudyMap } from "./study.js";
 import { studyRoutes } from "./routes-study.js";
 import { ExpoChallenge, ExpoChallengeResult, MyStickerCode, RedeemStickerCodeBody, StallStats, StickerCodeRedeemed, SubmitExpoChallengeBody } from "./expo.js";
 import { gamesRoutes } from "./routes-games.js";
-import { GrantStaffRoleBody, RevokeStaffRoleBody, StaffList, StaffRoleChanged } from "./staff.js";
+import { GrantStaffRoleBody, ResetStaffTotpBody, RevokeStaffRoleBody, StaffList, StaffRoleChanged, StaffTotpReset } from "./staff.js";
 
 const json = <T extends z.ZodType>(schema: T) => ({ content: { "application/json": { schema } } });
 const err = (description: string) => ({ description, ...json(ErrorEnvelope) });
@@ -259,6 +259,14 @@ export const routes: HmRoute[] = [
     summary: "Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.",
     request: { headers: idempotency, body: json(RevokeStaffRoleBody) },
     responses: { 200: { description: "Removed (changed=false if not held)", ...json(StaffRoleChanged) }, 409: err("LAST_ADMIN"), ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/admin/staff/reset-authenticator", tags: ["roles", "desk"], operationId: "resetStaffAuthenticator",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 20, windowSeconds: 600 }],
+    summary: "Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.",
+    request: { headers: idempotency, body: json(ResetStaffTotpBody) },
+    responses: { 200: { description: "Reset", ...json(StaffTotpReset) }, ...authErrors },
   },
   {
     method: "get", path: "/v1/desk/stall", tags: ["expo", "desk"], operationId: "getStallStats",

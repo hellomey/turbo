@@ -899,6 +899,13 @@ class HmApi {
       )['changed'] ==
       true;
 
+  /// `POST /v1/desk/admin/staff/reset-authenticator`: the person sets up a new authenticator at next sign-in.
+  Future<void> resetStaffAuthenticator(String userId) => _write(
+    'POST',
+    '/v1/desk/admin/staff/reset-authenticator',
+    {'userId': userId},
+  );
+
   /// `POST /v1/desk/admin/staff/revoke`: take a Desk role away. Throws `LAST_ADMIN` for the last Admin.
   Future<bool> revokeStaffRole(String userId, String role) async =>
       _map(

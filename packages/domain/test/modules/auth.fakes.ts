@@ -261,6 +261,9 @@ export function memAuthRepos() {
         const t = twoFactors.get(userId);
         return t ? { ...t } : null;
       },
+      async remove(userId) {
+        return twoFactors.delete(userId);
+      },
       async savePending(userId, secretEnc, at, replaceIfCreatedBefore) {
         const t = twoFactors.get(userId);
         if (t && (t.confirmedAt || t.createdAt > replaceIfCreatedBefore)) return false;

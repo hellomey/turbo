@@ -67,6 +67,52 @@ class StaffScreen extends ConsumerWidget {
     }
   }
 
+  /// For a lost or new phone: the person sets up a new authenticator the next time they sign in.
+  Future<void> _resetAuthenticator(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> member,
+  ) async {
+    final email = '${member['email'] ?? 'this person'}';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Reset authenticator?'),
+        content: Text(
+          '$email will be signed out of Desk. Next time they sign in with their email code, '
+          'they scan a new QR code with their authenticator app.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const Key('staff-reset-confirm'),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref
+          .read(hmApiProvider)
+          .resetStaffAuthenticator('${member['userId']}');
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            '$email will set up a new authenticator at next sign-in.',
+          ),
+        ),
+      );
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(_message(e))));
+    }
+  }
+
   Future<void> _remove(
     BuildContext context,
     WidgetRef ref,
@@ -179,6 +225,17 @@ class StaffScreen extends ConsumerWidget {
                                         'Remove this role',
                                   ),
                             ],
+                          ),
+                          const SizedBox(height: 4),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
+                              key: Key('staff-${m['userId']}-reset-2fa'),
+                              icon: const Icon(Icons.phonelink_lock_outlined),
+                              label: const Text('Reset authenticator'),
+                              onPressed: () =>
+                                  _resetAuthenticator(context, ref, m),
+                            ),
                           ),
                         ],
                       ),

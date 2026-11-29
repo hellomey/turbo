@@ -20,4 +20,8 @@ export const GrantStaffRoleBody = z.object({ email: z.email().max(254), role: St
 
 export const RevokeStaffRoleBody = z.object({ userId: z.uuid(), role: StaffRole }).strict().openapi("RevokeStaffRoleBody");
 
+export const ResetStaffTotpBody = z.object({ userId: z.uuid() }).strict().openapi("ResetStaffTotpBody");
+
+export const StaffTotpReset = z.object({ reset: z.boolean() }).openapi("StaffTotpReset");
+
 export const StaffRoleChanged = z.object({ changed: z.boolean() }).openapi("StaffRoleChanged");

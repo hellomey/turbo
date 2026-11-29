@@ -86,6 +86,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**listStaff**](doc//DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
 *DeskApi* | [**redeemStickerCode**](doc//DeskApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
 *DeskApi* | [**rejectExamChange**](doc//DeskApi.md#rejectexamchange) | **POST** /v1/desk/exam-changes/{changeId}/reject | 
+*DeskApi* | [**resetStaffAuthenticator**](doc//DeskApi.md#resetstaffauthenticator) | **POST** /v1/desk/admin/staff/reset-authenticator | Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
 *DeskApi* | [**revokeStaffRole**](doc//DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
 *DeskApi* | [**verifyDeskTotp**](doc//DeskApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *EconomyApi* | [**checkIn**](doc//EconomyApi.md#checkin) | **POST** /v1/me/check-in | Daily check-in, once per IST day: small XP + Points. Missing a day resets nothing.
@@ -153,6 +154,7 @@ Class | Method | HTTP request | Description
 *ReadinessApi* | [**listMySundayReports**](doc//ReadinessApi.md#listmysundayreports) | **GET** /v1/me/sunday-reports | 
 *RolesApi* | [**grantStaffRole**](doc//RolesApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
 *RolesApi* | [**listStaff**](doc//RolesApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
+*RolesApi* | [**resetStaffAuthenticator**](doc//RolesApi.md#resetstaffauthenticator) | **POST** /v1/desk/admin/staff/reset-authenticator | Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
 *RolesApi* | [**revokeStaffRole**](doc//RolesApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
 *SyllabusApi* | [**getStudyMap**](doc//SyllabusApi.md#getstudymap) | **GET** /v1/exams/{code}/study-map | 
 *SyllabusApi* | [**searchGlossary**](doc//SyllabusApi.md#searchglossary) | **GET** /v1/glossary | 
@@ -321,6 +323,7 @@ Class | Method | HTTP request | Description
  - [RejectExamChangeBody](doc//RejectExamChangeBody.md)
  - [RelightItem](doc//RelightItem.md)
  - [RelightQueue](doc//RelightQueue.md)
+ - [ResetStaffTotpBody](doc//ResetStaffTotpBody.md)
  - [RevokeStaffRoleBody](doc//RevokeStaffRoleBody.md)
  - [RingCounts](doc//RingCounts.md)
  - [Role](doc//Role.md)
@@ -338,6 +341,7 @@ Class | Method | HTTP request | Description
  - [StaffMemberRolesInner](doc//StaffMemberRolesInner.md)
  - [StaffRole](doc//StaffRole.md)
  - [StaffRoleChanged](doc//StaffRoleChanged.md)
+ - [StaffTotpReset](doc//StaffTotpReset.md)
  - [StallStats](doc//StallStats.md)
  - [StallStatsLeaderboardInner](doc//StallStatsLeaderboardInner.md)
  - [StallStatsRecentRedemptionsInner](doc//StallStatsRecentRedemptionsInner.md)

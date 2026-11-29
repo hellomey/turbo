@@ -488,6 +488,8 @@ class ApiClient {
           return RelightItem.fromJson(value);
         case 'RelightQueue':
           return RelightQueue.fromJson(value);
+        case 'ResetStaffTotpBody':
+          return ResetStaffTotpBody.fromJson(value);
         case 'RevokeStaffRoleBody':
           return RevokeStaffRoleBody.fromJson(value);
         case 'RingCounts':
@@ -522,6 +524,8 @@ class ApiClient {
           return StaffRoleTypeTransformer().decode(value);
         case 'StaffRoleChanged':
           return StaffRoleChanged.fromJson(value);
+        case 'StaffTotpReset':
+          return StaffTotpReset.fromJson(value);
         case 'StallStats':
           return StallStats.fromJson(value);
         case 'StallStatsLeaderboardInner':

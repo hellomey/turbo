@@ -88,6 +88,8 @@ export interface AuthApi {
   /** `actor` is recorded in the audit log (ip, requestId); the user comes from the challenge. */
   enrollDeskTotp(challengeToken: string, actor?: Actor): Promise<{ otpauthUri: string; secret: string }>;
   verifyDeskTotp(challengeToken: string, code: string, actor: Actor): Promise<svc.SessionGrantedView>;
+  /** Admin Desk (caller checks ADMIN): remove a staff member's authenticator and end their sessions. */
+  resetDeskTotp(userId: string, actor: Actor): Promise<{ reset: boolean }>;
   deleteAccount(userId: string, code: string, actor: Actor): Promise<{ deletionScheduledFor: string }>;
   /** Returns null for any invalid, expired or revoked token. Never throws. */
   verifyAccessToken(token: string): Promise<AccessContext | null>;
@@ -135,6 +137,7 @@ export function createAuthModule(deps: AuthModuleDeps): AuthApi {
     logoutAll: (userId, actor) => svc.logoutAll(d, userId, actor),
     enrollDeskTotp: (token, actor) => svc.enrollDeskTotp(d, token, actor),
     verifyDeskTotp: (token, code, actor) => svc.verifyDeskTotp(d, token, code, actor),
+    resetDeskTotp: (userId, actor) => svc.resetDeskTotp(d, userId, actor),
     deleteAccount: (userId, code, actor) => svc.deleteAccount(d, userId, code, actor),
     verifyAccessToken: (token) => svc.verifyAccessToken(d, token),
     revokeAllForUser: (userId, reason, actor) => svc.revokeAllForUser(d, userId, reason, actor),
