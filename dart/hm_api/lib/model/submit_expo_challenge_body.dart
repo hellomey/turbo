@@ -14,25 +14,43 @@ class SubmitExpoChallengeBody {
   /// Returns a new [SubmitExpoChallengeBody] instance.
   SubmitExpoChallengeBody({
     this.answers = const [],
+    this.leftApp,
   });
 
   List<SubmitExpoChallengeBodyAnswersInner> answers;
 
+  /// Minimum value: 0
+  /// Maximum value: 100
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  int? leftApp;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is SubmitExpoChallengeBody &&
-    _deepEquality.equals(other.answers, answers);
+    _deepEquality.equals(other.answers, answers) &&
+    other.leftApp == leftApp;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (answers.hashCode);
+    (answers.hashCode) +
+    (leftApp == null ? 0 : leftApp!.hashCode);
 
   @override
-  String toString() => 'SubmitExpoChallengeBody[answers=$answers]';
+  String toString() => 'SubmitExpoChallengeBody[answers=$answers, leftApp=$leftApp]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'answers'] = this.answers;
+    if (this.leftApp != null) {
+      json[r'leftApp'] = this.leftApp;
+    } else {
+      json[r'leftApp'] = null;
+    }
     return json;
   }
 
@@ -57,6 +75,7 @@ class SubmitExpoChallengeBody {
 
       return SubmitExpoChallengeBody(
         answers: SubmitExpoChallengeBodyAnswersInner.listFromJson(json[r'answers']),
+        leftApp: mapValueOfType<int>(json, r'leftApp'),
       );
     }
     return null;

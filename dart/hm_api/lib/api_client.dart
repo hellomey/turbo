@@ -508,6 +508,12 @@ class ApiClient {
           return SpecialCategoryTypeTransformer().decode(value);
         case 'SpinPrize':
           return SpinPrize.fromJson(value);
+        case 'StallStats':
+          return StallStats.fromJson(value);
+        case 'StallStatsLeaderboardInner':
+          return StallStatsLeaderboardInner.fromJson(value);
+        case 'StallStatsRecentRedemptionsInner':
+          return StallStatsRecentRedemptionsInner.fromJson(value);
         case 'StartCheckBody':
           return StartCheckBody.fromJson(value);
         case 'StartMockBody':
