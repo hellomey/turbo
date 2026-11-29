@@ -26,6 +26,15 @@ Method | HTTP request | Description
 [**reviewSummary**](DeskApi.md#reviewsummary) | **GET** /v1/desk/review/summary | Review Desk counts. Role REVIEWER or ADMIN.
 [**revokeStaffRole**](DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
 [**setReportStatus**](DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
+[**studioImport**](DeskApi.md#studioimport) | **POST** /v1/desk/studio/import | Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
+[**studioItems**](DeskApi.md#studioitems) | **GET** /v1/desk/studio/items | My questions and lessons, newest first. Role CREATOR or ADMIN.
+[**studioLesson**](DeskApi.md#studiolesson) | **GET** /v1/desk/studio/lessons/{lessonId} | One of my lessons for editing. Role CREATOR or ADMIN.
+[**studioQuestion**](DeskApi.md#studioquestion) | **GET** /v1/desk/studio/questions/{questionId} | One of my questions for editing. Role CREATOR or ADMIN.
+[**studioSaveLesson**](DeskApi.md#studiosavelesson) | **POST** /v1/desk/studio/lessons | Create or edit a lesson draft; submit=true sends it for review. Role CREATOR or ADMIN. Audited.
+[**studioSaveQuestion**](DeskApi.md#studiosavequestion) | **POST** /v1/desk/studio/questions | Create (no id) or edit (id, drafts only) a question draft; submit=true sends it for review. Role CREATOR or ADMIN. Audited.
+[**studioSubmit**](DeskApi.md#studiosubmit) | **POST** /v1/desk/studio/submit | Send a draft for review. Role CREATOR or ADMIN. Audited.
+[**studioSummary**](DeskApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
+[**studioTopics**](DeskApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
 [**verifyDeskTotp**](DeskApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 
 
@@ -846,6 +855,437 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **studioImport**
+> StudioImportResult studioImport(idempotencyKey, studioImportBody)
+
+Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final studioImportBody = StudioImportBody(); // StudioImportBody | 
+
+try {
+    final result = api_instance.studioImport(idempotencyKey, studioImportBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->studioImport: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **studioImportBody** | [**StudioImportBody**](StudioImportBody.md)|  | [optional] 
+
+### Return type
+
+[**StudioImportResult**](StudioImportResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **studioItems**
+> StudioPage studioItems(status, offset, limit)
+
+My questions and lessons, newest first. Role CREATOR or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final status = status_example; // String | 
+final offset = 56; // int | 
+final limit = 56; // int | 
+
+try {
+    final result = api_instance.studioItems(status, offset, limit);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->studioItems: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **status** | **String**|  | [optional] 
+ **offset** | **int**|  | [optional] [default to 0]
+ **limit** | **int**|  | [optional] [default to 20]
+
+### Return type
+
+[**StudioPage**](StudioPage.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **studioLesson**
+> LessonForReview studioLesson(lessonId)
+
+One of my lessons for editing. Role CREATOR or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final lessonId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.studioLesson(lessonId);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->studioLesson: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **lessonId** | **String**|  | 
+
+### Return type
+
+[**LessonForReview**](LessonForReview.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **studioQuestion**
+> QuestionForReview studioQuestion(questionId)
+
+One of my questions for editing. Role CREATOR or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final questionId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.studioQuestion(questionId);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->studioQuestion: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **questionId** | **String**|  | 
+
+### Return type
+
+[**QuestionForReview**](QuestionForReview.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **studioSaveLesson**
+> StudioSaved studioSaveLesson(idempotencyKey, saveLessonBody)
+
+Create or edit a lesson draft; submit=true sends it for review. Role CREATOR or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final saveLessonBody = SaveLessonBody(); // SaveLessonBody | 
+
+try {
+    final result = api_instance.studioSaveLesson(idempotencyKey, saveLessonBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->studioSaveLesson: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **saveLessonBody** | [**SaveLessonBody**](SaveLessonBody.md)|  | [optional] 
+
+### Return type
+
+[**StudioSaved**](StudioSaved.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **studioSaveQuestion**
+> StudioSaved studioSaveQuestion(idempotencyKey, saveQuestionBody)
+
+Create (no id) or edit (id, drafts only) a question draft; submit=true sends it for review. Role CREATOR or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final saveQuestionBody = SaveQuestionBody(); // SaveQuestionBody | 
+
+try {
+    final result = api_instance.studioSaveQuestion(idempotencyKey, saveQuestionBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->studioSaveQuestion: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **saveQuestionBody** | [**SaveQuestionBody**](SaveQuestionBody.md)|  | [optional] 
+
+### Return type
+
+[**StudioSaved**](StudioSaved.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **studioSubmit**
+> StudioSaved studioSubmit(idempotencyKey, studioSubmitBody)
+
+Send a draft for review. Role CREATOR or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final studioSubmitBody = StudioSubmitBody(); // StudioSubmitBody | 
+
+try {
+    final result = api_instance.studioSubmit(idempotencyKey, studioSubmitBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->studioSubmit: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **studioSubmitBody** | [**StudioSubmitBody**](StudioSubmitBody.md)|  | [optional] 
+
+### Return type
+
+[**StudioSaved**](StudioSaved.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **studioSummary**
+> StudioCounts studioSummary()
+
+Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+
+try {
+    final result = api_instance.studioSummary();
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->studioSummary: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**StudioCounts**](StudioCounts.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **studioTopics**
+> StudioTopics studioTopics(examCode)
+
+Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final examCode = examCode_example; // String | 
+
+try {
+    final result = api_instance.studioTopics(examCode);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->studioTopics: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **examCode** | **String**|  | 
+
+### Return type
+
+[**StudioTopics**](StudioTopics.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

@@ -66,6 +66,8 @@ export const ERROR_CODES = {
   EXAM_CHANGE_ALREADY_REVIEWED: "This change was already reviewed.",
   ALREADY_REVIEWED: "Someone already reviewed this. Open the next item.",
   REVIEW_NOTE_REQUIRED: "Add a short note so the creator knows what to change.",
+  STUDIO_INVALID: "Some fields need fixing before this can be saved.",
+  STUDIO_NOT_DRAFT: "Only drafts can be edited or sent for review.",
   REVIEW_SOURCE_MISSING: "This item has no source or no marked answer, so it cannot be verified.",
   SYNC_ACTION_TOO_OLD: "Saved as study history. Rings only change for the last 7 days.",
 
