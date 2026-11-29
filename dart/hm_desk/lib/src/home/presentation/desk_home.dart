@@ -5,6 +5,7 @@ import 'package:hm_design/hm_design.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_ops/presentation/sticker_codes_screen.dart';
 import '../../desk_ops/presentation/stall_screen.dart';
+import '../../desk_admin/presentation/staff_screen.dart';
 import '../../sign_in/application/desk_sign_in_controller.dart';
 
 /// Plain-English role names (§16).
@@ -25,11 +26,7 @@ const deskAreas = [
   ('Moderation Desk', 'Act on reports.', Icons.shield_outlined),
   ('Review Desk', 'Check questions and lessons.', Icons.fact_check_outlined),
   ('Ops Desk', 'Exam data, alerts and events.', Icons.event_note_outlined),
-  (
-    'Admin Desk',
-    'Prices, payouts, roles and refunds.',
-    Icons.admin_panel_settings_outlined,
-  ),
+  ('Admin Desk', 'Staff and roles.', Icons.admin_panel_settings_outlined),
   ('Institution Desk', 'Students, seats and mocks.', Icons.school_outlined),
   ('Studio', 'Create and upload content.', Icons.edit_note_outlined),
   (
@@ -64,6 +61,7 @@ class DeskHome extends ConsumerWidget {
     final held = me?.roles ?? const <String>[];
     // Areas that are built, and who may open them. The server checks the role again on every call.
     final open = <String, Widget Function()>{
+      if (held.contains('ADMIN')) 'Admin Desk': () => const StaffScreen(),
       if (held.contains('OPS') || held.contains('ADMIN'))
         'Ops Desk': () => const ExamChangesScreen(),
       if (held.any(stickerCodeRoles.contains))

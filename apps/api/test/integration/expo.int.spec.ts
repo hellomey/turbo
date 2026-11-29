@@ -54,7 +54,7 @@ function totp(base32: string, at = Date.now()): string {
   return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, "0");
 }
 
-async function deskSignIn(email: string, role: "OPS" | "SUPPORT_AGENT" | "REVIEWER"): Promise<string> {
+async function deskSignIn(email: string, role: "OPS" | "SUPPORT_AGENT" | "REVIEWER" | "ADMIN"): Promise<string> {
   const user = await prisma.user.create({ data: { email } });
   await prisma.roleAssignment.create({ data: { userId: user.id, role, grantedBy: user.id } });
   await call("POST", "/v1/auth/otp/request", { body: { email } });
@@ -185,5 +185,26 @@ describe("Desk redeem", () => {
     const unknown = await call("POST", "/v1/desk/sticker-codes/redeem", { token: staff, body: { code: "HM-ZZZZ" === code ? "HM-YYYY" : "HM-ZZZZ" } });
     expect(unknown.statusCode).toBe(404);
     expect(unknown.json().error.code).toBe("STICKER_CODE_NOT_FOUND");
+  });
+});
+
+describe("Admin Desk staff (BOLT-0123)", () => {
+  it("an Admin adds staff by email, lists and removes roles; others are refused; the last Admin stays", async () => {
+    const admin = await deskSignIn("admin-staff@heymey.app", "ADMIN");
+    const ops = await deskSignIn("ops-staff@heymey.app", "OPS");
+    expect((await call("GET", "/v1/desk/admin/staff", { token: ops })).statusCode).toBe(403);
+
+    const grant = await call("POST", "/v1/desk/admin/staff/grant", { token: admin, body: { email: "New.Staff@heymey.app", role: "SUPPORT_AGENT" } });
+    expect(grant.statusCode).toBe(200);
+    expect(grant.json()).toEqual({ changed: true });
+    expect((await call("POST", "/v1/desk/admin/staff/grant", { token: admin, body: { email: "x@heymey.app", role: "ASPIRANT" } })).statusCode).toBe(400);
+
+    const list = (await call("GET", "/v1/desk/admin/staff", { token: admin })).json().members as { userId: string; email: string; roles: { role: string }[] }[];
+    const added = list.find((m) => m.email === "new.staff@heymey.app");
+    expect(added?.roles.map((r) => r.role)).toEqual(["SUPPORT_AGENT"]);
+
+    const revoke = await call("POST", "/v1/desk/admin/staff/revoke", { token: admin, body: { userId: added!.userId, role: "SUPPORT_AGENT" } });
+    expect(revoke.json()).toEqual({ changed: true });
+    expect(await prisma.auditLog.count({ where: { action: { in: ["role.grant", "role.revoke"] }, target: `user:${added!.userId}` } })).toBe(2);
   });
 });

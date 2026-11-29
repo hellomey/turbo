@@ -885,6 +885,30 @@ class HmApi {
   Future<Map<String, dynamic>> getMyStickerCode() async =>
       _map(await _get('/v1/me/sticker-code'));
 
+  /// `GET /v1/desk/admin/staff` (contract `StaffList`): everyone with a Desk role. ADMIN only.
+  Future<Map<String, dynamic>> listStaff() async =>
+      _map(await _get('/v1/desk/admin/staff'));
+
+  /// `POST /v1/desk/admin/staff/grant`: give a Desk role by email. ADMIN only.
+  Future<bool> grantStaffRole(String email, String role) async =>
+      _map(
+        await _write('POST', '/v1/desk/admin/staff/grant', {
+          'email': email,
+          'role': role,
+        }),
+      )['changed'] ==
+      true;
+
+  /// `POST /v1/desk/admin/staff/revoke`: take a Desk role away. Throws `LAST_ADMIN` for the last Admin.
+  Future<bool> revokeStaffRole(String userId, String role) async =>
+      _map(
+        await _write('POST', '/v1/desk/admin/staff/revoke', {
+          'userId': userId,
+          'role': role,
+        }),
+      )['changed'] ==
+      true;
+
   /// `GET /v1/desk/stall` (contract `StallStats`): stall counts and this week's board. OPS, ADMIN, SUPPORT_AGENT.
   Future<Map<String, dynamic>> getStallStats() async =>
       _map(await _get('/v1/desk/stall'));

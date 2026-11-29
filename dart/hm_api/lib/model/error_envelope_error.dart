@@ -199,6 +199,9 @@ class ErrorEnvelopeErrorCodeEnum {
   static const EXPO_CHALLENGE_UNAVAILABLE = ErrorEnvelopeErrorCodeEnum._(r'EXPO_CHALLENGE_UNAVAILABLE');
   static const STICKER_CODE_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'STICKER_CODE_NOT_FOUND');
   static const STICKER_CODE_ALREADY_REDEEMED = ErrorEnvelopeErrorCodeEnum._(r'STICKER_CODE_ALREADY_REDEEMED');
+  static const ROLE_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'ROLE_NOT_ALLOWED');
+  static const USER_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'USER_NOT_FOUND');
+  static const LAST_ADMIN = ErrorEnvelopeErrorCodeEnum._(r'LAST_ADMIN');
   static const FIREWALL_VIOLATION = ErrorEnvelopeErrorCodeEnum._(r'FIREWALL_VIOLATION');
   static const GUEST_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'GUEST_NOT_ALLOWED');
   static const PURCHASE_NOT_VERIFIED = ErrorEnvelopeErrorCodeEnum._(r'PURCHASE_NOT_VERIFIED');
@@ -268,6 +271,9 @@ class ErrorEnvelopeErrorCodeEnum {
     EXPO_CHALLENGE_UNAVAILABLE,
     STICKER_CODE_NOT_FOUND,
     STICKER_CODE_ALREADY_REDEEMED,
+    ROLE_NOT_ALLOWED,
+    USER_NOT_FOUND,
+    LAST_ADMIN,
     FIREWALL_VIOLATION,
     GUEST_NOT_ALLOWED,
     PURCHASE_NOT_VERIFIED,
@@ -372,6 +378,9 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'EXPO_CHALLENGE_UNAVAILABLE': return ErrorEnvelopeErrorCodeEnum.EXPO_CHALLENGE_UNAVAILABLE;
         case r'STICKER_CODE_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.STICKER_CODE_NOT_FOUND;
         case r'STICKER_CODE_ALREADY_REDEEMED': return ErrorEnvelopeErrorCodeEnum.STICKER_CODE_ALREADY_REDEEMED;
+        case r'ROLE_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.ROLE_NOT_ALLOWED;
+        case r'USER_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.USER_NOT_FOUND;
+        case r'LAST_ADMIN': return ErrorEnvelopeErrorCodeEnum.LAST_ADMIN;
         case r'FIREWALL_VIOLATION': return ErrorEnvelopeErrorCodeEnum.FIREWALL_VIOLATION;
         case r'GUEST_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.GUEST_NOT_ALLOWED;
         case r'PURCHASE_NOT_VERIFIED': return ErrorEnvelopeErrorCodeEnum.PURCHASE_NOT_VERIFIED;

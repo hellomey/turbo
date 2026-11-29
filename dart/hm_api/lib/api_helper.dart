@@ -112,6 +112,9 @@ String parameterToString(dynamic value) {
   if (value is SpecialCategory) {
     return SpecialCategoryTypeTransformer().encode(value).toString();
   }
+  if (value is StaffRole) {
+    return StaffRoleTypeTransformer().encode(value).toString();
+  }
   if (value is StretchPhase) {
     return StretchPhaseTypeTransformer().encode(value).toString();
   }

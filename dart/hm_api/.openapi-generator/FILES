@@ -83,6 +83,7 @@ doc/GamesApi.md
 doc/GlossaryList.md
 doc/GlossaryListItemsInner.md
 doc/GradedAnswer.md
+doc/GrantStaffRoleBody.md
 doc/GuestSessionBody.md
 doc/HealthResponse.md
 doc/LampRing.md
@@ -169,8 +170,10 @@ doc/RegisterPushTokenBody.md
 doc/RejectExamChangeBody.md
 doc/RelightItem.md
 doc/RelightQueue.md
+doc/RevokeStaffRoleBody.md
 doc/RingCounts.md
 doc/Role.md
+doc/RolesApi.md
 doc/SaveMockAnswersBody.md
 doc/SaveMockAnswersBodyAnswersInner.md
 doc/SavedMockAnswer.md
@@ -180,6 +183,11 @@ doc/SiteChangeAck.md
 doc/SiteChangeWebhookBody.md
 doc/SpecialCategory.md
 doc/SpinPrize.md
+doc/StaffList.md
+doc/StaffMember.md
+doc/StaffMemberRolesInner.md
+doc/StaffRole.md
+doc/StaffRoleChanged.md
 doc/StallStats.md
 doc/StallStatsLeaderboardInner.md
 doc/StallStatsRecentRedemptionsInner.md
@@ -244,6 +252,7 @@ lib/api/plan_api.dart
 lib/api/platform_api.dart
 lib/api/practice_api.dart
 lib/api/readiness_api.dart
+lib/api/roles_api.dart
 lib/api/syllabus_api.dart
 lib/api/sync_api.dart
 lib/api/users_api.dart
@@ -328,6 +337,7 @@ lib/model/game_rules_sleep.dart
 lib/model/glossary_list.dart
 lib/model/glossary_list_items_inner.dart
 lib/model/graded_answer.dart
+lib/model/grant_staff_role_body.dart
 lib/model/guest_session_body.dart
 lib/model/health_response.dart
 lib/model/lamp_ring.dart
@@ -408,6 +418,7 @@ lib/model/register_push_token_body.dart
 lib/model/reject_exam_change_body.dart
 lib/model/relight_item.dart
 lib/model/relight_queue.dart
+lib/model/revoke_staff_role_body.dart
 lib/model/ring_counts.dart
 lib/model/role.dart
 lib/model/save_mock_answers_body.dart
@@ -419,6 +430,11 @@ lib/model/site_change_ack.dart
 lib/model/site_change_webhook_body.dart
 lib/model/special_category.dart
 lib/model/spin_prize.dart
+lib/model/staff_list.dart
+lib/model/staff_member.dart
+lib/model/staff_member_roles_inner.dart
+lib/model/staff_role.dart
+lib/model/staff_role_changed.dart
 lib/model/stall_stats.dart
 lib/model/stall_stats_leaderboard_inner.dart
 lib/model/stall_stats_recent_redemptions_inner.dart
@@ -544,6 +560,7 @@ test/games_api_test.dart
 test/glossary_list_items_inner_test.dart
 test/glossary_list_test.dart
 test/graded_answer_test.dart
+test/grant_staff_role_body_test.dart
 test/guest_session_body_test.dart
 test/health_response_test.dart
 test/lamp_ring_test.dart
@@ -630,8 +647,10 @@ test/register_push_token_body_test.dart
 test/reject_exam_change_body_test.dart
 test/relight_item_test.dart
 test/relight_queue_test.dart
+test/revoke_staff_role_body_test.dart
 test/ring_counts_test.dart
 test/role_test.dart
+test/roles_api_test.dart
 test/save_mock_answers_body_answers_inner_test.dart
 test/save_mock_answers_body_test.dart
 test/saved_mock_answer_test.dart
@@ -641,6 +660,11 @@ test/site_change_ack_test.dart
 test/site_change_webhook_body_test.dart
 test/special_category_test.dart
 test/spin_prize_test.dart
+test/staff_list_test.dart
+test/staff_member_roles_inner_test.dart
+test/staff_member_test.dart
+test/staff_role_changed_test.dart
+test/staff_role_test.dart
 test/stall_stats_leaderboard_inner_test.dart
 test/stall_stats_recent_redemptions_inner_test.dart
 test/stall_stats_test.dart
