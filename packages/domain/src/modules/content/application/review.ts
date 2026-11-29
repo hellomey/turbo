@@ -85,7 +85,7 @@ export interface ReviewStore {
   question(id: string): Promise<QuestionForReview | null>;
   lesson(id: string): Promise<LessonForReview | null>;
   /** Applies the decision if the item is still reviewable. False if it was already decided. */
-  decide(kind: ReviewKind, id: string, decision: ReviewDecision, reviewerId: string | null, at: Date): Promise<boolean>;
+  decide(kind: ReviewKind, id: string, decision: ReviewDecision, reviewerId: string | null, at: Date, note: string | null): Promise<boolean>;
   reports(status: ReportStatus | null, offset: number, limit: number): Promise<{ items: ReportRow[]; total: number }>;
   setReportStatus(id: string, status: ReportStatus): Promise<boolean>;
 }
@@ -172,7 +172,7 @@ export async function decide(
     if (!l) throw new DomainError("LESSON_NOT_FOUND");
     if (input.decision === "verify" && !l.sourceCitation.trim()) throw new DomainError("REVIEW_SOURCE_MISSING");
   }
-  const changed = await d.store.decide(input.kind, input.id, input.decision, actor.userId, d.now());
+  const changed = await d.store.decide(input.kind, input.id, input.decision, actor.userId, d.now(), note || null);
   if (!changed) throw new DomainError("ALREADY_REVIEWED");
   await d.audit.record({
     actor,

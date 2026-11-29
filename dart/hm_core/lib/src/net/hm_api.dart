@@ -998,6 +998,84 @@ class HmApi {
     }),
   );
 
+  // ---------------------------------------------------------- Studio (BOLT-0127), CREATOR or ADMIN
+
+  /// `GET /v1/desk/studio/summary`
+  Future<Map<String, dynamic>> studioSummary() async =>
+      _map(await _get('/v1/desk/studio/summary'));
+
+  /// `GET /v1/desk/studio/items`
+  Future<Map<String, dynamic>> studioItems({
+    String? status,
+    int offset = 0,
+    int limit = 20,
+  }) async => _map(
+    await _get(
+      '/v1/desk/studio/items${_query({'status': status, 'offset': offset, 'limit': limit})}',
+    ),
+  );
+
+  /// `GET /v1/desk/studio/topics`: topics of one exam for the editor.
+  Future<List<Map<String, dynamic>>> studioTopics(String examCode) async {
+    final m = _map(
+      await _get('/v1/desk/studio/topics${_query({'examCode': examCode})}'),
+    );
+    return [
+      for (final t in (m['topics'] as List? ?? const []))
+        if (t is Map) t.cast<String, dynamic>(),
+    ];
+  }
+
+  /// `GET /v1/desk/studio/questions/{id}`
+  Future<Map<String, dynamic>> studioQuestion(String id) async =>
+      _map(await _get('/v1/desk/studio/questions/$id'));
+
+  /// `GET /v1/desk/studio/lessons/{id}`
+  Future<Map<String, dynamic>> studioLesson(String id) async =>
+      _map(await _get('/v1/desk/studio/lessons/$id'));
+
+  /// `POST /v1/desk/studio/questions`: create (no id) or edit a draft; submit sends it for review.
+  Future<Map<String, dynamic>> studioSaveQuestion(
+    Map<String, Object> draft, {
+    String? id,
+    bool submit = false,
+  }) async => _map(
+    await _write('POST', '/v1/desk/studio/questions', {
+      'id': ?id,
+      'draft': draft,
+      'submit': submit,
+    }),
+  );
+
+  /// `POST /v1/desk/studio/lessons`
+  Future<Map<String, dynamic>> studioSaveLesson(
+    Map<String, Object> draft, {
+    String? id,
+    bool submit = false,
+  }) async => _map(
+    await _write('POST', '/v1/desk/studio/lessons', {
+      'id': ?id,
+      'draft': draft,
+      'submit': submit,
+    }),
+  );
+
+  /// `POST /v1/desk/studio/submit`
+  Future<Map<String, dynamic>> studioSubmit(String kind, String id) async =>
+      _map(
+        await _write('POST', '/v1/desk/studio/submit', {
+          'kind': kind,
+          'id': id,
+        }),
+      );
+
+  /// `POST /v1/desk/studio/import`: up to 200 question drafts.
+  Future<Map<String, dynamic>> studioImport(
+    List<Map<String, Object>> questions,
+  ) async => _map(
+    await _write('POST', '/v1/desk/studio/import', {'questions': questions}),
+  );
+
   void dispose() {
     _http.close();
     updateRequired.dispose();

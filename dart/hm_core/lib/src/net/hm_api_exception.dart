@@ -8,6 +8,7 @@ class HmApiException implements Exception {
     this.message, {
     this.statusCode,
     this.retryAfterSeconds,
+    this.details = const {},
   });
 
   /// The phone could not reach the server.
@@ -41,6 +42,9 @@ class HmApiException implements Exception {
             message,
             statusCode: statusCode,
             retryAfterSeconds: retryAfter,
+            details: error['details'] is Map
+                ? (error['details'] as Map).cast<String, Object?>()
+                : const {},
           );
         }
       }
@@ -59,6 +63,14 @@ class HmApiException implements Exception {
   final String message;
   final int? statusCode;
   final int? retryAfterSeconds;
+
+  /// Extra facts from the server, for example `problems` (plain reasons) on STUDIO_INVALID.
+  final Map<String, Object?> details;
+
+  /// The plain reasons in `details.problems`, if any.
+  List<String> get problems => [
+    for (final p in (details['problems'] as List? ?? const [])) '$p',
+  ];
 
   bool get isNetwork => code == networkError;
 

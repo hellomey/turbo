@@ -6,6 +6,7 @@ import 'package:hm_design/hm_design.dart';
 import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
+import '../../desk_studio/presentation/studio_screens.dart';
 import '../../desk_ops/presentation/stall_screen.dart';
 import '../../desk_ops/presentation/sticker_codes_screen.dart';
 import '../../sign_in/application/desk_sign_in_controller.dart';
@@ -40,6 +41,7 @@ enum DeskSection {
     Icons.report_gmailerrorred_outlined,
     {'REVIEWER', 'ADMIN'},
   ),
+  studio('Content', 'Studio', Icons.edit_note_rounded, {'CREATOR', 'ADMIN'}),
   examChanges('Operations', 'Exam changes', Icons.event_note_outlined, {
     'OPS',
     'ADMIN',
@@ -62,6 +64,7 @@ enum DeskSection {
     DeskSection.stickers => const StickerCodesScreen(),
     DeskSection.review => const _ReviewHost(),
     DeskSection.corrections => const CorrectionLogScreen(),
+    DeskSection.studio => const StudioScreen(),
     DeskSection.examChanges => const ExamChangesScreen(),
     DeskSection.staff => const StaffScreen(),
   };

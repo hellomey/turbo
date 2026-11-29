@@ -85,6 +85,15 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**reviewReports**](doc//ContentApi.md#reviewreports) | **GET** /v1/desk/review/reports | Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.
 *ContentApi* | [**reviewSummary**](doc//ContentApi.md#reviewsummary) | **GET** /v1/desk/review/summary | Review Desk counts. Role REVIEWER or ADMIN.
 *ContentApi* | [**setReportStatus**](doc//ContentApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
+*ContentApi* | [**studioImport**](doc//ContentApi.md#studioimport) | **POST** /v1/desk/studio/import | Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
+*ContentApi* | [**studioItems**](doc//ContentApi.md#studioitems) | **GET** /v1/desk/studio/items | My questions and lessons, newest first. Role CREATOR or ADMIN.
+*ContentApi* | [**studioLesson**](doc//ContentApi.md#studiolesson) | **GET** /v1/desk/studio/lessons/{lessonId} | One of my lessons for editing. Role CREATOR or ADMIN.
+*ContentApi* | [**studioQuestion**](doc//ContentApi.md#studioquestion) | **GET** /v1/desk/studio/questions/{questionId} | One of my questions for editing. Role CREATOR or ADMIN.
+*ContentApi* | [**studioSaveLesson**](doc//ContentApi.md#studiosavelesson) | **POST** /v1/desk/studio/lessons | Create or edit a lesson draft; submit=true sends it for review. Role CREATOR or ADMIN. Audited.
+*ContentApi* | [**studioSaveQuestion**](doc//ContentApi.md#studiosavequestion) | **POST** /v1/desk/studio/questions | Create (no id) or edit (id, drafts only) a question draft; submit=true sends it for review. Role CREATOR or ADMIN. Audited.
+*ContentApi* | [**studioSubmit**](doc//ContentApi.md#studiosubmit) | **POST** /v1/desk/studio/submit | Send a draft for review. Role CREATOR or ADMIN. Audited.
+*ContentApi* | [**studioSummary**](doc//ContentApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
+*ContentApi* | [**studioTopics**](doc//ContentApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
 *DeskApi* | [**approveExamChange**](doc//DeskApi.md#approveexamchange) | **POST** /v1/desk/exam-changes/{changeId}/approve | Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
 *DeskApi* | [**enrollDeskTotp**](doc//DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
 *DeskApi* | [**getStallStats**](doc//DeskApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
@@ -102,6 +111,15 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**reviewSummary**](doc//DeskApi.md#reviewsummary) | **GET** /v1/desk/review/summary | Review Desk counts. Role REVIEWER or ADMIN.
 *DeskApi* | [**revokeStaffRole**](doc//DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
 *DeskApi* | [**setReportStatus**](doc//DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
+*DeskApi* | [**studioImport**](doc//DeskApi.md#studioimport) | **POST** /v1/desk/studio/import | Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
+*DeskApi* | [**studioItems**](doc//DeskApi.md#studioitems) | **GET** /v1/desk/studio/items | My questions and lessons, newest first. Role CREATOR or ADMIN.
+*DeskApi* | [**studioLesson**](doc//DeskApi.md#studiolesson) | **GET** /v1/desk/studio/lessons/{lessonId} | One of my lessons for editing. Role CREATOR or ADMIN.
+*DeskApi* | [**studioQuestion**](doc//DeskApi.md#studioquestion) | **GET** /v1/desk/studio/questions/{questionId} | One of my questions for editing. Role CREATOR or ADMIN.
+*DeskApi* | [**studioSaveLesson**](doc//DeskApi.md#studiosavelesson) | **POST** /v1/desk/studio/lessons | Create or edit a lesson draft; submit=true sends it for review. Role CREATOR or ADMIN. Audited.
+*DeskApi* | [**studioSaveQuestion**](doc//DeskApi.md#studiosavequestion) | **POST** /v1/desk/studio/questions | Create (no id) or edit (id, drafts only) a question draft; submit=true sends it for review. Role CREATOR or ADMIN. Audited.
+*DeskApi* | [**studioSubmit**](doc//DeskApi.md#studiosubmit) | **POST** /v1/desk/studio/submit | Send a draft for review. Role CREATOR or ADMIN. Audited.
+*DeskApi* | [**studioSummary**](doc//DeskApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
+*DeskApi* | [**studioTopics**](doc//DeskApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
 *DeskApi* | [**verifyDeskTotp**](doc//DeskApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *EconomyApi* | [**checkIn**](doc//EconomyApi.md#checkin) | **POST** /v1/me/check-in | Daily check-in, once per IST day: small XP + Points. Missing a day resets nothing.
 *EconomyApi* | [**getMyProgress**](doc//EconomyApi.md#getmyprogress) | **GET** /v1/me/progress | XP and level (from learning only), Points (never bought) and trophies.
@@ -265,6 +283,7 @@ Class | Method | HTTP request | Description
  - [LeaderboardOptInBody](doc//LeaderboardOptInBody.md)
  - [Lesson](doc//Lesson.md)
  - [LessonCompleteBody](doc//LessonCompleteBody.md)
+ - [LessonDraft](doc//LessonDraft.md)
  - [LessonForReview](doc//LessonForReview.md)
  - [LessonSource](doc//LessonSource.md)
  - [MarkingScheme](doc//MarkingScheme.md)
@@ -318,6 +337,10 @@ Class | Method | HTTP request | Description
  - [PyqPage](doc//PyqPage.md)
  - [Qualification](doc//Qualification.md)
  - [Question](doc//Question.md)
+ - [QuestionDraft](doc//QuestionDraft.md)
+ - [QuestionDraftOptionsInner](doc//QuestionDraftOptionsInner.md)
+ - [QuestionDraftPyq](doc//QuestionDraftPyq.md)
+ - [QuestionDraftSource](doc//QuestionDraftSource.md)
  - [QuestionForReview](doc//QuestionForReview.md)
  - [QuestionForReviewPyq](doc//QuestionForReviewPyq.md)
  - [QuestionForReviewSource](doc//QuestionForReviewSource.md)
@@ -357,8 +380,10 @@ Class | Method | HTTP request | Description
  - [RevokeStaffRoleBody](doc//RevokeStaffRoleBody.md)
  - [RingCounts](doc//RingCounts.md)
  - [Role](doc//Role.md)
+ - [SaveLessonBody](doc//SaveLessonBody.md)
  - [SaveMockAnswersBody](doc//SaveMockAnswersBody.md)
  - [SaveMockAnswersBodyAnswersInner](doc//SaveMockAnswersBodyAnswersInner.md)
+ - [SaveQuestionBody](doc//SaveQuestionBody.md)
  - [SavedMockAnswer](doc//SavedMockAnswer.md)
  - [SectionResult](doc//SectionResult.md)
  - [SessionGranted](doc//SessionGranted.md)
@@ -383,6 +408,17 @@ Class | Method | HTTP request | Description
  - [StatewideRank](doc//StatewideRank.md)
  - [StickerCodeRedeemed](doc//StickerCodeRedeemed.md)
  - [StretchPhase](doc//StretchPhase.md)
+ - [StudioCounts](doc//StudioCounts.md)
+ - [StudioImportBody](doc//StudioImportBody.md)
+ - [StudioImportResult](doc//StudioImportResult.md)
+ - [StudioImportResultErrorsInner](doc//StudioImportResultErrorsInner.md)
+ - [StudioItem](doc//StudioItem.md)
+ - [StudioPage](doc//StudioPage.md)
+ - [StudioSaved](doc//StudioSaved.md)
+ - [StudioSourceKind](doc//StudioSourceKind.md)
+ - [StudioSubmitBody](doc//StudioSubmitBody.md)
+ - [StudioTopics](doc//StudioTopics.md)
+ - [StudioTopicsTopicsInner](doc//StudioTopicsTopicsInner.md)
  - [StudyMap](doc//StudyMap.md)
  - [StudyMapSubjectsInner](doc//StudyMapSubjectsInner.md)
  - [StudyMapTopic](doc//StudyMapTopic.md)
