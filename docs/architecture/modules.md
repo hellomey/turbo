@@ -42,10 +42,9 @@ graph LR
   games --> content
   games --> economy
   games --> liveops
-  squads --> content
-  squads --> economy
   squads --> moderation
   analytics
+  focus
   institutions --> users
   institutions --> exam_hall
   institutions --> readiness
@@ -94,8 +93,9 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`billing`](../../packages/domain/src/modules/billing/MODULE.md) | 3 | 90% | yes | Product, Purchase, Entitlement, Refund, Gift, RazorpayOrder | economy, audit |
 | [`economy`](../../packages/domain/src/modules/economy/MODULE.md) | 3 | 90% | yes | SparksLedger, PointsLedger, TrophyLedger, Cosmetic, UserCosmetic, CheckInTrack, Season, SeasonPassProgress, XpAward, UserTrophy, LeaderboardOptIn | audit, liveops |
 | [`games`](../../packages/domain/src/modules/games/MODULE.md) | 3 | 90% | yes | GameRoom, GameResult, OddsConfig (versioned), League, Trophy, DailySpin, ConfidenceDuel | content, economy, liveops |
-| [`squads`](../../packages/domain/src/modules/squads/MODULE.md) | 3 | 70% | — | Squad, SquadMember, SquadBattle, BattleAttempt, HelpRequest, ChatMessage, SquadGoal | content, economy, moderation |
+| [`squads`](../../packages/domain/src/modules/squads/MODULE.md) | 3 | 70% | — | Squad, SquadMember, ChatMessage, SquadNudge | moderation |
 | [`analytics`](../../packages/domain/src/modules/analytics/MODULE.md) | 4 | 70% | — | AnalyticsEvent (partitioned) | — |
+| [`focus`](../../packages/domain/src/modules/focus/MODULE.md) | 4 | 80% | — | FocusSession, StudyTask, FocusSettings | — |
 | [`institutions`](../../packages/domain/src/modules/institutions/MODULE.md) | 4 | 70% | — | Institution, Seat, Batch | users, exam-hall, readiness, audit |
 | [`liveops`](../../packages/domain/src/modules/liveops/MODULE.md) | 4 | 70% | yes | LiveEvent, FeatureFlag, EmergencySwitch | audit |
 | [`marketplace`](../../packages/domain/src/modules/marketplace/MODULE.md) | 4 | 90% | yes | Creator, CreatorItem, Payout, Publisher, Book, BookOrder | content, billing, audit |

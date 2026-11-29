@@ -4,11 +4,8 @@
   "owns": [
     "Squad",
     "SquadMember",
-    "SquadBattle",
-    "BattleAttempt",
-    "HelpRequest",
     "ChatMessage",
-    "SquadGoal"
+    "SquadNudge"
   ],
   "responsibilities": [
     "Roles (Captain..Member)",
@@ -18,8 +15,6 @@
     "captains never see private scores"
   ],
   "dependsOn": [
-    "content",
-    "economy",
     "moderation"
   ],
   "publishes": [

@@ -35,8 +35,8 @@ async function load(folder: string): Promise<Manifest> {
 const NINETY = ["economy", "billing", "mastery", "exam-hall", "games", "auth"];
 
 describe("module manifests (§34.8, §36, §44)", () => {
-  it("there are 24 business modules, each with a module.json", () => {
-    expect(folders).toHaveLength(24);
+  it("there are 25 business modules (focus added in BOLT-0134), each with a module.json", () => {
+    expect(folders).toHaveLength(25);
   });
 
   it("each manifest's name matches its folder and has the required fields", async () => {

@@ -99,6 +99,8 @@ export interface ModerationStore {
   appealsForUser(userId: string): Promise<AppealRow[]>;
   createAppeal(a: { sanctionId: string; userId: string; message: string; at: Date }): Promise<AppealRow | null>;
   decideAppeal(id: string, status: "upheld" | "overturned", by: string | null, note: string | null, at: Date): Promise<boolean>;
+  /** Target ids of one kind whose case ended in an action other than dismiss. */
+  actionedTargets(kind: string, ids: string[]): Promise<string[]>;
 }
 
 export interface ModerationDeps {
@@ -280,4 +282,9 @@ export async function decideAppeal(d: ModerationDeps, actor: Actor, id: string, 
   if (decision === "overturn") await d.store.liftSanction(a.sanctionId, actor.userId, at);
   await d.audit.record({ actor, action: `moderation.appeal_${decision}`, target: `appeal:${id}`, after: { note } });
   return { id, status: decision === "uphold" ? "upheld" : "overturned" };
+}
+
+/** For owning modules: which of these items a moderator acted on (they hide them). */
+export async function actionedTargets(d: ModerationDeps, kind: string, ids: string[]) {
+  return new Set(ids.length ? await d.store.actionedTargets(kind, ids) : []);
 }

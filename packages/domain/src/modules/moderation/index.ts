@@ -17,6 +17,8 @@ export interface ModerationApi {
   /** For owning modules (squads chat, help requests): they pass the trusted snapshot and author. */
   fileReport(input: Parameters<svc.ModerationStore["fileReport"]>[0]): Promise<{ caseId: string; isNew: boolean }>;
   activeRestrictions(userId: string): Promise<svc.SanctionRow[]>;
+  /** Items of this kind a moderator acted on; the owning module hides them. */
+  actionedTargets(kind: string, ids: string[]): Promise<Set<string>>;
   mySanctions(userId: string): ReturnType<typeof svc.mySanctions>;
   appeal(userId: string, sanctionId: string, message: string): Promise<svc.AppealRow>;
   summary(): ReturnType<typeof svc.summary>;
@@ -46,6 +48,7 @@ export function createModerationModule(
   return {
     fileReport: (i) => svc.fileReport(d, i),
     activeRestrictions: (u) => svc.activeRestrictions(d, u),
+    actionedTargets: (k, ids) => svc.actionedTargets(d, k, ids),
     mySanctions: (u) => svc.mySanctions(d, u),
     appeal: (u, s, m) => svc.appealSanction(d, u, s, m),
     summary: () => svc.summary(d),

@@ -182,6 +182,8 @@ class ApiClient {
           return valueString == 'true' || valueString == '1';
         case 'DateTime':
           return value is DateTime ? value : DateTime.tryParse(value);
+        case 'AddTaskBody':
+          return AddTaskBody.fromJson(value);
         case 'AlertDraft':
           return AlertDraft.fromJson(value);
         case 'AlertDraftBody':
@@ -208,6 +210,10 @@ class ApiClient {
           return AuditEntryView.fromJson(value);
         case 'AuditPage':
           return AuditPage.fromJson(value);
+        case 'ChatMessageView':
+          return ChatMessageView.fromJson(value);
+        case 'ChatPage':
+          return ChatPage.fromJson(value);
         case 'CheckInResult':
           return CheckInResult.fromJson(value);
         case 'CheckInResultAwarded':
@@ -246,6 +252,10 @@ class ApiClient {
           return ContentPack.fromJson(value);
         case 'ContentPackList':
           return ContentPackList.fromJson(value);
+        case 'CreateSquadBody':
+          return CreateSquadBody.fromJson(value);
+        case 'CurrentFocus':
+          return CurrentFocus.fromJson(value);
         case 'DailySpinResult':
           return DailySpinResult.fromJson(value);
         case 'DailySpinState':
@@ -336,6 +346,8 @@ class ApiClient {
           return ExpoChallengeResult.fromJson(value);
         case 'ExpoChallengeResultResultsInner':
           return ExpoChallengeResultResultsInner.fromJson(value);
+        case 'FinishFocusBody':
+          return FinishFocusBody.fromJson(value);
         case 'FlagSet':
           return FlagSet.fromJson(value);
         case 'FlagsView':
@@ -344,6 +356,20 @@ class ApiClient {
           return FlagsViewFlagsInner.fromJson(value);
         case 'FlagsViewSwitchesInner':
           return FlagsViewSwitchesInner.fromJson(value);
+        case 'FocusGoal':
+          return FocusGoal.fromJson(value);
+        case 'FocusGoalBody':
+          return FocusGoalBody.fromJson(value);
+        case 'FocusSession':
+          return FocusSession.fromJson(value);
+        case 'FocusStats':
+          return FocusStats.fromJson(value);
+        case 'FocusStatsDaysInner':
+          return FocusStatsDaysInner.fromJson(value);
+        case 'FocusStatsExamsInner':
+          return FocusStatsExamsInner.fromJson(value);
+        case 'FocusStatsSubjectsInner':
+          return FocusStatsSubjectsInner.fromJson(value);
         case 'GameRules':
           return GameRules.fromJson(value);
         case 'GameRulesDailySpin':
@@ -362,6 +388,8 @@ class ApiClient {
           return GuestSessionBody.fromJson(value);
         case 'HealthResponse':
           return HealthResponse.fromJson(value);
+        case 'JoinSquadBody':
+          return JoinSquadBody.fromJson(value);
         case 'LampRing':
           return LampRing.fromJson(value);
         case 'LeaderboardEntry':
@@ -470,6 +498,14 @@ class ApiClient {
           return MyTicketThread.fromJson(value);
         case 'MyTickets':
           return MyTickets.fromJson(value);
+        case 'NudgeBody':
+          return NudgeBody.fromJson(value);
+        case 'NudgeList':
+          return NudgeList.fromJson(value);
+        case 'NudgeListItemsInner':
+          return NudgeListItemsInner.fromJson(value);
+        case 'Ok':
+          return Ok.fromJson(value);
         case 'OkResponse':
           return OkResponse.fromJson(value);
         case 'OpenTicketBody':
@@ -504,6 +540,8 @@ class ApiClient {
           return PlanItemKindTypeTransformer().decode(value);
         case 'PlanItemStatus':
           return PlanItemStatusTypeTransformer().decode(value);
+        case 'PostChatBody':
+          return PostChatBody.fromJson(value);
         case 'PracticeAnswerBody':
           return PracticeAnswerBody.fromJson(value);
         case 'PracticeAnswerResult':
@@ -592,6 +630,8 @@ class ApiClient {
           return RelightQueue.fromJson(value);
         case 'ReplyDeleted':
           return ReplyDeleted.fromJson(value);
+        case 'ReportChatBody':
+          return ReportChatBody.fromJson(value);
         case 'ReportStatus':
           return ReportStatusTypeTransformer().decode(value);
         case 'ReportStatusBody':
@@ -654,6 +694,8 @@ class ApiClient {
           return SetFlagBody.fromJson(value);
         case 'SetSwitchBody':
           return SetSwitchBody.fromJson(value);
+        case 'ShowStudyingBody':
+          return ShowStudyingBody.fromJson(value);
         case 'SiteChangeAck':
           return SiteChangeAck.fromJson(value);
         case 'SiteChangeWebhookBody':
@@ -662,6 +704,18 @@ class ApiClient {
           return SpecialCategoryTypeTransformer().decode(value);
         case 'SpinPrize':
           return SpinPrize.fromJson(value);
+        case 'Squad':
+          return Squad.fromJson(value);
+        case 'SquadDetail':
+          return SquadDetail.fromJson(value);
+        case 'SquadList':
+          return SquadList.fromJson(value);
+        case 'SquadMemberView':
+          return SquadMemberView.fromJson(value);
+        case 'SquadRanking':
+          return SquadRanking.fromJson(value);
+        case 'SquadRankingItemsInner':
+          return SquadRankingItemsInner.fromJson(value);
         case 'StaffList':
           return StaffList.fromJson(value);
         case 'StaffMember':
@@ -682,6 +736,8 @@ class ApiClient {
           return StallStatsRecentRedemptionsInner.fromJson(value);
         case 'StartCheckBody':
           return StartCheckBody.fromJson(value);
+        case 'StartFocusBody':
+          return StartFocusBody.fromJson(value);
         case 'StartMockBody':
           return StartMockBody.fromJson(value);
         case 'StartPracticeBody':
@@ -724,6 +780,8 @@ class ApiClient {
           return StudyMapSubjectsInner.fromJson(value);
         case 'StudyMapTopic':
           return StudyMapTopic.fromJson(value);
+        case 'StudyTask':
+          return StudyTask.fromJson(value);
         case 'SubmitCheckBody':
           return SubmitCheckBody.fromJson(value);
         case 'SubmitDuelBody':
@@ -762,6 +820,8 @@ class ApiClient {
           return SyncBatchBody.fromJson(value);
         case 'SyncBatchResult':
           return SyncBatchResult.fromJson(value);
+        case 'TaskList':
+          return TaskList.fromJson(value);
         case 'TextbookRef':
           return TextbookRef.fromJson(value);
         case 'Ticket':
@@ -798,6 +858,8 @@ class ApiClient {
           return UpdateMeBody.fromJson(value);
         case 'UpdatePlanItemBody':
           return UpdatePlanItemBody.fromJson(value);
+        case 'UpdateTaskBody':
+          return UpdateTaskBody.fromJson(value);
         case 'UserExams':
           return UserExams.fromJson(value);
         case 'UserExamsBody':

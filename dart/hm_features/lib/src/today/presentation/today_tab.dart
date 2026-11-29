@@ -21,6 +21,7 @@ class TodayTab extends ConsumerWidget {
     super.key,
     required this.onOpenStudyMap,
     this.onOpenExamHall,
+    this.onOpenFocus,
     this.onOpenPlan,
     this.onSetUpPlan,
     this.onStartItem,
@@ -48,6 +49,9 @@ class TodayTab extends ConsumerWidget {
 
   /// Opens the Exam Hall (§10.6). Hidden when null.
   final VoidCallback? onOpenExamHall;
+
+  /// Opens the Study Timer (BOLT-0134). Hidden when null.
+  final VoidCallback? onOpenFocus;
 
   /// Opens My Plan. Hidden when null.
   final VoidCallback? onOpenPlan;
@@ -87,6 +91,7 @@ class TodayTab extends ConsumerWidget {
       calm: calm,
       onOpenStudyMap: onOpenStudyMap,
       onOpenExamHall: onOpenExamHall,
+      onOpenFocus: onOpenFocus,
       onOpenPlan: onOpenPlan,
       onSetUpPlan: onSetUpPlan,
       onStartItem: onStartItem,
@@ -129,6 +134,7 @@ class TodayBody extends StatelessWidget {
     this.calm = false,
     this.live = false,
     this.onOpenExamHall,
+    this.onOpenFocus,
     this.onOpenPlan,
     this.onSetUpPlan,
     this.onStartItem,
@@ -151,6 +157,9 @@ class TodayBody extends StatelessWidget {
   final bool live;
   final VoidCallback onOpenStudyMap;
   final VoidCallback? onOpenExamHall;
+
+  /// Opens the Study Timer (BOLT-0134). Hidden when null.
+  final VoidCallback? onOpenFocus;
   final VoidCallback? onOpenPlan;
 
   /// Opens plan setup when the user has no plan yet.
@@ -454,6 +463,17 @@ class TodayBody extends StatelessWidget {
             pic: HmPic.meyCalendar,
             title: 'My Plan',
             line: 'The next 14 days',
+          ),
+        ),
+      if (onOpenFocus != null)
+        HmBentoTile(
+          key: const Key('today-open-focus'),
+          semanticLabel: 'Open the Study Timer',
+          onTap: onOpenFocus,
+          child: const _TileLink(
+            pic: HmPic.meyCalendar,
+            title: 'Study Timer',
+            line: 'Focus, plan, stats',
           ),
         ),
       if (onOpenExamHall != null)

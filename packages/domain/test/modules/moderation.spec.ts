@@ -85,6 +85,7 @@ function setup() {
       appeals.set(row.id, row);
       return row;
     },
+    actionedTargets: async (kind, ids) => [...cases.values()].filter((c) => c.targetKind === kind && ids.includes(c.targetId) && c.status === "actioned").map((c) => c.targetId),
     decideAppeal: async (id, status, _by, note, at) => {
       const a = appeals.get(id);
       if (!a || a.status !== "open") return false;

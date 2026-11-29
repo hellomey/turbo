@@ -21,12 +21,20 @@ class ProfileTab extends ConsumerWidget {
     this.onOpenLeaderboard,
     this.onOpenPlan,
     this.onOpenSquad,
+    this.onOpenFocus,
+    this.onOpenHelp,
+    this.onOpenLimits,
   });
+
+  /// Study Timer, Help, and Warnings and appeals (BOLT-0132, BOLT-0134). Hidden when null.
+  final VoidCallback? onOpenFocus;
+  final VoidCallback? onOpenHelp;
+  final VoidCallback? onOpenLimits;
 
   /// Opens My Plan. Hidden when null.
   final VoidCallback? onOpenPlan;
 
-  /// Opens Squads (coming soon). Hidden when null.
+  /// Opens Squads. Hidden when null.
   final VoidCallback? onOpenSquad;
 
   /// Profile links (§10.5 Profile: Readiness Meter, reports, Exam Alerts, settings). Hidden when null.
@@ -78,7 +86,15 @@ class ProfileTab extends ConsumerWidget {
       Icons.confirmation_number_outlined,
       onOpenSticker,
     ),
+    ('profile-focus', 'Study Timer', Icons.timer_outlined, onOpenFocus),
     ('profile-squad', 'Squads', Icons.groups_outlined, onOpenSquad),
+    ('profile-help', 'Help', Icons.support_agent_outlined, onOpenHelp),
+    (
+      'profile-limits',
+      'Warnings and appeals',
+      Icons.shield_outlined,
+      onOpenLimits,
+    ),
   ].where((l) => l.$4 != null).map((l) => (l.$1, l.$2, l.$3, l.$4!)).toList();
 
   @override
