@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
-import '../../desk_ops/presentation/exam_changes_screen.dart';
-import '../../desk_ops/presentation/sticker_codes_screen.dart';
-import '../../desk_ops/presentation/stall_screen.dart';
 import '../../desk_admin/presentation/staff_screen.dart';
+import '../../desk_ops/presentation/exam_changes_screen.dart';
+import '../../desk_ops/presentation/stall_screen.dart';
+import '../../desk_ops/presentation/sticker_codes_screen.dart';
 import '../../sign_in/application/desk_sign_in_controller.dart';
+import 'desk_dashboard.dart';
+import 'desk_ui.dart';
 
 /// Plain-English role names (§16).
 const deskRoleLabels = {
@@ -20,129 +23,435 @@ const deskRoleLabels = {
   'ADMIN': 'Admin',
 };
 
-/// The eight Desk areas (§15). Built in Phase 4; the server decides access.
-const deskAreas = [
-  ('Support Desk', 'Reply to help tickets.', Icons.support_agent),
-  ('Moderation Desk', 'Act on reports.', Icons.shield_outlined),
-  ('Review Desk', 'Check questions and lessons.', Icons.fact_check_outlined),
-  ('Ops Desk', 'Exam data, alerts and events.', Icons.event_note_outlined),
-  ('Admin Desk', 'Staff and roles.', Icons.admin_panel_settings_outlined),
-  ('Institution Desk', 'Students, seats and mocks.', Icons.school_outlined),
-  ('Studio', 'Create and upload content.', Icons.edit_note_outlined),
-  (
-    'Partner Desk',
-    'Catalogue, stock and orders.',
-    Icons.local_shipping_outlined,
-  ),
-];
+/// A Desk section in the sidebar. [roles] empty means every Desk role. The server checks the role again on every call.
+enum DeskSection {
+  home('Overview', 'Home', Icons.home_outlined, {}),
+  stall('Stall', 'Stall', Icons.storefront_outlined, {
+    'OPS',
+    'ADMIN',
+    'SUPPORT_AGENT',
+  }),
+  stickers('Stall', 'Sticker codes', Icons.verified_outlined, stickerCodeRoles),
+  examChanges('Operations', 'Exam changes', Icons.event_note_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
+  staff('Admin', 'Staff and roles', Icons.group_outlined, {'ADMIN'});
 
-/// Stall sticker check (CLAUDE.md section 8). Shown first, and only to roles in [stickerCodeRoles].
-/// Stall dashboard (BOLT-0122): counts, stickers given and the weekly board.
-const stallArea = (
-  'Stall',
-  "Expo counts, stickers given and this week's leaderboard.",
-  Icons.storefront_outlined,
+  const DeskSection(this.group, this.label, this.icon, this.roles);
+  final String group;
+  final String label;
+  final IconData icon;
+  final Set<String> roles;
+
+  bool openTo(List<String> held) => roles.isEmpty
+      ? held.any(deskRoleLabels.containsKey)
+      : held.any(roles.contains);
+
+  Widget build() => switch (this) {
+    DeskSection.home => const DeskDashboard(),
+    DeskSection.stall => const StallScreen(),
+    DeskSection.stickers => const StickerCodesScreen(),
+    DeskSection.examChanges => const ExamChangesScreen(),
+    DeskSection.staff => const StaffScreen(),
+  };
+}
+
+class DeskSectionNotifier extends Notifier<DeskSection> {
+  @override
+  DeskSection build() => DeskSection.home;
+  void go(DeskSection s) => state = s;
+}
+
+/// The open Desk section. Pages switch sections through this, so the sidebar always matches.
+final deskSectionProvider = NotifierProvider<DeskSectionNotifier, DeskSection>(
+  DeskSectionNotifier.new,
 );
 
-const stickerCodesArea = (
-  'Sticker codes',
-  "Check a visitor's code and give one sticker.",
-  Icons.verified_outlined,
-);
-
+/// Desk shell (design/ui/desk): sidebar, header and the open section. The sidebar becomes an icon rail on tablets
+/// and a drawer on phones. Only sections the signed-in roles can open are listed.
 class DeskHome extends ConsumerWidget {
   const DeskHome({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(deskSignInProvider);
-    final me = state.me;
-    final text = Theme.of(context).textTheme;
+    final me = ref.watch(deskSignInProvider).me;
     final held = me?.roles ?? const <String>[];
-    // Areas that are built, and who may open them. The server checks the role again on every call.
-    final open = <String, Widget Function()>{
-      if (held.contains('ADMIN')) 'Admin Desk': () => const StaffScreen(),
-      if (held.contains('OPS') || held.contains('ADMIN'))
-        'Ops Desk': () => const ExamChangesScreen(),
-      if (held.any(stickerCodeRoles.contains))
-        stallArea.$1: () => const StallScreen(),
-      if (held.any(stickerCodeRoles.contains))
-        stickerCodesArea.$1: () => const StickerCodesScreen(),
-    };
-    final roles = [
-      for (final r in me?.roles ?? const <String>[])
-        if (deskRoleLabels.containsKey(r)) deskRoleLabels[r]!,
+    final sections = [
+      for (final s in DeskSection.values)
+        if (s.openTo(held)) s,
     ];
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('HeyMey Desk'),
-        actions: [
-          TextButton(
-            key: const Key('desk-logout'),
-            onPressed: ref.read(deskSignInProvider.notifier).logout,
-            child: const Text('Log out'),
-          ),
-          const SizedBox(width: 8),
-        ],
+    var current = ref.watch(deskSectionProvider);
+    if (!sections.contains(current)) current = DeskSection.home;
+    final width = MediaQuery.sizeOf(context).width;
+    final mode = width >= DeskBreak.sidebar
+        ? _NavMode.full
+        : width >= DeskBreak.rail
+        ? _NavMode.rail
+        : _NavMode.drawer;
+    final nav = _Sidebar(
+      sections: sections,
+      current: current,
+      compact: mode == _NavMode.rail,
+      email: me?.email ?? '',
+      roles: [
+        for (final r in held)
+          if (deskRoleLabels[r] != null) deskRoleLabels[r]!,
+      ],
+      onSelect: (s) {
+        ref.read(deskSectionProvider.notifier).go(s);
+        if (mode == _NavMode.drawer) Navigator.of(context).maybePop();
+      },
+    );
+    return Theme(
+      data: Theme.of(context).copyWith(
+        scaffoldBackgroundColor: DeskColors.bg,
+        colorScheme: Theme.of(context).colorScheme.copyWith(
+          primary: DeskColors.amber,
+          onPrimary: const Color(0xFF2B1A05),
+          surface: DeskColors.surface,
+        ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text('Signed in as ${me?.email ?? ''}', style: text.bodyLarge),
-          const SizedBox(height: 4),
-          Text(
-            roles.isEmpty
-                ? 'Your role: none'
-                : 'Your role: ${roles.join(', ')}',
-            key: const Key('desk-roles'),
-            style: text.titleMedium,
-          ),
-          const SizedBox(height: 24),
-          LayoutBuilder(
-            builder: (context, c) {
-              final columns = (c.maxWidth / 280).floor().clamp(1, 4);
-              return GridView.count(
-                crossAxisCount: columns,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.8,
+      child: Scaffold(
+        backgroundColor: DeskColors.bg,
+        drawer: mode == _NavMode.drawer
+            ? Drawer(backgroundColor: DeskColors.bg, width: 280, child: nav)
+            : null,
+        body: Row(
+          children: [
+            if (mode != _NavMode.drawer) nav,
+            Expanded(
+              child: Column(
                 children: [
-                  for (final (title, body, icon) in [
-                    if (open.containsKey(stallArea.$1)) stallArea,
-                    if (open.containsKey(stickerCodesArea.$1)) stickerCodesArea,
-                    ...deskAreas,
-                  ])
-                    HmCard(
-                      semanticLabel: open.containsKey(title)
-                          ? '$title. Open.'
-                          : '$title. Coming in a later update.',
-                      onTap: open.containsKey(title)
-                          ? () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => open[title]!(),
-                              ),
-                            )
-                          : null,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(icon),
-                          const SizedBox(height: 8),
-                          Text(title, style: text.titleMedium),
-                          Text(body, style: text.bodySmall),
-                          const Spacer(),
-                          Text(
-                            open.containsKey(title) ? 'Open' : 'Coming soon',
-                            style: text.labelMedium,
-                          ),
-                        ],
+                  _Header(section: current, showMenu: mode == _NavMode.drawer),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      child: KeyedSubtree(
+                        key: ValueKey(current),
+                        child: current.build(),
                       ),
                     ),
+                  ),
                 ],
-              );
-            },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _NavMode { full, rail, drawer }
+
+class _Sidebar extends StatelessWidget {
+  const _Sidebar({
+    required this.sections,
+    required this.current,
+    required this.compact,
+    required this.email,
+    required this.roles,
+    required this.onSelect,
+  });
+
+  final List<DeskSection> sections;
+  final DeskSection current;
+  final bool compact;
+  final String email;
+  final List<String> roles;
+  final ValueChanged<DeskSection> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = <String, List<DeskSection>>{};
+    for (final s in sections) {
+      (groups[s.group] ??= []).add(s);
+    }
+    return Container(
+      width: compact ? 76 : 260,
+      decoration: const BoxDecoration(
+        color: DeskColors.bg,
+        border: Border(right: BorderSide(color: DeskColors.border)),
+      ),
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(compact ? 0 : 22, 22, 12, 18),
+              child: Row(
+                mainAxisAlignment: compact
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.start,
+                children: [
+                  const HmPicture(HmPic.logo, width: 34, height: 34),
+                  if (!compact) ...[
+                    const SizedBox(width: 10),
+                    const Text(
+                      'HeyMey',
+                      style: TextStyle(
+                        color: DeskColors.amber,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Container(
+                      width: 1,
+                      height: 22,
+                      margin: const EdgeInsets.symmetric(horizontal: 10),
+                      color: DeskColors.border,
+                    ),
+                    const Text(
+                      'Desk',
+                      style: TextStyle(
+                        color: DeskColors.text,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 16),
+                children: [
+                  for (final g in groups.entries) ...[
+                    if (!compact && g.key != 'Overview')
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 14, 0, 6),
+                        child: Text(
+                          g.key,
+                          style: const TextStyle(
+                            color: DeskColors.muted,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      )
+                    else if (compact)
+                      const SizedBox(height: 8),
+                    for (final s in g.value)
+                      _NavItem(
+                        section: s,
+                        active: s == current,
+                        compact: compact,
+                        onTap: () => onSelect(s),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+            Container(
+              margin: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: DeskColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: DeskColors.border),
+              ),
+              child: compact
+                  ? Tooltip(
+                      message: email,
+                      child: _Initial(email: email),
+                    )
+                  : Row(
+                      children: [
+                        _Initial(email: email),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                email,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: DeskColors.text,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                roles.isEmpty
+                                    ? 'Your role: none'
+                                    : 'Your role: ${roles.join(', ')}',
+                                key: const Key('desk-roles'),
+                                style: const TextStyle(
+                                  color: DeskColors.muted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Initial extends StatelessWidget {
+  const _Initial({required this.email});
+  final String email;
+  @override
+  Widget build(BuildContext context) => CircleAvatar(
+    radius: 18,
+    backgroundColor: DeskColors.amber,
+    child: Text(
+      email.isEmpty ? '?' : email[0].toUpperCase(),
+      style: const TextStyle(
+        color: Color(0xFF2B1A05),
+        fontWeight: FontWeight.w900,
+      ),
+    ),
+  );
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.section,
+    required this.active,
+    required this.compact,
+    required this.onTap,
+  });
+  final DeskSection section;
+  final bool active;
+  final bool compact;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? DeskColors.amber : DeskColors.text;
+    final item = AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: active ? const Color(0x2EF5A524) : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: active ? const Color(0xB3F5A524) : Colors.transparent,
+        ),
+        boxShadow: active
+            ? const [BoxShadow(color: Color(0x33F5A524), blurRadius: 14)]
+            : null,
+      ),
+      child: Row(
+        mainAxisAlignment: compact
+            ? MainAxisAlignment.center
+            : MainAxisAlignment.start,
+        children: [
+          Icon(section.icon, size: 21, color: color),
+          if (!compact) ...[
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                section.label,
+                style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+    return Semantics(
+      selected: active,
+      button: true,
+      label: section.label,
+      child: Tooltip(
+        message: compact ? section.label : '',
+        child: InkWell(
+          key: Key('nav-${section.name}'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: item,
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends ConsumerWidget {
+  const _Header({required this.section, required this.showMenu});
+  final DeskSection section;
+  final bool showMenu;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final staging =
+        ref.watch(apiConfigProvider).baseUrl.contains('staging') ||
+        ref.watch(apiConfigProvider).baseUrl.contains('localhost');
+    return Container(
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: DeskColors.border)),
+      ),
+      child: Row(
+        children: [
+          if (showMenu)
+            Builder(
+              builder: (c) => IconButton(
+                key: const Key('desk-menu'),
+                tooltip: 'Menu',
+                icon: const Icon(Icons.menu_rounded, color: DeskColors.text),
+                onPressed: () => Scaffold.of(c).openDrawer(),
+              ),
+            ),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  if (!showMenu)
+                    TextSpan(
+                      text: '${section.group}  /  ',
+                      style: const TextStyle(color: DeskColors.muted),
+                    ),
+                  TextSpan(
+                    text: section.label,
+                    style: const TextStyle(
+                      color: DeskColors.text,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 17),
+            ),
+          ),
+          DeskChip(
+            staging ? 'Staging' : 'Production',
+            color: staging ? DeskColors.info : DeskColors.danger,
+            solid: true,
+          ),
+          const SizedBox(width: 12),
+          TextButton.icon(
+            key: const Key('desk-logout'),
+            onPressed: ref.read(deskSignInProvider.notifier).logout,
+            icon: const Icon(
+              Icons.logout_rounded,
+              size: 18,
+              color: DeskColors.danger,
+            ),
+            label: Text(
+              MediaQuery.sizeOf(context).width < 480 ? '' : 'Log out',
+              style: const TextStyle(
+                color: DeskColors.danger,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
         ],
       ),

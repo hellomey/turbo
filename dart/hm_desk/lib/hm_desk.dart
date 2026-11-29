@@ -11,6 +11,8 @@ export 'src/desk_studio/desk_studio.dart';
 export 'src/desk_partner/desk_partner.dart';
 
 export 'src/home/presentation/desk_home.dart';
+export 'src/home/presentation/desk_dashboard.dart';
+export 'src/home/presentation/desk_ui.dart';
 export 'src/sign_in/application/desk_sign_in_controller.dart';
 export 'src/sign_in/data/desk_auth_repository.dart';
 export 'src/sign_in/presentation/desk_sign_in_flow.dart';

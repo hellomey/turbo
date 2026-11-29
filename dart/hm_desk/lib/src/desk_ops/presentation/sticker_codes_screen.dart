@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../home/presentation/desk_ui.dart';
+
 /// Roles that may redeem sticker codes. The server checks again on every call.
 const stickerCodeRoles = {'OPS', 'ADMIN', 'SUPPORT_AGENT'};
 
@@ -72,77 +74,87 @@ class _StickerCodesScreenState extends ConsumerState<StickerCodesScreen> {
     final text = Theme.of(context).textTheme;
     final result = _result;
     final hm = context.hm;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sticker codes')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text(
-            'Type the code from the visitor\'s phone, for example HM-7KQX. '
-            'Each code gets one sticker.',
-            style: text.bodyLarge,
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            key: const Key('sticker-code-input'),
-            controller: _code,
-            textCapitalization: TextCapitalization.characters,
-            autocorrect: false,
-            decoration: const InputDecoration(
-              labelText: 'Sticker code',
-              hintText: 'HM-7KQX',
-            ),
-            onSubmitted: (_) => _check(),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            key: const Key('sticker-code-redeem'),
-            onPressed: _busy ? null : _check,
-            child: Text(_busy ? 'Checking...' : 'Check and redeem'),
-          ),
-          const SizedBox(height: 24),
-          if (result != null)
-            Semantics(
-              liveRegion: true,
-              child: Container(
-                key: const Key('sticker-code-result'),
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: result.give ? hm.successTint : hm.errorTint,
-                  border: Border.all(
-                    color: result.give ? hm.success : hm.error,
-                    width: 2,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
+    return DeskPage(
+      title: 'Sticker codes',
+      subtitle:
+          "Type the code from the visitor's phone, for example HM-7KQX. Each code gets one sticker.",
+      pic: HmPic.meyThumbs,
+      children: [
+        DeskCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                key: const Key('sticker-code-input'),
+                controller: _code,
+                textCapitalization: TextCapitalization.characters,
+                autocorrect: false,
+                autofocus: true,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 4,
+                  color: DeskColors.text,
                 ),
-                child: Row(
-                  children: [
-                    Icon(
-                      result.give ? Icons.check_circle : Icons.cancel,
-                      color: result.give ? hm.success : hm.error,
-                      size: 48,
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        result.message,
-                        style:
-                            (result.give
-                                    ? text.headlineMedium
-                                    : text.titleMedium)
-                                ?.copyWith(
-                                  color: result.give
-                                      ? hm.onSuccessTint
-                                      : hm.onErrorTint,
-                                ),
-                      ),
-                    ),
-                  ],
+                decoration: const InputDecoration(
+                  labelText: 'Sticker code',
+                  hintText: 'HM-7KQX',
                 ),
+                onSubmitted: (_) => _check(),
               ),
-            ),
-        ],
-      ),
+              const SizedBox(height: 16),
+              DeskButton(
+                key: const Key('sticker-code-redeem'),
+                label: _busy ? 'Checking...' : 'Check and redeem',
+                busy: _busy,
+                onPressed: _check,
+              ),
+              const SizedBox(height: 24),
+              if (result != null)
+                Semantics(
+                  liveRegion: true,
+                  child: Container(
+                    key: const Key('sticker-code-result'),
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: result.give ? hm.successTint : hm.errorTint,
+                      border: Border.all(
+                        color: result.give ? hm.success : hm.error,
+                        width: 2,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          result.give ? Icons.check_circle : Icons.cancel,
+                          color: result.give ? hm.success : hm.error,
+                          size: 48,
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            result.message,
+                            style:
+                                (result.give
+                                        ? text.headlineMedium
+                                        : text.titleMedium)
+                                    ?.copyWith(
+                                      color: result.give
+                                          ? hm.onSuccessTint
+                                          : hm.onErrorTint,
+                                    ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

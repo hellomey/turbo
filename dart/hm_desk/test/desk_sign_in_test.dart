@@ -75,7 +75,14 @@ Future<void> pumpDesk(WidgetTester tester, FakeDeskAuth fake) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [deskAuthRepositoryProvider.overrideWithValue(fake)],
+      overrides: [
+        deskAuthRepositoryProvider.overrideWithValue(fake),
+        dashboardStallProvider.overrideWith(
+          (_) async => {'challengesStarted': 3, 'challengesPassed': 2},
+        ),
+        pendingExamChangesProvider.overrideWith((_) async => []),
+        staffListProvider.overrideWith((_) async => []),
+      ],
       retry: (_, _) => null,
       child: MaterialApp(theme: HmTheme.dark(), home: const DeskSignInFlow()),
     ),
@@ -134,9 +141,8 @@ void main() {
       expect(fake.calls, contains('totp:chal:654321'));
       expect(find.byType(DeskHome), findsOneWidget);
       expect(find.text('Your role: Reviewer'), findsOneWidget);
-      for (final area in deskAreas) {
-        expect(find.text(area.$1), findsOneWidget);
-      }
+      expect(find.byKey(const Key('nav-home')), findsOneWidget);
+      expect(find.byKey(const Key('nav-staff')), findsNothing);
     },
   );
 
