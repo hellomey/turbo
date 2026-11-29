@@ -43,6 +43,8 @@ describe("contract", () => {
       // BOLT-0014: machine caller (changedetection.io) cannot send an Idempotency-Key; each (watchUuid, changeId)
       // is stored once and a replay gets 409 WEBHOOK_REPLAYED (U-exams logical design, Contract).
       "/v1/webhooks/changedetection",
+      // BOLT-0136: machine caller (papers service) upserts by official URL, so a repeat changes nothing.
+      "/v1/internal/papers",
     ]);
   });
 });
