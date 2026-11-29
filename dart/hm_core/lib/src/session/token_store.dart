@@ -53,15 +53,47 @@ class FlutterSecureKeyValue implements SecureKeyValue {
 
   final FlutterSecureStorage _storage;
 
-  @override
-  Future<String?> read(String key) => _storage.read(key: key);
+  /// Android Keystore can fail after a reinstall (old encrypted data restored). A read that fails or takes too long
+  /// is treated as "nothing saved" and the broken entry is removed, so sign-in never waits for ever.
+  static const _limit = Duration(seconds: 4);
 
   @override
-  Future<void> write(String key, String value) =>
-      _storage.write(key: key, value: value);
+  Future<String?> read(String key) async {
+    try {
+      return await _storage.read(key: key).timeout(_limit);
+    } on Object {
+      try {
+        await _storage.delete(key: key).timeout(_limit);
+      } on Object {
+        // Nothing more we can do; carry on signed out.
+      }
+      return null;
+    }
+  }
 
   @override
-  Future<void> delete(String key) => _storage.delete(key: key);
+  Future<void> write(String key, String value) async {
+    try {
+      await _storage.write(key: key, value: value).timeout(_limit);
+    } on Object {
+      // Try once more from a clean slate; if that fails too, the session lives in memory for this run.
+      try {
+        await _storage.delete(key: key).timeout(_limit);
+        await _storage.write(key: key, value: value).timeout(_limit);
+      } on Object {
+        return;
+      }
+    }
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    try {
+      await _storage.delete(key: key).timeout(_limit);
+    } on Object {
+      return;
+    }
+  }
 }
 
 class MemoryKeyValue implements SecureKeyValue {
