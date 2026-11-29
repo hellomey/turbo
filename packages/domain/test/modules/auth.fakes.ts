@@ -118,14 +118,37 @@ export class MemConsents implements ConsentRepository {
 }
 
 export class MemRoles implements RoleRepository {
-  rows: { userId: string; role: Role; grantedBy: string }[] = [];
+  rows: { userId: string; role: Role; grantedBy: string; grantedAt?: Date }[] = [];
+  /** email -> userId, for Admin Desk grants by email. */
+  emails = new Map<string, string>();
   async activeRoles(userId: string) {
     return this.rows.filter((r) => r.userId === userId).map((r) => r.role);
   }
   async grantIfAbsent(input: { userId: string; role: Role; grantedBy: string }) {
     if (this.rows.some((r) => r.userId === input.userId && r.role === input.role)) return false;
-    this.rows.push(input);
+    this.rows.push({ ...input, grantedAt: new Date("2026-11-29T00:00:00Z") });
     return true;
+  }
+  async listStaff(deskRoles: readonly Role[]) {
+    const byUser = new Map<string, { role: Role; grantedAt: Date }[]>();
+    for (const r of this.rows) {
+      if (!deskRoles.includes(r.role)) continue;
+      byUser.set(r.userId, [...(byUser.get(r.userId) ?? []), { role: r.role, grantedAt: r.grantedAt ?? new Date(0) }]);
+    }
+    const emailOf = new Map([...this.emails].map(([e, id]) => [id, e]));
+    return [...byUser].map(([userId, roles]) => ({ userId, email: emailOf.get(userId) ?? null, roles }));
+  }
+  async userIdForEmail(email: string) {
+    if (!this.emails.has(email)) this.emails.set(email, randomUUID());
+    return this.emails.get(email) ?? null;
+  }
+  async revoke(userId: string, role: Role) {
+    const before = this.rows.length;
+    this.rows = this.rows.filter((r) => !(r.userId === userId && r.role === role));
+    return this.rows.length < before;
+  }
+  async countActive(role: Role) {
+    return this.rows.filter((r) => r.role === role).length;
   }
 }
 
@@ -237,6 +260,9 @@ export function memAuthRepos() {
       async find(userId) {
         const t = twoFactors.get(userId);
         return t ? { ...t } : null;
+      },
+      async remove(userId) {
+        return twoFactors.delete(userId);
       },
       async savePending(userId, secretEnc, at, replaceIfCreatedBefore) {
         const t = twoFactors.get(userId);

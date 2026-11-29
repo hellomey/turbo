@@ -346,8 +346,10 @@ async function consumeChallenge(d: AuthDeps, ch: ChallengeClaims, now: Date): Pr
 /**
  * First Desk sign-in: issue a pending authenticator secret (§15, §38 step 5). Does NOT consume the challenge (the
  * user verifies the first code with it). Interim rules until the enrollment ceremony is decided (SEC-M4,
- * D-2026-10-20-20): a confirmed authenticator is never replaced, a pending one younger than 10 minutes is not
- * replaced (so nobody can race the real user), and every call is audited.
+ * D-2026-10-20-20): a confirmed authenticator is never replaced, and a pending one younger than 10 minutes is not
+ * replaced either. If the same person comes back within those 10 minutes (a reload, a lost tab) they get the same
+ * pending secret again (BOLT-0124): they have just passed the email code, so this only helps the real user finish.
+ * Every call is audited.
  */
 export async function enrollDeskTotp(
   d: AuthDeps,
@@ -364,14 +366,34 @@ export async function enrollDeskTotp(
     await d.audit.record({ actor: who, action: "auth.desk_totp_enroll_refused", target, after: { reason: "already_set_up" } });
     throw new DomainError("FORBIDDEN", { reason: "authenticator already set up" });
   }
-  const secret = d.totp.generateSecret();
   const replaceIfCreatedBefore = new Date(now.getTime() - AUTH_POLICY.totpPendingProtectMs);
+  if (existing && !existing.confirmedAt && existing.createdAt.getTime() > replaceIfCreatedBefore.getTime()) {
+    try {
+      const pending = d.secretBox.open(existing.secretEnc, user.id).plain;
+      await d.audit.record({ actor: who, action: "auth.desk_totp_enroll_resumed", target });
+      return { otpauthUri: d.totp.uri(user.email ?? user.id, pending), secret: pending };
+    } catch {
+      // Unreadable (wrong key or tampered): fall through, it is refused below and may be replaced after 10 minutes.
+    }
+  }
+  const secret = d.totp.generateSecret();
   if (!(await d.repos.twoFactors.savePending(user.id, d.secretBox.seal(secret, user.id), now, replaceIfCreatedBefore))) {
     await d.audit.record({ actor: who, action: "auth.desk_totp_enroll_refused", target, after: { reason: "pending_recent" } });
     throw new DomainError("FORBIDDEN", { reason: "authenticator set-up already started; try again in 10 minutes" });
   }
   await d.audit.record({ actor: who, action: "auth.desk_totp_enroll_started", target });
   return { otpauthUri: d.totp.uri(user.email ?? user.id, secret), secret };
+}
+
+/**
+ * Admin Desk: a staff member lost their phone (BOLT-0124). Removes their authenticator and ends their Desk sessions;
+ * their next sign-in sets up a new one after the email code. The caller checks the ADMIN role. Audited.
+ */
+export async function resetDeskTotp(d: AuthDeps, userId: string, actor: Actor): Promise<{ reset: boolean }> {
+  const reset = await d.repos.twoFactors.remove(userId);
+  await revokeAllForUser(d, userId, "logout_all", actor);
+  await d.audit.record({ actor, action: "auth.desk_totp_reset", target: `user:${userId}`, after: { hadAuthenticator: reset } });
+  return { reset };
 }
 
 /**

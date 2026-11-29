@@ -177,6 +177,11 @@ class PrismaTwoFactorRepository implements TwoFactorRepository {
     };
   }
 
+  async remove(userId: string): Promise<boolean> {
+    const r = await this.prisma.twoFactor.deleteMany({ where: { userId } });
+    return r.count > 0;
+  }
+
   async savePending(userId: string, secretEnc: string, at: Date, replaceIfCreatedBefore: Date): Promise<boolean> {
     // Replace only an unconfirmed secret that is old enough (SEC-M4); one conditional statement, race-safe.
     // The failure counter and lock are kept: re-enrolling must not reset a TOTP lock.

@@ -24,6 +24,7 @@ import { GlossaryList, GlossaryQuery, Lesson, StudyMap } from "./study.js";
 import { studyRoutes } from "./routes-study.js";
 import { ExpoChallenge, ExpoChallengeResult, MyStickerCode, RedeemStickerCodeBody, StallStats, StickerCodeRedeemed, SubmitExpoChallengeBody } from "./expo.js";
 import { gamesRoutes } from "./routes-games.js";
+import { GrantStaffRoleBody, ResetStaffTotpBody, RevokeStaffRoleBody, StaffList, StaffRoleChanged, StaffTotpReset } from "./staff.js";
 
 const json = <T extends z.ZodType>(schema: T) => ({ content: { "application/json": { schema } } });
 const err = (description: string) => ({ description, ...json(ErrorEnvelope) });
@@ -235,6 +236,37 @@ export const routes: HmRoute[] = [
     auth: "user", idempotent: false, security: bearer,
     summary: "My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.",
     responses: { 200: { description: "Code", ...json(MyStickerCode) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/admin/staff", tags: ["roles", "desk"], operationId: "listStaff",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
+    summary: "Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.",
+    responses: { 200: { description: "Staff", ...json(StaffList) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/admin/staff/grant", tags: ["roles", "desk"], operationId: "grantStaffRole",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 60, windowSeconds: 600 }],
+    summary: "Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.",
+    request: { headers: idempotency, body: json(GrantStaffRoleBody) },
+    responses: { 200: { description: "Given (changed=false if already held)", ...json(StaffRoleChanged) }, 404: err("USER_NOT_FOUND"), 422: err("ROLE_NOT_ALLOWED"), ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/admin/staff/revoke", tags: ["roles", "desk"], operationId: "revokeStaffRole",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 60, windowSeconds: 600 }],
+    summary: "Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.",
+    request: { headers: idempotency, body: json(RevokeStaffRoleBody) },
+    responses: { 200: { description: "Removed (changed=false if not held)", ...json(StaffRoleChanged) }, 409: err("LAST_ADMIN"), ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/admin/staff/reset-authenticator", tags: ["roles", "desk"], operationId: "resetStaffAuthenticator",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 20, windowSeconds: 600 }],
+    summary: "Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.",
+    request: { headers: idempotency, body: json(ResetStaffTotpBody) },
+    responses: { 200: { description: "Reset", ...json(StaffTotpReset) }, ...authErrors },
   },
   {
     method: "get", path: "/v1/desk/stall", tags: ["expo", "desk"], operationId: "getStallStats",

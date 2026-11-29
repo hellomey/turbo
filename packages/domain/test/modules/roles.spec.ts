@@ -40,3 +40,35 @@ describe("roles", () => {
     expect(await h.roles.canUseDesk(UID)).toBe(true);
   });
 });
+
+describe("Admin Desk staff (BOLT-0123)", () => {
+  it("gives a Desk role by email, lists staff, and audits", async () => {
+    const h = identityHarness();
+    expect(await h.roles.grantByEmail(ACTOR, " Staff@Example.com ", "OPS")).toBe(true);
+    expect(await h.roles.grantByEmail(ACTOR, "staff@example.com", "OPS")).toBe(false);
+    await h.roles.grantByEmail(ACTOR, "staff@example.com", "SUPPORT_AGENT");
+    const staff = await h.roles.listStaff();
+    expect(staff).toHaveLength(1);
+    expect(staff[0]!.email).toBe("staff@example.com");
+    expect(staff[0]!.roles.map((r) => r.role)).toEqual(["SUPPORT_AGENT", "OPS"]);
+    expect(h.auditRows.filter((a) => a.action === "role.grant")).toHaveLength(2);
+  });
+
+  it("refuses roles that are not Desk roles", async () => {
+    const h = identityHarness();
+    await expect(h.roles.grantByEmail(ACTOR, "a@example.com", "ASPIRANT")).rejects.toMatchObject({ code: "ROLE_NOT_ALLOWED" });
+  });
+
+  it("revokes and audits, but never the last Admin", async () => {
+    const h = identityHarness();
+    await h.roles.grantByEmail(ACTOR, "boss@example.com", "ADMIN");
+    const boss = h.roleRepo.emails.get("boss@example.com")!;
+    await expect(h.roles.revoke(ACTOR, boss, "ADMIN")).rejects.toMatchObject({ code: "LAST_ADMIN" });
+    await h.roles.grantByEmail(ACTOR, "second@example.com", "ADMIN");
+    expect(await h.roles.revoke(ACTOR, boss, "ADMIN")).toBe(true);
+    expect(await h.roles.revoke(ACTOR, boss, "ADMIN")).toBe(false);
+    expect(h.auditRows.filter((a) => a.action === "role.revoke")).toEqual([
+      { actor: ACTOR, action: "role.revoke", target: `user:${boss}`, before: { role: "ADMIN" } },
+    ]);
+  });
+});

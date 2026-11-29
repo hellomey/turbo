@@ -493,14 +493,16 @@ describe("auth: Desk sign-in (TOTP)", () => {
     expect(codes.filter((c) => c === "CHALLENGE_EXPIRED")).toHaveLength(19);
   });
 
-  it("SEC-M4: enroll never replaces a pending secret younger than 10 minutes; after that it may; every enroll is audited", async () => {
+  it("SEC-M4: enroll never replaces a pending secret younger than 10 minutes (it resumes it); after that it may; every enroll is audited", async () => {
     const h = identityHarness();
     const ch = await deskChallenge(h);
     const first = await h.auth.enrollDeskTotp(ch.challengeToken, ACTOR);
     const user = (await h.users.findByEmail("ops@heymey.app"))!;
     h.clock.advanceMinutes(9);
-    await expect(h.auth.enrollDeskTotp(await mintChallenge(h, user.id), ACTOR)).rejects.toMatchObject({ code: "FORBIDDEN" });
-    expect(h.auditRows.at(-1)).toMatchObject({ action: "auth.desk_totp_enroll_refused", target: `user:${user.id}`, after: { reason: "pending_recent" } });
+    // Coming back within 10 minutes (a reload) shows the same pending secret again; it is not replaced.
+    const resumed = await h.auth.enrollDeskTotp(await mintChallenge(h, user.id), ACTOR);
+    expect(resumed.secret).toBe(first.secret);
+    expect(h.auditRows.at(-1)).toMatchObject({ action: "auth.desk_totp_enroll_resumed", target: `user:${user.id}` });
     // The real user's pending secret still works.
     const ok = await generate({ secret: first.secret, epoch: Math.floor(h.clock.now().getTime() / 1000) });
     await expect(h.auth.verifyDeskTotp(await mintChallenge(h, user.id), ok, ACTOR)).resolves.toMatchObject({ kind: "session" });
@@ -625,5 +627,22 @@ describe("auth: OTP data retention (SEC-M3, §38.7, §23)", () => {
     const m = createOtpMaintenance({ repositories: { otps: h.mem.repos.otps } });
     expect(await m.purgeExpiredOtpCodes(h.clock.now())).toBe(0);
     expect(await m.purgeOtpCodesFor(NORM)).toBe(1);
+  });
+});
+
+describe("Admin reset of a Desk authenticator (BOLT-0124)", () => {
+  it("removes the authenticator, signs the person out, audits, and lets them set up again", async () => {
+    const h = identityHarness();
+    const ch = await deskChallenge(h);
+    const { secret } = await h.auth.enrollDeskTotp(ch.challengeToken, ACTOR);
+    const user = (await h.users.findByEmail("ops@heymey.app"))!;
+    const code = await generate({ secret, epoch: Math.floor(h.clock.now().getTime() / 1000) });
+    await h.auth.verifyDeskTotp(await mintChallenge(h, user.id), code, ACTOR);
+    await expect(h.auth.enrollDeskTotp(await mintChallenge(h, user.id), ACTOR)).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    expect(await h.auth.resetDeskTotp(user.id, ACTOR)).toEqual({ reset: true });
+    expect(h.auditRows.some((a) => a.action === "auth.desk_totp_reset")).toBe(true);
+    const fresh = await h.auth.enrollDeskTotp(await mintChallenge(h, user.id), ACTOR);
+    expect(fresh.secret).not.toBe(secret);
   });
 });

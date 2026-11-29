@@ -5,6 +5,7 @@ export * from "./http/reference.js";
 export * from "./http/health.js";
 export * from "./http/auth.js";
 export * from "./http/users.js";
+export * from "./http/staff.js";
 export * from "./http/exams.js";
 export * from "./http/study.js";
 export * from "./http/leads.js";

@@ -73,6 +73,9 @@ export const ERROR_CODES = {
   EXPO_CHALLENGE_UNAVAILABLE: "The challenge is not ready yet. Please try again soon.",
   STICKER_CODE_NOT_FOUND: "This sticker code is not valid.",
   STICKER_CODE_ALREADY_REDEEMED: "This sticker code was already used.",
+  ROLE_NOT_ALLOWED: "That role cannot be given from Desk.",
+  USER_NOT_FOUND: "We couldn't find that account.",
+  LAST_ADMIN: "Desk needs at least one Admin. Give someone else Admin first.",
 
   FIREWALL_VIOLATION: "This action is not allowed.",
   GUEST_NOT_ALLOWED: "Sign in with your email to use this.",

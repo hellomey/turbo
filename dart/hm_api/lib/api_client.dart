@@ -326,6 +326,8 @@ class ApiClient {
           return GlossaryListItemsInner.fromJson(value);
         case 'GradedAnswer':
           return GradedAnswer.fromJson(value);
+        case 'GrantStaffRoleBody':
+          return GrantStaffRoleBody.fromJson(value);
         case 'GuestSessionBody':
           return GuestSessionBody.fromJson(value);
         case 'HealthResponse':
@@ -486,6 +488,10 @@ class ApiClient {
           return RelightItem.fromJson(value);
         case 'RelightQueue':
           return RelightQueue.fromJson(value);
+        case 'ResetStaffTotpBody':
+          return ResetStaffTotpBody.fromJson(value);
+        case 'RevokeStaffRoleBody':
+          return RevokeStaffRoleBody.fromJson(value);
         case 'RingCounts':
           return RingCounts.fromJson(value);
         case 'Role':
@@ -508,6 +514,18 @@ class ApiClient {
           return SpecialCategoryTypeTransformer().decode(value);
         case 'SpinPrize':
           return SpinPrize.fromJson(value);
+        case 'StaffList':
+          return StaffList.fromJson(value);
+        case 'StaffMember':
+          return StaffMember.fromJson(value);
+        case 'StaffMemberRolesInner':
+          return StaffMemberRolesInner.fromJson(value);
+        case 'StaffRole':
+          return StaffRoleTypeTransformer().decode(value);
+        case 'StaffRoleChanged':
+          return StaffRoleChanged.fromJson(value);
+        case 'StaffTotpReset':
+          return StaffTotpReset.fromJson(value);
         case 'StallStats':
           return StallStats.fromJson(value);
         case 'StallStatsLeaderboardInner':

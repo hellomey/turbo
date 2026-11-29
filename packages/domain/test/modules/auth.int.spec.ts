@@ -190,13 +190,15 @@ describe("identity (integration, Postgres)", () => {
     expect(actions).toEqual(expect.arrayContaining(["auth.desk_totp_enroll_started", "auth.desk_totp_locked", "auth.desk_signin"]));
   });
 
-  it("SEC-M4: a pending secret younger than 10 minutes is not replaced in Postgres; an older one is; a confirmed one never", async () => {
+  it("SEC-M4: a pending secret younger than 10 minutes is resumed, not replaced, in Postgres; an older one is replaced; a confirmed one never", async () => {
     const { user } = await users.findOrCreateByEmail("ops-enroll@heymey.app");
     await roles.grant({ userId: user.id, role: "OPS", actor: ACTOR });
     await auth.enrollDeskTotp(await mint(user.id), ACTOR);
     const first = (await prisma.twoFactor.findUniqueOrThrow({ where: { userId: user.id } })).secretEnc;
     clock.advanceMinutes(9);
-    await expect(auth.enrollDeskTotp(await mint(user.id), ACTOR)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    // Back within 10 minutes: the same pending secret comes back, unchanged (BOLT-0124).
+    const again = await auth.enrollDeskTotp(await mint(user.id), ACTOR);
+    expect(again.secret).toMatch(/^[A-Z2-7]+=*$/);
     expect((await prisma.twoFactor.findUniqueOrThrow({ where: { userId: user.id } })).secretEnc).toBe(first);
     clock.advanceMinutes(1);
     const { secret } = await auth.enrollDeskTotp(await mint(user.id), ACTOR);
