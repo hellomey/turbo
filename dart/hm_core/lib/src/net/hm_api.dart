@@ -1556,6 +1556,40 @@ class HmApi {
   Future<void> setFocusGoal(int minutes) =>
       _write('POST', '/v1/focus/goal', {'dailyGoalMinutes': minutes});
 
+  // ---------------------------------------------------------- Past papers (BOLT-0136)
+
+  /// `GET /v1/papers`: published official papers and keys, newest year first.
+  Future<List<Map<String, dynamic>>> listPapers({
+    String? examCode,
+    int? year,
+  }) async => [
+    for (final p
+        in (_map(
+                  await _get(
+                    '/v1/papers${_query({'examCode': examCode, 'year': year})}',
+                  ),
+                )['items']
+                as List? ??
+            const []))
+      if (p is Map) p.cast<String, dynamic>(),
+  ];
+
+  /// `GET /v1/desk/papers` (OPS, ADMIN)
+  Future<Map<String, dynamic>> deskPapers({String? status}) async =>
+      _map(await _get('/v1/desk/papers${_query({'status': status})}'));
+
+  /// `POST /v1/desk/papers/{id}/status`
+  Future<void> setPaperStatus(String id, String status) =>
+      _write('POST', '/v1/desk/papers/$id/status', {'status': status});
+
+  /// `GET /v1/desk/papers/service`
+  Future<Map<String, dynamic>> papersServiceStatus() async =>
+      _map(await _get('/v1/desk/papers/service'));
+
+  /// `POST /v1/desk/papers/run`: wakes the papers service and starts a fetch.
+  Future<Map<String, dynamic>> runPapersService() async =>
+      _map(await _write('POST', '/v1/desk/papers/run', null));
+
   void dispose() {
     _http.close();
     updateRequired.dispose();

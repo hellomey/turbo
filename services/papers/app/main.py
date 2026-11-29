@@ -1,0 +1,197 @@
+"""HeyMey papers service (BOLT-0136), deployed on Render's free plan.
+
+POST /run     start a fetch in the background (secret header required); Desk calls this through the API.
+GET  /status  last run, counts and recent log lines (secret header required).
+GET  /        health check for Render.
+
+Each run: read tnpsc.gov.in (crawler.py), upload new PDFs to Cloudinary (raw files, named by their SHA-256 so the
+same file is never stored twice), then report them to the HeyMey API, where they start hidden until Ops publishes.
+
+Environment (set in Render, never in git): CLOUDINARY_URL, HEYMEY_API_URL, PAPERS_SERVICE_SECRET.
+"""
+
+from __future__ import annotations
+
+import hmac
+import os
+import threading
+import time
+from collections import deque
+from datetime import datetime, timezone
+
+import cloudinary
+import cloudinary.api
+import cloudinary.uploader
+import requests
+from fastapi import FastAPI, Header, HTTPException
+
+from .crawler import Paper, PoliteSession, discover, download, prioritise
+
+MAX_NEW_PER_RUN = int(os.environ.get("PAPERS_MAX_NEW_PER_RUN", "150"))
+
+SECRET_HEADER = "x-heymey-papers-secret"
+FOLDER = "heymey/papers"
+
+app = FastAPI(title="HeyMey papers service", docs_url=None, redoc_url=None, openapi_url=None)
+
+_lock = threading.Lock()
+_state: dict = {
+    "running": False,
+    "startedAt": None,
+    "finishedAt": None,
+    "found": 0,
+    "uploaded": 0,
+    "reported": {"created": 0, "updated": 0, "unchanged": 0, "refused": 0},
+    "errors": 0,
+}
+_log: deque[str] = deque(maxlen=60)
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def log(msg: str) -> None:
+    _log.append(f"{_now()} {msg}")
+
+
+def _secret() -> str:
+    s = os.environ.get("PAPERS_SERVICE_SECRET", "")
+    if len(s) < 32:
+        raise HTTPException(status_code=503, detail="PAPERS_SERVICE_SECRET is not set")
+    return s
+
+
+def _check(provided: str | None) -> None:
+    if not provided or not hmac.compare_digest(provided, _secret()):
+        raise HTTPException(status_code=401, detail="Not allowed")
+
+
+def upload(p: Paper) -> str:
+    """Upload once per file content. Returns the Cloudinary https URL."""
+    public_id = f"{FOLDER}/{p.sha256}"
+    try:
+        existing = cloudinary.api.resource(public_id, resource_type="raw")
+        return existing["secure_url"]
+    except cloudinary.exceptions.NotFound:
+        pass
+    r = cloudinary.uploader.upload(
+        p.data,
+        resource_type="raw",
+        public_id=public_id,
+        overwrite=False,
+        context={"source": p.source_url[:250], "exam": p.exam_code, "kind": p.kind},
+        tags=["heymey-papers", p.exam_code, p.kind],
+    )
+    return r["secure_url"]
+
+
+def known_urls() -> set[str]:
+    """Official URLs the API already stores, so a run spends its time only on new papers."""
+    api = os.environ["HEYMEY_API_URL"].rstrip("/")
+    r = requests.get(f"{api}/v1/internal/papers/known", headers={SECRET_HEADER: _secret()}, timeout=60)
+    r.raise_for_status()
+    return set(r.json().get("urls", []))
+
+
+def report(items: list[dict]) -> dict:
+    api = os.environ["HEYMEY_API_URL"].rstrip("/")
+    r = requests.post(
+        f"{api}/v1/internal/papers",
+        json={"items": items},
+        headers={SECRET_HEADER: _secret(), "content-type": "application/json"},
+        timeout=60,
+    )
+    r.raise_for_status()
+    return r.json()
+
+
+def run_once() -> None:
+    try:
+        session = PoliteSession()
+        links = discover(session, log)
+        _state["found"] = len(links)
+        known = known_urls()
+        include_other = os.environ.get("PAPERS_INCLUDE_OTHER", "false").lower() == "true"
+        todo = [l for l in prioritise(links, include_other) if l.url not in known][:MAX_NEW_PER_RUN]
+        _state["new"] = len(todo)
+        log(f"already stored: {len(known)}, fetching now: {len(todo)}")
+        batch: list[dict] = []
+
+        def flush() -> None:
+            if not batch:
+                return
+            res = report(batch)
+            for k in ("created", "updated", "unchanged"):
+                _state["reported"][k] += int(res.get(k, 0))
+            _state["reported"]["refused"] += len(res.get("refused", []))
+            batch.clear()
+
+        for link in todo:
+            try:
+                p = download(session, link)
+                if p is None:
+                    continue
+                url = upload(p)
+                _state["uploaded"] += 1
+                batch.append(
+                    {
+                        "examCode": p.exam_code,
+                        "title": p.title,
+                        "year": p.year,
+                        "kind": p.kind,
+                        "language": p.language,
+                        "sourceUrl": p.source_url,
+                        "sourcePage": p.source_page,
+                        "fileUrl": url,
+                        "bytes": len(p.data),
+                        "sha256": p.sha256,
+                    }
+                )
+                if len(batch) >= 25:
+                    flush()
+            except Exception as e:  # one bad file must not stop the run
+                _state["errors"] += 1
+                log(f"failed: {link.url} ({e.__class__.__name__}: {str(e)[:120]})")
+        flush()
+        log(f"done: {_state['uploaded']} files, reported {_state['reported']}")
+    except Exception as e:
+        _state["errors"] += 1
+        log(f"run stopped: {e.__class__.__name__}: {str(e)[:200]}")
+    finally:
+        _state["running"] = False
+        _state["finishedAt"] = _now()
+
+
+@app.get("/")
+def health() -> dict:
+    return {"ok": True, "service": "heymey-papers"}
+
+
+@app.post("/run")
+def run(x_heymey_papers_secret: str | None = Header(default=None)) -> dict:
+    _check(x_heymey_papers_secret)
+    for name in ("CLOUDINARY_URL", "HEYMEY_API_URL"):
+        if not os.environ.get(name):
+            raise HTTPException(status_code=503, detail=f"{name} is not set")
+    with _lock:
+        if _state["running"]:
+            return {"started": False, "message": "A fetch is already running. Check back in a few minutes."}
+        _state.update(
+            running=True,
+            startedAt=_now(),
+            finishedAt=None,
+            found=0,
+            uploaded=0,
+            errors=0,
+            reported={"created": 0, "updated": 0, "unchanged": 0, "refused": 0},
+        )
+    cloudinary.config(secure=True)  # reads CLOUDINARY_URL
+    threading.Thread(target=run_once, daemon=True).start()
+    return {"started": True, "message": "Started. New papers appear in Desk as hidden within a few minutes."}
+
+
+@app.get("/status")
+def status(x_heymey_papers_secret: str | None = Header(default=None)) -> dict:
+    _check(x_heymey_papers_secret)
+    return {**_state, "log": list(_log)[-20:], "time": time.time()}

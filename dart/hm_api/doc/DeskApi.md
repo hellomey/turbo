@@ -14,6 +14,7 @@ Method | HTTP request | Description
 [**approveExamChange**](DeskApi.md#approveexamchange) | **POST** /v1/desk/exam-changes/{changeId}/approve | Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
 [**createAlertDraft**](DeskApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
 [**deleteSavedReply**](DeskApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+[**deskPapers**](DeskApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 [**discardAlertDraft**](DeskApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 [**enrollDeskTotp**](DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
 [**getStallStats**](DeskApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
@@ -32,6 +33,7 @@ Method | HTTP request | Description
 [**moderationSummary**](DeskApi.md#moderationsummary) | **GET** /v1/desk/moderation/summary | Moderation counts. Role MODERATOR or ADMIN.
 [**moderationUserRecord**](DeskApi.md#moderationuserrecord) | **GET** /v1/desk/moderation/users/{userId} | Safety record of one user: cases, sanctions and appeals (display name only). Role MODERATOR or ADMIN.
 [**opsSummary**](DeskApi.md#opssummary) | **GET** /v1/desk/ops/summary | Ops home: exam changes waiting, alert drafts waiting, alerts sent this week, flags on, watched official pages. Role OPS or ADMIN.
+[**papersServiceStatus**](DeskApi.md#papersservicestatus) | **GET** /v1/desk/papers/service | Whether the papers service is set up and awake, and its last run. Role OPS or ADMIN.
 [**questionForReview**](DeskApi.md#questionforreview) | **GET** /v1/desk/review/questions/{questionId} | One question with its marked answer and source. Role REVIEWER or ADMIN.
 [**redeemStickerCode**](DeskApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
 [**rejectExamChange**](DeskApi.md#rejectexamchange) | **POST** /v1/desk/exam-changes/{changeId}/reject | 
@@ -41,11 +43,13 @@ Method | HTTP request | Description
 [**reviewReports**](DeskApi.md#reviewreports) | **GET** /v1/desk/review/reports | Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.
 [**reviewSummary**](DeskApi.md#reviewsummary) | **GET** /v1/desk/review/summary | Review Desk counts. Role REVIEWER or ADMIN.
 [**revokeStaffRole**](DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+[**runPapersService**](DeskApi.md#runpapersservice) | **POST** /v1/desk/papers/run | Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
 [**saveSavedReply**](DeskApi.md#savesavedreply) | **POST** /v1/desk/support/saved-replies | Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 [**savedReplies**](DeskApi.md#savedreplies) | **GET** /v1/desk/support/saved-replies | Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
 [**searchAudit**](DeskApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
 [**sentAlerts**](DeskApi.md#sentalerts) | **GET** /v1/desk/ops/alerts | Exam Alerts already sent, newest first. Role OPS or ADMIN.
 [**setFlag**](DeskApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
+[**setPaperStatus**](DeskApi.md#setpaperstatus) | **POST** /v1/desk/papers/{paperId}/status | Publish or hide a paper. Role OPS or ADMIN. Audited.
 [**setReportStatus**](DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
 [**setSwitch**](DeskApi.md#setswitch) | **POST** /v1/desk/ops/switches | Turn an emergency switch on (reason required) or off. Role OPS or ADMIN. Audited.
 [**studioImport**](DeskApi.md#studioimport) | **POST** /v1/desk/studio/import | Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
@@ -299,6 +303,53 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ReplyDeleted**](ReplyDeleted.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deskPapers**
+> DeskPaperList deskPapers(status)
+
+All fetched papers with their status. Role OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final status = status_example; // String | 
+
+try {
+    final result = api_instance.deskPapers(status);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->deskPapers: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **status** | **String**|  | [optional] 
+
+### Return type
+
+[**DeskPaperList**](DeskPaperList.md)
 
 ### Authorization
 
@@ -1163,6 +1214,49 @@ This endpoint does not need any parameter.
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **papersServiceStatus**
+> PapersServiceStatus papersServiceStatus()
+
+Whether the papers service is set up and awake, and its last run. Role OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+
+try {
+    final result = api_instance.papersServiceStatus();
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->papersServiceStatus: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**PapersServiceStatus**](PapersServiceStatus.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **questionForReview**
 > QuestionForReview questionForReview(questionId)
 
@@ -1606,6 +1700,53 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **runPapersService**
+> PapersRunResult runPapersService(idempotencyKey)
+
+Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.runPapersService(idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->runPapersService: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**PapersRunResult**](PapersRunResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **saveSavedReply**
 > SavedReply saveSavedReply(idempotencyKey, saveReplyBody)
 
@@ -1841,6 +1982,57 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**FlagSet**](FlagSet.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **setPaperStatus**
+> PaperStatusResult setPaperStatus(paperId, idempotencyKey, paperStatusBody)
+
+Publish or hide a paper. Role OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final paperId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final paperStatusBody = PaperStatusBody(); // PaperStatusBody | 
+
+try {
+    final result = api_instance.setPaperStatus(paperId, idempotencyKey, paperStatusBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->setPaperStatus: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **paperId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **paperStatusBody** | [**PaperStatusBody**](PaperStatusBody.md)|  | [optional] 
+
+### Return type
+
+[**PaperStatusResult**](PaperStatusResult.md)
 
 ### Authorization
 

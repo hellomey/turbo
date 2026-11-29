@@ -6,6 +6,7 @@ import 'package:hm_design/hm_design.dart';
 import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_ops/presentation/ops_screens.dart';
+import '../../desk_ops/presentation/papers_desk_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
 import '../../desk_moderation/presentation/moderation_screens.dart';
 import '../../desk_studio/presentation/studio_screens.dart';
@@ -66,6 +67,10 @@ enum DeskSection {
     'OPS',
     'ADMIN',
   }),
+  papers('Operations', 'Question papers', Icons.description_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
   flags('Operations', 'Flags and switches', Icons.toggle_on_outlined, {
     'OPS',
     'ADMIN',
@@ -95,6 +100,7 @@ enum DeskSection {
     DeskSection.opsHome => const _OpsHost(),
     DeskSection.examChanges => const ExamChangesScreen(),
     DeskSection.examAlerts => const ExamAlertsScreen(),
+    DeskSection.papers => const PapersDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.staff => const StaffScreen(),
     DeskSection.audit => const AuditLogScreen(),

@@ -69,6 +69,8 @@ export const ERROR_CODES = {
   ALERT_SOURCE_NOT_OFFICIAL: "Link the official page (tnpsc.gov.in or a Tamil Nadu or Government of India site).",
   SAME_PERSON_APPROVAL: "Someone else must approve this. You wrote it.",
   FLAG_LOCKED: "Money settings cannot be changed from Desk. Ask the founder.",
+  PAPERS_SERVICE_NOT_SET_UP: "The papers service is not set up yet. Add PAPERS_SERVICE_URL and PAPERS_SERVICE_SECRET.",
+  PAPERS_SERVICE_UNAVAILABLE: "The papers service did not answer. It may be waking up; try again in a minute.",
   SQUAD_NOT_FOUND: "We couldn't find that squad.",
   SQUAD_NOT_MEMBER: "Join this squad first.",
   SQUAD_FULL: "This squad is full. Try another one.",

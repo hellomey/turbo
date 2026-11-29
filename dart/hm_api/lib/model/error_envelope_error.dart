@@ -197,6 +197,8 @@ class ErrorEnvelopeErrorCodeEnum {
   static const ALERT_SOURCE_NOT_OFFICIAL = ErrorEnvelopeErrorCodeEnum._(r'ALERT_SOURCE_NOT_OFFICIAL');
   static const SAME_PERSON_APPROVAL = ErrorEnvelopeErrorCodeEnum._(r'SAME_PERSON_APPROVAL');
   static const FLAG_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'FLAG_LOCKED');
+  static const PAPERS_SERVICE_NOT_SET_UP = ErrorEnvelopeErrorCodeEnum._(r'PAPERS_SERVICE_NOT_SET_UP');
+  static const PAPERS_SERVICE_UNAVAILABLE = ErrorEnvelopeErrorCodeEnum._(r'PAPERS_SERVICE_UNAVAILABLE');
   static const SQUAD_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_FOUND');
   static const SQUAD_NOT_MEMBER = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_MEMBER');
   static const SQUAD_FULL = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_FULL');
@@ -292,6 +294,8 @@ class ErrorEnvelopeErrorCodeEnum {
     ALERT_SOURCE_NOT_OFFICIAL,
     SAME_PERSON_APPROVAL,
     FLAG_LOCKED,
+    PAPERS_SERVICE_NOT_SET_UP,
+    PAPERS_SERVICE_UNAVAILABLE,
     SQUAD_NOT_FOUND,
     SQUAD_NOT_MEMBER,
     SQUAD_FULL,
@@ -422,6 +426,8 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'ALERT_SOURCE_NOT_OFFICIAL': return ErrorEnvelopeErrorCodeEnum.ALERT_SOURCE_NOT_OFFICIAL;
         case r'SAME_PERSON_APPROVAL': return ErrorEnvelopeErrorCodeEnum.SAME_PERSON_APPROVAL;
         case r'FLAG_LOCKED': return ErrorEnvelopeErrorCodeEnum.FLAG_LOCKED;
+        case r'PAPERS_SERVICE_NOT_SET_UP': return ErrorEnvelopeErrorCodeEnum.PAPERS_SERVICE_NOT_SET_UP;
+        case r'PAPERS_SERVICE_UNAVAILABLE': return ErrorEnvelopeErrorCodeEnum.PAPERS_SERVICE_UNAVAILABLE;
         case r'SQUAD_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_FOUND;
         case r'SQUAD_NOT_MEMBER': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_MEMBER;
         case r'SQUAD_FULL': return ErrorEnvelopeErrorCodeEnum.SQUAD_FULL;

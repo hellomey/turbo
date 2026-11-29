@@ -24,7 +24,11 @@ class ProfileTab extends ConsumerWidget {
     this.onOpenFocus,
     this.onOpenHelp,
     this.onOpenLimits,
+    this.onOpenPapers,
   });
+
+  /// Previous year question papers (BOLT-0136). Hidden when null.
+  final VoidCallback? onOpenPapers;
 
   /// Study Timer, Help, and Warnings and appeals (BOLT-0132, BOLT-0134). Hidden when null.
   final VoidCallback? onOpenFocus;
@@ -87,6 +91,12 @@ class ProfileTab extends ConsumerWidget {
       onOpenSticker,
     ),
     ('profile-focus', 'Study Timer', Icons.timer_outlined, onOpenFocus),
+    (
+      'profile-papers',
+      'Question papers',
+      Icons.description_outlined,
+      onOpenPapers,
+    ),
     ('profile-squad', 'Squads', Icons.groups_outlined, onOpenSquad),
     ('profile-help', 'Help', Icons.support_agent_outlined, onOpenHelp),
     (

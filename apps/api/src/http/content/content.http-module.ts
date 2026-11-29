@@ -1,11 +1,12 @@
 import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
-import { createContentModule, createReviewDesk, createStudio } from "@heymey/domain/modules/content";
+import { createContentModule, createPapers, createReviewDesk, createStudio } from "@heymey/domain/modules/content";
 import type { AuditApi } from "@heymey/domain/modules/audit";
 import type { SyllabusApi } from "@heymey/domain/modules/syllabus";
-import { AUDIT_API, CONTENT_API, PRISMA, REVIEW_API, STUDIO_API, SYLLABUS_API } from "../../platform/tokens.js";
+import { AUDIT_API, CONTENT_API, PRISMA, PAPERS_API, REVIEW_API, STUDIO_API, SYLLABUS_API } from "../../platform/tokens.js";
 import { ReviewController } from "./review.controller.js";
 import { StudioController } from "./studio.controller.js";
+import { PapersController } from "./papers.controller.js";
 import { ContentController } from "./content.controller.js";
 
 /**
@@ -14,7 +15,7 @@ import { ContentController } from "./content.controller.js";
  */
 @Global()
 @Module({
-  controllers: [ContentController, ReviewController, StudioController],
+  controllers: [ContentController, ReviewController, StudioController, PapersController],
   providers: [
     {
       provide: CONTENT_API,
@@ -30,6 +31,11 @@ import { ContentController } from "./content.controller.js";
       provide: STUDIO_API,
       inject: [PRISMA, AUDIT_API, SYLLABUS_API],
       useFactory: (prisma: PrismaClient, audit: AuditApi, syllabus: SyllabusApi) => createStudio({ prisma, audit, syllabus }),
+    },
+    {
+      provide: PAPERS_API,
+      inject: [PRISMA, AUDIT_API],
+      useFactory: (prisma: PrismaClient, audit: AuditApi) => createPapers({ prisma, audit }),
     },
   ],
   exports: [CONTENT_API],

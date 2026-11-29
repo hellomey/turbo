@@ -1,0 +1,99 @@
+# hm_api.api.InternalApi
+
+## Load the API package
+```dart
+import 'package:hm_api/api.dart';
+```
+
+All URIs are relative to *https://api.heymey.app*
+
+Method | HTTP request | Description
+------------- | ------------- | -------------
+[**ingestPapers**](InternalApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
+[**knownPapers**](InternalApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
+
+
+# **ingestPapers**
+> PaperIngestResult ingestPapers(xHeymeyPapersSecret, paperIngestBody)
+
+Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+
+final api_instance = InternalApi();
+final xHeymeyPapersSecret = xHeymeyPapersSecret_example; // String | 
+final paperIngestBody = PaperIngestBody(); // PaperIngestBody | 
+
+try {
+    final result = api_instance.ingestPapers(xHeymeyPapersSecret, paperIngestBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling InternalApi->ingestPapers: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xHeymeyPapersSecret** | **String**|  | 
+ **paperIngestBody** | [**PaperIngestBody**](PaperIngestBody.md)|  | [optional] 
+
+### Return type
+
+[**PaperIngestResult**](PaperIngestResult.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **knownPapers**
+> KnownPapers knownPapers(xHeymeyPapersSecret)
+
+Official URLs of papers already stored, so the papers service fetches only new ones.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+
+final api_instance = InternalApi();
+final xHeymeyPapersSecret = xHeymeyPapersSecret_example; // String | 
+
+try {
+    final result = api_instance.knownPapers(xHeymeyPapersSecret);
+    print(result);
+} catch (e) {
+    print('Exception when calling InternalApi->knownPapers: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xHeymeyPapersSecret** | **String**|  | 
+
+### Return type
+
+[**KnownPapers**](KnownPapers.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+

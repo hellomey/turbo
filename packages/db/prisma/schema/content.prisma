@@ -131,3 +131,24 @@ model ContentPack {
   @@unique([code, version])
   @@index([examCode, status])
 }
+
+/// Official TNPSC question papers and answer keys (BOLT-0136). Fetched only from tnpsc.gov.in by the papers
+/// service, stored on Cloudinary. New papers start hidden; Ops publishes them (lawyer check on reproduction).
+model PastPaper {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  examCode   String // tnpsc-group-4 | tnpsc-group-2 | ... | tnpsc-other
+  title      String
+  year       Int?
+  kind       String // question_paper | answer_key | final_key
+  language   String? // en | ta | both
+  sourceUrl  String   @unique // the official PDF address
+  sourcePage String // the official page it was listed on
+  fileUrl    String // Cloudinary secure URL
+  bytes      Int
+  sha256     String
+  status     String   @default("hidden") // hidden | published
+  fetchedAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, examCode, year])
+}

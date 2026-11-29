@@ -136,6 +136,19 @@ import {
   TasksQuery,
   UpdateTaskBody,
 } from "./squads.js";
+import {
+  DeskPaperList,
+  DeskPapersQuery,
+  KnownPapers,
+  PaperIngestBody,
+  PaperIngestResult,
+  PaperList,
+  PapersQuery,
+  PapersRunResult,
+  PapersServiceStatus,
+  PaperStatusBody,
+  PaperStatusResult,
+} from "./papers.js";
 import { GrantStaffRoleBody, ResetStaffTotpBody, RevokeStaffRoleBody, StaffList, StaffRoleChanged, StaffTotpReset } from "./staff.js";
 const uuidParam = (name: string) => z.object({ [name]: z.uuid() });
 
@@ -952,6 +965,63 @@ export const routes: HmRoute[] = [
     summary: "Set my daily study goal in minutes.",
     request: { headers: idempotency, body: json(FocusGoalBody) },
     responses: { 200: { description: "Goal", ...json(FocusGoal) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/papers", tags: ["content"], operationId: "listPapers",
+    auth: "user", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 600, windowSeconds: 600 }],
+    summary: "Previous year question papers and answer keys from tnpsc.gov.in, newest year first. Published papers only.",
+    request: { query: PapersQuery },
+    responses: { 200: { description: "Papers", ...json(PaperList) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/papers", tags: ["content", "desk"], operationId: "deskPapers",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 300, windowSeconds: 600 }],
+    summary: "All fetched papers with their status. Role OPS or ADMIN.",
+    request: { query: DeskPapersQuery },
+    responses: { 200: { description: "Papers", ...json(DeskPaperList) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/papers/{paperId}/status", tags: ["content", "desk"], operationId: "setPaperStatus",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 300, windowSeconds: 600 }],
+    summary: "Publish or hide a paper. Role OPS or ADMIN. Audited.",
+    request: { params: uuidParam("paperId"), headers: idempotency, body: json(PaperStatusBody) },
+    responses: { 200: { description: "Set", ...json(PaperStatusResult) }, 404: err("NOT_FOUND"), ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/papers/service", tags: ["content", "desk"], operationId: "papersServiceStatus",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
+    summary: "Whether the papers service is set up and awake, and its last run. Role OPS or ADMIN.",
+    responses: { 200: { description: "Status", ...json(PapersServiceStatus) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/papers/run", tags: ["content", "desk"], operationId: "runPapersService",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 6, windowSeconds: 600 }],
+    summary: "Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.",
+    request: { headers: idempotency },
+    responses: { 200: { description: "Started", ...json(PapersRunResult) }, 503: err("PAPERS_SERVICE_UNAVAILABLE"), ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/internal/papers/known", tags: ["content", "internal"], operationId: "knownPapers",
+    // Machine caller (papers service): shared-secret header. Lets a run skip papers already stored.
+    auth: "public", idempotent: false,
+    rateLimit: [{ scope: "ip", limit: 60, windowSeconds: 600 }],
+    summary: "Official URLs of papers already stored, so the papers service fetches only new ones.",
+    request: { headers: z.object({ "x-heymey-papers-secret": z.string().min(32) }) },
+    responses: { 200: { description: "Known", ...json(KnownPapers) }, 401: err("Bad secret") },
+  },
+  {
+    method: "post", path: "/v1/internal/papers", tags: ["content", "internal"], operationId: "ingestPapers",
+    // Machine caller (papers service): shared-secret header, no Idempotency-Key; upserts by official URL.
+    auth: "public", idempotent: false,
+    rateLimit: [{ scope: "ip", limit: 120, windowSeconds: 600 }],
+    summary: "Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.",
+    request: { headers: z.object({ "x-heymey-papers-secret": z.string().min(32) }), body: json(PaperIngestBody) },
+    responses: { 200: { description: "Stored", ...json(PaperIngestResult) }, 401: err("Bad secret"), 400: err("Validation failed") },
   },
   {
     method: "get", path: "/v1/desk/stall", tags: ["expo", "desk"], operationId: "getStallStats",

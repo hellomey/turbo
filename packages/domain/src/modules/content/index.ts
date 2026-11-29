@@ -198,3 +198,30 @@ export function createStudio(
       (await deps.syllabus.topicsForExam(examCode)).map((t) => ({ id: t.id, name: t.name, subject: t.subject.name })),
   };
 }
+
+// ---- BOLT-0136 (past papers): official TNPSC papers stored on Cloudinary; hidden until Ops publishes.
+import * as papers from "./application/past-papers.js";
+import { PrismaPaperStore } from "./infrastructure/prisma-paper-store.js";
+export type { PaperInput, PaperKind, PaperRow, PaperStore } from "./application/past-papers.js";
+export { isCloudinaryUrl, isOfficialPaperUrl, OFFICIAL_PAPER_HOSTS, PAPER_KINDS } from "./application/past-papers.js";
+
+export interface PapersApi {
+  published(examCode: string | null, year: number | null): Promise<papers.PaperRow[]>;
+  all(status: string | null): ReturnType<typeof papers.allPapers>;
+  ingest(rows: papers.PaperInput[]): ReturnType<typeof papers.ingest>;
+  setStatus(actor: Actor, id: string, status: "hidden" | "published"): Promise<{ id: string; status: string }>;
+}
+
+export function createPapers(deps: ({ prisma: PrismaClient } | { store: papers.PaperStore }) & { audit: AuditApi; now?: () => Date }): PapersApi {
+  const d: papers.PapersDeps = {
+    store: "store" in deps ? deps.store : new PrismaPaperStore(deps.prisma),
+    audit: deps.audit,
+    now: deps.now ?? (() => new Date()),
+  };
+  return {
+    published: (e, y) => papers.publishedPapers(d, e, y),
+    all: (s) => papers.allPapers(d, s),
+    ingest: (rows) => papers.ingest(d, rows),
+    setStatus: (a, id, s) => papers.setPaperStatus(d, a, id, s),
+  };
+}
