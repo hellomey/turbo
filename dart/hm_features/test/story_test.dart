@@ -22,7 +22,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text(storyBetaLine), findsOneWidget);
+    expect(find.textContaining('Beta'), findsNothing);
     // The step itself is unchanged.
     expect(find.byKey(const Key('dob-continue')), findsOneWidget);
   });

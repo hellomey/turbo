@@ -44,9 +44,6 @@ enum StoryScene {
   };
 }
 
-/// Shown on the welcome scene while HeyMey is in testing.
-const storyBetaLine = 'Beta: HeyMey is still being built.';
-
 /// True while story scenes show in onboarding. "Skip story" turns it off.
 class StoryToggle extends Notifier<bool> {
   @override
@@ -69,9 +66,21 @@ class StorySceneCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(storyOnProvider)) return const SizedBox.shrink();
-    final panel = _ScenePanel(
-      scene: scene,
-      onSkip: () => ref.read(storyOnProvider.notifier).skip(),
+    // Mey tells the scene in a speech bubble (BOLT-0121).
+    final panel = HmMeySays(
+      key: Key('story-${scene.name}'),
+      pose: scene.pose,
+      eyebrow: 'The Lamplighter · ${scene.title}',
+      text: scene.line,
+      size: 104,
+      trailing: Align(
+        alignment: Alignment.centerRight,
+        child: TextButton(
+          key: const Key('story-skip'),
+          onPressed: () => ref.read(storyOnProvider.notifier).skip(),
+          child: const Text('Skip story'),
+        ),
+      ),
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: HmSpace.lg),
@@ -103,15 +112,9 @@ class StoryEntrance extends StatelessWidget {
 }
 
 class _ScenePanel extends StatelessWidget {
-  const _ScenePanel({
-    super.key,
-    required this.scene,
-    this.onSkip,
-    this.large = false,
-  });
+  const _ScenePanel({super.key, required this.scene, this.large = false});
 
   final StoryScene scene;
-  final VoidCallback? onSkip;
   final bool large;
 
   @override
@@ -160,33 +163,6 @@ class _ScenePanel extends StatelessWidget {
                 ),
               ],
             ),
-            if (scene == StoryScene.darkHall) ...[
-              const SizedBox(height: HmSpace.md),
-              Container(
-                key: const Key('story-beta'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: HmSpace.md,
-                  vertical: HmSpace.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: p.surface,
-                  borderRadius: BorderRadius.circular(HmRadius.pill),
-                ),
-                child: Text(
-                  storyBetaLine,
-                  style: text.labelLarge?.copyWith(color: p.primaryText),
-                ),
-              ),
-            ],
-            if (onSkip != null)
-              Align(
-                alignment: Alignment.centerRight,
-                child: HmGhostButton(
-                  key: const Key('story-skip'),
-                  label: 'Skip story',
-                  onPressed: onSkip,
-                ),
-              ),
           ],
         ),
       ),

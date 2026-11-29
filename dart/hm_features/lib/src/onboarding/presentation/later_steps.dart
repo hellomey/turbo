@@ -224,7 +224,7 @@ class _EmailStepState extends ConsumerState<EmailStep> {
     return OnboardingPage(
       title: state.signInOnly ? 'Sign in' : 'Save your progress',
       scene: state.signInOnly ? null : StoryScene.firstLesson,
-      illustration: HmIllustrationKind.shield,
+      pose: HmPic.meyWave,
       subtitle:
           'We will send a 6-digit code to your email. You do not need a password.',
       children: [
@@ -273,7 +273,7 @@ class CodeStep extends ConsumerWidget {
     final c = ref.read(onboardingControllerProvider.notifier);
     return OnboardingPage(
       title: 'Enter your code',
-      illustration: HmIllustrationKind.bell,
+      pose: HmPic.meyWink,
       subtitle:
           'We sent a 6-digit code to ${state.email}. It works for 10 minutes.',
       children: [
@@ -326,7 +326,7 @@ class ConsentStep extends ConsumerWidget {
     return OnboardingPage(
       title: 'Your data, your choice',
       scene: StoryScene.firstLamp,
-      illustration: HmIllustrationKind.shield,
+      pose: HmPic.meyWave,
       subtitle: 'Please read and choose. Nothing is ticked for you.',
       children: [
         if (required.isNotEmpty) ...[

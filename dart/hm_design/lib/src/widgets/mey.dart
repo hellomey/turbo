@@ -5,19 +5,19 @@ import 'package:material_ui/material_ui.dart';
 enum HmPic {
   meySplash('mey_splash'),
   meyHoldLamp('mey_hold_lamp'),
-  meyPeek('mey_peek'),
-  meyThink('mey_think'),
+  meyPeek('mey9_wave'),
+  meyThink('mey9_think'),
   meyReading('mey_reading'),
-  meyThumbs('mey_thumbs'),
-  meySleepy('mey_sleepy'),
+  meyThumbs('mey9_wink'),
+  meySleepy('mey9_sleep'),
   meyPencil('mey_pencil'),
-  meyPuzzled('mey_puzzled'),
-  meySmall('mey_small'),
-  meyCheer('mey_cheer'),
+  meyPuzzled('mey9_worried'),
+  meySmall('mey9_wave'),
+  meyCheer('mey9_cheer'),
   meyCalendar('mey_calendar'),
-  meyProud('mey_proud'),
-  meyCelebrate('mey_celebrate'),
-  meyWink('mey_wink'),
+  meyProud('mey9_fired'),
+  meyCelebrate('mey9_wow'),
+  meyWink('mey9_wink'),
   chest('chest'),
   envelope('envelope'),
   lampLit('lamp_lit'),
@@ -40,19 +40,24 @@ enum HmPic {
   icDuel('ic_duel'),
   icShield('ic_shield'),
   coin('coin'),
-  meyDuel('mey_duel'),
+  meyDuel('mey9_fired'),
   expoStall('expo_stall'),
-  meyHandsUp('mey_hands_up'),
+  meyHandsUp('mey9_cheer'),
   meySticker('mey_sticker'),
   meyBell('mey_bell'),
-  meySleep('mey_sleep'),
+  meySleep('mey9_sleep'),
   icDiya('ic_diya'),
   icTrophy('ic_trophy'),
   icShieldCheck('ic_shield_check'),
   icTrophyGold('ic_trophy_gold'),
   meySquad('mey_squad'),
   deskHero('desk_hero'),
-  logo('logo');
+  logo('logo'),
+  meyWave('mey9_wave'),
+  meyOops('mey9_oops'),
+  meyWorried('mey9_worried'),
+  meyWow('mey9_wow'),
+  meyFired('mey9_fired');
 
   const HmPic(this.file);
   final String file;
@@ -124,4 +129,171 @@ abstract final class HmTint {
   static const coral = Color(0xFFFCD9D2);
   static const sky = Color(0xFFE1EDFB);
   static const cream = Color(0xFFF3EEE5);
+}
+
+/// Mey speaking (BOLT-0121): Mey beside a speech bubble whose words type in, like a companion talking you
+/// through a step. Screen readers get the whole line at once; under reduce motion the text appears whole.
+class HmMeySays extends StatefulWidget {
+  const HmMeySays({
+    super.key,
+    required this.text,
+    this.pose = HmPic.meyWave,
+    this.eyebrow,
+    this.size = 96,
+    this.trailing,
+  });
+
+  final String text;
+  final HmPic pose;
+
+  /// A small line above the words, such as a story scene's name.
+  final String? eyebrow;
+  final double size;
+
+  /// Something under the words, such as a "Skip story" link.
+  final Widget? trailing;
+
+  @override
+  State<HmMeySays> createState() => _HmMeySaysState();
+}
+
+class _HmMeySaysState extends State<HmMeySays>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _type = AnimationController(vsync: this);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _start();
+  }
+
+  @override
+  void didUpdateWidget(HmMeySays old) {
+    super.didUpdateWidget(old);
+    if (old.text != widget.text) _start();
+  }
+
+  void _start() {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _type.value = 1;
+      return;
+    }
+    _type
+      ..duration = Duration(
+        milliseconds: (widget.text.length * 18).clamp(300, 1400),
+      )
+      ..forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _type.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final ink = Theme.of(context).colorScheme.onSurface;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        HmMey(widget.pose, size: widget.size),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Semantics(
+            label: widget.text,
+            child: ExcludeSemantics(
+              child: CustomPaint(
+                painter: _BubblePainter(
+                  fill: Colors.white,
+                  edge: const Color(0xFFF1D9AE),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 14, 16, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.eyebrow != null)
+                        Text(
+                          widget.eyebrow!,
+                          style: text.labelMedium?.copyWith(
+                            color: const Color(0xFF9A5800),
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      AnimatedBuilder(
+                        animation: _type,
+                        builder: (context, _) {
+                          final n = (widget.text.length * _type.value).round();
+                          // The full text keeps the bubble's size; the untyped part is invisible.
+                          return Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: widget.text.substring(0, n)),
+                                TextSpan(
+                                  text: widget.text.substring(n),
+                                  style: const TextStyle(
+                                    color: Colors.transparent,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            style: text.bodyLarge?.copyWith(
+                              color: ink,
+                              fontWeight: FontWeight.w600,
+                              height: 1.35,
+                            ),
+                          );
+                        },
+                      ),
+                      if (widget.trailing != null) widget.trailing!,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A rounded bubble with a small tail pointing left, towards Mey.
+class _BubblePainter extends CustomPainter {
+  _BubblePainter({required this.fill, required this.edge});
+
+  final Color fill;
+  final Color edge;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const tail = 10.0;
+    final body = RRect.fromRectAndRadius(
+      Rect.fromLTWH(tail, 0, size.width - tail, size.height),
+      const Radius.circular(20),
+    );
+    final path = Path()
+      ..addRRect(body)
+      ..moveTo(tail, size.height - 34)
+      ..lineTo(0, size.height - 18)
+      ..lineTo(tail, size.height - 20)
+      ..close();
+    canvas
+      ..drawShadow(path, const Color(0x335A4020), 6, false)
+      ..drawPath(path, Paint()..color = fill)
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = edge,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_BubblePainter old) =>
+      old.fill != fill || old.edge != edge;
 }

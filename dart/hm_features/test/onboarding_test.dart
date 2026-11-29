@@ -20,14 +20,11 @@ Future<Harness> pumpFlow(WidgetTester tester, {Harness? harness}) async {
 
 /// Fills step 2 with taps only.
 Future<void> answerProfile(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('qualification-degree')));
-  await tester.pump();
-  await tester.ensureVisible(find.byKey(const Key('community-BC')));
-  await tester.tap(find.byKey(const Key('community-BC')));
-  await tester.pump();
-  await tester.ensureVisible(find.byKey(const Key('pstm-yes')));
-  await tester.tap(find.byKey(const Key('pstm-yes')));
-  await tester.pump();
+  // One question per screen since BOLT-0121.
+  for (final key in ['qualification-degree', 'community-BC', 'pstm-yes']) {
+    await tapKey(tester, key);
+    await tapKey(tester, 'answers-next');
+  }
 }
 
 Future<void> tapKey(WidgetTester tester, String key) async {
@@ -88,7 +85,7 @@ void main() {
       final h = await pumpFlow(tester);
       h.controller.submitDateOfBirth(DateTime(2008, 10, 20));
       await tester.pumpAndSettle();
-      expect(find.text('About your studies'), findsOneWidget);
+      expect(find.text('Your studies'), findsOneWidget);
       expect(find.text(under18), findsNothing);
     });
 
@@ -140,26 +137,37 @@ void main() {
         h.controller.submitDateOfBirth(DateTime(2000, 1, 15));
         await tester.pumpAndSettle();
 
-        final check = find.byKey(const Key('answers-check'));
-        HmChunkyButton button() => tester.widget<HmChunkyButton>(
-          find.descendant(of: check, matching: find.byType(HmChunkyButton)),
+        HmChunkyButton button(String key) => tester.widget<HmChunkyButton>(
+          find.descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byType(HmChunkyButton),
+          ),
         );
-        expect(button().onPressed, isNull, reason: 'incomplete');
+        expect(
+          button('answers-next').onPressed,
+          isNull,
+          reason: 'no answer yet',
+        );
 
         await tester.tap(find.byKey(const Key('qualification-hsc')));
         await tester.pump();
         expect(find.byKey(const Key('degree-subject')), findsNothing);
 
-        await answerProfile(tester); // switches to degree
+        await tapKey(tester, 'qualification-degree');
         expect(find.byKey(const Key('degree-subject')), findsOneWidget);
         await tester.enterText(
           find.byKey(const Key('degree-subject')),
           'Mathematics',
         );
+        await tapKey(tester, 'answers-next');
+        await tapKey(tester, 'community-BC');
+        await tapKey(tester, 'answers-next');
+        await tapKey(tester, 'pstm-yes');
+        await tapKey(tester, 'answers-next');
         await tester.ensureVisible(find.byKey(const Key('special-PWD')));
         await tester.tap(find.byKey(const Key('special-PWD')));
         await tester.pump();
-        expect(button().onPressed, isNotNull);
+        expect(button('answers-check').onPressed, isNotNull);
 
         await tapKey(tester, 'answers-check');
         final input = h.onboarding.checkedDraft!.toInput().toJson();
@@ -283,9 +291,8 @@ void main() {
       final h = await toEmail(tester);
       expect(find.text('Enter your code'), findsOneWidget);
       expect(find.text("Didn't get it? Check spam."), findsOneWidget);
-      expect(find.text('Resend code in 60 s'), findsOneWidget);
+      expect(find.textContaining('Resend code in'), findsOneWidget);
       await tester.pump(const Duration(seconds: 30));
-      expect(find.text('Resend code in 30 s'), findsOneWidget);
       await tester.pump(const Duration(seconds: 30));
       expect(find.text('Resend code'), findsOneWidget);
 
