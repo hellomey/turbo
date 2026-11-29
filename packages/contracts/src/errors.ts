@@ -64,6 +64,9 @@ export const ERROR_CODES = {
   WEBHOOK_UNAUTHORIZED: "Not allowed.",
   WEBHOOK_REPLAYED: "Already received.",
   EXAM_CHANGE_ALREADY_REVIEWED: "This change was already reviewed.",
+  ALREADY_REVIEWED: "Someone already reviewed this. Open the next item.",
+  REVIEW_NOTE_REQUIRED: "Add a short note so the creator knows what to change.",
+  REVIEW_SOURCE_MISSING: "This item has no source or no marked answer, so it cannot be verified.",
   SYNC_ACTION_TOO_OLD: "Saved as study history. Rings only change for the last 7 days.",
 
   // BOLT-0112 stall: expo challenge + sticker codes

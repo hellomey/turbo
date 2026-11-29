@@ -5,6 +5,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
+import '../../desk_review/presentation/review_screens.dart';
 import '../../desk_ops/presentation/stall_screen.dart';
 import '../../desk_ops/presentation/sticker_codes_screen.dart';
 import '../../sign_in/application/desk_sign_in_controller.dart';
@@ -32,6 +33,13 @@ enum DeskSection {
     'SUPPORT_AGENT',
   }),
   stickers('Stall', 'Sticker codes', Icons.verified_outlined, stickerCodeRoles),
+  review('Content', 'Review', Icons.fact_check_outlined, {'REVIEWER', 'ADMIN'}),
+  corrections(
+    'Content',
+    'Correction log',
+    Icons.report_gmailerrorred_outlined,
+    {'REVIEWER', 'ADMIN'},
+  ),
   examChanges('Operations', 'Exam changes', Icons.event_note_outlined, {
     'OPS',
     'ADMIN',
@@ -52,6 +60,8 @@ enum DeskSection {
     DeskSection.home => const DeskDashboard(),
     DeskSection.stall => const StallScreen(),
     DeskSection.stickers => const StickerCodesScreen(),
+    DeskSection.review => const _ReviewHost(),
+    DeskSection.corrections => const CorrectionLogScreen(),
     DeskSection.examChanges => const ExamChangesScreen(),
     DeskSection.staff => const StaffScreen(),
   };
@@ -457,4 +467,13 @@ class _Header extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _ReviewHost extends ConsumerWidget {
+  const _ReviewHost();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ReviewScreen(
+    onOpenCorrections: () =>
+        ref.read(deskSectionProvider.notifier).go(DeskSection.corrections),
+  );
 }

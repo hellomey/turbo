@@ -926,6 +926,78 @@ class HmApi {
     await _write('POST', '/v1/desk/sticker-codes/redeem', {'code': code}),
   );
 
+  // ---------------------------------------------------------- Review Desk (BOLT-0126), REVIEWER or ADMIN
+
+  String _query(Map<String, Object?> q) {
+    final parts = [
+      for (final e in q.entries)
+        if (e.value != null && '${e.value}'.isNotEmpty)
+          '${e.key}=${Uri.encodeQueryComponent('${e.value}')}',
+    ];
+    return parts.isEmpty ? '' : '?${parts.join('&')}';
+  }
+
+  /// `GET /v1/desk/review/summary`
+  Future<Map<String, dynamic>> reviewSummary() async =>
+      _map(await _get('/v1/desk/review/summary'));
+
+  /// `GET /v1/desk/review/queue`
+  Future<Map<String, dynamic>> reviewQueue({
+    String? kind,
+    String? status,
+    String? q,
+    int offset = 0,
+    int limit = 20,
+  }) async => _map(
+    await _get(
+      '/v1/desk/review/queue${_query({'kind': kind, 'status': status, 'q': q, 'offset': offset, 'limit': limit})}',
+    ),
+  );
+
+  /// `GET /v1/desk/review/questions/{id}`
+  Future<Map<String, dynamic>> questionForReview(String id) async =>
+      _map(await _get('/v1/desk/review/questions/$id'));
+
+  /// `GET /v1/desk/review/lessons/{id}`
+  Future<Map<String, dynamic>> lessonForReview(String id) async =>
+      _map(await _get('/v1/desk/review/lessons/$id'));
+
+  /// `POST /v1/desk/review/decisions`: verify, needs_changes or reject (the last two need a note).
+  Future<Map<String, dynamic>> reviewDecide({
+    required String kind,
+    required String id,
+    required String decision,
+    String? note,
+  }) async => _map(
+    await _write('POST', '/v1/desk/review/decisions', {
+      'kind': kind,
+      'id': id,
+      'decision': decision,
+      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+    }),
+  );
+
+  /// `GET /v1/desk/review/reports`
+  Future<Map<String, dynamic>> reviewReports({
+    String? status,
+    int offset = 0,
+    int limit = 20,
+  }) async => _map(
+    await _get(
+      '/v1/desk/review/reports${_query({'status': status, 'offset': offset, 'limit': limit})}',
+    ),
+  );
+
+  /// `POST /v1/desk/review/reports/{id}/status`
+  Future<Map<String, dynamic>> setReportStatus(
+    String id,
+    String status,
+  ) async => _map(
+    await _write('POST', '/v1/desk/review/reports/$id/status', {
+      'status': status,
+    }),
+  );
+
   void dispose() {
     _http.close();
     updateRequired.dispose();

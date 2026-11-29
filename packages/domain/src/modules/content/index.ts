@@ -99,3 +99,44 @@ export function createQuestionSetReader(deps: { prisma: PrismaClient }): Questio
     withKeys: (ids) => reader.withKeys(ids),
   };
 }
+
+// ---- BOLT-0126 (Review Desk): reviewers verify, send back or reject questions and lessons; triage aspirant reports.
+import * as review from "./application/review.js";
+import { PrismaReviewStore } from "./infrastructure/prisma-review-store.js";
+import type { AuditApi } from "../audit/index.js";
+import type { Actor } from "../../shared/index.js";
+export type { ReportRow, ReviewDecision, ReviewKind, ReportStatus, ReviewQueueFilter, ReviewStore, ReviewSummary, QuestionForReview, LessonForReview, ReviewQueueRow } from "./application/review.js";
+
+export interface ReviewApi {
+  summary(): Promise<review.ReviewSummary>;
+  queue(filter: review.ReviewQueueFilter): ReturnType<typeof review.reviewQueue>;
+  question(id: string): ReturnType<typeof review.questionForReview>;
+  lesson(id: string): ReturnType<typeof review.lessonForReview>;
+  decide(actor: Actor, input: { kind: review.ReviewKind; id: string; decision: review.ReviewDecision; note?: string | null }): ReturnType<typeof review.decide>;
+  reports(status: review.ReportStatus | null, offset: number, limit: number): ReturnType<typeof review.listReports>;
+  setReportStatus(actor: Actor, id: string, status: review.ReportStatus): ReturnType<typeof review.setReportStatus>;
+}
+
+export function createReviewDesk(
+  deps: ({ prisma: PrismaClient } | { store: review.ReviewStore }) & {
+    audit: AuditApi;
+    syllabus: Pick<SyllabusApi, "topic">;
+    now?: () => Date;
+  },
+): ReviewApi {
+  const d: review.ReviewDeps = {
+    store: "store" in deps ? deps.store : new PrismaReviewStore(deps.prisma),
+    audit: deps.audit,
+    topics: deps.syllabus,
+    now: deps.now ?? (() => new Date()),
+  };
+  return {
+    summary: () => review.reviewSummary(d),
+    queue: (f) => review.reviewQueue(d, f),
+    question: (id) => review.questionForReview(d, id),
+    lesson: (id) => review.lessonForReview(d, id),
+    decide: (actor, input) => review.decide(d, actor, input),
+    reports: (s, o, l) => review.listReports(d, s, o, l),
+    setReportStatus: (actor, id, s) => review.setReportStatus(d, actor, id, s),
+  };
+}

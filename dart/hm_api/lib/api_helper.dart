@@ -106,6 +106,15 @@ String parameterToString(dynamic value) {
   if (value is ReadinessLabel) {
     return ReadinessLabelTypeTransformer().encode(value).toString();
   }
+  if (value is ReportStatus) {
+    return ReportStatusTypeTransformer().encode(value).toString();
+  }
+  if (value is ReviewDecision) {
+    return ReviewDecisionTypeTransformer().encode(value).toString();
+  }
+  if (value is ReviewKind) {
+    return ReviewKindTypeTransformer().encode(value).toString();
+  }
   if (value is Role) {
     return RoleTypeTransformer().encode(value).toString();
   }

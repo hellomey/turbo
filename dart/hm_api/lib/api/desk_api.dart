@@ -239,6 +239,59 @@ class DeskApi {
     return null;
   }
 
+  /// One lesson with its source. Role REVIEWER or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] lessonId (required):
+  Future<Response> lessonForReviewWithHttpInfo(String lessonId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/review/lessons/{lessonId}'
+      .replaceAll('{lessonId}', lessonId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// One lesson with its source. Role REVIEWER or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] lessonId (required):
+  Future<LessonForReview?> lessonForReview(String lessonId,) async {
+    final response = await lessonForReviewWithHttpInfo(lessonId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'LessonForReview',) as LessonForReview;
+    
+    }
+    return null;
+  }
+
   /// Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
   ///
   /// Note: This method returns the HTTP [Response].
@@ -348,6 +401,59 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffList',) as StaffList;
+    
+    }
+    return null;
+  }
+
+  /// One question with its marked answer and source. Role REVIEWER or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] questionId (required):
+  Future<Response> questionForReviewWithHttpInfo(String questionId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/review/questions/{questionId}'
+      .replaceAll('{questionId}', questionId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// One question with its marked answer and source. Role REVIEWER or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] questionId (required):
+  Future<QuestionForReview?> questionForReview(String questionId,) async {
+    final response = await questionForReviewWithHttpInfo(questionId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'QuestionForReview',) as QuestionForReview;
     
     }
     return null;
@@ -527,6 +633,262 @@ class DeskApi {
     return null;
   }
 
+  /// Verify (publishes), send back with a note, or reject with a note. Role REVIEWER or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ReviewDecisionBody] reviewDecisionBody:
+  Future<Response> reviewDecideWithHttpInfo(String idempotencyKey, { ReviewDecisionBody? reviewDecisionBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/review/decisions';
+
+    // ignore: prefer_final_locals
+    Object? postBody = reviewDecisionBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Verify (publishes), send back with a note, or reject with a note. Role REVIEWER or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ReviewDecisionBody] reviewDecisionBody:
+  Future<ReviewDecisionResult?> reviewDecide(String idempotencyKey, { ReviewDecisionBody? reviewDecisionBody, }) async {
+    final response = await reviewDecideWithHttpInfo(idempotencyKey,  reviewDecisionBody: reviewDecisionBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReviewDecisionResult',) as ReviewDecisionResult;
+    
+    }
+    return null;
+  }
+
+  /// Questions and lessons waiting for review, oldest first. Role REVIEWER or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [ReviewKind] kind:
+  ///
+  /// * [String] status:
+  ///
+  /// * [String] q:
+  ///
+  /// * [int] offset:
+  ///
+  /// * [int] limit:
+  Future<Response> reviewQueueWithHttpInfo({ ReviewKind? kind, String? status, String? q, int? offset, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/review/queue';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (kind != null) {
+      queryParams.addAll(_queryParams('', 'kind', kind));
+    }
+    if (status != null) {
+      queryParams.addAll(_queryParams('', 'status', status));
+    }
+    if (q != null) {
+      queryParams.addAll(_queryParams('', 'q', q));
+    }
+    if (offset != null) {
+      queryParams.addAll(_queryParams('', 'offset', offset));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Questions and lessons waiting for review, oldest first. Role REVIEWER or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [ReviewKind] kind:
+  ///
+  /// * [String] status:
+  ///
+  /// * [String] q:
+  ///
+  /// * [int] offset:
+  ///
+  /// * [int] limit:
+  Future<ReviewQueuePage?> reviewQueue({ ReviewKind? kind, String? status, String? q, int? offset, int? limit, }) async {
+    final response = await reviewQueueWithHttpInfo( kind: kind, status: status, q: q, offset: offset, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReviewQueuePage',) as ReviewQueuePage;
+    
+    }
+    return null;
+  }
+
+  /// Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [ReportStatus] status:
+  ///
+  /// * [int] offset:
+  ///
+  /// * [int] limit:
+  Future<Response> reviewReportsWithHttpInfo({ ReportStatus? status, int? offset, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/review/reports';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (status != null) {
+      queryParams.addAll(_queryParams('', 'status', status));
+    }
+    if (offset != null) {
+      queryParams.addAll(_queryParams('', 'offset', offset));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [ReportStatus] status:
+  ///
+  /// * [int] offset:
+  ///
+  /// * [int] limit:
+  Future<ReviewReportPage?> reviewReports({ ReportStatus? status, int? offset, int? limit, }) async {
+    final response = await reviewReportsWithHttpInfo( status: status, offset: offset, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReviewReportPage',) as ReviewReportPage;
+    
+    }
+    return null;
+  }
+
+  /// Review Desk counts. Role REVIEWER or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> reviewSummaryWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/review/summary';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Review Desk counts. Role REVIEWER or ADMIN.
+  Future<ReviewSummary?> reviewSummary() async {
+    final response = await reviewSummaryWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReviewSummary',) as ReviewSummary;
+    
+    }
+    return null;
+  }
+
   /// Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -580,6 +942,69 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffRoleChanged',) as StaffRoleChanged;
+    
+    }
+    return null;
+  }
+
+  /// Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] reportId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ReportStatusBody] reportStatusBody:
+  Future<Response> setReportStatusWithHttpInfo(String reportId, String idempotencyKey, { ReportStatusBody? reportStatusBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/review/reports/{reportId}/status'
+      .replaceAll('{reportId}', reportId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = reportStatusBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] reportId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ReportStatusBody] reportStatusBody:
+  Future<ReportStatusResult?> setReportStatus(String reportId, String idempotencyKey, { ReportStatusBody? reportStatusBody, }) async {
+    final response = await setReportStatusWithHttpInfo(reportId, idempotencyKey,  reportStatusBody: reportStatusBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReportStatusResult',) as ReportStatusResult;
     
     }
     return null;

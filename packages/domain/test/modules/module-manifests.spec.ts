@@ -62,9 +62,9 @@ describe("module manifests (§34.8, §36, §44)", () => {
     expect(audit).toMatchObject({ coverageTarget: 90, founderApprovalRequired: true, dependsOn: [], owns: ["AuditLog"] });
   });
 
-  it("content depends only on syllabus and ai and targets at least 70%", async () => {
+  it("content depends only on syllabus, ai and audit and targets at least 70%", async () => {
     const content = await load("content");
-    expect([...content.dependsOn].sort()).toEqual(["ai", "syllabus"]);
+    expect([...content.dependsOn].sort()).toEqual(["ai", "audit", "syllabus"]);
     expect(content.coverageTarget).toBeGreaterThanOrEqual(70);
     expect(content.owns).toContain("Lesson");
   });
