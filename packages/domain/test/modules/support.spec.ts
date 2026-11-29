@@ -35,7 +35,7 @@ function setup() {
     get: async (id) => tickets.get(id) ?? null,
     messages: async (id, notes) => (messages.get(id) ?? []).filter((m) => notes || m.kind !== "note"),
     addMessage: async (id, by, kind, body, at) => void messages.get(id)?.push({ id: `m${++n}`, authorId: by, kind, body, createdAt: at }),
-    update: async (id, patch) => void tickets.set(id, { ...tickets.get(id)!, ...patch }),
+    update: async (id, patch) => void tickets.set(id, { ...(tickets.get(id) as TicketRow), ...patch }),
     inbox: async () => ({ items: [...tickets.values()], total: tickets.size }),
     counts: async () => ({
       open: 1,

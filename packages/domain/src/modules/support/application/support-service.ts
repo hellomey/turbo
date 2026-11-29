@@ -145,7 +145,8 @@ export function median(xs: number[]): number | null {
   if (!xs.length) return null;
   const s = [...xs].sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m]! : Math.round((s[m - 1]! + s[m]!) / 2);
+  const at = (i: number) => s[i] ?? 0;
+  return s.length % 2 ? at(m) : Math.round((at(m - 1) + at(m)) / 2);
 }
 
 export async function summary(d: SupportDeps, me: string) {
