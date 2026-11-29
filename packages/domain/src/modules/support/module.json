@@ -3,7 +3,8 @@
   "summary": "Help tickets and status tracking.",
   "owns": [
     "Ticket",
-    "TicketMessage"
+    "TicketMessage",
+    "SavedReply"
   ],
   "responsibilities": [
     "In-app Help -> ticket queue",

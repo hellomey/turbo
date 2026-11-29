@@ -7,6 +7,7 @@ import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
 import '../../desk_studio/presentation/studio_screens.dart';
+import '../../desk_support/presentation/support_screens.dart';
 import '../../desk_ops/presentation/stall_screen.dart';
 import '../../desk_ops/presentation/sticker_codes_screen.dart';
 import '../../sign_in/application/desk_sign_in_controller.dart';
@@ -34,6 +35,10 @@ enum DeskSection {
     'SUPPORT_AGENT',
   }),
   stickers('Stall', 'Sticker codes', Icons.verified_outlined, stickerCodeRoles),
+  support('People', 'Support', Icons.support_agent_rounded, {
+    'SUPPORT_AGENT',
+    'ADMIN',
+  }),
   review('Content', 'Review', Icons.fact_check_outlined, {'REVIEWER', 'ADMIN'}),
   corrections(
     'Content',
@@ -62,6 +67,7 @@ enum DeskSection {
     DeskSection.home => const DeskDashboard(),
     DeskSection.stall => const StallScreen(),
     DeskSection.stickers => const StickerCodesScreen(),
+    DeskSection.support => const SupportScreen(),
     DeskSection.review => const _ReviewHost(),
     DeskSection.corrections => const CorrectionLogScreen(),
     DeskSection.studio => const StudioScreen(),

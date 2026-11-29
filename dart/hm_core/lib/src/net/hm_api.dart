@@ -1076,6 +1076,130 @@ class HmApi {
     await _write('POST', '/v1/desk/studio/import', {'questions': questions}),
   );
 
+  // ---------------------------------------------------------- Support (BOLT-0128)
+
+  /// `POST /v1/support/tickets` (aspirant): ask for help.
+  Future<Map<String, dynamic>> openTicket({
+    required String subject,
+    required String category,
+    required String body,
+  }) async => _map(
+    await _write('POST', '/v1/support/tickets', {
+      'subject': subject,
+      'category': category,
+      'body': body,
+    }),
+  );
+
+  /// `GET /v1/support/tickets` (aspirant)
+  Future<Map<String, dynamic>> myTickets() async =>
+      _map(await _get('/v1/support/tickets'));
+
+  /// `GET /v1/support/tickets/{id}` (aspirant)
+  Future<Map<String, dynamic>> myTicket(String id) async =>
+      _map(await _get('/v1/support/tickets/$id'));
+
+  /// `POST /v1/support/tickets/{id}/replies` (aspirant)
+  Future<Map<String, dynamic>> replyToMyTicket(String id, String body) async =>
+      _map(
+        await _write('POST', '/v1/support/tickets/$id/replies', {'body': body}),
+      );
+
+  /// `GET /v1/desk/support/summary`
+  Future<Map<String, dynamic>> supportSummary() async =>
+      _map(await _get('/v1/desk/support/summary'));
+
+  /// `GET /v1/desk/support/tickets`
+  Future<Map<String, dynamic>> supportInbox({
+    String view = 'open',
+    String? category,
+    int offset = 0,
+    int limit = 30,
+  }) async => _map(
+    await _get(
+      '/v1/desk/support/tickets${_query({'view': view, 'category': category, 'offset': offset, 'limit': limit})}',
+    ),
+  );
+
+  /// `GET /v1/desk/support/tickets/{id}`
+  Future<Map<String, dynamic>> supportTicket(String id) async =>
+      _map(await _get('/v1/desk/support/tickets/$id'));
+
+  /// `POST /v1/desk/support/tickets/{id}/reveal-email` (audited)
+  Future<String?> supportRevealEmail(String id) async =>
+      _map(
+            await _write(
+              'POST',
+              '/v1/desk/support/tickets/$id/reveal-email',
+              null,
+            ),
+          )['email']
+          as String?;
+
+  /// `POST /v1/desk/support/tickets/{id}/replies`
+  Future<Map<String, dynamic>> supportReply(
+    String id, {
+    required String body,
+    bool note = false,
+    bool solve = false,
+    String? savedReplyId,
+  }) async => _map(
+    await _write('POST', '/v1/desk/support/tickets/$id/replies', {
+      'body': body,
+      'note': note,
+      'solve': solve,
+      'savedReplyId': ?savedReplyId,
+    }),
+  );
+
+  /// `POST /v1/desk/support/tickets/update`
+  Future<int> supportUpdate(
+    List<String> ids, {
+    String? status,
+    bool assignToMe = false,
+    bool unassign = false,
+    String? priority,
+  }) async =>
+      _map(
+            await _write('POST', '/v1/desk/support/tickets/update', {
+              'ids': ids,
+              'status': ?status,
+              if (assignToMe) 'assignToMe': true,
+              if (unassign) 'unassign': true,
+              'priority': ?priority,
+            }),
+          )['updated']
+          as int? ??
+      0;
+
+  /// `GET /v1/desk/support/saved-replies`
+  Future<List<Map<String, dynamic>>> savedReplies() async => [
+    for (final r
+        in (_map(await _get('/v1/desk/support/saved-replies'))['items']
+                as List? ??
+            const []))
+      if (r is Map) r.cast<String, dynamic>(),
+  ];
+
+  /// `POST /v1/desk/support/saved-replies`
+  Future<Map<String, dynamic>> saveSavedReply({
+    String? id,
+    required String title,
+    required String category,
+    required String body,
+  }) async => _map(
+    await _write('POST', '/v1/desk/support/saved-replies', {
+      'id': ?id,
+      'title': title,
+      'category': category,
+      'body': body,
+    }),
+  );
+
+  /// `POST /v1/desk/support/saved-replies/{id}/delete`
+  Future<void> deleteSavedReply(String id) =>
+      _write('POST', '/v1/desk/support/saved-replies/$id/delete', null);
+
   void dispose() {
     _http.close();
     updateRequired.dispose();
