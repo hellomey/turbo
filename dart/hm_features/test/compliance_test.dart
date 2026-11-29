@@ -155,9 +155,17 @@ void main() {
     await tester.pumpWidget(h.app(const OnboardingFlow()));
     h.controller.submitDateOfBirth(DateTime(2000, 1, 15));
     await tester.pumpAndSettle();
+    // One question per screen (BOLT-0121): answer the first three to reach special categories.
+    for (final key in ['qualification-hsc', 'community-BC', 'pstm-no']) {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('answers-next')));
+      await tester.pumpAndSettle();
+    }
     expect(
       find.text(
         'Tap any that apply. We use this only to check age relaxations. You can skip this.',
+        findRichText: true,
       ),
       findsOneWidget,
     );

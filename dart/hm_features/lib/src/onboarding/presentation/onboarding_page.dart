@@ -13,7 +13,11 @@ class OnboardingPage extends StatelessWidget {
     this.subtitle,
     this.illustration,
     this.scene,
+    this.pose,
   });
+
+  /// When set and there is no story scene, Mey says [subtitle] in a speech bubble (BOLT-0121).
+  final HmPic? pose;
 
   final String title;
   final String? subtitle;
@@ -56,7 +60,10 @@ class OnboardingPage extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (subtitle != null) ...[
+                if (subtitle != null && pose != null && scene == null) ...[
+                  const SizedBox(height: HmSpace.md),
+                  HmMeySays(pose: pose!, text: subtitle!),
+                ] else if (subtitle != null) ...[
                   const SizedBox(height: HmSpace.sm),
                   Text(
                     subtitle!,

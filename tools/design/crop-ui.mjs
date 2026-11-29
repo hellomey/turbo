@@ -17,19 +17,9 @@ const S = 1536 / 1438;
 const CROPS = [
   ["mey_splash", "01_LoadingSplash.png", 440, 560, 970, 1375, true],
   ["mey_hold_lamp", "05_Today(home).png", 800, 675, 1152, 1078, true, [[800, 675, 862, 828]]],
-  ["mey_peek", "03_Start.png", 1072, 252, 1236, 542, true, [[1072, 480, 1098, 525]]],
-  ["mey_think", "04_PlanSetup.png", 998, 1192, 1212, 1522, true],
   ["mey_reading", "07_Lesson(with Listen).png", 512, 472, 922, 812, true],
-  ["mey_thumbs", "08_CheckRelightquestion.png", 978, 1648, 1208, 1912, true],
-  ["mey_sleepy", "09_Relight list.png", 798, 698, 1148, 1068, true],
   ["mey_pencil", "10_Practice.png", 822, 528, 1152, 922, true],
-  ["mey_puzzled", "11_Mistakes.png", 922, 2028, 1168, 2378, true],
-  ["mey_small", "12_PYQVault.png", 984, 698, 1172, 922, true, [[984, 698, 1040, 735]]],
-  ["mey_cheer", "14_Plan.png", 858, 722, 1128, 1112, true],
   ["mey_calendar", "14_Plan.png", 818, 2048, 1172, 2342, true],
-  ["mey_proud", "15_Readiness.png", 782, 538, 1162, 1062, true],
-  ["mey_celebrate", "17_Reportdetail.png", 993, 312, 1197, 542, true],
-  ["mey_wink", "06_StudyMap.png", 852, 1098, 1058, 1388, true],
   ["chest", "12_PYQVault.png", 288, 528, 662, 892, true],
   ["envelope", "16_Sundayreportslist.png", 898, 553, 1147, 832, true],
   ["lamp_lit", "06_StudyMap.png", 412, 1712, 578, 1942, true],
@@ -54,12 +44,9 @@ const CROPS = [
     ["ic_duel", "19_Fun&stall.png", 138, 492, 236, 586, true],
     ["ic_shield", "19_Fun&stall.png", 348, 503, 406, 566, true],
     ["coin", "19_Fun&stall.png", 116, 763, 172, 820, true],
-    ["mey_duel", "21_Confidence Duel.png", 372, 762, 474, 938, true],
     ["expo_stall", "22_Expo Challenge.png", 116, 183, 231, 271, false],
-    ["mey_hands_up", "22_Expo Challenge.png", 376, 742, 472, 852, true],
     ["mey_sticker", "23_Sticker reward.png", 174, 236, 362, 432, true],
     ["mey_bell", "24_Exam Alerts.png", 212, 92, 338, 222, true],
-    ["mey_sleep", "25_Alert settings.png", 212, 732, 358, 882, true],
     ["ic_diya", "26_ProfileScreen.png", 300, 328, 364, 394, true],
     ["ic_trophy", "26_ProfileScreen.png", 120, 362, 176, 412, true],
     ["ic_shield_check", "26_ProfileScreen.png", 195, 362, 251, 412, true],
@@ -69,6 +56,18 @@ const CROPS = [
   ...[["desk_hero", "desktop.png", 425, 230, 750, 442, true]].map((c) => [
     c[0], c[1], ...c.slice(2, 6).map((v) => (v * 2752 * 1438) / 1100 / 1536), c[6],
   ]),
+  // The 9-pose sheet (design/ui/9Mascots.png, BOLT-0121), measured on a 900-wide preview.
+  ...[
+    ["mey9_wave", "9Mascots.png", 34, 30, 268, 282, true],
+    ["mey9_cheer", "9Mascots.png", 334, 30, 568, 282, true],
+    ["mey9_wow", "9Mascots.png", 634, 30, 868, 282, true],
+    ["mey9_think", "9Mascots.png", 34, 330, 268, 582, true],
+    ["mey9_fired", "9Mascots.png", 334, 330, 568, 582, true],
+    ["mey9_wink", "9Mascots.png", 634, 330, 868, 582, true],
+    ["mey9_oops", "9Mascots.png", 34, 630, 268, 882, true],
+    ["mey9_sleep", "9Mascots.png", 334, 630, 568, 882, true],
+    ["mey9_worried", "9Mascots.png", 634, 630, 868, 882, true],
+  ].map((c) => [c[0], c[1], ...c.slice(2, 6).map((v) => (v * 2048 * 1438) / 900 / 1536), c[6]]),
 ];
 
 const cache = new Map();
@@ -158,7 +157,7 @@ for (const [name, file, x0, y0, x1, y1, rm, clear = []] of CROPS) {
     for (let y = Math.round((cy0 - y0) * S); y < Math.round((cy1 - y0) * S); y++)
       for (let x = Math.round((cx0 - x0) * S); x < Math.round((cx1 - x0) * S); x++)
         if (x >= 0 && y >= 0 && x < p.width && y < p.height) p.data[(y * p.width + x) * 4 + 3] = 0;
-  p = shrink(p, name.startsWith("story") || name === "desk_hero" || name === "mey_squad" ? 640 : name.startsWith("ic_") || name === "coin" ? 128 : 360);
+  p = shrink(p, name.startsWith("story") || name === "desk_hero" || name === "mey_squad" || name.startsWith("mey9_") ? 512 : name.startsWith("ic_") || name === "coin" ? 128 : 360);
   clean(p);
   writeFileSync(new URL(`${name}.png`, OUT), PNG.sync.write(p, { deflateLevel: 9 }));
   if (name === "desk_hero") writeFileSync(new URL("../../apps/mobile/web/desktop/hero.png", import.meta.url), PNG.sync.write(p, { deflateLevel: 9 }));
