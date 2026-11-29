@@ -9,7 +9,8 @@ All URIs are relative to *https://api.heymey.app*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**getMyStickerCode**](ExpoApi.md#getmystickercode) | **GET** /v1/me/sticker-code | My sticker code, earned by finishing the expo challenge or lighting a first lamp. null until earned.
+[**getMyStickerCode**](ExpoApi.md#getmystickercode) | **GET** /v1/me/sticker-code | My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.
+[**getStallStats**](ExpoApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
 [**redeemStickerCode**](ExpoApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
 [**startExpoChallenge**](ExpoApi.md#startexpochallenge) | **GET** /v1/expo/challenge | Start a 10-question stall challenge (guests allowed). Answers are never sent; the challenge expires in 15 minutes.
 [**submitExpoChallenge**](ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. Finishing (any score) earns the user's sticker code.
@@ -18,7 +19,7 @@ Method | HTTP request | Description
 # **getMyStickerCode**
 > MyStickerCode getMyStickerCode()
 
-My sticker code, earned by finishing the expo challenge or lighting a first lamp. null until earned.
+My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.
 
 ### Example
 ```dart
@@ -46,6 +47,49 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**MyStickerCode**](MyStickerCode.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getStallStats**
+> StallStats getStallStats()
+
+Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ExpoApi();
+
+try {
+    final result = api_instance.getStallStats();
+    print(result);
+} catch (e) {
+    print('Exception when calling ExpoApi->getStallStats: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**StallStats**](StallStats.md)
 
 ### Authorization
 

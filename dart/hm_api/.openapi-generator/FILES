@@ -180,6 +180,9 @@ doc/SiteChangeAck.md
 doc/SiteChangeWebhookBody.md
 doc/SpecialCategory.md
 doc/SpinPrize.md
+doc/StallStats.md
+doc/StallStatsLeaderboardInner.md
+doc/StallStatsRecentRedemptionsInner.md
 doc/StartCheckBody.md
 doc/StartMockBody.md
 doc/StartPracticeBody.md
@@ -416,6 +419,9 @@ lib/model/site_change_ack.dart
 lib/model/site_change_webhook_body.dart
 lib/model/special_category.dart
 lib/model/spin_prize.dart
+lib/model/stall_stats.dart
+lib/model/stall_stats_leaderboard_inner.dart
+lib/model/stall_stats_recent_redemptions_inner.dart
 lib/model/start_check_body.dart
 lib/model/start_mock_body.dart
 lib/model/start_practice_body.dart
@@ -635,6 +641,9 @@ test/site_change_ack_test.dart
 test/site_change_webhook_body_test.dart
 test/special_category_test.dart
 test/spin_prize_test.dart
+test/stall_stats_leaderboard_inner_test.dart
+test/stall_stats_recent_redemptions_inner_test.dart
+test/stall_stats_test.dart
 test/start_check_body_test.dart
 test/start_mock_body_test.dart
 test/start_practice_body_test.dart
