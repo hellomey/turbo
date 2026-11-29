@@ -260,6 +260,11 @@ class OnboardingController extends Notifier<OnboardingState> {
       );
     } on HmApiException catch (e) {
       state = state.copyWith(busy: false, error: e.message);
+    } on Object {
+      state = state.copyWith(
+        busy: false,
+        error: 'Could not reach HeyMey. Check your internet and try again.',
+      );
     }
   }
 
@@ -284,6 +289,11 @@ class OnboardingController extends Notifier<OnboardingState> {
       await _toConsent();
     } on HmApiException catch (e) {
       state = state.copyWith(busy: false, error: e.message);
+    } on Object {
+      state = state.copyWith(
+        busy: false,
+        error: 'Could not reach HeyMey. Check your internet and try again.',
+      );
     }
   }
 
@@ -299,6 +309,11 @@ class OnboardingController extends Notifier<OnboardingState> {
       await _toConsent();
     } on HmApiException catch (e) {
       state = state.copyWith(busy: false, error: e.message);
+    } on Object {
+      state = state.copyWith(
+        busy: false,
+        error: 'Could not reach HeyMey. Check your internet and try again.',
+      );
     }
   }
 
@@ -332,6 +347,11 @@ class OnboardingController extends Notifier<OnboardingState> {
       state = state.copyWith(step: OnboardingStep.done, busy: false);
     } on HmApiException catch (e) {
       state = state.copyWith(busy: false, error: e.message);
+    } on Object {
+      state = state.copyWith(
+        busy: false,
+        error: 'Could not reach HeyMey. Check your internet and try again.',
+      );
     }
   }
 }

@@ -1582,6 +1582,9 @@ class HmApi {
     Map<String, Object>? body,
   ) => _call(method, path, body: body, idempotent: true);
 
+  /// No request waits longer than this; a slow network shows "No internet connection" instead of a spinner.
+  static const requestTimeout = Duration(seconds: 25);
+
   Future<Object?> _call(
     String method,
     String path, {
@@ -1602,7 +1605,9 @@ class HmApi {
     }
     final http.Response res;
     try {
-      res = await http.Response.fromStream(await _http.send(request));
+      res = await http.Response.fromStream(
+        await _http.send(request).timeout(requestTimeout),
+      ).timeout(requestTimeout);
     } on http.ClientException {
       throw HmApiException.network();
     } on Exception {
