@@ -1286,6 +1286,87 @@ class HmApi {
     }),
   );
 
+  // ---------------------------------------------------------- Ops and Admin (BOLT-0130)
+
+  /// `GET /v1/desk/ops/summary`
+  Future<Map<String, dynamic>> opsSummary() async =>
+      _map(await _get('/v1/desk/ops/summary'));
+
+  /// `GET /v1/desk/ops/alert-drafts`
+  Future<List<Map<String, dynamic>>> alertDrafts({
+    String status = 'waiting',
+  }) async => [
+    for (final d
+        in (_map(
+                  await _get(
+                    '/v1/desk/ops/alert-drafts${_query({'status': status})}',
+                  ),
+                )['items']
+                as List? ??
+            const []))
+      if (d is Map) d.cast<String, dynamic>(),
+  ];
+
+  /// `POST /v1/desk/ops/alert-drafts`
+  Future<Map<String, dynamic>> createAlertDraft({
+    required String examCode,
+    required String kind,
+    required String title,
+    required String summary,
+    required String officialUrl,
+  }) async => _map(
+    await _write('POST', '/v1/desk/ops/alert-drafts', {
+      'examCode': examCode,
+      'kind': kind,
+      'title': title,
+      'summary': summary,
+      'officialUrl': officialUrl,
+    }),
+  );
+
+  /// `POST /v1/desk/ops/alert-drafts/{id}/approve`: publishes; the author cannot.
+  Future<Map<String, dynamic>> approveAlertDraft(String id) async =>
+      _map(await _write('POST', '/v1/desk/ops/alert-drafts/$id/approve', null));
+
+  /// `POST /v1/desk/ops/alert-drafts/{id}/discard`
+  Future<Map<String, dynamic>> discardAlertDraft(String id) async =>
+      _map(await _write('POST', '/v1/desk/ops/alert-drafts/$id/discard', null));
+
+  /// `GET /v1/desk/ops/alerts`
+  Future<List<Map<String, dynamic>>> sentAlerts() async => [
+    for (final a
+        in (_map(await _get('/v1/desk/ops/alerts'))['items'] as List? ??
+            const []))
+      if (a is Map) a.cast<String, dynamic>(),
+  ];
+
+  /// `GET /v1/desk/ops/flags`
+  Future<Map<String, dynamic>> listFlags() async =>
+      _map(await _get('/v1/desk/ops/flags'));
+
+  /// `POST /v1/desk/ops/flags` (ADMIN; money flags refused)
+  Future<void> setFlag(String key, bool enabled) =>
+      _write('POST', '/v1/desk/ops/flags', {'key': key, 'enabled': enabled});
+
+  /// `POST /v1/desk/ops/switches`
+  Future<void> setSwitch(String key, bool on, {String? reason}) => _write(
+    'POST',
+    '/v1/desk/ops/switches',
+    {'key': key, 'on': on, 'reason': ?reason},
+  );
+
+  /// `GET /v1/desk/admin/audit` (ADMIN)
+  Future<Map<String, dynamic>> searchAudit({
+    String? action,
+    String? target,
+    String? before,
+    int limit = 50,
+  }) async => _map(
+    await _get(
+      '/v1/desk/admin/audit${_query({'action': action, 'target': target, 'before': before, 'limit': limit})}',
+    ),
+  );
+
   void dispose() {
     _http.close();
     updateRequired.dispose();

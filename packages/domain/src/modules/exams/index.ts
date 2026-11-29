@@ -89,3 +89,39 @@ export {
   type ExamStructureDto,
   type PaperForMockDto,
 } from "./domain/structure.js";
+
+// ---- BOLT-0130 (Ops Desk): alert drafts with a second approver, sent alerts, Ops home counts.
+import * as ops from "./application/ops-desk.js";
+import { PrismaOpsDeskStore } from "./infrastructure/prisma-ops-desk-store.js";
+import type { AuditApi } from "../audit/index.js";
+import type { Actor, EventPublisher } from "../../shared/index.js";
+export type { AlertKind, DraftRow, OpsDeskStore, SentAlertRow } from "./application/ops-desk.js";
+export { ALERT_KINDS, isOfficialUrl, OFFICIAL_HOSTS } from "./application/ops-desk.js";
+
+export interface OpsDeskApi {
+  createDraft(actor: Actor, input: { examCode: string; kind: ops.AlertKind; title: string; summary: string; officialUrl: string }): Promise<ops.DraftRow>;
+  drafts(status: string): Promise<ops.DraftRow[]>;
+  approve(actor: Actor, id: string): Promise<{ id: string; status: string; alertId: string }>;
+  discard(actor: Actor, id: string): Promise<{ id: string; status: string }>;
+  sent(before: Date | null): Promise<ops.SentAlertRow[]>;
+  summary(): ReturnType<typeof ops.opsSummary>;
+}
+
+export function createOpsDesk(
+  deps: ({ prisma: PrismaClient } | { store: ops.OpsDeskStore }) & { audit: AuditApi; clock: Clock; events: EventPublisher },
+): OpsDeskApi {
+  const d: ops.OpsDeskDeps = {
+    store: "store" in deps ? deps.store : new PrismaOpsDeskStore(deps.prisma),
+    audit: deps.audit,
+    clock: deps.clock,
+    events: deps.events,
+  };
+  return {
+    createDraft: (a, i) => ops.createDraft(d, a, i),
+    drafts: (s) => ops.listDrafts(d, s),
+    approve: (a, id) => ops.approveDraft(d, a, id),
+    discard: (a, id) => ops.discardDraft(d, a, id),
+    sent: (b) => ops.sentAlerts(d, b),
+    summary: () => ops.opsSummary(d),
+  };
+}

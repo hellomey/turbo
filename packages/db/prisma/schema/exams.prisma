@@ -232,3 +232,21 @@ model ExamAlert {
 
   @@index([examId, publishedAt])
 }
+
+/// Ops-written Exam Alert waiting for a second person (BOLT-0130). The author can never approve their own draft.
+model ExamAlertDraft {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  examCode    String
+  kind        String // notification | date_change | admit_card | result | answer_key | other
+  title       String
+  summary     String
+  officialUrl String
+  status      String    @default("waiting") // waiting | published | discarded
+  createdBy   String    @db.Uuid
+  createdAt   DateTime  @default(now())
+  decidedBy   String?   @db.Uuid
+  decidedAt   DateTime?
+  alertId     String?   @db.Uuid
+
+  @@index([status, createdAt])
+}

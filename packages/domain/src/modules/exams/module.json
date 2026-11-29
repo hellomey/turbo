@@ -14,7 +14,8 @@
     "ExamWatchChange",
     "ExamAlert",
     "Vacancy",
-    "Cutoff"
+    "Cutoff",
+    "ExamAlertDraft"
   ],
   "responsibilities": [
     "Eligibility engine (age relaxations, qualification, community, PSTM)",
@@ -24,7 +25,8 @@
     "Exam-agnostic catalogue: family -> exam -> stage -> paper -> section, versioned marking schemes, attempt cycles (ADR-0013)"
   ],
   "dependsOn": [
-    "syllabus"
+    "syllabus",
+    "audit"
   ],
   "publishes": [
     "exams.notification_published",

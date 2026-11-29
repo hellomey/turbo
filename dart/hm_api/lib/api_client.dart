@@ -182,6 +182,16 @@ class ApiClient {
           return valueString == 'true' || valueString == '1';
         case 'DateTime':
           return value is DateTime ? value : DateTime.tryParse(value);
+        case 'AlertDraft':
+          return AlertDraft.fromJson(value);
+        case 'AlertDraftBody':
+          return AlertDraftBody.fromJson(value);
+        case 'AlertDraftDecided':
+          return AlertDraftDecided.fromJson(value);
+        case 'AlertDrafts':
+          return AlertDrafts.fromJson(value);
+        case 'AlertKind':
+          return AlertKindTypeTransformer().decode(value);
         case 'AlertSettings':
           return AlertSettings.fromJson(value);
         case 'AlertSettingsQuietHours':
@@ -194,6 +204,10 @@ class ApiClient {
           return ApproveExamChangeBody.fromJson(value);
         case 'ApproveExamChangeBodyNewStageDate':
           return ApproveExamChangeBodyNewStageDate.fromJson(value);
+        case 'AuditEntryView':
+          return AuditEntryView.fromJson(value);
+        case 'AuditPage':
+          return AuditPage.fromJson(value);
         case 'CheckInResult':
           return CheckInResult.fromJson(value);
         case 'CheckInResultAwarded':
@@ -322,6 +336,14 @@ class ApiClient {
           return ExpoChallengeResult.fromJson(value);
         case 'ExpoChallengeResultResultsInner':
           return ExpoChallengeResultResultsInner.fromJson(value);
+        case 'FlagSet':
+          return FlagSet.fromJson(value);
+        case 'FlagsView':
+          return FlagsView.fromJson(value);
+        case 'FlagsViewFlagsInner':
+          return FlagsViewFlagsInner.fromJson(value);
+        case 'FlagsViewSwitchesInner':
+          return FlagsViewSwitchesInner.fromJson(value);
         case 'GameRules':
           return GameRules.fromJson(value);
         case 'GameRulesDailySpin':
@@ -452,6 +474,10 @@ class ApiClient {
           return OkResponse.fromJson(value);
         case 'OpenTicketBody':
           return OpenTicketBody.fromJson(value);
+        case 'OpsSummary':
+          return OpsSummary.fromJson(value);
+        case 'OpsSummarySourcesInner':
+          return OpsSummarySourcesInner.fromJson(value);
         case 'OtpPurpose':
           return OtpPurposeTypeTransformer().decode(value);
         case 'OtpRequestBody':
@@ -618,8 +644,16 @@ class ApiClient {
           return SavedReply.fromJson(value);
         case 'SectionResult':
           return SectionResult.fromJson(value);
+        case 'SentAlert':
+          return SentAlert.fromJson(value);
+        case 'SentAlerts':
+          return SentAlerts.fromJson(value);
         case 'SessionGranted':
           return SessionGranted.fromJson(value);
+        case 'SetFlagBody':
+          return SetFlagBody.fromJson(value);
+        case 'SetSwitchBody':
+          return SetSwitchBody.fromJson(value);
         case 'SiteChangeAck':
           return SiteChangeAck.fromJson(value);
         case 'SiteChangeWebhookBody':
@@ -710,6 +744,8 @@ class ApiClient {
           return SupportInbox.fromJson(value);
         case 'SupportSummary':
           return SupportSummary.fromJson(value);
+        case 'SwitchSet':
+          return SwitchSet.fromJson(value);
         case 'SyncAction':
           return SyncAction.fromJson(value);
         case 'SyncActionOneOf':

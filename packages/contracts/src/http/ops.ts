@@ -1,0 +1,126 @@
+import { z } from "zod";
+import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
+
+extendZodWithOpenApi(z);
+
+/** Ops and Admin Desk (BOLT-0130). */
+export const AlertKind = z.enum(["notification", "date_change", "admit_card", "result", "answer_key", "other"]).openapi("AlertKind");
+
+export const OpsSummary = z
+  .object({
+    pendingChanges: z.int(),
+    draftsWaiting: z.int(),
+    sentThisWeek: z.int(),
+    flagsOn: z.int(),
+    switchesOn: z.int(),
+    sources: z.array(z.object({ url: z.string(), lastChangeAt: z.iso.datetime(), changes: z.int(), pending: z.int() })),
+  })
+  .openapi("OpsSummary");
+
+export const AlertDraft = z
+  .object({
+    id: z.uuid(),
+    examCode: z.string(),
+    kind: z.string(),
+    title: z.string(),
+    summary: z.string(),
+    officialUrl: z.string(),
+    status: z.string(),
+    createdBy: z.uuid(),
+    createdAt: z.iso.datetime(),
+    decidedAt: z.iso.datetime().nullable(),
+    alertId: z.uuid().nullable(),
+    mine: z.boolean(),
+  })
+  .openapi("AlertDraft");
+
+export const AlertDraftBody = z
+  .object({
+    examCode: z.string().min(1).max(64),
+    kind: AlertKind,
+    title: z.string().min(5).max(120),
+    summary: z.string().min(10).max(600),
+    officialUrl: z.url().max(500),
+  })
+  .strict()
+  .openapi("AlertDraftBody");
+
+export const AlertDraftsQuery = z.object({ status: z.enum(["waiting", "published", "discarded"]).default("waiting") });
+export const AlertDrafts = z.object({ items: z.array(AlertDraft) }).openapi("AlertDrafts");
+export const AlertDraftDecided = z
+  .object({ id: z.uuid(), status: z.string(), alertId: z.uuid().nullable() })
+  .openapi("AlertDraftDecided");
+
+export const SentAlert = z
+  .object({
+    id: z.uuid(),
+    examCode: z.string(),
+    kind: z.string(),
+    title: z.string(),
+    summary: z.string(),
+    officialUrl: z.string(),
+    publishedAt: z.iso.datetime(),
+    fromWatcher: z.boolean(),
+  })
+  .openapi("SentAlert");
+export const SentAlertsQuery = z.object({ before: z.iso.datetime().optional() });
+export const SentAlerts = z.object({ items: z.array(SentAlert) }).openapi("SentAlerts");
+
+export const FlagsView = z
+  .object({
+    flags: z.array(
+      z.object({
+        key: z.string(),
+        description: z.string(),
+        enabled: z.boolean(),
+        locked: z.boolean(),
+        updatedAt: z.iso.datetime().nullable(),
+      }),
+    ),
+    switches: z.array(
+      z.object({
+        key: z.string(),
+        description: z.string(),
+        on: z.boolean(),
+        reason: z.string().nullable(),
+        updatedAt: z.iso.datetime().nullable(),
+      }),
+    ),
+  })
+  .openapi("FlagsView");
+
+export const SetFlagBody = z.object({ key: z.string().min(3).max(64), enabled: z.boolean() }).strict().openapi("SetFlagBody");
+export const SetSwitchBody = z
+  .object({ key: z.string().min(3).max(64), on: z.boolean(), reason: z.string().max(300).nullish() })
+  .strict()
+  .openapi("SetSwitchBody");
+export const FlagSet = z.object({ key: z.string(), enabled: z.boolean() }).openapi("FlagSet");
+export const SwitchSet = z.object({ key: z.string(), on: z.boolean() }).openapi("SwitchSet");
+
+export const AuditQuery = z.object({
+  action: z.string().max(64).optional(),
+  actorId: z.uuid().optional(),
+  target: z.string().max(100).optional(),
+  from: z.iso.datetime().optional(),
+  to: z.iso.datetime().optional(),
+  before: z.string().regex(/^[0-9]{1,19}$/).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+export const AuditEntryView = z
+  .object({
+    id: z.string(),
+    at: z.iso.datetime(),
+    actorId: z.uuid().nullable(),
+    actorEmail: z.string().nullable(),
+    actorRole: z.string(),
+    action: z.string(),
+    target: z.string().nullable(),
+    before: z.unknown().nullable(),
+    after: z.unknown().nullable(),
+  })
+  .openapi("AuditEntryView");
+
+export const AuditPage = z
+  .object({ items: z.array(AuditEntryView), nextBefore: z.string().nullable() })
+  .openapi("AuditPage");

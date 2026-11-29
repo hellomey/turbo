@@ -194,6 +194,9 @@ class ErrorEnvelopeErrorCodeEnum {
   static const EXAM_CHANGE_ALREADY_REVIEWED = ErrorEnvelopeErrorCodeEnum._(r'EXAM_CHANGE_ALREADY_REVIEWED');
   static const ALREADY_REVIEWED = ErrorEnvelopeErrorCodeEnum._(r'ALREADY_REVIEWED');
   static const REVIEW_NOTE_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'REVIEW_NOTE_REQUIRED');
+  static const ALERT_SOURCE_NOT_OFFICIAL = ErrorEnvelopeErrorCodeEnum._(r'ALERT_SOURCE_NOT_OFFICIAL');
+  static const SAME_PERSON_APPROVAL = ErrorEnvelopeErrorCodeEnum._(r'SAME_PERSON_APPROVAL');
+  static const FLAG_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'FLAG_LOCKED');
   static const CASE_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CASE_NOT_FOUND');
   static const CASE_ALREADY_DECIDED = ErrorEnvelopeErrorCodeEnum._(r'CASE_ALREADY_DECIDED');
   static const MODERATION_REASON_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'MODERATION_REASON_REQUIRED');
@@ -277,6 +280,9 @@ class ErrorEnvelopeErrorCodeEnum {
     EXAM_CHANGE_ALREADY_REVIEWED,
     ALREADY_REVIEWED,
     REVIEW_NOTE_REQUIRED,
+    ALERT_SOURCE_NOT_OFFICIAL,
+    SAME_PERSON_APPROVAL,
+    FLAG_LOCKED,
     CASE_NOT_FOUND,
     CASE_ALREADY_DECIDED,
     MODERATION_REASON_REQUIRED,
@@ -395,6 +401,9 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'EXAM_CHANGE_ALREADY_REVIEWED': return ErrorEnvelopeErrorCodeEnum.EXAM_CHANGE_ALREADY_REVIEWED;
         case r'ALREADY_REVIEWED': return ErrorEnvelopeErrorCodeEnum.ALREADY_REVIEWED;
         case r'REVIEW_NOTE_REQUIRED': return ErrorEnvelopeErrorCodeEnum.REVIEW_NOTE_REQUIRED;
+        case r'ALERT_SOURCE_NOT_OFFICIAL': return ErrorEnvelopeErrorCodeEnum.ALERT_SOURCE_NOT_OFFICIAL;
+        case r'SAME_PERSON_APPROVAL': return ErrorEnvelopeErrorCodeEnum.SAME_PERSON_APPROVAL;
+        case r'FLAG_LOCKED': return ErrorEnvelopeErrorCodeEnum.FLAG_LOCKED;
         case r'CASE_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CASE_NOT_FOUND;
         case r'CASE_ALREADY_DECIDED': return ErrorEnvelopeErrorCodeEnum.CASE_ALREADY_DECIDED;
         case r'MODERATION_REASON_REQUIRED': return ErrorEnvelopeErrorCodeEnum.MODERATION_REASON_REQUIRED;
