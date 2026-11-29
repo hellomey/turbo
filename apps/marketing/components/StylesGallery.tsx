@@ -5,12 +5,12 @@ import React from "react";
 const stylesCards = [
   { title: "Study Map", desc: "Syllabus lamps: Lit → Steady → Gold", image: "/images/styles/1.webp" },
   { title: "Career Ladder", desc: "Climb from Aspirant to Chief Secretary", image: "/images/styles/2.webp" },
-  { title: "Squad Battles", desc: "Bi-weekly real exam battles with peers", image: "/images/styles/3.webp" },
-  { title: "District Quest", desc: "Monopoly board game across 38 TN districts", image: "/images/styles/4.webp" },
-  { title: "PYQ Vault", desc: "10+ years of previous questions with deep stats", image: "/images/styles/5.webp" },
+  { title: "Squads", desc: "Study with aspirants near you, chat and nudge", image: "/images/styles/3.webp" },
+  { title: "Study Timer", desc: "Focus sessions, subject hours and a daily plan", image: "/images/styles/4.webp" },
+  { title: "PYQ Vault", desc: "Official TNPSC past questions, checked against the keys", image: "/images/styles/5.webp" },
   { title: "Clue Poker", desc: "Strategic elimination game on exam facts", image: "/images/styles/6.webp" },
-  { title: "Confidence Duel", desc: "Head-to-head live wager duels on exam recall", image: "/images/styles/7.webp" },
-  { title: "Lucky Slot & Spin", desc: "Free daily study habit rewards", image: "/images/styles/8.webp" },
+  { title: "Confidence Duel", desc: "Say how sure you are, then see if you were right", image: "/images/styles/7.webp" },
+  { title: "Daily Spin", desc: "One free spin a day for points, odds always shown", image: "/images/styles/8.webp" },
   { title: "Exam Hall", desc: "Full-length timed state-level mock tests", image: "/images/styles/9.webp" },
   { title: "Listen Mode", desc: "Audio recall for your daily commute", image: "/images/styles/10.webp" },
 ];

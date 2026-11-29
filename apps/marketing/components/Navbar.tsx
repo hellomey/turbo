@@ -63,7 +63,7 @@ export default function Navbar() {
         </div>
 
         <div className="d-nav__right">
-          <a href="#cta" className="c-button--semi">
+          <a href="/try" className="c-button--semi">
             <span className="c-button__text">Get App</span>
           </a>
         </div>
@@ -87,7 +87,7 @@ export default function Navbar() {
           </div>
           <div className="m-nav__right">
             <a
-              href="#cta"
+              href="/try"
               className="m-nav__right__button"
               onClick={() => setIsOpen(false)}
             >

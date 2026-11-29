@@ -30,7 +30,7 @@ export default function Footer() {
         <p className="cta-desc reveal">
           Light your first Study Map lamp in minutes and see your readiness soar on day one.
         </p>
-        <a className="btn-petal reveal" href="#cta">
+        <a className="btn-petal reveal" href="/try">
           <span>Start Free Today</span>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -57,11 +57,12 @@ export default function Footer() {
           <nav className="f-links" aria-label="Footer Navigation">
             <a href="#how">How It Works</a>
             <a href="#styles">Study Map</a>
-            <a href="#faq">Privacy Policy</a>
-            <a href="#faq">Terms</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms</a>
+            <a href="/rules">Game Rules &amp; Odds</a>
           </nav>
           <div className="f-copy">
-            © 2026 HeyMey Technologies Pvt Ltd. All rights reserved.
+            © 2026 HeyMey. All rights reserved.
           </div>
         </div>
 

@@ -9,7 +9,7 @@ const faqs = [
   },
   {
     q: "Which exams are covered at launch?",
-    a: "Full preparation content is live for TNPSC Group 4 (including VAO) and Group 2/2A. Our Exam Alerts and Eligibility Checker cover all major central and Tamil Nadu government exams from day one.",
+    a: "TNPSC Group 4 (including VAO) first, with Group 2 and 2A being added next. Exam Alerts come only from official TNPSC pages, and every alert is checked by a person before it reaches you.",
   },
   {
     q: "How does the Study Map and Lamp system work?",
@@ -17,7 +17,19 @@ const faqs = [
   },
   {
     q: "Is HeyMey available for free?",
-    a: "Yes! HeyMey is free to download and use. Free aspirants get daily check-ins, study map tracking, daily lucky games, and peer duels. HeyMey Pro unlocks the full 10-year PYQ vault, AI doubt solver, and unlimited mocks.",
+    a: "Yes. HeyMey is free to use: the Study Map, recall checks, practice, the Study Timer, squads and the daily games. Paid plans are not on sale yet. When they are, prices will be shown before you pay, and nothing you earn in games can be bought or cashed out.",
+  },
+  {
+    q: "How do I install HeyMey on Android?",
+    a: "Open heymey.app/try on your phone and tap Download the Android app. Open the HeyMey.apk file, allow the install from your browser when Android asks, then tap Install. HeyMey is not on the Play Store yet, so Android asks once. The app tells you when an update is ready.",
+  },
+  {
+    q: "I use an iPhone. How do I get HeyMey?",
+    a: "Use HeyMey as a web app. Open app.heymey.app in Safari, tap the Share button (the square with an arrow), choose Add to Home Screen, then tap Add. HeyMey gets its own icon and opens full screen, like an app. App blocking during focus sessions is available only in the Android app.",
+  },
+  {
+    q: "Can I try it without installing anything?",
+    a: "Yes. Open app.heymey.app in any browser on a phone or laptop and play as a guest. Sign in with your email when you want to save your progress.",
   },
 ];
 

@@ -4,11 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 export const WEB_APP_URL = "https://app.heymey.app/";
-// Interim APK location until dl.heymey.app is live.
-export const APK_URL =
-  "https://github.com/hellomey/turbo/releases/download/latest/heymey-latest.apk";
+// Served from our own domain; the route streams the latest release.
+export const APK_URL = "https://heymey.app/download/android";
 
-type Device = "android" | "other";
+/** iPhone and iPad: Safari can add the web app to the Home Screen, where it opens full screen like an app. */
+export function isIos(ua: string): boolean {
+  return /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && /mobile/i.test(ua));
+}
+
+type Device = "android" | "ios" | "other";
 type Step = "age" | "go";
 
 /** Keep only a short, safe source tag such as "flex", "poster" or "table". */
@@ -26,7 +30,8 @@ export function withSrc(url: string, src: string | null): string {
 }
 
 export function detectDevice(ua: string): Device {
-  return /android/i.test(ua) ? "android" : "other";
+  if (/android/i.test(ua)) return "android";
+  return isIos(ua) ? "ios" : "other";
 }
 
 function StepIcon({ n }: { n: 1 | 2 | 3 }) {
@@ -102,7 +107,7 @@ export default function TryFlow() {
               <StepIcon n={1} />
               <span>
                 <b>Download</b>
-                <small>Tap the button above. The file is called heymey-latest.apk.</small>
+                <small>Tap the button above. The file is called HeyMey.apk.</small>
               </span>
             </li>
             <li>
@@ -125,6 +130,38 @@ export default function TryFlow() {
           </ol>
           <p className="st-small">
             The app is not on the Play Store yet, so Android asks before installing it.
+          </p>
+        </>
+      )}
+
+      {device === "ios" && (
+        <>
+          <h2>On iPhone? Add HeyMey to your Home Screen</h2>
+          <ol className="st-steps">
+            <li>
+              <StepIcon n={1} />
+              <span>
+                <b>Open in Safari</b>
+                <small>Tap Open HeyMey above. It must open in Safari, not inside another app.</small>
+              </span>
+            </li>
+            <li>
+              <StepIcon n={2} />
+              <span>
+                <b>Tap Share</b>
+                <small>Tap the Share button (the square with an arrow) at the bottom of Safari.</small>
+              </span>
+            </li>
+            <li>
+              <StepIcon n={3} />
+              <span>
+                <b>Add to Home Screen</b>
+                <small>Scroll down, tap Add to Home Screen, then Add. Open HeyMey from its new icon.</small>
+              </span>
+            </li>
+          </ol>
+          <p className="st-small">
+            The iPhone app is not on the App Store yet. From the Home Screen, HeyMey opens full screen and keeps you signed in.
           </p>
         </>
       )}
