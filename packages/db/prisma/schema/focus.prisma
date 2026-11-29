@@ -1,0 +1,40 @@
+// Tables owned by the `focus` module (Study Timer, BOLT-0134). No other module may query these (blueprint §34.8).
+
+/// One focus session. The server keeps the start time; reported focus time can never exceed the real elapsed time.
+model FocusSession {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  userId         String    @db.Uuid
+  subject        String
+  mode           String // pomodoro | stopwatch
+  plannedMinutes Int
+  startedAt      DateTime  @default(now())
+  endedAt        DateTime?
+  focusSeconds   Int       @default(0)
+  breakSeconds   Int       @default(0)
+  interruptions  Int       @default(0)
+  status         String    @default("running") // running | done | abandoned
+
+  @@index([userId, startedAt])
+  @@index([status, startedAt])
+}
+
+/// Daily planner: tasks for one IST day.
+model StudyTask {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  userId         String    @db.Uuid
+  day            String // YYYY-MM-DD (IST)
+  title          String
+  subject        String?
+  plannedMinutes Int?
+  done           Boolean   @default(false)
+  doneAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([userId, day])
+}
+
+model FocusSettings {
+  userId           String   @id @db.Uuid
+  dailyGoalMinutes Int      @default(120)
+  updatedAt        DateTime @updatedAt
+}

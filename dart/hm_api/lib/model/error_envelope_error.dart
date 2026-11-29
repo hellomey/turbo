@@ -197,6 +197,15 @@ class ErrorEnvelopeErrorCodeEnum {
   static const ALERT_SOURCE_NOT_OFFICIAL = ErrorEnvelopeErrorCodeEnum._(r'ALERT_SOURCE_NOT_OFFICIAL');
   static const SAME_PERSON_APPROVAL = ErrorEnvelopeErrorCodeEnum._(r'SAME_PERSON_APPROVAL');
   static const FLAG_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'FLAG_LOCKED');
+  static const SQUAD_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_FOUND');
+  static const SQUAD_NOT_MEMBER = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_MEMBER');
+  static const SQUAD_FULL = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_FULL');
+  static const SQUAD_LIMIT = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_LIMIT');
+  static const SQUAD_INVITE_ONLY = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_INVITE_ONLY');
+  static const SQUAD_MESSAGE_BLOCKED = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_MESSAGE_BLOCKED');
+  static const SQUAD_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_RESTRICTED');
+  static const NUDGE_TOO_SOON = ErrorEnvelopeErrorCodeEnum._(r'NUDGE_TOO_SOON');
+  static const FOCUS_NOT_RUNNING = ErrorEnvelopeErrorCodeEnum._(r'FOCUS_NOT_RUNNING');
   static const CASE_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CASE_NOT_FOUND');
   static const CASE_ALREADY_DECIDED = ErrorEnvelopeErrorCodeEnum._(r'CASE_ALREADY_DECIDED');
   static const MODERATION_REASON_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'MODERATION_REASON_REQUIRED');
@@ -283,6 +292,15 @@ class ErrorEnvelopeErrorCodeEnum {
     ALERT_SOURCE_NOT_OFFICIAL,
     SAME_PERSON_APPROVAL,
     FLAG_LOCKED,
+    SQUAD_NOT_FOUND,
+    SQUAD_NOT_MEMBER,
+    SQUAD_FULL,
+    SQUAD_LIMIT,
+    SQUAD_INVITE_ONLY,
+    SQUAD_MESSAGE_BLOCKED,
+    SQUAD_RESTRICTED,
+    NUDGE_TOO_SOON,
+    FOCUS_NOT_RUNNING,
     CASE_NOT_FOUND,
     CASE_ALREADY_DECIDED,
     MODERATION_REASON_REQUIRED,
@@ -404,6 +422,15 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'ALERT_SOURCE_NOT_OFFICIAL': return ErrorEnvelopeErrorCodeEnum.ALERT_SOURCE_NOT_OFFICIAL;
         case r'SAME_PERSON_APPROVAL': return ErrorEnvelopeErrorCodeEnum.SAME_PERSON_APPROVAL;
         case r'FLAG_LOCKED': return ErrorEnvelopeErrorCodeEnum.FLAG_LOCKED;
+        case r'SQUAD_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_FOUND;
+        case r'SQUAD_NOT_MEMBER': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_MEMBER;
+        case r'SQUAD_FULL': return ErrorEnvelopeErrorCodeEnum.SQUAD_FULL;
+        case r'SQUAD_LIMIT': return ErrorEnvelopeErrorCodeEnum.SQUAD_LIMIT;
+        case r'SQUAD_INVITE_ONLY': return ErrorEnvelopeErrorCodeEnum.SQUAD_INVITE_ONLY;
+        case r'SQUAD_MESSAGE_BLOCKED': return ErrorEnvelopeErrorCodeEnum.SQUAD_MESSAGE_BLOCKED;
+        case r'SQUAD_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.SQUAD_RESTRICTED;
+        case r'NUDGE_TOO_SOON': return ErrorEnvelopeErrorCodeEnum.NUDGE_TOO_SOON;
+        case r'FOCUS_NOT_RUNNING': return ErrorEnvelopeErrorCodeEnum.FOCUS_NOT_RUNNING;
         case r'CASE_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CASE_NOT_FOUND;
         case r'CASE_ALREADY_DECIDED': return ErrorEnvelopeErrorCodeEnum.CASE_ALREADY_DECIDED;
         case r'MODERATION_REASON_REQUIRED': return ErrorEnvelopeErrorCodeEnum.MODERATION_REASON_REQUIRED;

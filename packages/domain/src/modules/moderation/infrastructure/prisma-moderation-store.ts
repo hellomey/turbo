@@ -177,4 +177,12 @@ export class PrismaModerationStore implements ModerationStore {
     const r = await this.prisma.appeal.updateMany({ where: { id, status: "open" }, data: { status, decidedBy: by, note, decidedAt: at } });
     return r.count > 0;
   }
+
+  async actionedTargets(kind: string, ids: string[]) {
+    const rows = await this.prisma.moderationCase.findMany({
+      where: { targetKind: kind, targetId: { in: ids }, status: "actioned" },
+      select: { targetId: true },
+    });
+    return rows.map((r) => r.targetId);
+  }
 }

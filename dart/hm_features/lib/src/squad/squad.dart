@@ -8,3 +8,4 @@
 library;
 
 export 'presentation/squad_tab.dart';
+export 'presentation/squads_screens.dart';

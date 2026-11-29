@@ -1,2 +1,60 @@
 // Tables owned by the `squads` module. No other module may query these (blueprint §34.8).
-// To model: Squad, SquadMember, SquadBattle, BattleAttempt, HelpRequest, ChatMessage, SquadGoal
+// BOLT-0133: squads, members, chat and wake-up nudges. Display names only; no phone numbers or links in chat.
+
+model Squad {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  name        String
+  description String   @default("")
+  examCode    String
+  district    String? // one of the 38 TN districts, chosen by the creator
+  language    String   @default("en") // en | ta
+  isOpen      Boolean  @default(true) // anyone may join; otherwise invite code only
+  inviteCode  String   @unique
+  capacity    Int      @default(30)
+  memberCount Int      @default(0)
+  ownerId     String   @db.Uuid
+  createdAt   DateTime @default(now())
+
+  members  SquadMember[]
+  messages ChatMessage[]
+
+  @@index([examCode, district])
+}
+
+model SquadMember {
+  squadId      String   @db.Uuid
+  userId       String   @db.Uuid
+  role         String   @default("member") // captain | member
+  showStudying Boolean  @default(true) // others see when I am in a focus session and my weekly hours
+  joinedAt     DateTime @default(now())
+
+  squad Squad @relation(fields: [squadId], references: [id])
+
+  @@id([squadId, userId])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  squadId   String    @db.Uuid
+  userId    String    @db.Uuid
+  body      String
+  createdAt DateTime  @default(now())
+  hiddenAt  DateTime?
+
+  squad Squad @relation(fields: [squadId], references: [id])
+
+  @@index([squadId, createdAt])
+}
+
+model SquadNudge {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  squadId    String    @db.Uuid
+  fromUserId String    @db.Uuid
+  toUserId   String    @db.Uuid
+  createdAt  DateTime  @default(now())
+  seenAt     DateTime?
+
+  @@index([toUserId, seenAt])
+  @@index([fromUserId, toUserId, createdAt])
+}

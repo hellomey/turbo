@@ -354,6 +354,14 @@ class HmApi {
     return MeInfo.fromJson(_map(json));
   }
 
+  /// My Tamil Nadu district from `GET /v1/me` (null until chosen). Used for squads near you.
+  Future<String?> myDistrict() async =>
+      _map(await _get('/v1/me'))['district'] as String?;
+
+  /// `PATCH /v1/me` with only the district.
+  Future<void> setMyDistrict(String district) =>
+      _write('PATCH', '/v1/me', {'district': district});
+
   Future<void> putProfile(ProfileAnswersInput answers) =>
       _write('PUT', '/v1/me/profile', answers.toJson());
 
@@ -1366,6 +1374,187 @@ class HmApi {
       '/v1/desk/admin/audit${_query({'action': action, 'target': target, 'before': before, 'limit': limit})}',
     ),
   );
+
+  // ---------------------------------------------------------- Squads (BOLT-0133)
+
+  List<Map<String, dynamic>> _items(Object? v) => [
+    for (final i in (_map(v)['items'] as List? ?? const []))
+      if (i is Map) i.cast<String, dynamic>(),
+  ];
+
+  /// `GET /v1/squads/discover`: scope nearby | exam | all.
+  Future<List<Map<String, dynamic>>> discoverSquads({
+    String scope = 'nearby',
+    String? q,
+  }) async => _items(
+    await _get('/v1/squads/discover${_query({'scope': scope, 'q': q})}'),
+  );
+
+  /// `GET /v1/squads/mine`
+  Future<List<Map<String, dynamic>>> mySquads() async =>
+      _items(await _get('/v1/squads/mine'));
+
+  /// `POST /v1/squads`
+  Future<Map<String, dynamic>> createSquad({
+    required String name,
+    required String examCode,
+    String description = '',
+    String? district,
+    String language = 'en',
+    bool isOpen = true,
+  }) async => _map(
+    await _write('POST', '/v1/squads', {
+      'name': name,
+      'description': description,
+      'examCode': examCode,
+      'district': ?district,
+      'language': language,
+      'isOpen': isOpen,
+    }),
+  );
+
+  /// `POST /v1/squads/join` with a squad id or an invite code.
+  Future<Map<String, dynamic>> joinSquad({
+    String? squadId,
+    String? inviteCode,
+  }) async => _map(
+    await _write('POST', '/v1/squads/join', {
+      'squadId': ?squadId,
+      'inviteCode': ?inviteCode,
+    }),
+  );
+
+  /// `POST /v1/squads/{id}/leave`
+  Future<void> leaveSquad(String id) =>
+      _write('POST', '/v1/squads/$id/leave', null);
+
+  /// `GET /v1/squads/{id}`
+  Future<Map<String, dynamic>> squadDetail(String id) async =>
+      _map(await _get('/v1/squads/$id'));
+
+  /// `POST /v1/squads/{id}/privacy`
+  Future<void> setSquadPrivacy(String id, bool show) =>
+      _write('POST', '/v1/squads/$id/privacy', {'show': show});
+
+  /// `GET /v1/squads/{id}/messages`: newest 50, or those after [after] (polling).
+  Future<List<Map<String, dynamic>>> squadMessages(
+    String id, {
+    String? after,
+    String? before,
+  }) async => _items(
+    await _get(
+      '/v1/squads/$id/messages${_query({'after': after, 'before': before})}',
+    ),
+  );
+
+  /// `POST /v1/squads/{id}/messages`
+  Future<Map<String, dynamic>> postSquadMessage(String id, String body) async =>
+      _map(await _write('POST', '/v1/squads/$id/messages', {'body': body}));
+
+  /// `POST /v1/squads/messages/{id}/report`
+  Future<void> reportSquadMessage(
+    String messageId,
+    String reason, {
+    String? note,
+  }) => _write('POST', '/v1/squads/messages/$messageId/report', {
+    'reason': reason,
+    'note': ?note,
+  });
+
+  /// `POST /v1/squads/{id}/nudge`
+  Future<void> nudgeSquadMate(String squadId, String toUserId) =>
+      _write('POST', '/v1/squads/$squadId/nudge', {'toUserId': toUserId});
+
+  /// `GET /v1/me/nudges`
+  Future<List<Map<String, dynamic>>> myNudges() async =>
+      _items(await _get('/v1/me/nudges'));
+
+  /// `POST /v1/me/nudges/seen`
+  Future<void> seenNudges() => _write('POST', '/v1/me/nudges/seen', null);
+
+  /// `GET /v1/squads/ranking`
+  Future<Map<String, dynamic>> squadRanking() async =>
+      _map(await _get('/v1/squads/ranking'));
+
+  // ---------------------------------------------------------- Study Timer (BOLT-0134)
+
+  /// `GET /v1/focus/current`: the running session or null.
+  Future<Map<String, dynamic>?> currentFocus() async {
+    final s = _map(await _get('/v1/focus/current'))['session'];
+    return s is Map ? s.cast<String, dynamic>() : null;
+  }
+
+  /// `POST /v1/focus/sessions`
+  Future<Map<String, dynamic>> startFocus({
+    required String subject,
+    required String mode,
+    required int plannedMinutes,
+  }) async => _map(
+    await _write('POST', '/v1/focus/sessions', {
+      'subject': subject,
+      'mode': mode,
+      'plannedMinutes': plannedMinutes,
+    }),
+  );
+
+  /// `POST /v1/focus/sessions/{id}/finish`
+  Future<Map<String, dynamic>> finishFocus(
+    String id, {
+    required int focusSeconds,
+    required int breakSeconds,
+    required int interruptions,
+    required bool completed,
+  }) async => _map(
+    await _write('POST', '/v1/focus/sessions/$id/finish', {
+      'focusSeconds': focusSeconds,
+      'breakSeconds': breakSeconds,
+      'interruptions': interruptions,
+      'completed': completed,
+    }),
+  );
+
+  /// `GET /v1/focus/stats` unit = day | week | month
+  Future<Map<String, dynamic>> focusStats(String unit) async =>
+      _map(await _get('/v1/focus/stats${_query({'unit': unit})}'));
+
+  /// `GET /v1/focus/tasks`
+  Future<List<Map<String, dynamic>>> focusTasks({String? day}) async =>
+      _items(await _get('/v1/focus/tasks${_query({'day': day})}'));
+
+  /// `POST /v1/focus/tasks`
+  Future<Map<String, dynamic>> addFocusTask({
+    required String title,
+    String? subject,
+    int? plannedMinutes,
+    String? day,
+  }) async => _map(
+    await _write('POST', '/v1/focus/tasks', {
+      'title': title,
+      'subject': ?subject,
+      'plannedMinutes': ?plannedMinutes,
+      'day': ?day,
+    }),
+  );
+
+  /// `POST /v1/focus/tasks/{id}`
+  Future<Map<String, dynamic>> updateFocusTask(
+    String id, {
+    bool? done,
+    String? title,
+  }) async => _map(
+    await _write('POST', '/v1/focus/tasks/$id', {
+      'done': ?done,
+      'title': ?title,
+    }),
+  );
+
+  /// `POST /v1/focus/tasks/{id}/delete`
+  Future<void> deleteFocusTask(String id) =>
+      _write('POST', '/v1/focus/tasks/$id/delete', null);
+
+  /// `POST /v1/focus/goal`
+  Future<void> setFocusGoal(int minutes) =>
+      _write('POST', '/v1/focus/goal', {'dailyGoalMinutes': minutes});
 
   void dispose() {
     _http.close();

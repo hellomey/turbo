@@ -184,6 +184,15 @@ Class | Method | HTTP request | Description
 *ExpoApi* | [**redeemStickerCode**](doc//ExpoApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
 *ExpoApi* | [**startExpoChallenge**](doc//ExpoApi.md#startexpochallenge) | **GET** /v1/expo/challenge | Start a 10-question stall challenge (guests allowed). Answers are never sent; the challenge expires in 15 minutes.
 *ExpoApi* | [**submitExpoChallenge**](doc//ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. Finishing (any score) earns the user's sticker code.
+*FocusApi* | [**addFocusTask**](doc//FocusApi.md#addfocustask) | **POST** /v1/focus/tasks | Add a planner task.
+*FocusApi* | [**currentFocus**](doc//FocusApi.md#currentfocus) | **GET** /v1/focus/current | My running focus session, if any.
+*FocusApi* | [**deleteFocusTask**](doc//FocusApi.md#deletefocustask) | **POST** /v1/focus/tasks/{taskId}/delete | Delete a planner task.
+*FocusApi* | [**finishFocus**](doc//FocusApi.md#finishfocus) | **POST** /v1/focus/sessions/{sessionId}/finish | Finish a session. Focus time is capped at the real time that passed.
+*FocusApi* | [**focusStats**](doc//FocusApi.md#focusstats) | **GET** /v1/focus/stats | Focus time by subject and day for this day, week or month (India time), breaks, my daily goal and exam countdowns.
+*FocusApi* | [**focusTasks**](doc//FocusApi.md#focustasks) | **GET** /v1/focus/tasks | My planner tasks for a day (today by default).
+*FocusApi* | [**setFocusGoal**](doc//FocusApi.md#setfocusgoal) | **POST** /v1/focus/goal | Set my daily study goal in minutes.
+*FocusApi* | [**startFocus**](doc//FocusApi.md#startfocus) | **POST** /v1/focus/sessions | Start a focus session. The server keeps the start time.
+*FocusApi* | [**updateFocusTask**](doc//FocusApi.md#updatefocustask) | **POST** /v1/focus/tasks/{taskId} | Tick off or rename a planner task.
 *GamesApi* | [**getDailySpin**](doc//GamesApi.md#getdailyspin) | **GET** /v1/games/daily-spin | The published prize table with exact odds, and whether today's free spin is used.
 *GamesApi* | [**getGameRules**](doc//GamesApi.md#getgamerules) | **GET** /v1/games/rules | Game Rules & Odds: the Daily Spin prize table with exact odds, Confidence Duel scoring, limits and sleep hours.
 *GamesApi* | [**spinDailySpin**](doc//GamesApi.md#spindailyspin) | **POST** /v1/games/daily-spin | Today's one free spin (IST day). The server draws with a CSPRNG. A second call the same day returns the same prize.
@@ -242,6 +251,20 @@ Class | Method | HTTP request | Description
 *RolesApi* | [**listStaff**](doc//RolesApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
 *RolesApi* | [**resetStaffAuthenticator**](doc//RolesApi.md#resetstaffauthenticator) | **POST** /v1/desk/admin/staff/reset-authenticator | Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
 *RolesApi* | [**revokeStaffRole**](doc//RolesApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+*SquadsApi* | [**createSquad**](doc//SquadsApi.md#createsquad) | **POST** /v1/squads | Start a squad. I become its captain.
+*SquadsApi* | [**discoverSquads**](doc//SquadsApi.md#discoversquads) | **GET** /v1/squads/discover | Open squads for me: near me (same district), for my exam, or all.
+*SquadsApi* | [**joinSquad**](doc//SquadsApi.md#joinsquad) | **POST** /v1/squads/join | Join an open squad, or any squad with its invite code.
+*SquadsApi* | [**leaveSquad**](doc//SquadsApi.md#leavesquad) | **POST** /v1/squads/{squadId}/leave | Leave a squad.
+*SquadsApi* | [**myNudges**](doc//SquadsApi.md#mynudges) | **GET** /v1/me/nudges | Wake-up nudges I have not seen.
+*SquadsApi* | [**mySquads**](doc//SquadsApi.md#mysquads) | **GET** /v1/squads/mine | Squads I am in (up to 3), with invite codes.
+*SquadsApi* | [**nudgeSquadMate**](doc//SquadsApi.md#nudgesquadmate) | **POST** /v1/squads/{squadId}/nudge | Send a friendly wake-up nudge to a squad mate (once every 6 hours each).
+*SquadsApi* | [**postSquadMessage**](doc//SquadsApi.md#postsquadmessage) | **POST** /v1/squads/{squadId}/messages | Send a chat message. No phone numbers, links, emails or handles.
+*SquadsApi* | [**reportSquadMessage**](doc//SquadsApi.md#reportsquadmessage) | **POST** /v1/squads/messages/{messageId}/report | Report a message to the moderators.
+*SquadsApi* | [**seenNudges**](doc//SquadsApi.md#seennudges) | **POST** /v1/me/nudges/seen | Mark my nudges as seen.
+*SquadsApi* | [**setSquadPrivacy**](doc//SquadsApi.md#setsquadprivacy) | **POST** /v1/squads/{squadId}/privacy | Show or hide when I am studying and my weekly hours in this squad.
+*SquadsApi* | [**squadDetail**](doc//SquadsApi.md#squaddetail) | **GET** /v1/squads/{squadId} | A squad I am in: members, who is studying now, and weekly hours of members who share them.
+*SquadsApi* | [**squadMessages**](doc//SquadsApi.md#squadmessages) | **GET** /v1/squads/{squadId}/messages | Chat messages, newest 50, or those after a time (polling). Moderated messages come back hidden.
+*SquadsApi* | [**squadRanking**](doc//SquadsApi.md#squadranking) | **GET** /v1/squads/ranking | This week: squads of my main exam ranked by the study hours members chose to share.
 *SupportApi* | [**deleteSavedReply**](doc//SupportApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 *SupportApi* | [**myTicket**](doc//SupportApi.md#myticket) | **GET** /v1/support/tickets/{ticketId} | One of my help requests with replies (internal notes are never included).
 *SupportApi* | [**myTickets**](doc//SupportApi.md#mytickets) | **GET** /v1/support/tickets | My help requests, newest first.
@@ -269,6 +292,7 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AddTaskBody](doc//AddTaskBody.md)
  - [AlertDraft](doc//AlertDraft.md)
  - [AlertDraftBody](doc//AlertDraftBody.md)
  - [AlertDraftDecided](doc//AlertDraftDecided.md)
@@ -282,6 +306,8 @@ Class | Method | HTTP request | Description
  - [ApproveExamChangeBodyNewStageDate](doc//ApproveExamChangeBodyNewStageDate.md)
  - [AuditEntryView](doc//AuditEntryView.md)
  - [AuditPage](doc//AuditPage.md)
+ - [ChatMessageView](doc//ChatMessageView.md)
+ - [ChatPage](doc//ChatPage.md)
  - [CheckInResult](doc//CheckInResult.md)
  - [CheckInResultAwarded](doc//CheckInResultAwarded.md)
  - [CheckKind](doc//CheckKind.md)
@@ -301,6 +327,8 @@ Class | Method | HTTP request | Description
  - [ContentLanguage](doc//ContentLanguage.md)
  - [ContentPack](doc//ContentPack.md)
  - [ContentPackList](doc//ContentPackList.md)
+ - [CreateSquadBody](doc//CreateSquadBody.md)
+ - [CurrentFocus](doc//CurrentFocus.md)
  - [DailySpinResult](doc//DailySpinResult.md)
  - [DailySpinState](doc//DailySpinState.md)
  - [DailySpinStateTodaysPrize](doc//DailySpinStateTodaysPrize.md)
@@ -346,10 +374,18 @@ Class | Method | HTTP request | Description
  - [ExpoChallengeQuestionsInnerOptionsInner](doc//ExpoChallengeQuestionsInnerOptionsInner.md)
  - [ExpoChallengeResult](doc//ExpoChallengeResult.md)
  - [ExpoChallengeResultResultsInner](doc//ExpoChallengeResultResultsInner.md)
+ - [FinishFocusBody](doc//FinishFocusBody.md)
  - [FlagSet](doc//FlagSet.md)
  - [FlagsView](doc//FlagsView.md)
  - [FlagsViewFlagsInner](doc//FlagsViewFlagsInner.md)
  - [FlagsViewSwitchesInner](doc//FlagsViewSwitchesInner.md)
+ - [FocusGoal](doc//FocusGoal.md)
+ - [FocusGoalBody](doc//FocusGoalBody.md)
+ - [FocusSession](doc//FocusSession.md)
+ - [FocusStats](doc//FocusStats.md)
+ - [FocusStatsDaysInner](doc//FocusStatsDaysInner.md)
+ - [FocusStatsExamsInner](doc//FocusStatsExamsInner.md)
+ - [FocusStatsSubjectsInner](doc//FocusStatsSubjectsInner.md)
  - [GameRules](doc//GameRules.md)
  - [GameRulesDailySpin](doc//GameRulesDailySpin.md)
  - [GameRulesSleep](doc//GameRulesSleep.md)
@@ -359,6 +395,7 @@ Class | Method | HTTP request | Description
  - [GrantStaffRoleBody](doc//GrantStaffRoleBody.md)
  - [GuestSessionBody](doc//GuestSessionBody.md)
  - [HealthResponse](doc//HealthResponse.md)
+ - [JoinSquadBody](doc//JoinSquadBody.md)
  - [LampRing](doc//LampRing.md)
  - [LeaderboardEntry](doc//LeaderboardEntry.md)
  - [LeaderboardOptIn](doc//LeaderboardOptIn.md)
@@ -413,6 +450,10 @@ Class | Method | HTTP request | Description
  - [MyStickerCode](doc//MyStickerCode.md)
  - [MyTicketThread](doc//MyTicketThread.md)
  - [MyTickets](doc//MyTickets.md)
+ - [NudgeBody](doc//NudgeBody.md)
+ - [NudgeList](doc//NudgeList.md)
+ - [NudgeListItemsInner](doc//NudgeListItemsInner.md)
+ - [Ok](doc//Ok.md)
  - [OkResponse](doc//OkResponse.md)
  - [OpenTicketBody](doc//OpenTicketBody.md)
  - [OpsSummary](doc//OpsSummary.md)
@@ -430,6 +471,7 @@ Class | Method | HTTP request | Description
  - [PlanItem](doc//PlanItem.md)
  - [PlanItemKind](doc//PlanItemKind.md)
  - [PlanItemStatus](doc//PlanItemStatus.md)
+ - [PostChatBody](doc//PostChatBody.md)
  - [PracticeAnswerBody](doc//PracticeAnswerBody.md)
  - [PracticeAnswerResult](doc//PracticeAnswerResult.md)
  - [PracticeMode](doc//PracticeMode.md)
@@ -474,6 +516,7 @@ Class | Method | HTTP request | Description
  - [RelightItem](doc//RelightItem.md)
  - [RelightQueue](doc//RelightQueue.md)
  - [ReplyDeleted](doc//ReplyDeleted.md)
+ - [ReportChatBody](doc//ReportChatBody.md)
  - [ReportStatus](doc//ReportStatus.md)
  - [ReportStatusBody](doc//ReportStatusBody.md)
  - [ReportStatusResult](doc//ReportStatusResult.md)
@@ -505,10 +548,17 @@ Class | Method | HTTP request | Description
  - [SessionGranted](doc//SessionGranted.md)
  - [SetFlagBody](doc//SetFlagBody.md)
  - [SetSwitchBody](doc//SetSwitchBody.md)
+ - [ShowStudyingBody](doc//ShowStudyingBody.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
  - [SiteChangeWebhookBody](doc//SiteChangeWebhookBody.md)
  - [SpecialCategory](doc//SpecialCategory.md)
  - [SpinPrize](doc//SpinPrize.md)
+ - [Squad](doc//Squad.md)
+ - [SquadDetail](doc//SquadDetail.md)
+ - [SquadList](doc//SquadList.md)
+ - [SquadMemberView](doc//SquadMemberView.md)
+ - [SquadRanking](doc//SquadRanking.md)
+ - [SquadRankingItemsInner](doc//SquadRankingItemsInner.md)
  - [StaffList](doc//StaffList.md)
  - [StaffMember](doc//StaffMember.md)
  - [StaffMemberRolesInner](doc//StaffMemberRolesInner.md)
@@ -519,6 +569,7 @@ Class | Method | HTTP request | Description
  - [StallStatsLeaderboardInner](doc//StallStatsLeaderboardInner.md)
  - [StallStatsRecentRedemptionsInner](doc//StallStatsRecentRedemptionsInner.md)
  - [StartCheckBody](doc//StartCheckBody.md)
+ - [StartFocusBody](doc//StartFocusBody.md)
  - [StartMockBody](doc//StartMockBody.md)
  - [StartPracticeBody](doc//StartPracticeBody.md)
  - [StateMockInfo](doc//StateMockInfo.md)
@@ -540,6 +591,7 @@ Class | Method | HTTP request | Description
  - [StudyMap](doc//StudyMap.md)
  - [StudyMapSubjectsInner](doc//StudyMapSubjectsInner.md)
  - [StudyMapTopic](doc//StudyMapTopic.md)
+ - [StudyTask](doc//StudyTask.md)
  - [SubmitCheckBody](doc//SubmitCheckBody.md)
  - [SubmitDuelBody](doc//SubmitDuelBody.md)
  - [SubmitDuelBodyAnswersInner](doc//SubmitDuelBodyAnswersInner.md)
@@ -559,6 +611,7 @@ Class | Method | HTTP request | Description
  - [SyncActionResult](doc//SyncActionResult.md)
  - [SyncBatchBody](doc//SyncBatchBody.md)
  - [SyncBatchResult](doc//SyncBatchResult.md)
+ - [TaskList](doc//TaskList.md)
  - [TextbookRef](doc//TextbookRef.md)
  - [Ticket](doc//Ticket.md)
  - [TicketCategory](doc//TicketCategory.md)
@@ -577,6 +630,7 @@ Class | Method | HTTP request | Description
  - [TrophyCode](doc//TrophyCode.md)
  - [UpdateMeBody](doc//UpdateMeBody.md)
  - [UpdatePlanItemBody](doc//UpdatePlanItemBody.md)
+ - [UpdateTaskBody](doc//UpdateTaskBody.md)
  - [UserExams](doc//UserExams.md)
  - [UserExamsBody](doc//UserExamsBody.md)
  - [UserExamsMain](doc//UserExamsMain.md)

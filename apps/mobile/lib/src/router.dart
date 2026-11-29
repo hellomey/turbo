@@ -44,13 +44,83 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/loading', builder: (_, _) => const HmSplash()),
-      // Squads are not built yet (BOLT-0117 moved them out of the tab bar); the page stays reachable.
+      // Squads (BOLT-0133): find near you, join, chat, nudge, rank.
       GoRoute(
         path: '/squad',
-        builder: (context, _) => Scaffold(
-          appBar: AppBar(),
-          body: SquadTab(onBackToToday: () => context.go('/today')),
+        builder: (context, _) =>
+            SquadsHome(onOpenSquad: (id) => context.push('/squad/$id')),
+      ),
+      GoRoute(
+        path: '/squad/:id',
+        builder: (context, s) => SquadRoomScreen(
+          id: s.pathParameters['id']!,
+          onLeft: () => context.canPop() ? context.pop() : context.go('/squad'),
         ),
+      ),
+      // Help and appeals (BOLT-0132).
+      GoRoute(
+        path: '/help',
+        builder: (context, _) => HelpScreen(
+          onOpenTicket: (id) => context.push('/help/t/$id'),
+          onNewTicket: () => context.push('/help/new'),
+          onOpenLimits: () => context.push('/limits'),
+        ),
+      ),
+      GoRoute(
+        path: '/help/new',
+        builder: (context, _) => NewTicketScreen(
+          onCreated: (id) => context.pushReplacement('/help/t/$id'),
+        ),
+      ),
+      GoRoute(
+        path: '/help/t/:id',
+        builder: (_, s) => TicketThreadScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(path: '/limits', builder: (_, _) => const MyLimitsScreen()),
+      // Study Timer (BOLT-0134).
+      GoRoute(
+        path: '/focus',
+        builder: (context, _) => FocusHome(
+          onStartSession: (session, block) => context.push(
+            '/focus/run',
+            extra: (session: session, block: block),
+          ),
+          onResume: (session) => context.push(
+            '/focus/run',
+            extra: (session: session, block: false),
+          ),
+          onOpenStats: () => context.push('/focus/stats'),
+          onOpenPlanner: () => context.push('/focus/planner'),
+          onOpenSquads: () => context.push('/squad'),
+          onOpenAllowedApps: () => context.push('/focus/apps'),
+        ),
+      ),
+      GoRoute(
+        path: '/focus/run',
+        // A reload loses the session details: go back to the timer home, which offers to resume.
+        redirect: (_, s) =>
+            s.extra is ({Map<String, dynamic> session, bool block})
+            ? null
+            : '/focus',
+        builder: (context, s) {
+          final extra =
+              s.extra! as ({Map<String, dynamic> session, bool block});
+          return FocusRunScreen(
+            session: extra.session,
+            blockApps: extra.block,
+            onDone: () =>
+                context.canPop() ? context.pop() : context.go('/focus'),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/focus/stats',
+        builder: (_, _) => const FocusStatsScreen(),
+      ),
+      GoRoute(path: '/focus/planner', builder: (_, _) => const PlannerScreen()),
+      GoRoute(
+        path: '/focus/apps',
+        builder: (_, _) => const AllowedAppsScreen(),
       ),
       GoRoute(
         path: '/start',
@@ -78,6 +148,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     onOpenReadiness: () => context.push('/readiness'),
                     onOpenAlerts: () => context.push('/alerts'),
                     onOpenProfile: () => context.go('/profile'),
+                    onOpenFocus: () => context.push('/focus'),
                   ),
                 ),
               ),
@@ -124,6 +195,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                   onOpenLeaderboard: () => context.push('/leaderboard'),
                   onOpenPlan: () => context.push('/plan'),
                   onOpenSquad: () => context.push('/squad'),
+                  onOpenFocus: () => context.push('/focus'),
+                  onOpenHelp: () => context.push('/help'),
+                  onOpenLimits: () => context.push('/limits'),
                 ),
               ),
             ],

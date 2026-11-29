@@ -1,0 +1,182 @@
+import { z } from "zod";
+import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
+
+extendZodWithOpenApi(z);
+
+/** Squads (BOLT-0133) and Study Timer (BOLT-0134). */
+export const Squad = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    description: z.string(),
+    examCode: z.string(),
+    district: z.string().nullable(),
+    language: z.string(),
+    isOpen: z.boolean(),
+    memberCount: z.int(),
+    capacity: z.int(),
+    nearby: z.boolean().optional(),
+    sameExam: z.boolean().optional(),
+    inviteCode: z.string().optional(),
+  })
+  .openapi("Squad");
+
+export const SquadList = z.object({ items: z.array(Squad) }).openapi("SquadList");
+
+export const DiscoverQuery = z.object({
+  scope: z.enum(["nearby", "exam", "all"]).default("nearby"),
+  q: z.string().max(40).optional(),
+});
+
+export const CreateSquadBody = z
+  .object({
+    name: z.string().min(3).max(40),
+    description: z.string().max(300).default(""),
+    examCode: z.string().min(1).max(64),
+    district: z.string().max(40).nullish(),
+    language: z.enum(["en", "ta"]).optional(),
+    isOpen: z.boolean().default(true),
+  })
+  .strict()
+  .openapi("CreateSquadBody");
+
+export const JoinSquadBody = z
+  .object({ squadId: z.uuid().optional(), inviteCode: z.string().min(6).max(12).optional() })
+  .strict()
+  .refine((b) => !!b.squadId !== !!b.inviteCode, "Send squadId or inviteCode")
+  .openapi("JoinSquadBody");
+
+export const SquadMemberView = z
+  .object({
+    userId: z.uuid(),
+    displayName: z.string(),
+    role: z.string(),
+    isMe: z.boolean(),
+    studyingNow: z.boolean(),
+    studyingSubject: z.string().nullable(),
+    weekFocusMinutes: z.int().nullable(),
+    showStudying: z.boolean(),
+  })
+  .openapi("SquadMemberView");
+
+export const SquadDetail = z
+  .object({ squad: Squad, members: z.array(SquadMemberView), myShowStudying: z.boolean() })
+  .openapi("SquadDetail");
+
+export const ShowStudyingBody = z.object({ show: z.boolean() }).strict().openapi("ShowStudyingBody");
+
+export const ChatQuery = z.object({ after: z.iso.datetime().optional(), before: z.iso.datetime().optional() });
+
+export const ChatMessageView = z
+  .object({
+    id: z.uuid(),
+    userId: z.uuid(),
+    displayName: z.string(),
+    body: z.string().nullable(),
+    hidden: z.boolean(),
+    mine: z.boolean(),
+    createdAt: z.iso.datetime(),
+  })
+  .openapi("ChatMessageView");
+
+export const ChatPage = z.object({ items: z.array(ChatMessageView) }).openapi("ChatPage");
+
+export const PostChatBody = z.object({ body: z.string().min(1).max(1000) }).strict().openapi("PostChatBody");
+
+export const ReportChatBody = z
+  .object({ reason: z.enum(["harassment", "spam", "hate", "self_harm", "cheating", "other"]), note: z.string().max(500).nullish() })
+  .strict()
+  .openapi("ReportChatBody");
+
+export const NudgeBody = z.object({ toUserId: z.uuid() }).strict().openapi("NudgeBody");
+
+export const NudgeList = z
+  .object({ items: z.array(z.object({ id: z.uuid(), from: z.string(), squadName: z.string(), createdAt: z.iso.datetime() })) })
+  .openapi("NudgeList");
+
+export const SquadRanking = z
+  .object({
+    examCode: z.string(),
+    items: z.array(z.object({ squadId: z.uuid(), name: z.string(), district: z.string().nullable(), weekFocusMinutes: z.int(), members: z.int(), mine: z.boolean() })),
+  })
+  .openapi("SquadRanking");
+
+export const Ok = z.object({ ok: z.boolean() }).openapi("Ok");
+
+// ---------------------------------------------------------------- Study Timer
+
+export const FocusSession = z
+  .object({
+    id: z.uuid(),
+    subject: z.string(),
+    mode: z.string(),
+    plannedMinutes: z.int(),
+    startedAt: z.iso.datetime(),
+    endedAt: z.iso.datetime().nullable(),
+    focusSeconds: z.int(),
+    breakSeconds: z.int(),
+    status: z.string(),
+  })
+  .openapi("FocusSession");
+
+export const CurrentFocus = z.object({ session: FocusSession.nullable() }).openapi("CurrentFocus");
+
+export const StartFocusBody = z
+  .object({ subject: z.string().min(2).max(40), mode: z.enum(["pomodoro", "stopwatch"]), plannedMinutes: z.int().min(5).max(240) })
+  .strict()
+  .openapi("StartFocusBody");
+
+export const FinishFocusBody = z
+  .object({
+    focusSeconds: z.int().min(0).max(86400),
+    breakSeconds: z.int().min(0).max(86400),
+    interruptions: z.int().min(0).max(999),
+    completed: z.boolean(),
+  })
+  .strict()
+  .openapi("FinishFocusBody");
+
+export const FocusStatsQuery = z.object({ unit: z.enum(["day", "week", "month"]).default("week") });
+
+export const FocusStats = z
+  .object({
+    unit: z.string(),
+    focusSeconds: z.int(),
+    breakSeconds: z.int(),
+    sessions: z.int(),
+    completed: z.int(),
+    subjects: z.array(z.object({ subject: z.string(), focusSeconds: z.int() })),
+    days: z.array(z.object({ day: z.string(), focusSeconds: z.int() })),
+    todaySeconds: z.int(),
+    goalMinutes: z.int(),
+    exams: z.array(z.object({ examCode: z.string(), examDate: z.string().nullable(), daysLeft: z.int().nullable(), isMain: z.boolean() })),
+  })
+  .openapi("FocusStats");
+
+export const StudyTask = z
+  .object({
+    id: z.uuid(),
+    day: z.string(),
+    title: z.string(),
+    subject: z.string().nullable(),
+    plannedMinutes: z.int().nullable(),
+    done: z.boolean(),
+    doneAt: z.iso.datetime().nullable(),
+  })
+  .openapi("StudyTask");
+
+export const TasksQuery = z.object({ day: z.iso.date().optional() });
+export const TaskList = z.object({ day: z.string(), items: z.array(StudyTask) }).openapi("TaskList");
+
+export const AddTaskBody = z
+  .object({ day: z.iso.date().nullish(), title: z.string().min(2).max(120), subject: z.string().max(40).nullish(), plannedMinutes: z.int().min(5).max(600).nullish() })
+  .strict()
+  .openapi("AddTaskBody");
+
+export const UpdateTaskBody = z
+  .object({ done: z.boolean().optional(), title: z.string().min(2).max(120).optional() })
+  .strict()
+  .openapi("UpdateTaskBody");
+
+export const FocusGoalBody = z.object({ dailyGoalMinutes: z.int().min(15).max(720) }).strict().openapi("FocusGoalBody");
+export const FocusGoal = z.object({ dailyGoalMinutes: z.int() }).openapi("FocusGoal");

@@ -11,6 +11,7 @@ export * from "./http/studio.js";
 export * from "./http/support.js";
 export * from "./http/moderation.js";
 export * from "./http/ops.js";
+export * from "./http/squads.js";
 export * from "./http/exams.js";
 export * from "./http/study.js";
 export * from "./http/leads.js";

@@ -1,0 +1,20 @@
+{
+  "name": "focus",
+  "summary": "Study Timer: focus sessions, subject stats, daily planner, focus settings.",
+  "owns": [
+    "FocusSession",
+    "StudyTask",
+    "FocusSettings"
+  ],
+  "responsibilities": [
+    "server-timed focus sessions",
+    "subject-wise daily/weekly/monthly stats",
+    "daily planner and to-dos",
+    "never rewards money"
+  ],
+  "dependsOn": [],
+  "publishes": [],
+  "buildWeek": 4,
+  "coverageTarget": 80,
+  "founderApprovalRequired": false
+}
