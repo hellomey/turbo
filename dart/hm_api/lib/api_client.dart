@@ -268,6 +268,10 @@ class ApiClient {
           return DeleteAccountResponse.fromJson(value);
         case 'DeskChallenge':
           return DeskChallenge.fromJson(value);
+        case 'DeskPaperList':
+          return DeskPaperList.fromJson(value);
+        case 'DeskPaperListCounts':
+          return DeskPaperListCounts.fromJson(value);
         case 'DeskReplyBody':
           return DeskReplyBody.fromJson(value);
         case 'DeskTicket':
@@ -390,6 +394,8 @@ class ApiClient {
           return HealthResponse.fromJson(value);
         case 'JoinSquadBody':
           return JoinSquadBody.fromJson(value);
+        case 'KnownPapers':
+          return KnownPapers.fromJson(value);
         case 'LampRing':
           return LampRing.fromJson(value);
         case 'LeaderboardEntry':
@@ -524,8 +530,26 @@ class ApiClient {
           return OtpVerifyBody.fromJson(value);
         case 'OtpVerifyResponse':
           return OtpVerifyResponse.fromJson(value);
+        case 'PaperIngestBody':
+          return PaperIngestBody.fromJson(value);
+        case 'PaperIngestItem':
+          return PaperIngestItem.fromJson(value);
+        case 'PaperIngestResult':
+          return PaperIngestResult.fromJson(value);
+        case 'PaperList':
+          return PaperList.fromJson(value);
+        case 'PaperStatusBody':
+          return PaperStatusBody.fromJson(value);
+        case 'PaperStatusResult':
+          return PaperStatusResult.fromJson(value);
         case 'PaperType':
           return PaperTypeTypeTransformer().decode(value);
+        case 'PapersRunResult':
+          return PapersRunResult.fromJson(value);
+        case 'PapersServiceStatus':
+          return PapersServiceStatus.fromJson(value);
+        case 'PastPaper':
+          return PastPaper.fromJson(value);
         case 'Plan':
           return Plan.fromJson(value);
         case 'PlanDays':

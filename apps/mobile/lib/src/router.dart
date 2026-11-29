@@ -77,6 +77,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => TicketThreadScreen(id: s.pathParameters['id']!),
       ),
       GoRoute(path: '/limits', builder: (_, _) => const MyLimitsScreen()),
+      // Previous year question papers (BOLT-0136).
+      GoRoute(
+        path: '/papers',
+        builder: (context, _) =>
+            PapersScreen(onOpenMocks: () => context.push('/exam-hall')),
+      ),
       // Study Timer (BOLT-0134).
       GoRoute(
         path: '/focus',
@@ -149,6 +155,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     onOpenAlerts: () => context.push('/alerts'),
                     onOpenProfile: () => context.go('/profile'),
                     onOpenFocus: () => context.push('/focus'),
+                    onOpenPapers: () => context.push('/papers'),
                   ),
                 ),
               ),
@@ -198,6 +205,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   onOpenFocus: () => context.push('/focus'),
                   onOpenHelp: () => context.push('/help'),
                   onOpenLimits: () => context.push('/limits'),
+                  onOpenPapers: () => context.push('/papers'),
                 ),
               ),
             ],

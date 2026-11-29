@@ -1,11 +1,12 @@
-import { authEnv, baseEnv, databaseEnv, httpEnv, emailEnv, loadEnv, webhookEnv } from "@heymey/config";
+import { authEnv, baseEnv, databaseEnv, httpEnv, emailEnv, loadEnv, papersEnv, webhookEnv } from "@heymey/config";
 
 export const apiEnvSchema = baseEnv
   .extend(databaseEnv.shape)
   .extend(emailEnv.shape)
   .extend(authEnv.shape)
   .extend(httpEnv.shape)
-  .extend(webhookEnv.shape);
+  .extend(webhookEnv.shape)
+  .extend(papersEnv.shape);
 
 export type ApiEnv = ReturnType<typeof loadApiEnv>;
 

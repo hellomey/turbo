@@ -1,0 +1,133 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req } from "@nestjs/common";
+import { DeskPapersQuery, PAPERS_SECRET_HEADER, PaperIngestBody, PapersQuery, PaperStatusBody, z } from "@heymey/contracts";
+import type { AuditApi } from "@heymey/domain/modules/audit";
+import type { PaperRow, PapersApi } from "@heymey/domain/modules/content";
+import { DomainError } from "@heymey/domain/shared";
+import type { ApiEnv } from "../../platform/env.js";
+import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
+import { parse } from "../../platform/zod.js";
+import { AUDIT_API, ENV, PAPERS_API } from "../../platform/tokens.js";
+
+const Uuid = z.uuid();
+
+const paper = (p: PaperRow) => ({
+  id: p.id,
+  examCode: p.examCode,
+  title: p.title,
+  year: p.year,
+  kind: p.kind,
+  language: p.language,
+  sourceUrl: p.sourceUrl,
+  fileUrl: p.fileUrl,
+  bytes: p.bytes,
+  status: p.status,
+  fetchedAt: p.fetchedAt.toISOString(),
+});
+
+function sameSecret(expected: string | undefined, provided: string | undefined) {
+  if (!expected || !provided) return false;
+  const a = createHash("sha256").update(expected, "utf8").digest();
+  const b = createHash("sha256").update(provided, "utf8").digest();
+  return timingSafeEqual(a, b);
+}
+
+/**
+ * Previous year papers (BOLT-0136). Aspirants list published papers; Ops publishes, hides and starts a fetch; the
+ * papers service (Render) reports what it stored. The service and the API share one secret, sent as a header.
+ */
+@Controller()
+export class PapersController {
+  constructor(
+    @Inject(PAPERS_API) private readonly papers: PapersApi,
+    @Inject(AUDIT_API) private readonly audit: AuditApi,
+    @Inject(ENV) private readonly env: ApiEnv,
+  ) {}
+
+  private ops(req: HmRequest) {
+    const auth = requireAuth(req);
+    if (!auth.roles.includes("OPS") && !auth.roles.includes("ADMIN")) throw new DomainError("FORBIDDEN");
+    return auth;
+  }
+
+  @Get("v1/papers")
+  async list(@Req() req: HmRequest, @Query() query: unknown) {
+    requireAuth(req);
+    const q = parse(PapersQuery, query);
+    return { items: (await this.papers.published(q.examCode ?? null, q.year ?? null)).map(paper) };
+  }
+
+  @Get("v1/desk/papers")
+  async desk(@Req() req: HmRequest, @Query() query: unknown) {
+    this.ops(req);
+    const r = await this.papers.all(parse(DeskPapersQuery, query).status ?? null);
+    return { items: r.items.map(paper), counts: r.counts };
+  }
+
+  @Post("v1/desk/papers/:paperId/status")
+  @HttpCode(200)
+  setStatus(@Req() req: HmRequest, @Param("paperId") id: string, @Body() body: unknown) {
+    this.ops(req);
+    return this.papers.setStatus(actorOf(req), parse(Uuid, id), parse(PaperStatusBody, body).status);
+  }
+
+  private service() {
+    const url = this.env.PAPERS_SERVICE_URL;
+    const secret = this.env.PAPERS_SERVICE_SECRET;
+    if (!url || !secret) throw new DomainError("PAPERS_SERVICE_NOT_SET_UP");
+    return { url: url.replace(/\/$/, ""), secret };
+  }
+
+  @Get("v1/desk/papers/service")
+  async status(@Req() req: HmRequest) {
+    this.ops(req);
+    const url = this.env.PAPERS_SERVICE_URL;
+    const secret = this.env.PAPERS_SERVICE_SECRET;
+    if (!url || !secret) return { configured: false, reachable: false, service: null };
+    try {
+      const r = await fetch(`${url.replace(/\/$/, "")}/status`, {
+        headers: { [PAPERS_SECRET_HEADER]: secret },
+        signal: AbortSignal.timeout(8000),
+      });
+      return { configured: true, reachable: r.ok, service: r.ok ? ((await r.json()) as unknown) : null };
+    } catch {
+      // A free Render instance sleeps; the first call wakes it.
+      return { configured: true, reachable: false, service: null };
+    }
+  }
+
+  @Post("v1/desk/papers/run")
+  @HttpCode(200)
+  async run(@Req() req: HmRequest) {
+    this.ops(req);
+    const { url, secret } = this.service();
+    let res: Response;
+    try {
+      // A sleeping free instance can take up to a minute to wake; the run itself continues in the background there.
+      res = await fetch(`${url}/run`, {
+        method: "POST",
+        headers: { [PAPERS_SECRET_HEADER]: secret },
+        signal: AbortSignal.timeout(55_000),
+      });
+    } catch {
+      throw new DomainError("PAPERS_SERVICE_UNAVAILABLE");
+    }
+    if (!res.ok) throw new DomainError("PAPERS_SERVICE_UNAVAILABLE");
+    const body = (await res.json().catch(() => ({}))) as { started?: boolean; message?: string };
+    await this.audit.record({ actor: actorOf(req), action: "papers.run", target: "papers:tnpsc" });
+    return { started: body.started ?? true, message: body.message ?? "Started. New papers appear here as hidden when found." };
+  }
+
+  @Get("v1/internal/papers/known")
+  async known(@Headers(PAPERS_SECRET_HEADER) secret: string | undefined) {
+    if (!sameSecret(this.env.PAPERS_SERVICE_SECRET, secret)) throw new DomainError("WEBHOOK_UNAUTHORIZED");
+    return { urls: (await this.papers.all(null)).items.map((p) => p.sourceUrl) };
+  }
+
+  @Post("v1/internal/papers")
+  @HttpCode(200)
+  ingest(@Headers(PAPERS_SECRET_HEADER) secret: string | undefined, @Body() body: unknown) {
+    if (!sameSecret(this.env.PAPERS_SERVICE_SECRET, secret)) throw new DomainError("WEBHOOK_UNAUTHORIZED");
+    return this.papers.ingest(parse(PaperIngestBody, body).items);
+  }
+}

@@ -311,6 +311,62 @@ class DeskApi {
     return null;
   }
 
+  /// All fetched papers with their status. Role OPS or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] status:
+  Future<Response> deskPapersWithHttpInfo({ String? status, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/papers';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (status != null) {
+      queryParams.addAll(_queryParams('', 'status', status));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// All fetched papers with their status. Role OPS or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] status:
+  Future<DeskPaperList?> deskPapers({ String? status, }) async {
+    final response = await deskPapersWithHttpInfo( status: status, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperList',) as DeskPaperList;
+    
+    }
+    return null;
+  }
+
   /// Discard a draft. Role OPS or ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -1322,6 +1378,50 @@ class DeskApi {
     return null;
   }
 
+  /// Whether the papers service is set up and awake, and its last run. Role OPS or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> papersServiceStatusWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/papers/service';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Whether the papers service is set up and awake, and its last run. Role OPS or ADMIN.
+  Future<PapersServiceStatus?> papersServiceStatus() async {
+    final response = await papersServiceStatusWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PapersServiceStatus',) as PapersServiceStatus;
+    
+    }
+    return null;
+  }
+
   /// One question with its marked answer and source. Role REVIEWER or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -1863,6 +1963,60 @@ class DeskApi {
     return null;
   }
 
+  /// Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> runPapersServiceWithHttpInfo(String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/papers/run';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<PapersRunResult?> runPapersService(String idempotencyKey,) async {
+    final response = await runPapersServiceWithHttpInfo(idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PapersRunResult',) as PapersRunResult;
+    
+    }
+    return null;
+  }
+
   /// Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -2172,6 +2326,69 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FlagSet',) as FlagSet;
+    
+    }
+    return null;
+  }
+
+  /// Publish or hide a paper. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] paperId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [PaperStatusBody] paperStatusBody:
+  Future<Response> setPaperStatusWithHttpInfo(String paperId, String idempotencyKey, { PaperStatusBody? paperStatusBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/papers/{paperId}/status'
+      .replaceAll('{paperId}', paperId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = paperStatusBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Publish or hide a paper. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] paperId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [PaperStatusBody] paperStatusBody:
+  Future<PaperStatusResult?> setPaperStatus(String paperId, String idempotencyKey, { PaperStatusBody? paperStatusBody, }) async {
+    final response = await setPaperStatusWithHttpInfo(paperId, idempotencyKey,  paperStatusBody: paperStatusBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PaperStatusResult',) as PaperStatusResult;
     
     }
     return null;

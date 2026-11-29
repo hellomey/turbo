@@ -1,0 +1,22 @@
+# Render Blueprint for the HeyMey papers service (BOLT-0136). Free web service; it sleeps when idle and wakes on the
+# first call from Desk ("Fetch new papers"). Secrets are set in the Render dashboard, never here.
+services:
+  - type: web
+    name: heymey-papers
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: services/papers
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: HEYMEY_API_URL
+        value: https://api.heymey.app
+      - key: PAPERS_SERVICE_SECRET
+        sync: false

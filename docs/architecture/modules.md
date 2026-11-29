@@ -78,7 +78,7 @@ Thick border = founder approval on every change (money, personal data, game fair
 |---|---|---|---|---|---|
 | [`audit`](../../packages/domain/src/modules/audit/MODULE.md) | 1 | 90% | yes | AuditLog | — |
 | [`auth`](../../packages/domain/src/modules/auth/MODULE.md) | 1 | 90% | yes | User credential link, OtpCode, Session, RefreshToken (family), Device, TwoFactor | users, audit |
-| [`content`](../../packages/domain/src/modules/content/MODULE.md) | 1 | 70% | — | Lesson, Question, QuestionVersion, Source, Correction, QuestionReport, ContentPack | syllabus, ai, audit |
+| [`content`](../../packages/domain/src/modules/content/MODULE.md) | 1 | 70% | — | Lesson, Question, QuestionVersion, Source, Correction, QuestionReport, ContentPack, PastPaper | syllabus, ai, audit |
 | [`exams`](../../packages/domain/src/modules/exams/MODULE.md) | 1 | 70% | yes | ExamFamily, Exam, ExamStage, Paper, PaperSection, MarkingScheme, ExamAttemptCycle, EligibilityRule, UserExamChoice, ExamWatchChange, ExamAlert, Vacancy, Cutoff, ExamAlertDraft | syllabus, audit |
 | [`roles`](../../packages/domain/src/modules/roles/MODULE.md) | 1 | 90% | yes | RoleAssignment | audit |
 | [`syllabus`](../../packages/domain/src/modules/syllabus/MODULE.md) | 1 | 70% | — | Syllabus, Subject, Topic, TopicExamTag, TextbookRef, Glossary | — |

@@ -9,15 +9,22 @@ All URIs are relative to *https://api.heymey.app*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**deskPapers**](ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 [**getLesson**](ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
+[**ingestPapers**](ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
+[**knownPapers**](ContentApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
 [**lessonForReview**](ContentApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
 [**listContentPacks**](ContentApi.md#listcontentpacks) | **GET** /v1/content/packs | Offline packs for an exam with SHA-256 checksums (§39). Free users: free packs only.
+[**listPapers**](ContentApi.md#listpapers) | **GET** /v1/papers | Previous year question papers and answer keys from tnpsc.gov.in, newest year first. Published papers only.
+[**papersServiceStatus**](ContentApi.md#papersservicestatus) | **GET** /v1/desk/papers/service | Whether the papers service is set up and awake, and its last run. Role OPS or ADMIN.
 [**questionForReview**](ContentApi.md#questionforreview) | **GET** /v1/desk/review/questions/{questionId} | One question with its marked answer and source. Role REVIEWER or ADMIN.
 [**reportQuestion**](ContentApi.md#reportquestion) | **POST** /v1/questions/{questionId}/reports | Report a problem with a question (§19.4 Q34). Goes to the content fix loop.
 [**reviewDecide**](ContentApi.md#reviewdecide) | **POST** /v1/desk/review/decisions | Verify (publishes), send back with a note, or reject with a note. Role REVIEWER or ADMIN. Audited.
 [**reviewQueue**](ContentApi.md#reviewqueue) | **GET** /v1/desk/review/queue | Questions and lessons waiting for review, oldest first. Role REVIEWER or ADMIN.
 [**reviewReports**](ContentApi.md#reviewreports) | **GET** /v1/desk/review/reports | Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.
 [**reviewSummary**](ContentApi.md#reviewsummary) | **GET** /v1/desk/review/summary | Review Desk counts. Role REVIEWER or ADMIN.
+[**runPapersService**](ContentApi.md#runpapersservice) | **POST** /v1/desk/papers/run | Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
+[**setPaperStatus**](ContentApi.md#setpaperstatus) | **POST** /v1/desk/papers/{paperId}/status | Publish or hide a paper. Role OPS or ADMIN. Audited.
 [**setReportStatus**](ContentApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
 [**studioImport**](ContentApi.md#studioimport) | **POST** /v1/desk/studio/import | Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
 [**studioItems**](ContentApi.md#studioitems) | **GET** /v1/desk/studio/items | My questions and lessons, newest first. Role CREATOR or ADMIN.
@@ -29,6 +36,53 @@ Method | HTTP request | Description
 [**studioSummary**](ContentApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
 [**studioTopics**](ContentApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
 
+
+# **deskPapers**
+> DeskPaperList deskPapers(status)
+
+All fetched papers with their status. Role OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final status = status_example; // String | 
+
+try {
+    final result = api_instance.deskPapers(status);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->deskPapers: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **status** | **String**|  | [optional] 
+
+### Return type
+
+[**DeskPaperList**](DeskPaperList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **getLesson**
 > Lesson getLesson(topicId)
@@ -59,6 +113,90 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**Lesson**](Lesson.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **ingestPapers**
+> PaperIngestResult ingestPapers(xHeymeyPapersSecret, paperIngestBody)
+
+Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+
+final api_instance = ContentApi();
+final xHeymeyPapersSecret = xHeymeyPapersSecret_example; // String | 
+final paperIngestBody = PaperIngestBody(); // PaperIngestBody | 
+
+try {
+    final result = api_instance.ingestPapers(xHeymeyPapersSecret, paperIngestBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->ingestPapers: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xHeymeyPapersSecret** | **String**|  | 
+ **paperIngestBody** | [**PaperIngestBody**](PaperIngestBody.md)|  | [optional] 
+
+### Return type
+
+[**PaperIngestResult**](PaperIngestResult.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **knownPapers**
+> KnownPapers knownPapers(xHeymeyPapersSecret)
+
+Official URLs of papers already stored, so the papers service fetches only new ones.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+
+final api_instance = ContentApi();
+final xHeymeyPapersSecret = xHeymeyPapersSecret_example; // String | 
+
+try {
+    final result = api_instance.knownPapers(xHeymeyPapersSecret);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->knownPapers: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xHeymeyPapersSecret** | **String**|  | 
+
+### Return type
+
+[**KnownPapers**](KnownPapers.md)
 
 ### Authorization
 
@@ -153,6 +291,98 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ContentPackList**](ContentPackList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listPapers**
+> PaperList listPapers(examCode, year)
+
+Previous year question papers and answer keys from tnpsc.gov.in, newest year first. Published papers only.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final examCode = examCode_example; // String | 
+final year = 56; // int | 
+
+try {
+    final result = api_instance.listPapers(examCode, year);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->listPapers: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **examCode** | **String**|  | [optional] 
+ **year** | **int**|  | [optional] 
+
+### Return type
+
+[**PaperList**](PaperList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **papersServiceStatus**
+> PapersServiceStatus papersServiceStatus()
+
+Whether the papers service is set up and awake, and its last run. Role OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+
+try {
+    final result = api_instance.papersServiceStatus();
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->papersServiceStatus: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**PapersServiceStatus**](PapersServiceStatus.md)
 
 ### Authorization
 
@@ -457,6 +687,104 @@ This endpoint does not need any parameter.
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **runPapersService**
+> PapersRunResult runPapersService(idempotencyKey)
+
+Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.runPapersService(idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->runPapersService: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**PapersRunResult**](PapersRunResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **setPaperStatus**
+> PaperStatusResult setPaperStatus(paperId, idempotencyKey, paperStatusBody)
+
+Publish or hide a paper. Role OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final paperId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final paperStatusBody = PaperStatusBody(); // PaperStatusBody | 
+
+try {
+    final result = api_instance.setPaperStatus(paperId, idempotencyKey, paperStatusBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->setPaperStatus: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **paperId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **paperStatusBody** | [**PaperStatusBody**](PaperStatusBody.md)|  | [optional] 
+
+### Return type
+
+[**PaperStatusResult**](PaperStatusResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

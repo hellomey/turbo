@@ -171,6 +171,15 @@ export const webhookEnv = z.object({
   CHANGEDETECTION_WEBHOOK_SECRET: z.string().min(32),
 });
 
+/**
+ * Papers service on Render (BOLT-0136). Both optional: without them Desk says the service is not set up and the
+ * ingest route refuses every call. The secret is shared only between the API and the service; never logged.
+ */
+export const papersEnv = z.object({
+  PAPERS_SERVICE_URL: z.url().optional(),
+  PAPERS_SERVICE_SECRET: z.string().min(32).optional(),
+});
+
 export const openRouterEnv = z.object({
   OPENROUTER_API_KEY: z.string().min(1),
   OPENROUTER_BASE_URL: z.url().default("https://openrouter.ai/api/v1"),

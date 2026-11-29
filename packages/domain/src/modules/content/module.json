@@ -8,7 +8,8 @@
     "Source",
     "Correction",
     "QuestionReport",
-    "ContentPack"
+    "ContentPack",
+    "PastPaper"
   ],
   "responsibilities": [
     "Content serving + versioned packs",

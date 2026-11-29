@@ -22,6 +22,7 @@ class TodayTab extends ConsumerWidget {
     required this.onOpenStudyMap,
     this.onOpenExamHall,
     this.onOpenFocus,
+    this.onOpenPapers,
     this.onOpenPlan,
     this.onSetUpPlan,
     this.onStartItem,
@@ -52,6 +53,9 @@ class TodayTab extends ConsumerWidget {
 
   /// Opens the Study Timer (BOLT-0134). Hidden when null.
   final VoidCallback? onOpenFocus;
+
+  /// Opens previous year question papers (BOLT-0136). Hidden when null.
+  final VoidCallback? onOpenPapers;
 
   /// Opens My Plan. Hidden when null.
   final VoidCallback? onOpenPlan;
@@ -92,6 +96,7 @@ class TodayTab extends ConsumerWidget {
       onOpenStudyMap: onOpenStudyMap,
       onOpenExamHall: onOpenExamHall,
       onOpenFocus: onOpenFocus,
+      onOpenPapers: onOpenPapers,
       onOpenPlan: onOpenPlan,
       onSetUpPlan: onSetUpPlan,
       onStartItem: onStartItem,
@@ -135,6 +140,7 @@ class TodayBody extends StatelessWidget {
     this.live = false,
     this.onOpenExamHall,
     this.onOpenFocus,
+    this.onOpenPapers,
     this.onOpenPlan,
     this.onSetUpPlan,
     this.onStartItem,
@@ -160,6 +166,9 @@ class TodayBody extends StatelessWidget {
 
   /// Opens the Study Timer (BOLT-0134). Hidden when null.
   final VoidCallback? onOpenFocus;
+
+  /// Opens previous year question papers (BOLT-0136). Hidden when null.
+  final VoidCallback? onOpenPapers;
   final VoidCallback? onOpenPlan;
 
   /// Opens plan setup when the user has no plan yet.
@@ -463,6 +472,17 @@ class TodayBody extends StatelessWidget {
             pic: HmPic.meyCalendar,
             title: 'My Plan',
             line: 'The next 14 days',
+          ),
+        ),
+      if (onOpenPapers != null)
+        HmBentoTile(
+          key: const Key('today-open-papers'),
+          semanticLabel: 'Open previous year question papers',
+          onTap: onOpenPapers,
+          child: const _TileLink(
+            pic: HmPic.meyReading,
+            title: 'Question papers',
+            line: 'Past papers and keys',
           ),
         ),
       if (onOpenFocus != null)
