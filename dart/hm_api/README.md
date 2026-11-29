@@ -102,6 +102,15 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**lessonForReview**](doc//DeskApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
 *DeskApi* | [**listExamChanges**](doc//DeskApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
 *DeskApi* | [**listStaff**](doc//DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
+*DeskApi* | [**moderationAppeals**](doc//DeskApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
+*DeskApi* | [**moderationCase**](doc//DeskApi.md#moderationcase) | **GET** /v1/desk/moderation/cases/{caseId} | One case with reports and the earlier cases of its author. Role MODERATOR or ADMIN.
+*DeskApi* | [**moderationCases**](doc//DeskApi.md#moderationcases) | **GET** /v1/desk/moderation/cases | Report queue: waiting, auto-flagged or done. Role MODERATOR or ADMIN.
+*DeskApi* | [**moderationDecide**](doc//DeskApi.md#moderationdecide) | **POST** /v1/desk/moderation/cases/{caseId}/decide | Dismiss, hide, warn, mute, remove from squad or suspend. A Community Guidelines reason is required except to dismiss. Audited. Role MODERATOR or ADMIN.
+*DeskApi* | [**moderationDecideAppeal**](doc//DeskApi.md#moderationdecideappeal) | **POST** /v1/desk/moderation/appeals/{appealId}/decide | Uphold or overturn (overturn lifts the limit). The moderator who decided the case cannot decide its appeal. Audited. Role MODERATOR or ADMIN.
+*DeskApi* | [**moderationLift**](doc//DeskApi.md#moderationlift) | **POST** /v1/desk/moderation/sanctions/{sanctionId}/lift | Lift a limit early. Audited. Role MODERATOR or ADMIN.
+*DeskApi* | [**moderationLookup**](doc//DeskApi.md#moderationlookup) | **POST** /v1/desk/moderation/lookup | Find a user by email for their safety record. Audited. Role MODERATOR or ADMIN.
+*DeskApi* | [**moderationSummary**](doc//DeskApi.md#moderationsummary) | **GET** /v1/desk/moderation/summary | Moderation counts. Role MODERATOR or ADMIN.
+*DeskApi* | [**moderationUserRecord**](doc//DeskApi.md#moderationuserrecord) | **GET** /v1/desk/moderation/users/{userId} | Safety record of one user: cases, sanctions and appeals (display name only). Role MODERATOR or ADMIN.
 *DeskApi* | [**questionForReview**](doc//DeskApi.md#questionforreview) | **GET** /v1/desk/review/questions/{questionId} | One question with its marked answer and source. Role REVIEWER or ADMIN.
 *DeskApi* | [**redeemStickerCode**](doc//DeskApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
 *DeskApi* | [**rejectExamChange**](doc//DeskApi.md#rejectexamchange) | **POST** /v1/desk/exam-changes/{changeId}/reject | 
@@ -171,6 +180,17 @@ Class | Method | HTTP request | Description
 *MasteryApi* | [**startTopicCheck**](doc//MasteryApi.md#starttopiccheck) | **POST** /v1/topics/{topicId}/checks | Start a Lit / recall / relight / Gold check. The server picks the questions and sets any deadline.
 *MasteryApi* | [**submitTopicCheck**](doc//MasteryApi.md#submittopiccheck) | **POST** /v1/checks/{checkId}/submit | Grade a check on the server and move the rings. Late Gold answers are not counted.
 *MasteryApi* | [**syncStudyActions**](doc//MasteryApi.md#syncstudyactions) | **POST** /v1/sync/study-actions | Offline outbox batch (§39). Each clientActionId is accepted once; returns authoritative lamp states.
+*ModerationApi* | [**appealSanction**](doc//ModerationApi.md#appealsanction) | **POST** /v1/me/sanctions/{sanctionId}/appeal | Appeal a warning or limit once. Another moderator decides.
+*ModerationApi* | [**moderationAppeals**](doc//ModerationApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
+*ModerationApi* | [**moderationCase**](doc//ModerationApi.md#moderationcase) | **GET** /v1/desk/moderation/cases/{caseId} | One case with reports and the earlier cases of its author. Role MODERATOR or ADMIN.
+*ModerationApi* | [**moderationCases**](doc//ModerationApi.md#moderationcases) | **GET** /v1/desk/moderation/cases | Report queue: waiting, auto-flagged or done. Role MODERATOR or ADMIN.
+*ModerationApi* | [**moderationDecide**](doc//ModerationApi.md#moderationdecide) | **POST** /v1/desk/moderation/cases/{caseId}/decide | Dismiss, hide, warn, mute, remove from squad or suspend. A Community Guidelines reason is required except to dismiss. Audited. Role MODERATOR or ADMIN.
+*ModerationApi* | [**moderationDecideAppeal**](doc//ModerationApi.md#moderationdecideappeal) | **POST** /v1/desk/moderation/appeals/{appealId}/decide | Uphold or overturn (overturn lifts the limit). The moderator who decided the case cannot decide its appeal. Audited. Role MODERATOR or ADMIN.
+*ModerationApi* | [**moderationLift**](doc//ModerationApi.md#moderationlift) | **POST** /v1/desk/moderation/sanctions/{sanctionId}/lift | Lift a limit early. Audited. Role MODERATOR or ADMIN.
+*ModerationApi* | [**moderationLookup**](doc//ModerationApi.md#moderationlookup) | **POST** /v1/desk/moderation/lookup | Find a user by email for their safety record. Audited. Role MODERATOR or ADMIN.
+*ModerationApi* | [**moderationSummary**](doc//ModerationApi.md#moderationsummary) | **GET** /v1/desk/moderation/summary | Moderation counts. Role MODERATOR or ADMIN.
+*ModerationApi* | [**moderationUserRecord**](doc//ModerationApi.md#moderationuserrecord) | **GET** /v1/desk/moderation/users/{userId} | Safety record of one user: cases, sanctions and appeals (display name only). Role MODERATOR or ADMIN.
+*ModerationApi* | [**mySanctions**](doc//ModerationApi.md#mysanctions) | **GET** /v1/me/sanctions | My warnings and limits, with any appeal.
 *NotificationsApi* | [**deletePushToken**](doc//NotificationsApi.md#deletepushtoken) | **DELETE** /v1/me/push-tokens/{deviceId} | 
 *NotificationsApi* | [**getAlertSettings**](doc//NotificationsApi.md#getalertsettings) | **GET** /v1/me/alert-settings | 
 *NotificationsApi* | [**putAlertSettings**](doc//NotificationsApi.md#putalertsettings) | **PUT** /v1/me/alert-settings | Offers can be on only with the offers consent; dailyLimit is capped at 3.
@@ -227,6 +247,7 @@ Class | Method | HTTP request | Description
  - [AlertSettings](doc//AlertSettings.md)
  - [AlertSettingsQuietHours](doc//AlertSettingsQuietHours.md)
  - [AnswerInput](doc//AnswerInput.md)
+ - [AppealBody](doc//AppealBody.md)
  - [ApproveExamChangeBody](doc//ApproveExamChangeBody.md)
  - [ApproveExamChangeBodyNewStageDate](doc//ApproveExamChangeBodyNewStageDate.md)
  - [CheckInResult](doc//CheckInResult.md)
@@ -330,7 +351,29 @@ Class | Method | HTTP request | Description
  - [MockReport](doc//MockReport.md)
  - [MockSectionView](doc//MockSectionView.md)
  - [MockSummary](doc//MockSummary.md)
+ - [ModAction](doc//ModAction.md)
+ - [ModAppeal](doc//ModAppeal.md)
+ - [ModAppealDecideBody](doc//ModAppealDecideBody.md)
+ - [ModAppealDecided](doc//ModAppealDecided.md)
+ - [ModAppealPage](doc//ModAppealPage.md)
+ - [ModCase](doc//ModCase.md)
+ - [ModCaseDetail](doc//ModCaseDetail.md)
+ - [ModCaseDetailReportsInner](doc//ModCaseDetailReportsInner.md)
+ - [ModCasePage](doc//ModCasePage.md)
+ - [ModDecideBody](doc//ModDecideBody.md)
+ - [ModDecided](doc//ModDecided.md)
+ - [ModDecidedSanction](doc//ModDecidedSanction.md)
+ - [ModLiftBody](doc//ModLiftBody.md)
+ - [ModLifted](doc//ModLifted.md)
+ - [ModLookup](doc//ModLookup.md)
+ - [ModLookupBody](doc//ModLookupBody.md)
+ - [ModSanction](doc//ModSanction.md)
+ - [ModSummary](doc//ModSummary.md)
+ - [ModUserRecord](doc//ModUserRecord.md)
+ - [ModUserRecordUser](doc//ModUserRecordUser.md)
  - [MyProgress](doc//MyProgress.md)
+ - [MySanctions](doc//MySanctions.md)
+ - [MySanctionsItemsInner](doc//MySanctionsItemsInner.md)
  - [MyStickerCode](doc//MyStickerCode.md)
  - [MyTicketThread](doc//MyTicketThread.md)
  - [MyTickets](doc//MyTickets.md)

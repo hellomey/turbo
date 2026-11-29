@@ -194,6 +194,11 @@ class ErrorEnvelopeErrorCodeEnum {
   static const EXAM_CHANGE_ALREADY_REVIEWED = ErrorEnvelopeErrorCodeEnum._(r'EXAM_CHANGE_ALREADY_REVIEWED');
   static const ALREADY_REVIEWED = ErrorEnvelopeErrorCodeEnum._(r'ALREADY_REVIEWED');
   static const REVIEW_NOTE_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'REVIEW_NOTE_REQUIRED');
+  static const CASE_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CASE_NOT_FOUND');
+  static const CASE_ALREADY_DECIDED = ErrorEnvelopeErrorCodeEnum._(r'CASE_ALREADY_DECIDED');
+  static const MODERATION_REASON_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'MODERATION_REASON_REQUIRED');
+  static const APPEAL_EXISTS = ErrorEnvelopeErrorCodeEnum._(r'APPEAL_EXISTS');
+  static const APPEAL_SAME_MODERATOR = ErrorEnvelopeErrorCodeEnum._(r'APPEAL_SAME_MODERATOR');
   static const TICKET_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'TICKET_NOT_FOUND');
   static const STUDIO_INVALID = ErrorEnvelopeErrorCodeEnum._(r'STUDIO_INVALID');
   static const STUDIO_NOT_DRAFT = ErrorEnvelopeErrorCodeEnum._(r'STUDIO_NOT_DRAFT');
@@ -272,6 +277,11 @@ class ErrorEnvelopeErrorCodeEnum {
     EXAM_CHANGE_ALREADY_REVIEWED,
     ALREADY_REVIEWED,
     REVIEW_NOTE_REQUIRED,
+    CASE_NOT_FOUND,
+    CASE_ALREADY_DECIDED,
+    MODERATION_REASON_REQUIRED,
+    APPEAL_EXISTS,
+    APPEAL_SAME_MODERATOR,
     TICKET_NOT_FOUND,
     STUDIO_INVALID,
     STUDIO_NOT_DRAFT,
@@ -385,6 +395,11 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'EXAM_CHANGE_ALREADY_REVIEWED': return ErrorEnvelopeErrorCodeEnum.EXAM_CHANGE_ALREADY_REVIEWED;
         case r'ALREADY_REVIEWED': return ErrorEnvelopeErrorCodeEnum.ALREADY_REVIEWED;
         case r'REVIEW_NOTE_REQUIRED': return ErrorEnvelopeErrorCodeEnum.REVIEW_NOTE_REQUIRED;
+        case r'CASE_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CASE_NOT_FOUND;
+        case r'CASE_ALREADY_DECIDED': return ErrorEnvelopeErrorCodeEnum.CASE_ALREADY_DECIDED;
+        case r'MODERATION_REASON_REQUIRED': return ErrorEnvelopeErrorCodeEnum.MODERATION_REASON_REQUIRED;
+        case r'APPEAL_EXISTS': return ErrorEnvelopeErrorCodeEnum.APPEAL_EXISTS;
+        case r'APPEAL_SAME_MODERATOR': return ErrorEnvelopeErrorCodeEnum.APPEAL_SAME_MODERATOR;
         case r'TICKET_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.TICKET_NOT_FOUND;
         case r'STUDIO_INVALID': return ErrorEnvelopeErrorCodeEnum.STUDIO_INVALID;
         case r'STUDIO_NOT_DRAFT': return ErrorEnvelopeErrorCodeEnum.STUDIO_NOT_DRAFT;
