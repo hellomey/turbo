@@ -74,7 +74,9 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
       builder: (context, box) {
         final w = box.maxWidth;
         Offset centre(int i) => Offset(
-          w / 2 + math.sin(i * 1.1) * (w / 2 - nodeS * 0.8),
+          // An even zig-zag: centre, right, centre, left, ... joined by one smooth curve.
+          w / 2 +
+              math.sin(i * math.pi / 2) * math.min(w / 2 - nodeS * 0.75, 150),
           rowH * i + rowH / 2,
         );
         final points = [for (var i = 0; i < topics.length; i++) centre(i)];
@@ -109,17 +111,17 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
                           ? 0.0
                           : i / topics.length;
                       final s = ((t - reach) / 0.18).clamp(0.0, 1.0);
-                      final scale =
-                          Curves.elasticOut.transform(s) * 0.4 + s * 0.6;
+                      // Fade and lift in, no bounce.
+                      final e = Curves.easeOutCubic.transform(s);
                       final isNext = i == next;
                       return Positioned(
                         left: (centre(i).dx - 60).clamp(0, w - 120),
                         top: centre(i).dy - nodeS / 2 - 8,
                         width: 120,
                         child: Opacity(
-                          opacity: s,
-                          child: Transform.scale(
-                            scale: s == 0 ? 0.01 : scale.clamp(0.01, 1.2),
+                          opacity: e,
+                          child: Transform.translate(
+                            offset: Offset(0, (1 - e) * 18),
                             child: _Node(
                               topic: topic,
                               level: i + 1,
@@ -186,7 +188,7 @@ class _Node extends StatelessWidget {
             child: Opacity(
               opacity: meyIn == 0 ? 0 : 1,
               child: Transform.scale(
-                scaleY: meyIn > 0.85 ? 1 - (1 - meyIn) * 0.8 : 1,
+                scaleY: 1,
                 alignment: Alignment.bottomCenter,
                 child: HmPicture(pic, height: LampPath.node + 14),
               ),
@@ -293,23 +295,23 @@ class _RoadPainter extends CustomPainter {
   final int trailTo;
   final (Offset, double)? pulse;
 
+  /// A Catmull-Rom spline through every lamp, so the road bends smoothly with no kinks between lamps.
   Path _road() {
-    final start = Offset(points.first.dx, points.first.dy - 30);
-    final path = Path()..moveTo(start.dx, start.dy);
-    var prev = start;
-    for (final pt in points) {
-      final mid = (prev.dy + pt.dy) / 2;
-      path.cubicTo(prev.dx, mid, pt.dx, mid, pt.dx, pt.dy);
-      prev = pt;
+    final pts = [
+      Offset(points.first.dx, points.first.dy - 60),
+      ...points,
+      Offset(points.last.dx, points.last.dy + 70),
+    ];
+    final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+    for (var i = 0; i < pts.length - 1; i++) {
+      final p0 = pts[i == 0 ? 0 : i - 1];
+      final p1 = pts[i];
+      final p2 = pts[i + 1];
+      final p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+      final c1 = p1 + (p2 - p0) / 6;
+      final c2 = p2 - (p3 - p1) / 6;
+      path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
     }
-    path.cubicTo(
-      prev.dx,
-      prev.dy + 60,
-      prev.dx,
-      prev.dy + 60,
-      prev.dx,
-      prev.dy + 90,
-    );
     return path;
   }
 

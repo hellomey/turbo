@@ -73,11 +73,21 @@ class ExpoController extends Notifier<ExpoState> {
   ExpoRepository get _repo => ref.read(expoRepositoryProvider);
   String? _submitKey;
 
+  /// Times the app went to the background while a question was open (sent with the answers).
+  int leftApp = 0;
+
+  /// Called when the app is hidden during a question. Returns the new count.
+  int noteLeftApp() {
+    if (state.phase == ExpoPhase.question) leftApp++;
+    return leftApp;
+  }
+
   @override
   ExpoState build() => const ExpoState();
 
   Future<void> start() async {
     _submitKey = null;
+    leftApp = 0;
     state = const ExpoState();
     try {
       final c = await _repo.fetchChallenge();
@@ -123,6 +133,7 @@ class ExpoController extends Notifier<ExpoState> {
         c.challengeId,
         state.answers,
         idempotencyKey: _submitKey!,
+        leftApp: leftApp,
       );
       state = state.copyWith(phase: ExpoPhase.result, result: r);
     } on Exception catch (e) {

@@ -51,4 +51,27 @@ export class PrismaExpoRepository implements ExpoRepository {
       return { kind: "ok", redeemedAt: at } as const;
     });
   }
+
+  async stallCounts() {
+    const [started, submitted, issued, redeemed, recent] = await Promise.all([
+      this.prisma.expoChallenge.count(),
+      this.prisma.expoChallenge.findMany({ where: { submittedAt: { not: null } }, select: { score: true, questionIds: true } }),
+      this.prisma.stickerCode.count(),
+      this.prisma.stickerCode.count({ where: { redeemedAt: { not: null } } }),
+      this.prisma.stickerCode.findMany({
+        where: { redeemedAt: { not: null } },
+        orderBy: { redeemedAt: "desc" },
+        take: 20,
+        select: { code: true, redeemedAt: true },
+      }),
+    ]);
+    return {
+      started,
+      submitted: submitted.map((c) => ({ score: c.score ?? 0, total: c.questionIds.length })),
+      issued,
+      redeemed,
+      recent: recent.flatMap((r) => (r.redeemedAt ? [{ code: r.code, redeemedAt: r.redeemedAt }] : [])),
+    };
+  }
 }
+

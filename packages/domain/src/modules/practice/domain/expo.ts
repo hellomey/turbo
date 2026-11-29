@@ -8,6 +8,10 @@ export const EXPO_CONFIG = {
   ttlMs: 15 * 60_000,
   /** Attempts at a fresh random code before giving up (32^4 = 1,048,576 codes). */
   codeAttempts: 8,
+  /** Share of right answers needed for a sticker code: 6 of 10 (founder rule, 2026-11-29). */
+  passShare: 0.6,
+  /** Leaving the app more often than this during the challenge withholds the sticker. */
+  leftAppAllowed: 1,
 } as const;
 
 /** No 0, O, 1 or I: staff read these aloud from a phone screen. */
@@ -61,4 +65,9 @@ export function gradeExpo(
     return [{ questionId, correct: pick !== null && pick === correctOptionId, correctOptionId, explanation: key.explanationMarkdown }];
   });
   return { score: results.filter((r) => r.correct).length, total: results.length, results };
+}
+
+/** Right answers needed for a sticker code when `total` questions were served. */
+export function passMarkFor(total: number): number {
+  return Math.ceil(total * EXPO_CONFIG.passShare);
 }

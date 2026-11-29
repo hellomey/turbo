@@ -315,3 +315,11 @@ Open: `SyncReceipt.clientActionId` is a global PK but no code uses the table; ar
 - D-2026-11-13-09. Third-party accounts (Vercel, Supabase, R2, Brevo, Resend, Firebase) are created by the founder:
   sign-up accepts terms in the founder's name and needs email or phone verification. Paalam supplies the checklist.
 Decided by: founder. Recorded by: Kural.
+
+## 2026-11-29
+
+- D-2026-11-29-01. Stall sticker rule changes CLAUDE.md section 8: a sticker code is issued only for a passed Expo
+  Challenge (at least 60% right, 6 of 10) taken without leaving the app more than once. Lighting a first lamp no
+  longer earns a code. One code per person for the whole stall, and each code gives one sticker (server enforced).
+  Screenshots cannot be detected on the web, so they are never penalised; leaving the app is what is counted.
+Decided by: founder. Recorded by: Claude (BOLT-0122).

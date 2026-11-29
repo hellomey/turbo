@@ -35,6 +35,7 @@ import { PrismaExpoRepository } from "./infrastructure/prisma-expo-repository.js
 import {
   myStickerCode,
   redeemStickerCode,
+  stallStats,
   startChallenge,
   submitChallenge,
   type ExpoChallengeDto,
@@ -45,6 +46,7 @@ import {
   type MyStickerCodeDto,
   type RedeemTxHook,
   type StickerCodeRedeemedDto,
+  type StallStatsDto,
   type SubmitExpoChallengeInput,
 } from "./application/expo-service.js";
 
@@ -135,6 +137,7 @@ export type {
   RedeemOutcome,
   RedeemTxHook,
   StickerCodeRedeemedDto,
+  StallStatsDto,
   SubmitExpoChallengeInput,
 } from "./application/expo-service.js";
 
@@ -144,6 +147,8 @@ export interface ExpoApi {
   myStickerCode(userId: string): Promise<MyStickerCodeDto>;
   /** Staff only (role checked by the caller with `canRedeemStickerCodes`). `inTx` writes the audit row. */
   redeem(staffUserId: string, code: string, inTx?: RedeemTxHook): Promise<StickerCodeRedeemedDto>;
+  /** Staff only (same roles as redeem). */
+  stallStats(): Promise<StallStatsDto>;
 }
 
 export function createExpoModule(
@@ -168,5 +173,6 @@ export function createExpoModule(
     submit: (userId, id, body) => submitChallenge(d, userId, id, body),
     myStickerCode: (userId) => myStickerCode(d, userId),
     redeem: (staff, code, inTx) => redeemStickerCode(d, staff, code, inTx),
+    stallStats: () => stallStats(d),
   };
 }

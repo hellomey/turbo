@@ -1,8 +1,8 @@
-import type { ExpoChallengeResult, MyStickerCode, StickerCodeRedeemed, SubmitExpoChallengeBody, ExpoChallenge, z } from "@heymey/contracts";
+import type { ExpoChallengeResult, MyStickerCode, StallStats, StickerCodeRedeemed, SubmitExpoChallengeBody, ExpoChallenge, z } from "@heymey/contracts";
 import type { Prisma } from "@heymey/db";
 import { DomainError, type Clock } from "../../../shared/index.js";
 import { shuffle, type QuestionWithKey } from "../../content/index.js";
-import { EXPO_CONFIG, gradeExpo, newStickerCode, normalizeStickerCode, type StickerReason } from "../domain/expo.js";
+import { EXPO_CONFIG, gradeExpo, passMarkFor, newStickerCode, normalizeStickerCode, type StickerReason } from "../domain/expo.js";
 
 /** Ports of the stall use cases (BOLT-0112). Adapter: infrastructure/prisma-expo-repository.ts. */
 
@@ -29,6 +29,14 @@ export interface ExpoRepository {
   insertStickerCode(userId: string, code: string, reason: StickerReason, at: Date): Promise<"ok" | "user_has_code" | "code_taken">;
   /** Marks the code used and runs `inTx` (the audit row) in the same transaction. */
   redeem(code: string, by: string, at: Date, inTx?: RedeemTxHook): Promise<RedeemOutcome>;
+  /** Raw counts for the Desk stall page. `submitted` carries each attempt's score and question count. */
+  stallCounts(): Promise<{
+    started: number;
+    submitted: { score: number; total: number }[];
+    issued: number;
+    redeemed: number;
+    recent: { code: string; redeemedAt: Date }[];
+  }>;
 }
 
 export interface ExpoQuestions {
@@ -49,6 +57,22 @@ export type ExpoChallengeResultDto = z.infer<typeof ExpoChallengeResult>;
 export type SubmitExpoChallengeInput = z.infer<typeof SubmitExpoChallengeBody>;
 export type MyStickerCodeDto = z.infer<typeof MyStickerCode>;
 export type StickerCodeRedeemedDto = z.infer<typeof StickerCodeRedeemed>;
+export type StallStatsDto = z.infer<typeof StallStats>;
+
+/** Desk stall dashboard (role checked by the caller). */
+export async function stallStats(d: ExpoDeps): Promise<StallStatsDto> {
+  const c = await d.repo.stallCounts();
+  return {
+    challengesStarted: c.started,
+    challengesSubmitted: c.submitted.length,
+    challengesPassed: c.submitted.filter((s) => s.total > 0 && s.score >= passMarkFor(s.total)).length,
+    codesIssued: c.issued,
+    codesRedeemed: c.redeemed,
+    recentRedemptions: c.recent.slice(0, 20).map((r) => ({ code: r.code, redeemedAt: r.redeemedAt.toISOString() })),
+    // Filled by the API from the economy module (practice does not own XP).
+    leaderboard: [],
+  };
+}
 
 export async function startChallenge(d: ExpoDeps, userId: string): Promise<ExpoChallengeDto> {
   const ids = await d.questions.publishedIdsInSet(EXPO_CONFIG.setName);
@@ -84,15 +108,21 @@ export async function submitChallenge(
   const keys = new Map((await d.questions.withKeys(c.questionIds)).map((q) => [q.key.questionId, q.key]));
   const graded = gradeExpo(c.questionIds, keys, body.answers);
   if (!(await d.repo.markSubmitted(c.id, now, graded.score))) throw new DomainError("EXPO_CHALLENGE_ALREADY_SUBMITTED");
-  const stickerCode = await ensureStickerCode(d, userId, "expo_challenge");
-  return { ...graded, stickerCode };
+  // Stall rule (2026-11-29): a code only for a real pass, taken without leaving the app. One code per person,
+  // ever: ensureStickerCode returns the existing code instead of a second one.
+  const leftApp = (body.leftApp ?? 0) > EXPO_CONFIG.leftAppAllowed;
+  const passMark = passMarkFor(graded.total);
+  const passed = graded.score >= passMark;
+  const stickerWithheld = leftApp ? ("left_app" as const) : passed ? null : ("low_score" as const);
+  const stickerCode = stickerWithheld ? null : await ensureStickerCode(d, userId, "expo_challenge");
+  return { ...graded, stickerCode, stickerWithheld, passMark };
 }
 
 export async function myStickerCode(d: ExpoDeps, userId: string): Promise<MyStickerCodeDto> {
   const existing = await d.repo.stickerCodeOf(userId);
+  // Codes come only from a passed Expo Challenge now (2026-11-29); lighting a lamp no longer earns one.
   if (existing) return { code: existing.code, redeemed: existing.redeemedAt !== null };
-  if (!(await d.lamps.hasLitLamp(userId))) return { code: null, redeemed: false };
-  return { code: await ensureStickerCode(d, userId, "first_lamp"), redeemed: false };
+  return { code: null, redeemed: false };
 }
 
 export async function redeemStickerCode(

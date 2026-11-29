@@ -39,6 +39,7 @@ class FakeExpoRepository implements ExpoRepository {
     String challengeId,
     List<ExpoAnswer> answers, {
     required String idempotencyKey,
+    int leftApp = 0,
   }) async {
     submits.add((challengeId, answers, idempotencyKey));
     if (failSubmitOnce) {

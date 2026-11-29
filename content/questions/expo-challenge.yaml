@@ -339,3 +339,333 @@ questions:
       - { id: d, text: "2 days" }
     correct: d
     explanation: "In one day A does 1/6 and B does 1/3 = 2/6. Together they do 3/6 = 1/2 of the job per day, so they need 2 days."
+  - id: 5e000000-e001-4000-8000-000000000031
+    topic_id: 0199f5a0-0101-7000-8000-000000000101
+    difficulty: 2
+    stem: "The words 'Socialist' and 'Secular' were added to the Preamble by which Constitutional Amendment?"
+    options:
+      - { id: a, text: "42nd Amendment (1976)" }
+      - { id: b, text: "44th Amendment (1978)" }
+      - { id: c, text: "52nd Amendment (1985)" }
+      - { id: d, text: "73rd Amendment (1992)" }
+    correct: a
+    explanation: "The 42nd Amendment Act, 1976 added 'Socialist', 'Secular' and 'Integrity' to the Preamble."
+  - id: 5e000000-e001-4000-8000-000000000032
+    topic_id: 0199f5a0-0102-7000-8000-000000000102
+    difficulty: 2
+    stem: "Which Article of the Constitution abolishes untouchability?"
+    options:
+      - { id: a, text: "Article 14" }
+      - { id: b, text: "Article 15" }
+      - { id: c, text: "Article 17" }
+      - { id: d, text: "Article 19" }
+    correct: c
+    explanation: "Article 17 abolishes untouchability and forbids its practice in any form."
+  - id: 5e000000-e001-4000-8000-000000000033
+    topic_id: 0199f5a0-0102-7000-8000-000000000102
+    difficulty: 3
+    stem: "The Right to Property was removed from the list of Fundamental Rights by:"
+    options:
+      - { id: a, text: "42nd Amendment" }
+      - { id: b, text: "44th Amendment" }
+      - { id: c, text: "24th Amendment" }
+      - { id: d, text: "61st Amendment" }
+    correct: b
+    explanation: "The 44th Amendment Act, 1978 removed it from Part III. It is now a legal right under Article 300A."
+  - id: 5e000000-e001-4000-8000-000000000034
+    topic_id: 0199f5a0-0103-7000-8000-000000000103
+    difficulty: 3
+    stem: "After the 86th Amendment (2002), Article 45 directs the State to provide:"
+    options:
+      - { id: a, text: "a uniform civil code for all citizens" }
+      - { id: b, text: "early childhood care and education for children until they complete six years" }
+      - { id: c, text: "organisation of village panchayats" }
+      - { id: d, text: "separation of the judiciary from the executive" }
+    correct: b
+    explanation: "The 86th Amendment made education for 6 to 14 year olds a Fundamental Right (Article 21A) and rewrote Article 45 for early childhood care and education below six years."
+  - id: 5e000000-e001-4000-8000-000000000035
+    topic_id: 0199f5a0-0104-7000-8000-000000000104
+    difficulty: 3
+    stem: "Which Article of the Constitution defines a Money Bill?"
+    options:
+      - { id: a, text: "Article 110" }
+      - { id: b, text: "Article 112" }
+      - { id: c, text: "Article 117" }
+      - { id: d, text: "Article 123" }
+    correct: a
+    explanation: "Article 110 defines a Money Bill. Article 112 is the annual financial statement (Budget)."
+  - id: 5e000000-e001-4000-8000-000000000036
+    topic_id: 0199f5a0-0104-7000-8000-000000000104
+    difficulty: 2
+    stem: "Who presides over a joint sitting of both Houses of Parliament?"
+    options:
+      - { id: a, text: "The President" }
+      - { id: b, text: "The Vice-President" }
+      - { id: c, text: "The Speaker of the Lok Sabha" }
+      - { id: d, text: "The Prime Minister" }
+    correct: c
+    explanation: "Under Article 118(4), the Speaker of the Lok Sabha presides over a joint sitting."
+  - id: 5e000000-e001-4000-8000-000000000037
+    topic_id: 0199f5a0-0105-7000-8000-000000000105
+    difficulty: 2
+    stem: "Which Constitutional Amendment gave constitutional status to Panchayati Raj institutions?"
+    options:
+      - { id: a, text: "73rd Amendment" }
+      - { id: b, text: "74th Amendment" }
+      - { id: c, text: "61st Amendment" }
+      - { id: d, text: "86th Amendment" }
+    correct: a
+    explanation: "The 73rd Amendment Act, 1992 added Part IX on Panchayats. The 74th covers municipalities."
+  - id: 5e000000-e001-4000-8000-000000000038
+    topic_id: 0199f5a0-0105-7000-8000-000000000105
+    difficulty: 2
+    stem: "Under the 73rd Amendment, the minimum share of panchayat seats reserved for women is:"
+    options:
+      - { id: a, text: "one-fourth" }
+      - { id: b, text: "one-third" }
+      - { id: c, text: "one-half" }
+      - { id: d, text: "two-thirds" }
+    correct: b
+    explanation: "Article 243D reserves at least one-third of seats for women. States such as Tamil Nadu have raised it to one-half by their own law."
+  - id: 5e000000-e001-4000-8000-000000000039
+    topic_id: 0199f5a0-0201-7000-8000-000000000201
+    difficulty: 2
+    stem: "At which Harappan site was a dockyard found?"
+    options:
+      - { id: a, text: "Lothal" }
+      - { id: b, text: "Kalibangan" }
+      - { id: c, text: "Mohenjo-daro" }
+      - { id: d, text: "Banawali" }
+    correct: a
+    explanation: "Lothal in Gujarat has a brick dockyard, which shows Harappan sea trade."
+  - id: 5e000000-e001-4000-8000-000000000040
+    topic_id: 0199f5a0-0201-7000-8000-000000000201
+    difficulty: 2
+    stem: "The Great Bath of the Harappan civilisation was found at:"
+    options:
+      - { id: a, text: "Harappa" }
+      - { id: b, text: "Mohenjo-daro" }
+      - { id: c, text: "Lothal" }
+      - { id: d, text: "Dholavira" }
+    correct: b
+    explanation: "The Great Bath is in the citadel of Mohenjo-daro."
+  - id: 5e000000-e001-4000-8000-000000000041
+    topic_id: 0199f5a0-0202-7000-8000-000000000202
+    difficulty: 2
+    stem: "Megasthenes, who wrote Indica, was the ambassador of Seleucus Nicator at the court of:"
+    options:
+      - { id: a, text: "Ashoka" }
+      - { id: b, text: "Bindusara" }
+      - { id: c, text: "Chandragupta Maurya" }
+      - { id: d, text: "Samudragupta" }
+    correct: c
+    explanation: "Seleucus Nicator sent Megasthenes to the court of Chandragupta Maurya at Pataliputra."
+  - id: 5e000000-e001-4000-8000-000000000042
+    topic_id: 0199f5a0-0202-7000-8000-000000000202
+    difficulty: 3
+    stem: "Which edict of Ashoka describes the Kalinga war and his remorse?"
+    options:
+      - { id: a, text: "Major Rock Edict XIII" }
+      - { id: b, text: "Major Rock Edict II" }
+      - { id: c, text: "Pillar Edict VII" }
+      - { id: d, text: "Minor Rock Edict I" }
+    correct: a
+    explanation: "Major Rock Edict XIII describes the Kalinga war, its suffering and Ashoka turning to dhamma."
+  - id: 5e000000-e001-4000-8000-000000000043
+    topic_id: 0199f5a0-0203-7000-8000-000000000203
+    difficulty: 2
+    stem: "Which Delhi Sultan introduced market control and fixed prices of goods?"
+    options:
+      - { id: a, text: "Iltutmish" }
+      - { id: b, text: "Balban" }
+      - { id: c, text: "Alauddin Khalji" }
+      - { id: d, text: "Firuz Shah Tughlaq" }
+    correct: c
+    explanation: "Alauddin Khalji fixed prices and set up market officers (shahna-i-mandi) to supply his large army."
+  - id: 5e000000-e001-4000-8000-000000000044
+    topic_id: 0199f5a0-0203-7000-8000-000000000203
+    difficulty: 2
+    stem: "Token currency of copper and brass coins was introduced by:"
+    options:
+      - { id: a, text: "Muhammad bin Tughlaq" }
+      - { id: b, text: "Alauddin Khalji" }
+      - { id: c, text: "Ibrahim Lodi" }
+      - { id: d, text: "Qutb-ud-din Aibak" }
+    correct: a
+    explanation: "Muhammad bin Tughlaq issued token coins valued like silver; forgery made the scheme fail."
+  - id: 5e000000-e001-4000-8000-000000000045
+    topic_id: 0199f5a0-0204-7000-8000-000000000204
+    difficulty: 2
+    stem: "The Vedaranyam Salt Satyagraha of 1930 in Tamil Nadu was led by:"
+    options:
+      - { id: a, text: "K. Kamaraj" }
+      - { id: b, text: "C. Rajagopalachari" }
+      - { id: c, text: "V. O. Chidambaram Pillai" }
+      - { id: d, text: "E. V. Ramasamy" }
+    correct: b
+    explanation: "C. Rajagopalachari led the march from Tiruchirappalli to Vedaranyam in April 1930."
+  - id: 5e000000-e001-4000-8000-000000000046
+    topic_id: 0199f5a0-0204-7000-8000-000000000204
+    difficulty: 2
+    stem: "Who founded the Swadeshi Steam Navigation Company at Thoothukudi in 1906?"
+    options:
+      - { id: a, text: "Subramania Bharati" }
+      - { id: b, text: "Subramania Siva" }
+      - { id: c, text: "V. O. Chidambaram Pillai" }
+      - { id: d, text: "Vanchinathan" }
+    correct: c
+    explanation: "V. O. Chidambaram Pillai started the company to compete with British shipping."
+  - id: 5e000000-e001-4000-8000-000000000047
+    topic_id: 0199f5a0-0204-7000-8000-000000000204
+    difficulty: 2
+    stem: "At which session of the Indian National Congress was 'Purna Swaraj' declared the goal (1929)?"
+    options:
+      - { id: a, text: "Calcutta" }
+      - { id: b, text: "Lahore" }
+      - { id: c, text: "Karachi" }
+      - { id: d, text: "Lucknow" }
+    correct: b
+    explanation: "The Lahore session of December 1929, under Jawaharlal Nehru, adopted Purna Swaraj."
+  - id: 5e000000-e001-4000-8000-000000000048
+    topic_id: 0199f5a0-0301-7000-8000-000000000301
+    difficulty: 2
+    stem: "Which is the highest peak in South India?"
+    options:
+      - { id: a, text: "Doddabetta" }
+      - { id: b, text: "Anamudi" }
+      - { id: c, text: "Mahendragiri" }
+      - { id: d, text: "Agasthiyamalai" }
+    correct: b
+    explanation: "Anamudi in Kerala (2,695 m) is the highest peak south of the Himalayas."
+  - id: 5e000000-e001-4000-8000-000000000049
+    topic_id: 0199f5a0-0302-7000-8000-000000000302
+    difficulty: 2
+    stem: "Which river is known as 'Dakshina Ganga'?"
+    options:
+      - { id: a, text: "Kaveri" }
+      - { id: b, text: "Krishna" }
+      - { id: c, text: "Godavari" }
+      - { id: d, text: "Narmada" }
+    correct: c
+    explanation: "The Godavari is the longest river of peninsular India and is called Dakshina Ganga."
+  - id: 5e000000-e001-4000-8000-000000000050
+    topic_id: 0199f5a0-0302-7000-8000-000000000302
+    difficulty: 2
+    stem: "Which of these rivers flows west into the Arabian Sea?"
+    options:
+      - { id: a, text: "Mahanadi" }
+      - { id: b, text: "Godavari" }
+      - { id: c, text: "Krishna" }
+      - { id: d, text: "Narmada" }
+    correct: d
+    explanation: "The Narmada and the Tapti flow west through rift valleys into the Arabian Sea."
+  - id: 5e000000-e001-4000-8000-000000000051
+    topic_id: 0199f5a0-0303-7000-8000-000000000303
+    difficulty: 2
+    stem: "Tamil Nadu gets most of its annual rainfall from the:"
+    options:
+      - { id: a, text: "South-west monsoon" }
+      - { id: b, text: "North-east monsoon" }
+      - { id: c, text: "western disturbances" }
+      - { id: d, text: "pre-monsoon showers" }
+    correct: b
+    explanation: "Tamil Nadu lies in the rain shadow of the Western Ghats in June to September and gets its main rain from October to December."
+  - id: 5e000000-e001-4000-8000-000000000052
+    topic_id: 0199f5a0-0304-7000-8000-000000000304
+    difficulty: 2
+    stem: "Doddabetta, the highest peak in Tamil Nadu, is in the:"
+    options:
+      - { id: a, text: "Anaimalai Hills" }
+      - { id: b, text: "Palani Hills" }
+      - { id: c, text: "Nilgiris" }
+      - { id: d, text: "Shevaroy Hills" }
+    correct: c
+    explanation: "Doddabetta (2,637 m) is in the Nilgiris district."
+  - id: 5e000000-e001-4000-8000-000000000053
+    topic_id: 0199f5a0-0304-7000-8000-000000000304
+    difficulty: 2
+    stem: "The Mettur Dam is built across the river:"
+    options:
+      - { id: a, text: "Vaigai" }
+      - { id: b, text: "Kaveri" }
+      - { id: c, text: "Thamirabarani" }
+      - { id: d, text: "Palar" }
+    correct: b
+    explanation: "The Mettur (Stanley Reservoir) Dam is on the Kaveri in Salem district."
+  - id: 5e000000-e001-4000-8000-000000000054
+    topic_id: 0199f5a0-0401-7000-8000-000000000401
+    difficulty: 2
+    stem: "NITI Aayog replaced the Planning Commission in:"
+    options:
+      - { id: a, text: "2014" }
+      - { id: b, text: "2015" }
+      - { id: c, text: "2016" }
+      - { id: d, text: "2017" }
+    correct: b
+    explanation: "NITI Aayog was formed on 1 January 2015."
+  - id: 5e000000-e001-4000-8000-000000000055
+    topic_id: 0199f5a0-0402-7000-8000-000000000402
+    difficulty: 2
+    stem: "India's national income estimates are prepared by the:"
+    options:
+      - { id: a, text: "Reserve Bank of India" }
+      - { id: b, text: "Finance Commission" }
+      - { id: c, text: "National Statistical Office" }
+      - { id: d, text: "NITI Aayog" }
+    correct: c
+    explanation: "The National Statistical Office of the Ministry of Statistics prepares national income estimates."
+  - id: 5e000000-e001-4000-8000-000000000056
+    topic_id: 0199f5a0-0403-7000-8000-000000000403
+    difficulty: 2
+    stem: "The Goods and Services Tax came into effect in India on:"
+    options:
+      - { id: a, text: "1 April 2017" }
+      - { id: b, text: "1 July 2017" }
+      - { id: c, text: "1 January 2018" }
+      - { id: d, text: "8 November 2016" }
+    correct: b
+    explanation: "GST came into force on 1 July 2017."
+  - id: 5e000000-e001-4000-8000-000000000057
+    topic_id: 0199f5a0-0403-7000-8000-000000000403
+    difficulty: 3
+    stem: "GST was introduced through which Constitutional Amendment Act?"
+    options:
+      - { id: a, text: "99th" }
+      - { id: b, text: "100th" }
+      - { id: c, text: "101st" }
+      - { id: d, text: "102nd" }
+    correct: c
+    explanation: "The Constitution (101st Amendment) Act, 2016 enabled GST and created the GST Council (Article 279A)."
+  - id: 5e000000-e001-4000-8000-000000000058
+    topic_id: 0199f5a0-0603-7000-8000-000000000603
+    difficulty: 2
+    stem: "What is the compound interest on Rs 10,000 at 10% a year for 2 years, compounded yearly?"
+    options:
+      - { id: a, text: "Rs 2,000" }
+      - { id: b, text: "Rs 2,100" }
+      - { id: c, text: "Rs 2,200" }
+      - { id: d, text: "Rs 1,100" }
+    correct: b
+    explanation: "Amount = 10,000 x 1.1 x 1.1 = 12,100, so the interest is Rs 2,100."
+  - id: 5e000000-e001-4000-8000-000000000059
+    topic_id: 0199f5a0-0503-7000-8000-000000000503
+    difficulty: 3
+    stem: "Three resistors of 6 ohms each are joined in parallel. What is the total resistance?"
+    options:
+      - { id: a, text: "18 ohms" }
+      - { id: b, text: "6 ohms" }
+      - { id: c, text: "3 ohms" }
+      - { id: d, text: "2 ohms" }
+    correct: d
+    explanation: "In parallel, 1/R = 1/6 + 1/6 + 1/6 = 1/2, so R = 2 ohms."
+  - id: 5e000000-e001-4000-8000-000000000060
+    topic_id: 0199f5a0-0502-7000-8000-000000000502
+    difficulty: 3
+    stem: "What is the power of a convex lens of focal length 50 cm?"
+    options:
+      - { id: a, text: "+0.5 D" }
+      - { id: b, text: "+2 D" }
+      - { id: c, text: "-2 D" }
+      - { id: d, text: "+50 D" }
+    correct: b
+    explanation: "Power = 1 / f in metres = 1 / 0.5 = +2 dioptres. A convex lens has positive power."

@@ -53,19 +53,10 @@ class _AnswersStepState extends ConsumerState<AnswersStep> {
           ),
           if (d.qualification?.asksDegreeSubject ?? false) ...[
             const SizedBox(height: HmSpace.md),
-            TextFormField(
-              key: const Key('degree-subject'),
-              initialValue: d.degreeSubject,
-              maxLength: 80,
-              decoration: InputDecoration(
-                labelText: 'Degree subject (optional)',
-                hintText: 'For example: Mathematics',
-                filled: true,
-                fillColor: context.hm.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(HmRadius.lg),
-                ),
-              ),
+            _DegreePicker(
+              key: ValueKey(d.qualification),
+              pg: d.qualification == QualificationChoice.pg,
+              initial: d.degreeSubject,
               onChanged: c.setDegreeSubject,
             ),
           ],
@@ -304,6 +295,121 @@ class _Option extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// UG or PG: the degree itself (B.Sc., B.E., MCA ...) as one-tap chips, then an optional main subject. Sends
+/// "B.Sc. Mathematics" as the degree subject, which is what exam rules ask about.
+class _DegreePicker extends StatefulWidget {
+  const _DegreePicker({
+    super.key,
+    required this.pg,
+    required this.initial,
+    required this.onChanged,
+  });
+
+  final bool pg;
+  final String? initial;
+  final ValueChanged<String> onChanged;
+
+  static const ug = [
+    'B.A.', 'B.Sc.', 'B.Com.', 'B.E.', 'B.Tech.', 'BCA', 'BBA', 'B.Ed.', //
+    'B.Sc. (Agri)', 'B.Pharm.', 'MBBS', 'LLB', 'B.Lit.', 'Other',
+  ];
+  static const pgList = [
+    'M.A.', 'M.Sc.', 'M.Com.', 'M.E.', 'M.Tech.', 'MCA', 'MBA', 'M.Ed.', //
+    'M.Phil.', 'LLM', 'M.Lit.', 'Other',
+  ];
+
+  @override
+  State<_DegreePicker> createState() => _DegreePickerState();
+}
+
+class _DegreePickerState extends State<_DegreePicker> {
+  String? _degree;
+  late final TextEditingController _subject;
+
+  List<String> get _list => widget.pg ? _DegreePicker.pgList : _DegreePicker.ug;
+
+  @override
+  void initState() {
+    super.initState();
+    var rest = widget.initial ?? '';
+    for (final d in _list) {
+      if (d != 'Other' && (rest.startsWith('$d ') || rest == d)) {
+        _degree = d;
+        rest = rest.substring(d.length).trim();
+        break;
+      }
+    }
+    _subject = TextEditingController(text: rest);
+  }
+
+  @override
+  void dispose() {
+    _subject.dispose();
+    super.dispose();
+  }
+
+  void _emit() {
+    final degree = _degree == null || _degree == 'Other' ? '' : _degree!;
+    widget.onChanged('$degree ${_subject.text.trim()}'.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.hm;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.pg ? 'Which postgraduate degree?' : 'Which degree?',
+          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: HmSpace.sm),
+        Wrap(
+          spacing: HmSpace.sm,
+          runSpacing: HmSpace.sm,
+          children: [
+            for (final d in _list)
+              ChoiceChip(
+                key: Key('degree-$d'),
+                label: Text(d),
+                selected: _degree == d,
+                showCheckmark: false,
+                shape: const StadiumBorder(),
+                selectedColor: HmTint.amber,
+                side: BorderSide(
+                  color: _degree == d ? p.primary : p.outline,
+                  width: 1.5,
+                ),
+                onSelected: (_) {
+                  setState(() => _degree = d);
+                  _emit();
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: HmSpace.md),
+        TextField(
+          key: const Key('degree-subject'),
+          controller: _subject,
+          maxLength: 60,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(
+            labelText: 'Main subject (optional)',
+            hintText: 'For example: Mathematics, Computer Science',
+            filled: true,
+            fillColor: p.surface,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(HmRadius.lg),
+            ),
+          ),
+          onChanged: (_) => _emit(),
+        ),
+      ],
     );
   }
 }

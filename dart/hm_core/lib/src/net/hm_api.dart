@@ -867,11 +867,12 @@ class HmApi {
     String challengeId,
     List<Map<String, Object?>> answers, {
     String? idempotencyKey,
+    int? leftApp,
   }) async => _map(
     await _call(
       'POST',
       '/v1/expo/challenge/${Uri.encodeComponent(challengeId)}/submit',
-      body: {'answers': answers},
+      body: {'answers': answers, 'leftApp': ?leftApp},
       idempotent: true,
       idempotencyKey: idempotencyKey,
     ),
@@ -883,6 +884,10 @@ class HmApi {
   /// `GET /v1/me/sticker-code` (contract `MyStickerCode`): `{code: String?, redeemed: bool}`.
   Future<Map<String, dynamic>> getMyStickerCode() async =>
       _map(await _get('/v1/me/sticker-code'));
+
+  /// `GET /v1/desk/stall` (contract `StallStats`): stall counts and this week's board. OPS, ADMIN, SUPPORT_AGENT.
+  Future<Map<String, dynamic>> getStallStats() async =>
+      _map(await _get('/v1/desk/stall'));
 
   /// `POST /v1/desk/sticker-codes/redeem` (OPS, ADMIN, SUPPORT_AGENT). Throws `STICKER_CODE_NOT_FOUND` or
   /// `STICKER_CODE_ALREADY_REDEEMED`.

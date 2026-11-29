@@ -6,11 +6,13 @@ import '../domain/expo_models.dart';
 abstract interface class ExpoRepository {
   Future<ExpoChallenge> fetchChallenge();
 
-  /// [idempotencyKey] stays the same for every retry of one attempt.
+  /// [idempotencyKey] stays the same for every retry of one attempt. [leftApp] counts how often the app went
+  /// to the background during the challenge.
   Future<ExpoResult> submit(
     String challengeId,
     List<ExpoAnswer> answers, {
     required String idempotencyKey,
+    int leftApp = 0,
   });
 
   Future<StickerCode> myStickerCode();
@@ -32,10 +34,14 @@ class ApiExpoRepository implements ExpoRepository {
     String challengeId,
     List<ExpoAnswer> answers, {
     required String idempotencyKey,
+    int leftApp = 0,
   }) async => ExpoJson.result(
-    await _api.submitExpoChallenge(challengeId, [
-      for (final a in answers) a.toJson(),
-    ], idempotencyKey: idempotencyKey),
+    await _api.submitExpoChallenge(
+      challengeId,
+      [for (final a in answers) a.toJson()],
+      idempotencyKey: idempotencyKey,
+      leftApp: leftApp,
+    ),
   );
 
   @override

@@ -5102,13 +5102,30 @@
           },
           "stickerCode": {
             "$ref": "#/components/schemas/StickerCodeValue"
+          },
+          "stickerWithheld": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "low_score",
+              "left_app",
+              null
+            ]
+          },
+          "passMark": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
           "score",
           "total",
           "results",
-          "stickerCode"
+          "stickerCode",
+          "stickerWithheld",
+          "passMark"
         ]
       },
       "StickerCodeValue": {
@@ -5151,6 +5168,11 @@
               ]
             },
             "maxItems": 50
+          },
+          "leftApp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
           }
         },
         "required": [
@@ -5170,6 +5192,85 @@
         "required": [
           "code",
           "redeemed"
+        ]
+      },
+      "StallStats": {
+        "type": "object",
+        "properties": {
+          "challengesStarted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "challengesSubmitted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "challengesPassed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "codesIssued": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "codesRedeemed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recentRedemptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "$ref": "#/components/schemas/StickerCodeValue"
+                },
+                "redeemedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "code",
+                "redeemedAt"
+              ]
+            },
+            "maxItems": 20
+          },
+          "leaderboard": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "xp": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "rank",
+                "displayName",
+                "xp"
+              ]
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "challengesStarted",
+          "challengesSubmitted",
+          "challengesPassed",
+          "codesIssued",
+          "codesRedeemed",
+          "recentRedemptions",
+          "leaderboard"
         ]
       },
       "StickerCodeRedeemed": {
@@ -12047,7 +12148,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "My sticker code, earned by finishing the expo challenge or lighting a first lamp. null until earned.",
+        "summary": "My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": false,
         "responses": {
@@ -12057,6 +12158,81 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MyStickerCode"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/stall": {
+      "get": {
+        "tags": [
+          "expo",
+          "desk"
+        ],
+        "operationId": "getStallStats",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.",
+        "x-heymey-auth": "desk",
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StallStats"
                 }
               }
             }
