@@ -2,6 +2,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
+import 'package:hm_design/hm_design.dart';
+
+import '../../home/presentation/desk_ui.dart';
 
 /// Exam codes the Desk can attach an alert to (seeded catalogue).
 const deskExamCodes = [
@@ -55,70 +58,78 @@ class ExamChangesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(examChangeStatusProvider);
     final changes = ref.watch(examChangesProvider);
-    final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Ops Desk: exam changes')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text(
-            'Changes the watcher found on official pages. Check each one against the official site before you approve it.',
-            style: text.bodyMedium,
+    final pending = status == 'pending' ? changes.value : null;
+    return DeskPage(
+      title: 'Exam changes',
+      subtitle:
+          'Changes the watcher found on official pages. Check each one against the official site before you approve it.',
+      pic: HmPic.meyCalendar,
+      onRefresh: () async => ref.invalidate(examChangesProvider),
+      stats: [
+        DeskStat(
+          label: 'Showing',
+          value: changes.whenOrNull(data: (d) => '${d.length}') ?? '–',
+          icon: Icons.list_alt_rounded,
+          sub: switch (status) {
+            'approved' => 'Approved',
+            'rejected' => 'Rejected',
+            _ => 'Waiting for approval',
+          },
+        ),
+        if (pending != null)
+          DeskStat(
+            label: 'Status',
+            value: pending.isEmpty ? 'All clear' : 'Action needed',
+            valueColor: pending.isEmpty
+                ? DeskColors.success
+                : DeskColors.warning,
+            icon: Icons.public_rounded,
           ),
-          const SizedBox(height: 16),
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'pending', label: Text('Waiting')),
-              ButtonSegment(value: 'approved', label: Text('Approved')),
-              ButtonSegment(value: 'rejected', label: Text('Rejected')),
+      ],
+      children: [
+        DeskCard(
+          title: 'Changes',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'pending', label: Text('Waiting')),
+                  ButtonSegment(value: 'approved', label: Text('Approved')),
+                  ButtonSegment(value: 'rejected', label: Text('Rejected')),
+                ],
+                selected: {status},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) =>
+                    ref.read(examChangeStatusProvider.notifier).set(s.first),
+              ),
+              const SizedBox(height: 16),
+              changes.when(
+                loading: () => const DeskLoading(),
+                error: (e, _) => DeskState.error(
+                  message: e is HmApiException
+                      ? e.message
+                      : 'Could not load changes.',
+                  onAction: () => ref.invalidate(examChangesProvider),
+                ),
+                data: (items) => items.isEmpty
+                    ? const DeskState(message: 'Nothing here right now.')
+                    : Column(
+                        children: [
+                          for (final c in items)
+                            _ChangeCard(
+                              change: c,
+                              pending: status == 'pending',
+                            ),
+                        ],
+                      ),
+              ),
             ],
-            selected: {status},
-            onSelectionChanged: (s) =>
-                ref.read(examChangeStatusProvider.notifier).set(s.first),
           ),
-          const SizedBox(height: 16),
-          changes.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-            error: (e, _) => _Message(
-              e is HmApiException ? e.message : 'Could not load changes.',
-              onRetry: () => ref.invalidate(examChangesProvider),
-            ),
-            data: (items) => items.isEmpty
-                ? const _Message('Nothing here right now.')
-                : Column(
-                    children: [
-                      for (final c in items)
-                        _ChangeCard(change: c, pending: status == 'pending'),
-                    ],
-                  ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
-}
-
-class _Message extends StatelessWidget {
-  const _Message(this.text, {this.onRetry});
-  final String text;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(32),
-    child: Column(
-      children: [
-        Text(text, textAlign: TextAlign.center),
-        if (onRetry != null) ...[
-          const SizedBox(height: 12),
-          OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
-        ],
-      ],
-    ),
-  );
 }
 
 class _ChangeCard extends ConsumerWidget {

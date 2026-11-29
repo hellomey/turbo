@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
-import 'sticker_codes_screen.dart';
+import '../../home/presentation/desk_home.dart';
+import '../../home/presentation/desk_ui.dart';
 
 /// `GET /v1/desk/stall`, refreshed by pull or the refresh button.
 final stallStatsProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
@@ -18,164 +19,147 @@ class StallScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(stallStatsProvider);
-    final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Stall'),
-        actions: [
-          IconButton(
-            key: const Key('stall-refresh'),
-            tooltip: 'Refresh',
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: () => ref.invalidate(stallStatsProvider),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('stall-check-code'),
-        onPressed: () async {
-          await Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const StickerCodesScreen()),
-          );
-          ref.invalidate(stallStatsProvider);
-        },
-        icon: const Icon(Icons.verified_outlined),
-        label: const Text('Check a code'),
-      ),
-      body: stats.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(stallStatsProvider),
-            child: Text(
-              '${e is HmApiException ? e.message : 'Could not load the stall.'} Try again',
-            ),
-          ),
+    void checkCode() =>
+        ref.read(deskSectionProvider.notifier).go(DeskSection.stickers);
+    int n(Map<String, dynamic> s, String k) => s[k] is int ? s[k] as int : 0;
+    String v(String k) => stats.whenOrNull(data: (s) => '${n(s, k)}') ?? '–';
+    final s = stats.value ?? const <String, dynamic>{};
+    final passRate = n(s, 'challengesSubmitted') == 0
+        ? '–'
+        : '${(n(s, 'challengesPassed') * 100 / n(s, 'challengesSubmitted')).round()}%';
+    return DeskPage(
+      title: 'Stall A130 · CODISSIA',
+      subtitle:
+          'Products of PSG Products expo, Hall A · Dec 9–13. A code is issued only for a pass '
+          'without leaving the app. One code per person, one sticker per code.',
+      pic: HmPic.expoStall,
+      onRefresh: () async => ref.invalidate(stallStatsProvider),
+      actions: [
+        DeskButton(
+          key: const Key('stall-check-code'),
+          label: 'Check a sticker code',
+          icon: Icons.verified_outlined,
+          onPressed: checkCode,
         ),
-        data: (s) {
-          int n(String k) => s[k] is int ? s[k] as int : 0;
-          final recent = [
-            for (final r in (s['recentRedemptions'] as List? ?? const []))
-              if (r is Map) r,
-          ];
-          final board = [
-            for (final r in (s['leaderboard'] as List? ?? const []))
-              if (r is Map) r,
-          ];
-          final tiles = [
-            ('Started', n('challengesStarted'), HmTint.cream),
-            ('Finished', n('challengesSubmitted'), HmTint.sky),
-            ('Passed', n('challengesPassed'), HmTint.mint),
-            ('Codes issued', n('codesIssued'), HmTint.amber),
-            ('Stickers given', n('codesRedeemed'), HmTint.coral),
-          ];
-          return RefreshIndicator(
-            onRefresh: () async => ref.invalidate(stallStatsProvider),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+        DeskButton(
+          key: const Key('stall-refresh'),
+          label: 'Refresh',
+          icon: Icons.refresh_rounded,
+          primary: false,
+          onPressed: () => ref.invalidate(stallStatsProvider),
+        ),
+      ],
+      stats: [
+        DeskStat(
+          label: 'Challenges started',
+          value: v('challengesStarted'),
+          icon: Icons.play_circle_outline_rounded,
+        ),
+        DeskStat(
+          label: 'Finished',
+          value: v('challengesSubmitted'),
+          icon: Icons.flag_outlined,
+        ),
+        DeskStat(
+          label: 'Passed',
+          value: v('challengesPassed'),
+          icon: Icons.emoji_events_outlined,
+          sub: 'Pass rate $passRate',
+          subColor: DeskColors.success,
+        ),
+        DeskStat(
+          label: 'Codes issued',
+          value: v('codesIssued'),
+          icon: Icons.confirmation_number_outlined,
+        ),
+        DeskStat(
+          label: 'Stickers given',
+          value: v('codesRedeemed'),
+          icon: Icons.star_outline_rounded,
+        ),
+      ],
+      children: [
+        stats.when(
+          loading: () => const DeskLoading(),
+          error: (e, _) => DeskState.error(
+            message: e is HmApiException
+                ? e.message
+                : 'Could not load the stall.',
+            onAction: () => ref.invalidate(stallStatsProvider),
+          ),
+          data: (s) {
+            final recent = [
+              for (final r in (s['recentRedemptions'] as List? ?? const []))
+                if (r is Map) r,
+            ];
+            final board = [
+              for (final r in (s['leaderboard'] as List? ?? const []))
+                if (r is Map) r,
+            ];
+            return DeskGrid(
+              flex: const [3, 2],
               children: [
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    for (final (label, value, tint) in tiles)
-                      SizedBox(
-                        width: 168,
-                        child: HmCard(
-                          key: Key('stall-$label'),
-                          color: tint,
-                          semanticLabel: '$label: $value',
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '$value',
-                                style: text.headlineMedium?.copyWith(
-                                  fontWeight: FontWeight.w900,
+                DeskCard(
+                  key: const Key('stall-leaderboard'),
+                  title: "This week's leaderboard",
+                  subtitle:
+                      'Display names only. Only users who opt in appear here.',
+                  child: board.isEmpty
+                      ? const DeskState(
+                          message: "Nobody has joined this week's board yet.",
+                        )
+                      : Column(
+                          children: [
+                            for (final r in board)
+                              DeskRow(
+                                leading: CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: switch (r['rank']) {
+                                    1 => DeskColors.amber,
+                                    2 => const Color(0xFFC9CED6),
+                                    3 => const Color(0xFFCD8A4E),
+                                    _ => DeskColors.raised,
+                                  },
+                                  child: Text(
+                                    '${r['rank']}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w900,
+                                      color: (r['rank'] as int? ?? 9) <= 3
+                                          ? const Color(0xFF2B1A05)
+                                          : DeskColors.text,
+                                    ),
+                                  ),
                                 ),
+                                title: '${r['displayName']}',
+                                trailing: '${r['xp']} XP',
                               ),
-                              Text(label, style: text.bodyMedium),
-                            ],
-                          ),
+                          ],
                         ),
-                      ),
-                  ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'A code is issued only for a pass without leaving the app. One code per person, and each code '
-                  'gives one sticker.',
-                  style: text.bodySmall,
-                ),
-                const HmSectionTitle('Last stickers given'),
-                if (recent.isEmpty)
-                  Text('None yet.', style: text.bodyMedium)
-                else
-                  HmCard(
-                    padding: EdgeInsets.zero,
-                    child: Column(
-                      children: [
-                        for (final r in recent)
-                          ListTile(
-                            dense: true,
-                            leading: const Icon(Icons.check_circle_rounded),
-                            title: Text(
-                              '${r['code']}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1,
-                              ),
-                            ),
-                            trailing: Text(
-                              _ist('${r['redeemedAt']}'),
-                              style: text.bodySmall,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                const HmSectionTitle('This week\'s leaderboard'),
-                if (board.isEmpty)
-                  Text(
-                    'Nobody has joined this week\'s board yet. Only users who opt in appear here.',
-                    style: text.bodyMedium,
-                  )
-                else
-                  HmCard(
-                    key: const Key('stall-leaderboard'),
-                    padding: EdgeInsets.zero,
-                    child: Column(
-                      children: [
-                        for (final r in board)
-                          ListTile(
-                            dense: true,
-                            leading: CircleAvatar(
-                              radius: 14,
-                              backgroundColor: HmTint.amber,
-                              child: Text(
-                                '${r['rank']}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w900,
+                DeskCard(
+                  title: 'Last stickers given',
+                  child: recent.isEmpty
+                      ? const DeskState(message: 'None yet.')
+                      : Column(
+                          children: [
+                            for (final r in recent)
+                              DeskRow(
+                                leading: const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: DeskColors.success,
                                 ),
+                                title: '${r['code']}',
+                                trailing: _ist('${r['redeemedAt']}'),
                               ),
-                            ),
-                            title: Text('${r['displayName']}'),
-                            trailing: Text(
-                              '${r['xp']} XP',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
+                          ],
+                        ),
+                ),
               ],
-            ),
-          );
-        },
-      ),
+            );
+          },
+        ),
+      ],
     );
   }
 }
