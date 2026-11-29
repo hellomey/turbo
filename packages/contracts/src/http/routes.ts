@@ -238,7 +238,7 @@ export const routes: HmRoute[] = [
   },
   {
     method: "get", path: "/v1/desk/stall", tags: ["expo", "desk"], operationId: "getStallStats",
-    auth: "desk", security: bearer,
+    auth: "desk", idempotent: false, security: bearer,
     rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
     summary: "Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.",
     responses: { 200: { description: "Counts", ...json(StallStats) }, ...authErrors },

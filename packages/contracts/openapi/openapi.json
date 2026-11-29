@@ -12219,6 +12219,7 @@
         ],
         "summary": "Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.",
         "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [
           {
             "scope": "user",
