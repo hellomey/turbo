@@ -218,6 +218,10 @@ class ApiClient {
           return BatchProgressExport.fromJson(value);
         case 'BatchProgressRow':
           return BatchProgressRow.fromJson(value);
+        case 'CalendarFeedLink':
+          return CalendarFeedLink.fromJson(value);
+        case 'CalendarFeedStatus':
+          return CalendarFeedStatus.fromJson(value);
         case 'ChatInbox':
           return ChatInbox.fromJson(value);
         case 'ChatInboxItemsInner':
@@ -286,6 +290,8 @@ class ApiClient {
           return CreateOrderBody.fromJson(value);
         case 'CreatePostBody':
           return CreatePostBody.fromJson(value);
+        case 'CreateRoomBody':
+          return CreateRoomBody.fromJson(value);
         case 'CreateSeatPlanBody':
           return CreateSeatPlanBody.fromJson(value);
         case 'CreateSquadBody':
@@ -548,6 +554,8 @@ class ApiClient {
           return JobResult.fromJson(value);
         case 'JoinInstituteBody':
           return JoinInstituteBody.fromJson(value);
+        case 'JoinRoomBody':
+          return JoinRoomBody.fromJson(value);
         case 'JoinSquadBody':
           return JoinSquadBody.fromJson(value);
         case 'KnownPapers':
@@ -850,12 +858,16 @@ class ApiClient {
           return RelightItem.fromJson(value);
         case 'RelightQueue':
           return RelightQueue.fromJson(value);
+        case 'RemovePeerBody':
+          return RemovePeerBody.fromJson(value);
         case 'ReplyDeleted':
           return ReplyDeleted.fromJson(value);
         case 'ReportChatBody':
           return ReportChatBody.fromJson(value);
         case 'ReportPostBody':
           return ReportPostBody.fromJson(value);
+        case 'ReportRoomBody':
+          return ReportRoomBody.fromJson(value);
         case 'ReportStatus':
           return ReportStatusTypeTransformer().decode(value);
         case 'ReportStatusBody':
@@ -892,6 +904,26 @@ class ApiClient {
           return RingCounts.fromJson(value);
         case 'Role':
           return RoleTypeTransformer().decode(value);
+        case 'Room':
+          return Room.fromJson(value);
+        case 'RoomDone':
+          return RoomDone.fromJson(value);
+        case 'RoomIceServer':
+          return RoomIceServer.fromJson(value);
+        case 'RoomList':
+          return RoomList.fromJson(value);
+        case 'RoomListItem':
+          return RoomListItem.fromJson(value);
+        case 'RoomPeer':
+          return RoomPeer.fromJson(value);
+        case 'RoomSignal':
+          return RoomSignal.fromJson(value);
+        case 'RoomSignalKind':
+          return RoomSignalKindTypeTransformer().decode(value);
+        case 'RoomSignalList':
+          return RoomSignalList.fromJson(value);
+        case 'RoomState':
+          return RoomState.fromJson(value);
         case 'RotateInviteBody':
           return RotateInviteBody.fromJson(value);
         case 'SaveLessonBody':
@@ -918,6 +950,8 @@ class ApiClient {
           return SeatPlanStatusTypeTransformer().decode(value);
         case 'SectionResult':
           return SectionResult.fromJson(value);
+        case 'SendSignalBody':
+          return SendSignalBody.fromJson(value);
         case 'SentAlert':
           return SentAlert.fromJson(value);
         case 'SentAlerts':
@@ -942,6 +976,8 @@ class ApiClient {
           return SharePostBody.fromJson(value);
         case 'ShowStudyingBody':
           return ShowStudyingBody.fromJson(value);
+        case 'SignalSent':
+          return SignalSent.fromJson(value);
         case 'SiteChangeAck':
           return SiteChangeAck.fromJson(value);
         case 'SiteChangeWebhookBody':

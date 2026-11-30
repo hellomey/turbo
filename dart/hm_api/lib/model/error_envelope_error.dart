@@ -267,6 +267,16 @@ class ErrorEnvelopeErrorCodeEnum {
   static const INSTITUTE_NO_SEATS = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_NO_SEATS');
   static const INSTITUTE_NOT_JOINED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_NOT_JOINED');
   static const SEAT_PLAN_INVALID = ErrorEnvelopeErrorCodeEnum._(r'SEAT_PLAN_INVALID');
+  static const ROOM_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'ROOM_NOT_FOUND');
+  static const ROOM_FULL = ErrorEnvelopeErrorCodeEnum._(r'ROOM_FULL');
+  static const ROOM_CLOSED = ErrorEnvelopeErrorCodeEnum._(r'ROOM_CLOSED');
+  static const ROOM_NOT_IN = ErrorEnvelopeErrorCodeEnum._(r'ROOM_NOT_IN');
+  static const ROOM_INVITE_ONLY = ErrorEnvelopeErrorCodeEnum._(r'ROOM_INVITE_ONLY');
+  static const ROOM_NOT_OWNER = ErrorEnvelopeErrorCodeEnum._(r'ROOM_NOT_OWNER');
+  static const ROOM_REMOVED = ErrorEnvelopeErrorCodeEnum._(r'ROOM_REMOVED');
+  static const ROOM_SIGNAL_TOO_LARGE = ErrorEnvelopeErrorCodeEnum._(r'ROOM_SIGNAL_TOO_LARGE');
+  static const ROOM_SIGNAL_RATE = ErrorEnvelopeErrorCodeEnum._(r'ROOM_SIGNAL_RATE');
+  static const CALENDAR_FEED_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CALENDAR_FEED_NOT_FOUND');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -400,6 +410,16 @@ class ErrorEnvelopeErrorCodeEnum {
     INSTITUTE_NO_SEATS,
     INSTITUTE_NOT_JOINED,
     SEAT_PLAN_INVALID,
+    ROOM_NOT_FOUND,
+    ROOM_FULL,
+    ROOM_CLOSED,
+    ROOM_NOT_IN,
+    ROOM_INVITE_ONLY,
+    ROOM_NOT_OWNER,
+    ROOM_REMOVED,
+    ROOM_SIGNAL_TOO_LARGE,
+    ROOM_SIGNAL_RATE,
+    CALENDAR_FEED_NOT_FOUND,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -568,6 +588,16 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'INSTITUTE_NO_SEATS': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_NO_SEATS;
         case r'INSTITUTE_NOT_JOINED': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_NOT_JOINED;
         case r'SEAT_PLAN_INVALID': return ErrorEnvelopeErrorCodeEnum.SEAT_PLAN_INVALID;
+        case r'ROOM_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.ROOM_NOT_FOUND;
+        case r'ROOM_FULL': return ErrorEnvelopeErrorCodeEnum.ROOM_FULL;
+        case r'ROOM_CLOSED': return ErrorEnvelopeErrorCodeEnum.ROOM_CLOSED;
+        case r'ROOM_NOT_IN': return ErrorEnvelopeErrorCodeEnum.ROOM_NOT_IN;
+        case r'ROOM_INVITE_ONLY': return ErrorEnvelopeErrorCodeEnum.ROOM_INVITE_ONLY;
+        case r'ROOM_NOT_OWNER': return ErrorEnvelopeErrorCodeEnum.ROOM_NOT_OWNER;
+        case r'ROOM_REMOVED': return ErrorEnvelopeErrorCodeEnum.ROOM_REMOVED;
+        case r'ROOM_SIGNAL_TOO_LARGE': return ErrorEnvelopeErrorCodeEnum.ROOM_SIGNAL_TOO_LARGE;
+        case r'ROOM_SIGNAL_RATE': return ErrorEnvelopeErrorCodeEnum.ROOM_SIGNAL_RATE;
+        case r'CALENDAR_FEED_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CALENDAR_FEED_NOT_FOUND;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

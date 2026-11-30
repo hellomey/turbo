@@ -16,9 +16,9 @@ Owner: founder. Status: living checklist, kept with the code. Items marked **[yo
 | **[you]** Sentry, PostHog, UptimeRobot | Errors, analytics (after consent), uptime | Strip personal data from events. |
 | **[you]** Cloudinary, Render | Papers service (already running) | Turn on PDF delivery in Cloudinary; keep the Cloudinary secret on Render only. |
 | **[you]** Google Play Console (later) | Play listing | Decide billing approach first (see section 7). |
-| **[you]** Google Cloud project (later) | Google Calendar sync | Needed only for OAuth sync; calendar files work without it. |
+| (none) | Calendar sync | Not needed: calendar files and the private subscription link (`/v1/calendar/{token}.ics`) work with Google Calendar and any calendar app without OAuth (ADR 0016). |
 | **[you]** OpenRouter / Gemini keys | AI doubt help | Budgets set in the AI gateway. |
-| **[you]** Media server (LiveKit, Daily or similar), optional | Real group cam study rooms | Self-view cam focus works without it. |
+| (none) | Cam study rooms | Not needed: peer-to-peer WebRTC (at most 6 people) with free public STUN servers, setting `rooms.stun_urls`. Optional TURN server (settings `rooms.turn_url`, `rooms.turn_username`, `rooms.turn_credential`, blank by default) only if some networks cannot connect; a TURN relay is not free, so it is a founder decision (ADR 0016). |
 
 ## 2. Secrets and environment variables (only in Vercel, Supabase, GitHub, Render settings; never in git, never in chat)
 
@@ -73,7 +73,7 @@ Then: grant staff roles (`04_grant_staff`), set TOTP for staff, run seeds only o
 
 - Update the ~19 failing widget tests that expect the old onboarding/Me-tab/greeting; regenerate goldens (CI goldens have always been flaky): 100% and 200% text, light and dark, for every new screen.
 - Run integration tests against staging Supabase (Testcontainers specs, `*.int.spec.ts`), contract test, firewall check, `pnpm verify`.
-- End-to-end on a real Android phone (3 GB RAM budget phone) and the web app: sign-up, OTP, onboarding for a TNPSC and a non-TN exam, Study Map progression, practice, mock, plan, Sunday report, feed (post, like, comment, report, hide in Desk), referrals, rankings, chat, focus with app blocking, camera permission, calendar add, payment with Razorpay test cards (success, failure, refund via webhook), stall checklist and Desk redeem, update-over-update install with the permanent keystore.
+- End-to-end on a real Android phone (3 GB RAM budget phone) and the web app: sign-up, OTP, onboarding for a TNPSC and a non-TN exam, Study Map progression, practice, mock, plan, Sunday report, feed (post, like, comment, report, hide in Desk), referrals, rankings, chat, focus with app blocking, camera permission, cam study room with 2 to 6 phones on different networks (camera and mic each off until tapped, leave, report, owner remove and close, Desk close), calendar add and calendar link subscribed in Google Calendar, payment with Razorpay test cards (success, failure, refund via webhook), stall checklist and Desk redeem, update-over-update install with the permanent keystore.
 - Load test the API (k6) for sign-in, feed, rankings; check p95 under 500 ms and serverless duration well under the plan limit.
 - Security: run the review checklist in `docs/security/plan-v2-review.md`; verify `TRUST_PROXY_HOPS`; test rate limits, IDOR cases, headers; secret scan (gitleaks) on the whole history.
 - Accessibility pass: screen reader, 200% text, reduce motion, high contrast.
@@ -88,6 +88,6 @@ No deploys during stall hours; critical fixes only, after hours.
 
 ## 10. Known open items (tracked)
 
-Guardians and under-18 accounts (Phase 7); institutions and seats (Phase 8); Google Calendar OAuth sync; real group cam rooms (media server);
+Guardians and under-18 accounts (Phase 7); institutions and seats (Phase 8); cam study rooms: measure how often phones fail to connect without TURN, and the polling load on Vercel and Supabase (ADR 0016);
 GST invoice numbering and PDF; push credentials; iOS (APNs, App Store); remove the old `apps/worker` and Docker files after the jobs are proven;
 signed Pro-pack links; glossary and Final Stretch content; the `TRUST_PROXY_HOPS` check; a decision on partial-refund behaviour; humanizer pass on all new copy.

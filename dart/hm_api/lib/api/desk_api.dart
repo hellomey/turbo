@@ -622,6 +622,65 @@ class DeskApi {
     return null;
   }
 
+  /// Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> deskCloseRoomWithHttpInfo(String roomId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/rooms/{roomId}/close'
+      .replaceAll('{roomId}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<RoomDone?> deskCloseRoom(String roomId, String idempotencyKey,) async {
+    final response = await deskCloseRoomWithHttpInfo(roomId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomDone',) as RoomDone;
+    
+    }
+    return null;
+  }
+
   /// Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
   ///
   /// Note: This method returns the HTTP [Response].

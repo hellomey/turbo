@@ -4,3 +4,4 @@ library;
 export 'add_to_calendar.dart';
 export 'ics.dart';
 export 'study_events.dart';
+export 'calendar_feed_screen.dart';

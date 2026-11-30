@@ -145,6 +145,18 @@ export const ERROR_CODES = {
   INSTITUTE_NO_SEATS: "This institute has no free seats right now. Please ask your institute.",
   INSTITUTE_NOT_JOINED: "You are not in an institute batch.",
   SEAT_PLAN_INVALID: "Check the seats and dates of this plan.",
+
+  // Cam study rooms and the calendar feed (ADR 0016).
+  ROOM_NOT_FOUND: "We couldn't find that study room. Check the invite code.",
+  ROOM_FULL: "This study room is full. Rooms have up to 6 people.",
+  ROOM_CLOSED: "This study room has ended.",
+  ROOM_NOT_IN: "Join this study room first.",
+  ROOM_INVITE_ONLY: "This study room needs its invite code.",
+  ROOM_NOT_OWNER: "Only the person who started the room can do this.",
+  ROOM_REMOVED: "The person who started this room removed you from it.",
+  ROOM_SIGNAL_TOO_LARGE: "That connection message is too large.",
+  ROOM_SIGNAL_RATE: "Too many connection messages. Please wait a moment.",
+  CALENDAR_FEED_NOT_FOUND: "This calendar link is not valid any more. Make a new one in HeyMey.",
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

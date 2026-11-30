@@ -93,6 +93,10 @@ Class | Method | HTTP request | Description
 *BillingApi* | [**updateDeskProduct**](doc//BillingApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 *BillingApi* | [**verifyPayment**](doc//BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
 *BillingApi* | [**viewInvoiceDocument**](doc//BillingApi.md#viewinvoicedocument) | **GET** /v1/invoices/doc/{token} | Printable plain HTML invoice for a link token.
+*CalendarApi* | [**createCalendarFeed**](doc//CalendarApi.md#createcalendarfeed) | **POST** /v1/me/calendar-feed | Make a new private calendar link (replaces the old one). Subscribe to it from Google Calendar (Other calendars, From URL) or any calendar app.
+*CalendarApi* | [**getCalendarFeed**](doc//CalendarApi.md#getcalendarfeed) | **GET** /v1/me/calendar-feed | Whether I have a calendar subscription link. The link itself is shown only when made.
+*CalendarApi* | [**getCalendarFeedIcs**](doc//CalendarApi.md#getcalendarfeedics) | **GET** /v1/calendar/{token}.ics | The calendar (iCalendar, RFC 5545) for a private link: exam dates and planned study blocks for 14 days. Cached 15 minutes.
+*CalendarApi* | [**revokeCalendarFeed**](doc//CalendarApi.md#revokecalendarfeed) | **POST** /v1/me/calendar-feed/revoke | Turn off my calendar link. Calendars subscribed to it stop updating.
 *ContentApi* | [**deskPapers**](doc//ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
 *ContentApi* | [**ingestPapers**](doc//ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
@@ -129,6 +133,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**createDeskInstitution**](doc//DeskApi.md#createdeskinstitution) | **POST** /v1/desk/institutions | Role ADMIN. Create an institution. Audited.
 *DeskApi* | [**createDeskSeatPlan**](doc//DeskApi.md#createdeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans | Role ADMIN. Record a seat plan after an invoice or offline payment. Audited. Price falls back to seats x the Desk default seat price.
 *DeskApi* | [**deleteSavedReply**](doc//DeskApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**deskCloseRoom**](doc//DeskApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
 *DeskApi* | [**deskGuardianLink**](doc//DeskApi.md#deskguardianlink) | **GET** /v1/desk/guardian/{childId} | Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
 *DeskApi* | [**deskGuardianRevoke**](doc//DeskApi.md#deskguardianrevoke) | **POST** /v1/desk/guardian/{childId}/revoke | Revoke a guardian link on the guardian's request: the child's account is closed and scheduled for deletion. Audited with the reason.
 *DeskApi* | [**deskPapers**](doc//DeskApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
@@ -313,6 +318,7 @@ Class | Method | HTTP request | Description
 *MasteryApi* | [**submitTopicCheck**](doc//MasteryApi.md#submittopiccheck) | **POST** /v1/checks/{checkId}/submit | Grade a check on the server and move the rings. Late Gold answers are not counted.
 *MasteryApi* | [**syncStudyActions**](doc//MasteryApi.md#syncstudyactions) | **POST** /v1/sync/study-actions | Offline outbox batch (§39). Each clientActionId is accepted once; returns authoritative lamp states.
 *ModerationApi* | [**appealSanction**](doc//ModerationApi.md#appealsanction) | **POST** /v1/me/sanctions/{sanctionId}/appeal | Appeal a warning or limit once. Another moderator decides.
+*ModerationApi* | [**deskCloseRoom**](doc//ModerationApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
 *ModerationApi* | [**hideDeskFeedItem**](doc//ModerationApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 *ModerationApi* | [**moderationAppeals**](doc//ModerationApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
 *ModerationApi* | [**moderationCase**](doc//ModerationApi.md#moderationcase) | **GET** /v1/desk/moderation/cases/{caseId} | One case with reports and the earlier cases of its author. Role MODERATOR or ADMIN.
@@ -324,6 +330,7 @@ Class | Method | HTTP request | Description
 *ModerationApi* | [**moderationSummary**](doc//ModerationApi.md#moderationsummary) | **GET** /v1/desk/moderation/summary | Moderation counts. Role MODERATOR or ADMIN.
 *ModerationApi* | [**moderationUserRecord**](doc//ModerationApi.md#moderationuserrecord) | **GET** /v1/desk/moderation/users/{userId} | Safety record of one user: cases, sanctions and appeals (display name only). Role MODERATOR or ADMIN.
 *ModerationApi* | [**mySanctions**](doc//ModerationApi.md#mysanctions) | **GET** /v1/me/sanctions | My warnings and limits, with any appeal.
+*ModerationApi* | [**reportRoom**](doc//ModerationApi.md#reportroom) | **POST** /v1/rooms/{roomId}/report | Report a room to moderators and leave it. A room a moderator acts on is hidden and closed to new joins.
 *NotificationsApi* | [**deletePushToken**](doc//NotificationsApi.md#deletepushtoken) | **DELETE** /v1/me/push-tokens/{deviceId} | 
 *NotificationsApi* | [**getAlertSettings**](doc//NotificationsApi.md#getalertsettings) | **GET** /v1/me/alert-settings | 
 *NotificationsApi* | [**putAlertSettings**](doc//NotificationsApi.md#putalertsettings) | **PUT** /v1/me/alert-settings | Offers can be on only with the offers consent; dailyLimit is capped at 3.
@@ -365,6 +372,17 @@ Class | Method | HTTP request | Description
 *RolesApi* | [**listStaff**](doc//RolesApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
 *RolesApi* | [**resetStaffAuthenticator**](doc//RolesApi.md#resetstaffauthenticator) | **POST** /v1/desk/admin/staff/reset-authenticator | Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
 *RolesApi* | [**revokeStaffRole**](doc//RolesApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+*RoomsApi* | [**closeRoom**](doc//RoomsApi.md#closeroom) | **POST** /v1/rooms/{roomId}/close | End the room for everyone. The person who started it only.
+*RoomsApi* | [**createRoom**](doc//RoomsApi.md#createroom) | **POST** /v1/rooms | Start a study room (2 to 6 people, 15 to 240 minutes). A squad room is for that squad; any other room gets an invite code.
+*RoomsApi* | [**deskCloseRoom**](doc//RoomsApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+*RoomsApi* | [**getRoom**](doc//RoomsApi.md#getroom) | **GET** /v1/rooms/{roomId} | The room I am in: people connected now, the shared timer and the ICE servers.
+*RoomsApi* | [**joinRoom**](doc//RoomsApi.md#joinroom) | **POST** /v1/rooms/join | Join a squad room by id (squad members only) or any room by its invite code. Leaves any other room.
+*RoomsApi* | [**leaveRoom**](doc//RoomsApi.md#leaveroom) | **POST** /v1/rooms/{roomId}/leave | Leave the room.
+*RoomsApi* | [**listRoomSignals**](doc//RoomsApi.md#listroomsignals) | **GET** /v1/rooms/{roomId}/signals | My unread signalling messages (oldest first); reading them marks them read and keeps me shown as present. Poll every 1 to 2 seconds while in the room only.
+*RoomsApi* | [**listRooms**](doc//RoomsApi.md#listrooms) | **GET** /v1/rooms | Open study rooms of my squads and rooms I started or am in.
+*RoomsApi* | [**removeRoomPeer**](doc//RoomsApi.md#removeroompeer) | **POST** /v1/rooms/{roomId}/remove | Remove a person from the room; they cannot rejoin it. The person who started it only.
+*RoomsApi* | [**reportRoom**](doc//RoomsApi.md#reportroom) | **POST** /v1/rooms/{roomId}/report | Report a room to moderators and leave it. A room a moderator acts on is hidden and closed to new joins.
+*RoomsApi* | [**sendRoomSignal**](doc//RoomsApi.md#sendroomsignal) | **POST** /v1/rooms/{roomId}/signals | Send an offer, answer, ICE candidate or bye to one person in the room (at most 8 KB). Relayed as text, never stored after 10 minutes.
 *SquadsApi* | [**createSquad**](doc//SquadsApi.md#createsquad) | **POST** /v1/squads | Start a squad. I become its captain.
 *SquadsApi* | [**discoverSquads**](doc//SquadsApi.md#discoversquads) | **GET** /v1/squads/discover | Open squads for me: near me (same district), for my exam, or all.
 *SquadsApi* | [**joinSquad**](doc//SquadsApi.md#joinsquad) | **POST** /v1/squads/join | Join an open squad, or any squad with its invite code.
@@ -428,6 +446,8 @@ Class | Method | HTTP request | Description
  - [BatchProgress](doc//BatchProgress.md)
  - [BatchProgressExport](doc//BatchProgressExport.md)
  - [BatchProgressRow](doc//BatchProgressRow.md)
+ - [CalendarFeedLink](doc//CalendarFeedLink.md)
+ - [CalendarFeedStatus](doc//CalendarFeedStatus.md)
  - [ChatInbox](doc//ChatInbox.md)
  - [ChatInboxItemsInner](doc//ChatInboxItemsInner.md)
  - [ChatInboxItemsInnerLast](doc//ChatInboxItemsInnerLast.md)
@@ -462,6 +482,7 @@ Class | Method | HTTP request | Description
  - [CreateInstitutionBody](doc//CreateInstitutionBody.md)
  - [CreateOrderBody](doc//CreateOrderBody.md)
  - [CreatePostBody](doc//CreatePostBody.md)
+ - [CreateRoomBody](doc//CreateRoomBody.md)
  - [CreateSeatPlanBody](doc//CreateSeatPlanBody.md)
  - [CreateSquadBody](doc//CreateSquadBody.md)
  - [CurrentFocus](doc//CurrentFocus.md)
@@ -593,6 +614,7 @@ Class | Method | HTTP request | Description
  - [InvoiceViewCreditNote](doc//InvoiceViewCreditNote.md)
  - [JobResult](doc//JobResult.md)
  - [JoinInstituteBody](doc//JoinInstituteBody.md)
+ - [JoinRoomBody](doc//JoinRoomBody.md)
  - [JoinSquadBody](doc//JoinSquadBody.md)
  - [KnownPapers](doc//KnownPapers.md)
  - [LampRing](doc//LampRing.md)
@@ -744,9 +766,11 @@ Class | Method | HTTP request | Description
  - [RejectExamChangeBody](doc//RejectExamChangeBody.md)
  - [RelightItem](doc//RelightItem.md)
  - [RelightQueue](doc//RelightQueue.md)
+ - [RemovePeerBody](doc//RemovePeerBody.md)
  - [ReplyDeleted](doc//ReplyDeleted.md)
  - [ReportChatBody](doc//ReportChatBody.md)
  - [ReportPostBody](doc//ReportPostBody.md)
+ - [ReportRoomBody](doc//ReportRoomBody.md)
  - [ReportStatus](doc//ReportStatus.md)
  - [ReportStatusBody](doc//ReportStatusBody.md)
  - [ReportStatusResult](doc//ReportStatusResult.md)
@@ -765,6 +789,16 @@ Class | Method | HTTP request | Description
  - [RevokeStaffRoleBody](doc//RevokeStaffRoleBody.md)
  - [RingCounts](doc//RingCounts.md)
  - [Role](doc//Role.md)
+ - [Room](doc//Room.md)
+ - [RoomDone](doc//RoomDone.md)
+ - [RoomIceServer](doc//RoomIceServer.md)
+ - [RoomList](doc//RoomList.md)
+ - [RoomListItem](doc//RoomListItem.md)
+ - [RoomPeer](doc//RoomPeer.md)
+ - [RoomSignal](doc//RoomSignal.md)
+ - [RoomSignalKind](doc//RoomSignalKind.md)
+ - [RoomSignalList](doc//RoomSignalList.md)
+ - [RoomState](doc//RoomState.md)
  - [RotateInviteBody](doc//RotateInviteBody.md)
  - [SaveLessonBody](doc//SaveLessonBody.md)
  - [SaveMockAnswersBody](doc//SaveMockAnswersBody.md)
@@ -778,6 +812,7 @@ Class | Method | HTTP request | Description
  - [SeatPlanRow](doc//SeatPlanRow.md)
  - [SeatPlanStatus](doc//SeatPlanStatus.md)
  - [SectionResult](doc//SectionResult.md)
+ - [SendSignalBody](doc//SendSignalBody.md)
  - [SentAlert](doc//SentAlert.md)
  - [SentAlerts](doc//SentAlerts.md)
  - [SessionGranted](doc//SessionGranted.md)
@@ -790,6 +825,7 @@ Class | Method | HTTP request | Description
  - [ShareExpoResultBody](doc//ShareExpoResultBody.md)
  - [SharePostBody](doc//SharePostBody.md)
  - [ShowStudyingBody](doc//ShowStudyingBody.md)
+ - [SignalSent](doc//SignalSent.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
  - [SiteChangeWebhookBody](doc//SiteChangeWebhookBody.md)
  - [SpecialCategory](doc//SpecialCategory.md)

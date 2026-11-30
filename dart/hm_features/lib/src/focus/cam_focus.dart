@@ -1,7 +1,7 @@
 // Cam focus (Phase 5, honest v1): the learner's own front camera as a study mirror behind the timer.
 // Off by default. Asked for only when tapped, with the reason first. Nothing is recorded, saved, uploaded or
 // shown to anyone else; the camera closes when the session ends, the screen closes or the app goes to the back.
-// Studying on camera with other people needs a media server and is not built (open item).
+// Studying on camera with other people is the cam study room (squad/rooms_screens.dart, ADR 0016).
 import 'package:camera/camera.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';

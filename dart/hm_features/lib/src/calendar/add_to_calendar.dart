@@ -1,6 +1,7 @@
 // "Add to calendar" (Phase 5). Android: one entry opens the phone's calendar with the details filled in
 // (ACTION_INSERT, no permission). Several entries, or when no calendar app answers: share an .ics file.
-// Web: download the .ics file. No Google sign-in; a synced Google Calendar needs a Google Cloud project (follow-up).
+// Web: download the .ics file. No Google sign-in; a calendar that stays in sync uses the private subscription link
+// (calendar_feed_screen.dart, ADR 0016).
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';

@@ -113,10 +113,13 @@ export class PgJobQueue implements JobQueue {
  * `limit` per table per call so one call stays short. Returns how many rows went from each table.
  */
 export async function purgeExpiredPlatformRows(prisma: PrismaClient, limit: number) {
-  const [idempotency, rateLimits, oneTimeTokens] = await Promise.all([
+  const [idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms] = await Promise.all([
     prisma.$executeRaw`DELETE FROM "IdempotencyRecord" WHERE ctid IN (SELECT ctid FROM "IdempotencyRecord" WHERE "expiresAt" < now() LIMIT ${limit})`,
     prisma.$executeRaw`DELETE FROM "RateLimitCounter" WHERE ctid IN (SELECT ctid FROM "RateLimitCounter" WHERE "resetAt" < now() LIMIT ${limit})`,
     prisma.$executeRaw`DELETE FROM "OneTimeToken" WHERE ctid IN (SELECT ctid FROM "OneTimeToken" WHERE "expiresAt" < now() LIMIT ${limit})`,
+    // Cam study rooms (ADR 0016): signalling text lives at most 10 minutes; rooms past their end time are closed.
+    prisma.$executeRaw`DELETE FROM "RoomSignal" WHERE ctid IN (SELECT ctid FROM "RoomSignal" WHERE "createdAt" < now() - interval '10 minutes' LIMIT ${limit})`,
+    prisma.$executeRaw`UPDATE "Room" SET "status" = 'closed', "closedAt" = now(), "closedBy" = 'time' WHERE "id" IN (SELECT "id" FROM "Room" WHERE "status" = 'open' AND "endsAt" < now() LIMIT ${limit})`,
   ]);
-  return { idempotency, rateLimits, oneTimeTokens };
+  return { idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms };
 }

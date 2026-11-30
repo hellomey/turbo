@@ -1,40 +1,49 @@
 import { Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
-import { createFocusModule } from "@heymey/domain/modules/focus";
+import { createCalendarFeedModule, createFocusModule, createRoomsModule } from "@heymey/domain/modules/focus";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
-import { createSquadsModule } from "@heymey/domain/modules/squads";
+import { createSquadsModule, type SquadsApi } from "@heymey/domain/modules/squads";
 import type { UsersApi } from "@heymey/domain/modules/users";
-import { FOCUS_API, MODERATION_API, PRISMA, SQUADS_API, USERS_API } from "../../platform/tokens.js";
+import { CALENDAR_FEED_API, FOCUS_API, MODERATION_API, PRISMA, ROOMS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
 import { RankingsController } from "./rankings.controller.js";
+import { RoomsController } from "./rooms.controller.js";
 import { SquadsController } from "./squads.controller.js";
 
+const displayNames = (users: UsersApi) => async (ids: string[]) => {
+  const out = new Map<string, string>();
+  for (const id of ids) {
+    const u = await users.getById(id);
+    if (u && !u.deletedAt) out.set(id, u.nickname?.trim() || "Aspirant");
+  }
+  return out;
+};
+
 /**
- * Squads (BOLT-0133), Study Timer (BOLT-0134) and Rankings (Phase 4). Squads file reports and check limits through
- * moderation.
+ * Squads (BOLT-0133), Study Timer (BOLT-0134), Rankings (Phase 4), and cam study rooms and the calendar feed
+ * (ADR 0016). Squads and rooms file reports and check limits through moderation; rooms ask squads who is a member.
  */
 @Module({
-  controllers: [SquadsController, RankingsController],
+  controllers: [SquadsController, RankingsController, RoomsController],
   providers: [
     {
       provide: SQUADS_API,
       inject: [PRISMA, MODERATION_API, USERS_API],
       useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi) =>
-        createSquadsModule({
-          prisma,
-          moderation,
-          names: {
-            displayNames: async (ids) => {
-              const out = new Map<string, string>();
-              for (const id of ids) {
-                const u = await users.getById(id);
-                if (u && !u.deletedAt) out.set(id, u.nickname?.trim() || "Aspirant");
-              }
-              return out;
-            },
-          },
-        }),
+        createSquadsModule({ prisma, moderation, names: { displayNames: displayNames(users) } }),
     },
     { provide: FOCUS_API, inject: [PRISMA], useFactory: (prisma: PrismaClient) => createFocusModule({ prisma }) },
+    {
+      provide: ROOMS_API,
+      inject: [PRISMA, MODERATION_API, USERS_API, SQUADS_API],
+      useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, squads: SquadsApi) =>
+        createRoomsModule({
+          prisma,
+          moderation,
+          names: { displayNames: displayNames(users) },
+          squads: { mySquadIds: async (u) => (await squads.mine(u)).map((s) => s.id) },
+        }),
+    },
+    { provide: CALENDAR_FEED_API, inject: [PRISMA], useFactory: (prisma: PrismaClient) => createCalendarFeedModule({ prisma }) },
   ],
 })
 export class SquadsHttpModule {}

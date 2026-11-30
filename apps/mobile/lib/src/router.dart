@@ -52,6 +52,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           onOpenRankings: () => context.push('/rankings'),
         ),
       ),
+      // Cam study rooms (ADR 0016): from the Create sheet; squad rooms open from a squad.
+      GoRoute(path: '/rooms', builder: (_, _) => const RoomsScreen()),
       // Chats list (Phase 4): opened from the Today top bar.
       GoRoute(
         path: '/chats',

@@ -12,11 +12,15 @@ Study Timer: focus sessions, subject stats, daily planner, focus settings.
 - FocusSession
 - StudyTask
 - FocusSettings
+- Room, RoomPeer, RoomSignal (cam study rooms, ADR 0016)
+- CalendarFeed (calendar subscription link, ADR 0016)
 
 ## Responsibilities
 - server-timed focus sessions
 - subject-wise daily/weekly/monthly stats
 - daily planner and to-dos
+- cam study rooms: WebRTC mesh of up to 6 adults; the server relays signalling text only, nothing is recorded
+- private calendar subscription feed (no OAuth)
 - never rewards money
 
 ## May depend on (public `index.ts` only)

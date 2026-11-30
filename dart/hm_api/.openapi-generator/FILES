@@ -24,6 +24,9 @@ doc/BatchProgress.md
 doc/BatchProgressExport.md
 doc/BatchProgressRow.md
 doc/BillingApi.md
+doc/CalendarApi.md
+doc/CalendarFeedLink.md
+doc/CalendarFeedStatus.md
 doc/ChatInbox.md
 doc/ChatInboxItemsInner.md
 doc/ChatInboxItemsInnerLast.md
@@ -59,6 +62,7 @@ doc/CreateGuardianRequestBody.md
 doc/CreateInstitutionBody.md
 doc/CreateOrderBody.md
 doc/CreatePostBody.md
+doc/CreateRoomBody.md
 doc/CreateSeatPlanBody.md
 doc/CreateSquadBody.md
 doc/CurrentFocus.md
@@ -201,6 +205,7 @@ doc/InvoiceView.md
 doc/InvoiceViewCreditNote.md
 doc/JobResult.md
 doc/JoinInstituteBody.md
+doc/JoinRoomBody.md
 doc/JoinSquadBody.md
 doc/KnownPapers.md
 doc/LampRing.md
@@ -361,9 +366,11 @@ doc/RegisterPushTokenBody.md
 doc/RejectExamChangeBody.md
 doc/RelightItem.md
 doc/RelightQueue.md
+doc/RemovePeerBody.md
 doc/ReplyDeleted.md
 doc/ReportChatBody.md
 doc/ReportPostBody.md
+doc/ReportRoomBody.md
 doc/ReportStatus.md
 doc/ReportStatusBody.md
 doc/ReportStatusResult.md
@@ -383,6 +390,17 @@ doc/RevokeStaffRoleBody.md
 doc/RingCounts.md
 doc/Role.md
 doc/RolesApi.md
+doc/Room.md
+doc/RoomDone.md
+doc/RoomIceServer.md
+doc/RoomList.md
+doc/RoomListItem.md
+doc/RoomPeer.md
+doc/RoomSignal.md
+doc/RoomSignalKind.md
+doc/RoomSignalList.md
+doc/RoomState.md
+doc/RoomsApi.md
 doc/RotateInviteBody.md
 doc/SaveLessonBody.md
 doc/SaveMockAnswersBody.md
@@ -396,6 +414,7 @@ doc/SearchResult.md
 doc/SeatPlanRow.md
 doc/SeatPlanStatus.md
 doc/SectionResult.md
+doc/SendSignalBody.md
 doc/SentAlert.md
 doc/SentAlerts.md
 doc/SessionGranted.md
@@ -408,6 +427,7 @@ doc/SettingsList.md
 doc/ShareExpoResultBody.md
 doc/SharePostBody.md
 doc/ShowStudyingBody.md
+doc/SignalSent.md
 doc/SiteChangeAck.md
 doc/SiteChangeWebhookBody.md
 doc/SpecialCategory.md
@@ -514,6 +534,7 @@ lib/api.dart
 lib/api/audit_api.dart
 lib/api/auth_api.dart
 lib/api/billing_api.dart
+lib/api/calendar_api.dart
 lib/api/content_api.dart
 lib/api/desk_api.dart
 lib/api/economy_api.dart
@@ -536,6 +557,7 @@ lib/api/practice_api.dart
 lib/api/readiness_api.dart
 lib/api/referrals_api.dart
 lib/api/roles_api.dart
+lib/api/rooms_api.dart
 lib/api/squads_api.dart
 lib/api/support_api.dart
 lib/api/syllabus_api.dart
@@ -568,6 +590,8 @@ lib/model/audit_page.dart
 lib/model/batch_progress.dart
 lib/model/batch_progress_export.dart
 lib/model/batch_progress_row.dart
+lib/model/calendar_feed_link.dart
+lib/model/calendar_feed_status.dart
 lib/model/chat_inbox.dart
 lib/model/chat_inbox_items_inner.dart
 lib/model/chat_inbox_items_inner_last.dart
@@ -602,6 +626,7 @@ lib/model/create_guardian_request_body.dart
 lib/model/create_institution_body.dart
 lib/model/create_order_body.dart
 lib/model/create_post_body.dart
+lib/model/create_room_body.dart
 lib/model/create_seat_plan_body.dart
 lib/model/create_squad_body.dart
 lib/model/current_focus.dart
@@ -733,6 +758,7 @@ lib/model/invoice_view.dart
 lib/model/invoice_view_credit_note.dart
 lib/model/job_result.dart
 lib/model/join_institute_body.dart
+lib/model/join_room_body.dart
 lib/model/join_squad_body.dart
 lib/model/known_papers.dart
 lib/model/lamp_ring.dart
@@ -884,9 +910,11 @@ lib/model/register_push_token_body.dart
 lib/model/reject_exam_change_body.dart
 lib/model/relight_item.dart
 lib/model/relight_queue.dart
+lib/model/remove_peer_body.dart
 lib/model/reply_deleted.dart
 lib/model/report_chat_body.dart
 lib/model/report_post_body.dart
+lib/model/report_room_body.dart
 lib/model/report_status.dart
 lib/model/report_status_body.dart
 lib/model/report_status_result.dart
@@ -905,6 +933,16 @@ lib/model/review_summary.dart
 lib/model/revoke_staff_role_body.dart
 lib/model/ring_counts.dart
 lib/model/role.dart
+lib/model/room.dart
+lib/model/room_done.dart
+lib/model/room_ice_server.dart
+lib/model/room_list.dart
+lib/model/room_list_item.dart
+lib/model/room_peer.dart
+lib/model/room_signal.dart
+lib/model/room_signal_kind.dart
+lib/model/room_signal_list.dart
+lib/model/room_state.dart
 lib/model/rotate_invite_body.dart
 lib/model/save_lesson_body.dart
 lib/model/save_mock_answers_body.dart
@@ -918,6 +956,7 @@ lib/model/search_result.dart
 lib/model/seat_plan_row.dart
 lib/model/seat_plan_status.dart
 lib/model/section_result.dart
+lib/model/send_signal_body.dart
 lib/model/sent_alert.dart
 lib/model/sent_alerts.dart
 lib/model/session_granted.dart
@@ -930,6 +969,7 @@ lib/model/settings_list.dart
 lib/model/share_expo_result_body.dart
 lib/model/share_post_body.dart
 lib/model/show_studying_body.dart
+lib/model/signal_sent.dart
 lib/model/site_change_ack.dart
 lib/model/site_change_webhook_body.dart
 lib/model/special_category.dart
@@ -1047,6 +1087,9 @@ test/batch_progress_export_test.dart
 test/batch_progress_row_test.dart
 test/batch_progress_test.dart
 test/billing_api_test.dart
+test/calendar_api_test.dart
+test/calendar_feed_link_test.dart
+test/calendar_feed_status_test.dart
 test/chat_inbox_items_inner_last_test.dart
 test/chat_inbox_items_inner_test.dart
 test/chat_inbox_test.dart
@@ -1082,6 +1125,7 @@ test/create_guardian_request_body_test.dart
 test/create_institution_body_test.dart
 test/create_order_body_test.dart
 test/create_post_body_test.dart
+test/create_room_body_test.dart
 test/create_seat_plan_body_test.dart
 test/create_squad_body_test.dart
 test/current_focus_test.dart
@@ -1224,6 +1268,7 @@ test/invoice_view_credit_note_test.dart
 test/invoice_view_test.dart
 test/job_result_test.dart
 test/join_institute_body_test.dart
+test/join_room_body_test.dart
 test/join_squad_body_test.dart
 test/known_papers_test.dart
 test/lamp_ring_test.dart
@@ -1384,9 +1429,11 @@ test/register_push_token_body_test.dart
 test/reject_exam_change_body_test.dart
 test/relight_item_test.dart
 test/relight_queue_test.dart
+test/remove_peer_body_test.dart
 test/reply_deleted_test.dart
 test/report_chat_body_test.dart
 test/report_post_body_test.dart
+test/report_room_body_test.dart
 test/report_status_body_test.dart
 test/report_status_result_test.dart
 test/report_status_test.dart
@@ -1406,6 +1453,17 @@ test/revoke_staff_role_body_test.dart
 test/ring_counts_test.dart
 test/role_test.dart
 test/roles_api_test.dart
+test/room_done_test.dart
+test/room_ice_server_test.dart
+test/room_list_item_test.dart
+test/room_list_test.dart
+test/room_peer_test.dart
+test/room_signal_kind_test.dart
+test/room_signal_list_test.dart
+test/room_signal_test.dart
+test/room_state_test.dart
+test/room_test.dart
+test/rooms_api_test.dart
 test/rotate_invite_body_test.dart
 test/save_lesson_body_test.dart
 test/save_mock_answers_body_answers_inner_test.dart
@@ -1419,6 +1477,7 @@ test/search_result_test.dart
 test/seat_plan_row_test.dart
 test/seat_plan_status_test.dart
 test/section_result_test.dart
+test/send_signal_body_test.dart
 test/sent_alert_test.dart
 test/sent_alerts_test.dart
 test/session_granted_test.dart
@@ -1431,6 +1490,7 @@ test/settings_list_test.dart
 test/share_expo_result_body_test.dart
 test/share_post_body_test.dart
 test/show_studying_body_test.dart
+test/signal_sent_test.dart
 test/site_change_ack_test.dart
 test/site_change_webhook_body_test.dart
 test/special_category_test.dart

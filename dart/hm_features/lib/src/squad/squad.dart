@@ -12,3 +12,4 @@ export 'presentation/squads_screens.dart';
 export 'application/chats_provider.dart';
 export 'presentation/chats_screen.dart';
 export 'presentation/rankings_screen.dart';
+export 'presentation/rooms_screens.dart';

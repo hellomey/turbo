@@ -350,6 +350,7 @@ Future<void> showCreateSheet(
   required void Function(String kind) onWrite,
   VoidCallback? onFocus,
   VoidCallback? onGroup,
+  VoidCallback? onRoom,
   VoidCallback? onMock,
   VoidCallback? onPractice,
 }) => showModalBottomSheet<void>(
@@ -400,6 +401,13 @@ Future<void> showCreateSheet(
           'Take a mock test',
           'Exam Hall, timed',
           onMock,
+        ),
+      if (onRoom != null)
+        (
+          Icons.video_call_outlined,
+          'Start a study room',
+          'Study on camera with up to 5 others',
+          onRoom,
         ),
       if (onGroup != null)
         (
