@@ -85,7 +85,7 @@ export default function HowItWorks() {
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
               />
             </span>
-            <span>squad duels,</span>
+            <span>study mates,</span>
           </span>
           <span className="line line-4">
             <span>and then builds a</span>
@@ -98,7 +98,7 @@ export default function HowItWorks() {
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
               />
             </span>
-            <span>rank</span>
+            <span>plan</span>
             <span>for</span>
           </span>
           <span className="line line-6">
@@ -154,7 +154,7 @@ export default function HowItWorks() {
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
               />
             </span>
-            <span data-line-text="">squad duels,</span>
+            <span data-line-text="">study mates,</span>
           </span>
           <span className="line line-3">
             <span data-line-text="">and then builds a</span>
@@ -169,7 +169,7 @@ export default function HowItWorks() {
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
               />
             </span>
-            <span data-line-text="">rank</span>
+            <span data-line-text="">plan</span>
           </span>
           <span className="line line-4">
             <span data-line-text="">for</span>

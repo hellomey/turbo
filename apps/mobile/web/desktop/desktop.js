@@ -1,27 +1,28 @@
-// Desktop gate (design/ui/desktop.png). On a wide screen with a mouse, show the "Try it on your mobile phone" page
-// with a QR code instead of loading the app. "Open here" loads the app in this browser and is remembered for the
-// tab. Phones and tablets load the app straight away. Lives in its own file because the CSP blocks inline scripts.
+// Phone-only gate (founder rule: HeyMey is a phone app and a phone PWA, never a desktop app). On a computer the
+// app does not load: the page shows a QR code to open heymey.app on a phone. Phones and tablets (Android, iPhone,
+// iPad, including iPadOS that reports itself as a Mac) load the app. There is no "open anyway" switch and no URL
+// parameter that skips it; the decision is made from the device, not the window width, so resizing a desktop
+// window does not unlock it. Lives in its own file because the CSP blocks inline scripts.
 (function () {
-  var MOBILE_LINK = 'https://heymey.app/try?src=desktop';
-  var KEY = 'hm-desktop-ok';
+  var MOBILE_LINK = 'https://heymey.app/?src=desktop-app';
+
+  function isPhoneOrTablet() {
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+    // iPadOS 13+ asks for the desktop site and reports "Macintosh"; touch points give it away.
+    if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return true;
+    if (navigator.userAgentData && navigator.userAgentData.mobile) return true;
+    return false;
+  }
 
   function loadApp() {
-    var page = document.getElementById('hm-desktop');
-    if (page) page.className = '';
     var s = document.createElement('script');
     s.src = 'flutter_bootstrap.js';
     s.async = true;
     document.body.appendChild(s);
   }
 
-  function remembered() {
-    try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; }
-  }
-
-  var forced = /[?&]app=1\b/.test(location.search);
-  var wide = window.innerWidth >= 1024;
-  var mouse = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (forced || remembered() || !(wide && mouse)) {
+  if (isPhoneOrTablet()) {
     loadApp();
     return;
   }
@@ -35,9 +36,5 @@
     } else {
       note.textContent = MOBILE_LINK;
     }
-  });
-  document.getElementById('hd-open').addEventListener('click', function () {
-    try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* private mode: still open */ }
-    loadApp();
   });
 })();

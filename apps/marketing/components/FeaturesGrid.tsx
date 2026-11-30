@@ -180,7 +180,7 @@ export default function FeaturesGrid() {
                   <img loading="lazy" src="/images/4.svg" alt="Captain" />
                 </div>
                 <div className="c-chat__top__right">
-                  <div className="c-chat__name">Captain Kavi</div>
+                  <div className="c-chat__name">Squad captain</div>
                   <div className="c-chat__lines">
                     <div className="c-chat__line"></div>
                     <div className="c-chat__line"></div>
