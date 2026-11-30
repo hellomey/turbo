@@ -14,12 +14,12 @@ class SetSettingBody {
   /// Returns a new [SetSettingBody] instance.
   SetSettingBody({
     required this.key,
-    required this.value,
+    this.value,
   });
 
   String key;
 
-  SetSettingBodyValue value;
+  Object? value;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is SetSettingBody &&
@@ -30,7 +30,7 @@ class SetSettingBody {
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (key.hashCode) +
-    (value.hashCode);
+    (value == null ? 0 : value!.hashCode);
 
   @override
   String toString() => 'SetSettingBody[key=$key, value=$value]';
@@ -38,7 +38,11 @@ class SetSettingBody {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'key'] = this.key;
+    if (this.value != null) {
       json[r'value'] = this.value;
+    } else {
+      json[r'value'] = null;
+    }
     return json;
   }
 
@@ -58,13 +62,12 @@ class SetSettingBody {
           assert(json.containsKey(key), 'Required key "SetSettingBody[$key]" is missing from JSON.');
         });
         assert(json[r'key'] != null, 'Required key "SetSettingBody[key]" has a null value in JSON.');
-        assert(json[r'value'] != null, 'Required key "SetSettingBody[value]" has a null value in JSON.');
         return true;
       }());
 
       return SetSettingBody(
         key: mapValueOfType<String>(json, r'key')!,
-        value: SetSettingBodyValue.fromJson(json[r'value'])!,
+        value: mapValueOfType<Object>(json, r'value'),
       );
     }
     return null;
@@ -113,7 +116,6 @@ class SetSettingBody {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'key',
-    'value',
   };
 }
 

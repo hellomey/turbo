@@ -182,7 +182,7 @@ export const CreateSeatPlanBody = z
 
 export const AddInstitutionAdminBody = z.object({ email: Email }).strict().openapi("AddInstitutionAdminBody");
 
-export const InstitutionOk = z.object({ ok: z.literal(true) }).openapi("InstitutionOk");
+export const InstitutionOk = z.object({ ok: z.boolean() }).openapi("InstitutionOk");
 
 export const BatchProgressRow = z
   .object({

@@ -131,8 +131,8 @@ export const SettingView = z
     key: z.string(),
     kind: z.enum(["int", "text"]),
     description: z.string(),
-    value: z.union([z.int(), z.string()]),
-    default: z.union([z.int(), z.string()]),
+    value: z.unknown().openapi({ description: "Integer or text, per kind" }),
+    default: z.unknown().openapi({ description: "Integer or text, per kind" }),
     min: z.int().optional(),
     max: z.int().optional(),
     maxLength: z.int().optional(),
@@ -141,7 +141,7 @@ export const SettingView = z
   .openapi("SettingView");
 export const SettingsList = z.object({ items: z.array(SettingView) }).openapi("SettingsList");
 export const SetSettingBody = z
-  .object({ key: z.string().min(3).max(64), value: z.union([z.int(), z.string().max(300)]) })
+  .object({ key: z.string().min(3).max(64), value: z.unknown().openapi({ description: "Integer or text (max 300), checked against the setting kind and range" }) })
   .strict()
   .openapi("SetSettingBody");
-export const SettingSet = z.object({ key: z.string(), value: z.union([z.int(), z.string()]) }).openapi("SettingSet");
+export const SettingSet = z.object({ key: z.string(), value: z.unknown() }).openapi("SettingSet");

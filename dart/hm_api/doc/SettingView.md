@@ -11,8 +11,8 @@ Name | Type | Description | Notes
 **key** | **String** |  | 
 **kind** | **String** |  | 
 **description** | **String** |  | 
-**value** | [**SettingViewValue**](SettingViewValue.md) |  | 
-**default_** | [**SettingViewValue**](SettingViewValue.md) |  | 
+**value** | [**Object**](.md) |  | [optional] 
+**default_** | [**Object**](.md) |  | [optional] 
 **min** | **int** |  | [optional] 
 **max** | **int** |  | [optional] 
 **maxLength** | **int** |  | [optional] 

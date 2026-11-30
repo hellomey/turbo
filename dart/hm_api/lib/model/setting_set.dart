@@ -14,12 +14,12 @@ class SettingSet {
   /// Returns a new [SettingSet] instance.
   SettingSet({
     required this.key,
-    required this.value,
+    this.value,
   });
 
   String key;
 
-  SettingViewValue value;
+  Object? value;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is SettingSet &&
@@ -30,7 +30,7 @@ class SettingSet {
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (key.hashCode) +
-    (value.hashCode);
+    (value == null ? 0 : value!.hashCode);
 
   @override
   String toString() => 'SettingSet[key=$key, value=$value]';
@@ -38,7 +38,11 @@ class SettingSet {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'key'] = this.key;
+    if (this.value != null) {
       json[r'value'] = this.value;
+    } else {
+      json[r'value'] = null;
+    }
     return json;
   }
 
@@ -58,13 +62,12 @@ class SettingSet {
           assert(json.containsKey(key), 'Required key "SettingSet[$key]" is missing from JSON.');
         });
         assert(json[r'key'] != null, 'Required key "SettingSet[key]" has a null value in JSON.');
-        assert(json[r'value'] != null, 'Required key "SettingSet[value]" has a null value in JSON.');
         return true;
       }());
 
       return SettingSet(
         key: mapValueOfType<String>(json, r'key')!,
-        value: SettingViewValue.fromJson(json[r'value'])!,
+        value: mapValueOfType<Object>(json, r'value'),
       );
     }
     return null;
@@ -113,7 +116,6 @@ class SettingSet {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'key',
-    'value',
   };
 }
 

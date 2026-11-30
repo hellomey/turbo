@@ -16,8 +16,8 @@ class SettingView {
     required this.key,
     required this.kind,
     required this.description,
-    required this.value,
-    required this.default_,
+    this.value,
+    this.default_,
     this.min,
     this.max,
     this.maxLength,
@@ -30,9 +30,9 @@ class SettingView {
 
   String description;
 
-  SettingViewValue value;
+  Object? value;
 
-  SettingViewValue default_;
+  Object? default_;
 
   ///
   /// Please note: This property should have been non-nullable! Since the specification file
@@ -78,8 +78,8 @@ class SettingView {
     (key.hashCode) +
     (kind.hashCode) +
     (description.hashCode) +
-    (value.hashCode) +
-    (default_.hashCode) +
+    (value == null ? 0 : value!.hashCode) +
+    (default_ == null ? 0 : default_!.hashCode) +
     (min == null ? 0 : min!.hashCode) +
     (max == null ? 0 : max!.hashCode) +
     (maxLength == null ? 0 : maxLength!.hashCode) +
@@ -93,8 +93,16 @@ class SettingView {
       json[r'key'] = this.key;
       json[r'kind'] = this.kind;
       json[r'description'] = this.description;
+    if (this.value != null) {
       json[r'value'] = this.value;
+    } else {
+      json[r'value'] = null;
+    }
+    if (this.default_ != null) {
       json[r'default'] = this.default_;
+    } else {
+      json[r'default'] = null;
+    }
     if (this.min != null) {
       json[r'min'] = this.min;
     } else {
@@ -136,8 +144,6 @@ class SettingView {
         assert(json[r'key'] != null, 'Required key "SettingView[key]" has a null value in JSON.');
         assert(json[r'kind'] != null, 'Required key "SettingView[kind]" has a null value in JSON.');
         assert(json[r'description'] != null, 'Required key "SettingView[description]" has a null value in JSON.');
-        assert(json[r'value'] != null, 'Required key "SettingView[value]" has a null value in JSON.');
-        assert(json[r'default'] != null, 'Required key "SettingView[default]" has a null value in JSON.');
         return true;
       }());
 
@@ -145,8 +151,8 @@ class SettingView {
         key: mapValueOfType<String>(json, r'key')!,
         kind: SettingViewKindEnum.fromJson(json[r'kind'])!,
         description: mapValueOfType<String>(json, r'description')!,
-        value: SettingViewValue.fromJson(json[r'value'])!,
-        default_: SettingViewValue.fromJson(json[r'default'])!,
+        value: mapValueOfType<Object>(json, r'value'),
+        default_: mapValueOfType<Object>(json, r'default'),
         min: mapValueOfType<int>(json, r'min'),
         max: mapValueOfType<int>(json, r'max'),
         maxLength: mapValueOfType<int>(json, r'maxLength'),
@@ -201,8 +207,6 @@ class SettingView {
     'key',
     'kind',
     'description',
-    'value',
-    'default',
     'updatedAt',
   };
 }

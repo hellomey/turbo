@@ -16,7 +16,7 @@ class InstitutionOk {
     required this.ok,
   });
 
-  InstitutionOkOkEnum ok;
+  bool ok;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is InstitutionOk &&
@@ -56,7 +56,7 @@ class InstitutionOk {
       }());
 
       return InstitutionOk(
-        ok: InstitutionOkOkEnum.fromJson(json[r'ok'])!,
+        ok: mapValueOfType<bool>(json, r'ok')!,
       );
     }
     return null;
@@ -107,75 +107,4 @@ class InstitutionOk {
     'ok',
   };
 }
-
-
-class InstitutionOkOkEnum {
-  /// Instantiate a new enum with the provided [value].
-  const InstitutionOkOkEnum._(this.value);
-
-  /// The underlying value of this enum member.
-  final bool value;
-
-  @override
-  String toString() => value.toString();
-
-  bool toJson() => value;
-
-  static const true_ = InstitutionOkOkEnum._('true');
-
-  /// List of all possible values in this [enum][InstitutionOkOkEnum].
-  static const values = <InstitutionOkOkEnum>[
-    true_,
-  ];
-
-  static InstitutionOkOkEnum? fromJson(dynamic value) => InstitutionOkOkEnumTypeTransformer().decode(value);
-
-  static List<InstitutionOkOkEnum> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <InstitutionOkOkEnum>[];
-    if (json is List && json.isNotEmpty) {
-      for (final row in json) {
-        final value = InstitutionOkOkEnum.fromJson(row);
-        if (value != null) {
-          result.add(value);
-        }
-      }
-    }
-    return result.toList(growable: growable);
-  }
-}
-
-/// Transformation class that can [encode] an instance of [InstitutionOkOkEnum] to bool,
-/// and [decode] dynamic data back to [InstitutionOkOkEnum].
-class InstitutionOkOkEnumTypeTransformer {
-  factory InstitutionOkOkEnumTypeTransformer() => _instance ??= const InstitutionOkOkEnumTypeTransformer._();
-
-  const InstitutionOkOkEnumTypeTransformer._();
-
-  bool encode(InstitutionOkOkEnum data) => data.value;
-
-  /// Decodes a [dynamic value][data] to a InstitutionOkOkEnum.
-  ///
-  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
-  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
-  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
-  ///
-  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
-  /// and users are still using an old app with the old code.
-  InstitutionOkOkEnum? decode(dynamic data, {bool allowNull = true}) {
-    if (data != null) {
-      switch (data) {
-        case 'true': return InstitutionOkOkEnum.true_;
-        default:
-          if (!allowNull) {
-            throw ArgumentError('Unknown enum value to decode: $data');
-          }
-      }
-    }
-    return null;
-  }
-
-  /// Singleton [InstitutionOkOkEnumTypeTransformer] instance.
-  static InstitutionOkOkEnumTypeTransformer? _instance;
-}
-
 

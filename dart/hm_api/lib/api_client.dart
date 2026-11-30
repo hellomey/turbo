@@ -890,16 +890,12 @@ class ApiClient {
           return SetFlagBody.fromJson(value);
         case 'SetSettingBody':
           return SetSettingBody.fromJson(value);
-        case 'SetSettingBodyValue':
-          return SetSettingBodyValue.fromJson(value);
         case 'SetSwitchBody':
           return SetSwitchBody.fromJson(value);
         case 'SettingSet':
           return SettingSet.fromJson(value);
         case 'SettingView':
           return SettingView.fromJson(value);
-        case 'SettingViewValue':
-          return SettingViewValue.fromJson(value);
         case 'SettingsList':
           return SettingsList.fromJson(value);
         case 'ShareExpoResultBody':

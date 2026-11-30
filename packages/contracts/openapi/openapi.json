@@ -7975,24 +7975,10 @@
             "type": "string"
           },
           "value": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ]
+            "description": "Integer or text, per kind"
           },
           "default": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ]
+            "description": "Integer or text, per kind"
           },
           "min": {
             "type": "integer"
@@ -8015,8 +8001,6 @@
           "key",
           "kind",
           "description",
-          "value",
-          "default",
           "updatedAt"
         ]
       },
@@ -8026,20 +8010,10 @@
           "key": {
             "type": "string"
           },
-          "value": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ]
-          }
+          "value": {}
         },
         "required": [
-          "key",
-          "value"
+          "key"
         ]
       },
       "SetSettingBody": {
@@ -8051,20 +8025,11 @@
             "maxLength": 64
           },
           "value": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string",
-                "maxLength": 300
-              }
-            ]
+            "description": "Integer or text (max 300), checked against the setting kind and range"
           }
         },
         "required": [
-          "key",
-          "value"
+          "key"
         ],
         "additionalProperties": false
       },
@@ -12252,10 +12217,7 @@
         "type": "object",
         "properties": {
           "ok": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
+            "type": "boolean"
           }
         },
         "required": [
