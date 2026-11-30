@@ -4,8 +4,9 @@ class _Unsupported implements CheckoutPort {
   @override
   Future<CheckoutSuccess> pay({
     required String keyId,
-    required String orderId,
-    required int amountPaise,
+    String? orderId,
+    String? subscriptionId,
+    int? amountPaise,
     required String name,
     required String description,
     String? email,

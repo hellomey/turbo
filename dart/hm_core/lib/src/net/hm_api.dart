@@ -379,6 +379,37 @@ class HmApi {
     ),
   );
 
+  /// `POST /v1/billing/subscriptions` (contract `SubscriptionCheckout`): an auto-renewing plan. The amount and the
+  /// mandate terms come from the server.
+  Future<Map<String, dynamic>> createSubscription(String productId) async =>
+      _map(
+        await _write('POST', '/v1/billing/subscriptions', {
+          'productId': productId,
+        }),
+      );
+
+  /// `POST /v1/billing/subscriptions/{id}/verify` (contract `SubscriptionVerifyResult`).
+  Future<Map<String, dynamic>> verifySubscription(
+    String id, {
+    required String paymentId,
+    required String signature,
+  }) async => _map(
+    await _write(
+      'POST',
+      '/v1/billing/subscriptions/${Uri.encodeComponent(id)}/verify',
+      {'paymentId': paymentId, 'signature': signature},
+    ),
+  );
+
+  /// `POST /v1/billing/subscriptions/{id}/cancel` (contract `MySubscription`): stop auto-renew in one tap.
+  Future<Map<String, dynamic>> cancelSubscription(String id) async => _map(
+    await _write(
+      'POST',
+      '/v1/billing/subscriptions/${Uri.encodeComponent(id)}/cancel',
+      null,
+    ),
+  );
+
   /// `GET /v1/me/subscription` (contract `MySubscription`).
   Future<Map<String, dynamic>> mySubscription() async =>
       _map(await _get('/v1/me/subscription'));

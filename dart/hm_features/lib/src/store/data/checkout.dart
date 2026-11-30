@@ -6,12 +6,17 @@ import 'checkout_stub.dart'
 /// What Razorpay Checkout returns after a successful payment. The server checks the signature before granting.
 class CheckoutSuccess {
   const CheckoutSuccess({
-    required this.orderId,
+    this.orderId,
     required this.paymentId,
     required this.signature,
+    this.subscriptionId,
   });
 
-  final String orderId;
+  /// Set for a one-time order.
+  final String? orderId;
+
+  /// Set for an auto-renewing plan (Razorpay subscription). The server checks payment_id|subscription_id.
+  final String? subscriptionId;
   final String paymentId;
   final String signature;
 }
@@ -23,12 +28,14 @@ class CheckoutCancelled implements Exception {
   final String? message;
 }
 
-/// Opens Razorpay Checkout for one server-created order.
+/// Opens Razorpay Checkout for one server-created order, or for a server-created subscription (UPI Autopay or card
+/// mandate). Exactly one of [orderId] and [subscriptionId] is given.
 abstract interface class CheckoutPort {
   Future<CheckoutSuccess> pay({
     required String keyId,
-    required String orderId,
-    required int amountPaise,
+    String? orderId,
+    String? subscriptionId,
+    int? amountPaise,
     required String name,
     required String description,
     String? email,
