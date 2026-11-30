@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req } from "@nestjs/common";
+import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req, Res } from "@nestjs/common";
+import type { FastifyReply } from "fastify";
 import { CreateOrderBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, UpdateProductBody, VerifyPaymentBody, z } from "@heymey/contracts";
 import type { BillingApi } from "@heymey/domain/modules/billing";
 import type { UsersApi } from "@heymey/domain/modules/users";
@@ -52,6 +53,36 @@ export class BillingController {
   @Get("v1/me/subscription")
   subscription(@Req() req: HmRequest) {
     return this.billing.subscription(requireAuth(req).userId);
+  }
+
+  @Get("v1/me/invoices")
+  invoices(@Req() req: HmRequest) {
+    return this.billing.myInvoices(requireAuth(req).userId);
+  }
+
+  @Get("v1/me/invoices/:id")
+  invoice(@Req() req: HmRequest, @Param("id") id: string) {
+    return this.billing.myInvoice(requireAuth(req).userId, parse(z.uuid(), id));
+  }
+
+  @Post("v1/me/invoices/:id/link")
+  @HttpCode(200)
+  invoiceLink(@Req() req: HmRequest, @Param("id") id: string) {
+    return this.billing.invoiceLink(requireAuth(req).userId, parse(z.uuid(), id));
+  }
+
+  /** Public: the signed token is the credential. Plain HTML, nothing that can run, never cached or leaked by referrer. */
+  @Get("v1/invoices/doc/:token")
+  async invoiceDocument(@Param("token") token: string, @Res({ passthrough: true }) reply: FastifyReply): Promise<string> {
+    const html = await this.billing.invoiceDocument(parse(z.string().min(20).max(400), token));
+    void reply
+      .type("text/html; charset=utf-8")
+      .header("Cache-Control", "no-store, private")
+      .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+      .header("X-Content-Type-Options", "nosniff")
+      .header("Referrer-Policy", "no-referrer")
+      .header("X-Robots-Tag", "noindex");
+    return html;
   }
 
   @Get("v1/desk/payments")

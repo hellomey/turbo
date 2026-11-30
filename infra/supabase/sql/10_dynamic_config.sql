@@ -55,5 +55,10 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('economy.check_in_xp',         '5'),
   ('feed.post_max_length',        '1500'),
   ('feed.comment_max_length',     '600'),
-  ('billing.gst_note',            '"Prices include 18% GST. You get a receipt by email and in the app."')
+  ('billing.gst_note',            '"Prices include 18% GST. You get a receipt by email and in the app."'),
+  ('billing.seller_name',         '""'),
+  ('billing.seller_gstin',        '""'),
+  ('billing.seller_address',      '""'),
+  ('billing.seller_state',        '""'),
+  ('billing.sac_code',            '"999293"')
 ON CONFLICT ("key") DO NOTHING;

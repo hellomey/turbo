@@ -189,6 +189,8 @@ export const razorpayEnv = z.object({
   RAZORPAY_WEBHOOK_SECRET: z.string().min(8).optional(),
   /** Founder switch: true only with live keys. Test mode works either way. */
   BILLING_LIVE: z.enum(["true", "false"]).default("false"),
+  /** Signs the 10 minute invoice links. Without it, invoice links are refused. Use 32+ random characters. */
+  INVOICE_LINK_SECRET: z.string().min(32).optional(),
 });
 
 /** Scheduled jobs (plan v2 §8): pg_cron + pg_net send this in x-heymey-jobs-secret. Optional: without it every job call is refused. */

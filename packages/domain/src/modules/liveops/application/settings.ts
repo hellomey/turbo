@@ -20,6 +20,11 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "feed.post_max_length": { kind: "int", description: "Longest feed post, in characters.", default: 1500, min: 200, max: 1500 },
   "feed.comment_max_length": { kind: "int", description: "Longest feed comment, in characters.", default: 600, min: 100, max: 600 },
   "billing.gst_note": { kind: "text", description: "The GST line shown under prices.", default: "Prices include 18% GST. You get a receipt by email and in the app.", maxLength: 300 },
+  "billing.seller_name": { kind: "text", description: "Seller name printed on GST invoices.", default: "", maxLength: 120 },
+  "billing.seller_gstin": { kind: "text", description: "Seller GSTIN printed on GST invoices. Empty shows [GSTIN pending].", default: "", maxLength: 15 },
+  "billing.seller_address": { kind: "text", description: "Seller registered address printed on GST invoices.", default: "", maxLength: 300 },
+  "billing.seller_state": { kind: "text", description: "Seller state. A buyer in the same state gets CGST and SGST, anyone else IGST.", default: "", maxLength: 60 },
+  "billing.sac_code": { kind: "text", description: "SAC code on invoice lines (999293 is online education).", default: "999293", maxLength: 8 },
 };
 
 export interface SettingRow {

@@ -16,12 +16,17 @@ import { createSparksWallet, PrismaSparksStore } from "../economy/index.js";
 import * as payments from "./application/payments.js";
 import type { BillingDeps, BillingStore, PaymentGateway, PurchaseStatus } from "./application/payments.js";
 import type { ProductDef, ProductPatch } from "./domain/catalogue.js";
+import * as invoices from "./application/invoices.js";
+import type { InvoiceStore } from "./application/invoices.js";
+import { PrismaInvoiceStore } from "./infrastructure/prisma-invoice-store.js";
 import { PrismaBillingStore } from "./infrastructure/prisma-billing-store.js";
 import { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
 
 export type { ReconcileResult } from "./application/payments.js";
 export type { BillingStore, EntitlementRow, PaymentGateway, PurchaseRow, PurchaseStatus } from "./application/payments.js";
 export { CATALOGUE, GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
+export type { InvoiceStore } from "./application/invoices.js";
+export * from "./domain/invoice.js";
 export { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
 
 const CATALOGUE_CACHE_MS = 60_000;
@@ -36,6 +41,13 @@ export interface BillingApi extends EntitlementReader {
   subscription(userId: string): ReturnType<typeof payments.mySubscription>;
   isPro(userId: string): Promise<boolean>;
   desk(f: { status: PurchaseStatus | null; limit: number }): ReturnType<typeof payments.deskPayments>;
+  /** GST invoices (read side). Issuing happens inside the paid and refund paths. */
+  myInvoices(userId: string): ReturnType<typeof invoices.listMyInvoices>;
+  myInvoice(userId: string, id: string): ReturnType<typeof invoices.getMyInvoice>;
+  /** Short-lived signed path to the printable page; the caller prefixes its API base URL. */
+  invoiceLink(userId: string, id: string): ReturnType<typeof invoices.invoiceLink>;
+  /** The printable page for a link token (no bearer token; the signature is the credential). */
+  invoiceDocument(token: string): Promise<string>;
   /** Job `payments-reconcile`: settle purchases stuck pending by asking Razorpay (see payments.reconcilePending). */
   reconcile(opts: { olderThanMs: number; limit: number; deadline: () => boolean }): Promise<payments.ReconcileResult>;
 }
@@ -48,6 +60,11 @@ export function createBilling(
     live: boolean;
     examDateOf?: (userId: string) => Promise<Date | null>;
     settings?: SettingsPort;
+    /** Memory mode only; Prisma mode builds its own invoice store. */
+    invoiceStore?: InvoiceStore;
+    /** Secret for invoice links (INVOICE_LINK_SECRET). Without it, links are refused. */
+    invoiceLinkSecret?: string;
+    buyerStateOf?: (userId: string) => Promise<string | null>;
   },
 ): BillingApi {
   const store = "prisma" in deps ? new PrismaBillingStore(deps.prisma) : deps.store;
@@ -61,7 +78,16 @@ export function createBilling(
     },
     invalidate: () => void (cache = null),
   };
+  const invoiceStore = "prisma" in deps ? new PrismaInvoiceStore(deps.prisma) : deps.invoiceStore;
+  const invoicing: invoices.InvoiceDeps | undefined = invoiceStore
+    ? { invoices: invoiceStore, settings: deps.settings ?? codeDefaults, clock: deps.clock, linkSecret: deps.invoiceLinkSecret, buyerStateOf: deps.buyerStateOf }
+    : undefined;
+  const need = () => {
+    if (!invoicing) throw new Error("invoices are not configured");
+    return invoicing;
+  };
   const d: BillingDeps = {
+    invoicing,
     store,
     catalogue,
     settings: deps.settings ?? codeDefaults,
@@ -83,6 +109,10 @@ export function createBilling(
     entitlementOf: (userId) => payments.entitlementOf(d, userId),
     isPro: async (userId) => (await payments.entitlementOf(d, userId)) === "pro",
     desk: (f) => payments.deskPayments(d, f),
+    myInvoices: (u) => invoices.listMyInvoices(need(), u),
+    myInvoice: (u, id) => invoices.getMyInvoice(need(), u, id),
+    invoiceLink: (u, id) => invoices.invoiceLink(need(), u, id),
+    invoiceDocument: (t) => invoices.renderByToken(need(), t),
     reconcile: (o) => payments.reconcilePending(d, o),
   };
 }

@@ -1,5 +1,6 @@
 import { DomainError } from "../../../shared/errors.js";
 import type { Actor, Clock, SettingsPort } from "../../../shared/index.js";
+import { issueCreditNote, issueInvoice, type InvoiceDeps } from "./invoices.js";
 import { GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductPatch } from "../domain/catalogue.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -76,6 +77,8 @@ export interface BillingDeps {
   /** The product table, cached briefly by the composition root; `invalidate` drops the cache after a Desk edit. */
   catalogue: { all(): Promise<ProductDef[]>; invalidate(): void };
   settings: SettingsPort;
+  /** GST invoices. Absent in tests that do not care about them. */
+  invoicing?: InvoiceDeps;
 }
 
 /** Razorpay live keys start with rzp_live_; test keys with rzp_test_. */
@@ -232,6 +235,21 @@ export async function createOrder(
   };
 }
 
+/**
+ * The GST invoice (or, after a refund, the credit note) for an order. Keyed by the purchase, so webhook replays and the
+ * repair path in `grant` never make a second one. A failure is audited and never blocks the grant; a replay tries again.
+ */
+async function invoiceFor(d: BillingDeps, row: PurchaseRow, title: string, paymentId: string | null, credit = false): Promise<void> {
+  if (!d.invoicing || row.amountPaise === null) return;
+  try {
+    const p = { id: row.id, userId: row.userId, title, totalPaise: row.amountPaise, paymentRef: paymentId ?? row.paymentId };
+    if (credit) await issueCreditNote(d.invoicing, p);
+    else await issueInvoice(d.invoicing, p);
+  } catch {
+    await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: credit ? "billing.credit_note_failed" : "billing.invoice_failed", target: `order:${row.orderId}` });
+  }
+}
+
 /** Grants what the order bought, exactly once (markPaid is the gate). */
 async function grant(d: BillingDeps, row: PurchaseRow, paymentId: string, raw: unknown): Promise<boolean> {
   const now = d.clock.now();
@@ -260,6 +278,7 @@ async function grant(d: BillingDeps, row: PurchaseRow, paymentId: string, raw: u
     const already = (await d.store.entitlementsOf(row.userId)).some((e) => e.source === row.orderId);
     if (!already) await d.store.addEntitlement({ userId: row.userId, kind: product.kind === "exam_pass" ? "exam_pass" : "pro", startsAt, endsAt, source: row.orderId });
   }
+  await invoiceFor(d, row, product.title, paymentId);
   if (!fresh) return false;
   await d.audit.record({
     actor: { userId: row.userId, role: "USER" },
@@ -321,6 +340,7 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
       const product = await productOf(d, row.productId);
       if (product?.kind === "sparks") await d.sparks.reversePurchase(row.userId, product.sparks ?? 0, row.orderId);
       else await d.store.revokeBySource(row.orderId, d.clock.now());
+      await invoiceFor(d, row, product?.title ?? row.productId, row.paymentId, true);
       await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "billing.refunded", target: `order:${orderId}` });
     }
   }
@@ -386,5 +406,6 @@ export async function reconcilePending(
 export async function deskPayments(d: BillingDeps, f: { status: PurchaseStatus | null; limit: number }) {
   const now = d.clock.now();
   const [rows, totals, titles] = await Promise.all([d.store.recent(f), d.store.totals(new Date(now.getTime() - DAY_MS)), titlesOf(d)]);
-  return { items: rows.map((r) => ({ ...view(r, titles), userId: r.userId, email: r.email })), totals };
+  const numbers = d.invoicing ? await d.invoicing.invoices.numbersFor(rows.map((r) => r.id)) : new Map<string, string>();
+  return { items: rows.map((r) => ({ ...view(r, titles), userId: r.userId, email: r.email, invoiceNumber: numbers.get(r.id) ?? null })), totals };
 }

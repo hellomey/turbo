@@ -23,6 +23,7 @@ import { BillingController } from "./billing.controller.js";
           clock,
           live: env.BILLING_LIVE === "true",
           settings,
+          invoiceLinkSecret: env.INVOICE_LINK_SECRET,
         }),
     },
   ],

@@ -98,7 +98,7 @@ export const DeskPaymentsQuery = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
 
-export const DeskPayment = PurchaseView.extend({ userId: z.uuid(), email: z.string().nullable() }).openapi("DeskPayment");
+export const DeskPayment = PurchaseView.extend({ userId: z.uuid(), email: z.string().nullable(), invoiceNumber: z.string().nullable() }).openapi("DeskPayment");
 
 export const DeskPaymentList = z
   .object({
@@ -130,3 +130,37 @@ export const UpdateProductBody = z
   })
   .strict()
   .openapi("UpdateProductBody");
+
+/** GST invoices. Amounts are integer paise. Seller fields are null until the founder fills the billing.seller_* settings. */
+export const InvoiceView = z
+  .object({
+    id: z.uuid(),
+    number: z.string(),
+    issuedAt: z.iso.datetime(),
+    title: z.string(),
+    sac: z.string(),
+    gstRatePct: z.int(),
+    totalPaise: z.int(),
+    taxablePaise: z.int(),
+    cgstPaise: z.int(),
+    sgstPaise: z.int(),
+    igstPaise: z.int(),
+    sellerName: z.string(),
+    sellerGstin: z.string().nullable(),
+    sellerAddress: z.string().nullable(),
+    buyerState: z.string().nullable(),
+    paymentRef: z.string().nullable(),
+    /** Set when the payment was refunded. */
+    creditNote: z.object({ number: z.string(), issuedAt: z.iso.datetime() }).nullable(),
+  })
+  .openapi("InvoiceView");
+
+export const InvoiceList = z.object({ items: z.array(InvoiceView) }).openapi("InvoiceList");
+
+export const InvoiceLink = z
+  .object({
+    /** Path on the API host. Open it in a browser; valid for 10 minutes. */
+    path: z.string(),
+    expiresAt: z.iso.datetime(),
+  })
+  .openapi("InvoiceLink");
