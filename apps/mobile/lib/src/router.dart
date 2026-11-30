@@ -304,7 +304,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       // Plan, readiness, reports, alerts (BOLT-0018, INT-002-S12..S17).
-      GoRoute(path: '/plan', builder: (_, _) => const MyPlanScreen()),
+      GoRoute(
+        path: '/plan',
+        builder: (context, _) => MyPlanScreen(
+          onSetUpPlan: () => context.pushReplacement('/plan-setup'),
+        ),
+      ),
       GoRoute(
         path: '/plan-setup',
         builder: (context, _) => PlanSetupScreen(

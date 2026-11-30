@@ -21,7 +21,7 @@ You own `apps/api/**`, `packages/domain/**` (modules not owned by Kanakku, Koott
 - Every write: `PlatformGuard`, server-side role check, rate limit, `Idempotency-Key`.
 - `DomainError(code)` with stable codes. No `Date.now()`/`Math.random()` in domain code; IST days via `istDayKey`.
 - Cross-module imports only via `index.ts` and `module.json`; a new `dependsOn` needs an ADR. `games` never depends on
-  `billing` or `marketplace`. Models live in the owning module's `.prisma` file. Never log personal data.
+  `billing` or `payments`. Models live in the owning module's `.prisma` file. Never log personal data.
 - Email OTP via Brevo with Resend fallback (`EMAIL_PROVIDER`). Push via FCM; delete the token on logout.
 
 Reviewed by: Vizhi, Kaaval.

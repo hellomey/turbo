@@ -20,8 +20,38 @@ function decodeCursor(cursor: string): { createdAt: Date; id: string } {
   return { createdAt, id };
 }
 
-/** GET /v1/me/sunday-reports: the owner's reports, newest first. */
+/**
+ * The newest week a report is due for: this week from Sunday 08:00 IST (the old cron time), otherwise last week.
+ * Exported for tests.
+ */
+export function dueWeek(now: Date): { weekStart: string; from: Date; to: Date } {
+  const week = istWeekOf(now);
+  const sundayEight = new Date(week.from.getTime() + 6 * DAY_MS + 8 * 60 * 60 * 1000);
+  return now >= sundayEight ? week : istWeekOf(new Date(week.from.getTime() - DAY_MS));
+}
+
+/**
+ * Builds the due report for one user if it is missing. The scheduled batch never ran after the move off the worker
+ * (BOLT-0139), so opening the screen builds it. Numbers cover the week up to now; one report per user per week.
+ */
+export async function ensureDueReport(d: ReadinessDeps, userId: string): Promise<void> {
+  const now = d.clock.now();
+  const { weekStart, from, to } = dueWeek(now);
+  if (await d.repo.hasReport(userId, weekStart)) return;
+  const [numbers, isPro] = await Promise.all([weekNumbers(d, userId, from, now < to ? now : to), d.entitlements.isPro(userId)]);
+  const tier = isPro ? "full" : "short";
+  await d.repo.createReport({ userId, weekStart, tier, body: buildReportBody(numbers, tier), createdAt: now });
+}
+
+/** GET /v1/me/sunday-reports: the owner's reports, newest first. The due week's report is built on first open. */
 export async function listReports(d: ReadinessDeps, userId: string, q: { cursor?: string | undefined; limit: number }): Promise<SundayReportPageDto> {
+  if (!q.cursor) {
+    try {
+      await ensureDueReport(d, userId);
+    } catch {
+      // Listing still works; the report is tried again on the next open.
+    }
+  }
   const rows = await d.repo.pageReports(userId, q.cursor ? decodeCursor(q.cursor) : null, q.limit + 1);
   const page = rows.slice(0, q.limit);
   const last = page.at(-1);
