@@ -31,6 +31,17 @@ export const MINOR_BLOCKED_OPERATIONS = {
   putLeaderboardOptIn: "no_rankings",
   getMyStatewideRank: "no_rankings",
   rankings: "no_rankings",
+  // Cam study rooms (ADR 0016): adults only, so no live video or audio with strangers.
+  listRooms: "no_cam_rooms",
+  createRoom: "no_cam_rooms",
+  joinRoom: "no_cam_rooms",
+  getRoom: "no_cam_rooms",
+  listRoomSignals: "no_cam_rooms",
+  sendRoomSignal: "no_cam_rooms",
+  leaveRoom: "no_cam_rooms",
+  closeRoom: "no_cam_rooms",
+  removeRoomPeer: "no_cam_rooms",
+  reportRoom: "no_cam_rooms",
 } as const;
 
 export type MinorBlockedOperation = keyof typeof MINOR_BLOCKED_OPERATIONS;

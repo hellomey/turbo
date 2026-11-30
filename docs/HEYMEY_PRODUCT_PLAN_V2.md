@@ -156,8 +156,14 @@ Prizes are Points, XP and cosmetics only, with odds shown.
 - **Study statistics:** hours per day, week and month; per subject; best time of day; questions and accuracy trend;
   mock score trend; consistency calendar.
 - **Planner:** daily and weekly plan built from the exam date and available minutes; rebalances itself.
-- **Calendar sync (optional):** writes study blocks and exam dates to Google Calendar after the user connects it.
-- **Cam study (optional):** a study room where members show their desk on camera. Camera is off by default;
+- **Calendar sync (optional, no Google sign-in):** a private subscription link (`/v1/calendar/{token}.ics`) that
+  Google Calendar ("Other calendars", "From URL"), Apple Calendar, Outlook or any calendar app subscribes to. It holds
+  exam dates and the next 14 days of planned study blocks, refreshes on its own, and can be turned off or replaced at
+  any time. Only a hash of the link token is stored. No OAuth and no Google Cloud project (ADR 0016).
+- **Cam study (optional):** a study room of up to 6 adults who show their desk on camera. Video and audio go
+  directly between phones (WebRTC with free public STUN servers), so there is no paid video service; the API relays
+  only the connection messages and keeps the room timer. Squad rooms are for squad members; other rooms need an
+  invite code. Camera and microphone are off by default and each needs its own reason screen;
   nothing is recorded or stored; under-18 users cannot join camera rooms.
 - **Listen:** lessons read aloud with a speed control (0.75×, 1×, 1.25×, 1.5×).
 
@@ -190,8 +196,9 @@ AI doubt help.
 | --- | --- | --- |
 | Notifications | First plan or alert setup | Study reminders, exam alerts |
 | Usage Access + overlay (Android) | First time the user turns on app blocking | Block distracting apps during focus |
-| Calendar (Google) | User taps "Add to calendar" | Study blocks and exam dates |
-| Camera | User joins a cam study room or posts a photo | Cam study, photo posts |
+| Calendar (none: file or subscription link) | User taps "Add to calendar" or makes a calendar link | Study blocks and exam dates |
+| Camera | User turns the camera on in a cam study room, cam focus, or posts a photo | Cam study, photo posts |
+| Microphone | User turns the mic on in a cam study room | Talking in a study room |
 | Location (approximate) | User turns on Nearby | District-level group discovery |
 
 ---

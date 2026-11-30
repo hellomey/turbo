@@ -592,6 +592,107 @@ class HmApi {
   Future<Map<String, dynamic>> claimReferral(String code) async =>
       _map(await _write('POST', '/v1/referrals/claim', {'code': code}));
 
+  // ------------------------------------------------------------------ cam study rooms (ADR 0016)
+
+  /// `GET /v1/rooms` (contract `RoomList`): open rooms of my squads and rooms I started or am in.
+  Future<List<Map<String, dynamic>>> listRooms() async =>
+      _items(await _get('/v1/rooms'));
+
+  /// `POST /v1/rooms` (contract `Room`): start a room. [squadId] null = an invite-code room.
+  Future<Map<String, dynamic>> createRoom({
+    required String title,
+    required int minutes,
+    String? squadId,
+    int? maxPeople,
+  }) async => _map(
+    await _write('POST', '/v1/rooms', {
+      'title': title,
+      'minutes': minutes,
+      'squadId': ?squadId,
+      'maxPeople': ?maxPeople,
+    }),
+  );
+
+  /// `POST /v1/rooms/join` (contract `Room`): by squad room id, or by invite code.
+  Future<Map<String, dynamic>> joinRoom({
+    String? roomId,
+    String? inviteCode,
+  }) async => _map(
+    await _write('POST', '/v1/rooms/join', {
+      'roomId': ?roomId,
+      'inviteCode': ?inviteCode,
+    }),
+  );
+
+  /// `GET /v1/rooms/{roomId}` (contract `RoomState`): people connected now, the timer and ICE servers.
+  Future<Map<String, dynamic>> roomState(String roomId) async =>
+      _map(await _get('/v1/rooms/${Uri.encodeComponent(roomId)}'));
+
+  /// `GET /v1/rooms/{roomId}/signals` (contract `RoomSignalList`): my unread signalling messages.
+  Future<Map<String, dynamic>> roomSignals(String roomId) async =>
+      _map(await _get('/v1/rooms/${Uri.encodeComponent(roomId)}/signals'));
+
+  /// `POST /v1/rooms/{roomId}/signals`: an offer, answer, ICE candidate or bye to one person.
+  Future<void> sendRoomSignal(
+    String roomId, {
+    required String toUserId,
+    required String kind,
+    required String payload,
+  }) async => _write(
+    'POST',
+    '/v1/rooms/${Uri.encodeComponent(roomId)}/signals',
+    {'toUserId': toUserId, 'kind': kind, 'payload': payload},
+  );
+
+  /// `POST /v1/rooms/{roomId}/leave`.
+  Future<void> leaveRoom(String roomId) async => _write(
+    'POST',
+    '/v1/rooms/${Uri.encodeComponent(roomId)}/leave',
+    <String, dynamic>{},
+  );
+
+  /// `POST /v1/rooms/{roomId}/close`: the person who started the room ends it for everyone.
+  Future<void> closeRoom(String roomId) async => _write(
+    'POST',
+    '/v1/rooms/${Uri.encodeComponent(roomId)}/close',
+    <String, dynamic>{},
+  );
+
+  /// `POST /v1/rooms/{roomId}/remove`: the person who started the room removes someone.
+  Future<void> removeRoomPeer(String roomId, String userId) async => _write(
+    'POST',
+    '/v1/rooms/${Uri.encodeComponent(roomId)}/remove',
+    {'userId': userId},
+  );
+
+  /// `POST /v1/rooms/{roomId}/report`: report the room to moderators and leave it.
+  Future<void> reportRoom(String roomId, String reason, {String? note}) async =>
+      _write('POST', '/v1/rooms/${Uri.encodeComponent(roomId)}/report', {
+        'reason': reason,
+        'note': ?note,
+      });
+
+  // ------------------------------------------------------------------ calendar subscription feed (ADR 0016)
+
+  /// `GET /v1/me/calendar-feed` (contract `CalendarFeedStatus`).
+  Future<Map<String, dynamic>> calendarFeedStatus() async =>
+      _map(await _get('/v1/me/calendar-feed'));
+
+  /// `POST /v1/me/calendar-feed`: a new private link (replaces the old one). Returns the full https URL.
+  Future<String> createCalendarFeed() async {
+    final json = _map(
+      await _write('POST', '/v1/me/calendar-feed', <String, dynamic>{}),
+    );
+    return '${config.baseUrl}${json['path']}';
+  }
+
+  /// `POST /v1/me/calendar-feed/revoke`: turn the link off.
+  Future<void> revokeCalendarFeed() async => _write(
+    'POST',
+    '/v1/me/calendar-feed/revoke',
+    <String, dynamic>{},
+  );
+
   // ------------------------------------------------------------------ institutions (plan v2 Phase 8)
 
   /// `POST /v1/institutes/preview` (contract `InstitutePreview`): which institute a code is for and what would be shared.

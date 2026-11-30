@@ -47,9 +47,13 @@ graph LR
   analytics
   feed --> moderation
   focus
+  guardian --> audit
+  guardian --> auth
+  guardian --> users
   institutions --> users
-  institutions --> exam_hall
-  institutions --> readiness
+  institutions --> billing
+  institutions --> roles
+  institutions --> exams
   institutions --> audit
   liveops --> audit
   marketplace --> content
@@ -71,6 +75,8 @@ graph LR
   style billing stroke-width:3px
   style economy stroke-width:3px
   style games stroke-width:3px
+  style guardian stroke-width:3px
+  style institutions stroke-width:3px
   style liveops stroke-width:3px
   style marketplace stroke-width:3px
   style moderation stroke-width:3px
@@ -100,9 +106,10 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`squads`](../../packages/domain/src/modules/squads/MODULE.md) | 3 | 70% | — | Squad, SquadMember, ChatMessage, SquadNudge | moderation |
 | [`analytics`](../../packages/domain/src/modules/analytics/MODULE.md) | 4 | 70% | — | AnalyticsEvent (partitioned) | — |
 | [`feed`](../../packages/domain/src/modules/feed/MODULE.md) | 4 | 80% | — | Post, PostComment, PostLike, PostSave, Follow | moderation |
-| [`focus`](../../packages/domain/src/modules/focus/MODULE.md) | 4 | 80% | — | FocusSession, StudyTask, FocusSettings | — |
-| [`institutions`](../../packages/domain/src/modules/institutions/MODULE.md) | 4 | 70% | — | Institution, Seat, Batch | users, exam-hall, readiness, audit |
-| [`liveops`](../../packages/domain/src/modules/liveops/MODULE.md) | 4 | 70% | yes | LiveEvent, FeatureFlag, EmergencySwitch | audit |
+| [`focus`](../../packages/domain/src/modules/focus/MODULE.md) | 4 | 80% | — | FocusSession, StudyTask, FocusSettings, Room, RoomPeer, RoomSignal, CalendarFeed | — |
+| [`guardian`](../../packages/domain/src/modules/guardian/MODULE.md) | 4 | 90% | yes | GuardianRequest, GuardianLink | audit, auth, users |
+| [`institutions`](../../packages/domain/src/modules/institutions/MODULE.md) | 4 | 80% | yes | Institution, InstitutionAdmin, Batch, BatchInvite, SeatPlan, Seat | users, billing, roles, exams, audit |
+| [`liveops`](../../packages/domain/src/modules/liveops/MODULE.md) | 4 | 70% | yes | LiveEvent, FeatureFlag, EmergencySwitch, Setting | audit |
 | [`marketplace`](../../packages/domain/src/modules/marketplace/MODULE.md) | 4 | 90% | yes | Creator, CreatorItem, Payout, Publisher, Book, BookOrder | content, billing, audit |
 | [`moderation`](../../packages/domain/src/modules/moderation/MODULE.md) | 4 | 70% | yes | ModerationCase, CaseReport, Sanction, Appeal | users, ai, audit |
 | [`referrals`](../../packages/domain/src/modules/referrals/MODULE.md) | 4 | 80% | — | ReferralCode, Referral | economy, users |

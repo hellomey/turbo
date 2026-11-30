@@ -25,6 +25,16 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "institutions.max_seats_per_plan": { kind: "int", description: "Most seats one seat plan may hold.", default: 10000, min: 1, max: 100000 },
   "billing.gst_note": { kind: "text", description: "The GST line shown under prices.", default: "Prices include 18% GST. You get a receipt by email and in the app.", maxLength: 300 },
   "billing.seller_name": { kind: "text", description: "Seller name printed on GST invoices.", default: "", maxLength: 120 },
+  // Cam study rooms (ADR 0016). Free public STUN only by default; TURN is optional and blank.
+  "rooms.stun_urls": {
+    kind: "text",
+    description: "Comma separated STUN servers for cam study rooms (stun: URLs).",
+    default: "stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302,stun:stun.cloudflare.com:3478",
+    maxLength: 500,
+  },
+  "rooms.turn_url": { kind: "text", description: "Optional TURN server URLs (turn: or turns:, comma separated). Blank = none.", default: "", maxLength: 500 },
+  "rooms.turn_username": { kind: "text", description: "Optional TURN username. Blank = none.", default: "", maxLength: 200 },
+  "rooms.turn_credential": { kind: "text", description: "Optional TURN password. Shown to people in a room, so use a limited, rotating credential.", default: "", maxLength: 200 },
   "billing.seller_gstin": { kind: "text", description: "Seller GSTIN printed on GST invoices. Empty shows [GSTIN pending].", default: "", maxLength: 15 },
   "billing.seller_address": { kind: "text", description: "Seller registered address printed on GST invoices.", default: "", maxLength: 300 },
   "billing.seller_state": { kind: "text", description: "Seller state. A buyer in the same state gets CGST and SGST, anyone else IGST.", default: "", maxLength: 60 },

@@ -94,7 +94,7 @@ States: `todo`, `doing`, `review`, `blocked`, `done`. Depends lists bolts that m
 | Bolt | Work | Depends | Reviewers | Due | State | Blocker |
 | --- | --- | --- | --- | --- | --- | --- |
 | BOLT-0049 | Squads data model, squads, chat with moderation hooks, Help Requests | 0031 | Kaaval, Vizhi | Nov 25 | todo | - |
-| BOLT-0050 | Study Rooms (`focus` module): server-timed rooms, hours boards, nudges, privacy toggles | 0024 | Kaaval, Vizhi | Nov 27 | todo | INT-007 founder questions |
+| BOLT-0050 | Study Rooms (`focus` module): server-timed rooms, hours boards, nudges, privacy toggles; cam study rooms (WebRTC mesh) and calendar feed (ADR 0016) | 0024 | Kaaval, Vizhi | Nov 27 | review (agent/p9-rooms, not pushed) | ADR 0016 founder review; TURN decision |
 
 ### Arivu (AI)
 

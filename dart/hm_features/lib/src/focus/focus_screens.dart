@@ -894,6 +894,14 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     return HmScreen(
       title: 'Planner',
       actions: [
+        IconButton(
+          key: const Key('planner-calendar-feed'),
+          tooltip: 'Calendar link (Google Calendar or any calendar)',
+          icon: const Icon(Icons.sync_rounded),
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(builder: (_) => const CalendarFeedScreen()),
+          ),
+        ),
         if (list.any((t) => t['done'] != true))
           IconButton(
             key: const Key('planner-calendar'),

@@ -64,5 +64,9 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('billing.sac_code',            '"999293"'),
   ('institutions.seat_price_paise', '0'),
   ('institutions.invite_expiry_days', '30'),
-  ('institutions.max_seats_per_plan', '10000')
+  ('institutions.max_seats_per_plan', '10000'),
+  ('rooms.stun_urls',             '"stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302,stun:stun.cloudflare.com:3478"'),
+  ('rooms.turn_url',              '""'),
+  ('rooms.turn_username',         '""'),
+  ('rooms.turn_credential',       '""')
 ON CONFLICT ("key") DO NOTHING;

@@ -121,6 +121,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     onFocus: () => context.push('/focus'),
     onMock: () => context.push('/exam-hall'),
     onGroup: () => context.push('/squad'),
+    onRoom: () => context.push('/rooms'),
   );
 
   @override

@@ -40,6 +40,7 @@ import { feedRoutes } from "./routes-feed.js";
 import { referralRoutes } from "./routes-referrals.js";
 import { institutionRoutes } from "./routes-institutions.js";
 import { guardianRoutes } from "./routes-guardian.js";
+import { roomRoutes } from "./routes-rooms.js";
 import {
   LessonForReview,
   QuestionForReview,
@@ -1152,4 +1153,6 @@ export const routes: HmRoute[] = [
   ...institutionRoutes,
   // guardians (plan v2 Phase 7)
   ...guardianRoutes,
+  // cam study rooms and calendar feed (ADR 0016)
+  ...roomRoutes,
 ];

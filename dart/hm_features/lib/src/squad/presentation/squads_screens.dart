@@ -9,6 +9,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
 import '../application/chats_provider.dart';
+import 'rooms_screens.dart';
 
 /// Tamil Nadu's 38 districts (contract `District`).
 const tnDistricts = [
@@ -793,6 +794,23 @@ class _SquadRoomScreenState extends ConsumerState<SquadRoomScreen> {
         title:
             d.whenOrNull(data: (m) => '${(m['squad'] as Map)['name']}') ??
             'Squad',
+        actions: [
+          IconButton(
+            key: const Key('squad-rooms'),
+            tooltip: 'Study rooms',
+            icon: const Icon(Icons.videocam_outlined),
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => RoomsScreen(
+                  squadId: widget.id,
+                  squadName: d.whenOrNull(
+                    data: (m) => '${(m['squad'] as Map)['name']}',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
         appBarBottom: const TabBar(
           tabs: [
             Tab(key: Key('tab-chat'), text: 'Chat'),

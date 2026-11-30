@@ -133,6 +133,9 @@ String parameterToString(dynamic value) {
   if (value is Role) {
     return RoleTypeTransformer().encode(value).toString();
   }
+  if (value is RoomSignalKind) {
+    return RoomSignalKindTypeTransformer().encode(value).toString();
+  }
   if (value is SeatPlanStatus) {
     return SeatPlanStatusTypeTransformer().encode(value).toString();
   }

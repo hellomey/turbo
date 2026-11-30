@@ -25,6 +25,7 @@ const expected: Record<string, string[]> = {
   "no Sparks purchase and no payments": ["createOrder", "verifyPayment"],
   "no referral claim or code": ["claimReferral", "getMyReferral"],
   "no rankings opt-in and no public leaderboards": ["getWeeklyLeaderboard", "putLeaderboardOptIn", "getMyStatewideRank", "rankings"],
+  "no cam study rooms (live video and audio)": ["listRooms", "createRoom", "joinRoom", "getRoom", "listRoomSignals", "sendRoomSignal", "leaveRoom", "closeRoom", "removeRoomPeer", "reportRoom"],
 };
 
 describe("minor restrictions are enforced by PlatformGuard", () => {
@@ -51,6 +52,12 @@ describe("minor restrictions are enforced by PlatformGuard", () => {
     for (const r of feedWrites) {
       expect(isMinorBlocked(r.operationId) || safe.has(r.operationId ?? ""), `${r.operationId} must be blocked for minors or listed as safe`).toBe(true);
     }
+  });
+
+  it("every learner route of cam study rooms is blocked for minors", () => {
+    const roomRoutes = routes.filter((r) => r.tags?.includes("rooms") && r.auth === "user");
+    expect(roomRoutes.length).toBeGreaterThan(0);
+    for (const r of roomRoutes) expect(isMinorBlocked(r.operationId), r.operationId).toBe(true);
   });
 
   it("every billing purchase route is blocked for minors", () => {
