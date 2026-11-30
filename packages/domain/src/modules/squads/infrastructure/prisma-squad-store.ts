@@ -130,4 +130,24 @@ export class PrismaSquadStore implements SquadStore {
     });
     return rows.map(({ members, ...squad }) => ({ squad, visibleUserIds: members.map((m) => m.userId) }));
   }
+
+  async markRead(squadId: string, userId: string, at: Date) {
+    await this.prisma.squadMember.updateMany({ where: { squadId, userId }, data: { lastReadAt: at } });
+  }
+
+  /** At most MAX_SQUADS_PER_USER squads, so two small queries per squad. */
+  async inbox(userId: string) {
+    const rows = await this.prisma.squadMember.findMany({ where: { userId }, include: { squad: true } });
+    return Promise.all(
+      rows.map(async ({ squad, lastReadAt, joinedAt }) => {
+        const [last, unread] = await Promise.all([
+          this.prisma.chatMessage.findFirst({ where: { squadId: squad.id }, orderBy: { createdAt: "desc" } }),
+          this.prisma.chatMessage.count({
+            where: { squadId: squad.id, userId: { not: userId }, hiddenAt: null, createdAt: { gt: lastReadAt ?? joinedAt } },
+          }),
+        ]);
+        return { squad, last, unread };
+      }),
+    );
+  }
 }

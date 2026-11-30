@@ -10,6 +10,7 @@ export const FocusModule = { name: "focus" } as const;
 
 export type { FocusStore, SessionRow, TaskRow } from "./application/focus-service.js";
 export { istDay, istRange, MAX_SESSION_MINUTES } from "./application/focus-service.js";
+export { rankBoard, type RankBoard, type RankEntry, type RankPerson } from "./application/rankings.js";
 
 export interface FocusApi {
   start(userId: string, input: { subject: string; mode: "pomodoro" | "stopwatch"; plannedMinutes: number }): Promise<svc.SessionRow>;
@@ -22,6 +23,8 @@ export interface FocusApi {
   deleteTask(userId: string, id: string): Promise<{ deleted: boolean }>;
   setGoal(userId: string, minutes: number): Promise<{ dailyGoalMinutes: number }>;
   weeklyTotals(userIds: string[]): Promise<Map<string, number>>;
+  /** Finished focus seconds per user in the current IST week or month (for rankings). */
+  periodTotals(userIds: string[], period: "week" | "month"): ReturnType<typeof svc.periodTotals>;
   studyingNow(userIds: string[]): Promise<Map<string, { subject: string; startedAt: Date }>>;
 }
 
@@ -38,6 +41,7 @@ export function createFocusModule(deps: ({ prisma: PrismaClient } | { store: svc
     deleteTask: (u, id) => svc.deleteTask(d, u, id),
     setGoal: (u, m) => svc.setGoal(d, u, m),
     weeklyTotals: (ids) => svc.weeklyTotals(d, ids),
+    periodTotals: (ids, p) => svc.periodTotals(d, ids, p),
     studyingNow: (ids) => svc.studyingNow(d, ids),
   };
 }

@@ -5,11 +5,15 @@ import type { ModerationApi } from "@heymey/domain/modules/moderation";
 import { createSquadsModule } from "@heymey/domain/modules/squads";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import { FOCUS_API, MODERATION_API, PRISMA, SQUADS_API, USERS_API } from "../../platform/tokens.js";
+import { RankingsController } from "./rankings.controller.js";
 import { SquadsController } from "./squads.controller.js";
 
-/** Squads (BOLT-0133) and Study Timer (BOLT-0134). Squads file reports and check limits through moderation. */
+/**
+ * Squads (BOLT-0133), Study Timer (BOLT-0134) and Rankings (Phase 4). Squads file reports and check limits through
+ * moderation.
+ */
 @Module({
-  controllers: [SquadsController],
+  controllers: [SquadsController, RankingsController],
   providers: [
     {
       provide: SQUADS_API,

@@ -114,6 +114,27 @@ export class SquadsController {
     return { examCode, items };
   }
 
+  @Get("v1/squads/chats")
+  async chats(@Req() req: HmRequest) {
+    const r = await this.squads.chats(requireAuth(req).userId);
+    return {
+      totalUnread: r.totalUnread,
+      items: r.items.map((i) => ({
+        squadId: i.squad.id,
+        name: i.squad.name,
+        examCode: i.squad.examCode,
+        unread: i.unread,
+        last: i.last ? { ...i.last, createdAt: i.last.createdAt.toISOString() } : null,
+      })),
+    };
+  }
+
+  @Post("v1/squads/:squadId/read")
+  @HttpCode(200)
+  async read(@Req() req: HmRequest, @Param("squadId") id: string) {
+    return this.squads.markRead(requireAuth(req).userId, parse(Uuid, id));
+  }
+
   @Post("v1/squads")
   @HttpCode(200)
   async create(@Req() req: HmRequest, @Body() body: unknown) {

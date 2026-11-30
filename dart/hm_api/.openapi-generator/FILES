@@ -20,6 +20,9 @@ doc/AuditEntryView.md
 doc/AuditPage.md
 doc/AuthApi.md
 doc/BillingApi.md
+doc/ChatInbox.md
+doc/ChatInboxItemsInner.md
+doc/ChatInboxItemsInnerLast.md
 doc/ChatMessageView.md
 doc/ChatPage.md
 doc/CheckInResult.md
@@ -269,6 +272,10 @@ doc/QuestionSource.md
 doc/QuestionSourcePyq.md
 doc/Rank.md
 doc/RankChange.md
+doc/RankingEntry.md
+doc/Rankings.md
+doc/RankingsMe.md
+doc/RankingsSquadsInner.md
 doc/RazorpayWebhookAck.md
 doc/ReadinessApi.md
 doc/ReadinessBar.md
@@ -469,6 +476,9 @@ lib/model/approve_exam_change_body.dart
 lib/model/approve_exam_change_body_new_stage_date.dart
 lib/model/audit_entry_view.dart
 lib/model/audit_page.dart
+lib/model/chat_inbox.dart
+lib/model/chat_inbox_items_inner.dart
+lib/model/chat_inbox_items_inner_last.dart
 lib/model/chat_message_view.dart
 lib/model/chat_page.dart
 lib/model/check_in_result.dart
@@ -701,6 +711,10 @@ lib/model/question_source.dart
 lib/model/question_source_pyq.dart
 lib/model/rank.dart
 lib/model/rank_change.dart
+lib/model/ranking_entry.dart
+lib/model/rankings.dart
+lib/model/rankings_me.dart
+lib/model/rankings_squads_inner.dart
 lib/model/razorpay_webhook_ack.dart
 lib/model/readiness_bar.dart
 lib/model/readiness_label.dart
@@ -859,6 +873,9 @@ test/audit_entry_view_test.dart
 test/audit_page_test.dart
 test/auth_api_test.dart
 test/billing_api_test.dart
+test/chat_inbox_items_inner_last_test.dart
+test/chat_inbox_items_inner_test.dart
+test/chat_inbox_test.dart
 test/chat_message_view_test.dart
 test/chat_page_test.dart
 test/check_in_result_awarded_test.dart
@@ -1108,6 +1125,10 @@ test/question_source_test.dart
 test/question_test.dart
 test/rank_change_test.dart
 test/rank_test.dart
+test/ranking_entry_test.dart
+test/rankings_me_test.dart
+test/rankings_squads_inner_test.dart
+test/rankings_test.dart
 test/razorpay_webhook_ack_test.dart
 test/readiness_api_test.dart
 test/readiness_bar_test.dart

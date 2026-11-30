@@ -51,6 +51,10 @@ export interface EconomyProgressionApi {
   checkIn(userId: string): ReturnType<typeof progression.checkIn>;
   weeklyLeaderboard(userId: string): ReturnType<typeof progression.weeklyLeaderboard>;
   setOptIn(userId: string, optIn: boolean): ReturnType<typeof progression.setOptIn>;
+  /** Rankings (Phase 4): users who opted in to leaderboards. */
+  optedInUserIds(): Promise<string[]>;
+  /** Rankings (Phase 4): Points earned in [from, to) per user; spending never lowers it. */
+  pointsEarned(userIds: string[], from: Date, to: Date): Promise<Map<string, number>>;
   /** Subscriber for learning events (mastery.lamp_changed, exam_hall.mock_submitted). Idempotent per source event. */
   onLearningEvent(event: DomainEvent): Promise<void>;
   /**
@@ -76,6 +80,8 @@ export function createEconomyProgression(
     checkIn: (userId) => progression.checkIn(d, userId),
     weeklyLeaderboard: (userId) => progression.weeklyLeaderboard(d, userId),
     setOptIn: (userId, optIn) => progression.setOptIn(d, userId, optIn),
+    optedInUserIds: () => d.repo.optedInUserIds(),
+    pointsEarned: (ids, from, to) => d.repo.pointsEarned(ids, from, to),
     onLearningEvent: (e) => progression.onLearningEvent(d, e),
     awardTrophy: (userId, code) => progression.awardTrophy(d, userId, code),
     awardGamePoints: (a) => progression.awardGamePoints(d, a),

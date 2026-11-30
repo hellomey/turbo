@@ -80,4 +80,19 @@ export class PrismaEconomyRepository implements EconomyRepository {
       WHERE x."createdAt" >= ${from} AND x."createdAt" < ${to}
       GROUP BY x."userId" ORDER BY xp DESC, x."userId" LIMIT ${limit}`;
   }
+
+  async optedInUserIds(): Promise<string[]> {
+    const rows = await this.prisma.leaderboardOptIn.findMany({ where: { optIn: true }, select: { userId: true } });
+    return rows.map((r) => r.userId);
+  }
+
+  async pointsEarned(userIds: string[], from: Date, to: Date): Promise<Map<string, number>> {
+    if (!userIds.length) return new Map();
+    const rows = await this.prisma.pointsLedger.groupBy({
+      by: ["userId"],
+      where: { userId: { in: userIds }, delta: { gt: 0 }, createdAt: { gte: from, lt: to } },
+      _sum: { delta: true },
+    });
+    return new Map(rows.map((r) => [r.userId, r._sum.delta ?? 0]));
+  }
 }

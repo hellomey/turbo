@@ -34,6 +34,10 @@ export interface EconomyRepository {
   isOptedIn(userId: string): Promise<boolean>;
   /** XP in [from, to) summed per opted-in user, highest first. */
   weeklyXp(from: Date, to: Date, limit: number): Promise<{ userId: string; xp: number }[]>;
+  /** Users who opted in to leaderboards (the rankings audience). */
+  optedInUserIds(): Promise<string[]>;
+  /** Points earned (positive rows only; spending ignored) in [from, to) per user. */
+  pointsEarned(userIds: string[], from: Date, to: Date): Promise<Map<string, number>>;
 }
 
 /** Facts from `users`, passed in by the composition root (economy does not depend on users). */

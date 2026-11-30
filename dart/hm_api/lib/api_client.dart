@@ -210,6 +210,12 @@ class ApiClient {
           return AuditEntryView.fromJson(value);
         case 'AuditPage':
           return AuditPage.fromJson(value);
+        case 'ChatInbox':
+          return ChatInbox.fromJson(value);
+        case 'ChatInboxItemsInner':
+          return ChatInboxItemsInner.fromJson(value);
+        case 'ChatInboxItemsInnerLast':
+          return ChatInboxItemsInnerLast.fromJson(value);
         case 'ChatMessageView':
           return ChatMessageView.fromJson(value);
         case 'ChatPage':
@@ -674,6 +680,14 @@ class ApiClient {
           return Rank.fromJson(value);
         case 'RankChange':
           return RankChange.fromJson(value);
+        case 'RankingEntry':
+          return RankingEntry.fromJson(value);
+        case 'Rankings':
+          return Rankings.fromJson(value);
+        case 'RankingsMe':
+          return RankingsMe.fromJson(value);
+        case 'RankingsSquadsInner':
+          return RankingsSquadsInner.fromJson(value);
         case 'RazorpayWebhookAck':
           return RazorpayWebhookAck.fromJson(value);
         case 'ReadinessBar':
