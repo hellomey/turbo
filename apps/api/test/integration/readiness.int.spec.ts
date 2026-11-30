@@ -113,7 +113,9 @@ describe("readiness over HTTP (BOLT-0013)", () => {
     const email = "readiness-b@example.com";
     const token = await signIn(email);
     const userId = await userIdOf(email);
-    expect((await call("GET", "/v1/me/sunday-reports", { token })).json()).toEqual({ items: [], nextCursor: null });
+    // Opening the list builds last week's due report.
+    const due = SundayReportPage.parse((await call("GET", "/v1/me/sunday-reports", { token })).json()).items;
+    expect(due).toHaveLength(1);
     const body = {
       lampsLit: 2, steadyEarned: 1, goldEarned: 0, relit: 0, dimmedNow: 0, questionsAnswered: 0, accuracyPct: null, mocksTaken: 0, studyMinutes: 0,
       lines: ["This week you lit 2 lamps and earned 1 Steady step.", "This report shows your study. It does not predict your result."],
@@ -123,7 +125,7 @@ describe("readiness over HTTP (BOLT-0013)", () => {
 
     const list = await call("GET", "/v1/me/sunday-reports?limit=10", { token });
     expect(list.statusCode).toBe(200);
-    expect(SundayReportPage.parse(list.json()).items.map((i) => i.id)).toEqual([row.id]);
+    expect(SundayReportPage.parse(list.json()).items.map((i) => i.id).sort()).toEqual([due[0]?.id, row.id].sort());
     const one = await call("GET", `/v1/me/sunday-reports/${row.id}`, { token });
     expect(one.statusCode).toBe(200);
     expect(SundayReport.parse(one.json())).toMatchObject({ weekStart: "2026-11-02", tier: "short", lampsLit: 2 });

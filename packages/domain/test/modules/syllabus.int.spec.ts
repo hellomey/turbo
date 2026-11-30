@@ -44,7 +44,8 @@ describe("catalog seeder (integration)", () => {
     await seeder.run(prisma);
     expect(await counts()).toEqual(first);
     expect((await prisma.topic.findMany({ select: { id: true }, orderBy: { id: "asc" } })).map((t) => t.id)).toEqual(topicIds);
-    expect(first).toMatchObject({ exams: 5, rules: 5, subjects: 6, lessons: 4 });
+    // Shared plan v2 subjects (reasoning, quant, English, GS and the rest) are seeded alongside the TNPSC ones.
+    expect(first).toMatchObject({ exams: 5, rules: 5, subjects: 17, lessons: 4 });
     expect(first.topics).toBeGreaterThanOrEqual(18);
   });
 

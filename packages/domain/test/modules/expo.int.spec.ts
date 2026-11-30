@@ -104,7 +104,8 @@ describe("expo on Postgres", () => {
 
   it("stores how often the app was left, so only a clean pass counts for the checklist", async () => {
     const user = randomUUID();
-    const expo = module([...Array<number>(9).fill(0), 3, 3, 3, 3]);
+    // Two shuffles of 9 draws each (one per attempt), then the 4 code draws.
+    const expo = module([...Array<number>(18).fill(0), 3, 3, 3, 3]);
     expect((await pass(expo, user, 2)).stickerWithheld).toBe("left_app");
     expect((await expo.checklist(user)).steps[0]?.done).toBe(false);
     const code = (await pass(expo, user, 1)).stickerCode;

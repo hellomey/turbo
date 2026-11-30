@@ -102,10 +102,11 @@ describe("readiness on Postgres (integration)", () => {
       await prisma.sundayReport.create({ data: { userId: C, weekStart: week, tier: "short", body: { lines: [], nextWeek: null }, createdAt: new Date(Date.UTC(2026, 9, 18 + i * 7)) } });
     }
     await expect(prisma.sundayReport.create({ data: { userId: C, weekStart: "2026-10-26", tier: "short", body: {} } })).rejects.toThrow();
+    // The first page also builds last week's due report (2026-11-09) on open.
     const p1 = await readiness.listReports(C, { limit: 2 });
-    expect(p1.items.map((x) => x.weekStart)).toEqual(["2026-10-26", "2026-10-19"]);
+    expect(p1.items.map((x) => x.weekStart)).toEqual(["2026-11-09", "2026-10-26"]);
     const p2 = await readiness.listReports(C, { limit: 2, cursor: p1.nextCursor ?? "" });
-    expect(p2.items.map((x) => x.weekStart)).toEqual(["2026-10-12"]);
+    expect(p2.items.map((x) => x.weekStart)).toEqual(["2026-10-19", "2026-10-12"]);
     expect(p2.nextCursor).toBeNull();
   });
 

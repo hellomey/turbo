@@ -41,6 +41,12 @@ async function signIn(email: string): Promise<string> {
   return res.json().tokens.accessToken as string;
 }
 
+/** Saves an adult date of birth: rankings and similar routes stay closed (PROFILE_REQUIRED) until the 18+ check runs. */
+async function saveAdultProfile(token: string): Promise<void> {
+  const body = { dateOfBirth: "1998-06-15", qualification: "degree", community: "BC", pstm: false, specialCategories: [] };
+  expect((await call("PUT", "/v1/me/profile", { token, body })).statusCode).toBe(200);
+}
+
 beforeAll(async () => {
   pg = await startPostgres();
   prisma = createPrismaClient(pg.url);
@@ -99,6 +105,7 @@ describe("economy over HTTP (BOLT-0113)", () => {
   it("leaderboard is opt-in; named opted-in users appear; guests cannot join", async () => {
     const token = await signIn(`econ-${randomUUID()}@example.org`);
     expect((await call("PATCH", "/v1/me", { token, body: { nickname: "Kavi" } })).statusCode).toBe(200);
+    await saveAdultProfile(token);
     await call("POST", "/v1/me/check-in", { token });
     expect((await call("GET", "/v1/leaderboard/weekly", { token })).json()).toMatchObject({ optedIn: false });
     const opt = await call("PUT", "/v1/me/leaderboard-opt-in", { token, body: { optIn: true } });
