@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Logger, Param, Post, Req } from "@nestjs/common";
-import { RedeemStickerCodeBody, SubmitExpoChallengeBody, z } from "@heymey/contracts";
+import { RedeemStickerCodeBody, ShareExpoResultBody, SubmitExpoChallengeBody, z } from "@heymey/contracts";
 import type { AuditApi } from "@heymey/domain/modules/audit";
 import type { EconomyProgressionApi } from "@heymey/domain/modules/economy";
 import { canRedeemStickerCodes, normalizeStickerCode, type ExpoApi } from "@heymey/domain/modules/practice";
@@ -45,6 +45,27 @@ export class ExpoController {
   @Get("v1/me/sticker-code")
   mine(@Req() req: HmRequest) {
     return this.expo.myStickerCode(requireAuth(req).userId);
+  }
+
+  /** Stall checklist (D-2026-11-30-10). Issues the code on the server once both steps are done. */
+  @Get("v1/expo/checklist")
+  checklist(@Req() req: HmRequest) {
+    return this.expo.checklist(requireAuth(req).userId);
+  }
+
+  /** Posts the server-written result to the user's feed (checklist step 2). */
+  @Post("v1/expo/share-result")
+  @HttpCode(200)
+  share(@Req() req: HmRequest, @Body() body: unknown) {
+    return this.expo.shareResult(requireAuth(req).userId, parse(ShareExpoResultBody, body));
+  }
+
+  /** Desk: a code's checklist and post (display name only) before redeeming. Same roles as redeem. */
+  @Get("v1/desk/sticker-codes/:code")
+  lookup(@Req() req: HmRequest, @Param("code") code: string) {
+    const auth = requireAuth(req);
+    if (!canRedeemStickerCodes(auth.roles)) throw new DomainError("FORBIDDEN");
+    return this.expo.lookup(code);
   }
 
   /** Stall dashboard for Desk (same roles as redeem). */

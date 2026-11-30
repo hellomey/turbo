@@ -68,6 +68,18 @@ class StallScreen extends ConsumerWidget {
           subColor: DeskColors.success,
         ),
         DeskStat(
+          label: 'Challenge step done',
+          value: v('checklistChallengeDone'),
+          icon: Icons.task_alt_rounded,
+          sub: 'Passed without leaving the app',
+        ),
+        DeskStat(
+          label: 'Post step done',
+          value: v('checklistPostDone'),
+          icon: Icons.edit_note_rounded,
+          sub: 'Posted after passing',
+        ),
+        DeskStat(
           label: 'Codes issued',
           value: v('codesIssued'),
           icon: Icons.confirmation_number_outlined,

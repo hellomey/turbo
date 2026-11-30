@@ -31,6 +31,7 @@ graph LR
   practice --> content
   practice --> mastery
   practice --> billing
+  practice --> feed
   readiness --> mastery
   readiness --> practice
   readiness --> exam_hall
@@ -44,6 +45,7 @@ graph LR
   games --> liveops
   squads --> moderation
   analytics
+  feed --> moderation
   focus
   institutions --> users
   institutions --> exam_hall
@@ -56,6 +58,8 @@ graph LR
   moderation --> users
   moderation --> ai
   moderation --> audit
+  referrals --> economy
+  referrals --> users
   support --> users
   support --> billing
   support --> audit
@@ -87,7 +91,7 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`mastery`](../../packages/domain/src/modules/mastery/MODULE.md) | 2 | 90% | — | UserTopicState, TopicCheck, RingEvent, UserRank | syllabus, content |
 | [`notifications`](../../packages/domain/src/modules/notifications/MODULE.md) | 2 | 70% | — | PushToken, AlertPreference, SendLog | users, liveops |
 | [`plan`](../../packages/domain/src/modules/plan/MODULE.md) | 2 | 70% | — | Plan, PlanExam, PlanItem, StudyLog | syllabus, mastery, exams |
-| [`practice`](../../packages/domain/src/modules/practice/MODULE.md) | 2 | 70% | — | PracticeSession, PracticeAnswer, PracticeDayCounter, MistakeTally, ConceptDrill, ExpoChallenge, StickerCode | content, mastery, billing |
+| [`practice`](../../packages/domain/src/modules/practice/MODULE.md) | 2 | 70% | — | PracticeSession, PracticeAnswer, PracticeDayCounter, MistakeTally, ConceptDrill, ExpoChallenge, StickerCode | content, mastery, billing, feed |
 | [`readiness`](../../packages/domain/src/modules/readiness/MODULE.md) | 2 | 70% | — | ReadinessSnapshot, SundayReport | mastery, practice, exam-hall |
 | [`ai`](../../packages/domain/src/modules/ai/MODULE.md) | 3 | 70% | — | AiTask, AiModelRoute, AiUsage | — |
 | [`billing`](../../packages/domain/src/modules/billing/MODULE.md) | 3 | 90% | yes | Product, Purchase, Entitlement, Refund, Gift, RazorpayOrder | economy, audit |
@@ -95,9 +99,11 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`games`](../../packages/domain/src/modules/games/MODULE.md) | 3 | 90% | yes | GameRoom, GameResult, OddsConfig (versioned), League, Trophy, DailySpin, ConfidenceDuel | content, economy, liveops |
 | [`squads`](../../packages/domain/src/modules/squads/MODULE.md) | 3 | 70% | — | Squad, SquadMember, ChatMessage, SquadNudge | moderation |
 | [`analytics`](../../packages/domain/src/modules/analytics/MODULE.md) | 4 | 70% | — | AnalyticsEvent (partitioned) | — |
+| [`feed`](../../packages/domain/src/modules/feed/MODULE.md) | 4 | 80% | — | Post, PostComment, PostLike, PostSave, Follow | moderation |
 | [`focus`](../../packages/domain/src/modules/focus/MODULE.md) | 4 | 80% | — | FocusSession, StudyTask, FocusSettings | — |
 | [`institutions`](../../packages/domain/src/modules/institutions/MODULE.md) | 4 | 70% | — | Institution, Seat, Batch | users, exam-hall, readiness, audit |
 | [`liveops`](../../packages/domain/src/modules/liveops/MODULE.md) | 4 | 70% | yes | LiveEvent, FeatureFlag, EmergencySwitch | audit |
 | [`marketplace`](../../packages/domain/src/modules/marketplace/MODULE.md) | 4 | 90% | yes | Creator, CreatorItem, Payout, Publisher, Book, BookOrder | content, billing, audit |
 | [`moderation`](../../packages/domain/src/modules/moderation/MODULE.md) | 4 | 70% | yes | ModerationCase, CaseReport, Sanction, Appeal | users, ai, audit |
+| [`referrals`](../../packages/domain/src/modules/referrals/MODULE.md) | 4 | 80% | — | ReferralCode, Referral | economy, users |
 | [`support`](../../packages/domain/src/modules/support/MODULE.md) | 4 | 70% | — | Ticket, TicketMessage, SavedReply | users, billing, audit |

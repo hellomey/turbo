@@ -167,6 +167,7 @@
                   "EXPO_CHALLENGE_EXPIRED",
                   "EXPO_CHALLENGE_ALREADY_SUBMITTED",
                   "EXPO_CHALLENGE_UNAVAILABLE",
+                  "EXPO_CHALLENGE_NOT_PASSED",
                   "STICKER_CODE_NOT_FOUND",
                   "STICKER_CODE_ALREADY_REDEEMED",
                   "ROLE_NOT_ALLOWED",
@@ -5250,6 +5251,7 @@
             "enum": [
               "low_score",
               "left_app",
+              "needs_post",
               null
             ]
           },
@@ -5332,6 +5334,119 @@
           "code",
           "redeemed"
         ]
+      },
+      "ExpoChecklist": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpoChecklistStep"
+            }
+          },
+          "challenge": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "score": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passMark": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "score",
+              "total",
+              "passMark"
+            ]
+          },
+          "post": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "body": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "body",
+              "createdAt"
+            ]
+          },
+          "shareText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stickerCode": {
+            "$ref": "#/components/schemas/StickerCodeValue"
+          },
+          "redeemed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "steps",
+          "challenge",
+          "post",
+          "shareText",
+          "stickerCode",
+          "redeemed"
+        ]
+      },
+      "ExpoChecklistStep": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "challenge",
+              "post"
+            ]
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "done",
+          "detail"
+        ]
+      },
+      "ShareExpoResultBody": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
       },
       "StaffList": {
         "type": "object",
@@ -9220,6 +9335,14 @@
             "type": "integer",
             "minimum": 0
           },
+          "checklistChallengeDone": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checklistPostDone": {
+            "type": "integer",
+            "minimum": 0
+          },
           "codesRedeemed": {
             "type": "integer",
             "minimum": 0
@@ -9275,9 +9398,87 @@
           "challengesSubmitted",
           "challengesPassed",
           "codesIssued",
+          "checklistChallengeDone",
+          "checklistPostDone",
           "codesRedeemed",
           "recentRedemptions",
           "leaderboard"
+        ]
+      },
+      "StickerCodeLookup": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/StickerCodeValue"
+          },
+          "redeemed": {
+            "type": "boolean"
+          },
+          "redeemedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "challengeDone": {
+            "type": "boolean"
+          },
+          "challengeScore": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "score": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "score",
+              "total"
+            ]
+          },
+          "postDone": {
+            "type": "boolean"
+          },
+          "post": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "displayName": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "displayName",
+              "body",
+              "createdAt"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "redeemed",
+          "redeemedAt",
+          "challengeDone",
+          "challengeScore",
+          "postDone",
+          "post"
         ]
       },
       "StickerCodeRedeemed": {
@@ -17426,7 +17627,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Grade once on the server. Finishing (any score) earns the user's sticker code.",
+        "summary": "Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": true,
         "x-heymey-rate-limit": [
@@ -17550,7 +17751,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.",
+        "summary": "My sticker code, earned by finishing the stall checklist (pass the challenge, then post about it). One per person. null until earned.",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": false,
         "responses": {
@@ -17586,6 +17787,186 @@
           },
           "403": {
             "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/expo/checklist": {
+      "get": {
+        "tags": [
+          "expo"
+        ],
+        "operationId": "getExpoChecklist",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Stall checklist: challenge passed, post made, and the sticker code once both are done (issued here, on the server).",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 3600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checklist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpoChecklist"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/expo/share-result": {
+      "post": {
+        "tags": [
+          "expo"
+        ],
+        "operationId": "shareExpoResult",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Post my passed result to my feed. The server writes the text from the real score; an optional own line follows it.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 10,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareExpoResultBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checklist after posting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpoChecklist"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "EXPO_CHALLENGE_NOT_PASSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -26262,6 +26643,104 @@
           },
           "403": {
             "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/sticker-codes/{code}": {
+      "get": {
+        "tags": [
+          "expo",
+          "desk"
+        ],
+        "operationId": "lookupStickerCode",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "required": true,
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StickerCodeLookup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "STICKER_CODE_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {

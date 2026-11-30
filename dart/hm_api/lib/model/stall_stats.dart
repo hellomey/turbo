@@ -17,6 +17,8 @@ class StallStats {
     required this.challengesSubmitted,
     required this.challengesPassed,
     required this.codesIssued,
+    required this.checklistChallengeDone,
+    required this.checklistPostDone,
     required this.codesRedeemed,
     this.recentRedemptions = const [],
     this.leaderboard = const [],
@@ -35,6 +37,12 @@ class StallStats {
   int codesIssued;
 
   /// Minimum value: 0
+  int checklistChallengeDone;
+
+  /// Minimum value: 0
+  int checklistPostDone;
+
+  /// Minimum value: 0
   int codesRedeemed;
 
   List<StallStatsRecentRedemptionsInner> recentRedemptions;
@@ -47,6 +55,8 @@ class StallStats {
     other.challengesSubmitted == challengesSubmitted &&
     other.challengesPassed == challengesPassed &&
     other.codesIssued == codesIssued &&
+    other.checklistChallengeDone == checklistChallengeDone &&
+    other.checklistPostDone == checklistPostDone &&
     other.codesRedeemed == codesRedeemed &&
     _deepEquality.equals(other.recentRedemptions, recentRedemptions) &&
     _deepEquality.equals(other.leaderboard, leaderboard);
@@ -58,12 +68,14 @@ class StallStats {
     (challengesSubmitted.hashCode) +
     (challengesPassed.hashCode) +
     (codesIssued.hashCode) +
+    (checklistChallengeDone.hashCode) +
+    (checklistPostDone.hashCode) +
     (codesRedeemed.hashCode) +
     (recentRedemptions.hashCode) +
     (leaderboard.hashCode);
 
   @override
-  String toString() => 'StallStats[challengesStarted=$challengesStarted, challengesSubmitted=$challengesSubmitted, challengesPassed=$challengesPassed, codesIssued=$codesIssued, codesRedeemed=$codesRedeemed, recentRedemptions=$recentRedemptions, leaderboard=$leaderboard]';
+  String toString() => 'StallStats[challengesStarted=$challengesStarted, challengesSubmitted=$challengesSubmitted, challengesPassed=$challengesPassed, codesIssued=$codesIssued, checklistChallengeDone=$checklistChallengeDone, checklistPostDone=$checklistPostDone, codesRedeemed=$codesRedeemed, recentRedemptions=$recentRedemptions, leaderboard=$leaderboard]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -71,6 +83,8 @@ class StallStats {
       json[r'challengesSubmitted'] = this.challengesSubmitted;
       json[r'challengesPassed'] = this.challengesPassed;
       json[r'codesIssued'] = this.codesIssued;
+      json[r'checklistChallengeDone'] = this.checklistChallengeDone;
+      json[r'checklistPostDone'] = this.checklistPostDone;
       json[r'codesRedeemed'] = this.codesRedeemed;
       json[r'recentRedemptions'] = this.recentRedemptions;
       json[r'leaderboard'] = this.leaderboard;
@@ -96,6 +110,8 @@ class StallStats {
         assert(json[r'challengesSubmitted'] != null, 'Required key "StallStats[challengesSubmitted]" has a null value in JSON.');
         assert(json[r'challengesPassed'] != null, 'Required key "StallStats[challengesPassed]" has a null value in JSON.');
         assert(json[r'codesIssued'] != null, 'Required key "StallStats[codesIssued]" has a null value in JSON.');
+        assert(json[r'checklistChallengeDone'] != null, 'Required key "StallStats[checklistChallengeDone]" has a null value in JSON.');
+        assert(json[r'checklistPostDone'] != null, 'Required key "StallStats[checklistPostDone]" has a null value in JSON.');
         assert(json[r'codesRedeemed'] != null, 'Required key "StallStats[codesRedeemed]" has a null value in JSON.');
         assert(json[r'recentRedemptions'] != null, 'Required key "StallStats[recentRedemptions]" has a null value in JSON.');
         assert(json[r'leaderboard'] != null, 'Required key "StallStats[leaderboard]" has a null value in JSON.');
@@ -107,6 +123,8 @@ class StallStats {
         challengesSubmitted: mapValueOfType<int>(json, r'challengesSubmitted')!,
         challengesPassed: mapValueOfType<int>(json, r'challengesPassed')!,
         codesIssued: mapValueOfType<int>(json, r'codesIssued')!,
+        checklistChallengeDone: mapValueOfType<int>(json, r'checklistChallengeDone')!,
+        checklistPostDone: mapValueOfType<int>(json, r'checklistPostDone')!,
         codesRedeemed: mapValueOfType<int>(json, r'codesRedeemed')!,
         recentRedemptions: StallStatsRecentRedemptionsInner.listFromJson(json[r'recentRedemptions']),
         leaderboard: StallStatsLeaderboardInner.listFromJson(json[r'leaderboard']),
@@ -161,6 +179,8 @@ class StallStats {
     'challengesSubmitted',
     'challengesPassed',
     'codesIssued',
+    'checklistChallengeDone',
+    'checklistPostDone',
     'codesRedeemed',
     'recentRedemptions',
     'leaderboard',

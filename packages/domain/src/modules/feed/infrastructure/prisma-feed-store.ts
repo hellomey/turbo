@@ -42,6 +42,16 @@ export class PrismaFeedStore implements FeedStore {
     return rows.map(post);
   }
 
+  async authorPostsSince(authorIds: string[], since: Date, kinds: readonly string[]) {
+    if (!authorIds.length) return [];
+    const rows = await this.prisma.post.findMany({
+      where: { authorId: { in: authorIds }, hiddenAt: null, kind: { in: [...kinds] }, createdAt: { gte: since } },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 2000,
+    });
+    return rows.map(post);
+  }
+
   async byIds(ids: string[]) {
     if (!ids.length) return [];
     return (await this.prisma.post.findMany({ where: { id: { in: ids } } })).map(post);

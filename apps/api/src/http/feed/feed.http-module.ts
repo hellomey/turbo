@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import type { ExamsApi } from "@heymey/domain/modules/exams";
 import { createFeedModule, type Person } from "@heymey/domain/modules/feed";
@@ -7,7 +7,11 @@ import type { UsersApi } from "@heymey/domain/modules/users";
 import { EXAMS_API, FEED_API, MODERATION_API, PRISMA, USERS_API } from "../../platform/tokens.js";
 import { FeedController } from "./feed.controller.js";
 
-/** Feed (plan v2 Phase 2). People come from users (display name + avatar), the track from exams, safety from moderation. */
+/**
+ * Feed (plan v2 Phase 2). People come from users (display name + avatar), the track from exams, safety from moderation.
+ * Global: the stall checklist (expo) reads qualifying posts through FEED_API (D-2026-11-30-10).
+ */
+@Global()
 @Module({
   controllers: [FeedController],
   providers: [
@@ -37,5 +41,6 @@ import { FeedController } from "./feed.controller.js";
       },
     },
   ],
+  exports: [FEED_API],
 })
 export class FeedHttpModule {}

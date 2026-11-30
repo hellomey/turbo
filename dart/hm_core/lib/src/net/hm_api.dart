@@ -1067,6 +1067,27 @@ class HmApi {
   Future<Map<String, dynamic>> getMyStickerCode() async =>
       _map(await _get('/v1/me/sticker-code'));
 
+  /// `GET /v1/expo/checklist` (contract `ExpoChecklist`, D-2026-11-30-10): both steps, the server-written
+  /// share text and the sticker code once both steps are done (the server issues it here).
+  Future<Map<String, dynamic>> getExpoChecklist() async =>
+      _map(await _get('/v1/expo/checklist'));
+
+  /// `POST /v1/expo/share-result` (contract `ShareExpoResultBody` -> `ExpoChecklist`): posts the passed result
+  /// to my feed with an optional own [line]. Throws `EXPO_CHALLENGE_NOT_PASSED`, `VALIDATION_FAILED` or
+  /// `FEED_RESTRICTED`.
+  Future<Map<String, dynamic>> shareExpoResult({
+    String? line,
+    String? idempotencyKey,
+  }) async => _map(
+    await _call(
+      'POST',
+      '/v1/expo/share-result',
+      body: {'line': ?line},
+      idempotent: true,
+      idempotencyKey: idempotencyKey,
+    ),
+  );
+
   /// `GET /v1/desk/admin/staff` (contract `StaffList`): everyone with a Desk role. ADMIN only.
   Future<Map<String, dynamic>> listStaff() async =>
       _map(await _get('/v1/desk/admin/staff'));
@@ -1101,6 +1122,12 @@ class HmApi {
   /// `GET /v1/desk/stall` (contract `StallStats`): stall counts and this week's board. OPS, ADMIN, SUPPORT_AGENT.
   Future<Map<String, dynamic>> getStallStats() async =>
       _map(await _get('/v1/desk/stall'));
+
+  /// `GET /v1/desk/sticker-codes/{code}` (contract `StickerCodeLookup`): the code's checklist ticks and the
+  /// post by display name, before redeeming. Throws `STICKER_CODE_NOT_FOUND`.
+  Future<Map<String, dynamic>> deskLookupStickerCode(String code) async => _map(
+    await _get('/v1/desk/sticker-codes/${Uri.encodeComponent(code.trim())}'),
+  );
 
   /// `POST /v1/desk/sticker-codes/redeem` (OPS, ADMIN, SUPPORT_AGENT). Throws `STICKER_CODE_NOT_FOUND` or
   /// `STICKER_CODE_ALREADY_REDEEMED`.

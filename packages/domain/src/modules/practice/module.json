@@ -15,12 +15,14 @@
     "30/day free limit (IST day)",
     "mistake loop drills",
     "offline answers accepted once by client UUID",
-    "stall expo challenge and one sticker code per user (BOLT-0112)"
+    "stall expo challenge and one sticker code per user (BOLT-0112)",
+    "stall checklist: clean pass, then a feed post, before the sticker code (D-2026-11-30-10)"
   ],
   "dependsOn": [
     "content",
     "mastery",
-    "billing"
+    "billing",
+    "feed"
   ],
   "publishes": [
     "practice.answered"

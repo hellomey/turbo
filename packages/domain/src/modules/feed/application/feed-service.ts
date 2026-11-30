@@ -43,6 +43,8 @@ export interface FeedStore {
   /** Visible posts, newest first, before the cursor. `authors` limits to those people; `track` puts nothing first, it filters. */
   page(f: { authors: string[] | null; track: string | null; before: Cursor | null; limit: number }): Promise<PostRow[]>;
   byIds(ids: string[]): Promise<PostRow[]>;
+  /** Not hidden posts of these kinds by these authors created at or after `since`, newest first. */
+  authorPostsSince(authorIds: string[], since: Date, kinds: readonly string[]): Promise<PostRow[]>;
   like(postId: string, userId: string): Promise<boolean>;
   unlike(postId: string, userId: string): Promise<boolean>;
   save(postId: string, userId: string): Promise<boolean>;
@@ -220,8 +222,13 @@ export async function createPost(d: FeedDeps, userId: string, input: { kind: str
  * A post written by the system from a real event (lamp lit, mock submitted, study session). Opt-in by the user from
  * the result screen: nothing is posted on anyone's behalf without a tap.
  */
-export async function shareActivity(d: FeedDeps, userId: string, input: { kind: "study_log" | "milestone" | "mock_score"; body: string }) {
-  check(input.body, 280);
+export async function shareActivity(
+  d: FeedDeps,
+  userId: string,
+  input: { kind: "study_log" | "milestone" | "mock_score"; body: string },
+  max = 280,
+) {
+  check(input.body, max);
   await assertCanPost(d, userId);
   const row = await d.store.create({
     authorId: userId,
@@ -466,4 +473,40 @@ export async function moderationTarget(d: FeedDeps, kind: "post" | "post_comment
   const c = await d.store.comment(id);
   if (!c || c.hiddenAt) throw new DomainError("POST_NOT_FOUND");
   return { targetKind: kind, targetId: c.id, targetUserId: c.authorId, snapshot: c.body };
+}
+
+/**
+ * For each `{ userId, since }`, that author's newest post of one of `kinds`, created at or after `since`, with at least
+ * `minChars` characters, not deleted and not hidden by a moderator. Used by the stall checklist (D-2026-11-30-10).
+ */
+export async function latestPostsSince(
+  d: FeedDeps,
+  pairs: readonly { userId: string; since: Date }[],
+  rule: { kinds: readonly PostKind[]; minChars: number },
+): Promise<Map<string, { id: string; kind: PostKind; body: string; createdAt: Date }>> {
+  const out = new Map<string, { id: string; kind: PostKind; body: string; createdAt: Date }>();
+  if (!pairs.length) return out;
+  const since = new Map(pairs.map((p) => [p.userId, p.since]));
+  const earliest = new Date(Math.min(...pairs.map((p) => p.since.getTime())));
+  const rows = (await d.store.authorPostsSince([...since.keys()], earliest, rule.kinds)).filter((r) => {
+    const from = since.get(r.authorId);
+    return (
+      !!from &&
+      r.kind !== "repost" &&
+      !r.repostOfId &&
+      !r.hiddenAt &&
+      (rule.kinds as readonly string[]).includes(r.kind) &&
+      r.createdAt.getTime() >= from.getTime() &&
+      r.body.trim().length >= rule.minChars
+    );
+  });
+  const actioned = await d.moderation.actionedTargets("post", rows.map((r) => r.id));
+  for (const r of rows) {
+    if (actioned.has(r.id)) continue;
+    const prev = out.get(r.authorId);
+    if (!prev || prev.createdAt.getTime() < r.createdAt.getTime()) {
+      out.set(r.authorId, { id: r.id, kind: r.kind, body: r.body, createdAt: r.createdAt });
+    }
+  }
+  return out;
 }

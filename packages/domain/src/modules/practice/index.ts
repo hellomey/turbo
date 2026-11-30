@@ -36,14 +36,21 @@ export { mondayOf, trendStart, weeklyTrend, TREND_WEEKS, type AnswerDay, type Pr
 import { PrismaPracticeRepository } from "./infrastructure/prisma-practice-repository.js";
 import { PrismaExpoRepository } from "./infrastructure/prisma-expo-repository.js";
 import {
+  checklist,
+  lookupStickerCode,
   myStickerCode,
   redeemStickerCode,
+  shareResult,
   stallStats,
   startChallenge,
   submitChallenge,
   type ExpoChallengeDto,
   type ExpoChallengeResultDto,
+  type ExpoChecklistDto,
   type ExpoDeps,
+  type ExpoPosts,
+  type ShareExpoResultInput,
+  type StickerCodeLookupDto,
   type ExpoQuestions,
   type ExpoRepository,
   type MyStickerCodeDto,
@@ -131,12 +138,26 @@ export function createPracticeModule(
 }
 
 // ---------------------------------------------------------------- stall: expo challenge + sticker codes (BOLT-0112)
-export { EXPO_CONFIG, STICKER_ALPHABET, canRedeemStickerCodes, gradeExpo, newStickerCode, normalizeStickerCode } from "./domain/expo.js";
-export type { StickerReason } from "./domain/expo.js";
+export {
+  EXPO_CONFIG,
+  STICKER_ALPHABET,
+  canRedeemStickerCodes,
+  challengeStep,
+  composeShareText,
+  gradeExpo,
+  isCleanPass,
+  newStickerCode,
+  normalizeStickerCode,
+} from "./domain/expo.js";
+export type { ExpoAttempt, StickerReason } from "./domain/expo.js";
 export type {
   ExpoChallengeDto,
   ExpoChallengeRecord,
   ExpoChallengeResultDto,
+  ExpoChecklistDto,
+  ExpoPosts,
+  ShareExpoResultInput,
+  StickerCodeLookupDto,
   ExpoQuestions,
   ExpoRepository,
   MyStickerCodeDto,
@@ -151,6 +172,12 @@ export interface ExpoApi {
   startChallenge(userId: string): Promise<ExpoChallengeDto>;
   submit(userId: string, challengeId: string, body: SubmitExpoChallengeInput): Promise<ExpoChallengeResultDto>;
   myStickerCode(userId: string): Promise<MyStickerCodeDto>;
+  /** Stall checklist (D-2026-11-30-10); issues the code once both steps are done. */
+  checklist(userId: string): Promise<ExpoChecklistDto>;
+  /** Posts the server-written result to the user's feed, then returns the checklist. */
+  shareResult(userId: string, input: ShareExpoResultInput): Promise<ExpoChecklistDto>;
+  /** Staff only (same roles as redeem): a code's checklist and post, display name only. */
+  lookup(code: string): Promise<StickerCodeLookupDto>;
   /** Staff only (role checked by the caller with `canRedeemStickerCodes`). `inTx` writes the audit row. */
   redeem(staffUserId: string, code: string, inTx?: RedeemTxHook): Promise<StickerCodeRedeemedDto>;
   /** Staff only (same roles as redeem). */
@@ -165,12 +192,18 @@ export function createExpoModule(
     questions: ExpoQuestions;
     /** mastery: has the user lit (or gilded) any lamp. */
     lamps: { hasLitLamp(userId: string): Promise<boolean> };
+    /** feed: qualifying posts and the server-written share post (checklist step 2). */
+    posts: ExpoPosts;
+    /** exams + users: main exam name (share text) and display name (Desk lookup). */
+    profile: ExpoDeps["profile"];
   },
 ): ExpoApi {
   const d: ExpoDeps = {
     repo: "repository" in deps ? deps.repository : new PrismaExpoRepository(deps.prisma),
     questions: deps.questions,
     lamps: deps.lamps,
+    posts: deps.posts,
+    profile: deps.profile,
     clock: deps.clock,
     randomInt: deps.randomInt,
   };
@@ -178,6 +211,9 @@ export function createExpoModule(
     startChallenge: (userId) => startChallenge(d, userId),
     submit: (userId, id, body) => submitChallenge(d, userId, id, body),
     myStickerCode: (userId) => myStickerCode(d, userId),
+    checklist: (userId) => checklist(d, userId),
+    shareResult: (userId, input) => shareResult(d, userId, input),
+    lookup: (code) => lookupStickerCode(d, code),
     redeem: (staff, code, inTx) => redeemStickerCode(d, staff, code, inTx),
     stallStats: () => stallStats(d),
   };

@@ -1050,6 +1050,59 @@ class DeskApi {
     return null;
   }
 
+  /// Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] code (required):
+  Future<Response> lookupStickerCodeWithHttpInfo(String code,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/sticker-codes/{code}'
+      .replaceAll('{code}', code);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] code (required):
+  Future<StickerCodeLookup?> lookupStickerCode(String code,) async {
+    final response = await lookupStickerCodeWithHttpInfo(code,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StickerCodeLookup',) as StickerCodeLookup;
+    
+    }
+    return null;
+  }
+
   /// Appeals, oldest first. Role MODERATOR or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].

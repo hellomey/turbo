@@ -22,7 +22,18 @@ import { ConsentChoicesBody, ConsentNotice, ConsentState, Me, ProfileAnswers, Up
 import { EligibilityCheckBody, EligibilityResult, ExamCode, ExamDetail, ExamList, UserExams, UserExamsBody } from "./exams.js";
 import { GlossaryList, GlossaryQuery, Lesson, StudyMap } from "./study.js";
 import { studyRoutes } from "./routes-study.js";
-import { ExpoChallenge, ExpoChallengeResult, MyStickerCode, RedeemStickerCodeBody, StallStats, StickerCodeRedeemed, SubmitExpoChallengeBody } from "./expo.js";
+import {
+  ExpoChallenge,
+  ExpoChallengeResult,
+  ExpoChecklist,
+  MyStickerCode,
+  RedeemStickerCodeBody,
+  ShareExpoResultBody,
+  StallStats,
+  StickerCodeLookup,
+  StickerCodeRedeemed,
+  SubmitExpoChallengeBody,
+} from "./expo.js";
 import { gamesRoutes } from "./routes-games.js";
 import { billingRoutes } from "./routes-billing.js";
 import { feedRoutes } from "./routes-feed.js";
@@ -356,7 +367,7 @@ export const routes: HmRoute[] = [
     method: "post", path: "/v1/expo/challenge/{challengeId}/submit", tags: ["expo"], operationId: "submitExpoChallenge",
     auth: "user", idempotent: true, security: bearer,
     rateLimit: [{ scope: "user", limit: 30, windowSeconds: 3600 }],
-    summary: "Grade once on the server. Finishing (any score) earns the user's sticker code.",
+    summary: "Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).",
     request: { params: z.object({ challengeId: z.uuid() }), headers: idempotency, body: json(SubmitExpoChallengeBody) },
     responses: {
       200: { description: "Result", ...json(ExpoChallengeResult) },
@@ -366,8 +377,26 @@ export const routes: HmRoute[] = [
   {
     method: "get", path: "/v1/me/sticker-code", tags: ["expo"], operationId: "getMyStickerCode",
     auth: "user", idempotent: false, security: bearer,
-    summary: "My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.",
+    summary: "My sticker code, earned by finishing the stall checklist (pass the challenge, then post about it). One per person. null until earned.",
     responses: { 200: { description: "Code", ...json(MyStickerCode) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/expo/checklist", tags: ["expo"], operationId: "getExpoChecklist",
+    auth: "user", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 240, windowSeconds: 3600 }],
+    summary: "Stall checklist: challenge passed, post made, and the sticker code once both are done (issued here, on the server).",
+    responses: { 200: { description: "Checklist", ...json(ExpoChecklist) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/expo/share-result", tags: ["expo"], operationId: "shareExpoResult",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 10, windowSeconds: 3600 }],
+    summary: "Post my passed result to my feed. The server writes the text from the real score; an optional own line follows it.",
+    request: { headers: idempotency, body: json(ShareExpoResultBody) },
+    responses: {
+      200: { description: "Checklist after posting", ...json(ExpoChecklist) },
+      409: err("EXPO_CHALLENGE_NOT_PASSED"), ...authErrors,
+    },
   },
   {
     method: "get", path: "/v1/desk/admin/staff", tags: ["roles", "desk"], operationId: "listStaff",
@@ -1058,6 +1087,14 @@ export const routes: HmRoute[] = [
     rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
     summary: "Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.",
     responses: { 200: { description: "Counts", ...json(StallStats) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/sticker-codes/{code}", tags: ["expo", "desk"], operationId: "lookupStickerCode",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
+    summary: "Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.",
+    request: { params: z.object({ code: z.string().min(1).max(32) }) },
+    responses: { 200: { description: "Code", ...json(StickerCodeLookup) }, 404: err("STICKER_CODE_NOT_FOUND"), ...authErrors },
   },
   {
     method: "post", path: "/v1/desk/sticker-codes/redeem", tags: ["expo", "desk"], operationId: "redeemStickerCode",

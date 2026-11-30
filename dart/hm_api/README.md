@@ -132,6 +132,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**listExamChanges**](doc//DeskApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
 *DeskApi* | [**listFlags**](doc//DeskApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
 *DeskApi* | [**listStaff**](doc//DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
+*DeskApi* | [**lookupStickerCode**](doc//DeskApi.md#lookupstickercode) | **GET** /v1/desk/sticker-codes/{code} | Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
 *DeskApi* | [**moderationAppeals**](doc//DeskApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
 *DeskApi* | [**moderationCase**](doc//DeskApi.md#moderationcase) | **GET** /v1/desk/moderation/cases/{caseId} | One case with reports and the earlier cases of its author. Role MODERATOR or ADMIN.
 *DeskApi* | [**moderationCases**](doc//DeskApi.md#moderationcases) | **GET** /v1/desk/moderation/cases | Report queue: waiting, auto-flagged or done. Role MODERATOR or ADMIN.
@@ -204,11 +205,14 @@ Class | Method | HTTP request | Description
 *ExamsApi* | [**receiveSiteChange**](doc//ExamsApi.md#receivesitechange) | **POST** /v1/webhooks/changedetection | changedetection.io site-change webhook. Stores a pending change; NOTHING is sent to users (§17.5).
 *ExamsApi* | [**rejectExamChange**](doc//ExamsApi.md#rejectexamchange) | **POST** /v1/desk/exam-changes/{changeId}/reject | 
 *ExamsApi* | [**updateDeskTrack**](doc//ExamsApi.md#updatedesktrack) | **PATCH** /v1/desk/tracks/{code} | Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.
-*ExpoApi* | [**getMyStickerCode**](doc//ExpoApi.md#getmystickercode) | **GET** /v1/me/sticker-code | My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.
+*ExpoApi* | [**getExpoChecklist**](doc//ExpoApi.md#getexpochecklist) | **GET** /v1/expo/checklist | Stall checklist: challenge passed, post made, and the sticker code once both are done (issued here, on the server).
+*ExpoApi* | [**getMyStickerCode**](doc//ExpoApi.md#getmystickercode) | **GET** /v1/me/sticker-code | My sticker code, earned by finishing the stall checklist (pass the challenge, then post about it). One per person. null until earned.
 *ExpoApi* | [**getStallStats**](doc//ExpoApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
+*ExpoApi* | [**lookupStickerCode**](doc//ExpoApi.md#lookupstickercode) | **GET** /v1/desk/sticker-codes/{code} | Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
 *ExpoApi* | [**redeemStickerCode**](doc//ExpoApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
+*ExpoApi* | [**shareExpoResult**](doc//ExpoApi.md#shareexporesult) | **POST** /v1/expo/share-result | Post my passed result to my feed. The server writes the text from the real score; an optional own line follows it.
 *ExpoApi* | [**startExpoChallenge**](doc//ExpoApi.md#startexpochallenge) | **GET** /v1/expo/challenge | Start a 10-question stall challenge (guests allowed). Answers are never sent; the challenge expires in 15 minutes.
-*ExpoApi* | [**submitExpoChallenge**](doc//ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. Finishing (any score) earns the user's sticker code.
+*ExpoApi* | [**submitExpoChallenge**](doc//ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).
 *FeedApi* | [**addComment**](doc//FeedApi.md#addcomment) | **POST** /v1/posts/{postId}/comments | 
 *FeedApi* | [**createPost**](doc//FeedApi.md#createpost) | **POST** /v1/posts | Write a post, a doubt or a question. No phone numbers, emails or off-app handles.
 *FeedApi* | [**deleteComment**](doc//FeedApi.md#deletecomment) | **DELETE** /v1/comments/{commentId} | 
@@ -453,6 +457,10 @@ Class | Method | HTTP request | Description
  - [ExpoChallengeQuestionsInnerOptionsInner](doc//ExpoChallengeQuestionsInnerOptionsInner.md)
  - [ExpoChallengeResult](doc//ExpoChallengeResult.md)
  - [ExpoChallengeResultResultsInner](doc//ExpoChallengeResultResultsInner.md)
+ - [ExpoChecklist](doc//ExpoChecklist.md)
+ - [ExpoChecklistChallenge](doc//ExpoChecklistChallenge.md)
+ - [ExpoChecklistPost](doc//ExpoChecklistPost.md)
+ - [ExpoChecklistStep](doc//ExpoChecklistStep.md)
  - [FeedPage](doc//FeedPage.md)
  - [FeedPost](doc//FeedPost.md)
  - [FeedPostRepostOf](doc//FeedPostRepostOf.md)
@@ -661,6 +669,7 @@ Class | Method | HTTP request | Description
  - [SessionGranted](doc//SessionGranted.md)
  - [SetFlagBody](doc//SetFlagBody.md)
  - [SetSwitchBody](doc//SetSwitchBody.md)
+ - [ShareExpoResultBody](doc//ShareExpoResultBody.md)
  - [SharePostBody](doc//SharePostBody.md)
  - [ShowStudyingBody](doc//ShowStudyingBody.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
@@ -689,6 +698,9 @@ Class | Method | HTTP request | Description
  - [StateMockInfo](doc//StateMockInfo.md)
  - [StateMockInfoMock](doc//StateMockInfoMock.md)
  - [StatewideRank](doc//StatewideRank.md)
+ - [StickerCodeLookup](doc//StickerCodeLookup.md)
+ - [StickerCodeLookupChallengeScore](doc//StickerCodeLookupChallengeScore.md)
+ - [StickerCodeLookupPost](doc//StickerCodeLookupPost.md)
  - [StickerCodeRedeemed](doc//StickerCodeRedeemed.md)
  - [StretchPhase](doc//StretchPhase.md)
  - [StudioCounts](doc//StudioCounts.md)

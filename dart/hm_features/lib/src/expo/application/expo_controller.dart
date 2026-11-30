@@ -149,3 +149,8 @@ final expoControllerProvider =
 final stickerCodeProvider = FutureProvider.autoDispose<StickerCode>(
   (ref) => ref.watch(expoRepositoryProvider).myStickerCode(),
 );
+
+/// The stall checklist (`GET /v1/expo/checklist`, D-2026-11-30-10). Invalidate it to re-check.
+final expoChecklistProvider = FutureProvider.autoDispose<ExpoChecklist>(
+  (ref) => ref.watch(expoRepositoryProvider).checklist(),
+);

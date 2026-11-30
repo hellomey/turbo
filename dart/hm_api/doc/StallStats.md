@@ -12,6 +12,8 @@ Name | Type | Description | Notes
 **challengesSubmitted** | **int** |  | 
 **challengesPassed** | **int** |  | 
 **codesIssued** | **int** |  | 
+**checklistChallengeDone** | **int** |  | 
+**checklistPostDone** | **int** |  | 
 **codesRedeemed** | **int** |  | 
 **recentRedemptions** | [**List<StallStatsRecentRedemptionsInner>**](StallStatsRecentRedemptionsInner.md) |  | [default to const []]
 **leaderboard** | [**List<StallStatsLeaderboardInner>**](StallStatsLeaderboardInner.md) |  | [default to const []]

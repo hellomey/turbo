@@ -102,7 +102,7 @@ async function rightAnswers(questions: { id: string }[]) {
 }
 
 describe("expo challenge", () => {
-  it("guest plays 10 questions without answers, submits once and gets a sticker code", async () => {
+  it("guest plays 10 questions, passes, posts about it and then gets a sticker code (D-2026-11-30-10)", async () => {
     const token = await guest();
     expect((await call("GET", "/v1/me/sticker-code", { token })).json()).toEqual({ code: null, redeemed: false });
 
@@ -121,11 +121,18 @@ describe("expo challenge", () => {
     expect(r.statusCode).toBe(200);
     expect(r.json().total).toBe(10);
     expect(r.json().results).toHaveLength(10);
-    expect(r.json().stickerCode).toMatch(/^HM-[2-9A-HJ-NP-Z]{4}$/);
+    expect(r.json()).toMatchObject({ stickerCode: null, stickerWithheld: "needs_post" });
     // Replay with the same key returns the stored response; a new key is a second submit.
     expect((await call("POST", url, { token, body: { answers }, key })).json()).toEqual(r.json());
     expect((await call("POST", url, { token, body: { answers } })).json().error.code).toBe("EXPO_CHALLENGE_ALREADY_SUBMITTED");
-    expect((await call("GET", "/v1/me/sticker-code", { token })).json()).toEqual({ code: r.json().stickerCode, redeemed: false });
+    expect((await call("GET", "/v1/me/sticker-code", { token })).json()).toEqual({ code: null, redeemed: false });
+    const before = (await call("GET", "/v1/expo/checklist", { token })).json();
+    expect(before.steps.map((x: { done: boolean }) => x.done)).toEqual([true, false]);
+    expect(before.shareText).toMatch(/^I scored 10\/10 in the HeyMey Expo Challenge at CODISSIA\./);
+    const shared = await call("POST", "/v1/expo/share-result", { token, body: { line: "Group 4 next!" } });
+    expect(shared.statusCode).toBe(200);
+    expect(shared.json().stickerCode).toMatch(/^HM-[2-9A-HJ-NP-Z]{4}$/);
+    expect((await call("GET", "/v1/me/sticker-code", { token })).json()).toEqual({ code: shared.json().stickerCode, redeemed: false });
     const meId = (await call("GET", "/v1/me", { token })).json().id as string;
     expect(await prisma.userTrophy.count({ where: { userId: meId, code: "expo_challenge" } })).toBe(1);
 
@@ -159,15 +166,18 @@ describe("Desk redeem", () => {
   it("staff redeem once with an audit row; wrong role, unknown and reused codes are refused", async () => {
     const token = await guest();
     const c = (await call("GET", "/v1/expo/challenge", { token })).json();
-    const code = (
-      await call("POST", `/v1/expo/challenge/${c.challengeId}/submit`, { token, body: { answers: await rightAnswers(c.questions) } })
-    ).json().stickerCode as string;
+    await call("POST", `/v1/expo/challenge/${c.challengeId}/submit`, { token, body: { answers: await rightAnswers(c.questions) } });
+    const code = (await call("POST", "/v1/expo/share-result", { token, body: {} })).json().stickerCode as string;
 
     const reviewer = await deskSignIn("reviewer-sticker@heymey.app", "REVIEWER");
     expect((await call("POST", "/v1/desk/sticker-codes/redeem", { token: reviewer, body: { code } })).statusCode).toBe(403);
     expect((await call("POST", "/v1/desk/sticker-codes/redeem", { token, body: { code } })).statusCode).toBe(401); // not a Desk session
 
     const staff = await deskSignIn("support-sticker@heymey.app", "SUPPORT_AGENT");
+    expect((await call("GET", `/v1/desk/sticker-codes/${code}`, { token: reviewer })).statusCode).toBe(403);
+    const look = (await call("GET", `/v1/desk/sticker-codes/${code}`, { token: staff })).json();
+    expect(look).toMatchObject({ code, redeemed: false, challengeDone: true, postDone: true });
+    expect(look.post.body).toMatch(/^I scored/);
     const ok = await call("POST", "/v1/desk/sticker-codes/redeem", { token: staff, body: { code: ` ${code.toLowerCase()} ` } });
     expect(ok.statusCode).toBe(200);
     const stall = await call("GET", "/v1/desk/stall", { token: staff });

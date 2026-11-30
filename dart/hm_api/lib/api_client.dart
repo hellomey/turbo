@@ -398,6 +398,14 @@ class ApiClient {
           return ExpoChallengeResult.fromJson(value);
         case 'ExpoChallengeResultResultsInner':
           return ExpoChallengeResultResultsInner.fromJson(value);
+        case 'ExpoChecklist':
+          return ExpoChecklist.fromJson(value);
+        case 'ExpoChecklistChallenge':
+          return ExpoChecklistChallenge.fromJson(value);
+        case 'ExpoChecklistPost':
+          return ExpoChecklistPost.fromJson(value);
+        case 'ExpoChecklistStep':
+          return ExpoChecklistStep.fromJson(value);
         case 'FeedPage':
           return FeedPage.fromJson(value);
         case 'FeedPost':
@@ -814,6 +822,8 @@ class ApiClient {
           return SetFlagBody.fromJson(value);
         case 'SetSwitchBody':
           return SetSwitchBody.fromJson(value);
+        case 'ShareExpoResultBody':
+          return ShareExpoResultBody.fromJson(value);
         case 'SharePostBody':
           return SharePostBody.fromJson(value);
         case 'ShowStudyingBody':
@@ -870,6 +880,12 @@ class ApiClient {
           return StateMockInfoMock.fromJson(value);
         case 'StatewideRank':
           return StatewideRank.fromJson(value);
+        case 'StickerCodeLookup':
+          return StickerCodeLookup.fromJson(value);
+        case 'StickerCodeLookupChallengeScore':
+          return StickerCodeLookupChallengeScore.fromJson(value);
+        case 'StickerCodeLookupPost':
+          return StickerCodeLookupPost.fromJson(value);
         case 'StickerCodeRedeemed':
           return StickerCodeRedeemed.fromJson(value);
         case 'StretchPhase':

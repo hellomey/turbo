@@ -343,3 +343,11 @@ Decided by: founder. Recorded by: Claude.
 - D-2026-11-30-09. Product plan v2 frozen, with Mey mascot and premium gamification sections. Development runs locally on
   `dev/v2` through all phases; nothing is pushed until the last phase and end-to-end tests pass (founder instruction).
 Decided by: founder. Recorded by: Claude.
+- D-2026-11-30-10. Stall sticker checklist, amending D-2026-11-29-01. A visitor gets the sticker code only after both
+  steps: (1) pass the Expo Challenge (at least 6 of 10, leaving the app at most once) and (2) publish a post on their
+  HeyMey feed about the challenge or their study. The post counts when it is made after the first clean pass, is a
+  milestone, study log, text, doubt or question post (not a repost), has at least 20 characters and is neither deleted
+  nor hidden by a moderator. "Share my result" posts text the server writes from the real score and the user's main exam,
+  with an optional own line of up to 200 characters under the same text rules as the feed. The server checks both steps
+  before it issues a code. One code per person and one sticker per code stay as before.
+Decided by: founder. Recorded by: Claude.

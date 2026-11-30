@@ -104,6 +104,7 @@ export const ERROR_CODES = {
   EXPO_CHALLENGE_EXPIRED: "Time is up for this challenge. Please start a new one.",
   EXPO_CHALLENGE_ALREADY_SUBMITTED: "This challenge is already done.",
   EXPO_CHALLENGE_UNAVAILABLE: "The challenge is not ready yet. Please try again soon.",
+  EXPO_CHALLENGE_NOT_PASSED: "Pass the Expo Challenge first, then share your result.",
   STICKER_CODE_NOT_FOUND: "This sticker code is not valid.",
   STICKER_CODE_ALREADY_REDEEMED: "This sticker code was already used.",
   ROLE_NOT_ALLOWED: "That role cannot be given from Desk.",
