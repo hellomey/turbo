@@ -19,20 +19,42 @@ Widget _app(TokenStore tokens) => ProviderScope(
   child: const HeyMeyApp(),
 );
 
+/// The one-time story card explains Today on first open (plan v2 §4); it must be skipped before the bar is usable.
+Future<void> _skipStory(WidgetTester tester) async {
+  expect(find.text("This is Today"), findsOneWidget);
+  await tester.tap(find.byKey(const Key("story-skip")));
+  await tester.pumpAndSettle();
+  expect(find.text("This is Today"), findsNothing);
+}
+
 void main() {
-  testWidgets('signed in: the shell shows the four tabs (§10.5, BOLT-0117)', (
+  testWidgets('signed in: the bar shows Today, Map, Create, Alerts and Play, and no Me tab (plan v2 §4)', (
     tester,
   ) async {
     await tester.pumpWidget(_app(MemoryTokenStore(_tokens)));
     await tester.pumpAndSettle();
-    for (final tab in ['Today', 'Map', 'Play', 'Me']) {
+    await _skipStory(tester);
+    for (final tab in ['Today', 'Map', 'Create', 'Alerts', 'Play']) {
       expect(find.text(tab), findsWidgets);
     }
+    expect(find.text('Me'), findsNothing, reason: 'the Me tab is removed');
     expect(find.text('Open Study Map'), findsOneWidget);
 
     await tester.tap(find.text('Play'));
     await tester.pumpAndSettle();
     expect(find.text('Daily Spin'), findsOneWidget);
+  });
+
+  testWidgets('signed in: the profile photo on Today opens the side sheet', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(MemoryTokenStore(_tokens)));
+    await tester.pumpAndSettle();
+    await _skipStory(tester);
+    expect(find.byKey(const Key('sheet-profile')), findsNothing);
+    await tester.tap(find.byKey(const Key('home-avatar')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sheet-profile')), findsOneWidget);
   });
 
   testWidgets('signed out: onboarding starts with the date of birth', (
