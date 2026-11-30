@@ -1281,6 +1281,14 @@ class HmApi {
   Future<Map<String, dynamic>> checkIn() async =>
       _map(await _write('POST', '/v1/me/check-in', null));
 
+  /// `GET /v1/me/chest` (contract `ChestState` JSON): today's daily chest and its odds.
+  Future<Map<String, dynamic>> getChest() async =>
+      _map(await _get('/v1/me/chest'));
+
+  /// `POST /v1/me/chest/open` (contract `ChestState` JSON). Once per IST day; Points only.
+  Future<Map<String, dynamic>> openChest() async =>
+      _map(await _write('POST', '/v1/me/chest/open', null));
+
   /// `GET /v1/leaderboard/weekly` (contract `WeeklyLeaderboard` JSON).
   Future<Map<String, dynamic>> getWeeklyLeaderboard() async =>
       _map(await _get('/v1/leaderboard/weekly'));

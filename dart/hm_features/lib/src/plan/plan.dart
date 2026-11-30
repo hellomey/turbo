@@ -10,6 +10,7 @@ library;
 export 'application/plan_controller.dart';
 export 'data/plan_repository.dart';
 export 'domain/plan_models.dart';
+export 'domain/weekly_goals.dart';
 export 'presentation/my_plan_screen.dart';
 export 'presentation/plan_card.dart';
 export 'presentation/rank_bar.dart';
