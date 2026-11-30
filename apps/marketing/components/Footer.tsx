@@ -61,6 +61,9 @@ export default function Footer() {
             <a href="/privacy">Privacy Policy</a>
             <a href="/terms">Terms</a>
             <a href="/rules">Game Rules &amp; Odds</a>
+            <a href="/refunds">Refunds</a>
+            <a href="/community-guidelines">Community</a>
+            <a href="/contact">Contact</a>
           </nav>
           <div className="f-copy">
             © 2026 HeyMey. All rights reserved.
