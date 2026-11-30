@@ -35,6 +35,7 @@ export interface UsersApi {
   recordConsents(userId: string, body: z.infer<typeof ConsentChoicesBody>): Promise<svc.ConsentStateView>;
   // used by auth
   getById(userId: string): Promise<UserRecord | null>;
+  searchByNickname(q: string, limit: number): Promise<UserRecord[]>;
   findByEmail(email: string): Promise<UserRecord | null>;
   findOrCreateByEmail(email: string): Promise<{ user: UserRecord; created: boolean }>;
   createGuest(): Promise<UserRecord>;
@@ -67,6 +68,7 @@ export function createUsersModule(deps: UsersModuleDeps): UsersApi {
     getConsents: (id) => svc.getConsents(d, id),
     recordConsents: (id, body) => svc.recordConsents(d, id, body),
     getById: (id) => d.users.findById(id),
+    searchByNickname: (q, limit) => d.users.searchByNickname(q, limit),
     findByEmail: (email) => d.users.findByEmail(email),
     findOrCreateByEmail: (email) => svc.findOrCreateByEmail(d, email),
     createGuest: () => svc.createGuest(d),

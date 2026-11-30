@@ -26,6 +26,11 @@ import {
 } from "../../src/modules/auth/index.js";
 
 export class MemUsers implements UserRepository {
+  async searchByNickname(q: string, limit: number): Promise<UserRecord[]> {
+    const t = q.toLowerCase();
+    return [...this.rows.values()].filter((u) => !u.deletedAt && !u.isGuest && (u.nickname ?? "").toLowerCase().includes(t)).slice(0, limit);
+  }
+
   rows = new Map<string, UserRecord>();
   profiles = new Map<string, Profile>();
   constructor(private readonly clock: FakeClock) {}

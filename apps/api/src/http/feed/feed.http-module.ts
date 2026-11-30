@@ -1,0 +1,41 @@
+import { Module } from "@nestjs/common";
+import type { PrismaClient } from "@heymey/db";
+import type { ExamsApi } from "@heymey/domain/modules/exams";
+import { createFeedModule, type Person } from "@heymey/domain/modules/feed";
+import type { ModerationApi } from "@heymey/domain/modules/moderation";
+import type { UsersApi } from "@heymey/domain/modules/users";
+import { EXAMS_API, FEED_API, MODERATION_API, PRISMA, USERS_API } from "../../platform/tokens.js";
+import { FeedController } from "./feed.controller.js";
+
+/** Feed (plan v2 Phase 2). People come from users (display name + avatar), the track from exams, safety from moderation. */
+@Module({
+  controllers: [FeedController],
+  providers: [
+    {
+      provide: FEED_API,
+      inject: [PRISMA, MODERATION_API, USERS_API, EXAMS_API],
+      useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, exams: ExamsApi) => {
+        const person = (u: { id: string; nickname: string | null; avatarId: number | null }): Person => ({
+          id: u.id,
+          displayName: u.nickname?.trim() || "Learner",
+          avatarId: u.avatarId,
+        });
+        return createFeedModule({
+          prisma,
+          moderation,
+          people: {
+            people: async (ids) => {
+              const out = new Map<string, Person>();
+              const rows = await Promise.all(ids.map((id) => users.getById(id)));
+              for (const u of rows) if (u && !u.deletedAt) out.set(u.id, person(u));
+              return out;
+            },
+            search: async (q, limit) => (await users.searchByNickname(q, limit)).map(person),
+            trackOf: async (userId) => (await exams.getMyExams(userId)).main?.code ?? null,
+          },
+        });
+      },
+    },
+  ],
+})
+export class FeedHttpModule {}

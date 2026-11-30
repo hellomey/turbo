@@ -1,0 +1,59 @@
+/**
+ * Public API of the `feed` module (plan v2 Phase 2). Export use cases and types only.
+ */
+import type { PrismaClient } from "@heymey/db";
+import * as svc from "./application/feed-service.js";
+import { PrismaFeedStore } from "./infrastructure/prisma-feed-store.js";
+
+export const FeedModule = { name: "feed" } as const;
+
+export type { FeedDeps, FeedStore, Person, PostKind, PostRow, CommentRow } from "./application/feed-service.js";
+export { textProblem, USER_POST_KINDS } from "./application/feed-service.js";
+
+export interface FeedApi {
+  feed(viewer: string, q: { tab: "for_you" | "mates"; cursor?: string | null; limit: number }): ReturnType<typeof svc.feed>;
+  create(userId: string, input: { kind: string; body: string }): ReturnType<typeof svc.createPost>;
+  share(userId: string, input: { kind: "study_log" | "milestone" | "mock_score"; body: string }): ReturnType<typeof svc.shareActivity>;
+  get(viewer: string, postId: string): ReturnType<typeof svc.getPost>;
+  remove(userId: string, postId: string): Promise<{ deleted: boolean }>;
+  like(userId: string, postId: string, on: boolean): ReturnType<typeof svc.setLike>;
+  save(userId: string, postId: string, on: boolean): ReturnType<typeof svc.setSave>;
+  repost(userId: string, postId: string): ReturnType<typeof svc.repost>;
+  saved(userId: string, q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.saved>;
+  comments(viewer: string, postId: string, q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.comments>;
+  comment(userId: string, postId: string, body: string): ReturnType<typeof svc.addComment>;
+  removeComment(userId: string, commentId: string): Promise<{ deleted: boolean }>;
+  report(userId: string, target: { kind: "post" | "post_comment"; id: string }, reason: string, note: string | null): ReturnType<typeof svc.report>;
+  follow(userId: string, targetId: string, on: boolean): ReturnType<typeof svc.setFollow>;
+  profile(viewer: string, userId: string): ReturnType<typeof svc.profile>;
+  search(viewer: string, q: string): ReturnType<typeof svc.search>;
+}
+
+export function createFeedModule(
+  deps: ({ prisma: PrismaClient } | { store: svc.FeedStore }) & Omit<svc.FeedDeps, "store" | "now"> & { now?: () => Date },
+): FeedApi {
+  const d: svc.FeedDeps = {
+    store: "prisma" in deps ? new PrismaFeedStore(deps.prisma) : deps.store,
+    people: deps.people,
+    moderation: deps.moderation,
+    now: deps.now ?? (() => new Date()),
+  };
+  return {
+    feed: (v, q) => svc.feed(d, v, q),
+    create: (u, i) => svc.createPost(d, u, i),
+    share: (u, i) => svc.shareActivity(d, u, i),
+    get: (v, id) => svc.getPost(d, v, id),
+    remove: (u, id) => svc.deletePost(d, u, id),
+    like: (u, id, on) => svc.setLike(d, u, id, on),
+    save: (u, id, on) => svc.setSave(d, u, id, on),
+    repost: (u, id) => svc.repost(d, u, id),
+    saved: (u, q) => svc.saved(d, u, q),
+    comments: (v, id, q) => svc.comments(d, v, id, q),
+    comment: (u, id, b) => svc.addComment(d, u, id, b),
+    removeComment: (u, id) => svc.deleteComment(d, u, id),
+    report: (u, t, r, n) => svc.report(d, u, t, r, n),
+    follow: (u, t, on) => svc.setFollow(d, u, t, on),
+    profile: (v, u) => svc.profile(d, v, u),
+    search: (v, q) => svc.search(d, v, q),
+  };
+}

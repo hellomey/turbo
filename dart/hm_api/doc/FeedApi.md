@@ -1,0 +1,797 @@
+# hm_api.api.FeedApi
+
+## Load the API package
+```dart
+import 'package:hm_api/api.dart';
+```
+
+All URIs are relative to *https://api.heymey.app*
+
+Method | HTTP request | Description
+------------- | ------------- | -------------
+[**addComment**](FeedApi.md#addcomment) | **POST** /v1/posts/{postId}/comments | 
+[**createPost**](FeedApi.md#createpost) | **POST** /v1/posts | Write a post, a doubt or a question. No phone numbers, emails or off-app handles.
+[**deleteComment**](FeedApi.md#deletecomment) | **DELETE** /v1/comments/{commentId} | 
+[**deletePost**](FeedApi.md#deletepost) | **DELETE** /v1/posts/{postId} | 
+[**followPerson**](FeedApi.md#followperson) | **POST** /v1/people/{userId}/follow | 
+[**getFeed**](FeedApi.md#getfeed) | **GET** /v1/feed | For you (my exam track) or Mates (people I follow and me), newest first.
+[**getPost**](FeedApi.md#getpost) | **GET** /v1/posts/{postId} | 
+[**getPublicProfile**](FeedApi.md#getpublicprofile) | **GET** /v1/people/{userId} | A learner's public profile: display name, avatar, exam, counts and recent posts.
+[**likePost**](FeedApi.md#likepost) | **POST** /v1/posts/{postId}/like | 
+[**listComments**](FeedApi.md#listcomments) | **GET** /v1/posts/{postId}/comments | 
+[**mySavedPosts**](FeedApi.md#mysavedposts) | **GET** /v1/me/saved-posts | 
+[**reportPost**](FeedApi.md#reportpost) | **POST** /v1/posts/report | Report a post or comment to Desk Moderation.
+[**repost**](FeedApi.md#repost) | **POST** /v1/posts/{postId}/repost | 
+[**savePost**](FeedApi.md#savepost) | **POST** /v1/posts/{postId}/save | 
+[**search**](FeedApi.md#search) | **GET** /v1/search | Find learners by display name.
+[**sharePost**](FeedApi.md#sharepost) | **POST** /v1/posts/share | Share a real study moment (a session, a lamp, a mock score) after the learner taps Share.
+
+
+# **addComment**
+> PostComment addComment(postId, idempotencyKey, commentBody)
+
+
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final postId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final commentBody = CommentBody(); // CommentBody | 
+
+try {
+    final result = api_instance.addComment(postId, idempotencyKey, commentBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->addComment: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **postId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **commentBody** | [**CommentBody**](CommentBody.md)|  | [optional] 
+
+### Return type
+
+[**PostComment**](PostComment.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **createPost**
+> FeedPost createPost(idempotencyKey, createPostBody)
+
+Write a post, a doubt or a question. No phone numbers, emails or off-app handles.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final createPostBody = CreatePostBody(); // CreatePostBody | 
+
+try {
+    final result = api_instance.createPost(idempotencyKey, createPostBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->createPost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **createPostBody** | [**CreatePostBody**](CreatePostBody.md)|  | [optional] 
+
+### Return type
+
+[**FeedPost**](FeedPost.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deleteComment**
+> Deleted deleteComment(commentId, idempotencyKey)
+
+
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final commentId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.deleteComment(commentId, idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->deleteComment: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **commentId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**Deleted**](Deleted.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deletePost**
+> Deleted deletePost(postId, idempotencyKey)
+
+
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final postId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.deletePost(postId, idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->deletePost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **postId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**Deleted**](Deleted.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **followPerson**
+> PublicProfile followPerson(userId, idempotencyKey, toggleBody)
+
+
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final userId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final toggleBody = ToggleBody(); // ToggleBody | 
+
+try {
+    final result = api_instance.followPerson(userId, idempotencyKey, toggleBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->followPerson: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **userId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **toggleBody** | [**ToggleBody**](ToggleBody.md)|  | [optional] 
+
+### Return type
+
+[**PublicProfile**](PublicProfile.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getFeed**
+> FeedPage getFeed()
+
+For you (my exam track) or Mates (people I follow and me), newest first.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+
+try {
+    final result = api_instance.getFeed();
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->getFeed: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**FeedPage**](FeedPage.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getPost**
+> FeedPost getPost(postId)
+
+
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final postId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.getPost(postId);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->getPost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **postId** | **String**|  | 
+
+### Return type
+
+[**FeedPost**](FeedPost.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getPublicProfile**
+> PublicProfile getPublicProfile(userId)
+
+A learner's public profile: display name, avatar, exam, counts and recent posts.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final userId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.getPublicProfile(userId);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->getPublicProfile: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **userId** | **String**|  | 
+
+### Return type
+
+[**PublicProfile**](PublicProfile.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **likePost**
+> FeedPost likePost(postId, idempotencyKey, toggleBody)
+
+
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final postId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final toggleBody = ToggleBody(); // ToggleBody | 
+
+try {
+    final result = api_instance.likePost(postId, idempotencyKey, toggleBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->likePost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **postId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **toggleBody** | [**ToggleBody**](ToggleBody.md)|  | [optional] 
+
+### Return type
+
+[**FeedPost**](FeedPost.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listComments**
+> CommentPage listComments(postId)
+
+
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final postId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.listComments(postId);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->listComments: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **postId** | **String**|  | 
+
+### Return type
+
+[**CommentPage**](CommentPage.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **mySavedPosts**
+> FeedPage mySavedPosts()
+
+
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+
+try {
+    final result = api_instance.mySavedPosts();
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->mySavedPosts: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**FeedPage**](FeedPage.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **reportPost**
+> ReportedResult reportPost(idempotencyKey, reportPostBody)
+
+Report a post or comment to Desk Moderation.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final reportPostBody = ReportPostBody(); // ReportPostBody | 
+
+try {
+    final result = api_instance.reportPost(idempotencyKey, reportPostBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->reportPost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **reportPostBody** | [**ReportPostBody**](ReportPostBody.md)|  | [optional] 
+
+### Return type
+
+[**ReportedResult**](ReportedResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **repost**
+> FeedPost repost(postId, idempotencyKey)
+
+
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final postId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.repost(postId, idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->repost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **postId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**FeedPost**](FeedPost.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **savePost**
+> FeedPost savePost(postId, idempotencyKey, toggleBody)
+
+
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final postId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final toggleBody = ToggleBody(); // ToggleBody | 
+
+try {
+    final result = api_instance.savePost(postId, idempotencyKey, toggleBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->savePost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **postId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **toggleBody** | [**ToggleBody**](ToggleBody.md)|  | [optional] 
+
+### Return type
+
+[**FeedPost**](FeedPost.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **search**
+> SearchResult search()
+
+Find learners by display name.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+
+try {
+    final result = api_instance.search();
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->search: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**SearchResult**](SearchResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **sharePost**
+> FeedPost sharePost(idempotencyKey, sharePostBody)
+
+Share a real study moment (a session, a lamp, a mock score) after the learner taps Share.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final sharePostBody = SharePostBody(); // SharePostBody | 
+
+try {
+    final result = api_instance.sharePost(idempotencyKey, sharePostBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->sharePost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **sharePostBody** | [**SharePostBody**](SharePostBody.md)|  | [optional] 
+
+### Return type
+
+[**FeedPost**](FeedPost.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+

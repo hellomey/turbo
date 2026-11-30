@@ -6,14 +6,15 @@ import 'package:go_router/go_router.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:hm_features/hm_features.dart';
 
-/// The tab shell (blueprint §10.5; four tabs since BOLT-0117). Signed in, it starts the BOLT-0016 sync triggers and shows the outbox
-/// note ("Will sync when online" / "Couldn't save", §39).
+/// The tab shell (plan v2 §4): Today · Map · + · Alerts · Play. The + opens the create sheet (it is not a tab).
+/// The Me tab is gone: my photo on Today opens the profile side sheet (this Scaffold's drawer).
+/// Signed in, it starts the BOLT-0016 sync triggers and shows the outbox note (§39).
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
-  /// Four tabs, as in the approved design (BOLT-0117): Today, Map, Play, Me.
+  /// Bar items. Index 2 is the + button; branches are Today 0, Map 1, Alerts 2, Play 3.
   static const tabs = [
     HmNavItem(
       label: 'Today',
@@ -26,16 +27,26 @@ class AppShell extends ConsumerStatefulWidget {
       selectedIcon: Icons.local_fire_department_rounded,
     ),
     HmNavItem(
+      label: 'Create',
+      icon: Icons.add_circle_rounded,
+      selectedIcon: Icons.add_circle_rounded,
+    ),
+    HmNavItem(
+      label: 'Alerts',
+      icon: Icons.notifications_none_rounded,
+      selectedIcon: Icons.notifications_rounded,
+    ),
+    HmNavItem(
       label: 'Play',
       icon: Icons.casino_outlined,
       selectedIcon: Icons.casino_rounded,
     ),
-    HmNavItem(
-      label: 'Me',
-      icon: Icons.person_outline_rounded,
-      selectedIcon: Icons.person_rounded,
-    ),
   ];
+
+  static const _create = 2;
+
+  static int navIndexOf(int branch) => branch < _create ? branch : branch + 1;
+  static int branchOf(int nav) => nav < _create ? nav : nav - 1;
 
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
@@ -53,10 +64,34 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
   }
 
+  void _create(BuildContext context) => showCreateSheet(
+    context,
+    onWrite: (kind) => context.push('/compose?kind=$kind'),
+    onFocus: () => context.push('/focus'),
+    onMock: () => context.push('/exam-hall'),
+    onGroup: () => context.push('/squad'),
+  );
+
   @override
   Widget build(BuildContext context) {
     final shell = widget.shell;
     return Scaffold(
+      drawer: ProfileSideSheet(
+        links: SideSheetLinks(
+          onProfile: () => context.push('/profile'),
+          onStats: () => context.push('/focus/stats'),
+          onPlan: () => context.push('/plan'),
+          onSubscription: () => context.push('/store'),
+          onReceipts: () => context.push('/receipts'),
+          onSaved: () => context.push('/saved'),
+          onGroups: () => context.push('/squad'),
+          onTrophies: () => context.push('/leaderboard'),
+          onSettings: () => context.push('/profile'),
+          onNotifications: () => context.push('/alert-settings'),
+          onHelp: () => context.push('/help'),
+          onLogout: () => ref.read(meProvider.notifier).logout(),
+        ),
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -67,9 +102,15 @@ class _AppShellState extends ConsumerState<AppShell> {
       ),
       bottomNavigationBar: HmBottomNav(
         items: AppShell.tabs,
-        currentIndex: shell.currentIndex,
-        onSelect: (i) =>
-            shell.goBranch(i, initialLocation: i == shell.currentIndex),
+        currentIndex: AppShell.navIndexOf(shell.currentIndex),
+        onSelect: (i) {
+          if (i == AppShell._create) {
+            _create(context);
+            return;
+          }
+          final b = AppShell.branchOf(i);
+          shell.goBranch(b, initialLocation: b == shell.currentIndex);
+        },
       ),
     );
   }

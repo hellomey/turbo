@@ -25,6 +25,7 @@ import { studyRoutes } from "./routes-study.js";
 import { ExpoChallenge, ExpoChallengeResult, MyStickerCode, RedeemStickerCodeBody, StallStats, StickerCodeRedeemed, SubmitExpoChallengeBody } from "./expo.js";
 import { gamesRoutes } from "./routes-games.js";
 import { billingRoutes } from "./routes-billing.js";
+import { feedRoutes } from "./routes-feed.js";
 import {
   LessonForReview,
   QuestionForReview,
@@ -1048,4 +1049,7 @@ export const routes: HmRoute[] = [
 
   // ---------------------------------------------------------------- billing (plan v2 Phase 1)
   ...billingRoutes,
+
+  // ---------------------------------------------------------------- feed (plan v2 Phase 2)
+  ...feedRoutes,
 ];

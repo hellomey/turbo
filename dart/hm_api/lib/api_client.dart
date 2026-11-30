@@ -226,6 +226,10 @@ class ApiClient {
           return CheckoutOrder.fromJson(value);
         case 'ClientKind':
           return ClientKindTypeTransformer().decode(value);
+        case 'CommentBody':
+          return CommentBody.fromJson(value);
+        case 'CommentPage':
+          return CommentPage.fromJson(value);
         case 'Community':
           return CommunityTypeTransformer().decode(value);
         case 'ConceptDrill':
@@ -256,6 +260,8 @@ class ApiClient {
           return ContentPackList.fromJson(value);
         case 'CreateOrderBody':
           return CreateOrderBody.fromJson(value);
+        case 'CreatePostBody':
+          return CreatePostBody.fromJson(value);
         case 'CreateSquadBody':
           return CreateSquadBody.fromJson(value);
         case 'CurrentFocus':
@@ -270,6 +276,8 @@ class ApiClient {
           return DeleteAccountBody.fromJson(value);
         case 'DeleteAccountResponse':
           return DeleteAccountResponse.fromJson(value);
+        case 'Deleted':
+          return Deleted.fromJson(value);
         case 'DeskChallenge':
           return DeskChallenge.fromJson(value);
         case 'DeskPaperList':
@@ -360,6 +368,12 @@ class ApiClient {
           return ExpoChallengeResult.fromJson(value);
         case 'ExpoChallengeResultResultsInner':
           return ExpoChallengeResultResultsInner.fromJson(value);
+        case 'FeedPage':
+          return FeedPage.fromJson(value);
+        case 'FeedPost':
+          return FeedPost.fromJson(value);
+        case 'FeedPostRepostOf':
+          return FeedPostRepostOf.fromJson(value);
         case 'FinishFocusBody':
           return FinishFocusBody.fromJson(value);
         case 'FlagSet':
@@ -576,8 +590,12 @@ class ApiClient {
           return PlanItemKindTypeTransformer().decode(value);
         case 'PlanItemStatus':
           return PlanItemStatusTypeTransformer().decode(value);
+        case 'PostAuthor':
+          return PostAuthor.fromJson(value);
         case 'PostChatBody':
           return PostChatBody.fromJson(value);
+        case 'PostComment':
+          return PostComment.fromJson(value);
         case 'PracticeAnswerBody':
           return PracticeAnswerBody.fromJson(value);
         case 'PracticeAnswerResult':
@@ -594,6 +612,8 @@ class ApiClient {
           return ProductList.fromJson(value);
         case 'ProfileAnswers':
           return ProfileAnswers.fromJson(value);
+        case 'PublicProfile':
+          return PublicProfile.fromJson(value);
         case 'PurchaseView':
           return PurchaseView.fromJson(value);
         case 'PushTokenAck':
@@ -676,12 +696,16 @@ class ApiClient {
           return ReplyDeleted.fromJson(value);
         case 'ReportChatBody':
           return ReportChatBody.fromJson(value);
+        case 'ReportPostBody':
+          return ReportPostBody.fromJson(value);
         case 'ReportStatus':
           return ReportStatusTypeTransformer().decode(value);
         case 'ReportStatusBody':
           return ReportStatusBody.fromJson(value);
         case 'ReportStatusResult':
           return ReportStatusResult.fromJson(value);
+        case 'ReportedResult':
+          return ReportedResult.fromJson(value);
         case 'ResetStaffTotpBody':
           return ResetStaffTotpBody.fromJson(value);
         case 'RevealedEmail':
@@ -726,6 +750,8 @@ class ApiClient {
           return SavedReplies.fromJson(value);
         case 'SavedReply':
           return SavedReply.fromJson(value);
+        case 'SearchResult':
+          return SearchResult.fromJson(value);
         case 'SectionResult':
           return SectionResult.fromJson(value);
         case 'SentAlert':
@@ -738,6 +764,8 @@ class ApiClient {
           return SetFlagBody.fromJson(value);
         case 'SetSwitchBody':
           return SetSwitchBody.fromJson(value);
+        case 'SharePostBody':
+          return SharePostBody.fromJson(value);
         case 'ShowStudyingBody':
           return ShowStudyingBody.fromJson(value);
         case 'SiteChangeAck':
@@ -888,6 +916,8 @@ class ApiClient {
           return TodayScreen.fromJson(value);
         case 'TodayScreenRelight':
           return TodayScreenRelight.fromJson(value);
+        case 'ToggleBody':
+          return ToggleBody.fromJson(value);
         case 'TokenPair':
           return TokenPair.fromJson(value);
         case 'TopicCheck':

@@ -47,6 +47,15 @@ const toDay = (d: Date) => d.toISOString().slice(0, 10);
 export class PrismaUserRepository implements UserRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
+  async searchByNickname(q: string, limit: number): Promise<UserRecord[]> {
+    const rows = await this.prisma.user.findMany({
+      where: { deletedAt: null, isGuest: false, nickname: { contains: q, mode: "insensitive" } },
+      orderBy: { nickname: "asc" },
+      take: limit,
+    });
+    return rows.map(toRecord);
+  }
+
   async findById(id: string): Promise<UserRecord | null> {
     const u = await this.prisma.user.findUnique({ where: { id } });
     return u ? toRecord(u) : null;

@@ -77,6 +77,8 @@ export const ERROR_CODES = {
   ORDER_NOT_FOUND: "We couldn't find that order.",
   PAYMENT_GATEWAY_ERROR: "The payment service did not answer. Nothing was charged. Please try again.",
   NOT_ENOUGH_SPARKS: "You need more Sparks for this.",
+  POST_NOT_FOUND: "This post is no longer available.",
+  FEED_RESTRICTED: "You can read posts but cannot post right now. See Help for details.",
   SQUAD_NOT_FOUND: "We couldn't find that squad.",
   SQUAD_NOT_MEMBER: "Join this squad first.",
   SQUAD_FULL: "This squad is full. Try another one.",

@@ -202,6 +202,22 @@ Class | Method | HTTP request | Description
 *ExpoApi* | [**redeemStickerCode**](doc//ExpoApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
 *ExpoApi* | [**startExpoChallenge**](doc//ExpoApi.md#startexpochallenge) | **GET** /v1/expo/challenge | Start a 10-question stall challenge (guests allowed). Answers are never sent; the challenge expires in 15 minutes.
 *ExpoApi* | [**submitExpoChallenge**](doc//ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. Finishing (any score) earns the user's sticker code.
+*FeedApi* | [**addComment**](doc//FeedApi.md#addcomment) | **POST** /v1/posts/{postId}/comments | 
+*FeedApi* | [**createPost**](doc//FeedApi.md#createpost) | **POST** /v1/posts | Write a post, a doubt or a question. No phone numbers, emails or off-app handles.
+*FeedApi* | [**deleteComment**](doc//FeedApi.md#deletecomment) | **DELETE** /v1/comments/{commentId} | 
+*FeedApi* | [**deletePost**](doc//FeedApi.md#deletepost) | **DELETE** /v1/posts/{postId} | 
+*FeedApi* | [**followPerson**](doc//FeedApi.md#followperson) | **POST** /v1/people/{userId}/follow | 
+*FeedApi* | [**getFeed**](doc//FeedApi.md#getfeed) | **GET** /v1/feed | For you (my exam track) or Mates (people I follow and me), newest first.
+*FeedApi* | [**getPost**](doc//FeedApi.md#getpost) | **GET** /v1/posts/{postId} | 
+*FeedApi* | [**getPublicProfile**](doc//FeedApi.md#getpublicprofile) | **GET** /v1/people/{userId} | A learner's public profile: display name, avatar, exam, counts and recent posts.
+*FeedApi* | [**likePost**](doc//FeedApi.md#likepost) | **POST** /v1/posts/{postId}/like | 
+*FeedApi* | [**listComments**](doc//FeedApi.md#listcomments) | **GET** /v1/posts/{postId}/comments | 
+*FeedApi* | [**mySavedPosts**](doc//FeedApi.md#mysavedposts) | **GET** /v1/me/saved-posts | 
+*FeedApi* | [**reportPost**](doc//FeedApi.md#reportpost) | **POST** /v1/posts/report | Report a post or comment to Desk Moderation.
+*FeedApi* | [**repost**](doc//FeedApi.md#repost) | **POST** /v1/posts/{postId}/repost | 
+*FeedApi* | [**savePost**](doc//FeedApi.md#savepost) | **POST** /v1/posts/{postId}/save | 
+*FeedApi* | [**search**](doc//FeedApi.md#search) | **GET** /v1/search | Find learners by display name.
+*FeedApi* | [**sharePost**](doc//FeedApi.md#sharepost) | **POST** /v1/posts/share | Share a real study moment (a session, a lamp, a mock score) after the learner taps Share.
 *FocusApi* | [**addFocusTask**](doc//FocusApi.md#addfocustask) | **POST** /v1/focus/tasks | Add a planner task.
 *FocusApi* | [**currentFocus**](doc//FocusApi.md#currentfocus) | **GET** /v1/focus/current | My running focus session, if any.
 *FocusApi* | [**deleteFocusTask**](doc//FocusApi.md#deletefocustask) | **POST** /v1/focus/tasks/{taskId}/delete | Delete a planner task.
@@ -335,6 +351,8 @@ Class | Method | HTTP request | Description
  - [CheckResult](doc//CheckResult.md)
  - [CheckoutOrder](doc//CheckoutOrder.md)
  - [ClientKind](doc//ClientKind.md)
+ - [CommentBody](doc//CommentBody.md)
+ - [CommentPage](doc//CommentPage.md)
  - [Community](doc//Community.md)
  - [ConceptDrill](doc//ConceptDrill.md)
  - [ConceptDrillList](doc//ConceptDrillList.md)
@@ -350,6 +368,7 @@ Class | Method | HTTP request | Description
  - [ContentPack](doc//ContentPack.md)
  - [ContentPackList](doc//ContentPackList.md)
  - [CreateOrderBody](doc//CreateOrderBody.md)
+ - [CreatePostBody](doc//CreatePostBody.md)
  - [CreateSquadBody](doc//CreateSquadBody.md)
  - [CurrentFocus](doc//CurrentFocus.md)
  - [DailySpinResult](doc//DailySpinResult.md)
@@ -357,6 +376,7 @@ Class | Method | HTTP request | Description
  - [DailySpinStateTodaysPrize](doc//DailySpinStateTodaysPrize.md)
  - [DeleteAccountBody](doc//DeleteAccountBody.md)
  - [DeleteAccountResponse](doc//DeleteAccountResponse.md)
+ - [Deleted](doc//Deleted.md)
  - [DeskChallenge](doc//DeskChallenge.md)
  - [DeskPaperList](doc//DeskPaperList.md)
  - [DeskPaperListCounts](doc//DeskPaperListCounts.md)
@@ -402,6 +422,9 @@ Class | Method | HTTP request | Description
  - [ExpoChallengeQuestionsInnerOptionsInner](doc//ExpoChallengeQuestionsInnerOptionsInner.md)
  - [ExpoChallengeResult](doc//ExpoChallengeResult.md)
  - [ExpoChallengeResultResultsInner](doc//ExpoChallengeResultResultsInner.md)
+ - [FeedPage](doc//FeedPage.md)
+ - [FeedPost](doc//FeedPost.md)
+ - [FeedPostRepostOf](doc//FeedPostRepostOf.md)
  - [FinishFocusBody](doc//FinishFocusBody.md)
  - [FlagSet](doc//FlagSet.md)
  - [FlagsView](doc//FlagsView.md)
@@ -510,7 +533,9 @@ Class | Method | HTTP request | Description
  - [PlanItem](doc//PlanItem.md)
  - [PlanItemKind](doc//PlanItemKind.md)
  - [PlanItemStatus](doc//PlanItemStatus.md)
+ - [PostAuthor](doc//PostAuthor.md)
  - [PostChatBody](doc//PostChatBody.md)
+ - [PostComment](doc//PostComment.md)
  - [PracticeAnswerBody](doc//PracticeAnswerBody.md)
  - [PracticeAnswerResult](doc//PracticeAnswerResult.md)
  - [PracticeMode](doc//PracticeMode.md)
@@ -519,6 +544,7 @@ Class | Method | HTTP request | Description
  - [Product](doc//Product.md)
  - [ProductList](doc//ProductList.md)
  - [ProfileAnswers](doc//ProfileAnswers.md)
+ - [PublicProfile](doc//PublicProfile.md)
  - [PurchaseView](doc//PurchaseView.md)
  - [PushTokenAck](doc//PushTokenAck.md)
  - [PutAlertSettingsBody](doc//PutAlertSettingsBody.md)
@@ -560,9 +586,11 @@ Class | Method | HTTP request | Description
  - [RelightQueue](doc//RelightQueue.md)
  - [ReplyDeleted](doc//ReplyDeleted.md)
  - [ReportChatBody](doc//ReportChatBody.md)
+ - [ReportPostBody](doc//ReportPostBody.md)
  - [ReportStatus](doc//ReportStatus.md)
  - [ReportStatusBody](doc//ReportStatusBody.md)
  - [ReportStatusResult](doc//ReportStatusResult.md)
+ - [ReportedResult](doc//ReportedResult.md)
  - [ResetStaffTotpBody](doc//ResetStaffTotpBody.md)
  - [RevealedEmail](doc//RevealedEmail.md)
  - [ReviewDecision](doc//ReviewDecision.md)
@@ -585,12 +613,14 @@ Class | Method | HTTP request | Description
  - [SavedMockAnswer](doc//SavedMockAnswer.md)
  - [SavedReplies](doc//SavedReplies.md)
  - [SavedReply](doc//SavedReply.md)
+ - [SearchResult](doc//SearchResult.md)
  - [SectionResult](doc//SectionResult.md)
  - [SentAlert](doc//SentAlert.md)
  - [SentAlerts](doc//SentAlerts.md)
  - [SessionGranted](doc//SessionGranted.md)
  - [SetFlagBody](doc//SetFlagBody.md)
  - [SetSwitchBody](doc//SetSwitchBody.md)
+ - [SharePostBody](doc//SharePostBody.md)
  - [ShowStudyingBody](doc//ShowStudyingBody.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
  - [SiteChangeWebhookBody](doc//SiteChangeWebhookBody.md)
@@ -666,6 +696,7 @@ Class | Method | HTTP request | Description
  - [TicketUpdated](doc//TicketUpdated.md)
  - [TodayScreen](doc//TodayScreen.md)
  - [TodayScreenRelight](doc//TodayScreenRelight.md)
+ - [ToggleBody](doc//ToggleBody.md)
  - [TokenPair](doc//TokenPair.md)
  - [TopicCheck](doc//TopicCheck.md)
  - [TopicState](doc//TopicState.md)

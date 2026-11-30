@@ -38,6 +38,8 @@ export interface ConsentRow {
 /** Port: the users table + profile (Prisma in production, in-memory in unit tests). */
 export interface UserRepository {
   findById(id: string): Promise<UserRecord | null>;
+  /** Live (not deleted, not guest) users whose nickname contains q, case-insensitive (feed search, plan v2). */
+  searchByNickname(q: string, limit: number): Promise<UserRecord[]>;
   findByEmail(email: string): Promise<UserRecord | null>;
   /** Creates the user; if the email already exists (race), returns the existing one with created=false. */
   create(email: string): Promise<{ user: UserRecord; created: boolean }>;

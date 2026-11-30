@@ -205,6 +205,8 @@ class ErrorEnvelopeErrorCodeEnum {
   static const ORDER_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'ORDER_NOT_FOUND');
   static const PAYMENT_GATEWAY_ERROR = ErrorEnvelopeErrorCodeEnum._(r'PAYMENT_GATEWAY_ERROR');
   static const NOT_ENOUGH_SPARKS = ErrorEnvelopeErrorCodeEnum._(r'NOT_ENOUGH_SPARKS');
+  static const POST_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'POST_NOT_FOUND');
+  static const FEED_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'FEED_RESTRICTED');
   static const SQUAD_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_FOUND');
   static const SQUAD_NOT_MEMBER = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_MEMBER');
   static const SQUAD_FULL = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_FULL');
@@ -308,6 +310,8 @@ class ErrorEnvelopeErrorCodeEnum {
     ORDER_NOT_FOUND,
     PAYMENT_GATEWAY_ERROR,
     NOT_ENOUGH_SPARKS,
+    POST_NOT_FOUND,
+    FEED_RESTRICTED,
     SQUAD_NOT_FOUND,
     SQUAD_NOT_MEMBER,
     SQUAD_FULL,
@@ -446,6 +450,8 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'ORDER_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.ORDER_NOT_FOUND;
         case r'PAYMENT_GATEWAY_ERROR': return ErrorEnvelopeErrorCodeEnum.PAYMENT_GATEWAY_ERROR;
         case r'NOT_ENOUGH_SPARKS': return ErrorEnvelopeErrorCodeEnum.NOT_ENOUGH_SPARKS;
+        case r'POST_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.POST_NOT_FOUND;
+        case r'FEED_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.FEED_RESTRICTED;
         case r'SQUAD_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_FOUND;
         case r'SQUAD_NOT_MEMBER': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_MEMBER;
         case r'SQUAD_FULL': return ErrorEnvelopeErrorCodeEnum.SQUAD_FULL;

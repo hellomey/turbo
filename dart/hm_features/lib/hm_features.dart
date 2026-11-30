@@ -17,6 +17,8 @@ export 'src/current_affairs/current_affairs.dart';
 export 'src/play/play.dart';
 export 'src/squad/squad.dart';
 export 'src/store/store.dart';
+export 'src/feed/feed.dart';
+export 'src/home/home.dart';
 export 'src/progress/progress.dart';
 export 'src/profile/profile.dart';
 export 'src/wellbeing/wellbeing.dart';

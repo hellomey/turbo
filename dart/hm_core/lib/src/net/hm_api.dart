@@ -375,6 +375,98 @@ class HmApi {
     await _get('/v1/desk/payments${status == null ? '' : '?status=$status'}'),
   );
 
+  // ------------------------------------------------------------------ feed (plan v2 Phase 2)
+
+  /// `GET /v1/feed?tab=for_you|mates` (contract `FeedPage`).
+  Future<Map<String, dynamic>> feed(String tab, {String? cursor}) async => _map(
+    await _get(
+      '/v1/feed?${Uri(queryParameters: {'tab': tab, 'cursor': ?cursor}).query}',
+    ),
+  );
+
+  /// `POST /v1/posts` (contract `FeedPost`). kind: text | doubt | question.
+  Future<Map<String, dynamic>> createPost(String kind, String body) async =>
+      _map(await _write('POST', '/v1/posts', {'kind': kind, 'body': body}));
+
+  /// `POST /v1/posts/share`: a real study moment the learner chose to share.
+  Future<Map<String, dynamic>> sharePost(String kind, String body) async =>
+      _map(
+        await _write('POST', '/v1/posts/share', {'kind': kind, 'body': body}),
+      );
+
+  Future<Map<String, dynamic>> getPost(String id) async =>
+      _map(await _get('/v1/posts/${Uri.encodeComponent(id)}'));
+
+  Future<void> deletePost(String id) async =>
+      _write('DELETE', '/v1/posts/${Uri.encodeComponent(id)}', null);
+
+  Future<Map<String, dynamic>> likePost(String id, bool on) async => _map(
+    await _write('POST', '/v1/posts/${Uri.encodeComponent(id)}/like', {
+      'on': on,
+    }),
+  );
+
+  Future<Map<String, dynamic>> savePost(String id, bool on) async => _map(
+    await _write('POST', '/v1/posts/${Uri.encodeComponent(id)}/save', {
+      'on': on,
+    }),
+  );
+
+  Future<Map<String, dynamic>> repost(String id) async => _map(
+    await _write('POST', '/v1/posts/${Uri.encodeComponent(id)}/repost', null),
+  );
+
+  Future<Map<String, dynamic>> savedPosts({String? cursor}) async => _map(
+    await _get(
+      '/v1/me/saved-posts${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+    ),
+  );
+
+  Future<Map<String, dynamic>> comments(
+    String postId, {
+    String? cursor,
+  }) async => _map(
+    await _get(
+      '/v1/posts/${Uri.encodeComponent(postId)}/comments${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+    ),
+  );
+
+  Future<Map<String, dynamic>> addComment(String postId, String body) async =>
+      _map(
+        await _write(
+          'POST',
+          '/v1/posts/${Uri.encodeComponent(postId)}/comments',
+          {'body': body},
+        ),
+      );
+
+  Future<void> deleteComment(String id) async =>
+      _write('DELETE', '/v1/comments/${Uri.encodeComponent(id)}', null);
+
+  Future<void> reportPost({
+    required String targetKind,
+    required String targetId,
+    required String reason,
+    String? note,
+  }) async => _write('POST', '/v1/posts/report', {
+    'targetKind': targetKind,
+    'targetId': targetId,
+    'reason': reason,
+    'note': ?note,
+  });
+
+  Future<Map<String, dynamic>> follow(String userId, bool on) async => _map(
+    await _write('POST', '/v1/people/${Uri.encodeComponent(userId)}/follow', {
+      'on': on,
+    }),
+  );
+
+  Future<Map<String, dynamic>> publicProfile(String userId) async =>
+      _map(await _get('/v1/people/${Uri.encodeComponent(userId)}'));
+
+  Future<Map<String, dynamic>> search(String q) async =>
+      _map(await _get('/v1/search?q=${Uri.encodeQueryComponent(q)}'));
+
   // ------------------------------------------------------------------ users
 
   Future<MeInfo> getMe() async => MeInfo.fromJson(_map(await _get('/v1/me')));
