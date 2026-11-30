@@ -16,8 +16,8 @@ class GuardianHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final children = ref.watch(guardianChildrenProvider);
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Parent or guardian')),
+    return HmScreen(
+      title: 'Parent or guardian',
       body: ListView(
         padding: const EdgeInsets.all(HmSpace.lg),
         children: [
@@ -150,8 +150,8 @@ class _ApproveRequestScreenState extends ConsumerState<ApproveRequestScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final notice = ref.watch(_noticeProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Approve a request')),
+    return HmScreen(
+      title: 'Approve a request',
       body: notice.when(
         loading: () => const HmLoadingView(label: 'Loading'),
         error: (e, _) => HmErrorView(
@@ -325,8 +325,8 @@ class _ChildDashboardScreenState extends ConsumerState<ChildDashboardScreen> {
   Widget build(BuildContext context) {
     final summary = ref.watch(guardianSummaryProvider(widget.childId));
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('My child')),
+    return HmScreen(
+      title: 'My child',
       body: summary.when(
         loading: () => const HmLoadingView(label: 'Loading'),
         error: (e, _) => HmErrorView(
@@ -481,8 +481,8 @@ class _WithdrawConsentScreenState extends ConsumerState<WithdrawConsentScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Withdraw consent')),
+    return HmScreen(
+      title: 'Withdraw consent',
       body: ListView(
         padding: const EdgeInsets.all(HmSpace.lg),
         children: [

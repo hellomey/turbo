@@ -356,8 +356,8 @@ class GameRulesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final rules = ref.watch(gameRulesProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Rules & odds')),
+    return HmScreen(
+      title: 'Rules & odds',
       body: rules.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(

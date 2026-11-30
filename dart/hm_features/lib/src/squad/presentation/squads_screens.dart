@@ -181,20 +181,16 @@ class _SquadsHomeState extends ConsumerState<SquadsHome> {
     final found = ref.watch(discoverProvider(_scope));
     final ranking = ref.watch(squadRankingProvider);
     final mineList = mine.value ?? const [];
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Squads'),
-        actions: [
-          IconButton(
-            key: const Key('squads-join-code'),
-            tooltip: 'Join with a code',
-            icon: const Icon(Icons.vpn_key_outlined),
-            onPressed: _joinByCode,
-          ),
-        ],
-      ),
+    return HmScreen(
+      title: 'Squads',
+      actions: [
+        IconButton(
+          key: const Key('squads-join-code'),
+          tooltip: 'Join with a code',
+          icon: const Icon(Icons.vpn_key_outlined),
+          onPressed: _joinByCode,
+        ),
+      ],
       floatingActionButton: mineList.length < 3
           ? FloatingActionButton.extended(
               key: const Key('squads-create'),
@@ -675,12 +671,8 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Start a squad'),
-      ),
+    return HmScreen(
+      title: 'Start a squad',
       body: !_loaded
           ? const HmLoadingView()
           : ListView(
@@ -794,25 +786,19 @@ class SquadRoomScreen extends ConsumerStatefulWidget {
 class _SquadRoomScreenState extends ConsumerState<SquadRoomScreen> {
   @override
   Widget build(BuildContext context) {
-    final p = context.hm;
     final d = ref.watch(squadDetailProvider(widget.id));
     return DefaultTabController(
       length: 3,
-      child: Scaffold(
-        backgroundColor: p.background,
-        appBar: AppBar(
-          backgroundColor: p.background,
-          title: Text(
+      child: HmScreen(
+        title:
             d.whenOrNull(data: (m) => '${(m['squad'] as Map)['name']}') ??
-                'Squad',
-          ),
-          bottom: const TabBar(
-            tabs: [
-              Tab(key: Key('tab-chat'), text: 'Chat'),
-              Tab(key: Key('tab-members'), text: 'Members'),
-              Tab(key: Key('tab-about'), text: 'About'),
-            ],
-          ),
+            'Squad',
+        appBarBottom: const TabBar(
+          tabs: [
+            Tab(key: Key('tab-chat'), text: 'Chat'),
+            Tab(key: Key('tab-members'), text: 'Members'),
+            Tab(key: Key('tab-about'), text: 'About'),
+          ],
         ),
         body: d.when(
           loading: () => const HmLoadingView(),

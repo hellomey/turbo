@@ -55,12 +55,8 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
     final papers = ref.watch(papersProvider(_exam));
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Question papers'),
-      ),
+    return HmScreen(
+      title: 'Question papers',
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(papersProvider(_exam)),
         child: ListView(

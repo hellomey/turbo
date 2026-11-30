@@ -27,17 +27,12 @@ class StoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final catalogue = ref.watch(catalogueProvider);
     final sub = ref.watch(subscriptionProvider).value;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('HeyMey Pro'),
-        actions: [
-          if (onOpenReceipts != null)
-            TextButton(
-              onPressed: onOpenReceipts,
-              child: const Text('Receipts'),
-            ),
-        ],
-      ),
+    return HmScreen(
+      title: 'HeyMey Pro',
+      actions: [
+        if (onOpenReceipts != null)
+          TextButton(onPressed: onOpenReceipts, child: const Text('Receipts')),
+      ],
       body: catalogue.when(
         loading: () => const HmSkeletonList(label: 'Loading plans'),
         error: (e, _) => HmErrorView(
@@ -409,8 +404,8 @@ class ReceiptsScreen extends ConsumerWidget {
     final sub = ref.watch(subscriptionProvider);
     final invoiceIds = ref.watch(invoiceIdsProvider).value ?? const {};
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Plan and receipts')),
+    return HmScreen(
+      title: 'Plan and receipts',
       body: sub.when(
         loading: () => const HmSkeletonList(label: 'Loading receipts'),
         error: (e, _) => HmErrorView(

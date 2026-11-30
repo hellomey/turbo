@@ -22,15 +22,8 @@ class AlertSettingsScreen extends ConsumerWidget {
         ..showSnackBar(SnackBar(content: Text(msg)));
       controller.clearMessage();
     });
-    return Scaffold(
-      backgroundColor: context.hm.background,
-      appBar: AppBar(
-        backgroundColor: context.hm.background,
-        title: const Text(
-          'Alert settings',
-          style: TextStyle(fontWeight: FontWeight.w900),
-        ),
-      ),
+    return HmScreen(
+      title: 'Alert settings',
       body: settings.when(
         loading: () => const HmSkeletonList(label: 'Loading alert settings'),
         error: (e, _) => HmErrorView(

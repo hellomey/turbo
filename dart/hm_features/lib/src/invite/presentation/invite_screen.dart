@@ -13,9 +13,23 @@ class InviteScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A friend qualified while this screen was open (after a refresh): Mey celebrates the real
+    // reward. Skipped in Calm Mode, Lite Mode and with reduce motion.
+    ref.listen(myReferralProvider, (prev, next) {
+      final before = prev?.value?.qualified;
+      final after = next.value;
+      if (before != null && after != null && after.qualified > before) {
+        HmCelebration.show(
+          context,
+          kind: HmCelebrationKind.referral,
+          title: 'A friend is studying!',
+          subtitle: 'You both get ${after.rewardPoints} Points.',
+        );
+      }
+    });
     final mine = ref.watch(myReferralProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Invite friends')),
+    return HmScreen(
+      title: 'Invite friends',
       body: mine.when(
         loading: () => const HmSkeletonList(label: 'Loading your invite code'),
         error: (e, _) => HmErrorView(

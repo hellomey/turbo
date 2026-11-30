@@ -20,8 +20,8 @@ class LessonScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lesson = ref.watch(lessonProvider(topicId));
-    return Scaffold(
-      appBar: AppBar(title: const Text('Lesson')),
+    return HmScreen(
+      title: 'Lesson',
       body: lesson.when(
         loading: () => const HmSkeletonList(label: 'Loading the lesson'),
         error: (e, _) => HmErrorView(

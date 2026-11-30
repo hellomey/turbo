@@ -63,13 +63,8 @@ class StudyStatsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.hm;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('My study stats'),
-      ),
+    return HmScreen(
+      title: 'My study stats',
       body: RefreshIndicator(
         onRefresh: () async {
           ref

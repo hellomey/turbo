@@ -185,17 +185,15 @@ class _StoryReplayScreenState extends State<StoryReplayScreen> {
   Widget build(BuildContext context) {
     final scene = StoryScene.values[_i];
     final last = _i == StoryScene.values.length - 1;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('The Lamplighter'),
-        actions: [
-          TextButton(
-            key: const Key('story-replay-skip'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            child: const Text('Skip story'),
-          ),
-        ],
-      ),
+    return HmScreen(
+      title: 'The Lamplighter',
+      actions: [
+        TextButton(
+          key: const Key('story-replay-skip'),
+          onPressed: () => Navigator.of(context).maybePop(),
+          child: const Text('Skip story'),
+        ),
+      ],
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(HmSpace.lg),

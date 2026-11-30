@@ -95,7 +95,7 @@ class TodayTab extends ConsumerWidget {
       ref.listen(todayViewProvider, (prev, next) {
         final before = prev?.value?.rank.level;
         final after = next.value?.rank;
-        if (before != null && after != null && after.level > before) {
+        if (!calm && before != null && after != null && after.level > before) {
           // The full-screen level-up moment (plan v2 section 5). It skips itself in Calm Mode
           // and shows still under Lite Mode or reduce motion.
           HmLevelUp.show(

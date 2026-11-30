@@ -40,15 +40,13 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
     });
     final state = ref.watch(provider);
     final ctl = ref.read(provider.notifier);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(switch (widget.request.mode) {
-          StudyMode.pyq => 'PYQ practice',
-          StudyMode.mistakes => 'Mistake review',
-          StudyMode.drill => 'Concept drill',
-          StudyMode.practice => 'Practice',
-        }),
-      ),
+    return HmScreen(
+      title: switch (widget.request.mode) {
+        StudyMode.pyq => 'PYQ practice',
+        StudyMode.mistakes => 'Mistake review',
+        StudyMode.drill => 'Concept drill',
+        StudyMode.practice => 'Practice',
+      },
       body: state.loading
           ? const HmSkeletonList(count: 2, label: 'Loading questions')
           : state.error != null

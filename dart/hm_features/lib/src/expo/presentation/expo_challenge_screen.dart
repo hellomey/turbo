@@ -74,8 +74,8 @@ class _ExpoChallengeScreenState extends ConsumerState<ExpoChallengeScreen> {
         ..invalidate(expoChecklistProvider)
         ..invalidate(stickerCodeProvider);
     });
-    return Scaffold(
-      appBar: AppBar(title: const Text('Expo Challenge')),
+    return HmScreen(
+      title: 'Expo Challenge',
       body: SafeArea(
         child: switch (state.phase) {
           ExpoPhase.loading => const HmLoadingView(label: 'Getting questions'),

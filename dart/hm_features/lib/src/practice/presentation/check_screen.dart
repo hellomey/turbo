@@ -81,12 +81,14 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
       );
     }
     final rank = v.rankUp;
-    if (rank != null && mounted) {
-      await HmCelebration.show(
+    final calm = ref.read(meProvider).value?.calmMode ?? false;
+    if (rank != null && mounted && !calm) {
+      // The full-screen level-up moment (plan v2 section 5); Calm Mode skips it.
+      await HmLevelUp.show(
         context,
-        kind: HmCelebrationKind.rankUp,
-        title: 'New rank!',
-        subtitle: rankUpSubtitle(rank.title, rank.note),
+        title: rank.title,
+        note: rankUpSubtitle(rank.title, rank.note),
+        unlocked: ['Your new title: ${rank.title}'],
       );
     }
   }
@@ -106,8 +108,8 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
         unawaited(_celebrate(next.outcome));
       }
     });
-    return Scaffold(
-      appBar: AppBar(title: Text(StudyCopy.checkTitle(widget.request.kind))),
+    return HmScreen(
+      title: StudyCopy.checkTitle(widget.request.kind),
       body: CheckBody(
         state: state,
         kind: widget.request.kind,

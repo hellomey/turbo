@@ -14,8 +14,8 @@ class InstituteScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mine = ref.watch(myInstituteProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('My institute')),
+    return HmScreen(
+      title: 'My institute',
       body: mine.when(
         loading: () => const HmSkeletonList(label: 'Loading your institute'),
         error: (e, _) => HmErrorView(
@@ -77,9 +77,9 @@ class _MyInstituteCardState extends ConsumerState<MyInstituteCard> {
     } on Object catch (e) {
       if (!mounted) return;
       setState(() => _leaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(messageOf(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(messageOf(e))));
     }
   }
 
@@ -140,7 +140,9 @@ class _NoticeLists extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            joined ? 'What your institute sees' : 'What your institute will see',
+            joined
+                ? 'What your institute sees'
+                : 'What your institute will see',
             style: text.titleMedium,
           ),
         ),
@@ -250,7 +252,9 @@ class _JoinFlowState extends ConsumerState<_JoinFlow> {
                 header: true,
                 child: Text(
                   'Join with your institute code',
-                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
               const SizedBox(height: HmSpace.xs),
@@ -307,7 +311,9 @@ class _JoinFlowState extends ConsumerState<_JoinFlow> {
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   value: _agreed,
-                  onChanged: _busy ? null : (v) => setState(() => _agreed = v ?? false),
+                  onChanged: _busy
+                      ? null
+                      : (v) => setState(() => _agreed = v ?? false),
                   title: const Text(
                     'I agree that my institute can see these things while I am in this batch.',
                   ),
@@ -322,7 +328,9 @@ class _JoinFlowState extends ConsumerState<_JoinFlow> {
                 HmGhostButton(
                   key: const Key('institute-back'),
                   label: 'Not now',
-                  onPressed: _busy ? null : () => setState(() => _preview = null),
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() => _preview = null),
                 ),
               ],
             ),

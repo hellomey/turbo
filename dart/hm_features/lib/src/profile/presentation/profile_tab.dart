@@ -611,8 +611,8 @@ class DeleteAccountScreen extends ConsumerWidget {
     final state = ref.watch(deleteAccountProvider);
     final c = ref.read(deleteAccountProvider.notifier);
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Delete account')),
+    return HmScreen(
+      title: 'Delete account',
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: switch (state.step) {
@@ -799,8 +799,8 @@ class _SaveProgressScreenState extends ConsumerState<SaveProgressScreen> {
     final state = ref.watch(saveProgressProvider);
     final c = ref.read(saveProgressProvider.notifier);
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Save your progress')),
+    return HmScreen(
+      title: 'Save your progress',
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: switch (state.step) {

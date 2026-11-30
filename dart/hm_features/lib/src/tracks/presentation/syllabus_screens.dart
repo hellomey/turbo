@@ -22,17 +22,15 @@ class SyllabusScreen extends ConsumerWidget {
     final exam = ref.watch(mainExamCodeProvider);
     final text = Theme.of(context).textTheme;
     final p = context.hm;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Syllabus'),
-        actions: [
-          if (onChangeExams != null)
-            TextButton(
-              onPressed: onChangeExams,
-              child: const Text('Change exam'),
-            ),
-        ],
-      ),
+    return HmScreen(
+      title: 'Syllabus',
+      actions: [
+        if (onChangeExams != null)
+          TextButton(
+            onPressed: onChangeExams,
+            child: const Text('Change exam'),
+          ),
+      ],
       body: exam.when(
         loading: () => const HmSkeletonList(label: 'Loading syllabus'),
         error: (e, _) => HmErrorView(
@@ -202,20 +200,18 @@ class _ChangeExamsScreenState extends ConsumerState<ChangeExamsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('My exams'),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: HmSpace.md),
-          child: FilledButton(
-            key: const Key('exams-save'),
-            onPressed: _main == null || _saving ? null : _save,
-            child: Text(_saving ? 'Saving' : 'Save'),
-          ),
+  Widget build(BuildContext context) => HmScreen(
+    title: 'My exams',
+    actions: [
+      Padding(
+        padding: const EdgeInsets.only(right: HmSpace.md),
+        child: FilledButton(
+          key: const Key('exams-save'),
+          onPressed: _main == null || _saving ? null : _save,
+          child: Text(_saving ? 'Saving' : 'Save'),
         ),
-      ],
-    ),
+      ),
+    ],
     body: !_loaded
         ? const Center(child: CircularProgressIndicator())
         : ListView(

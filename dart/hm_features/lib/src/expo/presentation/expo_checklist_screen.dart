@@ -19,7 +19,6 @@ class ExpoChecklistScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.hm;
     final body = switch (ref.watch(expoChecklistProvider)) {
       AsyncData(:final value) => _ChecklistView(
         list: value,
@@ -37,12 +36,8 @@ class ExpoChecklistScreen extends ConsumerWidget {
       ),
       _ => const HmLoadingView(label: 'Checking your steps'),
     };
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Sticker checklist'),
-      ),
+    return HmScreen(
+      title: 'Sticker checklist',
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

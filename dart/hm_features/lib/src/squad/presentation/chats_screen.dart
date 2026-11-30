@@ -48,20 +48,16 @@ class ChatsScreen extends ConsumerWidget {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
     final inbox = ref.watch(chatInboxProvider);
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Chats'),
-        actions: [
-          IconButton(
-            key: const Key('chats-find'),
-            tooltip: 'Find squads',
-            icon: const Icon(Icons.group_add_outlined),
-            onPressed: onFindSquads,
-          ),
-        ],
-      ),
+    return HmScreen(
+      title: 'Chats',
+      actions: [
+        IconButton(
+          key: const Key('chats-find'),
+          tooltip: 'Find squads',
+          icon: const Icon(Icons.group_add_outlined),
+          onPressed: onFindSquads,
+        ),
+      ],
       body: inbox.when(
         loading: () => const HmSkeletonList(label: 'Loading your chats'),
         error: (e, _) => HmErrorView(

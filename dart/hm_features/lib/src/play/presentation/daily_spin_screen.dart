@@ -248,34 +248,23 @@ class _DailySpinScreenState extends ConsumerState<DailySpinScreen>
   @override
   Widget build(BuildContext context) {
     final spin = ref.watch(dailySpinProvider);
-    final p = context.hm;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        centerTitle: true,
-        title: const Text(
-          'Daily Spin',
-          style: TextStyle(fontWeight: FontWeight.w900),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: HmSpace.md),
-            child: ActionChip(
-              key: const Key('spin-rules'),
-              label: const Text('Rules'),
-              shape: const StadiumBorder(),
-              side: BorderSide.none,
-              backgroundColor: HmTint.cream,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const GameRulesScreen(),
-                ),
-              ),
+    return HmScreen(
+      title: 'Daily Spin',
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: HmSpace.md),
+          child: ActionChip(
+            key: const Key('spin-rules'),
+            label: const Text('Rules'),
+            shape: const StadiumBorder(),
+            side: BorderSide.none,
+            backgroundColor: HmTint.cream,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const GameRulesScreen()),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
       body: spin.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
