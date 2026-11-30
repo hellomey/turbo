@@ -116,6 +116,12 @@ async function assertCanPost(d: FeedDeps, userId: string) {
   if (limits.some((l) => l.kind === "suspend" || l.kind === "mute")) throw new DomainError("FEED_RESTRICTED");
 }
 
+/** A suspended account cannot act on others (likes, follows): those reach other people as notifications and counts. */
+async function assertNotSuspended(d: FeedDeps, userId: string) {
+  const limits = await d.moderation.activeRestrictions(userId);
+  if (limits.some((l) => l.kind === "suspend")) throw new DomainError("FEED_RESTRICTED");
+}
+
 function check(body: string, max: number) {
   const problem = textProblem(body, max);
   if (problem) throw new DomainError("VALIDATION_FAILED", { field: "body", reason: problem });
@@ -250,6 +256,7 @@ export async function deletePost(d: FeedDeps, userId: string, postId: string) {
 
 export async function setLike(d: FeedDeps, userId: string, postId: string, on: boolean) {
   await visible(d, postId);
+  if (on) await assertNotSuspended(d, userId);
   if (on) await d.store.like(postId, userId);
   else await d.store.unlike(postId, userId);
   return getPost(d, userId, postId);
@@ -379,6 +386,7 @@ export async function setFollow(d: FeedDeps, userId: string, targetId: string, o
   if (targetId === userId) throw new DomainError("VALIDATION_FAILED", { field: "userId" });
   const people = await d.people.people([targetId]);
   if (!people.has(targetId)) throw new DomainError("USER_NOT_FOUND");
+  if (on) await assertNotSuspended(d, userId);
   if (on) await d.store.follow(userId, targetId);
   else await d.store.unfollow(userId, targetId);
   return profile(d, userId, targetId);
