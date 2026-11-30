@@ -779,6 +779,14 @@ class HmApi {
   Future<Map<String, dynamic>> getPracticeUsage() async =>
       _map(await _get('/v1/me/practice/usage'));
 
+  /// `GET /v1/me/practice/trend` (contract `PracticeTrend` JSON): 8 IST weeks, oldest first.
+  Future<Map<String, dynamic>> getPracticeTrend() async =>
+      _map(await _get('/v1/me/practice/trend'));
+
+  /// `GET /v1/me/mock-attempts` (contract `MockAttemptPage` JSON), newest first.
+  Future<Map<String, dynamic>> listMyMockAttempts({String? cursor}) async =>
+      _map(await _get('/v1/me/mock-attempts${_query({'cursor': cursor})}'));
+
   /// `GET /v1/me/mistakes` (contract `MistakePage` JSON).
   Future<Map<String, dynamic>> listMyMistakes({String? cursor}) async => _map(
     await _get(
