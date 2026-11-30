@@ -114,6 +114,10 @@ export const ERROR_CODES = {
   GUEST_NOT_ALLOWED: "Sign in with your email to use this.",
   PURCHASE_NOT_VERIFIED: "We couldn't confirm this payment yet. If money was taken, we will add your purchase or refund you.",
   SPENDING_LIMIT_REACHED: "This is over the spending limit you set.",
+  REFERRAL_CODE_NOT_FOUND: "That invite code is not right. Please check it with your friend.",
+  REFERRAL_ALREADY_CLAIMED: "You have already used an invite code.",
+  REFERRAL_OWN_CODE: "That is your own invite code. Share it with a friend instead.",
+  REFERRAL_CLAIM_CLOSED: "Invite codes can only be used in your first 14 days on HeyMey.",
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

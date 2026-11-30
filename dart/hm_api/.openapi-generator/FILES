@@ -30,6 +30,8 @@ doc/CheckInResultAwarded.md
 doc/CheckKind.md
 doc/CheckResult.md
 doc/CheckoutOrder.md
+doc/ClaimReferralBody.md
+doc/ClaimReferralResult.md
 doc/ClientKind.md
 doc/CommentBody.md
 doc/CommentPage.md
@@ -140,6 +142,7 @@ doc/GrantStaffRoleBody.md
 doc/GuestSessionBody.md
 doc/HealthResponse.md
 doc/InternalApi.md
+doc/InviteStatus.md
 doc/JoinSquadBody.md
 doc/KnownPapers.md
 doc/LampRing.md
@@ -193,6 +196,9 @@ doc/ModUserRecord.md
 doc/ModUserRecordUser.md
 doc/ModerationApi.md
 doc/MyProgress.md
+doc/MyReferral.md
+doc/MyReferralInvitedBy.md
+doc/MyReferralInvitesInner.md
 doc/MySanctions.md
 doc/MySanctionsItemsInner.md
 doc/MyStickerCode.md
@@ -285,6 +291,7 @@ doc/ReadinessMeterCoverage.md
 doc/ReadinessTrend.md
 doc/ReadinessTrendPointsInner.md
 doc/RedeemStickerCodeBody.md
+doc/ReferralsApi.md
 doc/RefreshBody.md
 doc/RegisterPushTokenBody.md
 doc/RejectExamChangeBody.md
@@ -447,6 +454,7 @@ lib/api/plan_api.dart
 lib/api/platform_api.dart
 lib/api/practice_api.dart
 lib/api/readiness_api.dart
+lib/api/referrals_api.dart
 lib/api/roles_api.dart
 lib/api/squads_api.dart
 lib/api/support_api.dart
@@ -486,6 +494,8 @@ lib/model/check_in_result_awarded.dart
 lib/model/check_kind.dart
 lib/model/check_result.dart
 lib/model/checkout_order.dart
+lib/model/claim_referral_body.dart
+lib/model/claim_referral_result.dart
 lib/model/client_kind.dart
 lib/model/comment_body.dart
 lib/model/comment_page.dart
@@ -586,6 +596,7 @@ lib/model/graded_answer.dart
 lib/model/grant_staff_role_body.dart
 lib/model/guest_session_body.dart
 lib/model/health_response.dart
+lib/model/invite_status.dart
 lib/model/join_squad_body.dart
 lib/model/known_papers.dart
 lib/model/lamp_ring.dart
@@ -637,6 +648,9 @@ lib/model/mod_summary.dart
 lib/model/mod_user_record.dart
 lib/model/mod_user_record_user.dart
 lib/model/my_progress.dart
+lib/model/my_referral.dart
+lib/model/my_referral_invited_by.dart
+lib/model/my_referral_invites_inner.dart
 lib/model/my_sanctions.dart
 lib/model/my_sanctions_items_inner.dart
 lib/model/my_sticker_code.dart
@@ -883,6 +897,8 @@ test/check_in_result_test.dart
 test/check_kind_test.dart
 test/check_result_test.dart
 test/checkout_order_test.dart
+test/claim_referral_body_test.dart
+test/claim_referral_result_test.dart
 test/client_kind_test.dart
 test/comment_body_test.dart
 test/comment_page_test.dart
@@ -993,6 +1009,7 @@ test/grant_staff_role_body_test.dart
 test/guest_session_body_test.dart
 test/health_response_test.dart
 test/internal_api_test.dart
+test/invite_status_test.dart
 test/join_squad_body_test.dart
 test/known_papers_test.dart
 test/lamp_ring_test.dart
@@ -1046,6 +1063,9 @@ test/mod_user_record_test.dart
 test/mod_user_record_user_test.dart
 test/moderation_api_test.dart
 test/my_progress_test.dart
+test/my_referral_invited_by_test.dart
+test/my_referral_invites_inner_test.dart
+test/my_referral_test.dart
 test/my_sanctions_items_inner_test.dart
 test/my_sanctions_test.dart
 test/my_sticker_code_test.dart
@@ -1138,6 +1158,7 @@ test/readiness_meter_test.dart
 test/readiness_trend_points_inner_test.dart
 test/readiness_trend_test.dart
 test/redeem_sticker_code_body_test.dart
+test/referrals_api_test.dart
 test/refresh_body_test.dart
 test/register_push_token_body_test.dart
 test/reject_exam_change_body_test.dart

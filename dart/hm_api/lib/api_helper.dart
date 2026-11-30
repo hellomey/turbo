@@ -79,6 +79,9 @@ String parameterToString(dynamic value) {
   if (value is ExamChangeStatus) {
     return ExamChangeStatusTypeTransformer().encode(value).toString();
   }
+  if (value is InviteStatus) {
+    return InviteStatusTypeTransformer().encode(value).toString();
+  }
   if (value is MockKind) {
     return MockKindTypeTransformer().encode(value).toString();
   }

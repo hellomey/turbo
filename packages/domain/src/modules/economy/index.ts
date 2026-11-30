@@ -19,6 +19,8 @@ export {
   assertGameReward,
   assertSparksSource,
   assertPointsReason,
+  assertReferralReward,
+  REFERRAL_REWARD_POINTS,
   POINTS_REASON_PREFIXES,
   remainingEarnedSparks,
 } from "./domain/firewall.js";
@@ -64,6 +66,10 @@ export interface EconomyProgressionApi {
   awardTrophy(userId: string, code: TrophyCode): Promise<boolean>;
   /** Games -> economy firewall API: Points only, positive integer, idempotent per sourceKey. false = already credited. */
   awardGamePoints(a: { userId: string; game: string; amount: number; sourceKey: string }): Promise<boolean>;
+  /** Referrals -> economy firewall API: Points only, 1..REFERRAL_REWARD_POINTS, idempotent per (referral, user). */
+  awardReferralPoints(a: { userId: string; referralId: string; amount: number }): Promise<boolean>;
+  /** Distinct IST days with learning XP (check-in excluded). */
+  studyDays(userId: string): Promise<number>;
 }
 
 export function createEconomyProgression(
@@ -85,6 +91,8 @@ export function createEconomyProgression(
     onLearningEvent: (e) => progression.onLearningEvent(d, e),
     awardTrophy: (userId, code) => progression.awardTrophy(d, userId, code),
     awardGamePoints: (a) => progression.awardGamePoints(d, a),
+    awardReferralPoints: (a) => progression.awardReferralPoints(d, a),
+    studyDays: (u) => progression.studyDays(d, u),
   };
 }
 

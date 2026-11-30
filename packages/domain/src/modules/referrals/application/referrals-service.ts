@@ -1,0 +1,177 @@
+import { randomInt } from "node:crypto";
+import type { MyReferral } from "@heymey/contracts";
+import { DomainError } from "../../../shared/errors.js";
+import { istDayKey, type Clock } from "../../../shared/index.js";
+
+/**
+ * Invite friends (plan v2 Phase 4). A learner shares a short code; a friend uses it once, in their first 14 days.
+ * When the friend has studied on 3 different IST days, both get 100 Points. Points buy cosmetics and are never money:
+ * rewards go through the economy firewall API only (FW-030). No job: qualification is checked when either side opens
+ * their referral page and when the code is claimed.
+ */
+export const REFERRAL_RULES = {
+  rewardPoints: 100,
+  daysToQualify: 3,
+  /** Rewarded invites per referrer per IST month. Friends past the cap are still paid; the referrer is paid later. */
+  monthlyCap: 20,
+  claimWindowDays: 14,
+} as const;
+
+/** No 0/O, 1/I/L: easy to read aloud and type. */
+export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const CODE_LENGTH = 7;
+export const INVITE_LINK_BASE = "https://heymey.app/try?ref=";
+
+export function generateInviteCode(): string {
+  let s = "";
+  for (let i = 0; i < CODE_LENGTH; i++) s += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
+  return s;
+}
+
+export interface ReferralRow {
+  id: string;
+  referrerId: string;
+  inviteeId: string;
+  code: string;
+  claimedAt: Date;
+  qualifiedAt: Date | null;
+  inviteeRewardedAt: Date | null;
+  referrerRewardedAt: Date | null;
+  referrerRewardMonth: string | null;
+}
+
+export interface ReferralStore {
+  codeOf(userId: string): Promise<string | null>;
+  /** false = the code is taken by someone else (try another). Keeps an existing code for this user. */
+  saveCode(userId: string, code: string): Promise<boolean>;
+  ownerOf(code: string): Promise<string | null>;
+  /** null = this invitee already has a referrer. */
+  create(r: { referrerId: string; inviteeId: string; code: string; claimedAt: Date }): Promise<ReferralRow | null>;
+  byInvitee(inviteeId: string): Promise<ReferralRow | null>;
+  byReferrer(referrerId: string): Promise<ReferralRow[]>;
+  referrerRewardsIn(referrerId: string, month: string): Promise<number>;
+  update(id: string, patch: Partial<Pick<ReferralRow, "qualifiedAt" | "inviteeRewardedAt" | "referrerRewardedAt" | "referrerRewardMonth">>): Promise<void>;
+}
+
+/** Facts from `users`, passed in by the composition root. */
+export interface ReferralPeoplePort {
+  account(userId: string): Promise<{ isGuest: boolean; createdAt: Date } | null>;
+}
+
+/** Facts from `economy` (distinct IST days with learning XP). */
+export interface ReferralActivityPort {
+  studyDays(userId: string): Promise<number>;
+}
+
+/** The economy firewall API: Points only (idempotent per referral and user), plus a badge trophy. */
+export interface ReferralRewardsPort {
+  awardPoints(a: { userId: string; referralId: string; amount: number }): Promise<boolean>;
+  awardTrophy(userId: string): Promise<void>;
+}
+
+export interface ReferralsDeps {
+  store: ReferralStore;
+  clock: Clock;
+  people: ReferralPeoplePort;
+  activity: ReferralActivityPort;
+  rewards: ReferralRewardsPort;
+  randomCode: () => string;
+}
+
+type Status = "joined" | "studying" | "rewarded";
+
+const monthKey = (at: Date) => istDayKey(at).slice(0, 7);
+
+async function ensureCode(d: ReferralsDeps, userId: string): Promise<string> {
+  const existing = await d.store.codeOf(userId);
+  if (existing) return existing;
+  for (let i = 0; i < 8; i++) {
+    if (await d.store.saveCode(userId, d.randomCode())) return (await d.store.codeOf(userId))!;
+  }
+  throw new DomainError("INTERNAL_ERROR", { reason: "invite code space" });
+}
+
+/** Checks one referral and pays what is due. Safe to call any number of times. */
+async function settle(d: ReferralsDeps, r: ReferralRow): Promise<{ row: ReferralRow; days: number }> {
+  if (r.inviteeRewardedAt && r.referrerRewardedAt) return { row: r, days: Math.max(REFERRAL_RULES.daysToQualify, await d.activity.studyDays(r.inviteeId)) };
+  const days = await d.activity.studyDays(r.inviteeId);
+  if (!r.qualifiedAt && days < REFERRAL_RULES.daysToQualify) return { row: r, days };
+  const at = d.clock.now();
+  const row = { ...r };
+  if (!row.qualifiedAt) {
+    row.qualifiedAt = at;
+    await d.store.update(r.id, { qualifiedAt: at });
+  }
+  if (!row.inviteeRewardedAt) {
+    await d.rewards.awardPoints({ userId: r.inviteeId, referralId: r.id, amount: REFERRAL_RULES.rewardPoints });
+    row.inviteeRewardedAt = at;
+    await d.store.update(r.id, { inviteeRewardedAt: at });
+  }
+  if (!row.referrerRewardedAt) {
+    const month = monthKey(at);
+    if ((await d.store.referrerRewardsIn(r.referrerId, month)) < REFERRAL_RULES.monthlyCap) {
+      await d.rewards.awardPoints({ userId: r.referrerId, referralId: r.id, amount: REFERRAL_RULES.rewardPoints });
+      row.referrerRewardedAt = at;
+      row.referrerRewardMonth = month;
+      await d.store.update(r.id, { referrerRewardedAt: at, referrerRewardMonth: month });
+      await d.rewards.awardTrophy(r.referrerId);
+    }
+  }
+  return { row, days };
+}
+
+const statusFor = (row: ReferralRow, side: "referrer" | "invitee", days: number): Status => {
+  const paid = side === "referrer" ? row.referrerRewardedAt : row.inviteeRewardedAt;
+  return paid ? "rewarded" : days > 0 || row.qualifiedAt ? "studying" : "joined";
+};
+
+export async function mine(d: ReferralsDeps, userId: string): Promise<MyReferral> {
+  const code = await ensureCode(d, userId);
+  const rows = await d.store.byReferrer(userId);
+  rows.sort((a, b) => a.claimedAt.getTime() - b.claimedAt.getTime());
+  const invites: MyReferral["invites"] = [];
+  let qualified = 0;
+  let pointsEarned = 0;
+  for (const r of rows) {
+    const { row, days } = await settle(d, r);
+    if (row.qualifiedAt) qualified++;
+    if (row.referrerRewardedAt) pointsEarned += REFERRAL_RULES.rewardPoints;
+    invites.push({ status: statusFor(row, "referrer", days), studyDays: days, joinedAt: row.claimedAt.toISOString() });
+  }
+  let invitedBy: MyReferral["invitedBy"] = null;
+  const mineAsInvitee = await d.store.byInvitee(userId);
+  if (mineAsInvitee) {
+    const { row, days } = await settle(d, mineAsInvitee);
+    if (row.inviteeRewardedAt) pointsEarned += REFERRAL_RULES.rewardPoints;
+    invitedBy = { status: statusFor(row, "invitee", days), studyDays: days };
+  }
+  return {
+    code,
+    link: `${INVITE_LINK_BASE}${code}`,
+    rewardPoints: REFERRAL_RULES.rewardPoints,
+    daysToQualify: REFERRAL_RULES.daysToQualify,
+    monthlyCap: REFERRAL_RULES.monthlyCap,
+    joined: rows.length,
+    qualified,
+    pointsEarned,
+    invites,
+    invitedBy,
+  };
+}
+
+export async function claim(d: ReferralsDeps, userId: string, rawCode: string): Promise<{ claimed: boolean; status: Status }> {
+  const account = await d.people.account(userId);
+  if (!account) throw new DomainError("USER_NOT_FOUND");
+  if (account.isGuest) throw new DomainError("GUEST_NOT_ALLOWED");
+  const code = rawCode.trim().toUpperCase();
+  const owner = await d.store.ownerOf(code);
+  if (!owner) throw new DomainError("REFERRAL_CODE_NOT_FOUND");
+  if (owner === userId) throw new DomainError("REFERRAL_OWN_CODE");
+  if (await d.store.byInvitee(userId)) throw new DomainError("REFERRAL_ALREADY_CLAIMED");
+  const at = d.clock.now();
+  if (at.getTime() - account.createdAt.getTime() > REFERRAL_RULES.claimWindowDays * 86_400_000) throw new DomainError("REFERRAL_CLAIM_CLOSED");
+  const row = await d.store.create({ referrerId: owner, inviteeId: userId, code, claimedAt: at });
+  if (!row) throw new DomainError("REFERRAL_ALREADY_CLAIMED");
+  const { row: settled, days } = await settle(d, row);
+  return { claimed: true, status: statusFor(settled, "invitee", days) };
+}

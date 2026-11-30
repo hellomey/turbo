@@ -30,6 +30,7 @@ class TodayTab extends ConsumerWidget {
     this.onOpenRelight,
     this.onStartPocket,
     this.onOpenExpo,
+    this.onOpenInvite,
     this.topBar,
     this.onWritePost,
     this.onOpenLeaderboard,
@@ -47,6 +48,9 @@ class TodayTab extends ConsumerWidget {
 
   /// Opens the Expo Challenge (BOLT-0111). The hero tile is hidden when null.
   final VoidCallback? onOpenExpo;
+
+  /// Opens the Invite screen (plan v2 Phase 4) from the Today invite tile.
+  final VoidCallback? onOpenInvite;
 
   /// Plan v2 home: the top bar (photo, search, chat). When set, Today ends with the For you / Mates feed.
   final Widget? topBar;
@@ -112,6 +116,7 @@ class TodayTab extends ConsumerWidget {
       onOpenRelight: onOpenRelight,
       onStartPocket: onStartPocket,
       onOpenExpo: onOpenExpo,
+      onOpenInvite: onOpenInvite,
       topBar: topBar,
       onWritePost: onWritePost,
       live: onOpenLeaderboard != null,
@@ -160,6 +165,7 @@ class TodayBody extends StatelessWidget {
     this.onMarkDone,
     this.onRetry,
     this.onOpenExpo,
+    this.onOpenInvite,
     this.topBar,
     this.onWritePost,
     this.onOpenLeaderboard,
@@ -170,6 +176,9 @@ class TodayBody extends StatelessWidget {
 
   /// Opens the Expo Challenge. The hero tile is hidden when null.
   final VoidCallback? onOpenExpo;
+
+  /// Opens the Invite screen (plan v2 Phase 4) from the Today invite tile.
+  final VoidCallback? onOpenInvite;
 
   /// Plan v2 home top bar; when set, the greeting is gone and the feed follows the study tiles.
   final Widget? topBar;
@@ -231,7 +240,7 @@ class TodayBody extends StatelessWidget {
       enter(_hero(context)),
       if (onOpenExpo != null) ...[
         gap,
-        enter(ExpoEntryTile(onOpen: onOpenExpo!)),
+        enter(ExpoEntryTile(onOpen: onOpenExpo!, onInvite: onOpenInvite)),
       ],
       if (today case AsyncError(:final error)) ...[
         gap,

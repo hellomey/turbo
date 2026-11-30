@@ -8,6 +8,7 @@ import 'package:hm_design/hm_design.dart';
 import '../../common/ports.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../study_map/application/study_providers.dart';
+import '../../tracks/application/tracks_provider.dart';
 import '../application/exam_hall_controller.dart';
 import '../domain/exam_hall_models.dart';
 import 'attempt_view.dart';
@@ -181,6 +182,7 @@ class _MockAttemptScreenState extends ConsumerState<MockAttemptScreen> {
         report: report,
         message: state.message,
         onDone: () => _done(ref.read(mainExamCodeProvider).value),
+        examLabel: examName(ref.watch(mainExamCodeProvider).value),
       );
     } else if (session == null) {
       body = state.message == null

@@ -5,6 +5,7 @@ import { AuditHttpModule } from "./http/audit/audit.http-module.js";
 import { AuthHttpModule } from "./http/auth/auth.http-module.js";
 import { BillingHttpModule } from "./http/billing/billing.http-module.js";
 import { FeedHttpModule } from "./http/feed/feed.http-module.js";
+import { ReferralsHttpModule } from "./http/referrals/referrals.http-module.js";
 import { TracksHttpModule } from "./http/tracks/tracks.http-module.js";
 import { ContentHttpModule } from "./http/content/content.http-module.js";
 import { EconomyHttpModule } from "./http/economy/economy.http-module.js";
@@ -50,6 +51,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     SyllabusHttpModule,
     BillingHttpModule,
     FeedHttpModule,
+    ReferralsHttpModule, // plan v2 Phase 4
     TracksHttpModule,
     ContentHttpModule,
     MasteryHttpModule,

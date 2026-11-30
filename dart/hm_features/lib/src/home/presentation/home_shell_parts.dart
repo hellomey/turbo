@@ -125,6 +125,7 @@ class SideSheetLinks {
     this.onReceipts,
     this.onSaved,
     this.onGroups,
+    this.onInvite,
     this.onTrophies,
     this.onRankings,
     this.onSettings,
@@ -140,6 +141,9 @@ class SideSheetLinks {
   final VoidCallback? onReceipts;
   final VoidCallback? onSaved;
   final VoidCallback? onGroups;
+
+  /// Invite friends (plan v2 Phase 4).
+  final VoidCallback? onInvite;
   final VoidCallback? onTrophies;
   final VoidCallback? onRankings;
   final VoidCallback? onSettings;
@@ -267,6 +271,12 @@ class ProfileSideSheet extends ConsumerWidget {
               'Rankings',
               links.onRankings,
               key: const Key('sheet-rankings'),
+            ),
+            link(
+              Icons.person_add_alt_1_rounded,
+              'Invite friends',
+              links.onInvite,
+              key: const Key('side-invite'),
             ),
             link(
               Icons.emoji_events_outlined,

@@ -287,6 +287,8 @@ Class | Method | HTTP request | Description
 *ReadinessApi* | [**getMyReadinessTrend**](doc//ReadinessApi.md#getmyreadinesstrend) | **GET** /v1/me/readiness/trend | 7/30/90-day trends (Pro: PRO_REQUIRED for free users).
 *ReadinessApi* | [**getSundayReport**](doc//ReadinessApi.md#getsundayreport) | **GET** /v1/me/sunday-reports/{reportId} | 
 *ReadinessApi* | [**listMySundayReports**](doc//ReadinessApi.md#listmysundayreports) | **GET** /v1/me/sunday-reports | 
+*ReferralsApi* | [**claimReferral**](doc//ReferralsApi.md#claimreferral) | **POST** /v1/referrals/claim | Use a friend's invite code once, soon after signing up. Not your own code; guests cannot claim.
+*ReferralsApi* | [**getMyReferral**](doc//ReferralsApi.md#getmyreferral) | **GET** /v1/me/referral | My invite code and link, and how my invites are going. Checks and pays rewards that are due (Points only).
 *RolesApi* | [**grantStaffRole**](doc//RolesApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
 *RolesApi* | [**listStaff**](doc//RolesApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
 *RolesApi* | [**resetStaffAuthenticator**](doc//RolesApi.md#resetstaffauthenticator) | **POST** /v1/desk/admin/staff/reset-authenticator | Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
@@ -360,6 +362,8 @@ Class | Method | HTTP request | Description
  - [CheckKind](doc//CheckKind.md)
  - [CheckResult](doc//CheckResult.md)
  - [CheckoutOrder](doc//CheckoutOrder.md)
+ - [ClaimReferralBody](doc//ClaimReferralBody.md)
+ - [ClaimReferralResult](doc//ClaimReferralResult.md)
  - [ClientKind](doc//ClientKind.md)
  - [CommentBody](doc//CommentBody.md)
  - [CommentPage](doc//CommentPage.md)
@@ -460,6 +464,7 @@ Class | Method | HTTP request | Description
  - [GrantStaffRoleBody](doc//GrantStaffRoleBody.md)
  - [GuestSessionBody](doc//GuestSessionBody.md)
  - [HealthResponse](doc//HealthResponse.md)
+ - [InviteStatus](doc//InviteStatus.md)
  - [JoinSquadBody](doc//JoinSquadBody.md)
  - [KnownPapers](doc//KnownPapers.md)
  - [LampRing](doc//LampRing.md)
@@ -511,6 +516,9 @@ Class | Method | HTTP request | Description
  - [ModUserRecord](doc//ModUserRecord.md)
  - [ModUserRecordUser](doc//ModUserRecordUser.md)
  - [MyProgress](doc//MyProgress.md)
+ - [MyReferral](doc//MyReferral.md)
+ - [MyReferralInvitedBy](doc//MyReferralInvitedBy.md)
+ - [MyReferralInvitesInner](doc//MyReferralInvitesInner.md)
  - [MySanctions](doc//MySanctions.md)
  - [MySanctionsItemsInner](doc//MySanctionsItemsInner.md)
  - [MyStickerCode](doc//MyStickerCode.md)

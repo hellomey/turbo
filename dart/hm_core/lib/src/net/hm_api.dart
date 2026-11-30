@@ -418,6 +418,16 @@ class HmApi {
         await _write('POST', '/v1/posts/share', {'kind': kind, 'body': body}),
       );
 
+  // ------------------------------------------------------------------ referrals (plan v2 Phase 4)
+
+  /// `GET /v1/me/referral` (contract `MyReferral`): my invite code, link and how my invites are going.
+  Future<Map<String, dynamic>> myReferral() async =>
+      _map(await _get('/v1/me/referral'));
+
+  /// `POST /v1/referrals/claim` (contract `ClaimReferralResult`): use a friend's invite code once.
+  Future<Map<String, dynamic>> claimReferral(String code) async =>
+      _map(await _write('POST', '/v1/referrals/claim', {'code': code}));
+
   Future<Map<String, dynamic>> getPost(String id) async =>
       _map(await _get('/v1/posts/${Uri.encodeComponent(id)}'));
 

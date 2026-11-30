@@ -239,6 +239,10 @@ class ErrorEnvelopeErrorCodeEnum {
   static const GUEST_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'GUEST_NOT_ALLOWED');
   static const PURCHASE_NOT_VERIFIED = ErrorEnvelopeErrorCodeEnum._(r'PURCHASE_NOT_VERIFIED');
   static const SPENDING_LIMIT_REACHED = ErrorEnvelopeErrorCodeEnum._(r'SPENDING_LIMIT_REACHED');
+  static const REFERRAL_CODE_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_CODE_NOT_FOUND');
+  static const REFERRAL_ALREADY_CLAIMED = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_ALREADY_CLAIMED');
+  static const REFERRAL_OWN_CODE = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_OWN_CODE');
+  static const REFERRAL_CLAIM_CLOSED = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_CLAIM_CLOSED');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -344,6 +348,10 @@ class ErrorEnvelopeErrorCodeEnum {
     GUEST_NOT_ALLOWED,
     PURCHASE_NOT_VERIFIED,
     SPENDING_LIMIT_REACHED,
+    REFERRAL_CODE_NOT_FOUND,
+    REFERRAL_ALREADY_CLAIMED,
+    REFERRAL_OWN_CODE,
+    REFERRAL_CLAIM_CLOSED,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -484,6 +492,10 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'GUEST_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.GUEST_NOT_ALLOWED;
         case r'PURCHASE_NOT_VERIFIED': return ErrorEnvelopeErrorCodeEnum.PURCHASE_NOT_VERIFIED;
         case r'SPENDING_LIMIT_REACHED': return ErrorEnvelopeErrorCodeEnum.SPENDING_LIMIT_REACHED;
+        case r'REFERRAL_CODE_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.REFERRAL_CODE_NOT_FOUND;
+        case r'REFERRAL_ALREADY_CLAIMED': return ErrorEnvelopeErrorCodeEnum.REFERRAL_ALREADY_CLAIMED;
+        case r'REFERRAL_OWN_CODE': return ErrorEnvelopeErrorCodeEnum.REFERRAL_OWN_CODE;
+        case r'REFERRAL_CLAIM_CLOSED': return ErrorEnvelopeErrorCodeEnum.REFERRAL_CLAIM_CLOSED;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

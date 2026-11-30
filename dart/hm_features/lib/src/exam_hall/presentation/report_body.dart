@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../feed/presentation/share_with_mates.dart';
 import '../domain/exam_hall_models.dart';
 
 /// Mock report: score, sections, mistakes (INT-002-S10). Free users see score and sections, and a blurred
@@ -14,11 +15,15 @@ class ReportBody extends StatelessWidget {
     required this.report,
     required this.onDone,
     this.message,
+    this.examLabel = '',
   });
 
   final ReportView report;
   final VoidCallback onDone;
   final String? message;
+
+  /// The exam name, for "Share with mates" (empty when unknown).
+  final String examLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +71,14 @@ class ReportBody extends StatelessWidget {
               ],
             ),
           ),
+        ),
+        const SizedBox(height: 8),
+        ShareWithMatesButton(
+          kind: 'mock_score',
+          body: examLabel.isEmpty
+              ? 'Mock score: ${report.scoreDisplay}/${report.maxScoreDisplay}'
+              : 'Mock score: ${report.scoreDisplay}/${report.maxScoreDisplay} '
+                    'in $examLabel',
         ),
         if (report.sections.isNotEmpty) ...[
           const SizedBox(height: 16),

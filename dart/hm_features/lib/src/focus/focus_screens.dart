@@ -9,6 +9,7 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../common/ports.dart';
+import '../feed/presentation/share_with_mates.dart';
 import 'focus_blocker.dart';
 import 'focus_engine.dart';
 
@@ -561,6 +562,13 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
             '${_int(r['breakSeconds']) > 0 ? ', ${hoursText(_int(r['breakSeconds']))} of breaks' : ''}.',
           ),
           actions: [
+            if (_int(r['focusSeconds']) >= 60)
+              ShareWithMatesButton(
+                kind: 'study_log',
+                body:
+                    'Studied ${minutesWords(_int(r['focusSeconds']))} of '
+                    '${r['subject']}',
+              ),
             FilledButton(
               onPressed: () => Navigator.pop(c),
               child: const Text('Nice'),
