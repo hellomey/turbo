@@ -68,6 +68,9 @@ export interface BillingDeps {
   live: boolean;
 }
 
+/** Razorpay live keys start with rzp_live_; test keys with rzp_test_. */
+export const isLiveKey = (keyId: string) => keyId.startsWith("rzp_live_");
+
 export function listProducts(d: Pick<BillingDeps, "live">) {
   return {
     items: CATALOGUE.map((p) => ({ ...p })),
@@ -127,6 +130,8 @@ export async function createOrder(
   productId: string,
 ) {
   if (!d.gateway.configured) throw new DomainError("PAYMENTS_NOT_SET_UP");
+  // BILLING_LIVE is the founder's switch: live keys never take real money while it is off.
+  if (!d.live && isLiveKey(d.gateway.keyId)) throw new DomainError("PAYMENTS_NOT_SET_UP");
   if (user.isGuest || !user.email) throw new DomainError("GUEST_CANNOT_PAY");
   const product = productOf(productId);
   if (!product) throw new DomainError("VALIDATION_FAILED", { field: "productId" });
@@ -197,7 +202,7 @@ export async function verifyPayment(d: BillingDeps, userId: string, orderId: str
 interface RazorpayEvent {
   event?: string;
   payload?: {
-    payment?: { entity?: { id?: string; order_id?: string; status?: string } };
+    payment?: { entity?: { id?: string; order_id?: string; status?: string; amount?: number; currency?: string } };
     refund?: { entity?: { id?: string; payment_id?: string } };
   };
 }
@@ -217,6 +222,18 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
   const row = await d.store.byOrderId(orderId);
   if (!row) return { ok: true };
   if ((e.event === "payment.captured" || e.event === "order.paid") && payment?.id) {
+    // Grant only for the full catalogue amount in INR. Anything else is audited and left for staff.
+    const amountOk = payment.amount === undefined || payment.amount === row.amountPaise;
+    const currencyOk = payment.currency === undefined || payment.currency === "INR";
+    if (!amountOk || !currencyOk) {
+      await d.audit.record({
+        actor: { userId: null, role: "SYSTEM" },
+        action: "billing.amount_mismatch",
+        target: `order:${orderId}`,
+        after: { paymentId: payment.id, amount: payment.amount ?? null, currency: payment.currency ?? null },
+      });
+      return { ok: true };
+    }
     await grant(d, row, payment.id, { via: "webhook", event: e.event, paymentId: payment.id });
   } else if (e.event === "payment.failed" && row.status === "pending") {
     await d.store.markFailed(orderId, { event: e.event, paymentId: payment?.id ?? null });
