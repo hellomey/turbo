@@ -14,6 +14,8 @@ export const AUTH_POLICY = {
   otpPerEmailWindowSeconds: 10 * 60,
   resendAfterSeconds: 60,
   accessTokenTtlMs: 15 * MINUTE,
+  /** A just-used refresh token presented again within this window is a retry from the same device, not reuse. */
+  refreshReuseGraceMs: 2 * MINUTE,
   appSessionTtlMs: 60 * DAY,
   /** Guest mode (D-2026-11-27): never extended; signing in with email starts a normal app session. */
   guestSessionTtlMs: 30 * DAY,

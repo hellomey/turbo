@@ -271,14 +271,19 @@ export async function refresh(d: AuthDeps, refreshToken: string, actor: Actor): 
   if (!session) throw new DomainError("SESSION_REVOKED");
   const now = d.clock.now();
 
+  if (session.revokedAt || session.expiresAt <= now) throw new DomainError("SESSION_REVOKED");
+  // A reply lost to a timeout, a closed app or a second browser tab makes the phone send the token it just used.
+  // Inside the short grace window that is the same device retrying, not theft: issue a fresh pair, keep the session.
+  const inGrace = (usedAt: Date) => now.getTime() - usedAt.getTime() <= AUTH_POLICY.refreshReuseGraceMs;
   if (rec.usedAt) {
+    if (inGrace(rec.usedAt)) return issueTokens(d, session.id, session.userId, session.isDesk, session.expiresAt, now);
     await revokeAndAudit(d, session.id, session.userId, "token_reuse", actor);
     throw new DomainError("SESSION_REVOKED");
   }
-  if (session.revokedAt || session.expiresAt <= now || rec.expiresAt <= now) throw new DomainError("SESSION_REVOKED");
+  if (rec.expiresAt <= now) throw new DomainError("SESSION_REVOKED");
   if (!(await d.repos.refreshTokens.markUsed(rec.id, now))) {
-    await revokeAndAudit(d, session.id, session.userId, "token_reuse", actor);
-    throw new DomainError("SESSION_REVOKED");
+    // Two requests raced on the same token a moment ago: that is the grace case too.
+    return issueTokens(d, session.id, session.userId, session.isDesk, session.expiresAt, now);
   }
   await d.repos.sessions.touch(session.id, now);
   return issueTokens(d, session.id, session.userId, session.isDesk, session.expiresAt, now);

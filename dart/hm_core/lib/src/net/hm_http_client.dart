@@ -120,9 +120,7 @@ class HmHttpClient extends http.BaseClient {
       await _tokens.write(pair);
       return true;
     }
-    if (res.statusCode == 401 ||
-        res.statusCode == 403 ||
-        res.statusCode == 400) {
+    if (res.statusCode == 401 || res.statusCode == 403) {
       // SESSION_REVOKED (reused refresh token), expired or unknown session: sign out.
       await _tokens.clear();
       _signedOut();

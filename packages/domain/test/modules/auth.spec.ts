@@ -276,6 +276,7 @@ describe("auth: refresh rotation", () => {
     const h = identityHarness();
     const s = await signIn(h);
     const next = await h.auth.refresh(s.tokens.refreshToken, ACTOR);
+    h.clock.advanceMinutes(3);
     await expect(h.auth.refresh(s.tokens.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
     await expect(h.auth.refresh(next.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
     expect(await h.auth.verifyAccessToken(next.accessToken)).toBeNull();
@@ -286,16 +287,26 @@ describe("auth: refresh rotation", () => {
     expect(JSON.stringify(audit)).not.toContain(s.tokens.refreshToken);
   });
 
-  it("a concurrent second use of the same token is treated as reuse", async () => {
+  it("a concurrent second use of the same token gets its own fresh pair; the session stays", async () => {
     const h = identityHarness();
     const s = await signIn(h);
-    const tok = [...h.mem.tokens.values()][0]!;
     const realMark = h.mem.repos.refreshTokens.markUsed;
     h.mem.repos.refreshTokens.markUsed = async () => false;
-    await expect(h.auth.refresh(s.tokens.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
+    const pair = await h.auth.refresh(s.tokens.refreshToken, ACTOR);
     h.mem.repos.refreshTokens.markUsed = realMark;
-    expect(tok).toBeDefined();
-    expect([...h.mem.sessions.values()][0]!.revokedReason).toBe("token_reuse");
+    expect(await h.auth.verifyAccessToken(pair.accessToken)).not.toBeNull();
+    expect([...h.mem.sessions.values()][0]!.revokedAt).toBeFalsy();
+  });
+
+  it("a retry with the just-used token inside the grace window keeps the user signed in", async () => {
+    const h = identityHarness();
+    const s = await signIn(h);
+    await h.auth.refresh(s.tokens.refreshToken, ACTOR); // reply lost on the way back
+    h.clock.advanceMinutes(1);
+    const retry = await h.auth.refresh(s.tokens.refreshToken, ACTOR);
+    expect(await h.auth.verifyAccessToken(retry.accessToken)).not.toBeNull();
+    expect(await h.auth.refresh(retry.refreshToken, ACTOR)).toBeDefined();
+    expect(h.auditRows.some((a) => a.action === "auth.session_revoked")).toBe(false);
   });
 
   it("unknown token, expired session and revoked session -> SESSION_REVOKED", async () => {
