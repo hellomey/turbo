@@ -10,7 +10,9 @@ import '../../plan/domain/plan_models.dart';
 import '../../plan/presentation/rank_bar.dart';
 import '../../practice/domain/practice_models.dart' show rankUpSubtitle;
 import '../../profile/application/profile_controller.dart';
+import '../../progress/presentation/chest_card.dart';
 import 'today_tiles.dart';
+import 'weekly_goals_card.dart';
 
 /// Today (§10.5, §10.6 Today, INT-002-S12): rank badge + XP bar, one big Today Card, "Relight N · M min",
 /// pocket sessions, then the Study Map, My Plan and the Exam Hall.
@@ -93,12 +95,15 @@ class TodayTab extends ConsumerWidget {
       ref.listen(todayViewProvider, (prev, next) {
         final before = prev?.value?.rank.level;
         final after = next.value?.rank;
-        if (before != null && after != null && after.level > before) {
-          HmCelebration.show(
+        if (!calm && before != null && after != null && after.level > before) {
+          // The full-screen level-up moment (plan v2 section 5). It skips itself in Calm Mode
+          // and shows still under Lite Mode or reduce motion.
+          HmLevelUp.show(
             context,
-            kind: HmCelebrationKind.rankUp,
-            title: 'Level ${after.level}!',
-            subtitle: rankUpSubtitle(after.title, after.note),
+            level: after.level,
+            title: after.title,
+            note: rankUpSubtitle(after.title, after.note),
+            unlocked: ['Your new title: ${after.title}'],
           );
         }
       });
@@ -307,8 +312,11 @@ class TodayBody extends StatelessWidget {
                   ],
                 ),
         ),
+        // The daily chest and weekly goals take no space until they have something real to show.
+        const ChestCard(),
         gap,
         enter(AlertTile(onOpen: onOpenAlerts)),
+        if (onStartItem != null) const WeeklyGoalsCard(),
       ] else if (t != null && t.relightCount > 0 && onOpenRelight != null) ...[
         gap,
         enter(

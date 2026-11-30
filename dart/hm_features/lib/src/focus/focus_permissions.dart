@@ -130,9 +130,7 @@ class _FocusPermissionScreenState extends ConsumerState<FocusPermissionScreen>
         ],
       ),
     );
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(backgroundColor: p.background),
+    return HmScreen(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(HmSpace.lg),

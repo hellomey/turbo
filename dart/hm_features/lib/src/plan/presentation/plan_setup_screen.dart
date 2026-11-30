@@ -17,8 +17,8 @@ class PlanSetupScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final setup = ref.watch(planSetupControllerProvider);
     final c = ref.read(planSetupControllerProvider.notifier);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Build your plan')),
+    return HmScreen(
+      title: 'Build your plan',
       body: setup.when(
         loading: () => const HmSkeletonList(label: 'Loading your exams'),
         error: (e, _) => HmErrorView(

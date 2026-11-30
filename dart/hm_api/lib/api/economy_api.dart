@@ -70,6 +70,50 @@ class EconomyApi {
     return null;
   }
 
+  /// Today's daily chest: status and the public odds. Points only, never Sparks or money.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getChestWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/chest';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Today's daily chest: status and the public odds. Points only, never Sparks or money.
+  Future<ChestState?> getChest() async {
+    final response = await getChestWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ChestState',) as ChestState;
+    
+    }
+    return null;
+  }
+
   /// XP and level (from learning only), Points (never bought) and trophies.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -153,6 +197,60 @@ class EconomyApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'WeeklyLeaderboard',) as WeeklyLeaderboard;
+    
+    }
+    return null;
+  }
+
+  /// Open today's chest once per IST day after a check-in or a study task. The server draws the Points from the published odds. CHEST_LOCKED before that.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> openChestWithHttpInfo(String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/chest/open';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Open today's chest once per IST day after a check-in or a study task. The server draws the Points from the published odds. CHEST_LOCKED before that.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<ChestState?> openChest(String idempotencyKey,) async {
+    final response = await openChestWithHttpInfo(idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ChestState',) as ChestState;
     
     }
     return null;

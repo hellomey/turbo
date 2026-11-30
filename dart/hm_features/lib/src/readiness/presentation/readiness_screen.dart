@@ -18,8 +18,8 @@ class ReadinessScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final meter = ref.watch(readinessProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Readiness')),
+    return HmScreen(
+      title: 'Readiness',
       body: meter.when(
         loading: () => const HmSkeletonList(label: 'Loading your readiness'),
         error: (e, _) => HmErrorView(

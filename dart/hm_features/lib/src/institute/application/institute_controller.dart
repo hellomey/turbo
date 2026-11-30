@@ -111,10 +111,8 @@ String? normaliseInstituteCode(String? raw) {
   return RegExp(r'^[A-Z0-9]{6,12}$').hasMatch(c) ? c : null;
 }
 
-Future<InstitutePreview> previewInstituteCode(
-  HmApi api,
-  String code,
-) async => InstitutePreview.fromJson(code, await api.previewInstituteCode(code));
+Future<InstitutePreview> previewInstituteCode(HmApi api, String code) async =>
+    InstitutePreview.fromJson(code, await api.previewInstituteCode(code));
 
 /// Joins only with the learner's explicit consent; the notice version is the one they were shown.
 Future<MyInstitute?> joinInstitute(

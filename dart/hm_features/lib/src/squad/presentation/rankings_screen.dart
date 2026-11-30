@@ -171,13 +171,8 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
             onSelected: (_) => onTap(),
           ),
         );
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Rankings'),
-        centerTitle: true,
-      ),
+    return HmScreen(
+      title: 'Rankings',
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(

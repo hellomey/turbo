@@ -36,11 +36,14 @@ export {
   istWeekRange,
   trophyTitle,
 } from "./domain/progression.js";
+export { DEFAULT_CHEST_ODDS, CHEST_MAX_POINTS, parseChestOdds, chestOddsPublic, drawChest } from "./domain/chest.js";
 export type { XpReason, TrophyCode } from "./domain/progression.js";
 
+import { randomInt } from "node:crypto";
 import type { PrismaClient } from "@heymey/db";
 import { codeDefaults, type Clock, type DomainEvent, type SettingsPort } from "../../shared/index.js";
 import * as progression from "./application/progression.js";
+import * as chest from "./application/chest.js";
 import type { EconomyRepository, LearningPort, PeoplePort } from "./application/progression.js";
 import type { TrophyCode } from "./domain/progression.js";
 import { PrismaEconomyRepository } from "./infrastructure/prisma-economy-repository.js";
@@ -70,10 +73,14 @@ export interface EconomyProgressionApi {
   awardReferralPoints(a: { userId: string; referralId: string; amount: number }): Promise<boolean>;
   /** Distinct IST days with learning XP (check-in excluded). */
   studyDays(userId: string): Promise<number>;
+  /** Daily chest state for today (IST). */
+  chest(userId: string): ReturnType<typeof chest.getChest>;
+  /** Open today's chest: Points only, once per IST day, after a check-in or study task. */
+  openChest(userId: string): ReturnType<typeof chest.openChest>;
 }
 
 export function createEconomyProgression(
-  deps: ({ prisma: PrismaClient } | { repository: EconomyRepository }) & { clock: Clock; people: PeoplePort; learning: LearningPort; settings?: SettingsPort },
+  deps: ({ prisma: PrismaClient } | { repository: EconomyRepository }) & { clock: Clock; people: PeoplePort; learning: LearningPort; settings?: SettingsPort; randomInt?: (maxExclusive: number) => number },
 ): EconomyProgressionApi {
   const d: progression.ProgressionDeps = {
     repo: "repository" in deps ? deps.repository : new PrismaEconomyRepository(deps.prisma),
@@ -81,6 +88,7 @@ export function createEconomyProgression(
     people: deps.people,
     learning: deps.learning,
     settings: deps.settings ?? codeDefaults,
+    randomInt: deps.randomInt ?? ((max) => randomInt(max)),
   };
   return {
     progress: (userId) => progression.getProgress(d, userId),
@@ -94,6 +102,8 @@ export function createEconomyProgression(
     awardGamePoints: (a) => progression.awardGamePoints(d, a),
     awardReferralPoints: (a) => progression.awardReferralPoints(d, a),
     studyDays: (u) => progression.studyDays(d, u),
+    chest: (u) => chest.getChest(d, u),
+    openChest: (u) => chest.openChest(d, u),
   };
 }
 

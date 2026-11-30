@@ -53,6 +53,7 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('referrals.claim_window_days', '14'),
   ('economy.check_in_points',     '10'),
   ('economy.check_in_xp',         '5'),
+  ('chest.odds',                  '"[{\"points\":5,\"weight\":50},{\"points\":10,\"weight\":30},{\"points\":20,\"weight\":15},{\"points\":50,\"weight\":5}]"'),
   ('feed.post_max_length',        '1500'),
   ('feed.comment_max_length',     '600'),
   ('billing.gst_note',            '"Prices include 18% GST. You get a receipt by email and in the app."'),

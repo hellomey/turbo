@@ -157,20 +157,16 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
         if (e is Map && e['daysLeft'] is int && (e['daysLeft'] as int) >= 0) e,
     ];
     final running = current.value;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Study Timer'),
-        actions: [
-          IconButton(
-            key: const Key('focus-stats'),
-            tooltip: 'Stats',
-            icon: const Icon(Icons.bar_chart_rounded),
-            onPressed: widget.onOpenStats,
-          ),
-        ],
-      ),
+    return HmScreen(
+      title: 'Study Timer',
+      actions: [
+        IconButton(
+          key: const Key('focus-stats'),
+          tooltip: 'Stats',
+          icon: const Icon(Icons.bar_chart_rounded),
+          onPressed: widget.onOpenStats,
+        ),
+      ],
       body: RefreshIndicator(
         onRefresh: () async => _refresh(),
         child: ListView(
@@ -895,21 +891,17 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final tasks = ref.watch(focusTasksProvider(_key));
     final list = tasks.value ?? const <Map<String, dynamic>>[];
     final done = list.where((t) => t['done'] == true).length;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Planner'),
-        actions: [
-          if (list.any((t) => t['done'] != true))
-            IconButton(
-              key: const Key('planner-calendar'),
-              tooltip: 'Add this day to calendar',
-              icon: const Icon(Icons.event_available_rounded),
-              onPressed: () => _addDayToCalendar(list),
-            ),
-        ],
-      ),
+    return HmScreen(
+      title: 'Planner',
+      actions: [
+        if (list.any((t) => t['done'] != true))
+          IconButton(
+            key: const Key('planner-calendar'),
+            tooltip: 'Add this day to calendar',
+            icon: const Icon(Icons.event_available_rounded),
+            onPressed: () => _addDayToCalendar(list),
+          ),
+      ],
       body: Column(
         children: [
           Padding(
@@ -1126,22 +1118,18 @@ class _AllowedAppsScreenState extends ConsumerState<AllowedAppsScreen> {
       title: Text(a.label),
       onChanged: (v) => _set(prefs, a.package, v == true),
     );
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Allowed during focus'),
-        actions: [
-          if (prefs.allowed.isNotEmpty)
-            TextButton(
-              key: const Key('allow-clear'),
-              onPressed: () => ref
-                  .read(focusPrefsProvider.notifier)
-                  .save(prefs.copyWith(allowed: const [])),
-              child: const Text('Clear all'),
-            ),
-        ],
-      ),
+    return HmScreen(
+      title: 'Allowed during focus',
+      actions: [
+        if (prefs.allowed.isNotEmpty)
+          TextButton(
+            key: const Key('allow-clear'),
+            onPressed: () => ref
+                .read(focusPrefsProvider.notifier)
+                .save(prefs.copyWith(allowed: const [])),
+            child: const Text('Clear all'),
+          ),
+      ],
       body: !ref.read(focusBlockerProvider).isSupported
           ? const HmEmptyView(
               title: 'Android only',

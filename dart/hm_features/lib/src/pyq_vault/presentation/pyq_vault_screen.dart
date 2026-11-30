@@ -25,8 +25,8 @@ class PyqVaultScreen extends ConsumerWidget {
     final facets = ref.watch(pyqFacetsProvider(examCode));
     final filter = ref.watch(pyqFilterProvider);
     final page = ref.watch(pyqPageProvider((examCode, filter)));
-    return Scaffold(
-      appBar: AppBar(title: const Text('PYQ Vault')),
+    return HmScreen(
+      title: 'PYQ Vault',
       body: facets.when(
         loading: () => const HmSkeletonList(label: 'Loading the PYQ Vault'),
         error: (e, _) => HmErrorView(

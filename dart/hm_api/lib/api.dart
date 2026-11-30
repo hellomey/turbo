@@ -88,6 +88,8 @@ part 'model/check_in_result_awarded.dart';
 part 'model/check_kind.dart';
 part 'model/check_result.dart';
 part 'model/checkout_order.dart';
+part 'model/chest_prize.dart';
+part 'model/chest_state.dart';
 part 'model/claim_referral_body.dart';
 part 'model/claim_referral_result.dart';
 part 'model/client_kind.dart';

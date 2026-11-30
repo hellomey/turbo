@@ -112,6 +112,7 @@ export const ERROR_CODES = {
   LAST_ADMIN: "Desk needs at least one Admin. Give someone else Admin first.",
 
   FIREWALL_VIOLATION: "This action is not allowed.",
+  CHEST_LOCKED: "Check in or finish one study task today, then open your chest.",
   GUEST_NOT_ALLOWED: "Sign in with your email to use this.",
   PURCHASE_NOT_VERIFIED: "We couldn't confirm this payment yet. If money was taken, we will add your purchase or refund you.",
   SPENDING_LIMIT_REACHED: "This is over the spending limit you set.",

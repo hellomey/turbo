@@ -8,3 +8,4 @@
 library;
 
 export 'presentation/today_tab.dart';
+export 'presentation/weekly_goals_card.dart';

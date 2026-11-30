@@ -131,20 +131,18 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final me = ref.watch(meProvider).value;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('New post'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: HmSpace.md),
-            child: FilledButton(
-              key: const Key('composer-post'),
-              onPressed: _busy ? null : _post,
-              child: Text(_busy ? 'Posting' : 'Post'),
-            ),
+    return HmScreen(
+      title: 'New post',
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: HmSpace.md),
+          child: FilledButton(
+            key: const Key('composer-post'),
+            onPressed: _busy ? null : _post,
+            child: Text(_busy ? 'Posting' : 'Post'),
           ),
-        ],
-      ),
+        ),
+      ],
       body: ListView(
         padding: const EdgeInsets.all(HmSpace.lg),
         children: [
@@ -251,8 +249,8 @@ class _PostScreenState extends ConsumerState<PostScreen> {
     final post = ref.watch(postProvider(widget.postId));
     final comments = ref.watch(commentsProvider(widget.postId));
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Post')),
+    return HmScreen(
+      title: 'Post',
       body: post.when(
         loading: () => const HmSkeletonList(label: 'Loading post'),
         error: (e, _) => HmErrorView(
@@ -411,8 +409,7 @@ class PublicProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(publicProfileProvider(userId));
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(),
+    return HmScreen(
       body: profile.when(
         loading: () => const HmSkeletonList(label: 'Loading profile'),
         error: (e, _) => HmErrorView(
@@ -623,8 +620,8 @@ class SavedPostsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final saved = ref.watch(savedPostsProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Saved posts')),
+    return HmScreen(
+      title: 'Saved posts',
       body: saved.when(
         loading: () => const HmSkeletonList(label: 'Loading saved posts'),
         error: (e, _) => HmErrorView(

@@ -12,6 +12,7 @@ import '../../practice/application/practice_providers.dart'
 import '../../practice/application/sync_status.dart';
 import '../data/plan_repository.dart';
 import '../domain/plan_models.dart';
+import '../domain/weekly_goals.dart';
 
 /// Plan wiring (INT-002-S12). Tests override the repository and the outbox.
 
@@ -32,6 +33,15 @@ final planDaysProvider = FutureProvider<List<PlanDayView>>((ref) async {
   final today = await ref.watch(todayProvider.future);
   final to = today.day.add(const Duration(days: planWindowDays - 1));
   return ref.watch(planRepositoryProvider).days(today.day, dateOnly(to));
+});
+
+/// This week's plan, Monday to Sunday (IST, from the server's day), for the weekly goals card.
+final weekPlanProvider = FutureProvider<List<PlanDayView>>((ref) async {
+  final today = await ref.watch(todayProvider.future);
+  final from = weekStartOf(today.day);
+  return ref
+      .watch(planRepositoryProvider)
+      .days(from, from.add(const Duration(days: 6)));
 });
 
 class PlanState {

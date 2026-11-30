@@ -26,8 +26,8 @@ class MyPlanScreen extends ConsumerWidget {
         ..showSnackBar(SnackBar(content: Text(msg)));
       controller.clearMessage();
     });
-    return Scaffold(
-      appBar: AppBar(title: const Text('My Plan')),
+    return HmScreen(
+      title: 'My Plan',
       body: days.when(
         loading: () => const HmSkeletonList(label: 'Loading your plan'),
         error: (e, _) => e is HmApiException && e.code == 'PLAN_NOT_FOUND'

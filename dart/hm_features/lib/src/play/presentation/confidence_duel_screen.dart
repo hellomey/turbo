@@ -172,35 +172,26 @@ class _ConfidenceDuelScreenState extends ConsumerState<ConfidenceDuelScreen> {
   Widget build(BuildContext context) {
     final d = _duel;
     final r = _result;
-    final p = context.hm;
     final playing = d != null && r == null;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        centerTitle: true,
-        leading: playing
-            ? IconButton(
-                key: const Key('duel-close'),
-                tooltip: 'Leave duel',
-                icon: const Icon(Icons.close_rounded),
-                onPressed: () => Navigator.of(context).maybePop(),
-              )
-            : null,
-        title: Text(
-          playing
-              ? 'Q ${_page + 1} of ${d.questions.length}'
-              : 'Confidence Duel',
-          style: const TextStyle(fontWeight: FontWeight.w900),
-        ),
-        actions: [
-          if (playing)
-            Padding(
-              padding: const EdgeInsets.only(right: HmSpace.md),
-              child: Center(child: _clock(context, d)),
-            ),
-        ],
-      ),
+    return HmScreen(
+      title: playing
+          ? 'Q ${_page + 1} of ${d.questions.length}'
+          : 'Confidence Duel',
+      leading: playing
+          ? IconButton(
+              key: const Key('duel-close'),
+              tooltip: 'Leave duel',
+              icon: const Icon(Icons.close_rounded),
+              onPressed: () => Navigator.of(context).maybePop(),
+            )
+          : null,
+      actions: [
+        if (playing)
+          Padding(
+            padding: const EdgeInsets.only(right: HmSpace.md),
+            child: Center(child: _clock(context, d)),
+          ),
+      ],
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),

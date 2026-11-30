@@ -18,20 +18,16 @@ class ExamAlertsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final alerts = ref.watch(examAlertsProvider);
     final links = ref.read(linkOpenerProvider);
-    return Scaffold(
-      backgroundColor: context.hm.background,
-      appBar: AppBar(
-        backgroundColor: context.hm.background,
-        actions: [
-          if (onOpenSettings != null)
-            IconButton(
-              key: const Key('alerts-open-settings'),
-              tooltip: 'Alert settings',
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: onOpenSettings,
-            ),
-        ],
-      ),
+    return HmScreen(
+      actions: [
+        if (onOpenSettings != null)
+          IconButton(
+            key: const Key('alerts-open-settings'),
+            tooltip: 'Alert settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: onOpenSettings,
+          ),
+      ],
       body: alerts.when(
         loading: () => const HmSkeletonList(label: 'Loading exam alerts'),
         error: (e, _) => HmErrorView(

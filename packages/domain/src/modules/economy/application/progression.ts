@@ -21,6 +21,10 @@ export interface EconomyRepository {
   /** One transaction: Points row + XP row for this IST day. false = already checked in that day. */
   checkIn(a: { userId: string; day: string; xp: number; points: number; at: Date }): Promise<boolean>;
   hasCheckedIn(userId: string, day: string): Promise<boolean>;
+  /** True when the user earned learning XP (check-in excluded) on this IST day. */
+  studiedOn(userId: string, day: string): Promise<boolean>;
+  /** The delta of the Points row with this idempotency key, or null when there is none. */
+  pointsByKey(key: string): Promise<number | null>;
   /** Append one Points row. false = this idempotency key was already used. */
   awardPoints(a: { userId: string; delta: number; reason: string; key: string; at: Date }): Promise<boolean>;
   xpTotal(userId: string): Promise<number>;
@@ -57,6 +61,8 @@ export interface ProgressionDeps {
   people: PeoplePort;
   learning: LearningPort;
   settings: SettingsPort;
+  /** CSPRNG integer in [0, max) (node:crypto randomInt in apps), never Math.random. */
+  randomInt: (maxExclusive: number) => number;
 }
 
 const BOARD_SIZE = 50;

@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
+import 'chest_controller.dart';
+
 @immutable
 class TrophyView {
   const TrophyView({
@@ -112,7 +114,9 @@ final weeklyLeaderboardProvider = FutureProvider.autoDispose<LeaderboardView>(
 /// Daily check-in. Returns the XP and Points awarded (zero when already done today).
 Future<({int xp, int points})> checkInToday(WidgetRef ref) async {
   final r = await ref.read(hmApiProvider).checkIn();
-  ref.invalidate(myProgressProvider);
+  ref
+    ..invalidate(myProgressProvider)
+    ..invalidate(chestProvider);
   final awarded = r['awarded'] as Map<String, dynamic>;
   return (xp: awarded['xp'] as int, points: awarded['points'] as int);
 }
