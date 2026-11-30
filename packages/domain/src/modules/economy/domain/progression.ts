@@ -42,6 +42,7 @@ export const TROPHIES = [
   { code: "first_mock", title: "First mock finished" },
   { code: "five_study_days", title: "Five study days" },
   { code: "expo_challenge", title: "Expo Challenge finished" },
+  { code: "first_referral", title: "First friend invited" },
 ] as const;
 export type TrophyCode = (typeof TROPHIES)[number]["code"];
 export const TROPHY_CODES: readonly TrophyCode[] = TROPHIES.map((t) => t.code);

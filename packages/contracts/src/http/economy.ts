@@ -3,7 +3,7 @@ import { z } from "../zod.js";
 /** `economy`: XP, levels, Points, daily check-in, trophies, opt-in weekly leaderboard (BOLT-0113). */
 
 export const TrophyCode = z
-  .enum(["first_lamp", "first_gold", "subject_lit", "first_mock", "five_study_days", "expo_challenge"])
+  .enum(["first_lamp", "first_gold", "subject_lit", "first_mock", "five_study_days", "expo_challenge", "first_referral"])
   .openapi("TrophyCode");
 
 export const EarnedTrophy = z

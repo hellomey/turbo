@@ -224,6 +224,10 @@ class ApiClient {
           return CheckResult.fromJson(value);
         case 'CheckoutOrder':
           return CheckoutOrder.fromJson(value);
+        case 'ClaimReferralBody':
+          return ClaimReferralBody.fromJson(value);
+        case 'ClaimReferralResult':
+          return ClaimReferralResult.fromJson(value);
         case 'ClientKind':
           return ClientKindTypeTransformer().decode(value);
         case 'CommentBody':
@@ -424,6 +428,8 @@ class ApiClient {
           return GuestSessionBody.fromJson(value);
         case 'HealthResponse':
           return HealthResponse.fromJson(value);
+        case 'InviteStatus':
+          return InviteStatusTypeTransformer().decode(value);
         case 'JoinSquadBody':
           return JoinSquadBody.fromJson(value);
         case 'KnownPapers':
@@ -526,6 +532,12 @@ class ApiClient {
           return ModUserRecordUser.fromJson(value);
         case 'MyProgress':
           return MyProgress.fromJson(value);
+        case 'MyReferral':
+          return MyReferral.fromJson(value);
+        case 'MyReferralInvitedBy':
+          return MyReferralInvitedBy.fromJson(value);
+        case 'MyReferralInvitesInner':
+          return MyReferralInvitesInner.fromJson(value);
         case 'MySanctions':
           return MySanctions.fromJson(value);
         case 'MySanctionsItemsInner':

@@ -1,6 +1,6 @@
 import type { CheckInResult, LeaderboardOptIn, MyProgress, WeeklyLeaderboard, z } from "@heymey/contracts";
 import { DomainError } from "../../../shared/errors.js";
-import { assertGameReward, assertPointsReason } from "../domain/firewall.js";
+import { assertGameReward, assertPointsReason, assertReferralReward } from "../domain/firewall.js";
 import { istDayKey, type Clock, type DomainEvent } from "../../../shared/index.js";
 import {
   CHECK_IN_REWARD,
@@ -169,3 +169,17 @@ export async function awardGamePoints(d: ProgressionDeps, a: { userId: string; g
   assertPointsReason(reason);
   return d.repo.awardPoints({ userId: a.userId, delta: a.amount, reason, key: `game:${a.sourceKey}`, at: d.clock.now() });
 }
+
+/**
+ * The referrals -> economy firewall API (Phase 4). An invite credits Points only, reason "referral:<id>", at most
+ * REFERRAL_REWARD_POINTS per side. Never Sparks, never XP. Idempotent per (referral, user).
+ */
+export async function awardReferralPoints(d: ProgressionDeps, a: { userId: string; referralId: string; amount: number }): Promise<boolean> {
+  assertReferralReward(a.amount);
+  const reason = `referral:${a.referralId}`;
+  assertPointsReason(reason);
+  return d.repo.awardPoints({ userId: a.userId, delta: a.amount, reason, key: `referral:${a.referralId}:${a.userId}`, at: d.clock.now() });
+}
+
+/** Distinct IST days with learning XP (check-in excluded). Read-only fact for referrals. */
+export const studyDays = (d: ProgressionDeps, userId: string): Promise<number> => d.repo.studyDays(userId);

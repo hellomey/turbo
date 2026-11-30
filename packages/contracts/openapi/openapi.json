@@ -175,7 +175,11 @@
                   "FIREWALL_VIOLATION",
                   "GUEST_NOT_ALLOWED",
                   "PURCHASE_NOT_VERIFIED",
-                  "SPENDING_LIMIT_REACHED"
+                  "SPENDING_LIMIT_REACHED",
+                  "REFERRAL_CODE_NOT_FOUND",
+                  "REFERRAL_ALREADY_CLAIMED",
+                  "REFERRAL_OWN_CODE",
+                  "REFERRAL_CLAIM_CLOSED"
                 ]
               },
               "message": {
@@ -4975,7 +4979,8 @@
           "subject_lit",
           "first_mock",
           "five_study_days",
-          "expo_challenge"
+          "expo_challenge",
+          "first_referral"
         ]
       },
       "CheckInResult": {
@@ -10464,6 +10469,126 @@
             "type": "boolean"
           }
         },
+        "additionalProperties": false
+      },
+      "MyReferral": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string",
+            "format": "uri"
+          },
+          "rewardPoints": {
+            "type": "integer"
+          },
+          "daysToQualify": {
+            "type": "integer"
+          },
+          "monthlyCap": {
+            "type": "integer"
+          },
+          "joined": {
+            "type": "integer"
+          },
+          "qualified": {
+            "type": "integer"
+          },
+          "pointsEarned": {
+            "type": "integer"
+          },
+          "invites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "$ref": "#/components/schemas/InviteStatus"
+                },
+                "studyDays": {
+                  "type": "integer"
+                },
+                "joinedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "status",
+                "studyDays",
+                "joinedAt"
+              ]
+            }
+          },
+          "invitedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "status": {
+                "$ref": "#/components/schemas/InviteStatus"
+              },
+              "studyDays": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "status",
+              "studyDays"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "link",
+          "rewardPoints",
+          "daysToQualify",
+          "monthlyCap",
+          "joined",
+          "qualified",
+          "pointsEarned",
+          "invites",
+          "invitedBy"
+        ]
+      },
+      "InviteStatus": {
+        "type": "string",
+        "enum": [
+          "joined",
+          "studying",
+          "rewarded"
+        ]
+      },
+      "ClaimReferralResult": {
+        "type": "object",
+        "properties": {
+          "claimed": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InviteStatus"
+          }
+        },
+        "required": [
+          "claimed",
+          "status"
+        ]
+      },
+      "ClaimReferralBody": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 12
+          }
+        },
+        "required": [
+          "code"
+        ],
         "additionalProperties": false
       }
     },
@@ -27985,6 +28110,189 @@
           },
           "404": {
             "description": "EXAM_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/referral": {
+      "get": {
+        "tags": [
+          "referrals"
+        ],
+        "operationId": "getMyReferral",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "My invite code and link, and how my invites are going. Checks and pays rewards that are due (Points only).",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "responses": {
+          "200": {
+            "description": "Referral",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReferral"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/referrals/claim": {
+      "post": {
+        "tags": [
+          "referrals"
+        ],
+        "operationId": "claimReferral",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Use a friend's invite code once, soon after signing up. Not your own code; guests cannot claim.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 10,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimReferralBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Claimed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimReferralResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "REFERRAL_CODE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REFERRAL_ALREADY_CLAIMED or REFERRAL_CLAIM_CLOSED",
             "content": {
               "application/json": {
                 "schema": {
