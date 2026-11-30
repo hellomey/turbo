@@ -79,3 +79,4 @@ export function createUsersModule(deps: UsersModuleDeps): UsersApi {
     scheduleInactiveGuestErasure: () => svc.scheduleInactiveGuestErasure(d),
   };
 }
+export * from "./infrastructure/growth-reads.js";

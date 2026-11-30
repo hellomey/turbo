@@ -52,7 +52,10 @@ function setup() {
       return { caseId: id, isNew: true };
     },
     counts: async () => ({ waiting: 0, autoFlagged: 0, actionedToday: 0, appealsOpen: 0 }),
-    cases: async () => ({ items: [...cases.values()], total: cases.size }),
+    cases: async (_t, _o, _l, kinds) => {
+      const items = [...cases.values()].filter((c) => !kinds || kinds.includes(c.targetKind));
+      return { items, total: items.length };
+    },
     case: async (id) => cases.get(id) ?? null,
     reports: async () => [],
     casesForUser: async (u) => [...cases.values()].filter((c) => c.targetUserId === u),
@@ -154,5 +157,46 @@ describe("Moderation (BOLT-0129)", () => {
     expect(isActive({ ...base, kind: "warn", until: null }, at)).toBe(false);
     expect(isActive({ ...base, kind: "mute", until: sanctionFor("mute_24h", T0)?.until ?? null }, at)).toBe(false);
     expect(isActive({ ...base, kind: "mute", until: sanctionFor("mute_7d", T0)?.until ?? null }, at)).toBe(true);
+  });
+});
+
+describe("Moderation of the feed (plan v2 Phase 4)", () => {
+  const post = { ...report, targetKind: "post", targetId: "p1", squadName: null };
+
+  it("the feed scope lists only post and comment cases", async () => {
+    const { mod } = setup();
+    await mod.fileReport(report);
+    await mod.fileReport(post);
+    await mod.fileReport({ ...post, targetKind: "post_comment", targetId: "pc1" });
+    const feed = await mod.cases("waiting", 0, 20, "feed");
+    expect(feed.items.map((c) => c.targetKind).sort()).toEqual(["post", "post_comment"]);
+    expect((await mod.cases("waiting", 0, 20)).total).toBe(3);
+  });
+
+  it("hiding a reported post makes it an actioned target, so the feed drops it", async () => {
+    const { mod } = setup();
+    const { caseId } = await mod.fileReport(post);
+    await mod.decide(MOD1, caseId, { action: "hide", reasonShown: GUIDELINES[2] });
+    expect([...(await mod.actionedTargets("post", ["p1", "p2"]))]).toEqual(["p1"]);
+    expect((await mod.actionedTargets("post_comment", ["p1"])).size).toBe(0);
+  });
+
+  it("a moderator can hide a post they found: a case is filed, decided as hide and audited", async () => {
+    const { mod, cases, audit, sanctions } = setup();
+    const r = await mod.staffHide(MOD1, { targetKind: "post", targetId: "p9", targetUserId: AUTHOR, snapshot: "spam link", reasonShown: GUIDELINES[2] });
+    expect(r.status).toBe("actioned");
+    const c = cases.get(r.id)!;
+    expect(c).toMatchObject({ targetKind: "post", action: "hide", reasonShown: GUIDELINES[2], decidedBy: MOD1.userId });
+    expect(audit).toContain("moderation.hide");
+    expect(sanctions.size).toBe(0);
+    expect((await mod.actionedTargets("post", ["p9"])).has("p9")).toBe(true);
+  });
+
+  it("a staff hide needs a guideline reason and cannot repeat", async () => {
+    const { mod } = setup();
+    const input = { targetKind: "post", targetId: "p9", targetUserId: AUTHOR, snapshot: "x", reasonShown: "because" };
+    await expect(mod.staffHide(MOD1, input)).rejects.toMatchObject({ code: "MODERATION_REASON_REQUIRED" });
+    await mod.staffHide(MOD1, { ...input, reasonShown: GUIDELINES[0] });
+    await expect(mod.staffHide(MOD2, { ...input, reasonShown: GUIDELINES[0] })).rejects.toMatchObject({ code: "CASE_ALREADY_DECIDED" });
   });
 });

@@ -5,6 +5,11 @@ import { DeskTrack, DeskTrackList, DeskTrackPatch } from "./exams.js";
 import {
   CommentBody,
   CommentPage,
+  DeskFeedHidden,
+  DeskFeedHideBody,
+  DeskFeedPage,
+  DeskFeedQuery,
+  DeskGrowth,
   CreatePostBody,
   Deleted,
   FeedPage,
@@ -140,5 +145,31 @@ export const feedRoutes: HmRoute[] = [
     summary: "Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.",
     request: { headers: idempotency, params: z.object({ code: z.string().regex(/^[a-z0-9-]{2,40}$/) }), body: json(DeskTrackPatch) },
     responses: { 200: { description: "Updated", ...json(DeskTrack) }, ...authErrors, 404: err("EXAM_NOT_FOUND") },
+  },
+  {
+    method: "get", path: "/v1/desk/feed", tags: ["feed", "desk"], operationId: "listDeskFeed",
+    auth: "desk", idempotent: false, security: bearer, rateLimit: perUser(300, 600),
+    summary: "Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.",
+    request: { query: DeskFeedQuery },
+    responses: { 200: { description: "Posts", ...json(DeskFeedPage) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/feed/hide", tags: ["feed", "moderation", "desk"], operationId: "hideDeskFeedItem",
+    auth: "desk", idempotent: true, security: bearer, rateLimit: perUser(120, 600),
+    summary: "Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.",
+    request: { headers: idempotency, body: json(DeskFeedHideBody) },
+    responses: {
+      200: { description: "Hidden", ...json(DeskFeedHidden) },
+      ...authErrors,
+      ...notFound,
+      409: err("CASE_ALREADY_DECIDED"),
+      422: err("MODERATION_REASON_REQUIRED"),
+    },
+  },
+  {
+    method: "get", path: "/v1/desk/growth", tags: ["desk"], operationId: "getDeskGrowth",
+    auth: "desk", idempotent: false, security: bearer, rateLimit: perUser(120, 600),
+    summary: "Desk Growth (plan v2 Phase 4): per-day aggregates for the last 30 IST days. Counts only, no person is named. Role OPS or ADMIN.",
+    responses: { 200: { description: "Daily counts", ...json(DeskGrowth) }, ...authErrors },
   },
 ];

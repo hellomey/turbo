@@ -2,6 +2,8 @@ import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Query, Re
 import {
   CommentBody,
   CreatePostBody,
+  DeskFeedHideBody,
+  DeskFeedQuery,
   FeedQuery,
   PageQuery,
   ReportPostBody,
@@ -11,16 +13,46 @@ import {
   z,
 } from "@heymey/contracts";
 import type { FeedApi } from "@heymey/domain/modules/feed";
-import { type HmRequest, requireAuth } from "../../platform/request-context.js";
+import { GUIDELINES, type ModerationApi } from "@heymey/domain/modules/moderation";
+import { DomainError } from "@heymey/domain/shared";
+import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
-import { FEED_API } from "../../platform/tokens.js";
+import { FEED_API, MODERATION_API } from "../../platform/tokens.js";
 
 const Uuid = z.uuid();
 
 /** The learners' feed (plan v2 Phase 2). Thin: every rule lives in the feed module. */
 @Controller()
 export class FeedController {
-  constructor(@Inject(FEED_API) private readonly feed: FeedApi) {}
+  constructor(
+    @Inject(FEED_API) private readonly feed: FeedApi,
+    @Inject(MODERATION_API) private readonly mod: ModerationApi,
+  ) {}
+
+  private moderator(req: HmRequest) {
+    const auth = requireAuth(req);
+    if (!auth.roles.includes("MODERATOR") && !auth.roles.includes("ADMIN")) throw new DomainError("FORBIDDEN");
+    return auth;
+  }
+
+  /** Desk Feed (plan v2 Phase 4): newest posts, read-only. */
+  @Get("v1/desk/feed")
+  async deskFeed(@Req() req: HmRequest, @Query() query: unknown) {
+    this.moderator(req);
+    const q = parse(DeskFeedQuery, query);
+    return { ...(await this.feed.deskRecent({ cursor: q.cursor ?? null, limit: q.limit })), guidelines: [...GUIDELINES] };
+  }
+
+  /** The feed supplies the trusted snapshot and author; moderation files, decides and audits the hide. */
+  @Post("v1/desk/feed/hide")
+  @HttpCode(200)
+  async deskHide(@Req() req: HmRequest, @Body() body: unknown) {
+    this.moderator(req);
+    const b = parse(DeskFeedHideBody, body);
+    const target = await this.feed.moderationTarget(b.targetKind, b.targetId);
+    const r = await this.mod.staffHide(actorOf(req), { ...target, reasonShown: b.reasonShown, internalNote: b.internalNote ?? null });
+    return { caseId: r.id, status: r.status };
+  }
 
   @Get("v1/feed")
   list(@Req() req: HmRequest, @Query() query: unknown) {

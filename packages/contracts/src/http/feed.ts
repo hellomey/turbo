@@ -97,3 +97,56 @@ export const SearchResult = z
 
 export const Deleted = z.object({ deleted: z.boolean() }).openapi("Deleted");
 export const ReportedResult = z.object({ reported: z.boolean(), caseId: z.uuid() }).openapi("ReportedResult");
+
+// ------------------------------------------------------------------ Desk (plan v2 Phase 4)
+
+export const DeskFeedQuery = z.object({
+  cursor: z.string().max(200).nullish(),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export const DeskFeedPost = z
+  .object({
+    id: z.uuid(),
+    kind: z.string(),
+    body: z.string(),
+    trackCode: z.string().nullable(),
+    authorName: z.string(),
+    likeCount: z.int(),
+    commentCount: z.int(),
+    hidden: z.boolean(),
+    createdAt: z.iso.datetime(),
+  })
+  .openapi("DeskFeedPost");
+
+export const DeskFeedPage = z
+  .object({ items: z.array(DeskFeedPost), nextCursor: z.string().nullable(), guidelines: z.array(z.string()) })
+  .openapi("DeskFeedPage");
+
+export const DeskFeedHideBody = z
+  .object({
+    targetKind: z.enum(["post", "post_comment"]),
+    targetId: z.uuid(),
+    reasonShown: z.string().min(1).max(300),
+    internalNote: z.string().max(2000).nullish(),
+  })
+  .strict()
+  .openapi("DeskFeedHideBody");
+
+export const DeskFeedHidden = z
+  .object({ caseId: z.uuid(), status: z.string() })
+  .openapi("DeskFeedHidden");
+
+export const DeskGrowthSeries = z
+  .object({
+    key: z.enum(["signups", "activeLearners", "posts", "comments", "focusMinutes", "proPurchases"]),
+    label: z.string(),
+    points: z.array(z.int()),
+    total: z.int(),
+    totalKind: z.enum(["sum", "peak"]),
+  })
+  .openapi("DeskGrowthSeries");
+
+export const DeskGrowth = z
+  .object({ days: z.array(z.string()), series: z.array(DeskGrowthSeries), generatedAt: z.iso.datetime() })
+  .openapi("DeskGrowth");

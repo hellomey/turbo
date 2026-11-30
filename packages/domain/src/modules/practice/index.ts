@@ -176,3 +176,4 @@ export function createExpoModule(
     stallStats: () => stallStats(d),
   };
 }
+export * from "./infrastructure/growth-reads.js";
