@@ -7,6 +7,20 @@ import { AppModule } from "./app.module.js";
 import type { ApiEnv } from "./platform/env.js";
 import { ENV } from "./platform/tokens.js";
 
+/**
+ * Sent on every API response. The API only serves JSON, so nothing may frame it, sniff it or run it as a page.
+ * Cross-Origin-Resource-Policy is same-site so the Flutter web app (app.heymey.app) and Desk keep working; CORS
+ * still decides which origins may read responses. HSTS is ignored by browsers on plain-HTTP local development.
+ */
+export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "Cross-Origin-Resource-Policy": "same-site",
+};
+
 /** proxy-addr trust function: trust exactly the nearest `hops` proxies (hop index 0 = the direct peer). */
 export function trustHops(hops: number): (address: string, hop: number) => boolean {
   return (_address, hop) => hop < hops;
@@ -37,7 +51,7 @@ export async function createApiApp(options: { logger?: false | ("log" | "warn" |
     .getHttpAdapter()
     .getInstance()
     .addHook("onRequest", (req, reply, done) => {
-      void reply.header(MIN_APP_VERSION_HEADER, env.MIN_APP_VERSION).header("X-Request-Id", String(req.id));
+      void reply.header(MIN_APP_VERSION_HEADER, env.MIN_APP_VERSION).header("X-Request-Id", String(req.id)).headers(SECURITY_HEADERS);
       done();
     });
   app.enableCors({
