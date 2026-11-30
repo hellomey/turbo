@@ -14,6 +14,8 @@ import {
 const WEBHOOK_SECRET = "whsec_test_0123456789";
 const KEY_SECRET = "key_secret_0123456789";
 
+const credited = new Set<string>();
+
 class MemStore implements BillingStore {
   async products() {
     return [...CATALOGUE];
@@ -62,7 +64,6 @@ class MemStore implements BillingStore {
   }
   async totals() {
     return { paidPaise: 0, paidCount: 0, todayPaise: 0, todayCount: 0 };
-  const credited = new Set<string>();
   }
 }
 
