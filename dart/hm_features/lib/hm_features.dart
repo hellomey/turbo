@@ -18,6 +18,7 @@ export 'src/play/play.dart';
 export 'src/squad/squad.dart';
 export 'src/store/store.dart';
 export 'src/feed/feed.dart';
+export 'src/invite/invite.dart';
 export 'src/home/home.dart';
 export 'src/tracks/tracks.dart';
 export 'src/progress/progress.dart';

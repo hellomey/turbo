@@ -6,6 +6,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
 import '../../eligibility/presentation/eligibility_result_view.dart';
+import '../../invite/presentation/invite_screen.dart';
 import '../../study_map/application/study_providers.dart';
 import '../../study_map/presentation/study_map_body.dart';
 import '../application/onboarding_controller.dart';
@@ -308,6 +309,7 @@ class ConsentStep extends ConsumerWidget {
             child: const Text('Read our Privacy Policy'),
           ),
         ),
+        if (!state.signInOnly) const InviteCodeField(),
         StepError(state.error),
         const SizedBox(height: 16),
         HmPrimaryButton(

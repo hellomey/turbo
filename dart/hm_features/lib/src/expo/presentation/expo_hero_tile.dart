@@ -82,21 +82,26 @@ class ExpoHeroTile extends StatelessWidget {
 /// Today's Expo slot. Before the challenge: the Start tile. After it (a sticker code exists): the challenge is
 /// never offered again; the slot invites friends instead.
 class ExpoEntryTile extends ConsumerWidget {
-  const ExpoEntryTile({super.key, required this.onOpen});
+  const ExpoEntryTile({super.key, required this.onOpen, this.onInvite});
 
   final VoidCallback onOpen;
+
+  /// Opens the Invite screen (plan v2 Phase 4). Without it the tile shares a plain link.
+  final VoidCallback? onInvite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final done = ref.watch(stickerCodeProvider).value?.code != null;
     if (!done) return ExpoHeroTile(onOpen: onOpen);
     return InviteFriendsTile(
-      onShare: () => ref
-          .read(shareServiceProvider)
-          .shareText(
-            'I am preparing for my exam on HeyMey: study map, daily practice '
-            'and mock tests. Try it free: https://heymey.app/try?src=invite',
-          ),
+      onShare:
+          onInvite ??
+          () => ref
+              .read(shareServiceProvider)
+              .shareText(
+                'I am preparing for my exam on HeyMey: study map, daily practice '
+                'and mock tests. Try it free: https://heymey.app/try?src=invite',
+              ),
     );
   }
 }

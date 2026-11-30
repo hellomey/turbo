@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:hm_features/hm_features.dart';
 
@@ -61,9 +62,24 @@ class _AppShellState extends ConsumerState<AppShell> {
       ref.read(syncStatusProvider.notifier).start();
       // Exam names everywhere come from the catalogue (plan v2 Phase 3).
       ref.read(tracksProvider.future).ignore();
+      // A friend's invite code from onboarding is claimed once the learner is signed in with email (plan v2 Phase 4).
+      unawaited(_claimInviteCode());
       // Push token (BOLT-0018): a no-op until Firebase is set up (U-notifications, D-…-33).
       unawaited(ref.read(pushRegistrarProvider).registerIfAvailable());
     });
+  }
+
+  Future<void> _claimInviteCode() async {
+    try {
+      final me = await ref.read(meProvider.future);
+      await claimPendingInviteCode(
+        pending: ref.read(pendingInviteCodeProvider),
+        api: ref.read(hmApiProvider),
+        isGuest: me.isGuest,
+      );
+    } on Object {
+      // Kept on the phone; tried again next time the app opens.
+    }
   }
 
   void _create(BuildContext context) => showCreateSheet(
@@ -87,6 +103,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           onReceipts: () => context.push('/receipts'),
           onSaved: () => context.push('/saved'),
           onGroups: () => context.push('/squad'),
+          onInvite: () => context.push('/invite'),
           onTrophies: () => context.push('/leaderboard'),
           onSettings: () => context.push('/profile'),
           onNotifications: () => context.push('/alert-settings'),

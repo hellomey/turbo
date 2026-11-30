@@ -159,6 +159,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                       onOpenRelight: () => context.push('/relight'),
                       onStartPocket: (_) => context.go('/map'),
                       onOpenExpo: () => context.push('/expo'),
+                      onOpenInvite: () => context.push('/invite'),
                       onOpenLeaderboard: () => context.push('/leaderboard'),
                       onOpenReadiness: () => context.push('/readiness'),
                       onOpenAlerts: () => context.push('/alerts'),
@@ -261,6 +262,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/my-exams', builder: (_, _) => const ChangeExamsScreen()),
       GoRoute(path: '/saved', builder: (_, _) => const SavedPostsScreen()),
+      GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
       GoRoute(
         path: '/people/:id',
         builder: (_, state) =>

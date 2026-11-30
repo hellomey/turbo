@@ -114,6 +114,7 @@ class SideSheetLinks {
     this.onReceipts,
     this.onSaved,
     this.onGroups,
+    this.onInvite,
     this.onTrophies,
     this.onSettings,
     this.onNotifications,
@@ -128,6 +129,9 @@ class SideSheetLinks {
   final VoidCallback? onReceipts;
   final VoidCallback? onSaved;
   final VoidCallback? onGroups;
+
+  /// Invite friends (plan v2 Phase 4).
+  final VoidCallback? onInvite;
   final VoidCallback? onTrophies;
   final VoidCallback? onSettings;
   final VoidCallback? onNotifications;
@@ -249,6 +253,12 @@ class ProfileSideSheet extends ConsumerWidget {
             link(Icons.bar_chart_rounded, 'My study stats', links.onStats),
             link(Icons.event_note_rounded, 'My plan', links.onPlan),
             link(Icons.groups_rounded, 'Groups', links.onGroups),
+            link(
+              Icons.person_add_alt_1_rounded,
+              'Invite friends',
+              links.onInvite,
+              key: const Key('side-invite'),
+            ),
             link(
               Icons.emoji_events_outlined,
               'Trophies and leaderboard',
