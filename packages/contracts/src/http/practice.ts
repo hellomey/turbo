@@ -30,6 +30,23 @@ export const PracticeUsage = z
   })
   .openapi("PracticeUsage");
 
+/** Weekly practice answers and accuracy for the study stats screen. Weeks start Monday (IST), oldest first. */
+export const PracticeTrend = z
+  .object({
+    weeks: z.array(
+      z.object({
+        weekStart: z.iso.date(),
+        answered: z.number().int().nonnegative(),
+        correct: z.number().int().nonnegative(),
+        /** Whole percent, null when nothing was answered that week. */
+        accuracyPct: z.number().int().min(0).max(100).nullable(),
+      }),
+    ),
+    totalAnswered: z.number().int().nonnegative(),
+    totalCorrect: z.number().int().nonnegative(),
+  })
+  .openapi("PracticeTrend");
+
 export const PracticeSession = z
   .object({
     sessionId: z.uuid(),

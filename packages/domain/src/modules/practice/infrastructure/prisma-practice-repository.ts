@@ -203,6 +203,22 @@ export class PrismaPracticeRepository implements PracticeRepository {
     }));
   }
 
+  async answerDays(userId: string, fromIstDay: string): Promise<{ istDay: string; answered: number; correct: number }[]> {
+    const rows = await this.prisma.practiceAnswer.groupBy({
+      by: ["istDay", "correct"],
+      where: { userId, istDay: { gte: fromIstDay } },
+      _count: { _all: true },
+    });
+    const byDay = new Map<string, { istDay: string; answered: number; correct: number }>();
+    for (const r of rows) {
+      const d = byDay.get(r.istDay) ?? { istDay: r.istDay, answered: 0, correct: 0 };
+      d.answered += r._count._all;
+      if (r.correct) d.correct += r._count._all;
+      byDay.set(r.istDay, d);
+    }
+    return [...byDay.values()];
+  }
+
   async drills(userId: string): Promise<DrillRecord[]> {
     const rows = await this.prisma.conceptDrill.findMany({ where: { userId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 50 });
     return rows.map(toDrill);

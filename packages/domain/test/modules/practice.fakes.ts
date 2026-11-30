@@ -95,6 +95,17 @@ export class MemoryPracticeRepo implements PracticeRepository {
       .filter((r) => !q.after || r.lastWrongAt < q.after.at || (r.lastWrongAt.getTime() === q.after.at.getTime() && r.questionId < q.after.questionId))
       .slice(0, q.take);
   }
+  async answerDays(userId: string, fromIstDay: string) {
+    const byDay = new Map<string, { istDay: string; answered: number; correct: number }>();
+    for (const a of this.answers.values()) {
+      if (a.userId !== userId || a.istDay < fromIstDay) continue;
+      const d = byDay.get(a.istDay) ?? { istDay: a.istDay, answered: 0, correct: 0 };
+      d.answered += 1;
+      if (a.correct) d.correct += 1;
+      byDay.set(a.istDay, d);
+    }
+    return [...byDay.values()];
+  }
   async drills(userId: string) {
     return [...this.drillMap.values()].filter((d) => d.userId === userId);
   }

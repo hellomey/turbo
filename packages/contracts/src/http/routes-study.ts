@@ -33,6 +33,7 @@ import {
   PracticeAnswerBody,
   PracticeAnswerResult,
   PracticeSession,
+  PracticeTrend,
   PracticeUsage,
   PyqFacetQuery,
   PyqFacets,
@@ -205,6 +206,13 @@ export const studyRoutes: HmRoute[] = [
     method: "get", path: "/v1/me/practice/usage", tags: ["practice"], operationId: "getPracticeUsage",
     auth: "user", idempotent: false, security: bearer,
     responses: { 200: { description: "Today's usage (IST)", ...json(PracticeUsage) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/me/practice/trend", tags: ["practice"], operationId: "getPracticeTrend",
+    auth: "user", idempotent: false, security: bearer,
+    rateLimit: perUser(300, 600),
+    summary: "Questions I answered and my accuracy for each of the last 8 weeks (IST, Monday start).",
+    responses: { 200: { description: "Trend", ...json(PracticeTrend) }, ...authErrors },
   },
   {
     method: "get", path: "/v1/me/mistakes", tags: ["practice"], operationId: "listMyMistakes",

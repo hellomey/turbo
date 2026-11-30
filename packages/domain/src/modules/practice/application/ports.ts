@@ -112,6 +112,8 @@ export interface PracticeRepository {
   mistakes(userId: string, q: { topicIds?: readonly string[] | undefined; after?: { at: Date; questionId: string } | undefined; take: number }): Promise<MistakeRow[]>;
   drills(userId: string): Promise<DrillRecord[]>;
   getDrill(id: string): Promise<DrillRecord | null>;
+  /** Answers and correct answers per IST day, from `fromIstDay` (inclusive). Days with no answers are left out. */
+  answerDays(userId: string, fromIstDay: string): Promise<{ istDay: string; answered: number; correct: number }[]>;
 }
 
 export interface PracticeDeps {

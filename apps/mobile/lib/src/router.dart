@@ -111,19 +111,32 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Study Timer (BOLT-0134).
       GoRoute(
         path: '/focus',
-        builder: (context, _) => FocusHome(
-          onStartSession: (session, block) => context.push(
-            '/focus/run',
-            extra: (session: session, block: block),
+        builder: (context, _) => StoryCoach(
+          id: 'focus',
+          steps: Stories.focus,
+          child: FocusHome(
+            onStartSession: (session, block) => context.push(
+              '/focus/run',
+              extra: (session: session, block: block),
+            ),
+            onResume: (session) => context.push(
+              '/focus/run',
+              extra: (session: session, block: false),
+            ),
+            onOpenStats: () => context.push('/stats'),
+            onOpenPlanner: () => context.push('/focus/planner'),
+            onOpenSquads: () => context.push('/squad'),
+            onOpenAllowedApps: () => context.push('/focus/apps'),
+            onOpenReminders: () => context.push('/alert-settings'),
           ),
-          onResume: (session) => context.push(
-            '/focus/run',
-            extra: (session: session, block: false),
-          ),
-          onOpenStats: () => context.push('/focus/stats'),
-          onOpenPlanner: () => context.push('/focus/planner'),
-          onOpenSquads: () => context.push('/squad'),
-          onOpenAllowedApps: () => context.push('/focus/apps'),
+        ),
+      ),
+      // My study stats (Phase 5).
+      GoRoute(
+        path: '/stats',
+        builder: (context, _) => StudyStatsScreen(
+          onStartFocus: () => context.push('/focus'),
+          onPractice: () => context.go('/map'),
         ),
       ),
       GoRoute(
@@ -144,10 +157,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
-      GoRoute(
-        path: '/focus/stats',
-        builder: (_, _) => const FocusStatsScreen(),
-      ),
+      // Old links to the timer's stats land on the full stats screen.
+      GoRoute(path: '/focus/stats', redirect: (_, _) => '/stats'),
       GoRoute(path: '/focus/planner', builder: (_, _) => const PlannerScreen()),
       GoRoute(
         path: '/focus/apps',

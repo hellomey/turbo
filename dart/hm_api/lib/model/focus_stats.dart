@@ -20,6 +20,7 @@ class FocusStats {
     required this.completed,
     this.subjects = const [],
     this.days = const [],
+    this.hours = const [],
     required this.todaySeconds,
     required this.goalMinutes,
     this.exams = const [],
@@ -39,6 +40,8 @@ class FocusStats {
 
   List<FocusStatsDaysInner> days;
 
+  List<int> hours;
+
   int todaySeconds;
 
   int goalMinutes;
@@ -54,6 +57,7 @@ class FocusStats {
     other.completed == completed &&
     _deepEquality.equals(other.subjects, subjects) &&
     _deepEquality.equals(other.days, days) &&
+    _deepEquality.equals(other.hours, hours) &&
     other.todaySeconds == todaySeconds &&
     other.goalMinutes == goalMinutes &&
     _deepEquality.equals(other.exams, exams);
@@ -68,12 +72,13 @@ class FocusStats {
     (completed.hashCode) +
     (subjects.hashCode) +
     (days.hashCode) +
+    (hours.hashCode) +
     (todaySeconds.hashCode) +
     (goalMinutes.hashCode) +
     (exams.hashCode);
 
   @override
-  String toString() => 'FocusStats[unit=$unit, focusSeconds=$focusSeconds, breakSeconds=$breakSeconds, sessions=$sessions, completed=$completed, subjects=$subjects, days=$days, todaySeconds=$todaySeconds, goalMinutes=$goalMinutes, exams=$exams]';
+  String toString() => 'FocusStats[unit=$unit, focusSeconds=$focusSeconds, breakSeconds=$breakSeconds, sessions=$sessions, completed=$completed, subjects=$subjects, days=$days, hours=$hours, todaySeconds=$todaySeconds, goalMinutes=$goalMinutes, exams=$exams]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -84,6 +89,7 @@ class FocusStats {
       json[r'completed'] = this.completed;
       json[r'subjects'] = this.subjects;
       json[r'days'] = this.days;
+      json[r'hours'] = this.hours;
       json[r'todaySeconds'] = this.todaySeconds;
       json[r'goalMinutes'] = this.goalMinutes;
       json[r'exams'] = this.exams;
@@ -112,6 +118,7 @@ class FocusStats {
         assert(json[r'completed'] != null, 'Required key "FocusStats[completed]" has a null value in JSON.');
         assert(json[r'subjects'] != null, 'Required key "FocusStats[subjects]" has a null value in JSON.');
         assert(json[r'days'] != null, 'Required key "FocusStats[days]" has a null value in JSON.');
+        assert(json[r'hours'] != null, 'Required key "FocusStats[hours]" has a null value in JSON.');
         assert(json[r'todaySeconds'] != null, 'Required key "FocusStats[todaySeconds]" has a null value in JSON.');
         assert(json[r'goalMinutes'] != null, 'Required key "FocusStats[goalMinutes]" has a null value in JSON.');
         assert(json[r'exams'] != null, 'Required key "FocusStats[exams]" has a null value in JSON.');
@@ -126,6 +133,9 @@ class FocusStats {
         completed: mapValueOfType<int>(json, r'completed')!,
         subjects: FocusStatsSubjectsInner.listFromJson(json[r'subjects']),
         days: FocusStatsDaysInner.listFromJson(json[r'days']),
+        hours: json[r'hours'] is Iterable
+            ? (json[r'hours'] as Iterable).cast<int>().toList(growable: false)
+            : const [],
         todaySeconds: mapValueOfType<int>(json, r'todaySeconds')!,
         goalMinutes: mapValueOfType<int>(json, r'goalMinutes')!,
         exams: FocusStatsExamsInner.listFromJson(json[r'exams']),
@@ -183,6 +193,7 @@ class FocusStats {
     'completed',
     'subjects',
     'days',
+    'hours',
     'todaySeconds',
     'goalMinutes',
     'exams',

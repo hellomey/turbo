@@ -97,7 +97,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       drawer: ProfileSideSheet(
         links: SideSheetLinks(
           onProfile: () => context.push('/profile'),
-          onStats: () => context.push('/focus/stats'),
+          onStats: () => context.push('/stats'),
           onPlan: () => context.push('/plan'),
           onSubscription: () => context.push('/store'),
           onReceipts: () => context.push('/receipts'),

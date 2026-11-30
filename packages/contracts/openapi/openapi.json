@@ -3187,6 +3187,58 @@
           "timeMs"
         ]
       },
+      "PracticeTrend": {
+        "type": "object",
+        "properties": {
+          "weeks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "weekStart": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "answered": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "correct": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "accuracyPct": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "weekStart",
+                "answered",
+                "correct",
+                "accuracyPct"
+              ]
+            }
+          },
+          "totalAnswered": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalCorrect": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "weeks",
+          "totalAnswered",
+          "totalCorrect"
+        ]
+      },
       "MistakePage": {
         "type": "object",
         "properties": {
@@ -8648,6 +8700,12 @@
               ]
             }
           },
+          "hours": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
           "todaySeconds": {
             "type": "integer"
           },
@@ -8695,6 +8753,7 @@
           "completed",
           "subjects",
           "days",
+          "hours",
           "todaySeconds",
           "goalMinutes",
           "exams"
@@ -14161,6 +14220,81 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PracticeUsage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/practice/trend": {
+      "get": {
+        "tags": [
+          "practice"
+        ],
+        "operationId": "getPracticeTrend",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Questions I answered and my accuracy for each of the last 8 weeks (IST, Monday start).",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trend",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeTrend"
                 }
               }
             }

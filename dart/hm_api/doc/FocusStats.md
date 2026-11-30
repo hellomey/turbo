@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **completed** | **int** |  | 
 **subjects** | [**List<FocusStatsSubjectsInner>**](FocusStatsSubjectsInner.md) |  | [default to const []]
 **days** | [**List<FocusStatsDaysInner>**](FocusStatsDaysInner.md) |  | [default to const []]
+**hours** | **List<int>** |  | [default to const []]
 **todaySeconds** | **int** |  | 
 **goalMinutes** | **int** |  | 
 **exams** | [**List<FocusStatsExamsInner>**](FocusStatsExamsInner.md) |  | [default to const []]

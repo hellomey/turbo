@@ -207,6 +207,8 @@ export const FocusStats = z
     completed: z.int(),
     subjects: z.array(z.object({ subject: z.string(), focusSeconds: z.int() })),
     days: z.array(z.object({ day: z.string(), focusSeconds: z.int() })),
+    /** Focus seconds by the India-time hour each session started, 24 entries (0 = midnight). */
+    hours: z.array(z.int()).length(24),
     todaySeconds: z.int(),
     goalMinutes: z.int(),
     exams: z.array(z.object({ examCode: z.string(), examDate: z.string().nullable(), daysLeft: z.int().nullable(), isMain: z.boolean() })),
