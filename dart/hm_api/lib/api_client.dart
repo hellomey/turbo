@@ -182,6 +182,8 @@ class ApiClient {
           return valueString == 'true' || valueString == '1';
         case 'DateTime':
           return value is DateTime ? value : DateTime.tryParse(value);
+        case 'AddInstitutionAdminBody':
+          return AddInstitutionAdminBody.fromJson(value);
         case 'AddTaskBody':
           return AddTaskBody.fromJson(value);
         case 'AlertDraft':
@@ -210,6 +212,12 @@ class ApiClient {
           return AuditEntryView.fromJson(value);
         case 'AuditPage':
           return AuditPage.fromJson(value);
+        case 'BatchProgress':
+          return BatchProgress.fromJson(value);
+        case 'BatchProgressExport':
+          return BatchProgressExport.fromJson(value);
+        case 'BatchProgressRow':
+          return BatchProgressRow.fromJson(value);
         case 'ChatInbox':
           return ChatInbox.fromJson(value);
         case 'ChatInboxItemsInner':
@@ -268,10 +276,16 @@ class ApiClient {
           return ContentPack.fromJson(value);
         case 'ContentPackList':
           return ContentPackList.fromJson(value);
+        case 'CreateBatchBody':
+          return CreateBatchBody.fromJson(value);
+        case 'CreateInstitutionBody':
+          return CreateInstitutionBody.fromJson(value);
         case 'CreateOrderBody':
           return CreateOrderBody.fromJson(value);
         case 'CreatePostBody':
           return CreatePostBody.fromJson(value);
+        case 'CreateSeatPlanBody':
+          return CreateSeatPlanBody.fromJson(value);
         case 'CreateSquadBody':
           return CreateSquadBody.fromJson(value);
         case 'CurrentFocus':
@@ -458,6 +472,32 @@ class ApiClient {
           return GuestSessionBody.fromJson(value);
         case 'HealthResponse':
           return HealthResponse.fromJson(value);
+        case 'InstituteBatch':
+          return InstituteBatch.fromJson(value);
+        case 'InstituteCodeBody':
+          return InstituteCodeBody.fromJson(value);
+        case 'InstituteNotice':
+          return InstituteNotice.fromJson(value);
+        case 'InstitutePreview':
+          return InstitutePreview.fromJson(value);
+        case 'InstituteSharedItem':
+          return InstituteSharedItem.fromJson(value);
+        case 'InstitutionAdminRow':
+          return InstitutionAdminRow.fromJson(value);
+        case 'InstitutionDetail':
+          return InstitutionDetail.fromJson(value);
+        case 'InstitutionDetailInstitution':
+          return InstitutionDetailInstitution.fromJson(value);
+        case 'InstitutionList':
+          return InstitutionList.fromJson(value);
+        case 'InstitutionOk':
+          return InstitutionOk.fromJson(value);
+        case 'InstitutionStatus':
+          return InstitutionStatusTypeTransformer().decode(value);
+        case 'InstitutionSummary':
+          return InstitutionSummary.fromJson(value);
+        case 'InstitutionType':
+          return InstitutionTypeTypeTransformer().decode(value);
         case 'InviteStatus':
           return InviteStatusTypeTransformer().decode(value);
         case 'InvoiceLink':
@@ -470,6 +510,8 @@ class ApiClient {
           return InvoiceViewCreditNote.fromJson(value);
         case 'JobResult':
           return JobResult.fromJson(value);
+        case 'JoinInstituteBody':
+          return JoinInstituteBody.fromJson(value);
         case 'JoinSquadBody':
           return JoinSquadBody.fromJson(value);
         case 'KnownPapers':
@@ -482,6 +524,8 @@ class ApiClient {
           return LeaderboardOptIn.fromJson(value);
         case 'LeaderboardOptInBody':
           return LeaderboardOptInBody.fromJson(value);
+        case 'LeaveInstituteResult':
+          return LeaveInstituteResult.fromJson(value);
         case 'Lesson':
           return Lesson.fromJson(value);
         case 'LessonCompleteBody':
@@ -570,6 +614,10 @@ class ApiClient {
           return ModUserRecord.fromJson(value);
         case 'ModUserRecordUser':
           return ModUserRecordUser.fromJson(value);
+        case 'MyInstitute':
+          return MyInstitute.fromJson(value);
+        case 'MyInstituteResponse':
+          return MyInstituteResponse.fromJson(value);
         case 'MyProgress':
           return MyProgress.fromJson(value);
         case 'MyReferral':
@@ -806,6 +854,8 @@ class ApiClient {
           return RingCounts.fromJson(value);
         case 'Role':
           return RoleTypeTransformer().decode(value);
+        case 'RotateInviteBody':
+          return RotateInviteBody.fromJson(value);
         case 'SaveLessonBody':
           return SaveLessonBody.fromJson(value);
         case 'SaveMockAnswersBody':
@@ -824,6 +874,10 @@ class ApiClient {
           return SavedReply.fromJson(value);
         case 'SearchResult':
           return SearchResult.fromJson(value);
+        case 'SeatPlanRow':
+          return SeatPlanRow.fromJson(value);
+        case 'SeatPlanStatus':
+          return SeatPlanStatusTypeTransformer().decode(value);
         case 'SectionResult':
           return SectionResult.fromJson(value);
         case 'SentAlert':
@@ -1020,6 +1074,10 @@ class ApiClient {
           return TopicStatePage.fromJson(value);
         case 'TrophyCode':
           return TrophyCodeTypeTransformer().decode(value);
+        case 'UpdateBatchBody':
+          return UpdateBatchBody.fromJson(value);
+        case 'UpdateInstitutionBody':
+          return UpdateInstitutionBody.fromJson(value);
         case 'UpdateMeBody':
           return UpdateMeBody.fromJson(value);
         case 'UpdatePlanItemBody':

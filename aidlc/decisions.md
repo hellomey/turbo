@@ -351,3 +351,17 @@ Decided by: founder. Recorded by: Claude.
   with an optional own line of up to 200 characters under the same text rules as the feed. The server checks both steps
   before it issues a code. One code per person and one sticker per code stay as before.
 Decided by: founder. Recorded by: Claude.
+- D-2026-11-30-12. Institutions and seat plans (plan v2 Phase 8). (1) An institution (school, college or coaching) has
+  batches, each for one exam track, with one live invite code that staff can rotate. Seat plans (seats, start, end, total
+  price) are recorded by an Admin in Desk after an invoice or offline payment, and every such action is audited; the
+  Razorpay order path for seat plans is not built yet. Seat prices and defaults (default seat price, invite code lifetime,
+  largest plan) live in Desk settings, not in code; a default seat price of 0 means the price must be typed. (2) A learner
+  joins a batch with the code and gets a seat, which grants Pro through the billing module (entitlement source
+  `seat:<id>`) until the plan ends; leaving, removal, plan cancellation, plan end or account deletion revokes it. (3) Privacy
+  (DPDP): an institution sees a learner only after the learner reads the notice and agrees when joining; it shows display
+  name, study hours, lamps lit and mock scores, and never chats, posts or other personal details. Leaving stops sharing at
+  once. The notice carries a version; a changed notice asks again. Guests cannot join; under-18 accounts follow the
+  guardian rule. The notice wording is legal text and needs founder approval before launch. (4) The INSTITUTION_ADMIN role
+  only opens Desk. What an institution admin can see is decided on every request from a membership table, so one
+  institution's admin never reaches another's data; the CSV export covers consenting learners only.
+Decided by: Claude (design), pending founder approval of the notice text. Recorded by: Claude.

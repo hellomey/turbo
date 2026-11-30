@@ -468,6 +468,171 @@ class HmApi {
   Future<Map<String, dynamic>> claimReferral(String code) async =>
       _map(await _write('POST', '/v1/referrals/claim', {'code': code}));
 
+  // ------------------------------------------------------------------ institutions (plan v2 Phase 8)
+
+  /// `POST /v1/institutes/preview` (contract `InstitutePreview`): which institute a code is for and what would be shared.
+  Future<Map<String, dynamic>> previewInstituteCode(String code) async =>
+      _map(await _write('POST', '/v1/institutes/preview', {'code': code}));
+
+  /// `POST /v1/institutes/join` (contract `MyInstituteResponse`): join with consent to the notice [noticeVersion].
+  Future<Map<String, dynamic>> joinInstitute({
+    required String code,
+    required bool consent,
+    required String noticeVersion,
+  }) async => _map(
+    await _write('POST', '/v1/institutes/join', {
+      'code': code,
+      'consent': consent,
+      'noticeVersion': noticeVersion,
+    }),
+  );
+
+  /// `GET /v1/me/institute` (contract `MyInstituteResponse`): my batch and what it can see, or `institute: null`.
+  Future<Map<String, dynamic>> myInstitute() async =>
+      _map(await _get('/v1/me/institute'));
+
+  /// `POST /v1/me/institute/leave` (contract `LeaveInstituteResult`): sharing stops at once.
+  Future<Map<String, dynamic>> leaveInstitute() async =>
+      _map(await _write('POST', '/v1/me/institute/leave', null));
+
+  /// Desk: `GET /v1/desk/institutions` (contract `InstitutionList`).
+  Future<Map<String, dynamic>> deskInstitutions() async =>
+      _map(await _get('/v1/desk/institutions'));
+
+  /// Desk: `GET /v1/desk/institutions/{id}` (contract `InstitutionDetail`).
+  Future<Map<String, dynamic>> deskInstitution(String id) async =>
+      _map(await _get('/v1/desk/institutions/${Uri.encodeComponent(id)}'));
+
+  /// Desk: `POST /v1/desk/institutions` (contract `CreateInstitutionBody`), ADMIN only.
+  Future<Map<String, dynamic>> createDeskInstitution(
+    Map<String, dynamic> body,
+  ) async => _map(await _write('POST', '/v1/desk/institutions', body));
+
+  /// Desk: `POST /v1/desk/institutions/{id}` (contract `UpdateInstitutionBody`), ADMIN only.
+  Future<Map<String, dynamic>> updateDeskInstitution(
+    String id,
+    Map<String, dynamic> body,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}',
+      body,
+    ),
+  );
+
+  /// Desk: `POST /v1/desk/institutions/{id}/batches` (contract `CreateBatchBody`).
+  Future<Map<String, dynamic>> createDeskBatch(
+    String id,
+    Map<String, dynamic> body,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches',
+      body,
+    ),
+  );
+
+  /// Desk: `POST .../batches/{batchId}` (contract `UpdateBatchBody`).
+  Future<Map<String, dynamic>> updateDeskBatch(
+    String id,
+    String batchId,
+    Map<String, dynamic> body,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches/${Uri.encodeComponent(batchId)}',
+      body,
+    ),
+  );
+
+  /// Desk: `POST .../batches/{batchId}/invite`: a new invite code; the old one stops working.
+  Future<Map<String, dynamic>> rotateDeskBatchInvite(
+    String id,
+    String batchId,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches/${Uri.encodeComponent(batchId)}/invite',
+      <String, dynamic>{},
+    ),
+  );
+
+  /// Desk: `POST .../seat-plans` (contract `CreateSeatPlanBody`), ADMIN only.
+  Future<Map<String, dynamic>> createDeskSeatPlan(
+    String id,
+    Map<String, dynamic> body,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/seat-plans',
+      body,
+    ),
+  );
+
+  /// Desk: `POST .../seat-plans/{planId}/cancel`, ADMIN only.
+  Future<Map<String, dynamic>> cancelDeskSeatPlan(
+    String id,
+    String planId,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/seat-plans/${Uri.encodeComponent(planId)}/cancel',
+      null,
+    ),
+  );
+
+  /// Desk: `POST .../admins` (contract `AddInstitutionAdminBody`), ADMIN only.
+  Future<Map<String, dynamic>> addDeskInstitutionAdmin(
+    String id,
+    String email,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/admins',
+      {'email': email},
+    ),
+  );
+
+  /// Desk: `POST .../admins/{userId}/remove`, ADMIN only.
+  Future<Map<String, dynamic>> removeDeskInstitutionAdmin(
+    String id,
+    String userId,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/admins/${Uri.encodeComponent(userId)}/remove',
+      null,
+    ),
+  );
+
+  /// Desk: `POST .../seats/{seatId}/remove`.
+  Future<Map<String, dynamic>> removeDeskSeat(String id, String seatId) async =>
+      _map(
+        await _write(
+          'POST',
+          '/v1/desk/institutions/${Uri.encodeComponent(id)}/seats/${Uri.encodeComponent(seatId)}/remove',
+          null,
+        ),
+      );
+
+  /// Desk: `GET .../batches/{batchId}/progress` (contract `BatchProgress`): consented learners only.
+  Future<Map<String, dynamic>> deskBatchProgress(String id, String batchId) async =>
+      _map(
+        await _get(
+          '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches/${Uri.encodeComponent(batchId)}/progress',
+        ),
+      );
+
+  /// Desk: `GET .../batches/{batchId}/export` (contract `BatchProgressExport`): plain-text CSV.
+  Future<Map<String, dynamic>> exportDeskBatchProgress(
+    String id,
+    String batchId,
+  ) async => _map(
+    await _get(
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches/${Uri.encodeComponent(batchId)}/export',
+    ),
+  );
+
   Future<Map<String, dynamic>> getPost(String id) async =>
       _map(await _get('/v1/posts/${Uri.encodeComponent(id)}'));
 

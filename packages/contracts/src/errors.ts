@@ -121,6 +121,17 @@ export const ERROR_CODES = {
   REFERRAL_CLAIM_CLOSED: "Invite codes can only be used in your first days on HeyMey.",
   REFERRAL_MUTUAL: "You joined this friend to HeyMey with your code, so you cannot use theirs.",
   PRICE_CONFIRMATION_REQUIRED: "Type the product code exactly to confirm the new price.",
+
+  // Phase 8: institutions and seat plans (D-2026-11-30-12).
+  INSTITUTION_NOT_FOUND: "We couldn't find that institution.",
+  INSTITUTION_SUSPENDED: "This institution is paused. Please contact HeyMey.",
+  INSTITUTE_CODE_INVALID: "That institute code is not right, or it has expired. Please check it with your institute.",
+  INSTITUTE_ALREADY_JOINED: "You are already in an institute batch. Leave it first to join another.",
+  INSTITUTE_CONSENT_REQUIRED: "Your institute can see your progress only if you agree. Please read what is shared and agree to join.",
+  INSTITUTE_NOTICE_CHANGED: "What is shared with your institute has changed. Please read it again.",
+  INSTITUTE_NO_SEATS: "This institute has no free seats right now. Please ask your institute.",
+  INSTITUTE_NOT_JOINED: "You are not in an institute batch.",
+  SEAT_PLAN_INVALID: "Check the seats and dates of this plan.",
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

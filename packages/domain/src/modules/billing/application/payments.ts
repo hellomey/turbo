@@ -162,6 +162,26 @@ export function proUntil(rows: EntitlementRow[], now: Date): Date | null {
   return until;
 }
 
+/** Entitlement source prefix for institute seats: `seat:<seatId>` (institutions module, plan v2 Phase 8). */
+export const SEAT_SOURCE = "seat:";
+
+/**
+ * Pro for an institute seat, until the seat plan ends. Idempotent by source, so a retry or a repair pass never adds a
+ * second row. The institutions module calls this only after it has checked the seat on the server.
+ */
+export async function grantSeat(d: BillingDeps, g: { userId: string; seatId: string; endsAt: Date }): Promise<void> {
+  const now = d.clock.now();
+  if (!(g.endsAt > now) || !g.seatId) throw new DomainError("VALIDATION_FAILED", { reason: "seat end date must be in the future" });
+  const source = `${SEAT_SOURCE}${g.seatId}`;
+  const existing = (await d.store.entitlementsOf(g.userId)).some((e) => e.source === source && !e.revokedAt);
+  if (!existing) await d.store.addEntitlement({ userId: g.userId, kind: "pro", startsAt: now, endsAt: g.endsAt, source });
+}
+
+/** Ends the seat's Pro now. Safe to repeat and safe for an unknown seat. Other Pro the user has bought is untouched. */
+export async function revokeSeat(d: BillingDeps, seatId: string): Promise<void> {
+  await d.store.revokeBySource(`${SEAT_SOURCE}${seatId}`, d.clock.now());
+}
+
 export async function entitlementOf(d: BillingDeps, userId: string): Promise<"free" | "pro"> {
   return proUntil(await d.store.entitlementsOf(userId), d.clock.now()) ? "pro" : "free";
 }
@@ -262,8 +282,9 @@ async function grant(d: BillingDeps, row: PurchaseRow, paymentId: string, raw: u
   if (product.kind === "sparks") {
     await d.sparks.creditPurchase(row.userId, product.sparks ?? 0, row.orderId);
   } else {
-    // Prepaid time stacks: a new purchase starts when the current Pro ends.
-    const current = proUntil(await d.store.entitlementsOf(row.userId), now);
+    // Prepaid time stacks: a new purchase starts when the current paid Pro ends. A seat from an institute is not
+    // paid time (it can be removed at any moment), so it never pushes a purchase's start date back.
+    const current = proUntil((await d.store.entitlementsOf(row.userId)).filter((e) => !e.source.startsWith(SEAT_SOURCE)), now);
     const startsAt = current && current > now ? current : now;
     let endsAt = new Date(startsAt.getTime() + (product.days ?? 30) * DAY_MS);
     if (product.kind === "exam_pass") {

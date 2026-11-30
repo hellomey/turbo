@@ -60,5 +60,8 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('billing.seller_gstin',        '""'),
   ('billing.seller_address',      '""'),
   ('billing.seller_state',        '""'),
-  ('billing.sac_code',            '"999293"')
+  ('billing.sac_code',            '"999293"'),
+  ('institutions.seat_price_paise', '0'),
+  ('institutions.invite_expiry_days', '30'),
+  ('institutions.max_seats_per_plan', '10000')
 ON CONFLICT ("key") DO NOTHING;
