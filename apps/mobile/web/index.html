@@ -4,21 +4,20 @@
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="HeyMey helps you prepare for TNPSC exams. Try it in your browser, no install needed.">
+  <meta name="description" content="HeyMey: the study app for every Indian exam. On iPhone, add it to your Home Screen.">
   <meta name="theme-color" content="#F8F5EF">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="HeyMey">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/Icon-192.png">
-  <title>HeyMey: light up your TNPSC prep</title>
+  <title>HeyMey</title>
   <link rel="manifest" href="manifest.json">
   <style>
     html, body { margin: 0; background: #F8F5EF; }
-    /* Desktop page (design/ui/desktop.png). Shown only on wide screens with a mouse; phones go straight to the app. */
+    /* Phone-only gate (design/ui/desktop.png). Shown on computers instead of the app; phones and tablets get the app. */
     #hm-desktop { display: none; min-height: 100vh; box-sizing: border-box; color: #1C1C1E;
       font-family: "Nunito", ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
       background-color: #F8F5EF;
@@ -60,17 +59,16 @@
     <section class="hd-main">
       <div>
         <h1 class="hd-title" id="hd-title">HeyMey</h1>
-        <p class="hd-sub">Try it on your mobile phone</p>
-        <p class="hd-copy">HeyMey is made for phones. Scan the code with your phone's camera to light up your TNPSC exam prep.
-          HeyMey is still being built, and new topics arrive every week.</p>
+        <p class="hd-sub">Made for your phone</p>
+        <p class="hd-copy">HeyMey is a phone app for every Indian exam. Scan the code with your phone's camera:
+          Android gets the app, and on iPhone you add it to your Home Screen.</p>
       </div>
       <img class="hd-hero" src="desktop/hero.png" alt="" width="640" height="418" decoding="async">
       <div class="hd-card">
-        <h2>Scan to open on mobile</h2>
-        <img class="hd-qr" src="desktop/qr.svg" alt="QR code for heymey.app/try" width="220" height="220">
+        <h2>Scan with your phone</h2>
+        <img class="hd-qr" src="desktop/qr.svg" alt="QR code that opens heymey.app on your phone" width="220" height="220">
         <div class="hd-or">or</div>
         <button class="hd-btn hd-ghost" id="hd-copy" type="button">Copy mobile link</button>
-        <button class="hd-btn hd-solid" id="hd-open" type="button">Open here in this browser</button>
         <div class="hd-note" id="hd-note" role="status" aria-live="polite"></div>
       </div>
     </section>

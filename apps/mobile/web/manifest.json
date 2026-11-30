@@ -1,7 +1,7 @@
 {
   "name": "HeyMey",
   "short_name": "HeyMey",
-  "description": "Light up your TNPSC prep. Beta.",
+  "description": "The study app for every Indian exam.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#F8F5EF",

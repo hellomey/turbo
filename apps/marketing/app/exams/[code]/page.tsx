@@ -99,7 +99,7 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
         </p>
       ) : null}
       <p>
-        <Link href={`/try?src=exam-${exam.code}`}>
+        <Link href={`/?src=exam-${exam.code}`}>
           <b>Start free</b>
         </Link>{" "}
         on Android or in your browser.

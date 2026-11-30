@@ -21,7 +21,7 @@ function detect(): { platform: Platform; safari: boolean } {
 /**
  * "Get App": Android downloads the APK straight from heymey.app/download/android (the source stays on the server);
  * iPhone and iPad open a glass dialog that walks through adding app.heymey.app to the Home Screen;
- * computers keep the existing /try page.
+ * computers get a dialog with a QR code: HeyMey is a phone app only, there is no desktop version.
  */
 export function GetAppLink({
   className,
@@ -32,20 +32,21 @@ export function GetAppLink({
   children: React.ReactNode;
   onNavigate?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<"ios" | "desktop" | null>(null);
   const [safari, setSafari] = useState(true);
 
   const onClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
       const d = detect();
       onNavigate?.();
+      e.preventDefault();
       if (d.platform === "android") {
-        e.preventDefault();
         window.location.href = "/download/android";
       } else if (d.platform === "ios") {
-        e.preventDefault();
         setSafari(d.safari);
-        setOpen(true);
+        setOpen("ios");
+      } else {
+        setOpen("desktop");
       }
     },
     [onNavigate],
@@ -53,10 +54,11 @@ export function GetAppLink({
 
   return (
     <>
-      <a href="/try" className={className} onClick={onClick}>
+      <a href="/download/android" className={className} onClick={onClick}>
         {children}
       </a>
-      {open ? <IosInstallDialog safari={safari} onClose={() => setOpen(false)} /> : null}
+      {open === "ios" ? <IosInstallDialog safari={safari} onClose={() => setOpen(null)} /> : null}
+      {open === "desktop" ? <DesktopDialog onClose={() => setOpen(null)} /> : null}
     </>
   );
 }
@@ -156,6 +158,51 @@ function IosInstallDialog({ safari, onClose }: { safari: boolean; onClose: () =>
           )}
           <button type="button" className="hm-ios__secondary" onClick={onClose}>
             Not now
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** Computers: HeyMey is a phone app. Scan to get it on Android or iPhone. */
+function DesktopDialog({ onClose }: { onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div className="hm-ios" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="hm-ios__card hm-ios__card--qr" role="dialog" aria-modal="true" aria-labelledby="hm-qr-title">
+        <button ref={closeRef} type="button" className="hm-ios__close" aria-label="Close" onClick={onClose}>
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </button>
+        <img className="hm-ios__mark" src="/wordmark.svg" alt="HeyMey" height={28} />
+        <h2 id="hm-qr-title" className="hm-ios__title">
+          HeyMey lives on your <em>phone</em>
+        </h2>
+        <p className="hm-ios__lead">
+          Scan this with your phone camera. Android gets the app; iPhone adds it to the Home Screen.
+        </p>
+        <div className="hm-ios__qr">
+          <img src="/qr-heymey.svg" alt="QR code that opens heymey.app on your phone" width={200} height={200} />
+        </div>
+        <p className="hm-ios__hint">Or open heymey.app in your phone's browser.</p>
+        <div className="hm-ios__actions">
+          <button type="button" className="hm-ios__secondary" onClick={onClose}>
+            Close
           </button>
         </div>
       </div>
