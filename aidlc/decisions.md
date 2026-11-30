@@ -340,3 +340,6 @@ Decided by: founder. Recorded by: Claude (BOLT-0122).
 - D-2026-11-30-07. The fixed Dec dates in CLAUDE.md section 2 are replaced by phases; the founder sets dates.
 - D-2026-11-30-08. The Play Store build's billing approach is decided before the Play listing.
 Decided by: founder. Recorded by: Claude.
+- D-2026-11-30-09. Product plan v2 frozen, with Mey mascot and premium gamification sections. Development runs locally on
+  `dev/v2` through all phases; nothing is pushed until the last phase and end-to-end tests pass (founder instruction).
+Decided by: founder. Recorded by: Claude.

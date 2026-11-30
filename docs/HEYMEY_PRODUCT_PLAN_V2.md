@@ -1,6 +1,6 @@
 # HeyMey Product Plan v2: every exam, one study app
 
-Status: approved direction (D-2026-11-30-01..08). This plan replaces the TNPSC-only scope of
+Status: **FROZEN** (D-2026-11-30-09). Changes need a new founder decision. Approved direction D-2026-11-30-01..08. This plan replaces the TNPSC-only scope of
 `docs/HEYMEY_PRODUCT_BLUEPRINT.md` wherever they disagree. The blueprint still governs the parts it describes in
 detail (lamps, readiness formula, Exam Hall, economy rules) unless this plan changes them.
 
@@ -211,6 +211,31 @@ The goal is a reason to open the app every day that does not depend on paying.
 | Group battles | Group vs group quiz, Points only | Groups |
 
 Rules: no streak shame, no fake activity, prizes never worth money, odds always shown, Sparks only bought.
+
+### Mey, the mascot, everywhere
+
+Mey is the guide of the whole app. One character, a fixed set of moods, used with purpose, never as decoration noise.
+
+| Mood (asset) | Used for |
+| --- | --- |
+| wave (`mey9_wave`, `mascot_wave`) | Greeting in the side sheet, onboarding step 1, story cards |
+| think (`mey9_think`, `mascot_think`) | Doubts, AI help, loading longer than 2 s, hard questions |
+| cheer / fired (`mey9_cheer`, `mey9_fired`) | Lamp lit, Gold, level up, mock finished, weekly goal done |
+| wow / wink (`mey9_wow`, `mey9_wink`) | Spin and slot wins, trophies, referral joined |
+| oops / worried (`mey9_oops`, `mey9_worried`) | Errors, offline, wrong answer explanations (kind, never mocking) |
+| sleep (`mascot_sleep`) | Calm Mode, night-time study reminder, focus break |
+| props (`mey_hold_lamp`, `mey_reading`, `mey_calendar`, `mey_bell`, `mey_pencil`, `mey_squad`) | Map, lessons, plan, alerts, practice, groups headers and empty states |
+
+### Premium feel
+
+- Celebrations: Rive/Lottie for lamp lighting, Gold, level up, chest opening; confetti shapes from `svg/confetti_*`;
+  haptics on wins; all of it reduced under Calm Mode, Lite Mode and OS reduce-motion.
+- Reward reveal: daily chest (`chest.png`) after the first task of the day; contents are Points, XP or a cosmetic,
+  odds listed on the chest sheet.
+- Level-up screen: full-screen moment with Mey, the new title, and what unlocked.
+- Badges (`svg/badge_*`) as a trophy shelf on the profile.
+- Avatar frames, themes and Map skins as cosmetics (Points or Sparks).
+- Sound: optional, off by default, short and soft.
 
 ---
 
