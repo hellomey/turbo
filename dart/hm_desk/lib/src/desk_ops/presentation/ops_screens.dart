@@ -10,6 +10,7 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/desk_ui.dart';
+import 'settings_card.dart';
 
 String _err(Object e) =>
     e is HmApiException ? e.message : 'Something went wrong. Please try again.';
@@ -715,6 +716,7 @@ class FlagsScreen extends ConsumerWidget {
             ],
           ),
         ),
+        SettingsCard(isAdmin: isAdmin),
       ],
     );
   }

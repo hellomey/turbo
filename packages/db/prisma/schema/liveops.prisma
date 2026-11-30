@@ -18,3 +18,11 @@ model EmergencySwitch {
 }
 
 // To model in week 4: LiveEvent (Notification Night, Answer Key Day, State Mock Sunday...).
+
+/// Runtime settings edited in Desk (ADMIN, audited). Only keys known to liveops are accepted; code holds the fallback.
+model Setting {
+  key       String    @id // "referrals.reward_points" | "billing.gst_note" | ...
+  value     Json
+  updatedBy String?   @db.Uuid
+  updatedAt DateTime? @default(now())
+}

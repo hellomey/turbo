@@ -47,3 +47,5 @@ export const BILLING_API = Symbol("BILLING_API"); // plan v2 Phase 1 (Razorpay)
 export const FEED_API = Symbol("FEED_API"); // plan v2 Phase 2
 export const REFERRALS_API = Symbol("REFERRALS_API"); // plan v2 Phase 4
 export const TRACKS_DESK_API = Symbol("TRACKS_DESK_API"); // plan v2 Phase 3
+export const SETTINGS = Symbol("SETTINGS"); // plan v2: runtime settings reader (liveops), SettingsPort for every module
+export const OTP_MAINTENANCE = Symbol("OTP_MAINTENANCE"); // plan v2: cleanup job

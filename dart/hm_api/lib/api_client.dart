@@ -312,6 +312,10 @@ class ApiClient {
           return DeskPaymentList.fromJson(value);
         case 'DeskPaymentListTotals':
           return DeskPaymentListTotals.fromJson(value);
+        case 'DeskProduct':
+          return DeskProduct.fromJson(value);
+        case 'DeskProductList':
+          return DeskProductList.fromJson(value);
         case 'DeskReplyBody':
           return DeskReplyBody.fromJson(value);
         case 'DeskTicket':
@@ -456,6 +460,8 @@ class ApiClient {
           return HealthResponse.fromJson(value);
         case 'InviteStatus':
           return InviteStatusTypeTransformer().decode(value);
+        case 'JobResult':
+          return JobResult.fromJson(value);
         case 'JoinSquadBody':
           return JoinSquadBody.fromJson(value);
         case 'KnownPapers':
@@ -820,8 +826,20 @@ class ApiClient {
           return SessionGranted.fromJson(value);
         case 'SetFlagBody':
           return SetFlagBody.fromJson(value);
+        case 'SetSettingBody':
+          return SetSettingBody.fromJson(value);
+        case 'SetSettingBodyValue':
+          return SetSettingBodyValue.fromJson(value);
         case 'SetSwitchBody':
           return SetSwitchBody.fromJson(value);
+        case 'SettingSet':
+          return SettingSet.fromJson(value);
+        case 'SettingView':
+          return SettingView.fromJson(value);
+        case 'SettingViewValue':
+          return SettingViewValue.fromJson(value);
+        case 'SettingsList':
+          return SettingsList.fromJson(value);
         case 'ShareExpoResultBody':
           return ShareExpoResultBody.fromJson(value);
         case 'SharePostBody':
@@ -998,6 +1016,8 @@ class ApiClient {
           return UpdateMeBody.fromJson(value);
         case 'UpdatePlanItemBody':
           return UpdatePlanItemBody.fromJson(value);
+        case 'UpdateProductBody':
+          return UpdateProductBody.fromJson(value);
         case 'UpdateTaskBody':
           return UpdateTaskBody.fromJson(value);
         case 'UserExams':

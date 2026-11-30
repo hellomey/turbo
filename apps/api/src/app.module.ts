@@ -6,6 +6,7 @@ import { AuthHttpModule } from "./http/auth/auth.http-module.js";
 import { BillingHttpModule } from "./http/billing/billing.http-module.js";
 import { FeedHttpModule } from "./http/feed/feed.http-module.js";
 import { ReferralsHttpModule } from "./http/referrals/referrals.http-module.js";
+import { JobsHttpModule } from "./http/jobs/jobs.http-module.js";
 import { TracksHttpModule } from "./http/tracks/tracks.http-module.js";
 import { ContentHttpModule } from "./http/content/content.http-module.js";
 import { EconomyHttpModule } from "./http/economy/economy.http-module.js";
@@ -65,6 +66,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     ModerationHttpModule, // BOLT-0129
     SquadsHttpModule, // BOLT-0133, BOLT-0134
     OpsHttpModule, // BOLT-0130
+    JobsHttpModule, // plan v2 §8: scheduled jobs
   ],
   controllers: [HealthController],
   providers: [

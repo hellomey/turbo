@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@heymey/db";
 import type { BillingStore, EntitlementRow, PurchaseRow, PurchaseStatus } from "../application/payments.js";
+import type { ProductDef, ProductKind, ProductPatch } from "../domain/catalogue.js";
 
 type Row = {
   id: string;
@@ -30,6 +31,15 @@ const json = (v: unknown) => JSON.parse(JSON.stringify(v ?? {})) as object;
 /** Razorpay purchases live in `Purchase` (store = razorpay, storeTxnId = Razorpay order id). */
 export class PrismaBillingStore implements BillingStore {
   constructor(private readonly prisma: PrismaClient) {}
+
+  async products(): Promise<ProductDef[]> {
+    const rows = await this.prisma.product.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] });
+    return rows.map((p) => ({ ...p, kind: p.kind as ProductKind }));
+  }
+
+  async updateProduct(id: string, patch: Omit<ProductPatch, "confirm">, by: string, at: Date) {
+    await this.prisma.product.update({ where: { id }, data: { ...patch, updatedBy: by, updatedAt: at } });
+  }
 
   async createPending(p: { userId: string; productId: string; orderId: string; amountPaise: number; at: Date }) {
     const r = await this.prisma.purchase.create({

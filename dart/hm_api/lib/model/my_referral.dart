@@ -18,6 +18,7 @@ class MyReferral {
     required this.rewardPoints,
     required this.daysToQualify,
     required this.monthlyCap,
+    required this.claimWindowDays,
     required this.joined,
     required this.qualified,
     required this.pointsEarned,
@@ -34,6 +35,8 @@ class MyReferral {
   int daysToQualify;
 
   int monthlyCap;
+
+  int claimWindowDays;
 
   int joined;
 
@@ -52,6 +55,7 @@ class MyReferral {
     other.rewardPoints == rewardPoints &&
     other.daysToQualify == daysToQualify &&
     other.monthlyCap == monthlyCap &&
+    other.claimWindowDays == claimWindowDays &&
     other.joined == joined &&
     other.qualified == qualified &&
     other.pointsEarned == pointsEarned &&
@@ -66,6 +70,7 @@ class MyReferral {
     (rewardPoints.hashCode) +
     (daysToQualify.hashCode) +
     (monthlyCap.hashCode) +
+    (claimWindowDays.hashCode) +
     (joined.hashCode) +
     (qualified.hashCode) +
     (pointsEarned.hashCode) +
@@ -73,7 +78,7 @@ class MyReferral {
     (invitedBy.hashCode);
 
   @override
-  String toString() => 'MyReferral[code=$code, link=$link, rewardPoints=$rewardPoints, daysToQualify=$daysToQualify, monthlyCap=$monthlyCap, joined=$joined, qualified=$qualified, pointsEarned=$pointsEarned, invites=$invites, invitedBy=$invitedBy]';
+  String toString() => 'MyReferral[code=$code, link=$link, rewardPoints=$rewardPoints, daysToQualify=$daysToQualify, monthlyCap=$monthlyCap, claimWindowDays=$claimWindowDays, joined=$joined, qualified=$qualified, pointsEarned=$pointsEarned, invites=$invites, invitedBy=$invitedBy]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -82,6 +87,7 @@ class MyReferral {
       json[r'rewardPoints'] = this.rewardPoints;
       json[r'daysToQualify'] = this.daysToQualify;
       json[r'monthlyCap'] = this.monthlyCap;
+      json[r'claimWindowDays'] = this.claimWindowDays;
       json[r'joined'] = this.joined;
       json[r'qualified'] = this.qualified;
       json[r'pointsEarned'] = this.pointsEarned;
@@ -110,6 +116,7 @@ class MyReferral {
         assert(json[r'rewardPoints'] != null, 'Required key "MyReferral[rewardPoints]" has a null value in JSON.');
         assert(json[r'daysToQualify'] != null, 'Required key "MyReferral[daysToQualify]" has a null value in JSON.');
         assert(json[r'monthlyCap'] != null, 'Required key "MyReferral[monthlyCap]" has a null value in JSON.');
+        assert(json[r'claimWindowDays'] != null, 'Required key "MyReferral[claimWindowDays]" has a null value in JSON.');
         assert(json[r'joined'] != null, 'Required key "MyReferral[joined]" has a null value in JSON.');
         assert(json[r'qualified'] != null, 'Required key "MyReferral[qualified]" has a null value in JSON.');
         assert(json[r'pointsEarned'] != null, 'Required key "MyReferral[pointsEarned]" has a null value in JSON.');
@@ -124,6 +131,7 @@ class MyReferral {
         rewardPoints: mapValueOfType<int>(json, r'rewardPoints')!,
         daysToQualify: mapValueOfType<int>(json, r'daysToQualify')!,
         monthlyCap: mapValueOfType<int>(json, r'monthlyCap')!,
+        claimWindowDays: mapValueOfType<int>(json, r'claimWindowDays')!,
         joined: mapValueOfType<int>(json, r'joined')!,
         qualified: mapValueOfType<int>(json, r'qualified')!,
         pointsEarned: mapValueOfType<int>(json, r'pointsEarned')!,
@@ -181,6 +189,7 @@ class MyReferral {
     'rewardPoints',
     'daysToQualify',
     'monthlyCap',
+    'claimWindowDays',
     'joined',
     'qualified',
     'pointsEarned',

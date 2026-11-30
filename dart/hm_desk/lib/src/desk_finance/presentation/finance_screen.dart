@@ -6,6 +6,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../home/presentation/desk_ui.dart';
+import 'plans_card.dart';
 
 class FinanceFilter extends Notifier<String?> {
   @override
@@ -29,7 +30,8 @@ String _inr(num paise) {
 }
 
 class FinanceScreen extends ConsumerWidget {
-  const FinanceScreen({super.key});
+  const FinanceScreen({super.key, this.isAdmin = false});
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,6 +62,7 @@ class FinanceScreen extends ConsumerWidget {
         ),
       ],
       children: [
+        PlansCard(isAdmin: isAdmin),
         DeskCard(
           title: 'Payments',
           trailing: Wrap(

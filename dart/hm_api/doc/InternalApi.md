@@ -11,6 +11,7 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**ingestPapers**](InternalApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 [**knownPapers**](InternalApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
+[**runJob**](InternalApi.md#runjob) | **POST** /v1/internal/jobs/{name} | Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
 
 
 # **ingestPapers**
@@ -85,6 +86,49 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**KnownPapers**](KnownPapers.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **runJob**
+> JobResult runJob(name, xHeymeyJobsSecret)
+
+Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+
+final api_instance = InternalApi();
+final name = name_example; // String | 
+final xHeymeyJobsSecret = xHeymeyJobsSecret_example; // String | 
+
+try {
+    final result = api_instance.runJob(name, xHeymeyJobsSecret);
+    print(result);
+} catch (e) {
+    print('Exception when calling InternalApi->runJob: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **name** | **String**|  | 
+ **xHeymeyJobsSecret** | **String**|  | 
+
+### Return type
+
+[**JobResult**](JobResult.md)
 
 ### Authorization
 

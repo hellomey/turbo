@@ -1,3 +1,4 @@
+import { CATALOGUE } from "../../src/modules/billing/domain/catalogue.js";
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { FakeClock } from "@heymey/testing";
@@ -14,6 +15,10 @@ const WEBHOOK_SECRET = "whsec_test_0123456789";
 const KEY_SECRET = "key_secret_0123456789";
 
 class MemStore implements BillingStore {
+  async products() {
+    return [...CATALOGUE];
+  }
+  async updateProduct() {}
   rows: PurchaseRow[] = [];
   ents: (EntitlementRow & { userId: string })[] = [];
   async createPending(p: { userId: string; productId: string; orderId: string; amountPaise: number; at: Date }) {
@@ -57,6 +62,7 @@ class MemStore implements BillingStore {
   }
   async totals() {
     return { paidPaise: 0, paidCount: 0, todayPaise: 0, todayCount: 0 };
+  const credited = new Set<string>();
   }
 }
 
@@ -72,7 +78,7 @@ function harness(opts: { keyId?: string; live?: boolean } = {}) {
   const billing = createBilling({
     store,
     sparks: {
-      creditPurchase: async (u, a) => (sparks.set(u, (sparks.get(u) ?? 0) + a), true),
+      creditPurchase: async (u, a, ref) => (credited.has(ref) ? false : (credited.add(ref), sparks.set(u, (sparks.get(u) ?? 0) + a), true)),
       reversePurchase: async (u, a) => (sparks.set(u, (sparks.get(u) ?? 0) - a), true),
       balance: async (u) => sparks.get(u) ?? 0,
     },

@@ -11,19 +11,24 @@ export { createEntitlementStub } from "./application/entitlements.js";
 
 // ---- Plan v2 Phase 1: Razorpay payments, real entitlements, Desk Finance.
 import type { PrismaClient } from "@heymey/db";
-import type { Clock } from "../../shared/index.js";
+import { codeDefaults, type Actor, type Clock, type SettingsPort } from "../../shared/index.js";
 import { createSparksWallet, PrismaSparksStore } from "../economy/index.js";
 import * as payments from "./application/payments.js";
 import type { BillingDeps, BillingStore, PaymentGateway, PurchaseStatus } from "./application/payments.js";
+import type { ProductDef, ProductPatch } from "./domain/catalogue.js";
 import { PrismaBillingStore } from "./infrastructure/prisma-billing-store.js";
 import { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
 
 export type { BillingStore, EntitlementRow, PaymentGateway, PurchaseRow, PurchaseStatus } from "./application/payments.js";
-export { CATALOGUE, productOf, type ProductDef, type ProductId } from "./domain/catalogue.js";
+export { CATALOGUE, GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
 export { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
+
+const CATALOGUE_CACHE_MS = 60_000;
 
 export interface BillingApi extends EntitlementReader {
   products(): ReturnType<typeof payments.listProducts>;
+  deskProducts(): ReturnType<typeof payments.deskProducts>;
+  updateProduct(actor: Actor, id: string, patch: ProductPatch): ReturnType<typeof payments.updateProduct>;
   createOrder(user: { userId: string; email: string | null; isGuest: boolean }, productId: string): ReturnType<typeof payments.createOrder>;
   verify(userId: string, orderId: string, paymentId: string, signature: string): ReturnType<typeof payments.verifyPayment>;
   webhook(rawBody: string, signature: string): Promise<{ ok: true }>;
@@ -39,10 +44,24 @@ export function createBilling(
     clock: Clock;
     live: boolean;
     examDateOf?: (userId: string) => Promise<Date | null>;
+    settings?: SettingsPort;
   },
 ): BillingApi {
+  const store = "prisma" in deps ? new PrismaBillingStore(deps.prisma) : deps.store;
+  // One read per instance per minute; a Desk edit on this instance drops it at once, other instances within a minute.
+  let cache: { at: number; rows: ProductDef[] } | null = null;
+  const catalogue: BillingDeps["catalogue"] = {
+    all: async () => {
+      const now = deps.clock.now().getTime();
+      if (!cache || now - cache.at >= CATALOGUE_CACHE_MS) cache = { at: now, rows: await store.products() };
+      return cache.rows;
+    },
+    invalidate: () => void (cache = null),
+  };
   const d: BillingDeps = {
-    store: "prisma" in deps ? new PrismaBillingStore(deps.prisma) : deps.store,
+    store,
+    catalogue,
+    settings: deps.settings ?? codeDefaults,
     sparks: "prisma" in deps ? createSparksWallet(new PrismaSparksStore(deps.prisma)) : deps.sparks,
     gateway: deps.gateway,
     audit: deps.audit,
@@ -52,6 +71,8 @@ export function createBilling(
   };
   return {
     products: () => payments.listProducts(d),
+    deskProducts: () => payments.deskProducts(d),
+    updateProduct: (actor, id, patch) => payments.updateProduct(d, actor, id, patch),
     createOrder: (user, productId) => payments.createOrder(d, user, productId),
     verify: (userId, orderId, paymentId, signature) => payments.verifyPayment(d, userId, orderId, paymentId, signature),
     webhook: (raw, sig) => payments.handleWebhook(d, raw, sig),

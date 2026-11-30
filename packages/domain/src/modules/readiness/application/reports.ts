@@ -108,6 +108,8 @@ export interface SundayRunResult {
   created: number;
   existing: number;
   failed: number;
+  /** False when the run stopped at its budget; call again to carry on (finished users are skipped). */
+  done: boolean;
 }
 
 /**
@@ -119,12 +121,14 @@ export interface SundayRunResult {
 export async function buildSundayReports(
   d: ReadinessDeps,
   onCreated?: (userId: string, reportId: string) => Promise<void>,
+  opts: { maxCreated?: number } = {},
 ): Promise<SundayRunResult> {
   const now = d.clock.now();
   const { weekStart, from } = istWeekOf(now);
   const cfg = READINESS_CONFIG.sundayReport;
   const since = new Date(now.getTime() - cfg.activeWithinDays * DAY_MS);
-  const result: SundayRunResult = { weekStart, users: 0, created: 0, existing: 0, failed: 0 };
+  const result: SundayRunResult = { weekStart, users: 0, created: 0, existing: 0, failed: 0, done: true };
+  const budget = opts.maxCreated ?? Number.POSITIVE_INFINITY;
   let after: string | null = null;
   for (;;) {
     const ids = await d.masteryActivity.activeUserIds({ since, afterUserId: after, limit: cfg.batchSize });
@@ -144,6 +148,10 @@ export async function buildSundayReports(
         }
         result.created++;
         if (onCreated) await onCreated(userId, row.id);
+        if (result.created >= budget) {
+          result.done = false;
+          return result;
+        }
       } catch {
         result.failed++;
       }

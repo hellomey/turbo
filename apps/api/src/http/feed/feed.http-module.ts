@@ -4,7 +4,8 @@ import type { ExamsApi } from "@heymey/domain/modules/exams";
 import { createFeedModule, type Person } from "@heymey/domain/modules/feed";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
 import type { UsersApi } from "@heymey/domain/modules/users";
-import { EXAMS_API, FEED_API, MODERATION_API, PRISMA, USERS_API } from "../../platform/tokens.js";
+import { EXAMS_API, FEED_API, MODERATION_API, PRISMA, SETTINGS, USERS_API } from "../../platform/tokens.js";
+import type { SettingsPort } from "@heymey/domain/shared";
 import { FeedController } from "./feed.controller.js";
 
 /**
@@ -17,8 +18,8 @@ import { FeedController } from "./feed.controller.js";
   providers: [
     {
       provide: FEED_API,
-      inject: [PRISMA, MODERATION_API, USERS_API, EXAMS_API],
-      useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, exams: ExamsApi) => {
+      inject: [PRISMA, MODERATION_API, USERS_API, EXAMS_API, SETTINGS],
+      useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, exams: ExamsApi, settings: SettingsPort) => {
         const person = (u: { id: string; nickname: string | null; avatarId: number | null }): Person => ({
           id: u.id,
           displayName: u.nickname?.trim() || "Learner",
@@ -27,6 +28,7 @@ import { FeedController } from "./feed.controller.js";
         return createFeedModule({
           prisma,
           moderation,
+          settings,
           people: {
             people: async (ids) => {
               const out = new Map<string, Person>();

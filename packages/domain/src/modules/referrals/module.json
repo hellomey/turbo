@@ -4,9 +4,9 @@
   "owns": ["ReferralCode", "Referral"],
   "responsibilities": [
     "one stable 7-character invite code per learner, no look-alike characters",
-    "a friend claims one code once, in their first 14 days; never their own; guests cannot claim",
-    "both sides get 100 Points when the friend has studied on 3 different IST days (checked lazily, no job)",
-    "referrer rewards capped at 20 a month; rewards are Points and a badge trophy only, never anything worth money (FW-030)"
+    "a friend claims one code once, within the claim window (setting referrals.claim_window_days, default 14); never their own; guests cannot claim",
+    "both sides get Points (setting referrals.reward_points, default 100) when the friend has studied on enough different IST days (default 3); checked lazily and by the nightly referral-qualify job",
+    "referrer rewards capped per month (setting referrals.monthly_cap, default 20); rewards are Points and a badge trophy only, never anything worth money (FW-030)"
   ],
   "dependsOn": ["economy", "users"],
   "publishes": [],

@@ -1,13 +1,14 @@
 import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req } from "@nestjs/common";
-import { CreateOrderBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, VerifyPaymentBody, z } from "@heymey/contracts";
+import { CreateOrderBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, UpdateProductBody, VerifyPaymentBody, z } from "@heymey/contracts";
 import type { BillingApi } from "@heymey/domain/modules/billing";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import { DomainError } from "@heymey/domain/shared";
-import { type HmRequest, requireAuth } from "../../platform/request-context.js";
+import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
 import { BILLING_API, USERS_API } from "../../platform/tokens.js";
 
 const OrderId = z.string().min(4).max(64).regex(/^[A-Za-z0-9_]+$/);
+const ProductCode = z.string().regex(/^[a-z0-9_]{2,40}$/);
 
 /**
  * Payments with Razorpay (plan v2 Phase 1). The amount always comes from the server catalogue; entitlements change
@@ -59,5 +60,23 @@ export class BillingController {
     if (!["FINANCE", "ADMIN"].some((r) => auth.roles.includes(r as never))) throw new DomainError("FORBIDDEN");
     const q = parse(DeskPaymentsQuery, query);
     return this.billing.desk({ status: q.status ?? null, limit: q.limit });
+  }
+
+  @Get("v1/desk/billing/products")
+  async deskProducts(@Req() req: HmRequest) {
+    const auth = requireAuth(req);
+    if (!["FINANCE", "ADMIN"].some((r) => auth.roles.includes(r as never))) throw new DomainError("FORBIDDEN");
+    const r = await this.billing.deskProducts();
+    return { ...r, items: r.items.map((p) => ({ ...p, updatedAt: p.updatedAt ? p.updatedAt.toISOString() : null })) };
+  }
+
+  @Post("v1/desk/billing/products/:productId")
+  @HttpCode(200)
+  async updateProduct(@Req() req: HmRequest, @Param("productId") productId: string, @Body() body: unknown) {
+    const auth = requireAuth(req);
+    if (!auth.roles.includes("ADMIN")) throw new DomainError("FORBIDDEN");
+    const b = parse(UpdateProductBody, body);
+    const p = await this.billing.updateProduct({ ...actorOf(req), role: "ADMIN" }, parse(ProductCode, productId), b);
+    return { ...p, updatedAt: p.updatedAt ? p.updatedAt.toISOString() : null };
   }
 }

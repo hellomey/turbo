@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **rewardPoints** | **int** |  | 
 **daysToQualify** | **int** |  | 
 **monthlyCap** | **int** |  | 
+**claimWindowDays** | **int** |  | 
 **joined** | **int** |  | 
 **qualified** | **int** |  | 
 **pointsEarned** | **int** |  | 

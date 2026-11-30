@@ -31,6 +31,12 @@ class FakeStore implements ReferralStore {
   async referrerRewardsIn(id: string, month: string) {
     return this.rows.filter((r) => r.referrerId === id && r.referrerRewardMonth === month && r.referrerRewardedAt).length;
   }
+  async unsettled(since: Date, afterId: string | null, limit: number) {
+    return this.rows
+      .filter((r) => r.claimedAt >= since && (!r.inviteeRewardedAt || !r.referrerRewardedAt) && (afterId === null || r.id > afterId))
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .slice(0, limit);
+  }
   async update(id: string, patch: Partial<ReferralRow>) {
     Object.assign(this.rows.find((r) => r.id === id)!, patch);
   }
@@ -39,7 +45,7 @@ class FakeStore implements ReferralStore {
 const A = "0199f5a0-0000-7000-8000-00000000000a";
 const B = "0199f5a0-0000-7000-8000-00000000000b";
 
-function setup(opts: { days?: Record<string, number>; guests?: string[]; createdAt?: Date } = {}) {
+function setup(opts: { days?: Record<string, number>; guests?: string[]; createdAt?: Date; settings?: Record<string, number> } = {}) {
   const store = new FakeStore();
   const days = { ...(opts.days ?? {}) };
   const points: { userId: string; referralId: string; amount: number }[] = [];
@@ -50,6 +56,7 @@ function setup(opts: { days?: Record<string, number>; guests?: string[]; created
     store,
     clock,
     randomCode: () => `CODE${String(++seq).padStart(3, "2")}`,
+    settings: { int: async (k, f) => opts.settings?.[k] ?? f, text: async (_k, f) => f },
     people: {
       account: async (id) => ({ isGuest: (opts.guests ?? []).includes(id), createdAt: opts.createdAt ?? new Date("2026-11-29T00:00:00Z") }),
     },
@@ -141,5 +148,39 @@ describe("referrals", () => {
     expect(mine.pointsEarned).toBe(2000);
     expect(s.points.filter((p) => p.userId === A)).toHaveLength(20);
     expect(s.points.filter((p) => p.userId !== A)).toHaveLength(21);
+  });
+
+  it("reads reward, qualifying days, cap and claim window from settings", async () => {
+    const s = setup({ settings: { "referrals.reward_points": 50, "referrals.days_to_qualify": 2, "referrals.monthly_cap": 1, "referrals.claim_window_days": 3 } });
+    const { code } = await s.api.mine(A);
+    s.days[B] = 2;
+    expect(await s.api.claim(B, code)).toEqual({ claimed: true, status: "rewarded" });
+    const C = "0199f5a0-0000-7000-8000-00000000000c";
+    s.days[C] = 2;
+    await s.api.claim(C, code);
+    expect(s.points).toEqual([
+      { userId: B, referralId: "r1", amount: 50 },
+      { userId: A, referralId: "r1", amount: 50 },
+      { userId: C, referralId: "r2", amount: 50 },
+    ]);
+    expect(await s.api.mine(A)).toMatchObject({ rewardPoints: 50, daysToQualify: 2, monthlyCap: 1, claimWindowDays: 3 });
+  });
+
+  it("refuses a claim after the claim window from settings", async () => {
+    const s = setup({ settings: { "referrals.claim_window_days": 1 }, createdAt: new Date("2026-11-28T00:00:00Z") });
+    const { code } = await s.api.mine(A);
+    await expect(s.api.claim(B, code)).rejects.toMatchObject({ code: "REFERRAL_CLAIM_CLOSED" });
+  });
+
+  it("the nightly sweep settles referrals nobody opened, in chunks, and is safe to repeat", async () => {
+    const s = setup();
+    const { code } = await s.api.mine(A);
+    await s.api.claim(B, code);
+    s.days[B] = 3;
+    const first = await s.api.sweep({ limit: 10 });
+    expect(first).toEqual({ checked: 1, rewarded: 1, next: null });
+    expect(s.points.map((p) => p.userId)).toEqual([B, A]);
+    expect(await s.api.sweep({ limit: 10 })).toEqual({ checked: 0, rewarded: 0, next: null });
+    expect(s.points).toHaveLength(2);
   });
 });

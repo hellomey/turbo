@@ -21,6 +21,7 @@ class MyReferral {
     required this.rewardPoints,
     required this.daysToQualify,
     required this.monthlyCap,
+    this.claimWindowDays = 14,
     required this.joined,
     required this.qualified,
     required this.pointsEarned,
@@ -44,6 +45,8 @@ class MyReferral {
       rewardPoints: n(j['rewardPoints']),
       daysToQualify: n(j['daysToQualify']),
       monthlyCap: n(j['monthlyCap']),
+      // Older API builds do not send it; 14 was their fixed window.
+      claimWindowDays: (j['claimWindowDays'] as num?)?.toInt() ?? 14,
       joined: n(j['joined']),
       qualified: n(j['qualified']),
       pointsEarned: n(j['pointsEarned']),
@@ -57,6 +60,7 @@ class MyReferral {
   final int rewardPoints;
   final int daysToQualify;
   final int monthlyCap;
+  final int claimWindowDays;
   final int joined;
   final int qualified;
   final int pointsEarned;

@@ -377,6 +377,29 @@ class HmApi {
     await _get('/v1/desk/payments${status == null ? '' : '?status=$status'}'),
   );
 
+  /// `GET /v1/desk/billing/products` (contract `DeskProductList`). FINANCE or ADMIN.
+  Future<Map<String, dynamic>> deskProducts() async =>
+      _map(await _get('/v1/desk/billing/products'));
+
+  /// `POST /v1/desk/billing/products/{productId}` (ADMIN). Send only the
+  /// fields that change; a price change needs [confirm] = the product code.
+  Future<Map<String, dynamic>> updateDeskProduct(
+    String productId, {
+    String? title,
+    String? description,
+    int? pricePaise,
+    bool? active,
+    String? confirm,
+  }) async => _map(
+    await _write('POST', '/v1/desk/billing/products/$productId', {
+      'title': ?title,
+      'description': ?description,
+      'pricePaise': ?pricePaise,
+      'active': ?active,
+      'confirm': ?confirm,
+    }),
+  );
+
   // ------------------------------------------------------------------ exam catalogue (plan v2 Phase 3)
 
   /// `GET /v1/exams` (public, contract `ExamList`): every published exam with its category.
@@ -1592,6 +1615,14 @@ class HmApi {
     '/v1/desk/ops/switches',
     {'key': key, 'on': on, 'reason': ?reason},
   );
+
+  /// `GET /v1/desk/ops/settings` (contract `SettingsList`). OPS or ADMIN.
+  Future<Map<String, dynamic>> listSettings() async =>
+      _map(await _get('/v1/desk/ops/settings'));
+
+  /// `POST /v1/desk/ops/settings` (ADMIN). [value] is an int or a String.
+  Future<void> setSetting(String key, Object value) =>
+      _write('POST', '/v1/desk/ops/settings', {'key': key, 'value': value});
 
   /// `GET /v1/desk/admin/audit` (ADMIN)
   Future<Map<String, dynamic>> searchAudit({

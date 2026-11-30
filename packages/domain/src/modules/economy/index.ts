@@ -39,7 +39,7 @@ export {
 export type { XpReason, TrophyCode } from "./domain/progression.js";
 
 import type { PrismaClient } from "@heymey/db";
-import type { Clock, DomainEvent } from "../../shared/index.js";
+import { codeDefaults, type Clock, type DomainEvent, type SettingsPort } from "../../shared/index.js";
 import * as progression from "./application/progression.js";
 import type { EconomyRepository, LearningPort, PeoplePort } from "./application/progression.js";
 import type { TrophyCode } from "./domain/progression.js";
@@ -73,13 +73,14 @@ export interface EconomyProgressionApi {
 }
 
 export function createEconomyProgression(
-  deps: ({ prisma: PrismaClient } | { repository: EconomyRepository }) & { clock: Clock; people: PeoplePort; learning: LearningPort },
+  deps: ({ prisma: PrismaClient } | { repository: EconomyRepository }) & { clock: Clock; people: PeoplePort; learning: LearningPort; settings?: SettingsPort },
 ): EconomyProgressionApi {
   const d: progression.ProgressionDeps = {
     repo: "repository" in deps ? deps.repository : new PrismaEconomyRepository(deps.prisma),
     clock: deps.clock,
     people: deps.people,
     learning: deps.learning,
+    settings: deps.settings ?? codeDefaults,
   };
   return {
     progress: (userId) => progression.getProgress(d, userId),
