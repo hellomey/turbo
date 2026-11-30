@@ -21,6 +21,11 @@ class MeController extends AsyncNotifier<MeInfo> {
     state = AsyncData(updated);
   }
 
+  Future<void> setAvatar(int id) async {
+    final updated = await ref.read(profileRepositoryProvider).setAvatar(id);
+    state = AsyncData(updated);
+  }
+
   Future<void> setNickname(String name) async {
     final updated = await ref.read(profileRepositoryProvider).setNickname(name);
     state = AsyncData(updated);

@@ -26,6 +26,11 @@ export interface PushTokenRepository {
 export interface AlertPreferenceRepository {
   get(userId: string): Promise<AlertPrefs | null>;
   put(userId: string, prefs: AlertPrefs): Promise<void>;
+  /**
+   * Study reminders: users who can receive a push (an active device) and whose morning minute, saved or default, falls in
+   * [fromMinute, toMinute], with study reminders on. Keyset by userId, ascending.
+   */
+  usersDueForMorning(w: { fromMinute: number; toMinute: number; defaultMinute: number }, after: string | null, limit: number): Promise<string[]>;
 }
 
 export interface SendLogRow {

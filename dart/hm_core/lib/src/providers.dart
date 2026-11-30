@@ -16,9 +16,11 @@ final secureKeyValueProvider = Provider<SecureKeyValue>(
   (ref) => FlutterSecureKeyValue(),
 );
 
-/// The app keeps tokens in secure storage; HeyMey Desk overrides this with a [CachedTokenStore].
+/// Tokens in secure storage, read once per launch and then served from memory. Every request used to read
+/// storage again, and ten parallel reads at start-up could time out and look like "signed out".
 final tokenStoreProvider = Provider<TokenStore>(
-  (ref) => SecureTokenStore(ref.watch(secureKeyValueProvider)),
+  (ref) =>
+      CachedTokenStore(SecureTokenStore(ref.watch(secureKeyValueProvider))),
 );
 
 final deviceIdStoreProvider = Provider<DeviceIdStore>(

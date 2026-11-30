@@ -12,6 +12,7 @@ enum Role {
   SUPPORT_AGENT
   MODERATOR
   OPS
+  FINANCE // Desk Finance: payments, refunds, invoices (plan v2)
   ADMIN
   SYSTEM
 }

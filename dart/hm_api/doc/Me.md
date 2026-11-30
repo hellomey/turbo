@@ -12,10 +12,12 @@ Name | Type | Description | Notes
 **email** | **String** | null for a guest (no email yet) | 
 **isGuest** | **bool** |  | 
 **nickname** | **String** |  | 
+**avatarId** | **int** | Built-in avatar 1-12; null = initial | 
 **district** | [**District**](District.md) |  | 
 **calmMode** | **bool** |  | 
 **liteMode** | **bool** | null = automatic (3 GB RAM or less) | 
 **hideFromLeaderboards** | **bool** |  | 
+**isMinor** | **bool** |  | 
 **profile** | [**ProfileAnswers**](ProfileAnswers.md) |  | 
 **roles** | [**List<Role>**](Role.md) |  | [default to const []]
 **deletionScheduledFor** | [**DateTime**](DateTime.md) |  | 

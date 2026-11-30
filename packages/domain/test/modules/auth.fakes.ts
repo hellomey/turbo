@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 // In-memory adapters for the identity modules' ports (unit tests only).
 import { generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
 import type { Role } from "@heymey/contracts";
@@ -26,6 +26,11 @@ import {
 } from "../../src/modules/auth/index.js";
 
 export class MemUsers implements UserRepository {
+  async searchByNickname(q: string, limit: number): Promise<UserRecord[]> {
+    const t = q.toLowerCase();
+    return [...this.rows.values()].filter((u) => !u.deletedAt && !u.isGuest && (u.nickname ?? "").toLowerCase().includes(t)).slice(0, limit);
+  }
+
   rows = new Map<string, UserRecord>();
   profiles = new Map<string, Profile>();
   constructor(private readonly clock: FakeClock) {}
@@ -56,6 +61,7 @@ export class MemUsers implements UserRepository {
   }
   private insert(email: string | null): UserRecord {
     const user: UserRecord = {
+      avatarId: null,
       id: randomUUID(),
       email,
       isGuest: email === null,
@@ -64,12 +70,18 @@ export class MemUsers implements UserRepository {
       calmMode: false,
       liteMode: null,
       hideFromLeaderboards: false,
+      minorUntil: null,
+      pausedByGuardianAt: null,
+      hasProfile: false,
       createdAt: this.clock.now(),
       deletionRequestedAt: null,
       deletedAt: null,
     };
     this.rows.set(user.id, user);
     return user;
+  }
+  async setMinorState(id: string, state: { minorUntil?: string | null; pausedByGuardianAt?: Date | null }) {
+    await this.update(id, state);
   }
   async update(id: string, patch: Partial<UserRecord>) {
     const u = { ...this.rows.get(id)!, ...patch };
@@ -81,6 +93,7 @@ export class MemUsers implements UserRepository {
   }
   async saveProfile(userId: string, profile: Profile) {
     this.profiles.set(userId, profile);
+    await this.update(userId, { hasProfile: true });
   }
   async setDeletionRequestedAt(id: string, at: Date | null) {
     await this.update(id, { deletionRequestedAt: at });
@@ -97,7 +110,7 @@ export class MemUsers implements UserRepository {
     if (!u || u.deletedAt || !u.deletionRequestedAt || u.deletionRequestedAt > cutoff) return false;
     this.profiles.delete(id);
     this.consents?.rows.delete(id);
-    await this.update(id, { email: erasedEmail, nickname: null, district: null, deletedAt: at });
+    await this.update(id, { hasProfile: false, email: erasedEmail, nickname: null, district: null, deletedAt: at });
     return true;
   }
 }
@@ -156,7 +169,7 @@ export function memAuthRepos() {
   const otps = new Map<string, OtpRecord & { seq?: number }>();
   const devices = new Map<string, DeviceRecord>();
   const sessions = new Map<string, SessionRecord>();
-  const tokens = new Map<string, RefreshTokenRecord & { tokenHash: string }>();
+  const tokens = new Map<string, RefreshTokenRecord & { tokenHash: string; createdAt: Date }>();
   const twoFactors = new Map<string, TwoFactorRecord>();
   let seq = 0;
   const repos: AuthRepositories = {
@@ -243,7 +256,7 @@ export function memAuthRepos() {
     },
     refreshTokens: {
       async create(i) {
-        tokens.set(i.tokenHash, { id: randomUUID(), sessionId: i.sessionId, expiresAt: i.expiresAt, usedAt: null, tokenHash: i.tokenHash });
+        tokens.set(i.tokenHash, { id: randomUUID(), sessionId: i.sessionId, expiresAt: i.expiresAt, usedAt: null, tokenHash: i.tokenHash, createdAt: i.at });
       },
       async findByHash(h) {
         const t = tokens.get(h);
@@ -254,6 +267,9 @@ export function memAuthRepos() {
         if (t.usedAt) return false;
         t.usedAt = at;
         return true;
+      },
+      async countIssuedSince(sessionId, since) {
+        return [...tokens.values()].filter((x) => x.sessionId === sessionId && x.createdAt >= since).length;
       },
     },
     twoFactors: {

@@ -102,7 +102,8 @@ function evaluate(answers: Answers, exam: ExamRecord, rule: EligibilityRuleRecor
   const age = completedYears(answers.dateOfBirth, rule.ageAsOf);
 
   // ---- age (invariants 2, 3)
-  const community = answers.community;
+  // Not asked (non-TN learner) = the general limit, the same as the documented OC fallback.
+  const community = answers.community ?? "OC";
   const baseMax = community in rule.maxAgeByCommunity ? rule.maxAgeByCommunity[community] : rule.maxAgeByCommunity.OC;
   const base = baseMax ?? null;
   let relaxation = 0;

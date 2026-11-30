@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
+import '../../tracks/application/tracks_provider.dart';
 
 import '../../common/ports.dart';
 
@@ -54,12 +55,8 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
     final papers = ref.watch(papersProvider(_exam));
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Question papers'),
-      ),
+    return HmScreen(
+      title: 'Question papers',
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(papersProvider(_exam)),
         child: ListView(
@@ -90,12 +87,18 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
                   selected: _exam == null,
                   onSelected: (_) => setState(() => _exam = null),
                 ),
-                for (final e in paperExams.entries)
+                // Plan v2: one chip per exam that has papers (any exam body).
+                for (final code in {
+                  ...?ref
+                      .watch(papersProvider(null))
+                      .value
+                      ?.map((x) => '${x['examCode']}'),
+                })
                   ChoiceChip(
-                    key: Key('papers-exam-${e.key}'),
-                    label: Text(e.value),
-                    selected: _exam == e.key,
-                    onSelected: (_) => setState(() => _exam = e.key),
+                    key: Key('papers-exam-$code'),
+                    label: Text(examName(code)),
+                    selected: _exam == code,
+                    onSelected: (_) => setState(() => _exam = code),
                   ),
               ],
             ),
@@ -188,9 +191,7 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
                                         runSpacing: 4,
                                         children: [
                                           HmTag(
-                                            label:
-                                                paperExams[x['examCode']] ??
-                                                'TNPSC',
+                                            label: examName(x['examCode']),
                                             dense: true,
                                           ),
                                           HmTag(

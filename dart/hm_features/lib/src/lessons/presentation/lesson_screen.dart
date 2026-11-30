@@ -20,8 +20,8 @@ class LessonScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lesson = ref.watch(lessonProvider(topicId));
-    return Scaffold(
-      appBar: AppBar(title: const Text('Lesson')),
+    return HmScreen(
+      title: 'Lesson',
       body: lesson.when(
         loading: () => const HmSkeletonList(label: 'Loading the lesson'),
         error: (e, _) => HmErrorView(
@@ -77,6 +77,16 @@ class LessonBody extends ConsumerWidget {
                   onPressed: () => listen.listen(lesson.listenText),
                 ),
         ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(top: HmSpace.xs),
+            child: _ListenSpeed(
+              speed: ref.watch(listenSpeedProvider).value ?? 1,
+              onChoose: ref.read(listenSpeedProvider.notifier).choose,
+            ),
+          ),
+        ),
         if (status == ListenStatus.unavailable)
           Padding(
             padding: const EdgeInsets.only(top: HmSpace.sm),
@@ -130,7 +140,20 @@ class LessonBody extends ConsumerWidget {
               trailing: ref.url == null
                   ? null
                   : const Icon(Icons.open_in_new, semanticLabel: 'Open'),
-              onTap: ref.url == null ? null : () => opener.open(ref.url!),
+              onTap: ref.url == null
+                  ? null
+                  : () async {
+                      final ok = await opener.open(ref.url!);
+                      if (!ok && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Could not open the link: ${ref.url}',
+                            ),
+                          ),
+                        );
+                      }
+                    },
             ),
         ],
         const SizedBox(height: HmSpace.xl),
@@ -228,4 +251,31 @@ class MarkdownBlocks extends StatelessWidget {
       ],
     );
   }
+}
+
+/// 0.75× to 1.5× under the Listen button. Changing it mid-lesson applies from the next sentence.
+class _ListenSpeed extends StatelessWidget {
+  const _ListenSpeed({required this.speed, required this.onChoose});
+
+  final double speed;
+  final ValueChanged<double> onChoose;
+
+  static String _label(double s) =>
+      '${s == s.roundToDouble() ? s.toStringAsFixed(0) : s.toString()}×';
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Listen speed',
+    child: SegmentedButton<double>(
+      key: const Key('listen-speed'),
+      showSelectedIcon: false,
+      style: const ButtonStyle(visualDensity: VisualDensity.compact),
+      segments: [
+        for (final s in listenSpeeds)
+          ButtonSegment(value: s, label: Text(_label(s))),
+      ],
+      selected: {speed},
+      onSelectionChanged: (v) => onChoose(v.first),
+    ),
+  );
 }

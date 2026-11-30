@@ -1,6 +1,7 @@
 // Study Timer (BOLT-0134): focus sessions with Pomodoro or stopwatch, app blocking on Android, subject stats,
 // a daily planner, exam countdowns, and squad accountability.
 import 'dart:async';
+import '../tracks/application/tracks_provider.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,8 +9,14 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../common/ports.dart';
+import '../feed/presentation/share_with_mates.dart';
 import 'focus_blocker.dart';
 import 'focus_engine.dart';
+import 'focus_permissions.dart';
+import 'package:camera/camera.dart' show CameraController;
+
+import 'cam_focus.dart';
+import '../calendar/calendar.dart';
 
 /// TNPSC subjects offered first; any subject can be typed.
 const focusSubjects = [
@@ -24,13 +31,6 @@ const focusSubjects = [
   'English',
   'Current Affairs',
 ];
-
-const _examNames = {
-  'tnpsc-group-4': 'Group 4',
-  'tnpsc-group-2': 'Group 2',
-  'tnpsc-group-2a': 'Group 2A',
-  'tnpsc-group-1': 'Group 1',
-};
 
 final focusStatsProvider = FutureProvider.autoDispose
     .family<Map<String, dynamic>, String>(
@@ -58,6 +58,7 @@ class FocusHome extends ConsumerStatefulWidget {
     required this.onOpenPlanner,
     required this.onOpenSquads,
     required this.onOpenAllowedApps,
+    this.onOpenReminders,
   });
 
   final void Function(Map<String, dynamic> session, bool blockApps)
@@ -67,6 +68,9 @@ class FocusHome extends ConsumerStatefulWidget {
   final VoidCallback onOpenPlanner;
   final VoidCallback onOpenSquads;
   final VoidCallback onOpenAllowedApps;
+
+  /// Opens the daily study reminder setting (Alert settings).
+  final VoidCallback? onOpenReminders;
 
   @override
   ConsumerState<FocusHome> createState() => _FocusHomeState();
@@ -99,44 +103,22 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
   Future<bool> _ensureBlocking() async {
     final blocker = ref.read(focusBlockerProvider);
     if (!blocker.isSupported) return false;
-    if (!await blocker.hasUsageAccess()) {
-      final go = await _explain(
-        'Allow Usage Access',
-        'To keep other apps closed, HeyMey needs to see which app is open. Turn on Usage Access for HeyMey, then come back.',
-      );
-      if (go) await blocker.openUsageAccess();
+    if (!await blocker.hasUsageAccess() &&
+        (!mounted ||
+            !await explainFocusPermission(
+              context,
+              FocusPermission.usageAccess,
+            ))) {
       return false;
     }
-    if (!await blocker.canDrawOverlays()) {
-      final go = await _explain(
-        'Allow display over other apps',
-        'HeyMey uses this to bring you back to your session when another app opens. Turn it on for HeyMey, then come back.',
-      );
-      if (go) await blocker.openOverlaySettings();
+    if (!await blocker.canDrawOverlays() &&
+        (!mounted ||
+            !await explainFocusPermission(context, FocusPermission.overlay))) {
       return false;
     }
+    ref.invalidate(blockingReadinessProvider);
     return true;
   }
-
-  Future<bool> _explain(String title, String body) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: Text(title),
-          content: Text(body),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Not now'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Open settings'),
-            ),
-          ],
-        ),
-      ) ??
-      false;
 
   Future<void> _start() async {
     if (_busy) return;
@@ -166,7 +148,6 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
     final today = ref.watch(focusStatsProvider('day'));
     final current = ref.watch(currentFocusProvider);
     final tasks = ref.watch(focusTasksProvider(null));
-    final prefs = ref.watch(focusPrefsProvider).value ?? FocusPrefs.empty;
     final blocker = ref.watch(focusBlockerProvider);
     final s = today.value;
     final todaySec = _int(s?['todaySeconds']);
@@ -176,20 +157,16 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
         if (e is Map && e['daysLeft'] is int && (e['daysLeft'] as int) >= 0) e,
     ];
     final running = current.value;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Study Timer'),
-        actions: [
-          IconButton(
-            key: const Key('focus-stats'),
-            tooltip: 'Stats',
-            icon: const Icon(Icons.bar_chart_rounded),
-            onPressed: widget.onOpenStats,
-          ),
-        ],
-      ),
+    return HmScreen(
+      title: 'Study Timer',
+      actions: [
+        IconButton(
+          key: const Key('focus-stats'),
+          tooltip: 'Stats',
+          icon: const Icon(Icons.bar_chart_rounded),
+          onPressed: widget.onOpenStats,
+        ),
+      ],
       body: RefreshIndicator(
         onRefresh: () async => _refresh(),
         child: ListView(
@@ -274,7 +251,7 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
                 for (final e in exams.take(2))
                   HmBentoTile(
                     eyebrow:
-                        '${_examNames[e['examCode']] ?? e['examCode']}${e['isMain'] == true ? '' : ' (other)'}',
+                        '${examName(e['examCode'])}${e['isMain'] == true ? '' : ' (other)'}',
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -285,6 +262,12 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
                           ),
                         ),
                         Text('Exam ${e['examDate']}', style: text.bodySmall),
+                        if (DateTime.tryParse('${e['examDate']}') != null)
+                          AddToCalendarButton(
+                            key: Key('focus-exam-cal-${e['examCode']}'),
+                            fileName: '${e['examCode']}-exam.ics',
+                            events: () => [examCalendarEvent(e)],
+                          ),
                       ],
                     ),
                   ),
@@ -344,25 +327,11 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
               onChanged: (v) => setState(() => _minutes = v.round()),
             ),
             if (blocker.isSupported)
-              SwitchListTile(
-                key: const Key('focus-block'),
-                contentPadding: EdgeInsets.zero,
-                value: prefs.blockApps,
-                title: const Text('Block other apps'),
-                subtitle: Text(
-                  prefs.allowed.isEmpty
-                      ? 'Only HeyMey, calls and Settings stay open.'
-                      : '${prefs.allowed.length} study apps allowed.',
+              Padding(
+                padding: const EdgeInsets.only(bottom: HmSpace.md),
+                child: FocusBlockingCard(
+                  onOpenAllowedApps: widget.onOpenAllowedApps,
                 ),
-                secondary: IconButton(
-                  key: const Key('focus-allowed-apps'),
-                  tooltip: 'Allowed apps',
-                  icon: const Icon(Icons.apps_rounded),
-                  onPressed: widget.onOpenAllowedApps,
-                ),
-                onChanged: (v) => ref
-                    .read(focusPrefsProvider.notifier)
-                    .save(prefs.copyWith(blockApps: v)),
               )
             else
               Padding(
@@ -430,6 +399,19 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
               icon: Icons.groups_rounded,
               onPressed: widget.onOpenSquads,
             ),
+            if (widget.onOpenReminders != null)
+              ListTile(
+                key: const Key('focus-reminders'),
+                contentPadding: EdgeInsets.zero,
+                minTileHeight: 56,
+                leading: const Icon(Icons.alarm_rounded),
+                title: const Text('Daily study reminder'),
+                subtitle: const Text(
+                  'Pick the time HeyMey reminds you to study.',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: widget.onOpenReminders,
+              ),
           ],
         ),
       ),
@@ -516,6 +498,54 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
         _engine.phase == FocusPhase.focus) {
       _engine.interruptions++;
     }
+    // The study mirror never runs in the background.
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      _camOff();
+    }
+  }
+
+  CameraController? _cam;
+  bool _camBusy = false;
+
+  void _camOff() {
+    final c = _cam;
+    if (c == null) return;
+    _cam = null;
+    if (mounted) setState(() {});
+    c.dispose();
+  }
+
+  Future<void> _toggleCam() async {
+    if (_cam != null) return _camOff();
+    if (_camBusy) return;
+    if (!await explainCamFocus(context) || !mounted) return;
+    setState(() => _camBusy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final c = await ref.read(studyMirrorCameraProvider).open();
+      if (!mounted) {
+        await c?.dispose();
+        return;
+      }
+      if (c == null) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('No camera found on this device.')),
+        );
+      }
+      setState(() => _cam = c);
+    } on Object {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'The camera could not start. Check that HeyMey may use the camera.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _camBusy = false);
+    }
   }
 
   @override
@@ -523,6 +553,8 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _blockedSub?.cancel();
+    _cam?.dispose();
+    _cam = null;
     if (_blocking) ref.read(focusBlockerProvider).stop();
     super.dispose();
   }
@@ -540,6 +572,7 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
     final now = DateTime.now();
     _engine.end(now);
     _timer?.cancel();
+    _camOff();
     if (_blocking) {
       await ref.read(focusBlockerProvider).stop();
       _blocking = false;
@@ -567,6 +600,13 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
             '${_int(r['breakSeconds']) > 0 ? ', ${hoursText(_int(r['breakSeconds']))} of breaks' : ''}.',
           ),
           actions: [
+            if (_int(r['focusSeconds']) >= 60)
+              ShareWithMatesButton(
+                kind: 'study_log',
+                body:
+                    'Studied ${minutesWords(_int(r['focusSeconds']))} of '
+                    '${r['subject']}',
+              ),
             FilledButton(
               onPressed: () => Navigator.pop(c),
               child: const Text('Nice'),
@@ -607,7 +647,6 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
-    final text = Theme.of(context).textTheme;
     final now = DateTime.now();
     final phase = _engine.phase;
     final focus = _engine.focusSeconds(now);
@@ -639,310 +678,152 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
             icon: const Icon(Icons.close_rounded),
             onPressed: _confirmEnd,
           ),
-        ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: Padding(
-                padding: const EdgeInsets.all(HmSpace.lg),
-                child: Column(
-                  children: [
-                    const Spacer(),
-                    HmTag(
-                      label: label,
-                      color: p.primary,
-                      textColor: p.onPrimary,
+          actions: [
+            IconButton(
+              key: const Key('focus-cam'),
+              tooltip: _cam == null ? 'Cam focus' : 'Camera off',
+              isSelected: _cam != null,
+              icon: _camBusy
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(
+                      _cam == null
+                          ? Icons.videocam_outlined
+                          : Icons.videocam_off_rounded,
                     ),
-                    const SizedBox(height: HmSpace.lg),
-                    HmRing(
-                      value: progress,
-                      size: 260,
-                      stroke: 16,
-                      semanticLabel:
-                          '$label, ${clockText(_engine.remaining(now))} left',
-                      center: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            phase == FocusPhase.paused
-                                ? clockText(focus)
-                                : clockText(_engine.remaining(now)),
-                            key: const Key('focus-clock'),
-                            style: text.displaySmall?.copyWith(
-                              fontWeight: FontWeight.w900,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            '${hoursText(focus)} of ${hoursText(_engine.plannedSeconds)}',
-                            style: text.bodyMedium?.copyWith(
-                              color: p.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: HmSpace.lg),
-                    if (_blocking)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.lock_rounded, size: 18),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Other apps are blocked',
-                            style: text.bodyMedium,
-                          ),
-                        ],
-                      )
-                    else if (widget.blockApps)
-                      Text(
-                        'Blocking could not start. Check the permissions in Settings.',
-                        style: text.bodySmall?.copyWith(color: p.error),
-                      ),
-                    const Spacer(),
-                    if (phase == FocusPhase.breakTime)
-                      HmSecondaryButton(
-                        key: const Key('focus-skip-break'),
-                        label: 'Skip break',
-                        onPressed: () =>
-                            setState(() => _engine.skipBreak(DateTime.now())),
-                      ),
-                    const SizedBox(height: HmSpace.sm),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: HmSecondaryButton(
-                            key: const Key('focus-pause'),
-                            label: phase == FocusPhase.paused
-                                ? 'Resume'
-                                : 'Pause',
-                            icon: phase == FocusPhase.paused
-                                ? Icons.play_arrow_rounded
-                                : Icons.pause_rounded,
-                            onPressed: phase == FocusPhase.done
-                                ? null
-                                : () => setState(() {
-                                    final t = DateTime.now();
-                                    phase == FocusPhase.paused
-                                        ? _engine.resume(t)
-                                        : _engine.pause(t);
-                                  }),
-                          ),
-                        ),
-                        const SizedBox(width: HmSpace.sm),
-                        Expanded(
-                          child: HmPrimaryButton(
-                            key: const Key('focus-done'),
-                            label: 'Done',
-                            icon: Icons.check_rounded,
-                            onPressed: _finishing
-                                ? null
-                                : () => _finish(
-                                    completed:
-                                        focus >= _engine.plannedSeconds * 0.8,
-                                  ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              onPressed: _toggleCam,
             ),
-          ),
+          ],
+        ),
+        extendBodyBehindAppBar: _cam != null,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_cam case final cam?)
+              StudyMirror(
+                controller: cam,
+                scrim: p.background.withValues(alpha: 0.55),
+              ),
+            _runBody(context, phase, label, focus, progress, now),
+          ],
         ),
       ),
     );
   }
-}
 
-/// Stats: day, week or month. Total, breaks, sessions, subject bars and a bar per day.
-class FocusStatsScreen extends ConsumerStatefulWidget {
-  const FocusStatsScreen({super.key});
-  @override
-  ConsumerState<FocusStatsScreen> createState() => _FocusStatsScreenState();
-}
-
-class _FocusStatsScreenState extends ConsumerState<FocusStatsScreen> {
-  String _unit = 'week';
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _runBody(
+    BuildContext context,
+    FocusPhase phase,
+    String label,
+    int focus,
+    double progress,
+    DateTime now,
+  ) {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
-    final stats = ref.watch(focusStatsProvider(_unit));
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Study stats'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(HmSpace.lg),
-        children: [
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'day', label: Text('Today')),
-              ButtonSegment(value: 'week', label: Text('This week')),
-              ButtonSegment(value: 'month', label: Text('This month')),
-            ],
-            selected: {_unit},
-            showSelectedIcon: false,
-            onSelectionChanged: (s) => setState(() => _unit = s.first),
-          ),
-          const SizedBox(height: HmSpace.lg),
-          stats.when(
-            loading: () => const HmSkeletonList(label: 'Loading stats'),
-            error: (e, _) => HmErrorView(
-              message: messageOf(e),
-              onRetry: () => ref.invalidate(focusStatsProvider(_unit)),
-            ),
-            data: (s) {
-              final subjects = [
-                for (final x in (s['subjects'] as List? ?? const []))
-                  if (x is Map) x,
-              ];
-              final days = [
-                for (final x in (s['days'] as List? ?? const []))
-                  if (x is Map) x,
-              ];
-              final maxSub = subjects.fold<int>(
-                1,
-                (a, b) =>
-                    _int(b['focusSeconds']) > a ? _int(b['focusSeconds']) : a,
-              );
-              final maxDay = days.fold<int>(
-                1,
-                (a, b) =>
-                    _int(b['focusSeconds']) > a ? _int(b['focusSeconds']) : a,
-              );
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  HmBentoGrid(
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Padding(
+            padding: const EdgeInsets.all(HmSpace.lg),
+            child: Column(
+              children: [
+                const Spacer(),
+                HmTag(label: label, color: p.primary, textColor: p.onPrimary),
+                const SizedBox(height: HmSpace.lg),
+                HmRing(
+                  value: progress,
+                  size: 260,
+                  stroke: 16,
+                  semanticLabel:
+                      '$label, ${clockText(_engine.remaining(now))} left',
+                  center: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      HmBentoTile(
-                        eyebrow: 'Studied',
-                        child: HmStat(
-                          value: hoursText(_int(s['focusSeconds'])),
-                          label: 'focus time',
+                      Text(
+                        phase == FocusPhase.paused
+                            ? clockText(focus)
+                            : clockText(_engine.remaining(now)),
+                        key: const Key('focus-clock'),
+                        style: text.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w900,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
-                      HmBentoTile(
-                        eyebrow: 'Breaks',
-                        child: HmStat(
-                          value: hoursText(_int(s['breakSeconds'])),
-                          label: 'break time',
-                        ),
-                      ),
-                      HmBentoTile(
-                        eyebrow: 'Sessions',
-                        child: HmStat(
-                          value: '${s['sessions']}',
-                          label: '${s['completed']} finished',
-                        ),
+                      Text(
+                        '${hoursText(focus)} of ${hoursText(_engine.plannedSeconds)}',
+                        style: text.bodyMedium?.copyWith(color: p.textMuted),
                       ),
                     ],
                   ),
-                  const SizedBox(height: HmSpace.lg),
-                  const HmSectionTitle('By subject'),
-                  if (subjects.isEmpty)
-                    Text(
-                      'No sessions yet. Start one from the Study Timer.',
-                      style: text.bodyLarge?.copyWith(color: p.textMuted),
-                    )
-                  else
-                    for (final x in subjects)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: HmSpace.sm),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    '${x['subject']}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                                Text(hoursText(_int(x['focusSeconds']))),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            HmProgressBar(
-                              value: _int(x['focusSeconds']) / maxSub,
-                              semanticLabel:
-                                  '${x['subject']} ${hoursText(_int(x['focusSeconds']))}',
-                              height: 12,
-                            ),
-                          ],
-                        ),
+                ),
+                const SizedBox(height: HmSpace.lg),
+                if (_blocking)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.lock_rounded, size: 18),
+                      const SizedBox(width: 6),
+                      Text('Other apps are blocked', style: text.bodyMedium),
+                    ],
+                  )
+                else if (widget.blockApps)
+                  Text(
+                    'Blocking could not start. Check the permissions in Settings.',
+                    style: text.bodySmall?.copyWith(color: p.error),
+                  ),
+                const Spacer(),
+                if (phase == FocusPhase.breakTime)
+                  HmSecondaryButton(
+                    key: const Key('focus-skip-break'),
+                    label: 'Skip break',
+                    onPressed: () =>
+                        setState(() => _engine.skipBreak(DateTime.now())),
+                  ),
+                const SizedBox(height: HmSpace.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: HmSecondaryButton(
+                        key: const Key('focus-pause'),
+                        label: phase == FocusPhase.paused ? 'Resume' : 'Pause',
+                        icon: phase == FocusPhase.paused
+                            ? Icons.play_arrow_rounded
+                            : Icons.pause_rounded,
+                        onPressed: phase == FocusPhase.done
+                            ? null
+                            : () => setState(() {
+                                final t = DateTime.now();
+                                phase == FocusPhase.paused
+                                    ? _engine.resume(t)
+                                    : _engine.pause(t);
+                              }),
                       ),
-                  if (_unit != 'day') ...[
-                    const SizedBox(height: HmSpace.lg),
-                    const HmSectionTitle('By day'),
-                    SizedBox(
-                      height: 160,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          for (final d in days)
-                            Expanded(
-                              child: Tooltip(
-                                message:
-                                    '${d['day']}: ${hoursText(_int(d['focusSeconds']))}',
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    Container(
-                                      height:
-                                          120 *
-                                          _int(d['focusSeconds']) /
-                                          maxDay,
-                                      margin: EdgeInsets.symmetric(
-                                        horizontal: _unit == 'week' ? 6 : 1,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: p.primary,
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                    ),
-                                    if (_unit == 'week')
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 4),
-                                        child: Text(
-                                          const [
-                                            'Mon',
-                                            'Tue',
-                                            'Wed',
-                                            'Thu',
-                                            'Fri',
-                                            'Sat',
-                                            'Sun',
-                                          ][days.indexOf(d) % 7],
-                                          style: text.bodySmall,
-                                        ),
-                                      ),
-                                  ],
-                                ),
+                    ),
+                    const SizedBox(width: HmSpace.sm),
+                    Expanded(
+                      child: HmPrimaryButton(
+                        key: const Key('focus-done'),
+                        label: 'Done',
+                        icon: Icons.check_rounded,
+                        onPressed: _finishing
+                            ? null
+                            : () => _finish(
+                                completed:
+                                    focus >= _engine.plannedSeconds * 0.8,
                               ),
-                            ),
-                        ],
                       ),
                     ),
                   ],
-                ],
-              );
-            },
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -986,6 +867,23 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     }
   }
 
+  /// Lays the day's open tasks out as study blocks from a start time the learner picks.
+  Future<void> _addDayToCalendar(List<Map<String, dynamic>> list) async {
+    final t = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 7, minute: 0),
+      helpText: 'When do you start studying?',
+    );
+    if (t == null || !mounted) return;
+    final events = studyBlockEvents(list, startAt: atTime(_key, t));
+    await addToCalendar(
+      context,
+      ref,
+      events,
+      fileName: 'heymey-plan-$_key.ics',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
@@ -993,12 +891,25 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final tasks = ref.watch(focusTasksProvider(_key));
     final list = tasks.value ?? const <Map<String, dynamic>>[];
     final done = list.where((t) => t['done'] == true).length;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Planner'),
-      ),
+    return HmScreen(
+      title: 'Planner',
+      actions: [
+        IconButton(
+          key: const Key('planner-calendar-feed'),
+          tooltip: 'Calendar link (Google Calendar or any calendar)',
+          icon: const Icon(Icons.sync_rounded),
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(builder: (_) => const CalendarFeedScreen()),
+          ),
+        ),
+        if (list.any((t) => t['done'] != true))
+          IconButton(
+            key: const Key('planner-calendar'),
+            tooltip: 'Add this day to calendar',
+            icon: const Icon(Icons.event_available_rounded),
+            onPressed: () => _addDayToCalendar(list),
+          ),
+      ],
       body: Column(
         children: [
           Padding(
@@ -1163,7 +1074,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   }
 }
 
-/// Android: choose study apps that stay open during focus (notes, dictionary, classroom).
+/// Android: choose study apps that stay open during focus (notes, dictionary, classroom). Chosen apps first.
 class AllowedAppsScreen extends ConsumerStatefulWidget {
   const AllowedAppsScreen({super.key});
   @override
@@ -1182,21 +1093,51 @@ class _AllowedAppsScreenState extends ConsumerState<AllowedAppsScreen> {
     });
   }
 
+  void _set(FocusPrefs prefs, String package, bool on) {
+    final next = {...prefs.allowed};
+    on ? next.add(package) : next.remove(package);
+    ref
+        .read(focusPrefsProvider.notifier)
+        .save(prefs.copyWith(allowed: next.toList()));
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
+    final text = Theme.of(context).textTheme;
     final prefs = ref.watch(focusPrefsProvider).value ?? FocusPrefs.empty;
     final apps = _apps;
-    final shown = [
+    final q = _q.trim().toLowerCase();
+    final match = [
       for (final a in apps ?? const <InstalledApp>[])
-        if (a.label.toLowerCase().contains(_q.toLowerCase())) a,
+        if (q.isEmpty || a.label.toLowerCase().contains(q)) a,
     ];
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Allowed during focus'),
-      ),
+    final chosen = [
+      for (final a in match)
+        if (prefs.allowed.contains(a.package)) a,
+    ];
+    final others = [
+      for (final a in match)
+        if (!prefs.allowed.contains(a.package)) a,
+    ];
+    Widget tile(InstalledApp a) => CheckboxListTile(
+      key: Key('allow-${a.package}'),
+      value: prefs.allowed.contains(a.package),
+      title: Text(a.label),
+      onChanged: (v) => _set(prefs, a.package, v == true),
+    );
+    return HmScreen(
+      title: 'Allowed during focus',
+      actions: [
+        if (prefs.allowed.isNotEmpty)
+          TextButton(
+            key: const Key('allow-clear'),
+            onPressed: () => ref
+                .read(focusPrefsProvider.notifier)
+                .save(prefs.copyWith(allowed: const [])),
+            child: const Text('Clear all'),
+          ),
+      ],
       body: !ref.read(focusBlockerProvider).isSupported
           ? const HmEmptyView(
               title: 'Android only',
@@ -1204,49 +1145,65 @@ class _AllowedAppsScreenState extends ConsumerState<AllowedAppsScreen> {
             )
           : apps == null
           ? const HmLoadingView()
-          : Column(
+          : ListView(
+              padding: const EdgeInsets.only(bottom: HmSpace.xl),
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(HmSpace.md),
+                  padding: const EdgeInsets.all(HmSpace.lg),
+                  child: HmCard(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.shield_outlined, color: p.success),
+                        const SizedBox(width: HmSpace.md),
+                        Expanded(
+                          child: Text(
+                            'HeyMey, calls, your home screen and Settings always stay open. '
+                            'Pick study apps you need too, like notes or a dictionary. '
+                            'This list stays on this phone.',
+                            style: text.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: HmSpace.lg),
                   child: TextField(
+                    key: const Key('allow-search'),
                     decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.search_rounded),
-                      hintText: 'Search apps',
+                      labelText: 'Search apps',
                     ),
                     onChanged: (v) => setState(() => _q = v),
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: HmSpace.lg),
-                  child: Text(
-                    'HeyMey, calls, your home screen and Settings are always allowed. The list stays on this phone.',
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    HmSpace.lg,
+                    HmSpace.sm,
+                    HmSpace.lg,
+                    0,
+                  ),
+                  child: HmSectionTitle(
+                    prefs.allowed.isEmpty
+                        ? 'No extra apps allowed'
+                        : '${prefs.allowed.length} allowed',
                   ),
                 ),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      for (final a in shown)
-                        CheckboxListTile(
-                          key: Key('allow-${a.package}'),
-                          value: prefs.allowed.contains(a.package),
-                          title: Text(a.label),
-                          subtitle: Text(
-                            a.package,
-                            style: const TextStyle(fontSize: 11),
-                          ),
-                          onChanged: (v) {
-                            final next = {...prefs.allowed};
-                            v == true
-                                ? next.add(a.package)
-                                : next.remove(a.package);
-                            ref
-                                .read(focusPrefsProvider.notifier)
-                                .save(prefs.copyWith(allowed: next.toList()));
-                          },
-                        ),
-                    ],
+                for (final a in chosen) tile(a),
+                if (chosen.isNotEmpty && others.isNotEmpty)
+                  const Divider(indent: HmSpace.lg, endIndent: HmSpace.lg),
+                for (final a in others) tile(a),
+                if (match.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(HmSpace.lg),
+                    child: Text(
+                      'No apps match "${_q.trim()}".',
+                      style: text.bodyMedium?.copyWith(color: p.textMuted),
+                    ),
                   ),
-                ),
               ],
             ),
     );

@@ -81,6 +81,26 @@ Class | Method | HTTP request | Description
 *AuthApi* | [**startGuestSession**](doc//AuthApi.md#startguestsession) | **POST** /v1/auth/guest | Try HeyMey without an email (18+ only). Guest sessions last 30 days; sign in with email to keep progress.
 *AuthApi* | [**verifyDeskTotp**](doc//AuthApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *AuthApi* | [**verifyOtp**](doc//AuthApi.md#verifyotp) | **POST** /v1/auth/otp/verify | Exchange email + code for a session bound to this device (or a Desk 2FA challenge). With a guest token it keeps the guest progress (see guestProgress).
+*BillingApi* | [**cancelSubscription**](doc//BillingApi.md#cancelsubscription) | **POST** /v1/billing/subscriptions/{id}/cancel | Stop auto-renew in one tap. No further charges; the time already paid for stays. Safe to repeat.
+*BillingApi* | [**checkoutSeatPlan**](doc//BillingApi.md#checkoutseatplan) | **POST** /v1/institutes/{institutionId}/seat-plans/checkout | INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.
+*BillingApi* | [**createInvoiceLink**](doc//BillingApi.md#createinvoicelink) | **POST** /v1/me/invoices/{id}/link | A 10 minute signed link to the printable invoice page, so the phone's browser can open it.
+*BillingApi* | [**createOrder**](doc//BillingApi.md#createorder) | **POST** /v1/billing/orders | Creates a Razorpay order for one product. The amount comes from the server's catalogue, never the app.
+*BillingApi* | [**createSubscription**](doc//BillingApi.md#createsubscription) | **POST** /v1/billing/subscriptions | Starts an auto-renewing plan (Razorpay subscription; UPI Autopay or card mandate). The amount is the server's price. Returns the Checkout parameters and the mandate terms to show first. One live subscription per kind.
+*BillingApi* | [**getMyInvoice**](doc//BillingApi.md#getmyinvoice) | **GET** /v1/me/invoices/{id} | One of my GST invoices as JSON. Someone else's id is NOT_FOUND.
+*BillingApi* | [**getMySubscription**](doc//BillingApi.md#getmysubscription) | **GET** /v1/me/subscription | My plan, Pro end date, Sparks balance and receipts.
+*BillingApi* | [**listDeskPayments**](doc//BillingApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
+*BillingApi* | [**listDeskProducts**](doc//BillingApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+*BillingApi* | [**listMyInvoices**](doc//BillingApi.md#listmyinvoices) | **GET** /v1/me/invoices | My GST invoices, newest first. A refunded one carries its credit note.
+*BillingApi* | [**listProducts**](doc//BillingApi.md#listproducts) | **GET** /v1/billing/products | What can be bought, with GST-included prices in paise.
+*BillingApi* | [**razorpayWebhook**](doc//BillingApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
+*BillingApi* | [**updateDeskProduct**](doc//BillingApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
+*BillingApi* | [**verifyPayment**](doc//BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
+*BillingApi* | [**verifySubscription**](doc//BillingApi.md#verifysubscription) | **POST** /v1/billing/subscriptions/{id}/verify | Checks Razorpay's signature (payment_id|subscription_id) after Checkout. Grants the first charge once it is captured; otherwise the webhook does.
+*BillingApi* | [**viewInvoiceDocument**](doc//BillingApi.md#viewinvoicedocument) | **GET** /v1/invoices/doc/{token} | Printable plain HTML invoice for a link token.
+*CalendarApi* | [**createCalendarFeed**](doc//CalendarApi.md#createcalendarfeed) | **POST** /v1/me/calendar-feed | Make a new private calendar link (replaces the old one). Subscribe to it from Google Calendar (Other calendars, From URL) or any calendar app.
+*CalendarApi* | [**getCalendarFeed**](doc//CalendarApi.md#getcalendarfeed) | **GET** /v1/me/calendar-feed | Whether I have a calendar subscription link. The link itself is shown only when made.
+*CalendarApi* | [**getCalendarFeedIcs**](doc//CalendarApi.md#getcalendarfeedics) | **GET** /v1/calendar/{token}.ics | The calendar (iCalendar, RFC 5545) for a private link: exam dates and planned study blocks for 14 days. Cached 15 minutes.
+*CalendarApi* | [**revokeCalendarFeed**](doc//CalendarApi.md#revokecalendarfeed) | **POST** /v1/me/calendar-feed/revoke | Turn off my calendar link. Calendars subscribed to it stop updating.
 *ContentApi* | [**deskPapers**](doc//ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
 *ContentApi* | [**ingestPapers**](doc//ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
@@ -107,20 +127,40 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**studioSubmit**](doc//ContentApi.md#studiosubmit) | **POST** /v1/desk/studio/submit | Send a draft for review. Role CREATOR or ADMIN. Audited.
 *ContentApi* | [**studioSummary**](doc//ContentApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
 *ContentApi* | [**studioTopics**](doc//ContentApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
+*DeskApi* | [**addDeskInstitutionAdmin**](doc//DeskApi.md#adddeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins | Role ADMIN. Make a person an admin of this institution only. Audited.
 *DeskApi* | [**alertDrafts**](doc//DeskApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
 *DeskApi* | [**approveAlertDraft**](doc//DeskApi.md#approvealertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/approve | Publish a draft to everyone following the exam. The author cannot approve. Role OPS or ADMIN. Audited.
 *DeskApi* | [**approveExamChange**](doc//DeskApi.md#approveexamchange) | **POST** /v1/desk/exam-changes/{changeId}/approve | Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
+*DeskApi* | [**cancelDeskSeatPlan**](doc//DeskApi.md#canceldeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel | Role ADMIN. Cancel a seat plan: its seats are removed and their Pro from the seat is revoked. Audited.
 *DeskApi* | [**createAlertDraft**](doc//DeskApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
+*DeskApi* | [**createDeskBatch**](doc//DeskApi.md#createdeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches | Create a batch with its first invite code. ADMIN, or an INSTITUTION_ADMIN of this institution. Audited.
+*DeskApi* | [**createDeskInstitution**](doc//DeskApi.md#createdeskinstitution) | **POST** /v1/desk/institutions | Role ADMIN. Create an institution. Audited.
+*DeskApi* | [**createDeskSeatPlan**](doc//DeskApi.md#createdeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans | Role ADMIN. Record a seat plan after an invoice or offline payment. Audited. Price falls back to seats x the Desk default seat price.
 *DeskApi* | [**deleteSavedReply**](doc//DeskApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**deskCloseRoom**](doc//DeskApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+*DeskApi* | [**deskGuardianLink**](doc//DeskApi.md#deskguardianlink) | **GET** /v1/desk/guardian/{childId} | Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
+*DeskApi* | [**deskGuardianRevoke**](doc//DeskApi.md#deskguardianrevoke) | **POST** /v1/desk/guardian/{childId}/revoke | Revoke a guardian link on the guardian's request: the child's account is closed and scheduled for deletion. Audited with the reason.
 *DeskApi* | [**deskPapers**](doc//DeskApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *DeskApi* | [**discardAlertDraft**](doc//DeskApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 *DeskApi* | [**enrollDeskTotp**](doc//DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
+*DeskApi* | [**exportDeskBatchProgress**](doc//DeskApi.md#exportdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/export | The same progress as plain-text CSV: consenting learners only, display names only. Audited.
+*DeskApi* | [**getDeskBatchProgress**](doc//DeskApi.md#getdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/progress | This week's batch totals and one row per learner who agreed to share. Display names only. Audited.
+*DeskApi* | [**getDeskGrowth**](doc//DeskApi.md#getdeskgrowth) | **GET** /v1/desk/growth | Desk Growth (plan v2 Phase 4): per-day aggregates for the last 30 IST days. Counts only, no person is named. Role OPS or ADMIN.
+*DeskApi* | [**getDeskInstitution**](doc//DeskApi.md#getdeskinstitution) | **GET** /v1/desk/institutions/{institutionId} | Batches, seat plans, seat usage and admins. ADMIN, or an INSTITUTION_ADMIN of this institution.
 *DeskApi* | [**getStallStats**](doc//DeskApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
 *DeskApi* | [**grantStaffRole**](doc//DeskApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
+*DeskApi* | [**hideDeskFeedItem**](doc//DeskApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 *DeskApi* | [**lessonForReview**](doc//DeskApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
+*DeskApi* | [**listDeskFeed**](doc//DeskApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
+*DeskApi* | [**listDeskInstitutions**](doc//DeskApi.md#listdeskinstitutions) | **GET** /v1/desk/institutions | ADMIN: every institution. INSTITUTION_ADMIN: only the institutions they administer.
+*DeskApi* | [**listDeskPayments**](doc//DeskApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
+*DeskApi* | [**listDeskProducts**](doc//DeskApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+*DeskApi* | [**listDeskTracks**](doc//DeskApi.md#listdesktracks) | **GET** /v1/desk/tracks | Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
 *DeskApi* | [**listExamChanges**](doc//DeskApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
 *DeskApi* | [**listFlags**](doc//DeskApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
+*DeskApi* | [**listSettings**](doc//DeskApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
 *DeskApi* | [**listStaff**](doc//DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
+*DeskApi* | [**lookupStickerCode**](doc//DeskApi.md#lookupstickercode) | **GET** /v1/desk/sticker-codes/{code} | Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
 *DeskApi* | [**moderationAppeals**](doc//DeskApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
 *DeskApi* | [**moderationCase**](doc//DeskApi.md#moderationcase) | **GET** /v1/desk/moderation/cases/{caseId} | One case with reports and the earlier cases of its author. Role MODERATOR or ADMIN.
 *DeskApi* | [**moderationCases**](doc//DeskApi.md#moderationcases) | **GET** /v1/desk/moderation/cases | Report queue: waiting, auto-flagged or done. Role MODERATOR or ADMIN.
@@ -135,12 +175,15 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**questionForReview**](doc//DeskApi.md#questionforreview) | **GET** /v1/desk/review/questions/{questionId} | One question with its marked answer and source. Role REVIEWER or ADMIN.
 *DeskApi* | [**redeemStickerCode**](doc//DeskApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
 *DeskApi* | [**rejectExamChange**](doc//DeskApi.md#rejectexamchange) | **POST** /v1/desk/exam-changes/{changeId}/reject | 
+*DeskApi* | [**removeDeskInstitutionAdmin**](doc//DeskApi.md#removedeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins/{userId}/remove | Role ADMIN. Take away a person's admin access to this institution. Audited.
+*DeskApi* | [**removeDeskSeat**](doc//DeskApi.md#removedeskseat) | **POST** /v1/desk/institutions/{institutionId}/seats/{seatId}/remove | Remove a learner's seat. ADMIN, or an INSTITUTION_ADMIN of this institution. Sharing stops and the seat's Pro is revoked. Audited.
 *DeskApi* | [**resetStaffAuthenticator**](doc//DeskApi.md#resetstaffauthenticator) | **POST** /v1/desk/admin/staff/reset-authenticator | Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
 *DeskApi* | [**reviewDecide**](doc//DeskApi.md#reviewdecide) | **POST** /v1/desk/review/decisions | Verify (publishes), send back with a note, or reject with a note. Role REVIEWER or ADMIN. Audited.
 *DeskApi* | [**reviewQueue**](doc//DeskApi.md#reviewqueue) | **GET** /v1/desk/review/queue | Questions and lessons waiting for review, oldest first. Role REVIEWER or ADMIN.
 *DeskApi* | [**reviewReports**](doc//DeskApi.md#reviewreports) | **GET** /v1/desk/review/reports | Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.
 *DeskApi* | [**reviewSummary**](doc//DeskApi.md#reviewsummary) | **GET** /v1/desk/review/summary | Review Desk counts. Role REVIEWER or ADMIN.
 *DeskApi* | [**revokeStaffRole**](doc//DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+*DeskApi* | [**rotateDeskBatchInvite**](doc//DeskApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
 *DeskApi* | [**runPapersService**](doc//DeskApi.md#runpapersservice) | **POST** /v1/desk/papers/run | Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
 *DeskApi* | [**saveSavedReply**](doc//DeskApi.md#savesavedreply) | **POST** /v1/desk/support/saved-replies | Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**savedReplies**](doc//DeskApi.md#savedreplies) | **GET** /v1/desk/support/saved-replies | Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
@@ -149,6 +192,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**setFlag**](doc//DeskApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
 *DeskApi* | [**setPaperStatus**](doc//DeskApi.md#setpaperstatus) | **POST** /v1/desk/papers/{paperId}/status | Publish or hide a paper. Role OPS or ADMIN. Audited.
 *DeskApi* | [**setReportStatus**](doc//DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
+*DeskApi* | [**setSetting**](doc//DeskApi.md#setsetting) | **POST** /v1/desk/ops/settings | Change one setting inside its range. Unknown keys are refused. Role ADMIN. Audited with before and after.
 *DeskApi* | [**setSwitch**](doc//DeskApi.md#setswitch) | **POST** /v1/desk/ops/switches | Turn an emergency switch on (reason required) or off. Role OPS or ADMIN. Audited.
 *DeskApi* | [**studioImport**](doc//DeskApi.md#studioimport) | **POST** /v1/desk/studio/import | Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
 *DeskApi* | [**studioItems**](doc//DeskApi.md#studioitems) | **GET** /v1/desk/studio/items | My questions and lessons, newest first. Role CREATOR or ADMIN.
@@ -165,10 +209,16 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**supportSummary**](doc//DeskApi.md#supportsummary) | **GET** /v1/desk/support/summary | Support counts and median first reply this week. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**supportTicket**](doc//DeskApi.md#supportticket) | **GET** /v1/desk/support/tickets/{ticketId} | One ticket with internal notes; the user's email is masked. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**supportUpdate**](doc//DeskApi.md#supportupdate) | **POST** /v1/desk/support/tickets/update | Assign, unassign, set status or priority on one or more tickets. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**updateDeskBatch**](doc//DeskApi.md#updatedeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId} | Rename, change the exam date, or archive a batch. Archiving revokes its invite code. Audited.
+*DeskApi* | [**updateDeskInstitution**](doc//DeskApi.md#updatedeskinstitution) | **POST** /v1/desk/institutions/{institutionId} | Role ADMIN. Edit contact details or suspend or reactivate. Suspending ends no seat; it stops new joins. Audited.
+*DeskApi* | [**updateDeskProduct**](doc//DeskApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
+*DeskApi* | [**updateDeskTrack**](doc//DeskApi.md#updatedesktrack) | **PATCH** /v1/desk/tracks/{code} | Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.
 *DeskApi* | [**verifyDeskTotp**](doc//DeskApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *EconomyApi* | [**checkIn**](doc//EconomyApi.md#checkin) | **POST** /v1/me/check-in | Daily check-in, once per IST day: small XP + Points. Missing a day resets nothing.
+*EconomyApi* | [**getChest**](doc//EconomyApi.md#getchest) | **GET** /v1/me/chest | Today's daily chest: status and the public odds. Points only, never Sparks or money.
 *EconomyApi* | [**getMyProgress**](doc//EconomyApi.md#getmyprogress) | **GET** /v1/me/progress | XP and level (from learning only), Points (never bought) and trophies.
 *EconomyApi* | [**getWeeklyLeaderboard**](doc//EconomyApi.md#getweeklyleaderboard) | **GET** /v1/leaderboard/weekly | This IST week's XP. Only real users who opted in, by nickname. Guests never appear.
+*EconomyApi* | [**openChest**](doc//EconomyApi.md#openchest) | **POST** /v1/me/chest/open | Open today's chest once per IST day after a check-in or a study task. The server draws the Points from the published odds. CHEST_LOCKED before that.
 *EconomyApi* | [**putLeaderboardOptIn**](doc//EconomyApi.md#putleaderboardoptin) | **PUT** /v1/me/leaderboard-opt-in | Join or leave the weekly leaderboard (off by default). Guests get GUEST_NOT_ALLOWED when joining.
 *ExamHallApi* | [**getMockAttempt**](doc//ExamHallApi.md#getmockattempt) | **GET** /v1/mock-attempts/{attemptId} | Resume exactly where I left off, with server remaining time (§19.8 Q76).
 *ExamHallApi* | [**getMockReport**](doc//ExamHallApi.md#getmockreport) | **GET** /v1/mock-attempts/{attemptId}/report | 
@@ -184,17 +234,40 @@ Class | Method | HTTP request | Description
 *ExamsApi* | [**getExam**](doc//ExamsApi.md#getexam) | **GET** /v1/exams/{code} | 
 *ExamsApi* | [**getExamStructure**](doc//ExamsApi.md#getexamstructure) | **GET** /v1/exams/{code}/structure | Stages, papers and marking schemes (exam-agnostic, ADR-0013). Unverified schemes say so.
 *ExamsApi* | [**getMyExams**](doc//ExamsApi.md#getmyexams) | **GET** /v1/me/exams | 
+*ExamsApi* | [**listDeskTracks**](doc//ExamsApi.md#listdesktracks) | **GET** /v1/desk/tracks | Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
 *ExamsApi* | [**listExamChanges**](doc//ExamsApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
 *ExamsApi* | [**listExams**](doc//ExamsApi.md#listexams) | **GET** /v1/exams | 
 *ExamsApi* | [**listMyExamAlerts**](doc//ExamsApi.md#listmyexamalerts) | **GET** /v1/me/exam-alerts | Human-checked Exam Alerts for the exams I follow, newest first.
 *ExamsApi* | [**putMyExams**](doc//ExamsApi.md#putmyexams) | **PUT** /v1/me/exams | 
 *ExamsApi* | [**receiveSiteChange**](doc//ExamsApi.md#receivesitechange) | **POST** /v1/webhooks/changedetection | changedetection.io site-change webhook. Stores a pending change; NOTHING is sent to users (§17.5).
 *ExamsApi* | [**rejectExamChange**](doc//ExamsApi.md#rejectexamchange) | **POST** /v1/desk/exam-changes/{changeId}/reject | 
-*ExpoApi* | [**getMyStickerCode**](doc//ExpoApi.md#getmystickercode) | **GET** /v1/me/sticker-code | My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.
+*ExamsApi* | [**updateDeskTrack**](doc//ExamsApi.md#updatedesktrack) | **PATCH** /v1/desk/tracks/{code} | Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.
+*ExpoApi* | [**getExpoChecklist**](doc//ExpoApi.md#getexpochecklist) | **GET** /v1/expo/checklist | Stall checklist: challenge passed, post made, and the sticker code once both are done (issued here, on the server).
+*ExpoApi* | [**getMyStickerCode**](doc//ExpoApi.md#getmystickercode) | **GET** /v1/me/sticker-code | My sticker code, earned by finishing the stall checklist (pass the challenge, then post about it). One per person. null until earned.
 *ExpoApi* | [**getStallStats**](doc//ExpoApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
+*ExpoApi* | [**lookupStickerCode**](doc//ExpoApi.md#lookupstickercode) | **GET** /v1/desk/sticker-codes/{code} | Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
 *ExpoApi* | [**redeemStickerCode**](doc//ExpoApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
+*ExpoApi* | [**shareExpoResult**](doc//ExpoApi.md#shareexporesult) | **POST** /v1/expo/share-result | Post my passed result to my feed. The server writes the text from the real score; an optional own line follows it.
 *ExpoApi* | [**startExpoChallenge**](doc//ExpoApi.md#startexpochallenge) | **GET** /v1/expo/challenge | Start a 10-question stall challenge (guests allowed). Answers are never sent; the challenge expires in 15 minutes.
-*ExpoApi* | [**submitExpoChallenge**](doc//ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. Finishing (any score) earns the user's sticker code.
+*ExpoApi* | [**submitExpoChallenge**](doc//ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).
+*FeedApi* | [**addComment**](doc//FeedApi.md#addcomment) | **POST** /v1/posts/{postId}/comments | 
+*FeedApi* | [**createPost**](doc//FeedApi.md#createpost) | **POST** /v1/posts | Write a post, a doubt or a question. No phone numbers, emails or off-app handles.
+*FeedApi* | [**deleteComment**](doc//FeedApi.md#deletecomment) | **DELETE** /v1/comments/{commentId} | 
+*FeedApi* | [**deletePost**](doc//FeedApi.md#deletepost) | **DELETE** /v1/posts/{postId} | 
+*FeedApi* | [**followPerson**](doc//FeedApi.md#followperson) | **POST** /v1/people/{userId}/follow | 
+*FeedApi* | [**getFeed**](doc//FeedApi.md#getfeed) | **GET** /v1/feed | For you (my exam track) or Mates (people I follow and me), newest first.
+*FeedApi* | [**getPost**](doc//FeedApi.md#getpost) | **GET** /v1/posts/{postId} | 
+*FeedApi* | [**getPublicProfile**](doc//FeedApi.md#getpublicprofile) | **GET** /v1/people/{userId} | A learner's public profile: display name, avatar, exam, counts and recent posts.
+*FeedApi* | [**hideDeskFeedItem**](doc//FeedApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
+*FeedApi* | [**likePost**](doc//FeedApi.md#likepost) | **POST** /v1/posts/{postId}/like | 
+*FeedApi* | [**listComments**](doc//FeedApi.md#listcomments) | **GET** /v1/posts/{postId}/comments | 
+*FeedApi* | [**listDeskFeed**](doc//FeedApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
+*FeedApi* | [**mySavedPosts**](doc//FeedApi.md#mysavedposts) | **GET** /v1/me/saved-posts | 
+*FeedApi* | [**reportPost**](doc//FeedApi.md#reportpost) | **POST** /v1/posts/report | Report a post or comment to Desk Moderation.
+*FeedApi* | [**repost**](doc//FeedApi.md#repost) | **POST** /v1/posts/{postId}/repost | 
+*FeedApi* | [**savePost**](doc//FeedApi.md#savepost) | **POST** /v1/posts/{postId}/save | 
+*FeedApi* | [**search**](doc//FeedApi.md#search) | **GET** /v1/search | Find learners by display name.
+*FeedApi* | [**sharePost**](doc//FeedApi.md#sharepost) | **POST** /v1/posts/share | Share a real study moment (a session, a lamp, a mock score) after the learner taps Share.
 *FocusApi* | [**addFocusTask**](doc//FocusApi.md#addfocustask) | **POST** /v1/focus/tasks | Add a planner task.
 *FocusApi* | [**currentFocus**](doc//FocusApi.md#currentfocus) | **GET** /v1/focus/current | My running focus session, if any.
 *FocusApi* | [**deleteFocusTask**](doc//FocusApi.md#deletefocustask) | **POST** /v1/focus/tasks/{taskId}/delete | Delete a planner task.
@@ -209,8 +282,41 @@ Class | Method | HTTP request | Description
 *GamesApi* | [**spinDailySpin**](doc//GamesApi.md#spindailyspin) | **POST** /v1/games/daily-spin | Today's one free spin (IST day). The server draws with a CSPRNG. A second call the same day returns the same prize.
 *GamesApi* | [**startConfidenceDuel**](doc//GamesApi.md#startconfidenceduel) | **GET** /v1/games/confidence-duel | Start a solo duel against the clock: 5 published practice questions (no answers) and the scoring rules.
 *GamesApi* | [**submitConfidenceDuel**](doc//GamesApi.md#submitconfidenceduel) | **POST** /v1/games/confidence-duel/{duelId}/submit | Submit answers with a confidence (1 to 3) each. The server grades and scores calibration; Points are capped per day.
+*GuardianApi* | [**approveGuardianRequest**](doc//GuardianApi.md#approveguardianrequest) | **POST** /v1/guardian/approve | The guardian, signed in with the email the code was sent to, approves. The code, the email and the notice version must all match. 5 wrong tries lock the code.
+*GuardianApi* | [**createGuardianRequest**](doc//GuardianApi.md#createguardianrequest) | **POST** /v1/guardian/requests | A young person aged 13 to 17 asks a guardian to approve. Emails the guardian a one-time approval code. Stores no account. Answers the same whether or not the guardian email has an account.
+*GuardianApi* | [**declineGuardianRequest**](doc//GuardianApi.md#declineguardianrequest) | **POST** /v1/guardian/decline | The guardian says no. The pending request is erased at once.
+*GuardianApi* | [**deleteGuardianChild**](doc//GuardianApi.md#deleteguardianchild) | **POST** /v1/guardian/children/{childId}/delete | Withdraw consent and delete the child's account (7-day grace like any deletion; the account is closed at once). Needs the emailed code (OTP purpose guardian_action).
+*GuardianApi* | [**deskGuardianLink**](doc//GuardianApi.md#deskguardianlink) | **GET** /v1/desk/guardian/{childId} | Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
+*GuardianApi* | [**deskGuardianRevoke**](doc//GuardianApi.md#deskguardianrevoke) | **POST** /v1/desk/guardian/{childId}/revoke | Revoke a guardian link on the guardian's request: the child's account is closed and scheduled for deletion. Audited with the reason.
+*GuardianApi* | [**getGuardianChildSummary**](doc//GuardianApi.md#getguardianchildsummary) | **GET** /v1/guardian/children/{childId}/summary | Study hours, lamps and last active. Never messages, posts or answers.
+*GuardianApi* | [**getGuardianNotice**](doc//GuardianApi.md#getguardiannotice) | **GET** /v1/guardian/notice | The consent notice a guardian reads before approving. Versioned; the version is sent back when approving.
+*GuardianApi* | [**getGuardianRequestStatus**](doc//GuardianApi.md#getguardianrequeststatus) | **GET** /v1/guardian/requests/status | Has the guardian approved yet? The X-Guardian-Pairing header carries '<requestId>.<secret>'.
+*GuardianApi* | [**getMyGuardian**](doc//GuardianApi.md#getmyguardian) | **GET** /v1/me/guardian | For an under-18 account: has a guardian approved, and until when the account is restricted.
+*GuardianApi* | [**listGuardianChildren**](doc//GuardianApi.md#listguardianchildren) | **GET** /v1/guardian/children | The young people this person has approved.
+*GuardianApi* | [**pauseGuardianChild**](doc//GuardianApi.md#pauseguardianchild) | **POST** /v1/guardian/children/{childId}/pause | Pause the account: the child is signed out and cannot sign in until it is resumed.
+*GuardianApi* | [**resumeGuardianChild**](doc//GuardianApi.md#resumeguardianchild) | **POST** /v1/guardian/children/{childId}/resume | Resume a paused account.
+*InstitutionsApi* | [**addDeskInstitutionAdmin**](doc//InstitutionsApi.md#adddeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins | Role ADMIN. Make a person an admin of this institution only. Audited.
+*InstitutionsApi* | [**cancelDeskSeatPlan**](doc//InstitutionsApi.md#canceldeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel | Role ADMIN. Cancel a seat plan: its seats are removed and their Pro from the seat is revoked. Audited.
+*InstitutionsApi* | [**checkoutSeatPlan**](doc//InstitutionsApi.md#checkoutseatplan) | **POST** /v1/institutes/{institutionId}/seat-plans/checkout | INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.
+*InstitutionsApi* | [**createDeskBatch**](doc//InstitutionsApi.md#createdeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches | Create a batch with its first invite code. ADMIN, or an INSTITUTION_ADMIN of this institution. Audited.
+*InstitutionsApi* | [**createDeskInstitution**](doc//InstitutionsApi.md#createdeskinstitution) | **POST** /v1/desk/institutions | Role ADMIN. Create an institution. Audited.
+*InstitutionsApi* | [**createDeskSeatPlan**](doc//InstitutionsApi.md#createdeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans | Role ADMIN. Record a seat plan after an invoice or offline payment. Audited. Price falls back to seats x the Desk default seat price.
+*InstitutionsApi* | [**exportDeskBatchProgress**](doc//InstitutionsApi.md#exportdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/export | The same progress as plain-text CSV: consenting learners only, display names only. Audited.
+*InstitutionsApi* | [**getDeskBatchProgress**](doc//InstitutionsApi.md#getdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/progress | This week's batch totals and one row per learner who agreed to share. Display names only. Audited.
+*InstitutionsApi* | [**getDeskInstitution**](doc//InstitutionsApi.md#getdeskinstitution) | **GET** /v1/desk/institutions/{institutionId} | Batches, seat plans, seat usage and admins. ADMIN, or an INSTITUTION_ADMIN of this institution.
+*InstitutionsApi* | [**getMyInstitute**](doc//InstitutionsApi.md#getmyinstitute) | **GET** /v1/me/institute | My institute batch and what it can see, or null when I am not in one.
+*InstitutionsApi* | [**joinInstitute**](doc//InstitutionsApi.md#joininstitute) | **POST** /v1/institutes/join | Join a batch with an institute code. Needs consent = true and the current notice version. Sharing starts only now.
+*InstitutionsApi* | [**leaveInstitute**](doc//InstitutionsApi.md#leaveinstitute) | **POST** /v1/me/institute/leave | Leave my institute batch. Sharing stops at once and the institute seat's Pro ends.
+*InstitutionsApi* | [**listDeskInstitutions**](doc//InstitutionsApi.md#listdeskinstitutions) | **GET** /v1/desk/institutions | ADMIN: every institution. INSTITUTION_ADMIN: only the institutions they administer.
+*InstitutionsApi* | [**previewInstituteCode**](doc//InstitutionsApi.md#previewinstitutecode) | **POST** /v1/institutes/preview | Look up an institute code: which institute and batch it is for, and exactly what would be shared. Nothing is joined.
+*InstitutionsApi* | [**removeDeskInstitutionAdmin**](doc//InstitutionsApi.md#removedeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins/{userId}/remove | Role ADMIN. Take away a person's admin access to this institution. Audited.
+*InstitutionsApi* | [**removeDeskSeat**](doc//InstitutionsApi.md#removedeskseat) | **POST** /v1/desk/institutions/{institutionId}/seats/{seatId}/remove | Remove a learner's seat. ADMIN, or an INSTITUTION_ADMIN of this institution. Sharing stops and the seat's Pro is revoked. Audited.
+*InstitutionsApi* | [**rotateDeskBatchInvite**](doc//InstitutionsApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
+*InstitutionsApi* | [**updateDeskBatch**](doc//InstitutionsApi.md#updatedeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId} | Rename, change the exam date, or archive a batch. Archiving revokes its invite code. Audited.
+*InstitutionsApi* | [**updateDeskInstitution**](doc//InstitutionsApi.md#updatedeskinstitution) | **POST** /v1/desk/institutions/{institutionId} | Role ADMIN. Edit contact details or suspend or reactivate. Suspending ends no seat; it stops new joins. Audited.
 *InternalApi* | [**ingestPapers**](doc//InternalApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 *InternalApi* | [**knownPapers**](doc//InternalApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
+*InternalApi* | [**runJob**](doc//InternalApi.md#runjob) | **POST** /v1/internal/jobs/{name} | Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
 *MasteryApi* | [**completeLesson**](doc//MasteryApi.md#completelesson) | **POST** /v1/topics/{topicId}/lesson-complete | I finished the lesson or the mapped textbook pages. Opens the 3-question Lit check.
 *MasteryApi* | [**getMyMastery**](doc//MasteryApi.md#getmymastery) | **GET** /v1/me/mastery | Rank (from lamps only), XP and ring counts across my exams.
 *MasteryApi* | [**getRelightQueue**](doc//MasteryApi.md#getrelightqueue) | **GET** /v1/me/relight-queue | Dimming lamps I can open, oldest first, with minutes (\"Relight 4 · 8 min\").
@@ -219,6 +325,8 @@ Class | Method | HTTP request | Description
 *MasteryApi* | [**submitTopicCheck**](doc//MasteryApi.md#submittopiccheck) | **POST** /v1/checks/{checkId}/submit | Grade a check on the server and move the rings. Late Gold answers are not counted.
 *MasteryApi* | [**syncStudyActions**](doc//MasteryApi.md#syncstudyactions) | **POST** /v1/sync/study-actions | Offline outbox batch (§39). Each clientActionId is accepted once; returns authoritative lamp states.
 *ModerationApi* | [**appealSanction**](doc//ModerationApi.md#appealsanction) | **POST** /v1/me/sanctions/{sanctionId}/appeal | Appeal a warning or limit once. Another moderator decides.
+*ModerationApi* | [**deskCloseRoom**](doc//ModerationApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+*ModerationApi* | [**hideDeskFeedItem**](doc//ModerationApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 *ModerationApi* | [**moderationAppeals**](doc//ModerationApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
 *ModerationApi* | [**moderationCase**](doc//ModerationApi.md#moderationcase) | **GET** /v1/desk/moderation/cases/{caseId} | One case with reports and the earlier cases of its author. Role MODERATOR or ADMIN.
 *ModerationApi* | [**moderationCases**](doc//ModerationApi.md#moderationcases) | **GET** /v1/desk/moderation/cases | Report queue: waiting, auto-flagged or done. Role MODERATOR or ADMIN.
@@ -229,6 +337,7 @@ Class | Method | HTTP request | Description
 *ModerationApi* | [**moderationSummary**](doc//ModerationApi.md#moderationsummary) | **GET** /v1/desk/moderation/summary | Moderation counts. Role MODERATOR or ADMIN.
 *ModerationApi* | [**moderationUserRecord**](doc//ModerationApi.md#moderationuserrecord) | **GET** /v1/desk/moderation/users/{userId} | Safety record of one user: cases, sanctions and appeals (display name only). Role MODERATOR or ADMIN.
 *ModerationApi* | [**mySanctions**](doc//ModerationApi.md#mysanctions) | **GET** /v1/me/sanctions | My warnings and limits, with any appeal.
+*ModerationApi* | [**reportRoom**](doc//ModerationApi.md#reportroom) | **POST** /v1/rooms/{roomId}/report | Report a room to moderators and leave it. A room a moderator acts on is hidden and closed to new joins.
 *NotificationsApi* | [**deletePushToken**](doc//NotificationsApi.md#deletepushtoken) | **DELETE** /v1/me/push-tokens/{deviceId} | 
 *NotificationsApi* | [**getAlertSettings**](doc//NotificationsApi.md#getalertsettings) | **GET** /v1/me/alert-settings | 
 *NotificationsApi* | [**putAlertSettings**](doc//NotificationsApi.md#putalertsettings) | **PUT** /v1/me/alert-settings | Offers can be on only with the offers consent; dailyLimit is capped at 3.
@@ -238,9 +347,12 @@ Class | Method | HTTP request | Description
 *OpsApi* | [**createAlertDraft**](doc//OpsApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
 *OpsApi* | [**discardAlertDraft**](doc//OpsApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 *OpsApi* | [**listFlags**](doc//OpsApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
+*OpsApi* | [**listSettings**](doc//OpsApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
 *OpsApi* | [**opsSummary**](doc//OpsApi.md#opssummary) | **GET** /v1/desk/ops/summary | Ops home: exam changes waiting, alert drafts waiting, alerts sent this week, flags on, watched official pages. Role OPS or ADMIN.
+*OpsApi* | [**runJob**](doc//OpsApi.md#runjob) | **POST** /v1/internal/jobs/{name} | Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
 *OpsApi* | [**sentAlerts**](doc//OpsApi.md#sentalerts) | **GET** /v1/desk/ops/alerts | Exam Alerts already sent, newest first. Role OPS or ADMIN.
 *OpsApi* | [**setFlag**](doc//OpsApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
+*OpsApi* | [**setSetting**](doc//OpsApi.md#setsetting) | **POST** /v1/desk/ops/settings | Change one setting inside its range. Unknown keys are refused. Role ADMIN. Audited with before and after.
 *OpsApi* | [**setSwitch**](doc//OpsApi.md#setswitch) | **POST** /v1/desk/ops/switches | Turn an emergency switch on (reason required) or off. Role OPS or ADMIN. Audited.
 *PlanApi* | [**getMyPlan**](doc//PlanApi.md#getmyplan) | **GET** /v1/me/plan | 
 *PlanApi* | [**getPlanDays**](doc//PlanApi.md#getplandays) | **GET** /v1/me/plan/days | Calendar view (max 62 days per request).
@@ -250,6 +362,7 @@ Class | Method | HTTP request | Description
 *PlanApi* | [**updatePlanItem**](doc//PlanApi.md#updateplanitem) | **POST** /v1/me/plan/items/{itemId}/status | 
 *PlatformApi* | [**getHealth**](doc//PlatformApi.md#gethealth) | **GET** /v1/health | Liveness + dependency checks
 *PracticeApi* | [**answerPracticeQuestion**](doc//PracticeApi.md#answerpracticequestion) | **POST** /v1/practice/sessions/{sessionId}/answers | Grade one answer. The 31st counted answer of the IST day returns PRACTICE_DAILY_LIMIT for free users.
+*PracticeApi* | [**getPracticeTrend**](doc//PracticeApi.md#getpracticetrend) | **GET** /v1/me/practice/trend | Questions I answered and my accuracy for each of the last 8 weeks (IST, Monday start).
 *PracticeApi* | [**getPracticeUsage**](doc//PracticeApi.md#getpracticeusage) | **GET** /v1/me/practice/usage | 
 *PracticeApi* | [**getPyqFacets**](doc//PracticeApi.md#getpyqfacets) | **GET** /v1/pyq/facets | 
 *PracticeApi* | [**listMyDrills**](doc//PracticeApi.md#listmydrills) | **GET** /v1/me/drills | Concept drills from repeated mistakes (Pro, §19.6 Q60). `locked` for free users.
@@ -260,21 +373,37 @@ Class | Method | HTTP request | Description
 *ReadinessApi* | [**getMyReadinessTrend**](doc//ReadinessApi.md#getmyreadinesstrend) | **GET** /v1/me/readiness/trend | 7/30/90-day trends (Pro: PRO_REQUIRED for free users).
 *ReadinessApi* | [**getSundayReport**](doc//ReadinessApi.md#getsundayreport) | **GET** /v1/me/sunday-reports/{reportId} | 
 *ReadinessApi* | [**listMySundayReports**](doc//ReadinessApi.md#listmysundayreports) | **GET** /v1/me/sunday-reports | 
+*ReferralsApi* | [**claimReferral**](doc//ReferralsApi.md#claimreferral) | **POST** /v1/referrals/claim | Use a friend's invite code once, soon after signing up. Not your own code; guests cannot claim.
+*ReferralsApi* | [**getMyReferral**](doc//ReferralsApi.md#getmyreferral) | **GET** /v1/me/referral | My invite code and link, and how my invites are going. Checks and pays rewards that are due (Points only).
 *RolesApi* | [**grantStaffRole**](doc//RolesApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
 *RolesApi* | [**listStaff**](doc//RolesApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
 *RolesApi* | [**resetStaffAuthenticator**](doc//RolesApi.md#resetstaffauthenticator) | **POST** /v1/desk/admin/staff/reset-authenticator | Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
 *RolesApi* | [**revokeStaffRole**](doc//RolesApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+*RoomsApi* | [**closeRoom**](doc//RoomsApi.md#closeroom) | **POST** /v1/rooms/{roomId}/close | End the room for everyone. The person who started it only.
+*RoomsApi* | [**createRoom**](doc//RoomsApi.md#createroom) | **POST** /v1/rooms | Start a study room (2 to 6 people, 15 to 240 minutes). A squad room is for that squad; any other room gets an invite code.
+*RoomsApi* | [**deskCloseRoom**](doc//RoomsApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+*RoomsApi* | [**getRoom**](doc//RoomsApi.md#getroom) | **GET** /v1/rooms/{roomId} | The room I am in: people connected now, the shared timer and the ICE servers.
+*RoomsApi* | [**joinRoom**](doc//RoomsApi.md#joinroom) | **POST** /v1/rooms/join | Join a squad room by id (squad members only) or any room by its invite code. Leaves any other room.
+*RoomsApi* | [**leaveRoom**](doc//RoomsApi.md#leaveroom) | **POST** /v1/rooms/{roomId}/leave | Leave the room.
+*RoomsApi* | [**listRoomSignals**](doc//RoomsApi.md#listroomsignals) | **GET** /v1/rooms/{roomId}/signals | My unread signalling messages (oldest first); reading them marks them read and keeps me shown as present. Poll every 1 to 2 seconds while in the room only.
+*RoomsApi* | [**listRooms**](doc//RoomsApi.md#listrooms) | **GET** /v1/rooms | Open study rooms of my squads and rooms I started or am in.
+*RoomsApi* | [**removeRoomPeer**](doc//RoomsApi.md#removeroompeer) | **POST** /v1/rooms/{roomId}/remove | Remove a person from the room; they cannot rejoin it. The person who started it only.
+*RoomsApi* | [**reportRoom**](doc//RoomsApi.md#reportroom) | **POST** /v1/rooms/{roomId}/report | Report a room to moderators and leave it. A room a moderator acts on is hidden and closed to new joins.
+*RoomsApi* | [**sendRoomSignal**](doc//RoomsApi.md#sendroomsignal) | **POST** /v1/rooms/{roomId}/signals | Send an offer, answer, ICE candidate or bye to one person in the room (at most 8 KB). Relayed as text, never stored after 10 minutes.
 *SquadsApi* | [**createSquad**](doc//SquadsApi.md#createsquad) | **POST** /v1/squads | Start a squad. I become its captain.
 *SquadsApi* | [**discoverSquads**](doc//SquadsApi.md#discoversquads) | **GET** /v1/squads/discover | Open squads for me: near me (same district), for my exam, or all.
 *SquadsApi* | [**joinSquad**](doc//SquadsApi.md#joinsquad) | **POST** /v1/squads/join | Join an open squad, or any squad with its invite code.
 *SquadsApi* | [**leaveSquad**](doc//SquadsApi.md#leavesquad) | **POST** /v1/squads/{squadId}/leave | Leave a squad.
+*SquadsApi* | [**markSquadRead**](doc//SquadsApi.md#marksquadread) | **POST** /v1/squads/{squadId}/read | Mark this squad chat read up to now (when the chat is opened).
 *SquadsApi* | [**myNudges**](doc//SquadsApi.md#mynudges) | **GET** /v1/me/nudges | Wake-up nudges I have not seen.
 *SquadsApi* | [**mySquads**](doc//SquadsApi.md#mysquads) | **GET** /v1/squads/mine | Squads I am in (up to 3), with invite codes.
 *SquadsApi* | [**nudgeSquadMate**](doc//SquadsApi.md#nudgesquadmate) | **POST** /v1/squads/{squadId}/nudge | Send a friendly wake-up nudge to a squad mate (once every 6 hours each).
 *SquadsApi* | [**postSquadMessage**](doc//SquadsApi.md#postsquadmessage) | **POST** /v1/squads/{squadId}/messages | Send a chat message. No phone numbers, links, emails or handles.
+*SquadsApi* | [**rankings**](doc//SquadsApi.md#rankings) | **GET** /v1/rankings | Study hours or Points this week or month, for my exam, district, a squad of mine, or everyone. Opted-in people only.
 *SquadsApi* | [**reportSquadMessage**](doc//SquadsApi.md#reportsquadmessage) | **POST** /v1/squads/messages/{messageId}/report | Report a message to the moderators.
 *SquadsApi* | [**seenNudges**](doc//SquadsApi.md#seennudges) | **POST** /v1/me/nudges/seen | Mark my nudges as seen.
 *SquadsApi* | [**setSquadPrivacy**](doc//SquadsApi.md#setsquadprivacy) | **POST** /v1/squads/{squadId}/privacy | Show or hide when I am studying and my weekly hours in this squad.
+*SquadsApi* | [**squadChats**](doc//SquadsApi.md#squadchats) | **GET** /v1/squads/chats | My squad chats: last message and unread count each, newest first. Polled about once a minute.
 *SquadsApi* | [**squadDetail**](doc//SquadsApi.md#squaddetail) | **GET** /v1/squads/{squadId} | A squad I am in: members, who is studying now, and weekly hours of members who share them.
 *SquadsApi* | [**squadMessages**](doc//SquadsApi.md#squadmessages) | **GET** /v1/squads/{squadId}/messages | Chat messages, newest 50, or those after a time (polling). Moderated messages come back hidden.
 *SquadsApi* | [**squadRanking**](doc//SquadsApi.md#squadranking) | **GET** /v1/squads/ranking | This week: squads of my main exam ranked by the study hours members chose to share.
@@ -300,11 +429,13 @@ Class | Method | HTTP request | Description
 *UsersApi* | [**putProfile**](doc//UsersApi.md#putprofile) | **PUT** /v1/me/profile | Save the onboarding eligibility answers. Under 18 is refused (UNDER_18).
 *UsersApi* | [**recordConsents**](doc//UsersApi.md#recordconsents) | **POST** /v1/me/consents | 
 *UsersApi* | [**updateMe**](doc//UsersApi.md#updateme) | **PATCH** /v1/me | 
+*WebhooksApi* | [**razorpayWebhook**](doc//WebhooksApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
 *WebhooksApi* | [**receiveSiteChange**](doc//WebhooksApi.md#receivesitechange) | **POST** /v1/webhooks/changedetection | changedetection.io site-change webhook. Stores a pending change; NOTHING is sent to users (§17.5).
 
 
 ## Documentation For Models
 
+ - [AddInstitutionAdminBody](doc//AddInstitutionAdminBody.md)
  - [AddTaskBody](doc//AddTaskBody.md)
  - [AlertDraft](doc//AlertDraft.md)
  - [AlertDraftBody](doc//AlertDraftBody.md)
@@ -319,13 +450,29 @@ Class | Method | HTTP request | Description
  - [ApproveExamChangeBodyNewStageDate](doc//ApproveExamChangeBodyNewStageDate.md)
  - [AuditEntryView](doc//AuditEntryView.md)
  - [AuditPage](doc//AuditPage.md)
+ - [AutopayView](doc//AutopayView.md)
+ - [BatchProgress](doc//BatchProgress.md)
+ - [BatchProgressExport](doc//BatchProgressExport.md)
+ - [BatchProgressRow](doc//BatchProgressRow.md)
+ - [CalendarFeedLink](doc//CalendarFeedLink.md)
+ - [CalendarFeedStatus](doc//CalendarFeedStatus.md)
+ - [ChatInbox](doc//ChatInbox.md)
+ - [ChatInboxItemsInner](doc//ChatInboxItemsInner.md)
+ - [ChatInboxItemsInnerLast](doc//ChatInboxItemsInnerLast.md)
  - [ChatMessageView](doc//ChatMessageView.md)
  - [ChatPage](doc//ChatPage.md)
  - [CheckInResult](doc//CheckInResult.md)
  - [CheckInResultAwarded](doc//CheckInResultAwarded.md)
  - [CheckKind](doc//CheckKind.md)
  - [CheckResult](doc//CheckResult.md)
+ - [CheckoutOrder](doc//CheckoutOrder.md)
+ - [ChestPrize](doc//ChestPrize.md)
+ - [ChestState](doc//ChestState.md)
+ - [ClaimReferralBody](doc//ClaimReferralBody.md)
+ - [ClaimReferralResult](doc//ClaimReferralResult.md)
  - [ClientKind](doc//ClientKind.md)
+ - [CommentBody](doc//CommentBody.md)
+ - [CommentPage](doc//CommentPage.md)
  - [Community](doc//Community.md)
  - [ConceptDrill](doc//ConceptDrill.md)
  - [ConceptDrillList](doc//ConceptDrillList.md)
@@ -340,22 +487,49 @@ Class | Method | HTTP request | Description
  - [ContentLanguage](doc//ContentLanguage.md)
  - [ContentPack](doc//ContentPack.md)
  - [ContentPackList](doc//ContentPackList.md)
+ - [CreateBatchBody](doc//CreateBatchBody.md)
+ - [CreateGuardianRequestBody](doc//CreateGuardianRequestBody.md)
+ - [CreateInstitutionBody](doc//CreateInstitutionBody.md)
+ - [CreateOrderBody](doc//CreateOrderBody.md)
+ - [CreatePostBody](doc//CreatePostBody.md)
+ - [CreateRoomBody](doc//CreateRoomBody.md)
+ - [CreateSeatPlanBody](doc//CreateSeatPlanBody.md)
  - [CreateSquadBody](doc//CreateSquadBody.md)
+ - [CreateSubscriptionBody](doc//CreateSubscriptionBody.md)
  - [CurrentFocus](doc//CurrentFocus.md)
  - [DailySpinResult](doc//DailySpinResult.md)
  - [DailySpinState](doc//DailySpinState.md)
  - [DailySpinStateTodaysPrize](doc//DailySpinStateTodaysPrize.md)
+ - [DeclineGuardianRequest200Response](doc//DeclineGuardianRequest200Response.md)
  - [DeleteAccountBody](doc//DeleteAccountBody.md)
  - [DeleteAccountResponse](doc//DeleteAccountResponse.md)
+ - [Deleted](doc//Deleted.md)
  - [DeskChallenge](doc//DeskChallenge.md)
+ - [DeskFeedHidden](doc//DeskFeedHidden.md)
+ - [DeskFeedHideBody](doc//DeskFeedHideBody.md)
+ - [DeskFeedPage](doc//DeskFeedPage.md)
+ - [DeskFeedPost](doc//DeskFeedPost.md)
+ - [DeskGrowth](doc//DeskGrowth.md)
+ - [DeskGrowthSeries](doc//DeskGrowthSeries.md)
+ - [DeskGuardianLink](doc//DeskGuardianLink.md)
+ - [DeskGuardianRevokeBody](doc//DeskGuardianRevokeBody.md)
  - [DeskPaperList](doc//DeskPaperList.md)
  - [DeskPaperListCounts](doc//DeskPaperListCounts.md)
+ - [DeskPayment](doc//DeskPayment.md)
+ - [DeskPaymentList](doc//DeskPaymentList.md)
+ - [DeskPaymentListTotals](doc//DeskPaymentListTotals.md)
+ - [DeskProduct](doc//DeskProduct.md)
+ - [DeskProductList](doc//DeskProductList.md)
  - [DeskReplyBody](doc//DeskReplyBody.md)
  - [DeskTicket](doc//DeskTicket.md)
  - [DeskTicketUser](doc//DeskTicketUser.md)
  - [DeskTotpEnrollBody](doc//DeskTotpEnrollBody.md)
  - [DeskTotpEnrollResponse](doc//DeskTotpEnrollResponse.md)
  - [DeskTotpVerifyBody](doc//DeskTotpVerifyBody.md)
+ - [DeskTrack](doc//DeskTrack.md)
+ - [DeskTrackList](doc//DeskTrackList.md)
+ - [DeskTrackListCounts](doc//DeskTrackListCounts.md)
+ - [DeskTrackPatch](doc//DeskTrackPatch.md)
  - [District](doc//District.md)
  - [DuelAnswerResult](doc//DuelAnswerResult.md)
  - [DuelResult](doc//DuelResult.md)
@@ -389,6 +563,13 @@ Class | Method | HTTP request | Description
  - [ExpoChallengeQuestionsInnerOptionsInner](doc//ExpoChallengeQuestionsInnerOptionsInner.md)
  - [ExpoChallengeResult](doc//ExpoChallengeResult.md)
  - [ExpoChallengeResultResultsInner](doc//ExpoChallengeResultResultsInner.md)
+ - [ExpoChecklist](doc//ExpoChecklist.md)
+ - [ExpoChecklistChallenge](doc//ExpoChecklistChallenge.md)
+ - [ExpoChecklistPost](doc//ExpoChecklistPost.md)
+ - [ExpoChecklistStep](doc//ExpoChecklistStep.md)
+ - [FeedPage](doc//FeedPage.md)
+ - [FeedPost](doc//FeedPost.md)
+ - [FeedPostRepostOf](doc//FeedPostRepostOf.md)
  - [FinishFocusBody](doc//FinishFocusBody.md)
  - [FlagSet](doc//FlagSet.md)
  - [FlagsView](doc//FlagsView.md)
@@ -408,14 +589,50 @@ Class | Method | HTTP request | Description
  - [GlossaryListItemsInner](doc//GlossaryListItemsInner.md)
  - [GradedAnswer](doc//GradedAnswer.md)
  - [GrantStaffRoleBody](doc//GrantStaffRoleBody.md)
+ - [GuardianApproveBody](doc//GuardianApproveBody.md)
+ - [GuardianApproved](doc//GuardianApproved.md)
+ - [GuardianChild](doc//GuardianChild.md)
+ - [GuardianChildList](doc//GuardianChildList.md)
+ - [GuardianChildSummary](doc//GuardianChildSummary.md)
+ - [GuardianChildSummaryStudyMinutesLast7DaysInner](doc//GuardianChildSummaryStudyMinutesLast7DaysInner.md)
+ - [GuardianDeclineBody](doc//GuardianDeclineBody.md)
+ - [GuardianDeleteChildBody](doc//GuardianDeleteChildBody.md)
+ - [GuardianDeleteChildResult](doc//GuardianDeleteChildResult.md)
+ - [GuardianNotice](doc//GuardianNotice.md)
+ - [GuardianNoticeSectionsInner](doc//GuardianNoticeSectionsInner.md)
+ - [GuardianPairing](doc//GuardianPairing.md)
+ - [GuardianRequestCreated](doc//GuardianRequestCreated.md)
+ - [GuardianRequestStatus](doc//GuardianRequestStatus.md)
  - [GuestSessionBody](doc//GuestSessionBody.md)
  - [HealthResponse](doc//HealthResponse.md)
+ - [InstituteBatch](doc//InstituteBatch.md)
+ - [InstituteCodeBody](doc//InstituteCodeBody.md)
+ - [InstituteNotice](doc//InstituteNotice.md)
+ - [InstitutePreview](doc//InstitutePreview.md)
+ - [InstituteSharedItem](doc//InstituteSharedItem.md)
+ - [InstitutionAdminRow](doc//InstitutionAdminRow.md)
+ - [InstitutionDetail](doc//InstitutionDetail.md)
+ - [InstitutionDetailInstitution](doc//InstitutionDetailInstitution.md)
+ - [InstitutionList](doc//InstitutionList.md)
+ - [InstitutionOk](doc//InstitutionOk.md)
+ - [InstitutionStatus](doc//InstitutionStatus.md)
+ - [InstitutionSummary](doc//InstitutionSummary.md)
+ - [InstitutionType](doc//InstitutionType.md)
+ - [InviteStatus](doc//InviteStatus.md)
+ - [InvoiceLink](doc//InvoiceLink.md)
+ - [InvoiceList](doc//InvoiceList.md)
+ - [InvoiceView](doc//InvoiceView.md)
+ - [InvoiceViewCreditNote](doc//InvoiceViewCreditNote.md)
+ - [JobResult](doc//JobResult.md)
+ - [JoinInstituteBody](doc//JoinInstituteBody.md)
+ - [JoinRoomBody](doc//JoinRoomBody.md)
  - [JoinSquadBody](doc//JoinSquadBody.md)
  - [KnownPapers](doc//KnownPapers.md)
  - [LampRing](doc//LampRing.md)
  - [LeaderboardEntry](doc//LeaderboardEntry.md)
  - [LeaderboardOptIn](doc//LeaderboardOptIn.md)
  - [LeaderboardOptInBody](doc//LeaderboardOptInBody.md)
+ - [LeaveInstituteResult](doc//LeaveInstituteResult.md)
  - [Lesson](doc//Lesson.md)
  - [LessonCompleteBody](doc//LessonCompleteBody.md)
  - [LessonDraft](doc//LessonDraft.md)
@@ -460,10 +677,17 @@ Class | Method | HTTP request | Description
  - [ModSummary](doc//ModSummary.md)
  - [ModUserRecord](doc//ModUserRecord.md)
  - [ModUserRecordUser](doc//ModUserRecordUser.md)
+ - [MyGuardian](doc//MyGuardian.md)
+ - [MyInstitute](doc//MyInstitute.md)
+ - [MyInstituteResponse](doc//MyInstituteResponse.md)
  - [MyProgress](doc//MyProgress.md)
+ - [MyReferral](doc//MyReferral.md)
+ - [MyReferralInvitedBy](doc//MyReferralInvitedBy.md)
+ - [MyReferralInvitesInner](doc//MyReferralInvitesInner.md)
  - [MySanctions](doc//MySanctions.md)
  - [MySanctionsItemsInner](doc//MySanctionsItemsInner.md)
  - [MyStickerCode](doc//MyStickerCode.md)
+ - [MySubscription](doc//MySubscription.md)
  - [MyTicketThread](doc//MyTicketThread.md)
  - [MyTickets](doc//MyTickets.md)
  - [NudgeBody](doc//NudgeBody.md)
@@ -496,13 +720,21 @@ Class | Method | HTTP request | Description
  - [PlanItem](doc//PlanItem.md)
  - [PlanItemKind](doc//PlanItemKind.md)
  - [PlanItemStatus](doc//PlanItemStatus.md)
+ - [PostAuthor](doc//PostAuthor.md)
  - [PostChatBody](doc//PostChatBody.md)
+ - [PostComment](doc//PostComment.md)
  - [PracticeAnswerBody](doc//PracticeAnswerBody.md)
  - [PracticeAnswerResult](doc//PracticeAnswerResult.md)
  - [PracticeMode](doc//PracticeMode.md)
  - [PracticeSession](doc//PracticeSession.md)
+ - [PracticeTrend](doc//PracticeTrend.md)
+ - [PracticeTrendWeeksInner](doc//PracticeTrendWeeksInner.md)
  - [PracticeUsage](doc//PracticeUsage.md)
+ - [Product](doc//Product.md)
+ - [ProductList](doc//ProductList.md)
  - [ProfileAnswers](doc//ProfileAnswers.md)
+ - [PublicProfile](doc//PublicProfile.md)
+ - [PurchaseView](doc//PurchaseView.md)
  - [PushTokenAck](doc//PushTokenAck.md)
  - [PutAlertSettingsBody](doc//PutAlertSettingsBody.md)
  - [PutPlanBody](doc//PutPlanBody.md)
@@ -528,6 +760,11 @@ Class | Method | HTTP request | Description
  - [QuestionSourcePyq](doc//QuestionSourcePyq.md)
  - [Rank](doc//Rank.md)
  - [RankChange](doc//RankChange.md)
+ - [RankingEntry](doc//RankingEntry.md)
+ - [Rankings](doc//Rankings.md)
+ - [RankingsMe](doc//RankingsMe.md)
+ - [RankingsSquadsInner](doc//RankingsSquadsInner.md)
+ - [RazorpayWebhookAck](doc//RazorpayWebhookAck.md)
  - [ReadinessBar](doc//ReadinessBar.md)
  - [ReadinessLabel](doc//ReadinessLabel.md)
  - [ReadinessMeter](doc//ReadinessMeter.md)
@@ -540,11 +777,15 @@ Class | Method | HTTP request | Description
  - [RejectExamChangeBody](doc//RejectExamChangeBody.md)
  - [RelightItem](doc//RelightItem.md)
  - [RelightQueue](doc//RelightQueue.md)
+ - [RemovePeerBody](doc//RemovePeerBody.md)
  - [ReplyDeleted](doc//ReplyDeleted.md)
  - [ReportChatBody](doc//ReportChatBody.md)
+ - [ReportPostBody](doc//ReportPostBody.md)
+ - [ReportRoomBody](doc//ReportRoomBody.md)
  - [ReportStatus](doc//ReportStatus.md)
  - [ReportStatusBody](doc//ReportStatusBody.md)
  - [ReportStatusResult](doc//ReportStatusResult.md)
+ - [ReportedResult](doc//ReportedResult.md)
  - [ResetStaffTotpBody](doc//ResetStaffTotpBody.md)
  - [RevealedEmail](doc//RevealedEmail.md)
  - [ReviewDecision](doc//ReviewDecision.md)
@@ -559,6 +800,17 @@ Class | Method | HTTP request | Description
  - [RevokeStaffRoleBody](doc//RevokeStaffRoleBody.md)
  - [RingCounts](doc//RingCounts.md)
  - [Role](doc//Role.md)
+ - [Room](doc//Room.md)
+ - [RoomDone](doc//RoomDone.md)
+ - [RoomIceServer](doc//RoomIceServer.md)
+ - [RoomList](doc//RoomList.md)
+ - [RoomListItem](doc//RoomListItem.md)
+ - [RoomPeer](doc//RoomPeer.md)
+ - [RoomSignal](doc//RoomSignal.md)
+ - [RoomSignalKind](doc//RoomSignalKind.md)
+ - [RoomSignalList](doc//RoomSignalList.md)
+ - [RoomState](doc//RoomState.md)
+ - [RotateInviteBody](doc//RotateInviteBody.md)
  - [SaveLessonBody](doc//SaveLessonBody.md)
  - [SaveMockAnswersBody](doc//SaveMockAnswersBody.md)
  - [SaveMockAnswersBodyAnswersInner](doc//SaveMockAnswersBodyAnswersInner.md)
@@ -567,13 +819,27 @@ Class | Method | HTTP request | Description
  - [SavedMockAnswer](doc//SavedMockAnswer.md)
  - [SavedReplies](doc//SavedReplies.md)
  - [SavedReply](doc//SavedReply.md)
+ - [SearchResult](doc//SearchResult.md)
+ - [SeatPlanCheckout](doc//SeatPlanCheckout.md)
+ - [SeatPlanCheckoutBody](doc//SeatPlanCheckoutBody.md)
+ - [SeatPlanCheckoutCheckout](doc//SeatPlanCheckoutCheckout.md)
+ - [SeatPlanRow](doc//SeatPlanRow.md)
+ - [SeatPlanStatus](doc//SeatPlanStatus.md)
  - [SectionResult](doc//SectionResult.md)
+ - [SendSignalBody](doc//SendSignalBody.md)
  - [SentAlert](doc//SentAlert.md)
  - [SentAlerts](doc//SentAlerts.md)
  - [SessionGranted](doc//SessionGranted.md)
  - [SetFlagBody](doc//SetFlagBody.md)
+ - [SetSettingBody](doc//SetSettingBody.md)
  - [SetSwitchBody](doc//SetSwitchBody.md)
+ - [SettingSet](doc//SettingSet.md)
+ - [SettingView](doc//SettingView.md)
+ - [SettingsList](doc//SettingsList.md)
+ - [ShareExpoResultBody](doc//ShareExpoResultBody.md)
+ - [SharePostBody](doc//SharePostBody.md)
  - [ShowStudyingBody](doc//ShowStudyingBody.md)
+ - [SignalSent](doc//SignalSent.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
  - [SiteChangeWebhookBody](doc//SiteChangeWebhookBody.md)
  - [SpecialCategory](doc//SpecialCategory.md)
@@ -600,6 +866,9 @@ Class | Method | HTTP request | Description
  - [StateMockInfo](doc//StateMockInfo.md)
  - [StateMockInfoMock](doc//StateMockInfoMock.md)
  - [StatewideRank](doc//StatewideRank.md)
+ - [StickerCodeLookup](doc//StickerCodeLookup.md)
+ - [StickerCodeLookupChallengeScore](doc//StickerCodeLookupChallengeScore.md)
+ - [StickerCodeLookupPost](doc//StickerCodeLookupPost.md)
  - [StickerCodeRedeemed](doc//StickerCodeRedeemed.md)
  - [StretchPhase](doc//StretchPhase.md)
  - [StudioCounts](doc//StudioCounts.md)
@@ -622,6 +891,8 @@ Class | Method | HTTP request | Description
  - [SubmitDuelBodyAnswersInner](doc//SubmitDuelBodyAnswersInner.md)
  - [SubmitExpoChallengeBody](doc//SubmitExpoChallengeBody.md)
  - [SubmitExpoChallengeBodyAnswersInner](doc//SubmitExpoChallengeBodyAnswersInner.md)
+ - [SubscriptionCheckout](doc//SubscriptionCheckout.md)
+ - [SubscriptionVerifyResult](doc//SubscriptionVerifyResult.md)
  - [SundayReport](doc//SundayReport.md)
  - [SundayReportPage](doc//SundayReportPage.md)
  - [SundayReportSummary](doc//SundayReportSummary.md)
@@ -648,17 +919,23 @@ Class | Method | HTTP request | Description
  - [TicketUpdated](doc//TicketUpdated.md)
  - [TodayScreen](doc//TodayScreen.md)
  - [TodayScreenRelight](doc//TodayScreenRelight.md)
+ - [ToggleBody](doc//ToggleBody.md)
  - [TokenPair](doc//TokenPair.md)
  - [TopicCheck](doc//TopicCheck.md)
  - [TopicState](doc//TopicState.md)
  - [TopicStatePage](doc//TopicStatePage.md)
  - [TrophyCode](doc//TrophyCode.md)
+ - [UpdateBatchBody](doc//UpdateBatchBody.md)
+ - [UpdateInstitutionBody](doc//UpdateInstitutionBody.md)
  - [UpdateMeBody](doc//UpdateMeBody.md)
  - [UpdatePlanItemBody](doc//UpdatePlanItemBody.md)
+ - [UpdateProductBody](doc//UpdateProductBody.md)
  - [UpdateTaskBody](doc//UpdateTaskBody.md)
  - [UserExams](doc//UserExams.md)
  - [UserExamsBody](doc//UserExamsBody.md)
  - [UserExamsMain](doc//UserExamsMain.md)
+ - [VerifyPaymentBody](doc//VerifyPaymentBody.md)
+ - [VerifyResult](doc//VerifyResult.md)
  - [WeeklyLeaderboard](doc//WeeklyLeaderboard.md)
 
 

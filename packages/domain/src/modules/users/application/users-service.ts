@@ -9,6 +9,9 @@ import {
   deletionScheduledFor,
   erasedEmail,
   erasureCutoff,
+  eighteenthBirthday,
+  isMinorOn,
+  MINOR_BLOCKED_CONSENTS,
   staleGuestCutoff,
   validateConsentChoices,
 } from "../domain/rules.js";
@@ -41,10 +44,12 @@ export async function getMe(deps: UsersDeps, userId: string): Promise<MeView> {
     email: user.email,
     isGuest: user.isGuest,
     nickname: user.nickname,
+    avatarId: user.avatarId,
     district: user.district,
     calmMode: user.calmMode,
     liteMode: user.liteMode,
-    hideFromLeaderboards: user.hideFromLeaderboards,
+    hideFromLeaderboards: user.hideFromLeaderboards || isMinorOn(user.minorUntil, istDayKey(deps.clock.now())),
+    isMinor: isMinorOn(user.minorUntil, istDayKey(deps.clock.now())),
     profile,
     roles,
     deletionScheduledFor: user.deletionRequestedAt ? deletionScheduledFor(user.deletionRequestedAt).toISOString() : null,
@@ -53,10 +58,14 @@ export async function getMe(deps: UsersDeps, userId: string): Promise<MeView> {
 }
 
 export async function updateMe(deps: UsersDeps, userId: string, patch: SettingsPatch): Promise<MeView> {
-  await load(deps, userId);
+  const user = await load(deps, userId);
   const clean: SettingsPatch = {};
-  for (const k of ["nickname", "district", "calmMode", "liteMode", "hideFromLeaderboards"] as const) {
+  for (const k of ["nickname", "avatarId", "district", "calmMode", "liteMode", "hideFromLeaderboards"] as const) {
     if (patch[k] !== undefined) (clean as Record<string, unknown>)[k] = patch[k];
+  }
+  // A minor is never on a public leaderboard: the setting cannot be turned off (plan v2 section 3).
+  if (clean.hideFromLeaderboards === false && isMinorOn(user.minorUntil, istDayKey(deps.clock.now()))) {
+    throw new DomainError("MINOR_RESTRICTED", { reason: "leaderboards" });
   }
   if (Object.keys(clean).length) await deps.users.update(userId, clean);
   return getMe(deps, userId);
@@ -64,8 +73,16 @@ export async function updateMe(deps: UsersDeps, userId: string, patch: SettingsP
 
 /** §17.1 step 1-2: answers saved after sign-in; 18+ on today's IST date or UNDER_18 and nothing is stored. */
 export async function putProfile(deps: UsersDeps, userId: string, profile: Profile): Promise<MeView> {
-  await load(deps, userId);
-  assertAdult(profile.dateOfBirth, istDayKey(deps.clock.now()));
+  const user = await load(deps, userId);
+  const today = istDayKey(deps.clock.now());
+  if (isMinorOn(user.minorUntil, today)) {
+    // An approved minor must give the date of birth the guardian approved (the 18th birthday is already fixed).
+    if (eighteenthBirthday(profile.dateOfBirth) !== user.minorUntil) {
+      throw new DomainError("VALIDATION_FAILED", { field: "dateOfBirth", reason: "does not match the approved age" });
+    }
+  } else {
+    assertAdult(profile.dateOfBirth, today);
+  }
   await deps.users.saveProfile(userId, { ...profile, specialCategories: profile.specialCategories ?? [] });
   return getMe(deps, userId);
 }
@@ -88,8 +105,12 @@ export async function recordConsents(
   userId: string,
   body: z.infer<typeof ConsentChoicesBody>,
 ): Promise<ConsentStateView> {
-  await load(deps, userId);
+  const user = await load(deps, userId);
   const choices = validateConsentChoices(body);
+  if (isMinorOn(user.minorUntil, istDayKey(deps.clock.now()))) {
+    const blocked = choices.find((c) => c.granted && MINOR_BLOCKED_CONSENTS.includes(c.purpose));
+    if (blocked) throw new DomainError("MINOR_RESTRICTED", { reason: "consent", purpose: blocked.purpose });
+  }
   const at = deps.clock.now();
   await deps.consents.append(
     userId,
@@ -98,7 +119,12 @@ export async function recordConsents(
   return getConsents(deps, userId);
 }
 
-// ---------------------------------------------------------------- used by auth
+// ---------------------------------------------------------------- used by auth and guardian
+
+/** Guardian module: mark an account as an approved minor (18th birthday) and/or paused. */
+export function setMinorState(deps: UsersDeps, userId: string, state: { minorUntil?: string | null; pausedByGuardianAt?: Date | null }): Promise<void> {
+  return deps.users.setMinorState(userId, state);
+}
 
 export async function findOrCreateByEmail(deps: UsersDeps, email: string): Promise<{ user: UserRecord; created: boolean }> {
   const existing = await deps.users.findByEmail(email);

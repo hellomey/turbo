@@ -8,7 +8,7 @@ exam:
   code: tnpsc-group-4
   name: TNPSC Group 4 (including VAO)
   official_syllabus_url: https://www.tnpsc.gov.in/   # exact notification PDF link added by Ops, human-checked
-  textbook_site: https://textbooksonline.tn.nic.in/  # official free TN State Board textbooks (to be verified per book)
+  textbook_site: https://tnschools.gov.in/textbooks  # official free TN State Board textbooks (to be verified per book)
   pattern:
     mode: omr
     questions: 200

@@ -9,6 +9,7 @@ import 'package:hm_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **nickname** | **String** |  | [optional] 
+**avatarId** | **int** |  | [optional] 
 **district** | [**District**](District.md) |  | [optional] 
 **calmMode** | **bool** |  | [optional] 
 **liteMode** | **bool** |  | [optional] 

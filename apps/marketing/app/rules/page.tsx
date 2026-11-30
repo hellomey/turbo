@@ -88,6 +88,14 @@ export default function Page() {
       <h2>When games are open</h2>
       <p>Games sleep from 12 AM to 5 AM India time. Study stays open all day.</p>
 
+      <h2>More</h2>
+      <p>
+        See also our <a className="st-link" href="/terms">Terms</a>,{" "}
+        <a className="st-link" href="/privacy">Privacy policy</a>,{" "}
+        <a className="st-link" href="/community-guidelines">Community guidelines</a>,{" "}
+        <a className="st-link" href="/refunds">Refunds</a> and <a className="st-link" href="/contact">Contact</a>.
+      </p>
+
       <DraftNotice />
     </StallShell>
   );

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -53,22 +54,28 @@ class FlutterSecureKeyValue implements SecureKeyValue {
 
   final FlutterSecureStorage _storage;
 
-  /// Android Keystore can fail after a reinstall (old encrypted data restored). A read that fails or takes too long
-  /// is treated as "nothing saved" and the broken entry is removed, so sign-in never waits for ever.
-  static const _limit = Duration(seconds: 4);
+  /// Android Keystore can fail after a reinstall (old encrypted data restored). Only a read that throws is treated
+  /// as broken data and removed. A slow read (cold Keystore or browser crypto on a budget phone) is waited for once
+  /// more and never deletes the session, so a slow start does not sign the user out.
+  static const _limit = Duration(seconds: 6);
 
   @override
   Future<String?> read(String key) async {
-    try {
-      return await _storage.read(key: key).timeout(_limit);
-    } on Object {
+    for (var attempt = 0; attempt < 2; attempt++) {
       try {
-        await _storage.delete(key: key).timeout(_limit);
+        return await _storage.read(key: key).timeout(_limit);
+      } on TimeoutException {
+        continue;
       } on Object {
-        // Nothing more we can do; carry on signed out.
+        try {
+          await _storage.delete(key: key).timeout(_limit);
+        } on Object {
+          // Nothing more we can do; carry on signed out.
+        }
+        return null;
       }
-      return null;
     }
+    return null;
   }
 
   @override

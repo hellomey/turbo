@@ -1,0 +1,136 @@
+import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req, Res } from "@nestjs/common";
+import type { FastifyReply } from "fastify";
+import { CreateOrderBody, CreateSubscriptionBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, UpdateProductBody, VerifyPaymentBody, z } from "@heymey/contracts";
+import type { BillingApi } from "@heymey/domain/modules/billing";
+import type { UsersApi } from "@heymey/domain/modules/users";
+import { DomainError } from "@heymey/domain/shared";
+import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
+import { parse } from "../../platform/zod.js";
+import { BILLING_API, USERS_API } from "../../platform/tokens.js";
+
+const OrderId = z.string().min(4).max(64).regex(/^[A-Za-z0-9_]+$/);
+const ProductCode = z.string().regex(/^[a-z0-9_]{2,40}$/);
+
+/**
+ * Payments with Razorpay (plan v2 Phase 1). The amount always comes from the server catalogue; entitlements change
+ * only after a verified signature (checkout) or a signed webhook. Razorpay's key secret never leaves the server.
+ */
+@Controller()
+export class BillingController {
+  constructor(
+    @Inject(BILLING_API) private readonly billing: BillingApi,
+    @Inject(USERS_API) private readonly users: UsersApi,
+  ) {}
+
+  @Get("v1/billing/products")
+  products() {
+    return this.billing.products();
+  }
+
+  @Post("v1/billing/orders")
+  @HttpCode(200)
+  async order(@Req() req: HmRequest, @Body() body: unknown) {
+    const { userId } = requireAuth(req);
+    const me = await this.users.getMe(userId);
+    return this.billing.createOrder({ userId, email: me.email, isGuest: me.isGuest }, parse(CreateOrderBody, body).productId);
+  }
+
+  @Post("v1/billing/orders/:orderId/verify")
+  @HttpCode(200)
+  verify(@Req() req: HmRequest, @Param("orderId") orderId: string, @Body() body: unknown) {
+    const { userId } = requireAuth(req);
+    const b = parse(VerifyPaymentBody, body);
+    return this.billing.verify(userId, parse(OrderId, orderId), b.paymentId, b.signature);
+  }
+
+  /** UPI Autopay: amount from the server's product, never the app. Minors are refused by PlatformGuard. */
+  @Post("v1/billing/subscriptions")
+  @HttpCode(200)
+  async createSubscription(@Req() req: HmRequest, @Body() body: unknown) {
+    const { userId } = requireAuth(req);
+    const me = await this.users.getMe(userId);
+    return this.billing.createSubscription({ userId, email: me.email, isGuest: me.isGuest }, parse(CreateSubscriptionBody, body).productId);
+  }
+
+  @Post("v1/billing/subscriptions/:id/verify")
+  @HttpCode(200)
+  verifySubscription(@Req() req: HmRequest, @Param("id") id: string, @Body() body: unknown) {
+    const { userId } = requireAuth(req);
+    const b = parse(VerifyPaymentBody, body);
+    return this.billing.verifySubscription(userId, parse(z.uuid(), id), b.paymentId, b.signature);
+  }
+
+  @Post("v1/billing/subscriptions/:id/cancel")
+  @HttpCode(200)
+  cancelSubscription(@Req() req: HmRequest, @Param("id") id: string) {
+    return this.billing.cancelSubscription(requireAuth(req).userId, parse(z.uuid(), id));
+  }
+
+  @Post("v1/webhooks/razorpay")
+  @HttpCode(200)
+  webhook(@Req() req: HmRequest & { rawBody?: Buffer }, @Headers(RAZORPAY_SIGNATURE_HEADER) signature: string | undefined) {
+    if (!signature || !req.rawBody) throw new DomainError("WEBHOOK_UNAUTHORIZED");
+    return this.billing.webhook(req.rawBody.toString("utf8"), signature);
+  }
+
+  @Get("v1/me/subscription")
+  subscription(@Req() req: HmRequest) {
+    return this.billing.subscription(requireAuth(req).userId);
+  }
+
+  @Get("v1/me/invoices")
+  invoices(@Req() req: HmRequest) {
+    return this.billing.myInvoices(requireAuth(req).userId);
+  }
+
+  @Get("v1/me/invoices/:id")
+  invoice(@Req() req: HmRequest, @Param("id") id: string) {
+    return this.billing.myInvoice(requireAuth(req).userId, parse(z.uuid(), id));
+  }
+
+  @Post("v1/me/invoices/:id/link")
+  @HttpCode(200)
+  invoiceLink(@Req() req: HmRequest, @Param("id") id: string) {
+    return this.billing.invoiceLink(requireAuth(req).userId, parse(z.uuid(), id));
+  }
+
+  /** Public: the signed token is the credential. Plain HTML, nothing that can run, never cached or leaked by referrer. */
+  @Get("v1/invoices/doc/:token")
+  async invoiceDocument(@Param("token") token: string, @Res({ passthrough: true }) reply: FastifyReply): Promise<string> {
+    const html = await this.billing.invoiceDocument(parse(z.string().min(20).max(400), token));
+    void reply
+      .type("text/html; charset=utf-8")
+      .header("Cache-Control", "no-store, private")
+      .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+      .header("X-Content-Type-Options", "nosniff")
+      .header("Referrer-Policy", "no-referrer")
+      .header("X-Robots-Tag", "noindex");
+    return html;
+  }
+
+  @Get("v1/desk/payments")
+  desk(@Req() req: HmRequest, @Query() query: unknown) {
+    const auth = requireAuth(req);
+    if (!["FINANCE", "ADMIN"].some((r) => auth.roles.includes(r as never))) throw new DomainError("FORBIDDEN");
+    const q = parse(DeskPaymentsQuery, query);
+    return this.billing.desk({ status: q.status ?? null, limit: q.limit });
+  }
+
+  @Get("v1/desk/billing/products")
+  async deskProducts(@Req() req: HmRequest) {
+    const auth = requireAuth(req);
+    if (!["FINANCE", "ADMIN"].some((r) => auth.roles.includes(r as never))) throw new DomainError("FORBIDDEN");
+    const r = await this.billing.deskProducts();
+    return { ...r, items: r.items.map((p) => ({ ...p, updatedAt: p.updatedAt ? p.updatedAt.toISOString() : null })) };
+  }
+
+  @Post("v1/desk/billing/products/:productId")
+  @HttpCode(200)
+  async updateProduct(@Req() req: HmRequest, @Param("productId") productId: string, @Body() body: unknown) {
+    const auth = requireAuth(req);
+    if (!auth.roles.includes("ADMIN")) throw new DomainError("FORBIDDEN");
+    const b = parse(UpdateProductBody, body);
+    const p = await this.billing.updateProduct({ ...actorOf(req), role: "ADMIN" }, parse(ProductCode, productId), b);
+    return { ...p, updatedAt: p.updatedAt ? p.updatedAt.toISOString() : null };
+  }
+}

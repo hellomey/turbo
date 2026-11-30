@@ -1,0 +1,222 @@
+import { z } from "zod";
+import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
+
+extendZodWithOpenApi(z);
+
+/**
+ * Payments with Razorpay (plan v2 Phase 1). Prepaid Pro (no auto-renew), Exam Pass and Sparks packs.
+ * Prices are integer paise with 18% GST included. Sparks buy cosmetics only (money/game firewall).
+ */
+export const RAZORPAY_SIGNATURE_HEADER = "x-razorpay-signature";
+
+/** Product code. Products live in the database and Desk can add or rename them, so this is a pattern, not a list. */
+export const ProductId = z.string().regex(/^[a-z0-9_]{2,40}$/);
+
+export const Product = z
+  .object({
+    id: ProductId,
+    kind: z.enum(["pro", "exam_pass", "sparks", "pro_sub", "track_addon"]),
+    title: z.string(),
+    description: z.string(),
+    pricePaise: z.int(),
+    /** Pro days granted; null for Sparks. */
+    days: z.int().nullable(),
+    /** Sparks granted; null for Pro. */
+    sparks: z.int().nullable(),
+    /** Shown as a quiet label, e.g. "Best value". Never a fake discount or countdown. */
+    badge: z.string().nullable(),
+    /** True for auto-renewing plans (UPI Autopay or card): buy with POST /v1/billing/subscriptions, not an order. */
+    recurring: z.boolean(),
+  })
+  .openapi("Product");
+
+export const ProductList = z
+  .object({
+    items: z.array(Product),
+    currency: z.literal("INR"),
+    gstNote: z.string(),
+    /** False until the founder turns on live payments (`billing.live`); test payments still work in test mode. */
+    live: z.boolean(),
+  })
+  .openapi("ProductList");
+
+export const CreateOrderBody = z.object({ productId: ProductId }).strict().openapi("CreateOrderBody");
+
+export const CheckoutOrder = z
+  .object({
+    orderId: z.string(),
+    productId: ProductId,
+    amountPaise: z.int(),
+    currency: z.literal("INR"),
+    /** Razorpay key id (public). The key secret never leaves the server. */
+    keyId: z.string(),
+    name: z.string(),
+    description: z.string(),
+    prefillEmail: z.string().nullable(),
+  })
+  .openapi("CheckoutOrder");
+
+export const VerifyPaymentBody = z
+  .object({
+    paymentId: z.string().min(4).max(64),
+    signature: z.string().min(16).max(256),
+  })
+  .strict()
+  .openapi("VerifyPaymentBody");
+
+export const PurchaseView = z
+  .object({
+    id: z.uuid(),
+    productId: z.string(),
+    title: z.string(),
+    amountPaise: z.int().nullable(),
+    status: z.enum(["pending", "paid", "refunded", "failed"]),
+    createdAt: z.iso.datetime(),
+    paidAt: z.iso.datetime().nullable(),
+    /** Razorpay payment id, shown on the receipt for support. */
+    paymentRef: z.string().nullable(),
+  })
+  .openapi("PurchaseView");
+
+/** One auto-renewing plan (Razorpay subscription with a UPI Autopay or card mandate). */
+export const AutopayView = z
+  .object({
+    id: z.uuid(),
+    productId: z.string(),
+    title: z.string(),
+    status: z.enum(["created", "authenticated", "active", "pending", "halted", "cancelled", "completed", "expired", "paused"]),
+    /** Per charge, GST included. */
+    amountPaise: z.int(),
+    currentPeriodEnd: z.iso.datetime().nullable(),
+    /** Null once auto-renew is stopped or the mandate ended. */
+    nextChargeAt: z.iso.datetime().nullable(),
+    cancelAtCycleEnd: z.boolean(),
+    /** Show "Stop auto-renew". */
+    canCancel: z.boolean(),
+  })
+  .openapi("AutopayView");
+
+export const MySubscription = z
+  .object({
+    plan: z.enum(["free", "pro"]),
+    /** End of Pro access (paid time; prepaid purchases never renew on their own). */
+    proUntil: z.iso.datetime().nullable(),
+    /** End of the extra-tracks add-on, if any. */
+    addonUntil: z.iso.datetime().nullable(),
+    sparks: z.int(),
+    purchases: z.array(PurchaseView),
+    autopay: z.array(AutopayView),
+    /** RBI e-mandate pre-debit notice text, shown under auto-renewing plans. */
+    preDebitNotice: z.string(),
+  })
+  .openapi("MySubscription");
+
+export const CreateSubscriptionBody = z.object({ productId: ProductId }).strict().openapi("CreateSubscriptionBody");
+
+export const SubscriptionCheckout = z
+  .object({
+    /** Our subscription id: use it for verify and cancel. */
+    id: z.uuid(),
+    /** Razorpay subscription id for Checkout (`subscription_id`). */
+    subscriptionId: z.string(),
+    productId: ProductId,
+    amountPaise: z.int(),
+    currency: z.literal("INR"),
+    keyId: z.string(),
+    name: z.string(),
+    description: z.string(),
+    prefillEmail: z.string().nullable(),
+    /** E-mandate terms to show before Checkout opens (amount, frequency, how to stop, pre-debit notice). */
+    mandateTerms: z.string(),
+  })
+  .openapi("SubscriptionCheckout");
+
+export const SubscriptionVerifyResult = z
+  .object({
+    /** processing: the mandate is set up and the webhook will confirm the first charge shortly. */
+    status: z.enum(["paid", "processing"]),
+    subscription: MySubscription,
+  })
+  .openapi("SubscriptionVerifyResult");
+
+export const VerifyResult = z
+  .object({ status: z.enum(["paid", "already_paid"]), subscription: MySubscription })
+  .openapi("VerifyResult");
+
+export const RazorpayWebhookAck = z.object({ ok: z.boolean() }).openapi("RazorpayWebhookAck");
+
+/** Desk Finance. */
+export const DeskPaymentsQuery = z.object({
+  status: z.enum(["pending", "paid", "refunded", "failed"]).optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
+
+export const DeskPayment = PurchaseView.extend({ userId: z.uuid(), email: z.string().nullable(), invoiceNumber: z.string().nullable() }).openapi("DeskPayment");
+
+export const DeskPaymentList = z
+  .object({
+    items: z.array(DeskPayment),
+    totals: z.object({ paidPaise: z.int(), paidCount: z.int(), todayPaise: z.int(), todayCount: z.int() }),
+  })
+  .openapi("DeskPaymentList");
+
+/** Desk Finance "Plans and prices" (ADMIN). Prices are integer paise with 18% GST included. */
+export const DeskProduct = Product.extend({
+  active: z.boolean(),
+  sortOrder: z.int(),
+  updatedBy: z.uuid().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+  /** Razorpay plan of a recurring product, created on first sale; null until then or after a price change. */
+  razorpayPlanId: z.string().nullable(),
+}).openapi("DeskProduct");
+
+export const DeskProductList = z.object({ items: z.array(DeskProduct), gstNote: z.string() }).openapi("DeskProductList");
+
+export const UpdateProductBody = z
+  .object({
+    title: z.string().trim().min(2).max(80).optional(),
+    description: z.string().trim().min(2).max(300).optional(),
+    /** 1 rupee to 1,00,000 rupees. */
+    pricePaise: z.int().min(100).max(10_000_000).optional(),
+    badge: z.string().trim().max(30).nullable().optional(),
+    active: z.boolean().optional(),
+    /** The product code typed back. Required when the price changes. */
+    confirm: z.string().max(40).optional(),
+  })
+  .strict()
+  .openapi("UpdateProductBody");
+
+/** GST invoices. Amounts are integer paise. Seller fields are null until the founder fills the billing.seller_* settings. */
+export const InvoiceView = z
+  .object({
+    id: z.uuid(),
+    purchaseId: z.uuid(),
+    number: z.string(),
+    issuedAt: z.iso.datetime(),
+    title: z.string(),
+    sac: z.string(),
+    gstRatePct: z.int(),
+    totalPaise: z.int(),
+    taxablePaise: z.int(),
+    cgstPaise: z.int(),
+    sgstPaise: z.int(),
+    igstPaise: z.int(),
+    sellerName: z.string(),
+    sellerGstin: z.string().nullable(),
+    sellerAddress: z.string().nullable(),
+    buyerState: z.string().nullable(),
+    paymentRef: z.string().nullable(),
+    /** Set when the payment was refunded. */
+    creditNote: z.object({ number: z.string(), issuedAt: z.iso.datetime() }).nullable(),
+  })
+  .openapi("InvoiceView");
+
+export const InvoiceList = z.object({ items: z.array(InvoiceView) }).openapi("InvoiceList");
+
+export const InvoiceLink = z
+  .object({
+    /** Path on the API host. Open it in a browser; valid for 10 minutes. */
+    path: z.string(),
+    expiresAt: z.iso.datetime(),
+  })
+  .openapi("InvoiceLink");

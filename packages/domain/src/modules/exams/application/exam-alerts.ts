@@ -43,6 +43,8 @@ export interface ExamAlertsRepository {
   reject(input: { changeId: string; reviewerId: string; at: Date; note: string }, inTx?: ReviewTxHook): Promise<ExamChangeRecord | null>;
   alertsForUser(userId: string, cursor: string | undefined, limit: number): Promise<ExamAlertRecord[]>;
   followersOf(examCode: string): Promise<string[]>;
+  /** Alerts published at or after `since`, oldest first (fan-out job). */
+  alertsSince(since: Date, limit: number): Promise<{ id: string; examCode: string }[]>;
 }
 
 export interface ExamAlertsDeps {

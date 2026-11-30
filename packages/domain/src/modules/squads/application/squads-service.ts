@@ -70,6 +70,13 @@ export interface SquadStore {
   markNudgesSeen(userId: string, at: Date): Promise<void>;
   /** Squads of one exam with the members who show their study time (for squad rankings). */
   squadsForExam(examCode: string, limit: number): Promise<{ squad: SquadRow; visibleUserIds: string[] }[]>;
+  /** Remember that this member read the chat up to `at`. */
+  markRead(squadId: string, userId: string, at: Date): Promise<void>;
+  /**
+   * My squads, each with its newest message and how many visible messages from others arrived after I last read the
+   * chat (or after I joined, if I never opened it).
+   */
+  inbox(userId: string): Promise<{ squad: SquadRow; last: MessageRow | null; unread: number }[]>;
 }
 
 export interface ModerationPort {
@@ -179,7 +186,9 @@ export async function create(
   return (await d.store.get(s.id)) ?? s;
 }
 
-export async function join(d: SquadDeps, userId: string, by: { squadId?: string; inviteCode?: string }) {
+export async function join(d: SquadDeps, userId: string, by: { squadId?: string; inviteCode?: string }, opts: { minor?: boolean } = {}) {
+  // An approved under-18 account joins only a group someone invited them to (plan v2 section 3), never a public one.
+  if (opts.minor && !by.inviteCode) throw new DomainError("MINOR_RESTRICTED", { reason: "group_invite_only" });
   await assertCanTalk(d, userId, false);
   const s = by.inviteCode ? await d.store.byInvite(by.inviteCode.trim().toUpperCase()) : by.squadId ? await d.store.get(by.squadId) : null;
   if (!s) throw new DomainError("SQUAD_NOT_FOUND");
@@ -315,4 +324,41 @@ export async function visibleMates(d: SquadDeps, userId: string, squadId: string
 /** Inputs for the exam-wide squad ranking: each squad and the members who share their study time. */
 export function rankingInputs(d: SquadDeps, examCode: string) {
   return d.store.squadsForExam(examCode, 100);
+}
+
+/**
+ * The chats list: my squads with the newest message (hidden if moderated) and my unread count, newest chat first.
+ * Polled by the app; there is no socket.
+ */
+export async function chats(d: SquadDeps, userId: string) {
+  const rows = await d.store.inbox(userId);
+  const lasts = rows.flatMap((r) => (r.last && !r.last.hiddenAt ? [r.last.id] : []));
+  const actioned = lasts.length ? await d.moderation.actionedTargets("chat_message", lasts) : new Set<string>();
+  const names = await d.names.displayNames([...new Set(rows.flatMap((r) => (r.last ? [r.last.userId] : [])))]);
+  const items = rows
+    .map((r) => {
+      const hidden = !!r.last && (!!r.last.hiddenAt || actioned.has(r.last.id));
+      return {
+        squad: r.squad,
+        unread: r.unread,
+        last: r.last
+          ? {
+              displayName: names.get(r.last.userId) ?? "Aspirant",
+              body: hidden ? null : r.last.body,
+              hidden,
+              mine: r.last.userId === userId,
+              createdAt: r.last.createdAt,
+            }
+          : null,
+      };
+    })
+    .sort((a, b) => (b.last?.createdAt.getTime() ?? 0) - (a.last?.createdAt.getTime() ?? 0));
+  return { items, totalUnread: items.reduce((s, i) => s + i.unread, 0) };
+}
+
+/** Opening a chat marks it read up to now. */
+export async function markRead(d: SquadDeps, userId: string, squadId: string) {
+  await requireMember(d, squadId, userId);
+  await d.store.markRead(squadId, userId, d.now());
+  return { ok: true };
 }

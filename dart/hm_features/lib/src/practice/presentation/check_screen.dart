@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../feed/presentation/share_with_mates.dart';
 import '../../profile/application/profile_controller.dart';
+import '../../study_map/application/study_providers.dart';
 import '../application/check_controller.dart';
 import '../domain/practice_models.dart';
 import '../domain/study_rules.dart';
@@ -79,12 +81,14 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
       );
     }
     final rank = v.rankUp;
-    if (rank != null && mounted) {
-      await HmCelebration.show(
+    final calm = ref.read(meProvider).value?.calmMode ?? false;
+    if (rank != null && mounted && !calm) {
+      // The full-screen level-up moment (plan v2 section 5); Calm Mode skips it.
+      await HmLevelUp.show(
         context,
-        kind: HmCelebrationKind.rankUp,
-        title: 'New rank!',
-        subtitle: rankUpSubtitle(rank.title, rank.note),
+        title: rank.title,
+        note: rankUpSubtitle(rank.title, rank.note),
+        unlocked: ['Your new title: ${rank.title}'],
       );
     }
   }
@@ -104,8 +108,8 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
         unawaited(_celebrate(next.outcome));
       }
     });
-    return Scaffold(
-      appBar: AppBar(title: Text(StudyCopy.checkTitle(widget.request.kind))),
+    return HmScreen(
+      title: StudyCopy.checkTitle(widget.request.kind),
       body: CheckBody(
         state: state,
         kind: widget.request.kind,
@@ -118,6 +122,11 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
         onSubmit: ctl.submit,
         onDone: () => Navigator.of(context).maybePop(),
         calm: ref.watch(meProvider).value?.calmMode ?? false,
+        topicTitle:
+            widget.request.kind == CheckKind.lit &&
+                state.stage == CheckStage.done
+            ? ref.watch(lessonProvider(widget.request.topicId)).value?.title
+            : null,
       ),
     );
   }
@@ -138,7 +147,11 @@ class CheckBody extends StatelessWidget {
     required this.onDone,
     this.timeLeft,
     this.calm = false,
+    this.topicTitle,
   });
+
+  /// The topic name, for "Share with mates" when a lamp is lit. No button without it.
+  final String? topicTitle;
 
   /// Calm Mode hides rank lines (§10.7).
   final bool calm;
@@ -279,6 +292,7 @@ class CheckBody extends StatelessWidget {
           kind: kind,
           onDone: onDone,
           calm: calm,
+          topicTitle: topicTitle,
         );
     }
   }
@@ -291,11 +305,15 @@ class CheckResultBody extends StatelessWidget {
     required this.kind,
     required this.onDone,
     this.calm = false,
+    this.topicTitle,
   });
 
   final SaveOutcome<CheckResultView> outcome;
   final CheckKind kind;
   final VoidCallback onDone;
+
+  /// The topic name, for "Share with mates" when a lamp is lit. No button without it.
+  final String? topicTitle;
 
   /// Calm Mode hides rank lines (§10.7).
   final bool calm;
@@ -369,6 +387,16 @@ class CheckResultBody extends StatelessWidget {
           const SizedBox(height: 12),
           for (final g in value.graded.where((g) => !g.correct)) ...[
             FeedbackPanel(graded: g),
+            const SizedBox(height: 8),
+          ],
+          if (value.passed &&
+              kind == CheckKind.lit &&
+              value.lamp.lit &&
+              topicTitle != null) ...[
+            ShareWithMatesButton(
+              kind: 'milestone',
+              body: 'I lit $topicTitle on HeyMey',
+            ),
             const SizedBox(height: 8),
           ],
           done,

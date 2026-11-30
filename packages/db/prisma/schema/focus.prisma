@@ -38,3 +38,63 @@ model FocusSettings {
   dailyGoalMinutes Int      @default(120)
   updatedAt        DateTime @updatedAt
 }
+
+// ------------------------------------------------------------------ Cam study rooms (ADR 0016)
+// Video and audio go peer to peer (WebRTC mesh, at most 6 people). The server only relays signalling text and keeps
+// who is in the room. Nothing is recorded; signals are deleted by the cleanup job 10 minutes after they are sent.
+
+/// A small study room. Squad rooms are for squad members; other rooms need the invite code.
+model Room {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  ownerId    String    @db.Uuid
+  squadId    String?   @db.Uuid
+  title      String
+  maxPeople  Int       @default(6)
+  inviteCode String?   @unique
+  status     String    @default("open") // open | closed
+  createdAt  DateTime  @default(now())
+  endsAt     DateTime
+  closedAt   DateTime?
+  closedBy   String? // owner | desk | time
+
+  @@index([status, endsAt])
+  @@index([squadId, status])
+}
+
+/// Who is in a room. A peer counts as present only while it keeps polling (lastSeenAt is recent).
+model RoomPeer {
+  roomId     String    @db.Uuid
+  userId     String    @db.Uuid
+  joinedAt   DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  leftAt     DateTime?
+  removed    Boolean   @default(false)
+
+  @@id([roomId, userId])
+  @@index([userId, leftAt])
+}
+
+/// One WebRTC signalling message (offer, answer or ICE candidate) from one peer to another. Payload at most 8 KB.
+model RoomSignal {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  roomId     String    @db.Uuid
+  fromUserId String    @db.Uuid
+  toUserId   String    @db.Uuid
+  kind       String // offer | answer | ice | bye
+  payload    String
+  createdAt  DateTime  @default(now())
+  consumedAt DateTime?
+
+  @@index([roomId, toUserId, createdAt])
+  @@index([roomId, fromUserId, createdAt])
+  @@index([createdAt])
+}
+
+// ------------------------------------------------------------------ Calendar feed (ADR 0016)
+
+/// A private calendar subscription link. Only a SHA-256 hash of the token is stored; the token is shown once.
+model CalendarFeed {
+  userId    String   @id @db.Uuid
+  tokenHash String   @unique
+  createdAt DateTime @default(now())
+}

@@ -3,6 +3,13 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { HealthController } from "./health/health.controller.js";
 import { AuditHttpModule } from "./http/audit/audit.http-module.js";
 import { AuthHttpModule } from "./http/auth/auth.http-module.js";
+import { BillingHttpModule } from "./http/billing/billing.http-module.js";
+import { FeedHttpModule } from "./http/feed/feed.http-module.js";
+import { ReferralsHttpModule } from "./http/referrals/referrals.http-module.js";
+import { InstitutionsHttpModule } from "./http/institutions/institutions.http-module.js";
+import { GuardianHttpModule } from "./http/guardian/guardian.http-module.js";
+import { JobsHttpModule } from "./http/jobs/jobs.http-module.js";
+import { TracksHttpModule } from "./http/tracks/tracks.http-module.js";
 import { ContentHttpModule } from "./http/content/content.http-module.js";
 import { EconomyHttpModule } from "./http/economy/economy.http-module.js";
 import { GamesHttpModule } from "./http/games/games.http-module.js";
@@ -45,6 +52,12 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     ExamAlertsHttpModule,
     NotificationsHttpModule,
     SyllabusHttpModule,
+    BillingHttpModule,
+    FeedHttpModule,
+    ReferralsHttpModule, // plan v2 Phase 4
+    InstitutionsHttpModule, // plan v2 Phase 8
+    GuardianHttpModule, // plan v2 Phase 7
+    TracksHttpModule,
     ContentHttpModule,
     MasteryHttpModule,
     PracticeHttpModule,
@@ -57,6 +70,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     ModerationHttpModule, // BOLT-0129
     SquadsHttpModule, // BOLT-0133, BOLT-0134
     OpsHttpModule, // BOLT-0130
+    JobsHttpModule, // plan v2 §8: scheduled jobs
   ],
   controllers: [HealthController],
   providers: [

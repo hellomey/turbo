@@ -10,6 +10,13 @@ export interface AccessContext {
   isDesk: boolean;
   /** Device the session is bound to (set by verifyAccessToken; SEC-P2-L1). */
   deviceId?: string;
+  /** An approved under-18 account (set by verifyAccessToken from the live user row, never from the token). */
+  isMinor?: boolean;
+  /**
+   * An email account with no saved date of birth (not a guest, not an approved minor, not a Desk session). PlatformGuard
+   * refuses MINOR_BLOCKED_OPERATIONS with PROFILE_REQUIRED until the profile route has run the 18+ check.
+   */
+  profileRequired?: boolean;
 }
 
 export interface OtpRecord {
@@ -90,6 +97,8 @@ export interface RefreshTokenRepository {
   findByHash(tokenHash: string): Promise<RefreshTokenRecord | null>;
   /** Marks used if unused. False if it was already used (reuse / race). */
   markUsed(id: string, at: Date): Promise<boolean>;
+  /** Refresh tokens issued for the session at or after `since` (bounds grace-window reissues). */
+  countIssuedSince(sessionId: string, since: Date): Promise<number>;
 }
 
 export interface TwoFactorRecord {

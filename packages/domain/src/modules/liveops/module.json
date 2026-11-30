@@ -4,7 +4,8 @@
   "owns": [
     "LiveEvent",
     "FeatureFlag",
-    "EmergencySwitch"
+    "EmergencySwitch",
+    "Setting"
   ],
   "responsibilities": [
     "Event calendar (Notification Night, Answer Key Day, State Mock Sunday...)",

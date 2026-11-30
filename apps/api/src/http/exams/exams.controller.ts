@@ -35,6 +35,7 @@ export class ExamsController {
   @Put("v1/me/exams")
   @HttpCode(200)
   setMine(@Req() req: HmRequest, @Body() body: unknown) {
-    return this.exams.setMyExams(requireAuth(req).userId, parse(UserExamsBody, body));
+    const auth = requireAuth(req);
+    return this.exams.setMyExams(auth.userId, parse(UserExamsBody, body), { minor: auth.isMinor === true });
   }
 }

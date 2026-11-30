@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 // Integration: identity modules (auth, users, roles) with their Prisma adapters on REAL PostgreSQL (blueprint §44).
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -93,6 +93,8 @@ describe("identity (integration, Postgres)", () => {
   it("refresh rotation and reuse revoke the family in the database", async () => {
     const s = await signIn("rotate@example.com");
     const next = await auth.refresh(s.tokens.refreshToken, ACTOR);
+    // Past the retry grace window, a reused token is theft, not a lost reply.
+    clock.advance(AUTH_POLICY.refreshReuseGraceMs + 1);
     await expect(auth.refresh(s.tokens.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
     await expect(auth.refresh(next.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
     const user = await prisma.user.findUniqueOrThrow({ where: { email: "rotate@example.com" } });

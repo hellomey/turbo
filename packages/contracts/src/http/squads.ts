@@ -101,6 +101,66 @@ export const SquadRanking = z
   })
   .openapi("SquadRanking");
 
+// ---------------------------------------------------------------- Chats list (Phase 4)
+
+export const ChatInbox = z
+  .object({
+    items: z.array(
+      z.object({
+        squadId: z.uuid(),
+        name: z.string(),
+        examCode: z.string(),
+        unread: z.int(),
+        last: z
+          .object({ displayName: z.string(), body: z.string().nullable(), hidden: z.boolean(), mine: z.boolean(), createdAt: z.iso.datetime() })
+          .nullable(),
+      }),
+    ),
+    totalUnread: z.int(),
+  })
+  .openapi("ChatInbox");
+
+// ---------------------------------------------------------------- Rankings (Phase 4)
+
+export const RankingsQuery = z.object({
+  board: z.enum(["hours", "points"]).default("hours"),
+  period: z.enum(["week", "month"]).default("week"),
+  scope: z.enum(["exam", "district", "squad", "all"]).default("exam"),
+  squadId: z.uuid().optional(),
+});
+
+export const RankingEntry = z
+  .object({ rank: z.int(), displayName: z.string(), avatarId: z.int().nullable(), value: z.int(), isMe: z.boolean() })
+  .openapi("RankingEntry");
+
+/**
+ * Only real people who opted in (or, for a squad, chose to show their study time), display names only, never padded.
+ * `value` is minutes for the hours board and Points earned for the Points board.
+ */
+export const Rankings = z
+  .object({
+    board: z.enum(["hours", "points"]),
+    period: z.enum(["week", "month"]),
+    scope: z.enum(["exam", "district", "squad", "all"]),
+    from: z.iso.datetime(),
+    to: z.iso.datetime(),
+    /** Exam code, district or squad id the board covers; null for "all". */
+    scopeKey: z.string().nullable(),
+    /** District or squad name; for an exam the app shows its catalogue name. */
+    scopeLabel: z.string().nullable(),
+    /** Set when the scope cannot be chosen: no main exam, no district or no squad. */
+    unavailable: z.enum(["no_exam", "no_district", "no_squad"]).nullable(),
+    /** My squads, for the squad picker. */
+    squads: z.array(z.object({ id: z.uuid(), name: z.string() })),
+    /** I opted in to leaderboards (exam, district and all boards). */
+    optedIn: z.boolean(),
+    entries: z.array(RankingEntry),
+    /** My row, even outside the top list; null when I am not on this board. */
+    me: RankingEntry.nullable(),
+    total: z.int(),
+  })
+  .openapi("Rankings");
+
 export const Ok = z.object({ ok: z.boolean() }).openapi("Ok");
 
 // ---------------------------------------------------------------- Study Timer
@@ -147,6 +207,8 @@ export const FocusStats = z
     completed: z.int(),
     subjects: z.array(z.object({ subject: z.string(), focusSeconds: z.int() })),
     days: z.array(z.object({ day: z.string(), focusSeconds: z.int() })),
+    /** Focus seconds by the India-time hour each session started, 24 entries (0 = midnight). */
+    hours: z.array(z.int()).length(24),
     todaySeconds: z.int(),
     goalMinutes: z.int(),
     exams: z.array(z.object({ examCode: z.string(), examDate: z.string().nullable(), daysLeft: z.int().nullable(), isMain: z.boolean() })),

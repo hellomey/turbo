@@ -1,0 +1,574 @@
+import { DomainError } from "../../../shared/errors.js";
+import type { Actor, Clock, SettingsPort } from "../../../shared/index.js";
+import { issueCreditNote, issueInvoice, type InvoiceDeps } from "./invoices.js";
+import { GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, SEAT_PLAN_PRODUCT, isRecurring, type ProductDef, type ProductPatch } from "../domain/catalogue.js";
+import { SUB_SOURCE, subscriptionView, type SubscriptionGateway, type SubscriptionStore } from "./subscription-model.js";
+
+export type EntitlementKind = "pro" | "exam_pass" | "track_addon";
+
+/** Institutions answer for seat-plan orders (billing never reads their tables). Registered by the composition root. */
+export interface SeatPlanHooks {
+  /** The order was paid: activate the plan. Idempotent. Null when no plan has this order. */
+  paid(orderId: string): Promise<{ title: string; buyerName: string } | null>;
+  /** The payment was refunded: cancel the plan and end its seats. Idempotent. */
+  refunded(orderId: string): Promise<void>;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export type PurchaseStatus = "pending" | "paid" | "refunded" | "failed";
+
+export interface PurchaseRow {
+  id: string;
+  userId: string;
+  productId: string;
+  orderId: string;
+  paymentId: string | null;
+  amountPaise: number | null;
+  status: PurchaseStatus;
+  createdAt: Date;
+  paidAt: Date | null;
+}
+
+export interface EntitlementRow {
+  kind: EntitlementKind;
+  startsAt: Date;
+  endsAt: Date | null;
+  revokedAt: Date | null;
+  source: string;
+}
+
+export interface BillingStore {
+  /** Every product, switched off ones included (old orders still need their product). */
+  products(): Promise<ProductDef[]>;
+  updateProduct(id: string, patch: Omit<ProductPatch, "confirm">, by: string, at: Date): Promise<void>;
+  createPending(p: { userId: string; productId: string; orderId: string; amountPaise: number; at: Date }): Promise<PurchaseRow>;
+  byOrderId(orderId: string): Promise<PurchaseRow | null>;
+  /** pending|failed -> paid. Returns false when it was already paid (a repeat), so grants happen once. */
+  markPaid(orderId: string, paymentId: string, at: Date, raw: unknown): Promise<boolean>;
+  markFailed(orderId: string, raw: unknown): Promise<void>;
+  /** Reconcile job: pending purchases created before `cutoff`, oldest first, keyset by row id. */
+  pendingBefore(cutoff: Date, afterId: string | null, limit: number): Promise<PurchaseRow[]>;
+  /** paid -> refunded. False if not paid or already refunded. */
+  markRefunded(orderId: string, at: Date, raw: unknown): Promise<boolean>;
+  purchasesOf(userId: string, limit: number): Promise<PurchaseRow[]>;
+  entitlementsOf(userId: string): Promise<EntitlementRow[]>;
+  addEntitlement(e: { userId: string; kind: EntitlementKind; startsAt: Date; endsAt: Date; source: string }): Promise<void>;
+  revokeBySource(source: string, at: Date): Promise<void>;
+  recent(f: { status: PurchaseStatus | null; limit: number }): Promise<(PurchaseRow & { email: string | null })[]>;
+  totals(since: Date): Promise<{ paidPaise: number; paidCount: number; todayPaise: number; todayCount: number }>;
+}
+
+/** Razorpay, behind a port so tests never call the network. */
+export interface PaymentGateway {
+  readonly configured: boolean;
+  readonly keyId: string;
+  createOrder(a: { amountPaise: number; receipt: string; notes: Record<string, string> }): Promise<{ id: string }>;
+  /** The gateway's own view of an order, for reconciliation. `paymentId` is the captured payment, when there is one. */
+  fetchOrder(orderId: string): Promise<{ status: "created" | "attempted" | "paid"; paymentId: string | null; amountPaise: number; currency: string }>;
+  /** HMAC-SHA256(orderId + "|" + paymentId, key secret) === signature, compared in constant time. */
+  verifyPayment(orderId: string, paymentId: string, signature: string): boolean;
+  /** HMAC-SHA256(raw body, webhook secret) === signature. */
+  verifyWebhook(rawBody: string, signature: string): boolean;
+}
+
+export interface BillingDeps {
+  store: BillingStore;
+  gateway: PaymentGateway;
+  sparks: {
+    creditPurchase(userId: string, amount: number, ref: string): Promise<boolean>;
+    reversePurchase(userId: string, amount: number, ref: string): Promise<boolean>;
+    balance(userId: string): Promise<number>;
+  };
+  /** The user's nearest exam date, for the Exam Pass. Null when none is set. */
+  examDateOf(userId: string): Promise<Date | null>;
+  audit: { record(e: { actor: { userId: string | null; role: string }; action: string; target: string; before?: unknown; after?: unknown }): Promise<void> };
+  clock: Clock;
+  live: boolean;
+  /** The product table, cached briefly by the composition root; `invalidate` drops the cache after a Desk edit. */
+  catalogue: { all(): Promise<ProductDef[]>; invalidate(): void };
+  settings: SettingsPort;
+  /** GST invoices. Absent in tests that do not care about them. */
+  invoicing?: InvoiceDeps;
+  /** Razorpay subscriptions (UPI Autopay). Absent: subscription routes answer PAYMENTS_NOT_SET_UP. */
+  subs?: SubscriptionStore;
+  subGateway?: SubscriptionGateway;
+  /** Seat-plan orders (institutions). Absent: such an order is never granted. */
+  seatPlans?: SeatPlanHooks;
+}
+
+/** Razorpay live keys start with rzp_live_; test keys with rzp_test_. */
+export const isLiveKey = (keyId: string) => keyId.startsWith("rzp_live_");
+
+const publicProduct = (p: ProductDef) => ({
+  id: p.id,
+  kind: p.kind,
+  title: p.title,
+  description: p.description,
+  pricePaise: p.pricePaise,
+  days: p.days,
+  sparks: p.sparks,
+  badge: p.badge,
+  recurring: isRecurring(p.kind),
+});
+
+const sorted = (rows: ProductDef[]) => [...rows].sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
+
+async function productOf(d: BillingDeps, id: string): Promise<ProductDef | undefined> {
+  return (await d.catalogue.all()).find((p) => p.id === id);
+}
+
+export async function listProducts(d: BillingDeps) {
+  const [rows, gstNote] = await Promise.all([d.catalogue.all(), d.settings.text("billing.gst_note", GST_NOTE)]);
+  return {
+    items: sorted(rows.filter((p) => p.active)).map(publicProduct),
+    currency: "INR" as const,
+    gstNote,
+    live: d.live,
+  };
+}
+
+/** Desk Finance: every product with its state. */
+export async function deskProducts(d: BillingDeps) {
+  const [rows, gstNote] = await Promise.all([d.store.products(), d.settings.text("billing.gst_note", GST_NOTE)]);
+  return {
+    items: sorted(rows).map((p) => ({ ...publicProduct(p), active: p.active, sortOrder: p.sortOrder, updatedBy: p.updatedBy, updatedAt: p.updatedAt, razorpayPlanId: p.razorpayPlanId ?? null })),
+    gstNote,
+  };
+}
+
+/** ADMIN edits a product. A price change needs the product id typed back. Audited with before and after. */
+export async function updateProduct(d: BillingDeps, actor: Actor, id: string, patch: ProductPatch) {
+  if (actor.role !== "ADMIN" || !actor.userId) throw new DomainError("FORBIDDEN");
+  const current = (await d.store.products()).find((p) => p.id === id);
+  if (!current) throw new DomainError("NOT_FOUND");
+  const { confirm, ...change } = patch;
+  if (change.title !== undefined && !change.title.trim()) throw new DomainError("VALIDATION_FAILED", { field: "title" });
+  if (change.description !== undefined && !change.description.trim()) throw new DomainError("VALIDATION_FAILED", { field: "description" });
+  if (change.pricePaise !== undefined && change.pricePaise !== current.pricePaise) {
+    const p = change.pricePaise;
+    if (!Number.isInteger(p) || p < PRICE_MIN_PAISE || p > PRICE_MAX_PAISE) throw new DomainError("VALIDATION_FAILED", { field: "pricePaise" });
+    if (confirm !== id) throw new DomainError("PRICE_CONFIRMATION_REQUIRED");
+  }
+  const clean: Omit<ProductPatch, "confirm"> = {
+    ...(change.title !== undefined ? { title: change.title.trim() } : {}),
+    ...(change.description !== undefined ? { description: change.description.trim() } : {}),
+    ...(change.pricePaise !== undefined ? { pricePaise: change.pricePaise } : {}),
+    ...(change.badge !== undefined ? { badge: change.badge?.trim() || null } : {}),
+    ...(change.active !== undefined ? { active: change.active } : {}),
+  };
+  const keys = Object.keys(clean) as (keyof typeof clean)[];
+  if (keys.length === 0) throw new DomainError("VALIDATION_FAILED", { field: "patch" });
+  await d.store.updateProduct(id, clean, actor.userId, d.clock.now());
+  // A Razorpay plan's amount is fixed: a new price needs a new plan. Running subscriptions keep their own amount.
+  if (clean.pricePaise !== undefined && clean.pricePaise !== current.pricePaise && current.razorpayPlanId) await d.subs?.setPlanId(id, null);
+  d.catalogue.invalidate();
+  await d.audit.record({
+    actor,
+    action: "billing.product_updated",
+    target: `product:${id}`,
+    before: Object.fromEntries(keys.map((k) => [k, current[k]])),
+    after: clean,
+  });
+  const updated = (await deskProducts(d)).items.find((p) => p.id === id);
+  if (!updated) throw new DomainError("NOT_FOUND");
+  return updated;
+}
+
+/** Pro (or Exam Pass) is active now; the latest end date wins. The track add-on is not Pro. */
+export function proUntil(rows: EntitlementRow[], now: Date): Date | null {
+  return activeUntil(rows.filter((e) => e.kind !== "track_addon"), now);
+}
+
+/** The multi-track add-on is active now. */
+export function addonUntil(rows: EntitlementRow[], now: Date): Date | null {
+  return activeUntil(rows.filter((e) => e.kind === "track_addon"), now);
+}
+
+function activeUntil(rows: EntitlementRow[], now: Date): Date | null {
+  let until: Date | null = null;
+  for (const e of rows) {
+    if (e.revokedAt || e.startsAt > now) continue;
+    if (!e.endsAt || e.endsAt <= now) continue;
+    if (!until || e.endsAt > until) until = e.endsAt;
+  }
+  return until;
+}
+
+/** Entitlement source prefix for institute seats: `seat:<seatId>` (institutions module, plan v2 Phase 8). */
+export const SEAT_SOURCE = "seat:";
+
+/**
+ * Pro for an institute seat, until the seat plan ends. Idempotent by source, so a retry or a repair pass never adds a
+ * second row. The institutions module calls this only after it has checked the seat on the server.
+ */
+export async function grantSeat(d: BillingDeps, g: { userId: string; seatId: string; endsAt: Date }): Promise<void> {
+  const now = d.clock.now();
+  if (!(g.endsAt > now) || !g.seatId) throw new DomainError("VALIDATION_FAILED", { reason: "seat end date must be in the future" });
+  const source = `${SEAT_SOURCE}${g.seatId}`;
+  const existing = (await d.store.entitlementsOf(g.userId)).some((e) => e.source === source && !e.revokedAt);
+  if (!existing) await d.store.addEntitlement({ userId: g.userId, kind: "pro", startsAt: now, endsAt: g.endsAt, source });
+}
+
+/** Ends the seat's Pro now. Safe to repeat and safe for an unknown seat. Other Pro the user has bought is untouched. */
+export async function revokeSeat(d: BillingDeps, seatId: string): Promise<void> {
+  await d.store.revokeBySource(`${SEAT_SOURCE}${seatId}`, d.clock.now());
+}
+
+export async function entitlementOf(d: BillingDeps, userId: string): Promise<"free" | "pro"> {
+  return proUntil(await d.store.entitlementsOf(userId), d.clock.now()) ? "pro" : "free";
+}
+
+/**
+ * Pro features on one of the user's tracks. The main track needs Pro. Tracks 2 and 3 need Pro plus the add-on, but only
+ * once the founder turns on `billing.track_addon_required` (default off: Pro covers every track, as before).
+ */
+export async function proForTrack(d: BillingDeps, userId: string, isMain: boolean): Promise<boolean> {
+  const now = d.clock.now();
+  const rows = await d.store.entitlementsOf(userId);
+  if (!proUntil(rows, now)) return false;
+  if (isMain || (await d.settings.int("billing.track_addon_required", 0)) !== 1) return true;
+  return addonUntil(rows, now) !== null;
+}
+
+/** Shown on the Subscription screen under every auto-renewing plan (RBI e-mandate pre-debit notice). */
+export const PRE_DEBIT_NOTICE =
+  "Before each auto-renew charge, your bank or UPI app sends you a pre-debit notice at least 24 hours ahead with the amount and date. Stop auto-renew here any time; the time you have paid for stays.";
+
+export async function mySubscription(d: BillingDeps, userId: string) {
+  const now = d.clock.now();
+  const [ents, purchases, sparks, titles, subs, preDebitNotice] = await Promise.all([
+    d.store.entitlementsOf(userId),
+    d.store.purchasesOf(userId, 50),
+    d.sparks.balance(userId),
+    titlesOf(d),
+    d.subs ? d.subs.subscriptionsOf(userId) : Promise.resolve([]),
+    d.settings.text("billing.pre_debit_notice", PRE_DEBIT_NOTICE),
+  ]);
+  const until = proUntil(ents, now);
+  const addon = addonUntil(ents, now);
+  return {
+    plan: until ? ("pro" as const) : ("free" as const),
+    proUntil: until ? until.toISOString() : null,
+    addonUntil: addon ? addon.toISOString() : null,
+    sparks,
+    purchases: purchases.map((p) => view(p, titles)),
+    // "created" rows are checkouts never finished: nothing to show or stop.
+    autopay: subs.filter((s) => s.status !== "created").map((s) => subscriptionView(s, titles)),
+    preDebitNotice,
+  };
+}
+
+
+async function titlesOf(d: BillingDeps): Promise<Map<string, string>> {
+  return new Map((await d.catalogue.all()).map((p) => [p.id, p.title]));
+}
+
+export function view(p: PurchaseRow, titles: Map<string, string>) {
+  return {
+    id: p.id,
+    productId: p.productId,
+    title: titles.get(p.productId) ?? p.productId,
+    amountPaise: p.amountPaise,
+    status: p.status,
+    createdAt: p.createdAt.toISOString(),
+    paidAt: p.paidAt ? p.paidAt.toISOString() : null,
+    paymentRef: p.paymentId,
+  };
+}
+
+export async function createOrder(
+  d: BillingDeps,
+  user: { userId: string; email: string | null; isGuest: boolean },
+  productId: string,
+) {
+  if (!d.gateway.configured) throw new DomainError("PAYMENTS_NOT_SET_UP");
+  // BILLING_LIVE is the founder's switch: live keys never take real money while it is off.
+  if (!d.live && isLiveKey(d.gateway.keyId)) throw new DomainError("PAYMENTS_NOT_SET_UP");
+  if (user.isGuest || !user.email) throw new DomainError("GUEST_CANNOT_PAY");
+  const product = await productOf(d, productId);
+  // Auto-renewing products go through POST /v1/billing/subscriptions, never a one-time order.
+  if (!product?.active || isRecurring(product.kind)) throw new DomainError("VALIDATION_FAILED", { field: "productId" });
+  const now = d.clock.now();
+  let order: { id: string };
+  try {
+    order = await d.gateway.createOrder({
+      amountPaise: product.pricePaise,
+      receipt: `hm_${now.getTime().toString(36)}`,
+      notes: { userId: user.userId, productId: product.id },
+    });
+  } catch {
+    throw new DomainError("PAYMENT_GATEWAY_ERROR");
+  }
+  await d.store.createPending({ userId: user.userId, productId: product.id, orderId: order.id, amountPaise: product.pricePaise, at: now });
+  return {
+    orderId: order.id,
+    productId: product.id,
+    amountPaise: product.pricePaise,
+    currency: "INR" as const,
+    keyId: d.gateway.keyId,
+    name: "HeyMey",
+    description: product.title,
+    prefillEmail: user.email,
+  };
+}
+
+/**
+ * A Razorpay order for an institute seat plan, bought by its admin. The caller (institutions) has already checked the
+ * buyer may act for the institution and computed the amount on the server; billing only bounds it and records it.
+ */
+export async function createSeatOrder(d: BillingDeps, a: { userId: string; email: string | null; institutionId: string; amountPaise: number; description: string }) {
+  if (!d.gateway.configured) throw new DomainError("PAYMENTS_NOT_SET_UP");
+  if (!d.live && isLiveKey(d.gateway.keyId)) throw new DomainError("PAYMENTS_NOT_SET_UP");
+  if (!a.email) throw new DomainError("GUEST_CANNOT_PAY");
+  if (!Number.isInteger(a.amountPaise) || a.amountPaise < PRICE_MIN_PAISE) throw new DomainError("VALIDATION_FAILED", { field: "amountPaise" });
+  const now = d.clock.now();
+  let order: { id: string };
+  try {
+    order = await d.gateway.createOrder({
+      amountPaise: a.amountPaise,
+      receipt: `hm_seat_${now.getTime().toString(36)}`,
+      notes: { userId: a.userId, institutionId: a.institutionId, productId: SEAT_PLAN_PRODUCT },
+    });
+  } catch {
+    throw new DomainError("PAYMENT_GATEWAY_ERROR");
+  }
+  await d.store.createPending({ userId: a.userId, productId: SEAT_PLAN_PRODUCT, orderId: order.id, amountPaise: a.amountPaise, at: now });
+  return {
+    orderId: order.id,
+    productId: SEAT_PLAN_PRODUCT,
+    amountPaise: a.amountPaise,
+    currency: "INR" as const,
+    keyId: d.gateway.keyId,
+    name: "HeyMey",
+    description: a.description,
+    prefillEmail: a.email,
+  };
+}
+
+/**
+ * The GST invoice (or, after a refund, the credit note) for an order. Keyed by the purchase, so webhook replays and the
+ * repair path in `grant` never make a second one. A failure is audited and never blocks the grant; a replay tries again.
+ */
+async function invoiceFor(d: BillingDeps, row: PurchaseRow, title: string, paymentId: string | null, credit = false, buyerName?: string): Promise<void> {
+  if (!d.invoicing || row.amountPaise === null) return;
+  try {
+    const p = { id: row.id, userId: row.userId, title, totalPaise: row.amountPaise, paymentRef: paymentId ?? row.paymentId, ...(buyerName ? { buyerName } : {}) };
+    if (credit) await issueCreditNote(d.invoicing, p);
+    else await issueInvoice(d.invoicing, p);
+  } catch {
+    await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: credit ? "billing.credit_note_failed" : "billing.invoice_failed", target: `order:${row.orderId}` });
+  }
+}
+
+/** Which entitlement a time-based product gives. */
+const entitlementKindOf = (kind: ProductDef["kind"]): EntitlementKind => (kind === "exam_pass" ? "exam_pass" : kind === "track_addon" ? "track_addon" : "pro");
+
+/**
+ * Grants what the order (or subscription charge) bought, exactly once (markPaid is the gate). Sparks come only from a
+ * Sparks pack: Pro, the add-on, subscriptions and seat plans never credit Sparks (money/game firewall).
+ */
+export async function grant(d: BillingDeps, row: PurchaseRow, paymentId: string, raw: unknown): Promise<boolean> {
+  const now = d.clock.now();
+  const fresh = await d.store.markPaid(row.orderId, paymentId, now, raw);
+  // A repeat (retry or webhook after checkout) repairs a crash between "paid" and "granted": every step below is
+  // idempotent (Sparks by order key, entitlement by source, seat plan by order), so running it again never double-grants.
+  if (!fresh && (await d.store.byOrderId(row.orderId))?.status !== "paid") return false;
+  if (row.productId === SEAT_PLAN_PRODUCT) {
+    // An institute's seats, never Pro for the buyer. The invoice is made out to the institution.
+    const plan = d.seatPlans ? await d.seatPlans.paid(row.orderId) : null;
+    if (!plan) throw new DomainError("INTERNAL_ERROR", { reason: "seat plan missing" });
+    await invoiceFor(d, row, plan.title, paymentId, false, plan.buyerName);
+  } else {
+    const product = await productOf(d, row.productId);
+    if (!product) throw new DomainError("INTERNAL_ERROR", { reason: "product missing" });
+    if (product.kind === "sparks") {
+      await d.sparks.creditPurchase(row.userId, product.sparks ?? 0, row.orderId);
+    } else {
+      const kind = entitlementKindOf(product.kind);
+      // Paid time stacks: a new purchase or charge starts when the current paid time of the same kind ends. A seat from an
+      // institute is not paid time (it can be removed at any moment), so it never pushes a start date back.
+      const mine = (await d.store.entitlementsOf(row.userId)).filter((e) => !e.source.startsWith(SEAT_SOURCE));
+      const current = kind === "track_addon" ? addonUntil(mine, now) : proUntil(mine, now);
+      const startsAt = current && current > now ? current : now;
+      let endsAt = new Date(startsAt.getTime() + (product.days ?? 30) * DAY_MS);
+      if (product.kind === "exam_pass") {
+        const exam = await d.examDateOf(row.userId);
+        // Until the exam day ends (IST), never longer than the 12-month cap, never shorter than 7 days.
+        if (exam && exam > now) {
+          const examEnd = new Date(exam.getTime() + DAY_MS);
+          const floor = new Date(startsAt.getTime() + 7 * DAY_MS);
+          endsAt = new Date(Math.max(floor.getTime(), Math.min(endsAt.getTime(), examEnd.getTime())));
+        }
+      }
+      const already = (await d.store.entitlementsOf(row.userId)).some((e) => e.source === row.orderId);
+      if (!already) await d.store.addEntitlement({ userId: row.userId, kind, startsAt, endsAt, source: row.orderId });
+    }
+    await invoiceFor(d, row, product.title, paymentId);
+  }
+  if (!fresh) return false;
+  await d.audit.record({
+    actor: { userId: row.userId, role: "USER" },
+    action: "billing.paid",
+    target: `order:${row.orderId}`,
+    after: { productId: row.productId, amountPaise: row.amountPaise, paymentId },
+  });
+  return true;
+}
+
+export async function verifyPayment(d: BillingDeps, userId: string, orderId: string, paymentId: string, signature: string) {
+  // Subscription charges have their own verify route; their keys are never an order id.
+  if (orderId.startsWith(SUB_SOURCE)) throw new DomainError("ORDER_NOT_FOUND");
+  const row = await d.store.byOrderId(orderId);
+  if (!row || row.userId !== userId) throw new DomainError("ORDER_NOT_FOUND");
+  if (!d.gateway.verifyPayment(orderId, paymentId, signature)) throw new DomainError("PAYMENT_SIGNATURE_INVALID");
+  const fresh = await grant(d, row, paymentId, { via: "checkout", paymentId });
+  return { status: fresh ? ("paid" as const) : ("already_paid" as const), subscription: await mySubscription(d, userId) };
+}
+
+interface RazorpayEvent {
+  event?: string;
+  payload?: {
+    payment?: { entity?: { id?: string; order_id?: string; subscription_id?: string; status?: string; amount?: number; currency?: string } };
+    refund?: { entity?: { id?: string; payment_id?: string } };
+    subscription?: { entity?: { id?: string; status?: string; current_end?: number; charge_at?: number } };
+  };
+}
+
+export interface SubscriptionWebhookHandlers {
+  event(e: RazorpayEvent): Promise<void>;
+  payment(p: { id: string; subscription_id?: string; amount?: number; currency?: string }): Promise<void>;
+}
+
+/** Razorpay webhook. Subscription events go to `subs` (subscriptions.ts), passed in so the two files do not import each other. */
+export async function handleWebhook(d: BillingDeps, rawBody: string, signature: string, subs: SubscriptionWebhookHandlers): Promise<{ ok: true }> {
+  if (!d.gateway.verifyWebhook(rawBody, signature)) throw new DomainError("WEBHOOK_UNAUTHORIZED");
+  let e: RazorpayEvent;
+  try {
+    e = JSON.parse(rawBody) as RazorpayEvent;
+  } catch {
+    return { ok: true };
+  }
+  if (e.event?.startsWith("subscription.")) {
+    await subs.event(e);
+    return { ok: true };
+  }
+  const payment = e.payload?.payment?.entity;
+  const orderId = payment?.order_id;
+  // A subscription charge has no order of ours: it is found by its payment key.
+  const row = (orderId ? await d.store.byOrderId(orderId) : null) ?? (payment?.id ? await d.store.byOrderId(`${SUB_SOURCE}${payment.id}`) : null);
+  if (!row) {
+    if (e.event === "payment.captured" && payment?.id) await subs.payment({ ...payment, id: payment.id });
+    return { ok: true };
+  }
+  const key = row.orderId;
+  if ((e.event === "payment.captured" || e.event === "order.paid") && payment?.id) {
+    // Grant only for the full catalogue amount in INR. Anything else is audited and left for staff.
+    const amountOk = payment.amount === undefined || payment.amount === row.amountPaise;
+    const currencyOk = payment.currency === undefined || payment.currency === "INR";
+    if (!amountOk || !currencyOk) {
+      await d.audit.record({
+        actor: { userId: null, role: "SYSTEM" },
+        action: "billing.amount_mismatch",
+        target: `order:${key}`,
+        after: { paymentId: payment.id, amount: payment.amount ?? null, currency: payment.currency ?? null },
+      });
+      return { ok: true };
+    }
+    await grant(d, row, payment.id, { via: "webhook", event: e.event, paymentId: payment.id });
+  } else if (e.event === "payment.failed" && row.status === "pending") {
+    await d.store.markFailed(key, { event: e.event, paymentId: payment?.id ?? null });
+  } else if (e.event === "refund.processed" || e.event === "refund.created") {
+    if (await d.store.markRefunded(key, d.clock.now(), { event: e.event })) {
+      let title: string;
+      if (row.productId === SEAT_PLAN_PRODUCT) {
+        // The institute's plan ends and its learners' seat Pro goes with it.
+        await d.seatPlans?.refunded(key);
+        title = "Institute seat plan";
+      } else {
+        const product = await productOf(d, row.productId);
+        if (product?.kind === "sparks") await d.sparks.reversePurchase(row.userId, product.sparks ?? 0, key);
+        else await d.store.revokeBySource(key, d.clock.now());
+        title = product?.title ?? row.productId;
+      }
+      await invoiceFor(d, row, title, row.paymentId, true);
+      await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "billing.refunded", target: `order:${key}` });
+    }
+  }
+  return { ok: true };
+}
+
+export interface ReconcileResult {
+  checked: number;
+  paid: number;
+  failed: number;
+  mismatched: number;
+  errors: number;
+  /** False when the run stopped at its budget; the next call carries on. */
+  done: boolean;
+}
+
+/**
+ * Job `payments-reconcile` (daily): purchases still pending after `olderThanMs` are checked against Razorpay. A paid order
+ * is granted through the same path as the webhook (so it happens once); one never attempted or not captured is marked
+ * failed (a late webhook can still turn it paid, markPaid accepts failed). An amount or currency that does not match the
+ * catalogue price is audited and left for staff. A gateway error on one order never stops the rest.
+ */
+export async function reconcilePending(
+  d: BillingDeps,
+  opts: { olderThanMs: number; limit: number; deadline: () => boolean },
+): Promise<ReconcileResult> {
+  const result: ReconcileResult = { checked: 0, paid: 0, failed: 0, mismatched: 0, errors: 0, done: true };
+  if (!d.gateway.configured) return result;
+  const cutoff = new Date(d.clock.now().getTime() - opts.olderThanMs);
+  let after: string | null = null;
+  for (;;) {
+    const rows = await d.store.pendingBefore(cutoff, after, opts.limit);
+    for (const row of rows) {
+      if (opts.deadline()) return { ...result, done: false };
+      result.checked++;
+      try {
+        if (row.orderId.startsWith(SUB_SOURCE)) {
+          // A subscription charge stopped between its row and its grant: the payment id is in the key.
+          const paymentId = row.orderId.slice(SUB_SOURCE.length);
+          const p = d.subGateway ? await d.subGateway.fetchPayment(paymentId) : null;
+          if (p?.status === "captured" && p.currency === "INR" && p.amountPaise === row.amountPaise) {
+            if (await grant(d, row, paymentId, { via: "reconcile", paymentId })) result.paid++;
+          } else if (p) {
+            await d.store.markFailed(row.orderId, { via: "reconcile", paymentStatus: p.status });
+            result.failed++;
+          }
+          continue;
+        }
+        const order = await d.gateway.fetchOrder(row.orderId);
+        if (order.status === "paid" && order.paymentId) {
+          if (order.currency !== "INR" || (row.amountPaise !== null && order.amountPaise !== row.amountPaise)) {
+            result.mismatched++;
+            await d.audit.record({
+              actor: { userId: null, role: "SYSTEM" },
+              action: "billing.amount_mismatch",
+              target: `order:${row.orderId}`,
+              after: { paymentId: order.paymentId, amount: order.amountPaise, currency: order.currency },
+            });
+            continue;
+          }
+          if (await grant(d, row, order.paymentId, { via: "reconcile", paymentId: order.paymentId })) result.paid++;
+        } else {
+          await d.store.markFailed(row.orderId, { via: "reconcile", orderStatus: order.status });
+          result.failed++;
+        }
+      } catch {
+        result.errors++;
+      }
+    }
+    if (rows.length < opts.limit) return result;
+    after = rows[rows.length - 1]?.id ?? null;
+  }
+}
+
+export async function deskPayments(d: BillingDeps, f: { status: PurchaseStatus | null; limit: number }) {
+  const now = d.clock.now();
+  const [rows, totals, titles] = await Promise.all([d.store.recent(f), d.store.totals(new Date(now.getTime() - DAY_MS)), titlesOf(d)]);
+  const numbers = d.invoicing ? await d.invoicing.invoices.numbersFor(rows.map((r) => r.id)) : new Map<string, string>();
+  return { items: rows.map((r) => ({ ...view(r, titles), userId: r.userId, email: r.email, invoiceNumber: numbers.get(r.id) ?? null })), totals };
+}

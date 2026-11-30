@@ -9,11 +9,15 @@ export default function Page() {
     <StallShell>
       <h1>HeyMeyPapersBot</h1>
       <p>
-        HeyMeyPapersBot collects TNPSC question papers and answer keys that the Tamil Nadu Public Service Commission
-        publishes on tnpsc.gov.in, so aspirants can find them in one place in the HeyMey app.
+        HeyMeyPapersBot collects previous question papers and answer keys that exam bodies publish on their own
+        websites, so learners can find them in one place in the HeyMey app.
       </p>
       <ul>
-        <li>It visits tnpsc.gov.in only.</li>
+        <li>
+          It visits official exam websites only: tnpsc.gov.in, ssc.gov.in, ibps.in, ctet.nic.in, ugcnet.nta.ac.in,
+          cuet.nta.nic.in and icai.org. It never fetches copies from coaching sites, apps or file-sharing links.
+        </li>
+        <li>If a site refuses automated access, it stays away.</li>
         <li>It reads robots.txt first and follows it.</li>
         <li>It makes at most one request every 1.2 seconds.</li>
         <li>It runs only when our team starts it, not on a schedule.</li>

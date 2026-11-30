@@ -1,0 +1,49 @@
+# Where every secret goes (names only; never put values in this repo)
+
+Generate with `openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-48`. Rotate any value that was pasted into a chat.
+
+## Vercel: project `heymey-api` (Production and Preview; staging project uses staging values)
+
+| Name | Value / source | Notes |
+| --- | --- | --- |
+| DATABASE_URL | Supabase transaction pooler (port 6543) with `?pgbouncer=true&connection_limit=1` | Per environment |
+| DIRECT_URL | Supabase session pooler (port 5432) | Migrations only |
+| JWT_PRIVATE_KEY | Existing PEM (already set). **Do not rotate**: every user would be signed out | |
+| OTP_PEPPER, TOTP_ENC_KEY | Existing (already set). **Do not rotate** (breaks Desk TOTP) | |
+| JWT_ISSUER, EMAIL_PROVIDER, EMAIL_FROM, EMAIL_FROM_NAME, BREVO_API_KEY, RESEND_API_KEY | Existing | |
+| CORS_ORIGINS | `https://app.heymey.app,https://desk.heymey.app,https://heymey.app` | |
+| RAZORPAY_API_KEY, RAZORPAY_SECRET | Razorpay test keys now; live keys only at go-live | Same names the founder uses |
+| RAZORPAY_WEBHOOK_SECRET | The value you type when creating the webhook in Razorpay | Webhook URL: `https://api.heymey.app/v1/webhooks/razorpay`; events `payment.captured`, `payment.failed`, `refund.processed` |
+| BILLING_LIVE | `false` until go-live, then `true` | Live keys with `false` are refused |
+| JOBS_SECRET | 32+ chars; **same value in Supabase Vault** as `jobs_secret` | Scheduled jobs |
+| INVOICE_LINK_SECRET | 32+ chars | Signed invoice links |
+| PAPERS_SERVICE_URL, PAPERS_SERVICE_SECRET | Existing (Render) | |
+| TRUST_PROXY_HOPS | `1` after checking `req.ip` on staging | Rate limits |
+| MIN_APP_VERSION | Current minimum APK version | |
+| OPENROUTER_API_KEY, AI_MONTHLY_BUDGET_INR | When AI doubt help goes live | |
+
+## Supabase (SQL editor / Vault), per project
+
+- Vault: `select vault.create_secret('<JOBS_SECRET value>', 'jobs_secret');` and for staging `select vault.create_secret('https://<staging-api>', 'jobs_base_url');`
+- Run the SQL files in order (see docs/PRODUCTION_REQUIREMENTS.md section 3), after a backup.
+
+## Render: `heymey-papers`
+
+`PAPERS_SERVICE_SECRET` (same as Vercel), `CLOUDINARY_URL` (`cloudinary://KEY:SECRET@dekitmlm7`), `HEYMEY_API_URL`/`API_BASE_URL` as already configured. Cloudinary secret lives only here.
+
+## GitHub (Settings > Secrets and variables > Actions)
+
+Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS` (set), Vercel tokens/ids used by `web-deploy.yml`, R2 keys for backups.
+Variables: `API_BASE_URL` (`https://api.heymey.app`).
+
+## Marketing, App, Desk Vercel projects
+
+No secrets. `API_BASE_URL` is a build variable only.
+
+## Local `.env` (git-ignored, root)
+
+`RAZORPAY_API_KEY`, `RAZORPAY_SECRET` (test), `DATABASE_URL`/`DIRECT_URL` for staging, `JOBS_SECRET`, `INVOICE_LINK_SECRET`, `RAZORPAY_WEBHOOK_SECRET` for local runs.
+
+## Back up offline (password manager)
+
+The Android release keystore file and its password (losing them means no one can update the app), the Supabase database password, the JWT private key.

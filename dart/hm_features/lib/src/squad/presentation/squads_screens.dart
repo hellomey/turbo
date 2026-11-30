@@ -1,5 +1,6 @@
 // Squads (BOLT-0133): find a squad near you or for your exam, join, chat, see who is studying, nudge, rank.
 import 'dart:async';
+import '../../tracks/application/tracks_provider.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,8 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
+import '../application/chats_provider.dart';
+import 'rooms_screens.dart';
 
 /// Tamil Nadu's 38 districts (contract `District`).
 const tnDistricts = [
@@ -57,7 +60,7 @@ const squadExamNames = {
   'tnpsc-group-1': 'Group 1',
 };
 
-String _examName(Object? code) => squadExamNames['$code'] ?? '$code';
+String _examName(Object? code) => examName(code);
 
 String errorText(Object e) {
   if (e is HmApiException && e.details['reason'] is String) {
@@ -94,9 +97,17 @@ final squadDetailProvider = FutureProvider.autoDispose
 
 /// Squads home: nudges for me, my squads, then squads to join (near me, my exam, all) and this week's ranking.
 class SquadsHome extends ConsumerStatefulWidget {
-  const SquadsHome({super.key, required this.onOpenSquad, this.onBackToToday});
+  const SquadsHome({
+    super.key,
+    required this.onOpenSquad,
+    this.onBackToToday,
+    this.onOpenRankings,
+  });
   final ValueChanged<String> onOpenSquad;
   final VoidCallback? onBackToToday;
+
+  /// Opens the people rankings (hours and Points). Hidden when null.
+  final VoidCallback? onOpenRankings;
 
   @override
   ConsumerState<SquadsHome> createState() => _SquadsHomeState();
@@ -171,20 +182,16 @@ class _SquadsHomeState extends ConsumerState<SquadsHome> {
     final found = ref.watch(discoverProvider(_scope));
     final ranking = ref.watch(squadRankingProvider);
     final mineList = mine.value ?? const [];
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Squads'),
-        actions: [
-          IconButton(
-            key: const Key('squads-join-code'),
-            tooltip: 'Join with a code',
-            icon: const Icon(Icons.vpn_key_outlined),
-            onPressed: _joinByCode,
-          ),
-        ],
-      ),
+    return HmScreen(
+      title: 'Squads',
+      actions: [
+        IconButton(
+          key: const Key('squads-join-code'),
+          tooltip: 'Join with a code',
+          icon: const Icon(Icons.vpn_key_outlined),
+          onPressed: _joinByCode,
+        ),
+      ],
       floatingActionButton: mineList.length < 3
           ? FloatingActionButton.extended(
               key: const Key('squads-create'),
@@ -395,6 +402,16 @@ class _SquadsHomeState extends ConsumerState<SquadsHome> {
                         'Counts only hours members chose to share.',
                         style: text.bodySmall?.copyWith(color: p.textMuted),
                       ),
+                      if (widget.onOpenRankings != null)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            key: const Key('squads-open-rankings'),
+                            onPressed: widget.onOpenRankings,
+                            icon: const Icon(Icons.leaderboard_outlined),
+                            label: const Text('See people rankings'),
+                          ),
+                        ),
                     ],
                   ),
                 );
@@ -606,7 +623,7 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
       final d = await api.myDistrict();
       if (!mounted) return;
       setState(() {
-        if (squadExamNames.containsKey(exams.mainCode)) _exam = exams.mainCode!;
+        if (exams.mainCode != null) _exam = exams.mainCode!;
         _district = d;
         _loaded = true;
       });
@@ -655,12 +672,8 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Start a squad'),
-      ),
+    return HmScreen(
+      title: 'Start a squad',
       body: !_loaded
           ? const HmLoadingView()
           : ListView(
@@ -678,16 +691,23 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
                   maxLines: 3,
                   decoration: const InputDecoration(
                     labelText: 'What is it about? (optional)',
-                    hintText: 'Daily Group 4 mocks, 6 am',
+                    hintText: 'Daily mocks at 6 am',
                   ),
                 ),
                 DropdownButtonFormField<String>(
                   initialValue: _exam,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Exam'),
+                  // Plan v2: any exam in the catalogue; mine stays selected even before the list loads.
                   items: [
-                    for (final e in squadExamNames.entries)
-                      DropdownMenuItem(value: e.key, child: Text(e.value)),
+                    for (final code in {
+                      _exam,
+                      ...?ref.watch(tracksProvider).value?.map((t) => t.code),
+                    })
+                      DropdownMenuItem(
+                        value: code,
+                        child: Text(examName(code)),
+                      ),
                   ],
                   onChanged: (v) => setState(() => _exam = v ?? _exam),
                 ),
@@ -748,9 +768,17 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
 
 /// One squad: Chat, Members (studying now, weekly hours, nudge) and About (invite, privacy, leave).
 class SquadRoomScreen extends ConsumerStatefulWidget {
-  const SquadRoomScreen({super.key, required this.id, required this.onLeft});
+  const SquadRoomScreen({
+    super.key,
+    required this.id,
+    required this.onLeft,
+    this.onOpenRankings,
+  });
   final String id;
   final VoidCallback onLeft;
+
+  /// Opens this squad's study-hours board. Hidden when null.
+  final ValueChanged<String>? onOpenRankings;
 
   @override
   ConsumerState<SquadRoomScreen> createState() => _SquadRoomScreenState();
@@ -759,25 +787,36 @@ class SquadRoomScreen extends ConsumerStatefulWidget {
 class _SquadRoomScreenState extends ConsumerState<SquadRoomScreen> {
   @override
   Widget build(BuildContext context) {
-    final p = context.hm;
     final d = ref.watch(squadDetailProvider(widget.id));
     return DefaultTabController(
       length: 3,
-      child: Scaffold(
-        backgroundColor: p.background,
-        appBar: AppBar(
-          backgroundColor: p.background,
-          title: Text(
+      child: HmScreen(
+        title:
             d.whenOrNull(data: (m) => '${(m['squad'] as Map)['name']}') ??
-                'Squad',
+            'Squad',
+        actions: [
+          IconButton(
+            key: const Key('squad-rooms'),
+            tooltip: 'Study rooms',
+            icon: const Icon(Icons.videocam_outlined),
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => RoomsScreen(
+                  squadId: widget.id,
+                  squadName: d.whenOrNull(
+                    data: (m) => '${(m['squad'] as Map)['name']}',
+                  ),
+                ),
+              ),
+            ),
           ),
-          bottom: const TabBar(
-            tabs: [
-              Tab(key: Key('tab-chat'), text: 'Chat'),
-              Tab(key: Key('tab-members'), text: 'Members'),
-              Tab(key: Key('tab-about'), text: 'About'),
-            ],
-          ),
+        ],
+        appBarBottom: const TabBar(
+          tabs: [
+            Tab(key: Key('tab-chat'), text: 'Chat'),
+            Tab(key: Key('tab-members'), text: 'Members'),
+            Tab(key: Key('tab-about'), text: 'About'),
+          ],
         ),
         body: d.when(
           loading: () => const HmLoadingView(),
@@ -788,7 +827,11 @@ class _SquadRoomScreenState extends ConsumerState<SquadRoomScreen> {
           data: (m) => TabBarView(
             children: [
               SquadChat(squadId: widget.id),
-              _Members(id: widget.id, detail: m),
+              _Members(
+                id: widget.id,
+                detail: m,
+                onOpenRankings: widget.onOpenRankings,
+              ),
               _About(id: widget.id, detail: m, onLeft: widget.onLeft),
             ],
           ),
@@ -848,6 +891,7 @@ class _SquadChatState extends ConsumerState<SquadChat> {
         _error = null;
       });
       _toBottom();
+      unawaited(markChatRead(ref, widget.squadId));
     } on Object catch (e) {
       if (mounted) {
         setState(() {
@@ -871,6 +915,7 @@ class _SquadChatState extends ConsumerState<SquadChat> {
         () => _messages.addAll(rows.where((r) => !known.contains(r['id']))),
       );
       _toBottom();
+      unawaited(markChatRead(ref, widget.squadId));
     } on Object {
       // Try again on the next tick; the chat keeps what it has.
     }
@@ -1075,9 +1120,10 @@ class _SquadChatState extends ConsumerState<SquadChat> {
 }
 
 class _Members extends ConsumerWidget {
-  const _Members({required this.id, required this.detail});
+  const _Members({required this.id, required this.detail, this.onOpenRankings});
   final String id;
   final Map<String, dynamic> detail;
+  final ValueChanged<String>? onOpenRankings;
 
   Future<void> _nudge(
     BuildContext context,
@@ -1124,6 +1170,12 @@ class _Members extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (onOpenRankings != null)
+                  TextButton(
+                    key: const Key('squad-open-rankings'),
+                    onPressed: () => onOpenRankings!(id),
+                    child: const Text('Rankings'),
+                  ),
               ],
             ),
           ),

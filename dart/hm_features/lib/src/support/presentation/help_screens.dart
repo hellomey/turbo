@@ -70,9 +70,8 @@ class HelpScreen extends ConsumerWidget {
     final tickets = ref.watch(myTicketsProvider);
     final p = context.hm;
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(backgroundColor: p.background, title: const Text('Help')),
+    return HmScreen(
+      title: 'Help',
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(myTicketsProvider),
         child: ListView(
@@ -239,12 +238,8 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
   Widget build(BuildContext context) {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Ask for help'),
-      ),
+    return HmScreen(
+      title: 'Ask for help',
       body: ListView(
         padding: const EdgeInsets.all(HmSpace.lg),
         children: [
@@ -360,17 +355,12 @@ class _TicketThreadScreenState extends ConsumerState<TicketThreadScreen> {
     final thread = ref.watch(myTicketProvider(widget.id));
     final p = context.hm;
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: Text(
+    return HmScreen(
+      title:
           thread.whenOrNull(
-                data: (d) => '#${(d['ticket'] as Map)['number']}',
-              ) ??
-              'Help',
-        ),
-      ),
+            data: (d) => '#${(d['ticket'] as Map)['number']}',
+          ) ??
+          'Help',
       body: thread.when(
         loading: () => const HmLoadingView(),
         error: (e, _) => HmErrorView(
@@ -525,12 +515,8 @@ class MyLimitsScreen extends ConsumerWidget {
     final list = ref.watch(mySanctionsProvider);
     final p = context.hm;
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        title: const Text('Warnings and appeals'),
-      ),
+    return HmScreen(
+      title: 'Warnings and appeals',
       body: list.when(
         loading: () => const HmLoadingView(),
         error: (e, _) => HmErrorView(

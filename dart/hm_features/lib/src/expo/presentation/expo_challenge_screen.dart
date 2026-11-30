@@ -7,12 +7,14 @@ import 'package:hm_design/hm_design.dart';
 
 import '../application/expo_controller.dart';
 import '../domain/expo_models.dart';
+import 'expo_checklist_screen.dart';
 import 'sticker_screen.dart';
 
 /// How long the "answer locked in" moment shows before the next question.
 const expoFeedbackPause = Duration(milliseconds: 700);
 
-/// Expo Challenge (BOLT-0111, route `/expo`): timed questions, a score, a lamp, then the sticker.
+/// Expo Challenge (BOLT-0111, route `/expo`): timed questions and a score. A pass leads to the sticker
+/// checklist (D-2026-11-30-10): post about it, then the code.
 class ExpoChallengeScreen extends ConsumerStatefulWidget {
   const ExpoChallengeScreen({super.key});
 
@@ -65,10 +67,15 @@ class _ExpoChallengeScreenState extends ConsumerState<ExpoChallengeScreen> {
     final state = ref.watch(expoControllerProvider);
     final c = ref.read(expoControllerProvider.notifier);
     ref.listen(expoControllerProvider.select((s) => s.phase), (_, phase) {
-      if (phase == ExpoPhase.result) HapticFeedback.mediumImpact();
+      if (phase != ExpoPhase.result) return;
+      HapticFeedback.mediumImpact();
+      // The checklist and the Today tile read the server again after a submit.
+      ref
+        ..invalidate(expoChecklistProvider)
+        ..invalidate(stickerCodeProvider);
     });
-    return Scaffold(
-      appBar: AppBar(title: const Text('Expo Challenge')),
+    return HmScreen(
+      title: 'Expo Challenge',
       body: SafeArea(
         child: switch (state.phase) {
           ExpoPhase.loading => const HmLoadingView(label: 'Getting questions'),
@@ -507,9 +514,11 @@ class _ResultView extends StatelessWidget {
         ),
         const SizedBox(height: HmSpace.xs),
         Text(
-          result.stickerCode == null
-              ? 'You finished the challenge. Your lamp is lit.'
-              : 'You finished the challenge. Your sticker code is ready.',
+          result.stickerCode != null
+              ? 'You passed. Your sticker code is ready.'
+              : result.passed
+              ? 'You passed! One more step for your sticker: post about it on your feed.'
+              : 'You finished the challenge.',
           textAlign: TextAlign.center,
           style: text.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
         ),
@@ -521,6 +530,17 @@ class _ResultView extends StatelessWidget {
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => StickerScreen(initialCode: result.stickerCode),
+              ),
+            ),
+          )
+        else if (result.passed)
+          HmPrimaryButton(
+            key: const Key('expo-next-checklist'),
+            label: 'Next: post about it',
+            icon: Icons.arrow_forward_rounded,
+            onPressed: () => Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) => const ExpoChecklistScreen(),
               ),
             ),
           )

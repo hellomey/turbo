@@ -9,10 +9,20 @@ export interface UserRecord {
   email: string | null;
   isGuest: boolean;
   nickname: string | null;
+  avatarId: number | null;
   district: District | null;
   calmMode: boolean;
   liteMode: boolean | null;
   hideFromLeaderboards: boolean;
+  /** The 18th birthday (YYYY-MM-DD) of an approved under-18 account; null for an adult. Restricted until that day. */
+  minorUntil: string | null;
+  /** Set while a guardian has paused the account. */
+  pausedByGuardianAt: Date | null;
+  /**
+   * True once the onboarding profile (with the date of birth) is saved. An email account without it is "unprofiled":
+   * PlatformGuard refuses the restricted operations with PROFILE_REQUIRED until the 18+ check has run.
+   */
+  hasProfile: boolean;
   createdAt: Date;
   deletionRequestedAt: Date | null;
   deletedAt: Date | null;
@@ -20,6 +30,7 @@ export interface UserRecord {
 
 export interface SettingsPatch {
   nickname?: string;
+  avatarId?: number;
   district?: District;
   calmMode?: boolean;
   liteMode?: boolean | null;
@@ -36,10 +47,14 @@ export interface ConsentRow {
 /** Port: the users table + profile (Prisma in production, in-memory in unit tests). */
 export interface UserRepository {
   findById(id: string): Promise<UserRecord | null>;
+  /** Live (not deleted, not guest) users whose nickname contains q, case-insensitive (feed search, plan v2). */
+  searchByNickname(q: string, limit: number): Promise<UserRecord[]>;
   findByEmail(email: string): Promise<UserRecord | null>;
   /** Creates the user; if the email already exists (race), returns the existing one with created=false. */
   create(email: string): Promise<{ user: UserRecord; created: boolean }>;
   update(id: string, patch: SettingsPatch): Promise<UserRecord>;
+  /** Guardian module only: mark an account as an approved minor / paused. */
+  setMinorState(id: string, state: { minorUntil?: string | null; pausedByGuardianAt?: Date | null }): Promise<void>;
   /** A new guest: no email, isGuest = true. */
   createGuest(): Promise<UserRecord>;
   /** Gives a live guest this email and makes it a normal account. null if not a live guest or the email is taken. */

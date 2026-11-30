@@ -47,14 +47,41 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Squads (BOLT-0133): find near you, join, chat, nudge, rank.
       GoRoute(
         path: '/squad',
-        builder: (context, _) =>
-            SquadsHome(onOpenSquad: (id) => context.push('/squad/$id')),
+        builder: (context, _) => SquadsHome(
+          onOpenSquad: (id) => context.push('/squad/$id'),
+          onOpenRankings: () => context.push('/rankings'),
+        ),
+      ),
+      // Cam study rooms (ADR 0016): from the Create sheet; squad rooms open from a squad.
+      GoRoute(path: '/rooms', builder: (_, _) => const RoomsScreen()),
+      // Chats list (Phase 4): opened from the Today top bar.
+      GoRoute(
+        path: '/chats',
+        builder: (context, _) => ChatsScreen(
+          onOpenSquad: (id) => context.push('/squad/$id'),
+          onFindSquads: () => context.push('/squad'),
+        ),
+      ),
+      // Rankings (Phase 4): study hours and Points, opt-in only. ?scope=squad&squadId= opens a squad board.
+      GoRoute(
+        path: '/rankings',
+        builder: (_, s) => RankingsScreen(
+          initialScope: switch (s.uri.queryParameters['scope']) {
+            final v?
+                when const ['exam', 'district', 'squad', 'all'].contains(v) =>
+              v,
+            _ => 'exam',
+          },
+          squadId: s.uri.queryParameters['squadId'],
+        ),
       ),
       GoRoute(
         path: '/squad/:id',
         builder: (context, s) => SquadRoomScreen(
           id: s.pathParameters['id']!,
           onLeft: () => context.canPop() ? context.pop() : context.go('/squad'),
+          onOpenRankings: (id) =>
+              context.push('/rankings?scope=squad&squadId=$id'),
         ),
       ),
       // Help and appeals (BOLT-0132).
@@ -86,19 +113,32 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Study Timer (BOLT-0134).
       GoRoute(
         path: '/focus',
-        builder: (context, _) => FocusHome(
-          onStartSession: (session, block) => context.push(
-            '/focus/run',
-            extra: (session: session, block: block),
+        builder: (context, _) => StoryCoach(
+          id: 'focus',
+          steps: Stories.focus,
+          child: FocusHome(
+            onStartSession: (session, block) => context.push(
+              '/focus/run',
+              extra: (session: session, block: block),
+            ),
+            onResume: (session) => context.push(
+              '/focus/run',
+              extra: (session: session, block: false),
+            ),
+            onOpenStats: () => context.push('/stats'),
+            onOpenPlanner: () => context.push('/focus/planner'),
+            onOpenSquads: () => context.push('/squad'),
+            onOpenAllowedApps: () => context.push('/focus/apps'),
+            onOpenReminders: () => context.push('/alert-settings'),
           ),
-          onResume: (session) => context.push(
-            '/focus/run',
-            extra: (session: session, block: false),
-          ),
-          onOpenStats: () => context.push('/focus/stats'),
-          onOpenPlanner: () => context.push('/focus/planner'),
-          onOpenSquads: () => context.push('/squad'),
-          onOpenAllowedApps: () => context.push('/focus/apps'),
+        ),
+      ),
+      // My study stats (Phase 5).
+      GoRoute(
+        path: '/stats',
+        builder: (context, _) => StudyStatsScreen(
+          onStartFocus: () => context.push('/focus'),
+          onPractice: () => context.go('/map'),
         ),
       ),
       GoRoute(
@@ -119,10 +159,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
-      GoRoute(
-        path: '/focus/stats',
-        builder: (_, _) => const FocusStatsScreen(),
-      ),
+      // Old links to the timer's stats land on the full stats screen.
+      GoRoute(path: '/focus/stats', redirect: (_, _) => '/stats'),
       GoRoute(path: '/focus/planner', builder: (_, _) => const PlannerScreen()),
       GoRoute(
         path: '/focus/apps',
@@ -140,22 +178,33 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/today',
                 builder: (context, _) => NamePrompt(
-                  child: TodayTab(
-                    onOpenStudyMap: () => context.go('/map'),
-                    onOpenExamHall: () => context.push('/exam-hall'),
-                    // BOLT-0018: Today Card, My Plan, relight, pocket sessions (§10.6 Today).
-                    onOpenPlan: () => context.push('/plan'),
-                    onSetUpPlan: () => context.push('/plan-setup'),
-                    onStartItem: (item) => context.push(planItemRoute(item)),
-                    onOpenRelight: () => context.push('/relight'),
-                    onStartPocket: (_) => context.go('/map'),
-                    onOpenExpo: () => context.push('/expo'),
-                    onOpenLeaderboard: () => context.push('/leaderboard'),
-                    onOpenReadiness: () => context.push('/readiness'),
-                    onOpenAlerts: () => context.push('/alerts'),
-                    onOpenProfile: () => context.go('/profile'),
-                    onOpenFocus: () => context.push('/focus'),
-                    onOpenPapers: () => context.push('/papers'),
+                  child: StoryCoach(
+                    id: 'today',
+                    steps: Stories.today,
+                    child: TodayTab(
+                      topBar: HomeTopBar(
+                        onOpenSheet: () => Scaffold.of(context).openDrawer(),
+                        onOpenSearch: () => context.push('/search'),
+                        onOpenChat: () => context.push('/chats'),
+                      ),
+                      onWritePost: () => context.push('/compose'),
+                      onOpenStudyMap: () => context.go('/map'),
+                      onOpenExamHall: () => context.push('/exam-hall'),
+                      // BOLT-0018: Today Card, My Plan, relight, pocket sessions (§10.6 Today).
+                      onOpenPlan: () => context.push('/plan'),
+                      onSetUpPlan: () => context.push('/plan-setup'),
+                      onStartItem: (item) => context.push(planItemRoute(item)),
+                      onOpenRelight: () => context.push('/relight'),
+                      onStartPocket: (_) => context.go('/map'),
+                      onOpenExpo: () => context.push('/expo'),
+                      onOpenInvite: () => context.push('/invite'),
+                      onOpenLeaderboard: () => context.push('/leaderboard'),
+                      onOpenReadiness: () => context.push('/readiness'),
+                      onOpenAlerts: () => context.push('/alerts'),
+                      onOpenProfile: () => context.push('/profile'),
+                      onOpenFocus: () => context.push('/focus'),
+                      onOpenPapers: () => context.push('/papers'),
+                    ),
                   ),
                 ),
               ),
@@ -165,15 +214,34 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/map',
-                builder: (context, _) => StudyMapTab(
-                  onOpenTopic: (t) => context.push('/lesson/${t.id}'),
-                  onStartCheck: (t, kind) =>
-                      context.push('/check/${t.id}/${kind.name}'),
-                  actions: (
-                    onRelight: () => context.push('/relight'),
-                    onPractice: (exam) => context.push('/practice/$exam'),
-                    onMistakes: () => context.push('/mistakes'),
-                    onPyqVault: (exam) => context.push('/pyq/$exam'),
+                builder: (context, _) => StoryCoach(
+                  id: 'map',
+                  steps: Stories.map,
+                  child: StudyMapTab(
+                    onOpenTopic: (t) => context.push('/lesson/${t.id}'),
+                    onStartCheck: (t, kind) =>
+                        context.push('/check/${t.id}/${kind.name}'),
+                    actions: (
+                      onRelight: () => context.push('/relight'),
+                      onPractice: (exam) => context.push('/practice/$exam'),
+                      onMistakes: () => context.push('/mistakes'),
+                      onPyqVault: (exam) => context.push('/pyq/$exam'),
+                      onSyllabus: () => context.push('/syllabus'),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/alerts',
+                builder: (context, _) => StoryCoach(
+                  id: 'alerts',
+                  steps: Stories.alerts,
+                  child: ExamAlertsScreen(
+                    onOpenSettings: () => context.push('/alert-settings'),
                   ),
                 ),
               ),
@@ -183,29 +251,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/play',
-                builder: (context, _) =>
-                    PlayTab(onOpenExpo: () => context.push('/expo')),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/profile',
-                builder: (context, _) => ProfileTab(
-                  onOpenReadiness: () => context.push('/readiness'),
-                  onOpenReports: () => context.push('/reports'),
-                  onOpenAlerts: () => context.push('/alerts'),
-                  onOpenAlertSettings: () => context.push('/alert-settings'),
-                  onReplayStory: () => context.push('/story'),
-                  onOpenSticker: () => context.push('/sticker'),
-                  onOpenLeaderboard: () => context.push('/leaderboard'),
-                  onOpenPlan: () => context.push('/plan'),
-                  onOpenSquad: () => context.push('/squad'),
-                  onOpenFocus: () => context.push('/focus'),
-                  onOpenHelp: () => context.push('/help'),
-                  onOpenLimits: () => context.push('/limits'),
-                  onOpenPapers: () => context.push('/papers'),
+                builder: (context, _) => StoryCoach(
+                  id: 'play',
+                  steps: Stories.play,
+                  child: PlayTab(onOpenExpo: () => context.push('/expo')),
                 ),
               ),
             ],
@@ -213,8 +262,59 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/exam-hall', builder: (_, _) => const ExamHallScreen()),
+      // Plan v2 Phase 2: profile is a page (from the side sheet), plus the feed screens.
+      GoRoute(
+        path: '/profile',
+        builder: (context, _) => Scaffold(
+          appBar: AppBar(title: const Text('Profile')),
+          body: ProfileTab(
+            onOpenReadiness: () => context.push('/readiness'),
+            onOpenReports: () => context.push('/reports'),
+            onOpenAlerts: () => context.push('/alerts'),
+            onOpenAlertSettings: () => context.push('/alert-settings'),
+            onReplayStory: () => context.push('/story'),
+            onOpenSticker: () => context.push('/sticker'),
+            onOpenLeaderboard: () => context.push('/leaderboard'),
+            onOpenPlan: () => context.push('/plan'),
+            onOpenSquad: () => context.push('/squad'),
+            onOpenFocus: () => context.push('/focus'),
+            onOpenHelp: () => context.push('/help'),
+            onOpenLimits: () => context.push('/limits'),
+            onOpenPapers: () => context.push('/papers'),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/compose',
+        builder: (_, state) =>
+            ComposerScreen(kind: state.uri.queryParameters['kind'] ?? 'text'),
+      ),
+      GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
+      // Plan v2 Phase 3: full syllabus and changing exams.
+      GoRoute(
+        path: '/syllabus',
+        builder: (context, _) => SyllabusScreen(
+          onOpenTopic: (t) => context.push('/lesson/${t.id}'),
+          onChangeExams: () => context.push('/my-exams'),
+        ),
+      ),
+      GoRoute(path: '/my-exams', builder: (_, _) => const ChangeExamsScreen()),
+      GoRoute(path: '/saved', builder: (_, _) => const SavedPostsScreen()),
+      GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
+      GoRoute(path: '/institute', builder: (_, _) => const InstituteScreen()),
+      GoRoute(
+        path: '/people/:id',
+        builder: (_, state) =>
+            PublicProfileScreen(userId: state.pathParameters['id']!),
+      ),
       // Stall (BOLT-0111): Expo Challenge deep link, sticker code, story replay.
       GoRoute(path: '/expo', builder: (_, _) => const ExpoChallengeScreen()),
+      // Sticker checklist (D-2026-11-30-10): pass, post about it, then the code.
+      GoRoute(
+        path: '/expo/checklist',
+        builder: (context, _) =>
+            ExpoChecklistScreen(onStartChallenge: () => context.push('/expo')),
+      ),
       GoRoute(
         path: '/sticker',
         builder: (context, _) =>
@@ -303,8 +403,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+      // Pro, Exam Pass, Sparks and receipts (plan v2 Phase 1, Razorpay).
+      GoRoute(
+        path: '/store',
+        builder: (context, _) =>
+            StoreScreen(onOpenReceipts: () => context.push('/receipts')),
+      ),
+      GoRoute(path: '/receipts', builder: (_, _) => const ReceiptsScreen()),
       // Plan, readiness, reports, alerts (BOLT-0018, INT-002-S12..S17).
-      GoRoute(path: '/plan', builder: (_, _) => const MyPlanScreen()),
+      GoRoute(
+        path: '/plan',
+        builder: (context, _) => MyPlanScreen(
+          onSetUpPlan: () => context.pushReplacement('/plan-setup'),
+        ),
+      ),
       GoRoute(
         path: '/plan-setup',
         builder: (context, _) => PlanSetupScreen(
@@ -326,12 +438,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/reports/:id',
         builder: (_, state) =>
             SundayReportScreen(reportId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/alerts',
-        builder: (context, _) => ExamAlertsScreen(
-          onOpenSettings: () => context.push('/alert-settings'),
-        ),
       ),
       GoRoute(
         path: '/alert-settings',

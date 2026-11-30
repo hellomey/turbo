@@ -27,7 +27,7 @@ describe("XP table", () => {
   });
 
   it("every trophy has a title", () => {
-    expect(TROPHIES.map((t) => t.code)).toEqual(["first_lamp", "first_gold", "subject_lit", "first_mock", "five_study_days", "expo_challenge"]);
+    expect(TROPHIES.map((t) => t.code)).toEqual(["first_lamp", "first_gold", "subject_lit", "first_mock", "five_study_days", "expo_challenge", "first_referral"]);
     for (const t of TROPHIES) expect(t.title.length).toBeGreaterThan(0);
   });
 });

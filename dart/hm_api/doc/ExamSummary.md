@@ -14,6 +14,8 @@ Name | Type | Description | Notes
 **level** | **String** |  | 
 **minQualification** | [**Qualification**](Qualification.md) |  | 
 **fullPrep** | **bool** |  | 
+**category** | **String** |  | 
+**audience** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

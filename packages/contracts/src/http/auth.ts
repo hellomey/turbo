@@ -1,7 +1,8 @@
 import { z } from "../zod.js";
+import { GuardianPairing } from "./guardian.js";
 
 /** Email OTP login. Blueprint §38. */
-export const OtpPurpose = z.enum(["login", "delete_account"]).openapi("OtpPurpose");
+export const OtpPurpose = z.enum(["login", "delete_account", "guardian_action"]).openapi("OtpPurpose");
 
 export const OtpRequestBody = z
   .object({
@@ -24,6 +25,8 @@ export const OtpVerifyBody = z
     deviceId: z.uuid(),
     platform: z.enum(["android", "ios", "web"]),
     client: ClientKind.default("app"),
+    /** An under-18 whom a guardian approved: the pairing from the request. The account is created already restricted. */
+    guardianPairing: GuardianPairing.optional(),
   })
   .openapi("OtpVerifyBody");
 

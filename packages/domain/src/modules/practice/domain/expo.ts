@@ -12,7 +12,43 @@ export const EXPO_CONFIG = {
   passShare: 0.6,
   /** Leaving the app more often than this during the challenge withholds the sticker. */
   leftAppAllowed: 1,
+  /** Checklist step 2 (D-2026-11-30-10): a post of one of these kinds, made after the pass, this long or longer. */
+  postKinds: ["milestone", "study_log", "text", "doubt", "question"] as const,
+  postMinChars: 20,
+  /** The user's own line under the server-written share text. */
+  shareLineMax: 200,
 } as const;
+
+export interface ExpoAttempt {
+  id: string;
+  score: number;
+  total: number;
+  /** null on attempts from before the column existed: never counted as clean. */
+  leftApp: number | null;
+  submittedAt: Date;
+}
+
+/** A pass that counts for the sticker: pass mark reached, app left at most `leftAppAllowed` times. */
+export function isCleanPass(a: Pick<ExpoAttempt, "score" | "total" | "leftApp">): boolean {
+  return a.total > 0 && a.score >= passMarkFor(a.total) && a.leftApp !== null && a.leftApp <= EXPO_CONFIG.leftAppAllowed;
+}
+
+/** Step 1 of the checklist. `since` is the first clean pass (posts after it count); `best` is the best clean score. */
+export function challengeStep(attempts: readonly ExpoAttempt[]): { since: Date; best: ExpoAttempt } | null {
+  const clean = attempts.filter(isCleanPass);
+  if (!clean.length) return null;
+  const since = new Date(Math.min(...clean.map((a) => a.submittedAt.getTime())));
+  const best = clean.reduce((b, a) => (a.score * b.total > b.score * a.total ? a : b));
+  return { since, best };
+}
+
+/** The server-written share text. Only the real score and the user's own exam choice go in. */
+export function composeShareText(score: number, total: number, examName: string | null, line?: string | null): string {
+  const head = `I scored ${score}/${total} in the HeyMey Expo Challenge at CODISSIA.`;
+  const exam = examName ? ` Preparing for ${examName}.` : "";
+  const own = line?.trim() ? `\n\n${line.trim()}` : "";
+  return `${head}${exam}${own}`;
+}
 
 /** No 0, O, 1 or I: staff read these aloud from a phone screen. */
 export const STICKER_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";

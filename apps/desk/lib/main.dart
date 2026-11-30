@@ -8,7 +8,7 @@ import 'package:hm_desk/hm_desk.dart';
 /// Keep in step with `version:` in pubspec.yaml (compared with X-Min-App-Version, §37).
 const appVersion = '0.1.0';
 
-/// HeyMey Desk (web). Partners and staff only; aspirants are refused by the server (blueprint §15).
+/// HeyMey Desk (web). Staff only; aspirants are refused by the server (blueprint §15).
 /// Desk sessions are short and kept in memory first, backed by secure storage.
 void main() {
   runApp(

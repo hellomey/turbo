@@ -10,6 +10,9 @@ model Exam {
   level            String // state | central
   minQualification String // sslc | hsc | iti | diploma | degree | pg
   fullPrep         Boolean   @default(false) // launch exams with full content (§1 decision 16)
+  category         String    @default("government") // plan v2: school | entrance | university | government | professional | others
+  audience         String    @default("adult") // adult | minor (minor tracks open only with guardian consent, DPDP)
+  sortOrder        Int       @default(100)
   description      String
   stages           String[]
   patternMode      String // omr | cbt

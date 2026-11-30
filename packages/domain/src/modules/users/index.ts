@@ -24,7 +24,16 @@ export type {
   UserRepository,
 } from "./application/ports.js";
 export type { ConsentStateView, MeView } from "./application/users-service.js";
-export { CONSENT_NOTICE, DELETION_GRACE_DAYS, GUEST_INACTIVE_ERASE_AFTER_DAYS, isAdultOn } from "./domain/rules.js";
+export {
+  CONSENT_NOTICE,
+  DELETION_GRACE_DAYS,
+  GUEST_INACTIVE_ERASE_AFTER_DAYS,
+  MINOR_MIN_AGE_YEARS,
+  eighteenthBirthday,
+  thirteenthBirthday,
+  isMinorOn,
+  isAdultOn,
+} from "./domain/rules.js";
 
 export interface UsersApi {
   getMe(userId: string): Promise<svc.MeView>;
@@ -34,7 +43,9 @@ export interface UsersApi {
   getConsents(userId: string): Promise<svc.ConsentStateView>;
   recordConsents(userId: string, body: z.infer<typeof ConsentChoicesBody>): Promise<svc.ConsentStateView>;
   // used by auth
+  setMinorState(userId: string, state: { minorUntil?: string | null; pausedByGuardianAt?: Date | null }): Promise<void>;
   getById(userId: string): Promise<UserRecord | null>;
+  searchByNickname(q: string, limit: number): Promise<UserRecord[]>;
   findByEmail(email: string): Promise<UserRecord | null>;
   findOrCreateByEmail(email: string): Promise<{ user: UserRecord; created: boolean }>;
   createGuest(): Promise<UserRecord>;
@@ -66,7 +77,9 @@ export function createUsersModule(deps: UsersModuleDeps): UsersApi {
     consentNotice: () => svc.consentNotice(),
     getConsents: (id) => svc.getConsents(d, id),
     recordConsents: (id, body) => svc.recordConsents(d, id, body),
+    setMinorState: (id, state) => svc.setMinorState(d, id, state),
     getById: (id) => d.users.findById(id),
+    searchByNickname: (q, limit) => d.users.searchByNickname(q, limit),
     findByEmail: (email) => d.users.findByEmail(email),
     findOrCreateByEmail: (email) => svc.findOrCreateByEmail(d, email),
     createGuest: () => svc.createGuest(d),
@@ -77,3 +90,4 @@ export function createUsersModule(deps: UsersModuleDeps): UsersApi {
     scheduleInactiveGuestErasure: () => svc.scheduleInactiveGuestErasure(d),
   };
 }
+export * from "./infrastructure/growth-reads.js";

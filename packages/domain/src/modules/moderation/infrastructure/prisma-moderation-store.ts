@@ -72,9 +72,10 @@ export class PrismaModerationStore implements ModerationStore {
     return { waiting, autoFlagged, actionedToday, appealsOpen };
   }
 
-  async cases(tab: "waiting" | "auto" | "done", offset: number, limit: number) {
+  async cases(tab: "waiting" | "auto" | "done", offset: number, limit: number, kinds?: readonly string[] | null) {
+    const kind = kinds?.length ? { targetKind: { in: [...kinds] } } : {};
     const where =
-      tab === "done" ? { status: { not: "waiting" } } : { status: "waiting", autoFlagged: tab === "auto" };
+      tab === "done" ? { status: { not: "waiting" }, ...kind } : { status: "waiting", autoFlagged: tab === "auto", ...kind };
     const [rows, total] = await Promise.all([
       this.prisma.moderationCase.findMany({
         where,

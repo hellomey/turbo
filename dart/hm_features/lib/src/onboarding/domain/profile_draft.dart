@@ -58,7 +58,11 @@ class ProfileDraft {
     this.community,
     this.pstm,
     this.specialCategories = const {},
+    this.askTn = true,
   });
+
+  /// Plan v2: community and Tamil medium are asked only when a Tamil Nadu exam is chosen.
+  final bool askTn;
 
   final DateTime? dateOfBirth;
   final QualificationChoice? qualification;
@@ -72,8 +76,7 @@ class ProfileDraft {
   bool get isComplete =>
       dateOfBirth != null &&
       qualification != null &&
-      community != null &&
-      pstm != null;
+      (!askTn || (community != null && pstm != null));
 
   ProfileDraft copyWith({
     DateTime? dateOfBirth,
@@ -82,7 +85,9 @@ class ProfileDraft {
     CommunityChoice? community,
     bool? pstm,
     Set<SpecialCategoryChoice>? specialCategories,
+    bool? askTn,
   }) => ProfileDraft(
+    askTn: askTn ?? this.askTn,
     dateOfBirth: dateOfBirth ?? this.dateOfBirth,
     qualification: qualification ?? this.qualification,
     degreeSubject: degreeSubject ?? this.degreeSubject,
@@ -98,8 +103,8 @@ class ProfileDraft {
       dateOfBirth: dateOfBirth!,
       qualification: q.wire,
       degreeSubject: q.asksDegreeSubject ? degreeSubject : null,
-      community: community!.wire,
-      pstm: pstm!,
+      community: askTn ? community?.wire : null,
+      pstm: askTn ? pstm : null,
       specialCategories: [
         for (final c in SpecialCategoryChoice.values)
           if (specialCategories.contains(c)) c.wire,

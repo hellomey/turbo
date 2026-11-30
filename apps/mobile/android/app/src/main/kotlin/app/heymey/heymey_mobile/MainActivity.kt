@@ -1,12 +1,14 @@
 package app.heymey.heymey_mobile
 
 import android.app.AppOpsManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Process
+import android.provider.CalendarContract
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -60,6 +62,27 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        // "Add to calendar" (Phase 5): opens the phone's calendar app with the entry filled in. The user saves it
+        // there, so HeyMey needs no calendar permission and never reads the calendar.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CALENDAR_CHANNEL).setMethodCallHandler { call, result ->
+            if (call.method != "insert") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            val intent = Intent(Intent.ACTION_INSERT)
+                .setData(CalendarContract.Events.CONTENT_URI)
+                .putExtra(CalendarContract.Events.TITLE, call.argument<String>("title") ?: "Study")
+                .putExtra(CalendarContract.Events.DESCRIPTION, call.argument<String>("description") ?: "")
+                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, call.argument<Number>("begin")?.toLong() ?: 0L)
+                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, call.argument<Number>("end")?.toLong() ?: 0L)
+                .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, call.argument<Boolean>("allDay") ?: false)
+            try {
+                startActivity(intent)
+                result.success(true)
+            } catch (e: ActivityNotFoundException) {
+                result.success(false)
+            }
+        }
         reportBlocked(intent)
     }
 
@@ -104,5 +127,6 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         const val CHANNEL = "app.heymey/focus"
+        const val CALENDAR_CHANNEL = "app.heymey/calendar"
     }
 }

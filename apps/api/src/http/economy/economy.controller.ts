@@ -24,6 +24,17 @@ export class EconomyController {
     return this.economy.checkIn(requireAuth(req).userId);
   }
 
+  @Get("v1/me/chest")
+  chest(@Req() req: HmRequest) {
+    return this.economy.chest(requireAuth(req).userId);
+  }
+
+  @Post("v1/me/chest/open")
+  @HttpCode(200)
+  openChest(@Req() req: HmRequest) {
+    return this.economy.openChest(requireAuth(req).userId);
+  }
+
   @Get("v1/leaderboard/weekly")
   weekly(@Req() req: HmRequest) {
     return this.economy.weeklyLeaderboard(requireAuth(req).userId);

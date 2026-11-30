@@ -1,10 +1,33 @@
-import type { ExpoChallengeResult, MyStickerCode, StallStats, StickerCodeRedeemed, SubmitExpoChallengeBody, ExpoChallenge, z } from "@heymey/contracts";
+import type {
+  ExpoChallenge,
+  ExpoChallengeResult,
+  ExpoChecklist,
+  MyStickerCode,
+  ShareExpoResultBody,
+  StallStats,
+  StickerCodeLookup,
+  StickerCodeRedeemed,
+  SubmitExpoChallengeBody,
+  z,
+} from "@heymey/contracts";
 import type { Prisma } from "@heymey/db";
 import { DomainError, type Clock } from "../../../shared/index.js";
 import { shuffle, type QuestionWithKey } from "../../content/index.js";
-import { EXPO_CONFIG, gradeExpo, passMarkFor, newStickerCode, normalizeStickerCode, type StickerReason } from "../domain/expo.js";
+import { textProblem } from "../../feed/index.js";
+import {
+  EXPO_CONFIG,
+  challengeStep,
+  composeShareText,
+  gradeExpo,
+  isCleanPass,
+  passMarkFor,
+  newStickerCode,
+  normalizeStickerCode,
+  type ExpoAttempt,
+  type StickerReason,
+} from "../domain/expo.js";
 
-/** Ports of the stall use cases (BOLT-0112). Adapter: infrastructure/prisma-expo-repository.ts. */
+/** Ports of the stall use cases (BOLT-0112, checklist D-2026-11-30-10). Adapter: infrastructure/prisma-expo-repository.ts. */
 
 export interface ExpoChallengeRecord {
   id: string;
@@ -24,15 +47,19 @@ export interface ExpoRepository {
   createChallenge(c: Omit<ExpoChallengeRecord, "id" | "submittedAt">): Promise<string>;
   getChallenge(id: string): Promise<ExpoChallengeRecord | null>;
   /** Conditional: false when already submitted (single submit, race-safe). */
-  markSubmitted(id: string, at: Date, score: number): Promise<boolean>;
+  markSubmitted(id: string, at: Date, score: number, leftApp: number): Promise<boolean>;
+  /** The user's submitted attempts. */
+  attemptsOf(userId: string): Promise<ExpoAttempt[]>;
   stickerCodeOf(userId: string): Promise<{ code: string; redeemedAt: Date | null } | null>;
+  /** Who holds a code (Desk lookup). */
+  codeOwner(code: string): Promise<{ userId: string; code: string; redeemedAt: Date | null } | null>;
   insertStickerCode(userId: string, code: string, reason: StickerReason, at: Date): Promise<"ok" | "user_has_code" | "code_taken">;
   /** Marks the code used and runs `inTx` (the audit row) in the same transaction. */
   redeem(code: string, by: string, at: Date, inTx?: RedeemTxHook): Promise<RedeemOutcome>;
-  /** Raw counts for the Desk stall page. `submitted` carries each attempt's score and question count. */
+  /** Raw counts for the Desk stall page. `submitted` carries each attempt with its user. */
   stallCounts(): Promise<{
     started: number;
-    submitted: { score: number; total: number }[];
+    submitted: (ExpoAttempt & { userId: string })[];
     issued: number;
     redeemed: number;
     recent: { code: string; redeemedAt: Date }[];
@@ -44,10 +71,23 @@ export interface ExpoQuestions {
   withKeys(questionIds: readonly string[]): Promise<QuestionWithKey[]>;
 }
 
+/** The feed module's public API, as the stall needs it (wired in apps/api). */
+export interface ExpoPosts {
+  latestPostsSince(
+    pairs: readonly { userId: string; since: Date }[],
+    rule: { kinds: readonly (typeof EXPO_CONFIG.postKinds)[number][]; minChars: number },
+  ): Promise<Map<string, { id: string; body: string; createdAt: Date }>>;
+  /** Creates a milestone post written by the server. Throws the feed's errors (e.g. FEED_RESTRICTED). */
+  shareComposed(userId: string, body: string): Promise<{ id: string } | undefined>;
+}
+
 export interface ExpoDeps {
   repo: ExpoRepository;
   questions: ExpoQuestions;
   lamps: { hasLitLamp(userId: string): Promise<boolean> };
+  posts: ExpoPosts;
+  /** exams + users: the main exam's name for the share text; the display name for Desk. */
+  profile: { mainExamName(userId: string): Promise<string | null>; displayName(userId: string): Promise<string> };
   clock: Clock;
   randomInt: (maxExclusive: number) => number;
 }
@@ -58,15 +98,29 @@ export type SubmitExpoChallengeInput = z.infer<typeof SubmitExpoChallengeBody>;
 export type MyStickerCodeDto = z.infer<typeof MyStickerCode>;
 export type StickerCodeRedeemedDto = z.infer<typeof StickerCodeRedeemed>;
 export type StallStatsDto = z.infer<typeof StallStats>;
+export type ExpoChecklistDto = z.infer<typeof ExpoChecklist>;
+export type ShareExpoResultInput = z.infer<typeof ShareExpoResultBody>;
+export type StickerCodeLookupDto = z.infer<typeof StickerCodeLookup>;
+
+const POST_RULE = { kinds: EXPO_CONFIG.postKinds, minChars: EXPO_CONFIG.postMinChars };
 
 /** Desk stall dashboard (role checked by the caller). */
 export async function stallStats(d: ExpoDeps): Promise<StallStatsDto> {
   const c = await d.repo.stallCounts();
+  const byUser = new Map<string, ExpoAttempt[]>();
+  for (const a of c.submitted) byUser.set(a.userId, [...(byUser.get(a.userId) ?? []), a]);
+  const passers = [...byUser].flatMap(([userId, attempts]) => {
+    const step = challengeStep(attempts);
+    return step ? [{ userId, since: step.since }] : [];
+  });
+  const posted = await d.posts.latestPostsSince(passers, POST_RULE);
   return {
     challengesStarted: c.started,
     challengesSubmitted: c.submitted.length,
     challengesPassed: c.submitted.filter((s) => s.total > 0 && s.score >= passMarkFor(s.total)).length,
     codesIssued: c.issued,
+    checklistChallengeDone: passers.length,
+    checklistPostDone: passers.filter((p) => posted.has(p.userId)).length,
     codesRedeemed: c.redeemed,
     recentRedemptions: c.recent.slice(0, 20).map((r) => ({ code: r.code, redeemedAt: r.redeemedAt.toISOString() })),
     // Filled by the API from the economy module (practice does not own XP).
@@ -107,20 +161,97 @@ export async function submitChallenge(
 
   const keys = new Map((await d.questions.withKeys(c.questionIds)).map((q) => [q.key.questionId, q.key]));
   const graded = gradeExpo(c.questionIds, keys, body.answers);
-  if (!(await d.repo.markSubmitted(c.id, now, graded.score))) throw new DomainError("EXPO_CHALLENGE_ALREADY_SUBMITTED");
-  // Stall rule (2026-11-29): a code only for a real pass, taken without leaving the app. One code per person,
-  // ever: ensureStickerCode returns the existing code instead of a second one.
-  const leftApp = (body.leftApp ?? 0) > EXPO_CONFIG.leftAppAllowed;
+  const leftApp = body.leftApp ?? 0;
+  if (!(await d.repo.markSubmitted(c.id, now, graded.score, leftApp))) throw new DomainError("EXPO_CHALLENGE_ALREADY_SUBMITTED");
+  // Stall rules: a clean pass (2026-11-29) is step 1; the code also needs a feed post after it (D-2026-11-30-10).
+  // One code per person, ever.
   const passMark = passMarkFor(graded.total);
-  const passed = graded.score >= passMark;
-  const stickerWithheld = leftApp ? ("left_app" as const) : passed ? null : ("low_score" as const);
-  const stickerCode = stickerWithheld ? null : await ensureStickerCode(d, userId, "expo_challenge");
-  return { ...graded, stickerCode, stickerWithheld, passMark };
+  if (leftApp > EXPO_CONFIG.leftAppAllowed) return { ...graded, stickerCode: null, stickerWithheld: "left_app", passMark };
+  if (!isCleanPass({ score: graded.score, total: graded.total, leftApp })) {
+    return { ...graded, stickerCode: null, stickerWithheld: "low_score", passMark };
+  }
+  const list = await checklist(d, userId);
+  return list.stickerCode
+    ? { ...graded, stickerCode: list.stickerCode, stickerWithheld: null, passMark }
+    : { ...graded, stickerCode: null, stickerWithheld: "needs_post", passMark };
+}
+
+/**
+ * The stall checklist (D-2026-11-30-10). Step 1: a clean pass. Step 2: a qualifying feed post made after the first clean
+ * pass. The sticker code is issued here, on the server, once both are done; an existing code is always kept.
+ */
+export async function checklist(d: ExpoDeps, userId: string): Promise<ExpoChecklistDto> {
+  const step = challengeStep(await d.repo.attemptsOf(userId));
+  const post = step ? ((await d.posts.latestPostsSince([{ userId, since: step.since }], POST_RULE)).get(userId) ?? null) : null;
+  const existing = await d.repo.stickerCodeOf(userId);
+  const code = existing?.code ?? (step && post ? await ensureStickerCode(d, userId, "expo_challenge") : null);
+  const passMark = passMarkFor(EXPO_CONFIG.questionCount);
+  return {
+    steps: [
+      {
+        key: "challenge",
+        done: !!step,
+        detail: step
+          ? `Passed with ${step.best.score}/${step.best.total}.`
+          : `Get ${passMark} of ${EXPO_CONFIG.questionCount} right without leaving the app more than once.`,
+      },
+      {
+        key: "post",
+        done: !!post,
+        detail: post
+          ? "Posted on your feed."
+          : step
+            ? `Share your result, or post about your study (${EXPO_CONFIG.postMinChars} characters or more).`
+            : "Unlocks after you pass the challenge.",
+      },
+    ],
+    challenge: step ? { score: step.best.score, total: step.best.total, passMark: passMarkFor(step.best.total) } : null,
+    post: post ? { id: post.id, body: post.body, createdAt: post.createdAt.toISOString() } : null,
+    shareText: step ? composeShareText(step.best.score, step.best.total, await d.profile.mainExamName(userId)) : null,
+    stickerCode: code,
+    redeemed: existing?.redeemedAt != null,
+  };
+}
+
+/** Posts the server-written result (plus the user's optional line) to the feed, then returns the checklist. */
+export async function shareResult(d: ExpoDeps, userId: string, input: ShareExpoResultInput): Promise<ExpoChecklistDto> {
+  const line = input.line?.trim() ?? "";
+  if (line) {
+    const problem = textProblem(line, EXPO_CONFIG.shareLineMax);
+    if (problem) throw new DomainError("VALIDATION_FAILED", { field: "line", reason: problem });
+  }
+  const before = await checklist(d, userId);
+  if (!before.challenge) throw new DomainError("EXPO_CHALLENGE_NOT_PASSED");
+  // A second tap, or a step already done by the user's own post, does not post again.
+  if (before.post) return before;
+  const text = composeShareText(before.challenge.score, before.challenge.total, await d.profile.mainExamName(userId), line);
+  await d.posts.shareComposed(userId, text);
+  return checklist(d, userId);
+}
+
+/** Desk: what staff see before redeeming. Display name only, never the user id or contact details. */
+export async function lookupStickerCode(d: ExpoDeps, rawCode: string): Promise<StickerCodeLookupDto> {
+  const code = normalizeStickerCode(rawCode);
+  const owner = code ? await d.repo.codeOwner(code) : null;
+  if (!owner) throw new DomainError("STICKER_CODE_NOT_FOUND");
+  const step = challengeStep(await d.repo.attemptsOf(owner.userId));
+  const post = step ? ((await d.posts.latestPostsSince([{ userId: owner.userId, since: step.since }], POST_RULE)).get(owner.userId) ?? null) : null;
+  return {
+    code: owner.code,
+    redeemed: owner.redeemedAt !== null,
+    redeemedAt: owner.redeemedAt?.toISOString() ?? null,
+    challengeDone: !!step,
+    challengeScore: step ? { score: step.best.score, total: step.best.total } : null,
+    postDone: !!post,
+    post: post
+      ? { displayName: await d.profile.displayName(owner.userId), body: post.body, createdAt: post.createdAt.toISOString() }
+      : null,
+  };
 }
 
 export async function myStickerCode(d: ExpoDeps, userId: string): Promise<MyStickerCodeDto> {
   const existing = await d.repo.stickerCodeOf(userId);
-  // Codes come only from a passed Expo Challenge now (2026-11-29); lighting a lamp no longer earns one.
+  // Codes come only from the finished checklist (D-2026-11-30-10); GET /v1/expo/checklist issues them.
   if (existing) return { code: existing.code, redeemed: existing.redeemedAt !== null };
   return { code: null, redeemed: false };
 }

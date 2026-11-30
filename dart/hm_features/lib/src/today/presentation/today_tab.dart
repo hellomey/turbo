@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../home/presentation/home_shell_parts.dart';
 import '../../common/ports.dart';
 import '../../expo/presentation/expo_hero_tile.dart';
 import '../../plan/application/plan_controller.dart';
@@ -9,7 +10,9 @@ import '../../plan/domain/plan_models.dart';
 import '../../plan/presentation/rank_bar.dart';
 import '../../practice/domain/practice_models.dart' show rankUpSubtitle;
 import '../../profile/application/profile_controller.dart';
+import '../../progress/presentation/chest_card.dart';
 import 'today_tiles.dart';
+import 'weekly_goals_card.dart';
 
 /// Today (§10.5, §10.6 Today, INT-002-S12): rank badge + XP bar, one big Today Card, "Relight N · M min",
 /// pocket sessions, then the Study Map, My Plan and the Exam Hall.
@@ -29,6 +32,9 @@ class TodayTab extends ConsumerWidget {
     this.onOpenRelight,
     this.onStartPocket,
     this.onOpenExpo,
+    this.onOpenInvite,
+    this.topBar,
+    this.onWritePost,
     this.onOpenLeaderboard,
     this.onOpenReadiness,
     this.onOpenAlerts,
@@ -44,6 +50,15 @@ class TodayTab extends ConsumerWidget {
 
   /// Opens the Expo Challenge (BOLT-0111). The hero tile is hidden when null.
   final VoidCallback? onOpenExpo;
+
+  /// Opens the Invite screen (plan v2 Phase 4) from the Today invite tile.
+  final VoidCallback? onOpenInvite;
+
+  /// Plan v2 home: the top bar (photo, search, chat). When set, Today ends with the For you / Mates feed.
+  final Widget? topBar;
+
+  /// Opens the composer from an empty feed.
+  final VoidCallback? onWritePost;
 
   /// BOLT-0113: shows the XP / level + check-in card when set; opens the weekly leaderboard.
   final VoidCallback? onOpenLeaderboard;
@@ -80,12 +95,15 @@ class TodayTab extends ConsumerWidget {
       ref.listen(todayViewProvider, (prev, next) {
         final before = prev?.value?.rank.level;
         final after = next.value?.rank;
-        if (before != null && after != null && after.level > before) {
-          HmCelebration.show(
+        if (!calm && before != null && after != null && after.level > before) {
+          // The full-screen level-up moment (plan v2 section 5). It skips itself in Calm Mode
+          // and shows still under Lite Mode or reduce motion.
+          HmLevelUp.show(
             context,
-            kind: HmCelebrationKind.rankUp,
-            title: 'Level ${after.level}!',
-            subtitle: rankUpSubtitle(after.title, after.note),
+            level: after.level,
+            title: after.title,
+            note: rankUpSubtitle(after.title, after.note),
+            unlocked: ['Your new title: ${after.title}'],
           );
         }
       });
@@ -103,6 +121,9 @@ class TodayTab extends ConsumerWidget {
       onOpenRelight: onOpenRelight,
       onStartPocket: onStartPocket,
       onOpenExpo: onOpenExpo,
+      onOpenInvite: onOpenInvite,
+      topBar: topBar,
+      onWritePost: onWritePost,
       live: onOpenLeaderboard != null,
       onOpenLeaderboard: onOpenLeaderboard,
       onOpenReadiness: onOpenReadiness,
@@ -149,6 +170,9 @@ class TodayBody extends StatelessWidget {
     this.onMarkDone,
     this.onRetry,
     this.onOpenExpo,
+    this.onOpenInvite,
+    this.topBar,
+    this.onWritePost,
     this.onOpenLeaderboard,
     this.onOpenReadiness,
     this.onOpenAlerts,
@@ -157,6 +181,13 @@ class TodayBody extends StatelessWidget {
 
   /// Opens the Expo Challenge. The hero tile is hidden when null.
   final VoidCallback? onOpenExpo;
+
+  /// Opens the Invite screen (plan v2 Phase 4) from the Today invite tile.
+  final VoidCallback? onOpenInvite;
+
+  /// Plan v2 home top bar; when set, the greeting is gone and the feed follows the study tiles.
+  final Widget? topBar;
+  final VoidCallback? onWritePost;
 
   final AsyncValue<TodayView>? today;
   final bool calm;
@@ -192,7 +223,9 @@ class TodayBody extends StatelessWidget {
     const gap = SizedBox(height: HmSpace.lg);
     final stretch = t == null ? null : PlanCopy.stretch(t.stretch);
     final children = <Widget>[
-      if (live)
+      if (topBar != null)
+        const SizedBox.shrink()
+      else if (live)
         TodayHeader(onOpenProfile: onOpenProfile)
       else
         Row(
@@ -208,11 +241,11 @@ class TodayBody extends StatelessWidget {
             ),
           ],
         ),
-      const SizedBox(height: HmSpace.xl),
+      SizedBox(height: topBar != null ? HmSpace.sm : HmSpace.xl),
       enter(_hero(context)),
       if (onOpenExpo != null) ...[
         gap,
-        enter(ExpoHeroTile(onOpen: onOpenExpo!)),
+        enter(ExpoEntryTile(onOpen: onOpenExpo!, onInvite: onOpenInvite)),
       ],
       if (today case AsyncError(:final error)) ...[
         gap,
@@ -279,8 +312,11 @@ class TodayBody extends StatelessWidget {
                   ],
                 ),
         ),
+        // The daily chest and weekly goals take no space until they have something real to show.
+        const ChestCard(),
         gap,
         enter(AlertTile(onOpen: onOpenAlerts)),
+        if (onStartItem != null) const WeeklyGoalsCard(),
       ] else if (t != null && t.relightCount > 0 && onOpenRelight != null) ...[
         gap,
         enter(
@@ -305,7 +341,8 @@ class TodayBody extends StatelessWidget {
         gap,
         enter(_pocket(context, t)),
       ],
-      if (!calm && t != null) ...[
+      // The rank lives in the side sheet once the feed is on (plan v2): Today stays short.
+      if (!calm && t != null && topBar == null) ...[
         gap,
         enter(
           HmBentoTile(
@@ -316,6 +353,19 @@ class TodayBody extends StatelessWidget {
         ),
       ],
     ];
+    if (topBar != null) {
+      return Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: TodayFeedScroll(
+            topBar: topBar!,
+            children: children,
+            onWritePost: onWritePost,
+          ),
+        ),
+      );
+    }
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(

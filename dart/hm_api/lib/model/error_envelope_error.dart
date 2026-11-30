@@ -199,6 +199,14 @@ class ErrorEnvelopeErrorCodeEnum {
   static const FLAG_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'FLAG_LOCKED');
   static const PAPERS_SERVICE_NOT_SET_UP = ErrorEnvelopeErrorCodeEnum._(r'PAPERS_SERVICE_NOT_SET_UP');
   static const PAPERS_SERVICE_UNAVAILABLE = ErrorEnvelopeErrorCodeEnum._(r'PAPERS_SERVICE_UNAVAILABLE');
+  static const PAYMENTS_NOT_SET_UP = ErrorEnvelopeErrorCodeEnum._(r'PAYMENTS_NOT_SET_UP');
+  static const GUEST_CANNOT_PAY = ErrorEnvelopeErrorCodeEnum._(r'GUEST_CANNOT_PAY');
+  static const PAYMENT_SIGNATURE_INVALID = ErrorEnvelopeErrorCodeEnum._(r'PAYMENT_SIGNATURE_INVALID');
+  static const ORDER_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'ORDER_NOT_FOUND');
+  static const PAYMENT_GATEWAY_ERROR = ErrorEnvelopeErrorCodeEnum._(r'PAYMENT_GATEWAY_ERROR');
+  static const NOT_ENOUGH_SPARKS = ErrorEnvelopeErrorCodeEnum._(r'NOT_ENOUGH_SPARKS');
+  static const POST_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'POST_NOT_FOUND');
+  static const FEED_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'FEED_RESTRICTED');
   static const SQUAD_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_FOUND');
   static const SQUAD_NOT_MEMBER = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_MEMBER');
   static const SQUAD_FULL = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_FULL');
@@ -222,15 +230,56 @@ class ErrorEnvelopeErrorCodeEnum {
   static const EXPO_CHALLENGE_EXPIRED = ErrorEnvelopeErrorCodeEnum._(r'EXPO_CHALLENGE_EXPIRED');
   static const EXPO_CHALLENGE_ALREADY_SUBMITTED = ErrorEnvelopeErrorCodeEnum._(r'EXPO_CHALLENGE_ALREADY_SUBMITTED');
   static const EXPO_CHALLENGE_UNAVAILABLE = ErrorEnvelopeErrorCodeEnum._(r'EXPO_CHALLENGE_UNAVAILABLE');
+  static const EXPO_CHALLENGE_NOT_PASSED = ErrorEnvelopeErrorCodeEnum._(r'EXPO_CHALLENGE_NOT_PASSED');
   static const STICKER_CODE_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'STICKER_CODE_NOT_FOUND');
   static const STICKER_CODE_ALREADY_REDEEMED = ErrorEnvelopeErrorCodeEnum._(r'STICKER_CODE_ALREADY_REDEEMED');
   static const ROLE_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'ROLE_NOT_ALLOWED');
   static const USER_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'USER_NOT_FOUND');
   static const LAST_ADMIN = ErrorEnvelopeErrorCodeEnum._(r'LAST_ADMIN');
   static const FIREWALL_VIOLATION = ErrorEnvelopeErrorCodeEnum._(r'FIREWALL_VIOLATION');
+  static const CHEST_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'CHEST_LOCKED');
   static const GUEST_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'GUEST_NOT_ALLOWED');
   static const PURCHASE_NOT_VERIFIED = ErrorEnvelopeErrorCodeEnum._(r'PURCHASE_NOT_VERIFIED');
   static const SPENDING_LIMIT_REACHED = ErrorEnvelopeErrorCodeEnum._(r'SPENDING_LIMIT_REACHED');
+  static const REFERRAL_CODE_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_CODE_NOT_FOUND');
+  static const REFERRAL_ALREADY_CLAIMED = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_ALREADY_CLAIMED');
+  static const REFERRAL_OWN_CODE = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_OWN_CODE');
+  static const REFERRAL_CLAIM_CLOSED = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_CLAIM_CLOSED');
+  static const REFERRAL_MUTUAL = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_MUTUAL');
+  static const MINOR_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'MINOR_RESTRICTED');
+  static const PROFILE_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'PROFILE_REQUIRED');
+  static const ACCOUNT_PAUSED = ErrorEnvelopeErrorCodeEnum._(r'ACCOUNT_PAUSED');
+  static const uNDER13 = ErrorEnvelopeErrorCodeEnum._(r'UNDER_13');
+  static const NOT_A_MINOR = ErrorEnvelopeErrorCodeEnum._(r'NOT_A_MINOR');
+  static const GUARDIAN_CODE_INVALID = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_CODE_INVALID');
+  static const GUARDIAN_CODE_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_CODE_LOCKED');
+  static const GUARDIAN_REQUEST_EXPIRED = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_REQUEST_EXPIRED');
+  static const GUARDIAN_PAIRING_INVALID = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_PAIRING_INVALID');
+  static const GUARDIAN_SAME_PERSON = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_SAME_PERSON');
+  static const GUARDIAN_NOT_ADULT = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_NOT_ADULT');
+  static const GUARDIAN_LINK_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_LINK_NOT_FOUND');
+  static const GUARDIAN_NOTICE_OUTDATED = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_NOTICE_OUTDATED');
+  static const PRICE_CONFIRMATION_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'PRICE_CONFIRMATION_REQUIRED');
+  static const INSTITUTION_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTION_NOT_FOUND');
+  static const INSTITUTION_SUSPENDED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTION_SUSPENDED');
+  static const INSTITUTE_CODE_INVALID = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_CODE_INVALID');
+  static const INSTITUTE_ALREADY_JOINED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_ALREADY_JOINED');
+  static const INSTITUTE_CONSENT_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_CONSENT_REQUIRED');
+  static const INSTITUTE_NOTICE_CHANGED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_NOTICE_CHANGED');
+  static const INSTITUTE_NO_SEATS = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_NO_SEATS');
+  static const INSTITUTE_NOT_JOINED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_NOT_JOINED');
+  static const SEAT_PLAN_INVALID = ErrorEnvelopeErrorCodeEnum._(r'SEAT_PLAN_INVALID');
+  static const ROOM_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'ROOM_NOT_FOUND');
+  static const ROOM_FULL = ErrorEnvelopeErrorCodeEnum._(r'ROOM_FULL');
+  static const ROOM_CLOSED = ErrorEnvelopeErrorCodeEnum._(r'ROOM_CLOSED');
+  static const ROOM_NOT_IN = ErrorEnvelopeErrorCodeEnum._(r'ROOM_NOT_IN');
+  static const ROOM_INVITE_ONLY = ErrorEnvelopeErrorCodeEnum._(r'ROOM_INVITE_ONLY');
+  static const ROOM_NOT_OWNER = ErrorEnvelopeErrorCodeEnum._(r'ROOM_NOT_OWNER');
+  static const ROOM_REMOVED = ErrorEnvelopeErrorCodeEnum._(r'ROOM_REMOVED');
+  static const ROOM_SIGNAL_TOO_LARGE = ErrorEnvelopeErrorCodeEnum._(r'ROOM_SIGNAL_TOO_LARGE');
+  static const ROOM_SIGNAL_RATE = ErrorEnvelopeErrorCodeEnum._(r'ROOM_SIGNAL_RATE');
+  static const CALENDAR_FEED_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CALENDAR_FEED_NOT_FOUND');
+  static const SUBSCRIPTION_EXISTS = ErrorEnvelopeErrorCodeEnum._(r'SUBSCRIPTION_EXISTS');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -296,6 +345,14 @@ class ErrorEnvelopeErrorCodeEnum {
     FLAG_LOCKED,
     PAPERS_SERVICE_NOT_SET_UP,
     PAPERS_SERVICE_UNAVAILABLE,
+    PAYMENTS_NOT_SET_UP,
+    GUEST_CANNOT_PAY,
+    PAYMENT_SIGNATURE_INVALID,
+    ORDER_NOT_FOUND,
+    PAYMENT_GATEWAY_ERROR,
+    NOT_ENOUGH_SPARKS,
+    POST_NOT_FOUND,
+    FEED_RESTRICTED,
     SQUAD_NOT_FOUND,
     SQUAD_NOT_MEMBER,
     SQUAD_FULL,
@@ -319,15 +376,56 @@ class ErrorEnvelopeErrorCodeEnum {
     EXPO_CHALLENGE_EXPIRED,
     EXPO_CHALLENGE_ALREADY_SUBMITTED,
     EXPO_CHALLENGE_UNAVAILABLE,
+    EXPO_CHALLENGE_NOT_PASSED,
     STICKER_CODE_NOT_FOUND,
     STICKER_CODE_ALREADY_REDEEMED,
     ROLE_NOT_ALLOWED,
     USER_NOT_FOUND,
     LAST_ADMIN,
     FIREWALL_VIOLATION,
+    CHEST_LOCKED,
     GUEST_NOT_ALLOWED,
     PURCHASE_NOT_VERIFIED,
     SPENDING_LIMIT_REACHED,
+    REFERRAL_CODE_NOT_FOUND,
+    REFERRAL_ALREADY_CLAIMED,
+    REFERRAL_OWN_CODE,
+    REFERRAL_CLAIM_CLOSED,
+    REFERRAL_MUTUAL,
+    MINOR_RESTRICTED,
+    PROFILE_REQUIRED,
+    ACCOUNT_PAUSED,
+    uNDER13,
+    NOT_A_MINOR,
+    GUARDIAN_CODE_INVALID,
+    GUARDIAN_CODE_LOCKED,
+    GUARDIAN_REQUEST_EXPIRED,
+    GUARDIAN_PAIRING_INVALID,
+    GUARDIAN_SAME_PERSON,
+    GUARDIAN_NOT_ADULT,
+    GUARDIAN_LINK_NOT_FOUND,
+    GUARDIAN_NOTICE_OUTDATED,
+    PRICE_CONFIRMATION_REQUIRED,
+    INSTITUTION_NOT_FOUND,
+    INSTITUTION_SUSPENDED,
+    INSTITUTE_CODE_INVALID,
+    INSTITUTE_ALREADY_JOINED,
+    INSTITUTE_CONSENT_REQUIRED,
+    INSTITUTE_NOTICE_CHANGED,
+    INSTITUTE_NO_SEATS,
+    INSTITUTE_NOT_JOINED,
+    SEAT_PLAN_INVALID,
+    ROOM_NOT_FOUND,
+    ROOM_FULL,
+    ROOM_CLOSED,
+    ROOM_NOT_IN,
+    ROOM_INVITE_ONLY,
+    ROOM_NOT_OWNER,
+    ROOM_REMOVED,
+    ROOM_SIGNAL_TOO_LARGE,
+    ROOM_SIGNAL_RATE,
+    CALENDAR_FEED_NOT_FOUND,
+    SUBSCRIPTION_EXISTS,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -428,6 +526,14 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'FLAG_LOCKED': return ErrorEnvelopeErrorCodeEnum.FLAG_LOCKED;
         case r'PAPERS_SERVICE_NOT_SET_UP': return ErrorEnvelopeErrorCodeEnum.PAPERS_SERVICE_NOT_SET_UP;
         case r'PAPERS_SERVICE_UNAVAILABLE': return ErrorEnvelopeErrorCodeEnum.PAPERS_SERVICE_UNAVAILABLE;
+        case r'PAYMENTS_NOT_SET_UP': return ErrorEnvelopeErrorCodeEnum.PAYMENTS_NOT_SET_UP;
+        case r'GUEST_CANNOT_PAY': return ErrorEnvelopeErrorCodeEnum.GUEST_CANNOT_PAY;
+        case r'PAYMENT_SIGNATURE_INVALID': return ErrorEnvelopeErrorCodeEnum.PAYMENT_SIGNATURE_INVALID;
+        case r'ORDER_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.ORDER_NOT_FOUND;
+        case r'PAYMENT_GATEWAY_ERROR': return ErrorEnvelopeErrorCodeEnum.PAYMENT_GATEWAY_ERROR;
+        case r'NOT_ENOUGH_SPARKS': return ErrorEnvelopeErrorCodeEnum.NOT_ENOUGH_SPARKS;
+        case r'POST_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.POST_NOT_FOUND;
+        case r'FEED_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.FEED_RESTRICTED;
         case r'SQUAD_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_FOUND;
         case r'SQUAD_NOT_MEMBER': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_MEMBER;
         case r'SQUAD_FULL': return ErrorEnvelopeErrorCodeEnum.SQUAD_FULL;
@@ -451,15 +557,56 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'EXPO_CHALLENGE_EXPIRED': return ErrorEnvelopeErrorCodeEnum.EXPO_CHALLENGE_EXPIRED;
         case r'EXPO_CHALLENGE_ALREADY_SUBMITTED': return ErrorEnvelopeErrorCodeEnum.EXPO_CHALLENGE_ALREADY_SUBMITTED;
         case r'EXPO_CHALLENGE_UNAVAILABLE': return ErrorEnvelopeErrorCodeEnum.EXPO_CHALLENGE_UNAVAILABLE;
+        case r'EXPO_CHALLENGE_NOT_PASSED': return ErrorEnvelopeErrorCodeEnum.EXPO_CHALLENGE_NOT_PASSED;
         case r'STICKER_CODE_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.STICKER_CODE_NOT_FOUND;
         case r'STICKER_CODE_ALREADY_REDEEMED': return ErrorEnvelopeErrorCodeEnum.STICKER_CODE_ALREADY_REDEEMED;
         case r'ROLE_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.ROLE_NOT_ALLOWED;
         case r'USER_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.USER_NOT_FOUND;
         case r'LAST_ADMIN': return ErrorEnvelopeErrorCodeEnum.LAST_ADMIN;
         case r'FIREWALL_VIOLATION': return ErrorEnvelopeErrorCodeEnum.FIREWALL_VIOLATION;
+        case r'CHEST_LOCKED': return ErrorEnvelopeErrorCodeEnum.CHEST_LOCKED;
         case r'GUEST_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.GUEST_NOT_ALLOWED;
         case r'PURCHASE_NOT_VERIFIED': return ErrorEnvelopeErrorCodeEnum.PURCHASE_NOT_VERIFIED;
         case r'SPENDING_LIMIT_REACHED': return ErrorEnvelopeErrorCodeEnum.SPENDING_LIMIT_REACHED;
+        case r'REFERRAL_CODE_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.REFERRAL_CODE_NOT_FOUND;
+        case r'REFERRAL_ALREADY_CLAIMED': return ErrorEnvelopeErrorCodeEnum.REFERRAL_ALREADY_CLAIMED;
+        case r'REFERRAL_OWN_CODE': return ErrorEnvelopeErrorCodeEnum.REFERRAL_OWN_CODE;
+        case r'REFERRAL_CLAIM_CLOSED': return ErrorEnvelopeErrorCodeEnum.REFERRAL_CLAIM_CLOSED;
+        case r'REFERRAL_MUTUAL': return ErrorEnvelopeErrorCodeEnum.REFERRAL_MUTUAL;
+        case r'MINOR_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.MINOR_RESTRICTED;
+        case r'PROFILE_REQUIRED': return ErrorEnvelopeErrorCodeEnum.PROFILE_REQUIRED;
+        case r'ACCOUNT_PAUSED': return ErrorEnvelopeErrorCodeEnum.ACCOUNT_PAUSED;
+        case r'UNDER_13': return ErrorEnvelopeErrorCodeEnum.uNDER13;
+        case r'NOT_A_MINOR': return ErrorEnvelopeErrorCodeEnum.NOT_A_MINOR;
+        case r'GUARDIAN_CODE_INVALID': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_CODE_INVALID;
+        case r'GUARDIAN_CODE_LOCKED': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_CODE_LOCKED;
+        case r'GUARDIAN_REQUEST_EXPIRED': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_REQUEST_EXPIRED;
+        case r'GUARDIAN_PAIRING_INVALID': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_PAIRING_INVALID;
+        case r'GUARDIAN_SAME_PERSON': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_SAME_PERSON;
+        case r'GUARDIAN_NOT_ADULT': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_NOT_ADULT;
+        case r'GUARDIAN_LINK_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_LINK_NOT_FOUND;
+        case r'GUARDIAN_NOTICE_OUTDATED': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_NOTICE_OUTDATED;
+        case r'PRICE_CONFIRMATION_REQUIRED': return ErrorEnvelopeErrorCodeEnum.PRICE_CONFIRMATION_REQUIRED;
+        case r'INSTITUTION_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.INSTITUTION_NOT_FOUND;
+        case r'INSTITUTION_SUSPENDED': return ErrorEnvelopeErrorCodeEnum.INSTITUTION_SUSPENDED;
+        case r'INSTITUTE_CODE_INVALID': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_CODE_INVALID;
+        case r'INSTITUTE_ALREADY_JOINED': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_ALREADY_JOINED;
+        case r'INSTITUTE_CONSENT_REQUIRED': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_CONSENT_REQUIRED;
+        case r'INSTITUTE_NOTICE_CHANGED': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_NOTICE_CHANGED;
+        case r'INSTITUTE_NO_SEATS': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_NO_SEATS;
+        case r'INSTITUTE_NOT_JOINED': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_NOT_JOINED;
+        case r'SEAT_PLAN_INVALID': return ErrorEnvelopeErrorCodeEnum.SEAT_PLAN_INVALID;
+        case r'ROOM_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.ROOM_NOT_FOUND;
+        case r'ROOM_FULL': return ErrorEnvelopeErrorCodeEnum.ROOM_FULL;
+        case r'ROOM_CLOSED': return ErrorEnvelopeErrorCodeEnum.ROOM_CLOSED;
+        case r'ROOM_NOT_IN': return ErrorEnvelopeErrorCodeEnum.ROOM_NOT_IN;
+        case r'ROOM_INVITE_ONLY': return ErrorEnvelopeErrorCodeEnum.ROOM_INVITE_ONLY;
+        case r'ROOM_NOT_OWNER': return ErrorEnvelopeErrorCodeEnum.ROOM_NOT_OWNER;
+        case r'ROOM_REMOVED': return ErrorEnvelopeErrorCodeEnum.ROOM_REMOVED;
+        case r'ROOM_SIGNAL_TOO_LARGE': return ErrorEnvelopeErrorCodeEnum.ROOM_SIGNAL_TOO_LARGE;
+        case r'ROOM_SIGNAL_RATE': return ErrorEnvelopeErrorCodeEnum.ROOM_SIGNAL_RATE;
+        case r'CALENDAR_FEED_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CALENDAR_FEED_NOT_FOUND;
+        case r'SUBSCRIPTION_EXISTS': return ErrorEnvelopeErrorCodeEnum.SUBSCRIPTION_EXISTS;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

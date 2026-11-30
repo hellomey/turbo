@@ -6,8 +6,13 @@ import 'package:hm_design/hm_design.dart';
 import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_ops/presentation/ops_screens.dart';
+import '../../desk_finance/presentation/finance_screen.dart';
+import '../../desk_growth/presentation/growth_screen.dart';
+import '../../desk_institution/presentation/institutions_screen.dart';
 import '../../desk_ops/presentation/papers_desk_screen.dart';
+import '../../desk_ops/presentation/tracks_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
+import '../../desk_moderation/presentation/feed_screen.dart';
 import '../../desk_moderation/presentation/moderation_screens.dart';
 import '../../desk_studio/presentation/studio_screens.dart';
 import '../../desk_support/presentation/support_screens.dart';
@@ -20,13 +25,13 @@ import 'desk_ui.dart';
 
 /// Plain-English role names (§16).
 const deskRoleLabels = {
-  'CREATOR': 'Creator',
+  'CREATOR': 'Content editor',
   'REVIEWER': 'Reviewer',
-  'PUBLISHER': 'Publisher partner',
   'INSTITUTION_ADMIN': 'Institution admin',
   'SUPPORT_AGENT': 'Support agent',
   'MODERATOR': 'Moderator',
   'OPS': 'Ops',
+  'FINANCE': 'Finance',
   'ADMIN': 'Admin',
 };
 
@@ -47,6 +52,7 @@ enum DeskSection {
     'MODERATOR',
     'ADMIN',
   }),
+  feed('People', 'Feed', Icons.dynamic_feed_outlined, {'MODERATOR', 'ADMIN'}),
   review('Content', 'Review', Icons.fact_check_outlined, {'REVIEWER', 'ADMIN'}),
   corrections(
     'Content',
@@ -67,6 +73,8 @@ enum DeskSection {
     'OPS',
     'ADMIN',
   }),
+  growth('Operations', 'Growth', Icons.insights_outlined, {'OPS', 'ADMIN'}),
+  tracks('Operations', 'Tracks', Icons.layers_outlined, {'OPS', 'ADMIN'}),
   papers('Operations', 'Question papers', Icons.description_outlined, {
     'OPS',
     'ADMIN',
@@ -74,6 +82,11 @@ enum DeskSection {
   flags('Operations', 'Flags and switches', Icons.toggle_on_outlined, {
     'OPS',
     'ADMIN',
+  }),
+  finance('Money', 'Finance', Icons.payments_outlined, {'FINANCE', 'ADMIN'}),
+  institutions('Money', 'Institutions', Icons.school_outlined, {
+    'ADMIN',
+    'INSTITUTION_ADMIN',
   }),
   staff('Admin', 'Staff and roles', Icons.group_outlined, {'ADMIN'}),
   audit('Admin', 'Audit log', Icons.receipt_long_outlined, {'ADMIN'});
@@ -94,14 +107,21 @@ enum DeskSection {
     DeskSection.stickers => const StickerCodesScreen(),
     DeskSection.support => const SupportScreen(),
     DeskSection.moderation => const ModerationScreen(),
+    DeskSection.feed => const DeskFeedScreen(),
     DeskSection.review => const _ReviewHost(),
     DeskSection.corrections => const CorrectionLogScreen(),
     DeskSection.studio => const StudioScreen(),
     DeskSection.opsHome => const _OpsHost(),
     DeskSection.examChanges => const ExamChangesScreen(),
     DeskSection.examAlerts => const ExamAlertsScreen(),
+    DeskSection.growth => const GrowthScreen(),
+    DeskSection.tracks => const TracksScreen(),
     DeskSection.papers => const PapersDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
+    DeskSection.finance => FinanceScreen(isAdmin: held.contains('ADMIN')),
+    DeskSection.institutions => InstitutionsScreen(
+      isAdmin: held.contains('ADMIN'),
+    ),
     DeskSection.staff => const StaffScreen(),
     DeskSection.audit => const AuditLogScreen(),
   };

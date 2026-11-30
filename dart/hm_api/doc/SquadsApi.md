@@ -13,13 +13,16 @@ Method | HTTP request | Description
 [**discoverSquads**](SquadsApi.md#discoversquads) | **GET** /v1/squads/discover | Open squads for me: near me (same district), for my exam, or all.
 [**joinSquad**](SquadsApi.md#joinsquad) | **POST** /v1/squads/join | Join an open squad, or any squad with its invite code.
 [**leaveSquad**](SquadsApi.md#leavesquad) | **POST** /v1/squads/{squadId}/leave | Leave a squad.
+[**markSquadRead**](SquadsApi.md#marksquadread) | **POST** /v1/squads/{squadId}/read | Mark this squad chat read up to now (when the chat is opened).
 [**myNudges**](SquadsApi.md#mynudges) | **GET** /v1/me/nudges | Wake-up nudges I have not seen.
 [**mySquads**](SquadsApi.md#mysquads) | **GET** /v1/squads/mine | Squads I am in (up to 3), with invite codes.
 [**nudgeSquadMate**](SquadsApi.md#nudgesquadmate) | **POST** /v1/squads/{squadId}/nudge | Send a friendly wake-up nudge to a squad mate (once every 6 hours each).
 [**postSquadMessage**](SquadsApi.md#postsquadmessage) | **POST** /v1/squads/{squadId}/messages | Send a chat message. No phone numbers, links, emails or handles.
+[**rankings**](SquadsApi.md#rankings) | **GET** /v1/rankings | Study hours or Points this week or month, for my exam, district, a squad of mine, or everyone. Opted-in people only.
 [**reportSquadMessage**](SquadsApi.md#reportsquadmessage) | **POST** /v1/squads/messages/{messageId}/report | Report a message to the moderators.
 [**seenNudges**](SquadsApi.md#seennudges) | **POST** /v1/me/nudges/seen | Mark my nudges as seen.
 [**setSquadPrivacy**](SquadsApi.md#setsquadprivacy) | **POST** /v1/squads/{squadId}/privacy | Show or hide when I am studying and my weekly hours in this squad.
+[**squadChats**](SquadsApi.md#squadchats) | **GET** /v1/squads/chats | My squad chats: last message and unread count each, newest first. Polled about once a minute.
 [**squadDetail**](SquadsApi.md#squaddetail) | **GET** /v1/squads/{squadId} | A squad I am in: members, who is studying now, and weekly hours of members who share them.
 [**squadMessages**](SquadsApi.md#squadmessages) | **GET** /v1/squads/{squadId}/messages | Chat messages, newest 50, or those after a time (polling). Moderated messages come back hidden.
 [**squadRanking**](SquadsApi.md#squadranking) | **GET** /v1/squads/ranking | This week: squads of my main exam ranked by the study hours members chose to share.
@@ -196,6 +199,55 @@ try {
     print(result);
 } catch (e) {
     print('Exception when calling SquadsApi->leaveSquad: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **squadId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**Ok**](Ok.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **markSquadRead**
+> Ok markSquadRead(squadId, idempotencyKey)
+
+Mark this squad chat read up to now (when the chat is opened).
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = SquadsApi();
+final squadId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.markSquadRead(squadId, idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling SquadsApi->markSquadRead: $e\n');
 }
 ```
 
@@ -409,6 +461,59 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **rankings**
+> Rankings rankings(board, period, scope, squadId)
+
+Study hours or Points this week or month, for my exam, district, a squad of mine, or everyone. Opted-in people only.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = SquadsApi();
+final board = board_example; // String | 
+final period = period_example; // String | 
+final scope = scope_example; // String | 
+final squadId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.rankings(board, period, scope, squadId);
+    print(result);
+} catch (e) {
+    print('Exception when calling SquadsApi->rankings: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **board** | **String**|  | [optional] [default to 'hours']
+ **period** | **String**|  | [optional] [default to 'week']
+ **scope** | **String**|  | [optional] [default to 'exam']
+ **squadId** | **String**|  | [optional] 
+
+### Return type
+
+[**Rankings**](Rankings.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **reportSquadMessage**
 > Ok reportSquadMessage(messageId, idempotencyKey, reportChatBody)
 
@@ -554,6 +659,49 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **squadChats**
+> ChatInbox squadChats()
+
+My squad chats: last message and unread count each, newest first. Polled about once a minute.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = SquadsApi();
+
+try {
+    final result = api_instance.squadChats();
+    print(result);
+} catch (e) {
+    print('Exception when calling SquadsApi->squadChats: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ChatInbox**](ChatInbox.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

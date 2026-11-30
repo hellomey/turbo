@@ -158,6 +158,10 @@ class PrismaRefreshTokenRepository implements RefreshTokenRepository {
     const res = await this.prisma.refreshToken.updateMany({ where: { id, usedAt: null }, data: { usedAt: at } });
     return res.count === 1;
   }
+
+  countIssuedSince(sessionId: string, since: Date): Promise<number> {
+    return this.prisma.refreshToken.count({ where: { sessionId, createdAt: { gte: since } } });
+  }
 }
 
 class PrismaTwoFactorRepository implements TwoFactorRepository {

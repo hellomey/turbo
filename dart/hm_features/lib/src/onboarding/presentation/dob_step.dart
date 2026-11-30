@@ -58,7 +58,7 @@ class _DobStepState extends ConsumerState<DobStep> {
           spacing: HmSpace.md,
           runSpacing: HmSpace.md,
           children: [
-            _Picker(
+            DobPartPicker(
               key: const Key('dob-day'),
               label: 'Day',
               width: 96,
@@ -69,7 +69,7 @@ class _DobStepState extends ConsumerState<DobStep> {
                 _error = null;
               }),
             ),
-            _Picker(
+            DobPartPicker(
               key: const Key('dob-month'),
               label: 'Month',
               width: 160,
@@ -80,7 +80,7 @@ class _DobStepState extends ConsumerState<DobStep> {
                 _error = null;
               }),
             ),
-            _Picker(
+            DobPartPicker(
               key: const Key('dob-year'),
               label: 'Year',
               width: 120,
@@ -124,13 +124,21 @@ class _DobStepState extends ConsumerState<DobStep> {
               .read(onboardingControllerProvider.notifier)
               .startSignIn,
         ),
+        const SizedBox(height: 8),
+        HmSecondaryButton(
+          key: const Key('dob-guardian'),
+          label: 'I am a parent or guardian',
+          onPressed: ref
+              .read(onboardingControllerProvider.notifier)
+              .startSignIn,
+        ),
       ],
     );
   }
 }
 
-class _Picker extends StatelessWidget {
-  const _Picker({
+class DobPartPicker extends StatelessWidget {
+  const DobPartPicker({
     super.key,
     required this.label,
     required this.width,
@@ -163,7 +171,7 @@ class _Picker extends StatelessWidget {
   }
 }
 
-/// Under 18: exactly the blueprint message. Nothing was stored (§17.1 step 1).
+/// Under 13: the waitlist message. Nothing was stored (§17.1 step 1, plan v2 Phase 7).
 class Under18View extends ConsumerWidget {
   const Under18View({super.key});
 
@@ -181,7 +189,7 @@ class Under18View extends ConsumerWidget {
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  AgeGate.under18Message,
+                  AgeGate.under13Message,
                   key: const Key('under-18-message'),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall,

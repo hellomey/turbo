@@ -22,8 +22,25 @@ import { ConsentChoicesBody, ConsentNotice, ConsentState, Me, ProfileAnswers, Up
 import { EligibilityCheckBody, EligibilityResult, ExamCode, ExamDetail, ExamList, UserExams, UserExamsBody } from "./exams.js";
 import { GlossaryList, GlossaryQuery, Lesson, StudyMap } from "./study.js";
 import { studyRoutes } from "./routes-study.js";
-import { ExpoChallenge, ExpoChallengeResult, MyStickerCode, RedeemStickerCodeBody, StallStats, StickerCodeRedeemed, SubmitExpoChallengeBody } from "./expo.js";
+import {
+  ExpoChallenge,
+  ExpoChallengeResult,
+  ExpoChecklist,
+  MyStickerCode,
+  RedeemStickerCodeBody,
+  ShareExpoResultBody,
+  StallStats,
+  StickerCodeLookup,
+  StickerCodeRedeemed,
+  SubmitExpoChallengeBody,
+} from "./expo.js";
 import { gamesRoutes } from "./routes-games.js";
+import { billingRoutes } from "./routes-billing.js";
+import { feedRoutes } from "./routes-feed.js";
+import { referralRoutes } from "./routes-referrals.js";
+import { institutionRoutes } from "./routes-institutions.js";
+import { guardianRoutes } from "./routes-guardian.js";
+import { roomRoutes } from "./routes-rooms.js";
 import {
   LessonForReview,
   QuestionForReview,
@@ -104,7 +121,11 @@ import {
   SetFlagBody,
   SetSwitchBody,
   SwitchSet,
+  SetSettingBody,
+  SettingSet,
+  SettingsList,
 } from "./ops.js";
+import { JobName, JobResult } from "./jobs.js";
 import {
   AddTaskBody,
   ChatPage,
@@ -130,6 +151,9 @@ import {
   SquadDetail,
   SquadList,
   SquadRanking,
+  ChatInbox,
+  Rankings,
+  RankingsQuery,
   StartFocusBody,
   StudyTask,
   TaskList,
@@ -350,7 +374,7 @@ export const routes: HmRoute[] = [
     method: "post", path: "/v1/expo/challenge/{challengeId}/submit", tags: ["expo"], operationId: "submitExpoChallenge",
     auth: "user", idempotent: true, security: bearer,
     rateLimit: [{ scope: "user", limit: 30, windowSeconds: 3600 }],
-    summary: "Grade once on the server. Finishing (any score) earns the user's sticker code.",
+    summary: "Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).",
     request: { params: z.object({ challengeId: z.uuid() }), headers: idempotency, body: json(SubmitExpoChallengeBody) },
     responses: {
       200: { description: "Result", ...json(ExpoChallengeResult) },
@@ -360,8 +384,26 @@ export const routes: HmRoute[] = [
   {
     method: "get", path: "/v1/me/sticker-code", tags: ["expo"], operationId: "getMyStickerCode",
     auth: "user", idempotent: false, security: bearer,
-    summary: "My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.",
+    summary: "My sticker code, earned by finishing the stall checklist (pass the challenge, then post about it). One per person. null until earned.",
     responses: { 200: { description: "Code", ...json(MyStickerCode) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/expo/checklist", tags: ["expo"], operationId: "getExpoChecklist",
+    auth: "user", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 240, windowSeconds: 3600 }],
+    summary: "Stall checklist: challenge passed, post made, and the sticker code once both are done (issued here, on the server).",
+    responses: { 200: { description: "Checklist", ...json(ExpoChecklist) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/expo/share-result", tags: ["expo"], operationId: "shareExpoResult",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 10, windowSeconds: 3600 }],
+    summary: "Post my passed result to my feed. The server writes the text from the real score; an optional own line follows it.",
+    request: { headers: idempotency, body: json(ShareExpoResultBody) },
+    responses: {
+      200: { description: "Checklist after posting", ...json(ExpoChecklist) },
+      409: err("EXPO_CHALLENGE_NOT_PASSED"), ...authErrors,
+    },
   },
   {
     method: "get", path: "/v1/desk/admin/staff", tags: ["roles", "desk"], operationId: "listStaff",
@@ -779,6 +821,30 @@ export const routes: HmRoute[] = [
     responses: { 200: { description: "Set", ...json(SwitchSet) }, ...authErrors },
   },
   {
+    method: "get", path: "/v1/desk/ops/settings", tags: ["ops", "desk"], operationId: "listSettings",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 300, windowSeconds: 600 }],
+    summary: "Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.",
+    responses: { 200: { description: "Settings", ...json(SettingsList) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/ops/settings", tags: ["ops", "desk"], operationId: "setSetting",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 60, windowSeconds: 600 }],
+    summary: "Change one setting inside its range. Unknown keys are refused. Role ADMIN. Audited with before and after.",
+    request: { headers: idempotency, body: json(SetSettingBody) },
+    responses: { 200: { description: "Set", ...json(SettingSet) }, ...authErrors, 404: err("Unknown setting") },
+  },
+  {
+    method: "post", path: "/v1/internal/jobs/{name}", tags: ["ops", "internal"], operationId: "runJob",
+    // Machine caller (pg_cron + pg_net): shared-secret header, no Idempotency-Key. Every job is idempotent and chunked.
+    auth: "public", idempotent: false,
+    rateLimit: [{ scope: "ip", limit: 120, windowSeconds: 600 }],
+    summary: "Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.",
+    request: { headers: z.object({ "x-heymey-jobs-secret": z.string().min(32) }), params: z.object({ name: JobName }) },
+    responses: { 200: { description: "Ran", ...json(JobResult) }, 401: err("Bad secret"), 404: err("Unknown job") },
+  },
+  {
     method: "get", path: "/v1/desk/admin/audit", tags: ["audit", "desk"], operationId: "searchAudit",
     auth: "desk", idempotent: false, security: bearer,
     rateLimit: [{ scope: "user", limit: 300, windowSeconds: 600 }],
@@ -894,6 +960,29 @@ export const routes: HmRoute[] = [
     rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
     summary: "This week: squads of my main exam ranked by the study hours members chose to share.",
     responses: { 200: { description: "Ranking", ...json(SquadRanking) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/squads/chats", tags: ["squads"], operationId: "squadChats",
+    auth: "user", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 600, windowSeconds: 600 }],
+    summary: "My squad chats: last message and unread count each, newest first. Polled about once a minute.",
+    responses: { 200: { description: "Chats", ...json(ChatInbox) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/squads/{squadId}/read", tags: ["squads"], operationId: "markSquadRead",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 600, windowSeconds: 600 }],
+    summary: "Mark this squad chat read up to now (when the chat is opened).",
+    request: { params: uuidParam("squadId"), headers: idempotency },
+    responses: { 200: { description: "Done", ...json(Ok) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/rankings", tags: ["squads"], operationId: "rankings",
+    auth: "user", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 300, windowSeconds: 600 }],
+    summary: "Study hours or Points this week or month, for my exam, district, a squad of mine, or everyone. Opted-in people only.",
+    request: { query: RankingsQuery },
+    responses: { 200: { description: "Board", ...json(Rankings) }, ...authErrors },
   },
   {
     method: "get", path: "/v1/focus/current", tags: ["focus"], operationId: "currentFocus",
@@ -1031,6 +1120,14 @@ export const routes: HmRoute[] = [
     responses: { 200: { description: "Counts", ...json(StallStats) }, ...authErrors },
   },
   {
+    method: "get", path: "/v1/desk/sticker-codes/{code}", tags: ["expo", "desk"], operationId: "lookupStickerCode",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
+    summary: "Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.",
+    request: { params: z.object({ code: z.string().min(1).max(32) }) },
+    responses: { 200: { description: "Code", ...json(StickerCodeLookup) }, 404: err("STICKER_CODE_NOT_FOUND"), ...authErrors },
+  },
+  {
     method: "post", path: "/v1/desk/sticker-codes/redeem", tags: ["expo", "desk"], operationId: "redeemStickerCode",
     auth: "desk", idempotent: true, security: bearer,
     rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
@@ -1044,4 +1141,18 @@ export const routes: HmRoute[] = [
 
   // ---------------------------------------------------------------- games (BOLT-0115)
   ...gamesRoutes,
+
+  // ---------------------------------------------------------------- billing (plan v2 Phase 1)
+  ...billingRoutes,
+
+  // ---------------------------------------------------------------- feed (plan v2 Phase 2)
+  ...feedRoutes,
+  // ---------------------------------------------------------------- referrals (plan v2 Phase 4)
+  ...referralRoutes,
+  // ---------------------------------------------------------------- institutions (plan v2 Phase 8)
+  ...institutionRoutes,
+  // guardians (plan v2 Phase 7)
+  ...guardianRoutes,
+  // cam study rooms and calendar feed (ADR 0016)
+  ...roomRoutes,
 ];

@@ -20,7 +20,7 @@ const modReasonLabels = {
 
 const actionLabels = {
   'dismiss': 'Dismiss',
-  'hide': 'Hide message',
+  'hide': 'Hide content',
   'warn': 'Warn',
   'mute_24h': 'Mute 24 h',
   'mute_7d': 'Mute 7 days',
@@ -43,13 +43,40 @@ class ModTab extends Notifier<String> {
 
 final modTabProvider = NotifierProvider<ModTab, String>(ModTab.new);
 
+/// Where the reported item lives, in plain words.
+const targetKindLabels = {
+  'chat_message': 'Squad chat',
+  'help_request': 'Help request',
+  'profile': 'Profile',
+  'post': 'Feed post',
+  'post_comment': 'Comment',
+};
+
+String targetKindLabel(Object? kind) => targetKindLabels['$kind'] ?? '$kind';
+
+/// Feed items have no squad, so "Remove from squad" does not apply to them.
+bool isFeedKind(Object? kind) => kind == 'post' || kind == 'post_comment';
+
+/// Queue filter: every case, or only posts and comments from the learners' feed.
+class ModScope extends Notifier<String> {
+  @override
+  String build() => 'all';
+  void set(String s) => state = s;
+}
+
+final modScopeProvider = NotifierProvider<ModScope, String>(ModScope.new);
+
 final modSummaryProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
   (ref) => ref.watch(hmApiProvider).moderationSummary(),
 );
 
 final modCasesProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
-  (ref) =>
-      ref.watch(hmApiProvider).moderationCases(tab: ref.watch(modTabProvider)),
+  (ref) => ref
+      .watch(hmApiProvider)
+      .moderationCases(
+        tab: ref.watch(modTabProvider),
+        scope: ref.watch(modScopeProvider),
+      ),
 );
 
 final modCaseProvider = FutureProvider.autoDispose
@@ -148,6 +175,7 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
     final tab = ref.watch(modTabProvider);
     String n(String k) =>
         summary.whenOrNull(data: (m) => '${m[k] ?? 0}') ?? '–';
+    final scope = ref.watch(modScopeProvider);
     final items = _list(cases.value?['items']);
     final guidelines = [
       for (final g in (cases.value?['guidelines'] as List? ?? const [])) '$g',
@@ -155,7 +183,7 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
     return DeskPage(
       title: 'Moderation',
       subtitle:
-          'Reports from squads and help requests. A person decides every case; the user sees the guideline reason.',
+          'Reports from squads, help requests and the feed. A person decides every case; the user sees the guideline reason.',
       pic: HmPic.meyPuzzled,
       onRefresh: () async {
         ref.invalidate(modCasesProvider);
@@ -212,6 +240,18 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
           onSelectionChanged: (s) =>
               ref.read(modTabProvider.notifier).set(s.first),
         ),
+        Wrap(
+          spacing: 8,
+          children: [
+            FilterChip(
+              key: const Key('mod-scope-feed'),
+              label: const Text('Feed posts and comments only'),
+              selected: scope == 'feed',
+              onSelected: (on) =>
+                  ref.read(modScopeProvider.notifier).set(on ? 'feed' : 'all'),
+            ),
+          ],
+        ),
         cases.when(
           loading: () => const DeskLoading(),
           error: (e, _) => DeskState.error(
@@ -257,7 +297,7 @@ class _CaseCard extends StatelessWidget {
   Future<void> _ask(BuildContext context, String action) async {
     final reason = await showDialog<String>(
       context: context,
-      builder: (_) => _ReasonDialog(action: action, guidelines: guidelines),
+      builder: (_) => ModReasonDialog(action: action, guidelines: guidelines),
     );
     if (reason != null) onQuick(action, reason);
   }
@@ -277,6 +317,12 @@ class _CaseCard extends StatelessWidget {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              DeskChip(
+                targetKindLabel(c['targetKind']),
+                color: isFeedKind(c['targetKind'])
+                    ? DeskColors.info
+                    : DeskColors.muted,
+              ),
               for (final r in reasons)
                 DeskChip(
                   modReasonLabels[r] ?? r,
@@ -344,16 +390,21 @@ class _CaseCard extends StatelessWidget {
   }
 }
 
-class _ReasonDialog extends StatefulWidget {
-  const _ReasonDialog({required this.action, required this.guidelines});
+/// Picks the Community Guidelines reason the user will see for an action.
+class ModReasonDialog extends StatefulWidget {
+  const ModReasonDialog({
+    super.key,
+    required this.action,
+    required this.guidelines,
+  });
   final String action;
   final List<String> guidelines;
 
   @override
-  State<_ReasonDialog> createState() => _ReasonDialogState();
+  State<ModReasonDialog> createState() => ModReasonDialogState();
 }
 
-class _ReasonDialogState extends State<_ReasonDialog> {
+class ModReasonDialogState extends State<ModReasonDialog> {
   String? _reason;
 
   @override
@@ -541,6 +592,12 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
         final context0 = c['context'];
         final left = DeskCard(
           title: 'Reported content',
+          trailing: DeskChip(
+            targetKindLabel(c['targetKind']),
+            color: isFeedKind(c['targetKind'])
+                ? DeskColors.info
+                : DeskColors.muted,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -626,13 +683,15 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
                       child: Column(
                         children: [
                           for (final a in actionLabels.entries)
-                            RadioListTile<String>(
-                              key: Key('case-action-${a.key}'),
-                              value: a.key,
-                              title: Text(a.value),
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                            ),
+                            if (!(a.key == 'remove_from_squad' &&
+                                isFeedKind(c['targetKind'])))
+                              RadioListTile<String>(
+                                key: Key('case-action-${a.key}'),
+                                value: a.key,
+                                title: Text(a.value),
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                              ),
                         ],
                       ),
                     ),

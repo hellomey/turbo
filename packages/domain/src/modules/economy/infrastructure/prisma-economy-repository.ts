@@ -34,6 +34,18 @@ export class PrismaEconomyRepository implements EconomyRepository {
     return (await this.prisma.pointsLedger.count({ where: { idempotencyKey: checkInKey(userId, day) } })) > 0;
   }
 
+  async studiedOn(userId: string, day: string): Promise<boolean> {
+    const rows = await this.prisma.$queryRaw<{ n: number }[]>`
+      SELECT COUNT(*)::int AS n FROM "XpAward"
+      WHERE "userId" = ${userId}::uuid AND "reason" <> 'check_in'
+        AND ("createdAt" + interval '330 minutes')::date = ${day}::date`;
+    return (rows[0]?.n ?? 0) > 0;
+  }
+
+  async pointsByKey(key: string): Promise<number | null> {
+    return (await this.prisma.pointsLedger.findFirst({ where: { idempotencyKey: key }, select: { delta: true } }))?.delta ?? null;
+  }
+
   async awardPoints(a: { userId: string; delta: number; reason: string; key: string; at: Date }): Promise<boolean> {
     const r = await this.prisma.pointsLedger.createMany({
       data: [{ userId: a.userId, delta: a.delta, reason: a.reason, idempotencyKey: a.key, createdAt: a.at }],
@@ -79,5 +91,20 @@ export class PrismaEconomyRepository implements EconomyRepository {
       FROM "XpAward" x JOIN "LeaderboardOptIn" o ON o."userId" = x."userId" AND o."optIn"
       WHERE x."createdAt" >= ${from} AND x."createdAt" < ${to}
       GROUP BY x."userId" ORDER BY xp DESC, x."userId" LIMIT ${limit}`;
+  }
+
+  async optedInUserIds(): Promise<string[]> {
+    const rows = await this.prisma.leaderboardOptIn.findMany({ where: { optIn: true }, select: { userId: true } });
+    return rows.map((r) => r.userId);
+  }
+
+  async pointsEarned(userIds: string[], from: Date, to: Date): Promise<Map<string, number>> {
+    if (!userIds.length) return new Map();
+    const rows = await this.prisma.pointsLedger.groupBy({
+      by: ["userId"],
+      where: { userId: { in: userIds }, delta: { gt: 0 }, createdAt: { gte: from, lt: to } },
+      _sum: { delta: true },
+    });
+    return new Map(rows.map((r) => [r.userId, r._sum.delta ?? 0]));
   }
 }

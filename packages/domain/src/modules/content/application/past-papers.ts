@@ -10,7 +10,12 @@ export const PAPER_KINDS = ["question_paper", "answer_key", "final_key"] as cons
 export type PaperKind = (typeof PAPER_KINDS)[number];
 
 /** Official sources the papers service may report. Anything else is refused. */
-export const OFFICIAL_PAPER_HOSTS = ["tnpsc.gov.in", "www.tnpsc.gov.in", "apply.tnpscexams.in"];
+/** Exam bodies' own sites the papers service may fetch from (plan v2 Phase 3). Same list as services/papers SOURCES. */
+export const OFFICIAL_PAPER_HOSTS = [
+  "tnpsc.gov.in", "www.tnpsc.gov.in", "apply.tnpscexams.in",
+  "ssc.gov.in", "www.ssc.gov.in", "ibps.in", "www.ibps.in", "ctet.nic.in",
+  "ugcnet.nta.ac.in", "cuet.nta.nic.in", "icai.org", "www.icai.org",
+];
 
 export interface PaperRow {
   id: string;

@@ -49,13 +49,20 @@ function module(randoms?: number[]) {
     randomInt: (max) => (queue.length ? (queue.shift() as number) % max : Math.floor(max / 2)),
     questions: createQuestionSetReader({ prisma }),
     lamps: createLampCheck({ prisma }),
+    // Feed stand-in: every user has already posted, so a clean pass completes the checklist (D-2026-11-30-10).
+    posts: {
+      latestPostsSince: async (pairs) =>
+        new Map(pairs.map((x) => [x.userId, { id: randomUUID(), body: "Studying for Group 4 today", createdAt: x.since }])),
+      shareComposed: async () => ({ id: randomUUID() }),
+    },
+    profile: { mainExamName: async () => null, displayName: async () => "Learner" },
   });
 }
 
-/** A full-marks attempt (every key is "b"), which earns a code. */
-async function pass(expo: ReturnType<typeof module>, user: string) {
+/** A full-marks attempt (every key is "b"); with the post already made, it earns a code. */
+async function pass(expo: ReturnType<typeof module>, user: string, leftApp = 0) {
   const c = await expo.startChallenge(user);
-  return expo.submit(user, c.challengeId, { answers: c.questions.map((q) => ({ questionId: q.id, optionId: "b", ms: 1000 })) });
+  return expo.submit(user, c.challengeId, { answers: c.questions.map((q) => ({ questionId: q.id, optionId: "b", ms: 1000 })), leftApp });
 }
 
 describe("expo on Postgres", () => {
@@ -93,6 +100,17 @@ describe("expo on Postgres", () => {
     expect(audited).toEqual(["function"]);
     await expect(expo.redeem(staff, "HM-7777")).rejects.toMatchObject({ code: "STICKER_CODE_ALREADY_REDEEMED" });
     await expect(expo.redeem(staff, "HM-2345")).rejects.toMatchObject({ code: "STICKER_CODE_NOT_FOUND" });
+  });
+
+  it("stores how often the app was left, so only a clean pass counts for the checklist", async () => {
+    const user = randomUUID();
+    // Two shuffles of 9 draws each (one per attempt), then the 4 code draws.
+    const expo = module([...Array<number>(18).fill(0), 3, 3, 3, 3]);
+    expect((await pass(expo, user, 2)).stickerWithheld).toBe("left_app");
+    expect((await expo.checklist(user)).steps[0]?.done).toBe(false);
+    const code = (await pass(expo, user, 1)).stickerCode;
+    expect(code).toMatch(/^HM-/);
+    expect(await expo.lookup(String(code))).toMatchObject({ challengeDone: true, postDone: true, redeemed: false });
   });
 
   it("rolls the redeem back when the audit hook fails", async () => {

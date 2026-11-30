@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:flutter/services.dart';
 import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';
@@ -53,6 +54,22 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
         // A few gentle pulses on the next lamp, then rest (saves battery, lets tests settle).
         if (mounted) _pulse.repeat(count: 8);
       });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant LampPath old) {
+    super.didUpdateWidget(old);
+    // A lamp was just lit: Mey hops forward to the new next lamp and it pulses again.
+    final before = LampPath.nextIndex(old.topics);
+    final now = LampPath.nextIndex(widget.topics);
+    if (now != before && !_still) {
+      HapticFeedback.mediumImpact();
+      _intro
+        ..value = 0.7
+        ..forward().whenComplete(() {
+          if (mounted) _pulse.repeat(count: 8);
+        });
     }
   }
 

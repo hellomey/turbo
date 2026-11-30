@@ -79,6 +79,123 @@ class ModerationApi {
     return null;
   }
 
+  /// Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> deskCloseRoomWithHttpInfo(String roomId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/rooms/{roomId}/close'
+      .replaceAll('{roomId}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<RoomDone?> deskCloseRoom(String roomId, String idempotencyKey,) async {
+    final response = await deskCloseRoomWithHttpInfo(roomId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomDone',) as RoomDone;
+    
+    }
+    return null;
+  }
+
+  /// Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskFeedHideBody] deskFeedHideBody:
+  Future<Response> hideDeskFeedItemWithHttpInfo(String idempotencyKey, { DeskFeedHideBody? deskFeedHideBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/feed/hide';
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskFeedHideBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskFeedHideBody] deskFeedHideBody:
+  Future<DeskFeedHidden?> hideDeskFeedItem(String idempotencyKey, { DeskFeedHideBody? deskFeedHideBody, }) async {
+    final response = await hideDeskFeedItemWithHttpInfo(idempotencyKey,  deskFeedHideBody: deskFeedHideBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskFeedHidden',) as DeskFeedHidden;
+    
+    }
+    return null;
+  }
+
   /// Appeals, oldest first. Role MODERATOR or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -210,10 +327,12 @@ class ModerationApi {
   ///
   /// * [String] tab:
   ///
+  /// * [String] scope:
+  ///
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<Response> moderationCasesWithHttpInfo({ String? tab, int? offset, int? limit, }) async {
+  Future<Response> moderationCasesWithHttpInfo({ String? tab, String? scope, int? offset, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/cases';
 
@@ -226,6 +345,9 @@ class ModerationApi {
 
     if (tab != null) {
       queryParams.addAll(_queryParams('', 'tab', tab));
+    }
+    if (scope != null) {
+      queryParams.addAll(_queryParams('', 'scope', scope));
     }
     if (offset != null) {
       queryParams.addAll(_queryParams('', 'offset', offset));
@@ -254,11 +376,13 @@ class ModerationApi {
   ///
   /// * [String] tab:
   ///
+  /// * [String] scope:
+  ///
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<ModCasePage?> moderationCases({ String? tab, int? offset, int? limit, }) async {
-    final response = await moderationCasesWithHttpInfo( tab: tab, offset: offset, limit: limit, );
+  Future<ModCasePage?> moderationCases({ String? tab, String? scope, int? offset, int? limit, }) async {
+    final response = await moderationCasesWithHttpInfo( tab: tab, scope: scope, offset: offset, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -655,6 +779,69 @@ class ModerationApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MySanctions',) as MySanctions;
+    
+    }
+    return null;
+  }
+
+  /// Report a room to moderators and leave it. A room a moderator acts on is hidden and closed to new joins.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ReportRoomBody] reportRoomBody:
+  Future<Response> reportRoomWithHttpInfo(String roomId, String idempotencyKey, { ReportRoomBody? reportRoomBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/rooms/{roomId}/report'
+      .replaceAll('{roomId}', roomId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = reportRoomBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Report a room to moderators and leave it. A room a moderator acts on is hidden and closed to new joins.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] roomId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ReportRoomBody] reportRoomBody:
+  Future<RoomDone?> reportRoom(String roomId, String idempotencyKey, { ReportRoomBody? reportRoomBody, }) async {
+    final response = await reportRoomWithHttpInfo(roomId, idempotencyKey,  reportRoomBody: reportRoomBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomDone',) as RoomDone;
     
     }
     return null;

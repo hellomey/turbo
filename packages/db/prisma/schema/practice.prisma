@@ -91,11 +91,13 @@ model ExpoChallenge {
   expiresAt   DateTime
   submittedAt DateTime?
   score       Int?
+  /// Times the app went to the background during the attempt (D-2026-11-30-10 checklist: a clean pass is at most 1).
+  leftApp     Int?
 
   @@index([userId, createdAt])
 }
 
-/// One sticker code per user (BOLT-0112), earned by finishing the expo challenge or lighting a first lamp.
+/// One sticker code per user (BOLT-0112), earned by finishing the stall checklist: a clean challenge pass, then a feed post (D-2026-11-30-10).
 /// Staff redeem it on Desk for one physical sticker.
 model StickerCode {
   userId     String    @id @db.Uuid

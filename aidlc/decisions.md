@@ -323,3 +323,57 @@ Decided by: founder. Recorded by: Kural.
   longer earns a code. One code per person for the whole stall, and each code gives one sticker (server enforced).
   Screenshots cannot be detected on the web, so they are never penalised; leaving the app is what is counted.
 Decided by: founder. Recorded by: Claude (BOLT-0122).
+
+## 2026-11-30
+
+- D-2026-11-30-01. HeyMey covers every major Indian exam, not TNPSC alone. Each exam is a Track; launch follows the waves
+  in `docs/HEYMEY_PRODUCT_PLAN_V2.md` section 2. The plan becomes the second source of truth after CLAUDE.md.
+- D-2026-11-30-02. No creator marketplace and no Partner area. Studio stays for staff only. The `marketplace` module is retired.
+- D-2026-11-30-03. Business model: freemium SaaS (Free, Pro monthly/quarterly/yearly, Exam Pass, multi-track add-on, Sparks for
+  cosmetics, institution seats). Prices in the plan are proposals until the founder confirms them.
+- D-2026-11-30-04. Razorpay is the payment gateway, on the HeyMey Technologies account. Test keys now; live keys only in Vercel
+  production when the founder switches. The webhook is the source of truth for entitlements.
+- D-2026-11-30-05. New app shell: Today · Map · + · Alerts · Play; profile side sheet replaces the Me tab; feed with For you and
+  Mates tabs on Today.
+- D-2026-11-30-06. Under-18 accounts only after a verified guardian approves (DPDP). Until the guardian flow ships, the waitlist
+  rule stays.
+- D-2026-11-30-07. The fixed Dec dates in CLAUDE.md section 2 are replaced by phases; the founder sets dates.
+- D-2026-11-30-08. The Play Store build's billing approach is decided before the Play listing.
+Decided by: founder. Recorded by: Claude.
+- D-2026-11-30-09. Product plan v2 frozen, with Mey mascot and premium gamification sections. Development runs locally on
+  `dev/v2` through all phases; nothing is pushed until the last phase and end-to-end tests pass (founder instruction).
+Decided by: founder. Recorded by: Claude.
+- D-2026-11-30-10. Stall sticker checklist, amending D-2026-11-29-01. A visitor gets the sticker code only after both
+  steps: (1) pass the Expo Challenge (at least 6 of 10, leaving the app at most once) and (2) publish a post on their
+  HeyMey feed about the challenge or their study. The post counts when it is made after the first clean pass, is a
+  milestone, study log, text, doubt or question post (not a repost), has at least 20 characters and is neither deleted
+  nor hidden by a moderator. "Share my result" posts text the server writes from the real score and the user's main exam,
+  with an optional own line of up to 200 characters under the same text rules as the feed. The server checks both steps
+  before it issues a code. One code per person and one sticker per code stay as before.
+Decided by: founder. Recorded by: Claude.
+- D-2026-11-30-12. Institutions and seat plans (plan v2 Phase 8). (1) An institution (school, college or coaching) has
+  batches, each for one exam track, with one live invite code that staff can rotate. Seat plans (seats, start, end, total
+  price) are recorded by an Admin in Desk after an invoice or offline payment, and every such action is audited; the
+  Razorpay order path for seat plans is not built yet. Seat prices and defaults (default seat price, invite code lifetime,
+  largest plan) live in Desk settings, not in code; a default seat price of 0 means the price must be typed. (2) A learner
+  joins a batch with the code and gets a seat, which grants Pro through the billing module (entitlement source
+  `seat:<id>`) until the plan ends; leaving, removal, plan cancellation, plan end or account deletion revokes it. (3) Privacy
+  (DPDP): an institution sees a learner only after the learner reads the notice and agrees when joining; it shows display
+  name, study hours, lamps lit and mock scores, and never chats, posts or other personal details. Leaving stops sharing at
+  once. The notice carries a version; a changed notice asks again. Guests cannot join; under-18 accounts follow the
+  guardian rule. The notice wording is legal text and needs founder approval before launch. (4) The INSTITUTION_ADMIN role
+  only opens Desk. What an institution admin can see is decided on every request from a membership table, so one
+  institution's admin never reaches another's data; the CSV export covers consenting learners only.
+Decided by: Claude (design), pending founder approval of the notice text. Recorded by: Claude.
+- D-2026-11-30-11. Guardians and under-18 accounts (plan v2 Phase 7), amending D-2026-11-30-06. A young person aged 13 to 17
+  can ask a parent or legal guardian to approve. The guardian signs in with their own email (email OTP), reads a versioned
+  consent notice and approves with a single-use code that locks after 5 wrong tries and expires after 7 days. Until then
+  only a pending record exists (hashed guardian email, date of birth, hashed secrets) and it is erased after 7 days.
+  Under 13 stays on the waitlist. The approved account is restricted on the server until the 18th birthday: no posting,
+  commenting, reposting, liking or following; no name search; no public profile; no nearby or public group discovery
+  (groups by invite only); no payments or Sparks purchase; no referrals; no rankings or public leaderboards; no
+  promotional or research consent; only exams written for minors; no behavioural analytics. The guardian can pause,
+  resume, see a progress summary (never messages) and withdraw consent, which closes the account at once and erases it
+  after the 7-day grace. Desk Support can see the link state and revoke on request, audited. Awaiting the lawyer: whether
+  email OTP of a self-declared adult is enough verification (see docs/security/guardian-dpdp.md).
+Decided by: founder (design default). Recorded by: Claude.

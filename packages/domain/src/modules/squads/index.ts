@@ -17,7 +17,8 @@ type Create = Parameters<typeof svc.create>[2];
 export interface SquadsApi {
   discover(userId: string, pref: { district: string | null; examCode: string | null }, scope: "nearby" | "exam" | "all", q: string | null): ReturnType<typeof svc.discover>;
   create(userId: string, input: Create): Promise<svc.SquadRow>;
-  join(userId: string, by: { squadId?: string; inviteCode?: string }): Promise<svc.SquadRow>;
+  /** `minor`: an approved under-18 account joins only with an invite code. */
+  join(userId: string, by: { squadId?: string; inviteCode?: string }, opts?: { minor?: boolean }): Promise<svc.SquadRow>;
   leave(userId: string, squadId: string): Promise<{ left: boolean }>;
   mine(userId: string): Promise<svc.SquadRow[]>;
   detail(userId: string, squadId: string): ReturnType<typeof svc.squadDetail>;
@@ -30,6 +31,10 @@ export interface SquadsApi {
   seenNudges(userId: string): Promise<{ ok: boolean }>;
   visibleMates(userId: string, squadId: string): Promise<svc.MemberRow[]>;
   rankingInputs(examCode: string): ReturnType<typeof svc.rankingInputs>;
+  /** Chats list: my squads with the last message and my unread count. */
+  chats(userId: string): ReturnType<typeof svc.chats>;
+  /** Mark a squad chat read up to now. */
+  markRead(userId: string, squadId: string): Promise<{ ok: boolean }>;
 }
 
 /** 8 characters from an alphabet without look-alikes (no 0/O, 1/I/L). */
@@ -56,7 +61,7 @@ export function createSquadsModule(
   return {
     discover: (u, p, s, q) => svc.discover(d, u, p, s, q),
     create: (u, i) => svc.create(d, u, i),
-    join: (u, b) => svc.join(d, u, b),
+    join: (u, b, o) => svc.join(d, u, b, o),
     leave: (u, s) => svc.leave(d, u, s),
     mine: (u) => svc.mySquads(d, u),
     detail: (u, s) => svc.squadDetail(d, u, s),
@@ -69,5 +74,7 @@ export function createSquadsModule(
     seenNudges: (u) => svc.seenNudges(d, u),
     visibleMates: (u, s) => svc.visibleMates(d, u, s),
     rankingInputs: (e) => svc.rankingInputs(d, e),
+    chats: (u) => svc.chats(d, u),
+    markRead: (u, s) => svc.markRead(d, u, s),
   };
 }

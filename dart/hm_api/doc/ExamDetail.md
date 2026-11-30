@@ -14,6 +14,8 @@ Name | Type | Description | Notes
 **level** | **String** |  | 
 **minQualification** | [**Qualification**](Qualification.md) |  | 
 **fullPrep** | **bool** |  | 
+**category** | **String** |  | 
+**audience** | **String** |  | 
 **description** | **String** |  | 
 **stages** | **List<String>** |  | [default to const []]
 **pattern** | [**ExamDetailAllOfPattern**](ExamDetailAllOfPattern.md) |  | 

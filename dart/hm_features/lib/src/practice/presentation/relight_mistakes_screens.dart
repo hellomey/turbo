@@ -16,8 +16,8 @@ class RelightQueueScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final queue = ref.watch(relightQueueProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Relight')),
+    return HmScreen(
+      title: 'Relight',
       body: queue.when(
         loading: () =>
             const HmSkeletonList(label: 'Loading your relight queue'),
@@ -190,8 +190,8 @@ class MistakesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(mistakesProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Mistakes')),
+    return HmScreen(
+      title: 'Mistakes',
       body: data.when(
         loading: () => const HmSkeletonList(label: 'Loading your mistakes'),
         error: (e, _) => HmErrorView(

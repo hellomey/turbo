@@ -43,8 +43,14 @@ describe("contract", () => {
       // BOLT-0014: machine caller (changedetection.io) cannot send an Idempotency-Key; each (watchUuid, changeId)
       // is stored once and a replay gets 409 WEBHOOK_REPLAYED (U-exams logical design, Contract).
       "/v1/webhooks/changedetection",
+      // Plan v2 §8: machine caller (pg_cron + pg_net) with a shared secret; every job is idempotent and chunked.
+      "/v1/internal/jobs/{name}",
       // BOLT-0136: machine caller (papers service) upserts by official URL, so a repeat changes nothing.
       "/v1/internal/papers",
+      // Plan v2 Phase 1: Razorpay webhooks are signed over the raw body and keyed by order id; a repeat changes nothing.
+      "/v1/webhooks/razorpay",
+      // Plan v2 Phase 8: read-only lookup of an institute code (POST so the code stays out of URLs and logs); joins nothing.
+      "/v1/institutes/preview",
     ]);
   });
 });

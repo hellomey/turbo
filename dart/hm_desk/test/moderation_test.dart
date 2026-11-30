@@ -82,4 +82,31 @@ void main() {
     );
     expect(apply.onPressed, isNull);
   });
+
+  testWidgets('a feed case is labelled as a feed post and can be filtered', (
+    tester,
+  ) async {
+    await pump(tester, [
+      {
+        'id': '0193a000-0000-7000-8000-000000000078',
+        'targetKind': 'post',
+        'snapshot': 'a reported post',
+        'context': null,
+        'squadName': null,
+        'status': 'waiting',
+        'autoFlagged': false,
+        'reporterCount': 1,
+        'reasons': ['spam'],
+        'action': null,
+        'reasonShown': null,
+        'internalNote': null,
+        'decidedAt': null,
+        'createdAt': '2026-11-29T10:00:00Z',
+        'targetUserId': null,
+      },
+    ]);
+    expect(find.text('Feed post'), findsOneWidget);
+    expect(find.text('Hide content'), findsOneWidget);
+    expect(find.byKey(const Key('mod-scope-feed')), findsOneWidget);
+  });
 }

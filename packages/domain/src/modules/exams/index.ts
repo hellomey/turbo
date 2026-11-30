@@ -38,7 +38,8 @@ export interface ExamsApi {
   checkEligibility(answers: Answers): Promise<EligibilityResultDto>;
   publishedCodes(): Promise<Set<string>>;
   getMyExams(userId: string): Promise<UserExamsDto>;
-  setMyExams(userId: string, input: UserExamsInput): Promise<UserExamsDto>;
+  /** `minor`: an approved under-18 account, which may follow only exams with audience=minor. */
+  setMyExams(userId: string, input: UserExamsInput, opts?: { minor?: boolean }): Promise<UserExamsDto>;
   /** BOLT-0012 (R2): my exams with attempt cycle + next stage date, for plan. */
   planTargets(userId: string): Promise<PlanTargetDto[]>;
 }
@@ -53,7 +54,7 @@ export function createExamsModule(
     checkEligibility: (answers) => checkEligibility(repo, deps.clock, answers),
     publishedCodes: () => publishedExamCodes(repo),
     getMyExams: (userId) => getMyExams(repo, userId),
-    setMyExams: (userId, input) => setMyExams(repo, userId, input),
+    setMyExams: (userId, input, opts) => setMyExams(repo, userId, input, opts),
     planTargets: (userId) => planTargets(repo, deps.clock, userId),
   };
 }
@@ -124,4 +125,19 @@ export function createOpsDesk(
     sent: (b) => ops.sentAlerts(d, b),
     summary: () => ops.opsSummary(d),
   };
+}
+
+// ---- Plan v2 Phase 3: Desk Tracks (review the exam catalogue).
+import * as tracksDesk from "./application/tracks-desk.js";
+import { PrismaTracksDeskStore } from "./infrastructure/prisma-tracks-desk-store.js";
+export type { TrackPatch, TrackRow } from "./application/tracks-desk.js";
+
+export interface TracksDeskApi {
+  list(): ReturnType<typeof tracksDesk.listTracks>;
+  update(actor: Actor, code: string, patch: tracksDesk.TrackPatch): ReturnType<typeof tracksDesk.updateTrack>;
+}
+
+export function createTracksDesk(deps: { prisma: PrismaClient; audit: tracksDesk.TracksDeskDeps["audit"]; now?: () => Date }): TracksDeskApi {
+  const d: tracksDesk.TracksDeskDeps = { store: new PrismaTracksDeskStore(deps.prisma), audit: deps.audit, now: deps.now ?? (() => new Date()) };
+  return { list: () => tracksDesk.listTracks(d), update: (a, c, p) => tracksDesk.updateTrack(d, a, c, p) };
 }

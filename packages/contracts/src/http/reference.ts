@@ -27,12 +27,12 @@ export type District = z.infer<typeof District>;
 
 export const ROLES = [
   "VISITOR", "ASPIRANT", "SUPPORTER", "MENTOR", "CREATOR", "REVIEWER", "PUBLISHER", "INSTITUTION_ADMIN",
-  "SUPPORT_AGENT", "MODERATOR", "OPS", "ADMIN", "SYSTEM",
+  "SUPPORT_AGENT", "MODERATOR", "OPS", "FINANCE", "ADMIN", "SYSTEM",
 ] as const;
 export const Role = z.enum(ROLES).openapi("Role");
 export type Role = z.infer<typeof Role>;
 
 /** Roles that may use HeyMey Desk (blueprint §15). Aspirants never can. */
 export const DESK_ROLES: readonly Role[] = [
-  "CREATOR", "REVIEWER", "PUBLISHER", "INSTITUTION_ADMIN", "SUPPORT_AGENT", "MODERATOR", "OPS", "ADMIN",
+  "CREATOR", "REVIEWER", "PUBLISHER", "INSTITUTION_ADMIN", "SUPPORT_AGENT", "MODERATOR", "OPS", "FINANCE", "ADMIN",
 ];

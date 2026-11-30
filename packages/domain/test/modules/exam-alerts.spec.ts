@@ -55,6 +55,9 @@ class MemRepo implements ExamAlertsRepository {
   async alertsForUser(_u: string, _c: string | undefined, limit: number) {
     return this.alerts.slice(0, limit);
   }
+  async alertsSince(since: Date, limit: number) {
+    return this.alerts.filter((a) => a.publishedAt >= since).slice(0, limit).map((a) => ({ id: a.id, examCode: a.examCode }));
+  }
   async followersOf(code: string) {
     return this.followers.get(code) ?? [];
   }
@@ -152,6 +155,15 @@ describe("review (invariants 7-10)", () => {
     expect((await s.api.myAlerts("u1", { limit: 5 })).nextCursor).toBeNull();
     expect((await s.api.listChanges({ status: "approved", limit: 20 })).items).toHaveLength(3);
     expect(await s.api.followersOf("tnpsc-group-4")).toEqual(["u1", "u2"]);
+  });
+
+  it("recentAlerts lists alerts published since a time, oldest first (fan-out job)", async () => {
+    const s = setup();
+    for (const id of ["1", "2"]) await s.api.receiveSiteChange(SECRET, () => ({ ...body, changeId: id }));
+    for (const c of ["c1", "c2"]) await s.api.approve(OPS, c, approveBody);
+    expect((await s.api.recentAlerts(new Date(0), 10)).map((a) => a.examCode)).toEqual(["tnpsc-group-4", "tnpsc-group-4"]);
+    expect(await s.api.recentAlerts(new Date("2100-01-01T00:00:00Z"), 10)).toEqual([]);
+    expect(await s.api.recentAlerts(new Date(0), 1)).toHaveLength(1);
   });
 
   it("applyStageDate marks the stage announced and reports whether anything changed", () => {

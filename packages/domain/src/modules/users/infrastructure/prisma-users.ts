@@ -15,27 +15,39 @@ type UserRow = {
   email: string | null;
   isGuest: boolean;
   nickname: string | null;
+  avatarId: number | null;
   district: string | null;
   calmMode: boolean;
   liteMode: boolean | null;
   hideFromLeaderboards: boolean;
+  minorUntil: Date | null;
+  pausedByGuardianAt: Date | null;
   createdAt: Date;
   deletionRequestedAt: Date | null;
   deletedAt: Date | null;
+  /** Present when the query includes WITH_PROFILE; missing or null means no profile row. */
+  profile?: { userId: string } | null;
 };
+
+/** Selects only the profile key, so every read knows whether the date of birth was saved. */
+const WITH_PROFILE = { profile: { select: { userId: true } } } as const;
 
 const toRecord = (u: UserRow): UserRecord => ({
   id: u.id,
   email: u.email,
   isGuest: u.isGuest,
   nickname: u.nickname,
+  avatarId: u.avatarId,
   district: u.district as District | null,
   calmMode: u.calmMode,
   liteMode: u.liteMode,
   hideFromLeaderboards: u.hideFromLeaderboards,
+  minorUntil: u.minorUntil ? u.minorUntil.toISOString().slice(0, 10) : null,
+  pausedByGuardianAt: u.pausedByGuardianAt,
   createdAt: u.createdAt,
   deletionRequestedAt: u.deletionRequestedAt,
   deletedAt: u.deletedAt,
+  hasProfile: Boolean(u.profile),
 });
 
 /** "YYYY-MM-DD" <-> @db.Date (stored at UTC midnight). */
@@ -45,13 +57,23 @@ const toDay = (d: Date) => d.toISOString().slice(0, 10);
 export class PrismaUserRepository implements UserRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
+  async searchByNickname(q: string, limit: number): Promise<UserRecord[]> {
+    const rows = await this.prisma.user.findMany({
+      where: { deletedAt: null, isGuest: false, nickname: { contains: q, mode: "insensitive" } },
+      include: WITH_PROFILE,
+      orderBy: { nickname: "asc" },
+      take: limit,
+    });
+    return rows.map(toRecord);
+  }
+
   async findById(id: string): Promise<UserRecord | null> {
-    const u = await this.prisma.user.findUnique({ where: { id } });
+    const u = await this.prisma.user.findUnique({ where: { id }, include: WITH_PROFILE });
     return u ? toRecord(u) : null;
   }
 
   async findByEmail(email: string): Promise<UserRecord | null> {
-    const u = await this.prisma.user.findUnique({ where: { email } });
+    const u = await this.prisma.user.findUnique({ where: { email }, include: WITH_PROFILE });
     return u ? toRecord(u) : null;
   }
 
@@ -68,7 +90,18 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   async update(id: string, patch: SettingsPatch): Promise<UserRecord> {
-    return toRecord(await this.prisma.user.update({ where: { id }, data: patch }));
+    return toRecord(await this.prisma.user.update({ where: { id }, data: patch, include: WITH_PROFILE }));
+  }
+
+  async setMinorState(id: string, state: { minorUntil?: string | null; pausedByGuardianAt?: Date | null }): Promise<void> {
+    await this.prisma.user.update({
+      where: { id },
+      data: {
+        ...(state.minorUntil !== undefined ? { minorUntil: state.minorUntil ? toDate(state.minorUntil) : null } : {}),
+        ...(state.minorUntil ? { hideFromLeaderboards: true } : {}), // a minor is never on a public leaderboard
+        ...(state.pausedByGuardianAt !== undefined ? { pausedByGuardianAt: state.pausedByGuardianAt } : {}),
+      },
+    });
   }
 
   async createGuest(): Promise<UserRecord> {
@@ -140,7 +173,7 @@ export class PrismaUserRepository implements UserRepository {
     return this.prisma.$transaction(async (tx) => {
       const res = await tx.user.updateMany({
         where: { id, deletedAt: null, deletionRequestedAt: { lte: cutoff } },
-        data: { email: erasedEmail, nickname: null, district: null, deletedAt: at },
+        data: { email: erasedEmail, nickname: null, avatarId: null, district: null, deletedAt: at },
       });
       if (res.count !== 1) return false;
       await tx.userProfile.deleteMany({ where: { userId: id } });

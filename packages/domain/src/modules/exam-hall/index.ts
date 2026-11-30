@@ -93,3 +93,4 @@ export function createExamHallModule(deps: ExamHallModuleDeps): ExamHallApi {
     publishRanks: () => publishDueRanks(d),
   };
 }
+export * from "./infrastructure/growth-reads.js";

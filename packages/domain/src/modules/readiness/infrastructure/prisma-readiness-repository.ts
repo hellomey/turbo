@@ -26,6 +26,10 @@ export class PrismaReadinessRepository implements ReadinessRepository {
     });
   }
 
+  async hasSnapshot(userId: string, examCode: string, istDay: string): Promise<boolean> {
+    return (await this.prisma.readinessSnapshot.count({ where: { userId, examCode, istDay } })) > 0;
+  }
+
   async snapshotsBetween(userId: string, examCode: string, fromDay: string, toDay: string): Promise<SnapshotRow[]> {
     return this.prisma.readinessSnapshot.findMany({
       where: { userId, examCode, istDay: { gte: fromDay, lte: toDay } },

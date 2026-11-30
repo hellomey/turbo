@@ -14,6 +14,13 @@ export const AUTH_POLICY = {
   otpPerEmailWindowSeconds: 10 * 60,
   resendAfterSeconds: 60,
   accessTokenTtlMs: 15 * MINUTE,
+  /** A just-used refresh token presented again within this window is a retry from the same device, not reuse. */
+  refreshReuseGraceMs: 2 * MINUTE,
+  /**
+   * Most refresh tokens one session may be issued inside a grace window (the normal rotation plus retries). More is
+   * someone replaying a stolen token to mint parallel live tokens, so the whole family is revoked.
+   */
+  refreshGraceMaxIssued: 3,
   appSessionTtlMs: 60 * DAY,
   /** Guest mode (D-2026-11-27): never extended; signing in with email starts a normal app session. */
   guestSessionTtlMs: 30 * DAY,
@@ -104,6 +111,8 @@ export function composeOtpEmail(purpose: Purpose, code: string): { subject: stri
   const text =
     purpose === "delete_account"
       ? `Your HeyMey code is ${code}. It confirms deleting your HeyMey account. It expires in 10 minutes. ${ignore}`
-      : `Your HeyMey code is ${code}. It expires in 10 minutes. ${ignore}`;
+      : purpose === "guardian_action"
+        ? `Your HeyMey code is ${code}. It confirms an action on the HeyMey account of the young person you look after, such as deleting it. It expires in 10 minutes. ${ignore}`
+        : `Your HeyMey code is ${code}. It expires in 10 minutes. ${ignore}`;
   return { subject: "Your HeyMey code", text };
 }

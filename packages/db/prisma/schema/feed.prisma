@@ -1,0 +1,59 @@
+// Tables owned by the `feed` module (plan v2 Phase 2). No other module may query these (blueprint §34.8).
+// Posts are real learners' posts only. Milestone and study-log posts are created from real activity, never invented.
+
+model Post {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  authorId     String    @db.Uuid
+  trackCode    String? // the author's exam track when posting (For you ranks the same track first)
+  kind         String // text | doubt | question | study_log | milestone | mock_score | repost
+  body         String
+  imageUrl     String?
+  repostOfId   String?   @db.Uuid
+  likeCount    Int       @default(0)
+  commentCount Int       @default(0)
+  repostCount  Int       @default(0)
+  hiddenAt     DateTime? // author deleted it, or a moderator hid it
+  createdAt    DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([trackCode, createdAt])
+  @@index([authorId, createdAt])
+}
+
+model PostComment {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  postId    String    @db.Uuid
+  authorId  String    @db.Uuid
+  body      String
+  hiddenAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([postId, createdAt])
+}
+
+model PostLike {
+  postId    String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model PostSave {
+  postId    String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  @@id([postId, userId])
+  @@index([userId, createdAt])
+}
+
+model Follow {
+  followerId String   @db.Uuid
+  followeeId String   @db.Uuid
+  createdAt  DateTime @default(now())
+
+  @@id([followerId, followeeId])
+  @@index([followeeId])
+}

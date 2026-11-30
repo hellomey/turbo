@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_features/hm_features.dart';
+import 'package:hm_features/src/expo/presentation/expo_hero_tile.dart';
 
 import 'support/fakes.dart';
 
@@ -10,10 +11,19 @@ class FakeExpoRepository implements ExpoRepository {
   FakeExpoRepository({
     this.stickerCode = 'HM-7K2Q',
     this.failSubmitOnce = false,
+    this.passed = false,
+    this.posted = false,
+    this.failShareOnce = false,
   });
 
+  /// The code the server would issue once both checklist steps are done.
   final String? stickerCode;
   bool failSubmitOnce;
+  bool passed;
+  bool posted;
+  bool failShareOnce;
+  final shares = <(String?, String)>[];
+  var checklistCalls = 0;
   final submits = <(String, List<ExpoAnswer>, String)>[];
   var _keys = 0;
 
@@ -46,10 +56,17 @@ class FakeExpoRepository implements ExpoRepository {
       failSubmitOnce = false;
       throw HmApiException.network();
     }
+    final score = answers.where((a) => a.optionId == 'a').length;
+    passed = passed || score >= 6;
     return ExpoResult(
-      score: answers.where((a) => a.optionId == 'a').length,
+      score: score,
       total: answers.length,
-      stickerCode: stickerCode,
+      stickerCode: passed && posted ? stickerCode : null,
+      stickerWithheld: !passed
+          ? 'low_score'
+          : posted
+          ? null
+          : 'needs_post',
       results: [
         for (final a in answers)
           ExpoQuestionResult(
@@ -64,7 +81,44 @@ class FakeExpoRepository implements ExpoRepository {
 
   @override
   Future<StickerCode> myStickerCode() async =>
-      StickerCode(code: stickerCode, redeemed: false);
+      StickerCode(code: passed && posted ? stickerCode : null, redeemed: false);
+
+  ExpoChecklist _list() => ExpoChecklist(
+    challengeDone: passed,
+    challengeDetail: passed ? 'Passed with 8/10.' : '',
+    postDone: posted,
+    postDetail: posted ? 'Posted on your feed.' : '',
+    score: passed ? 8 : null,
+    total: passed ? 10 : null,
+    postBody: posted
+        ? 'I scored 8/10 in the HeyMey Expo Challenge at CODISSIA.'
+        : null,
+    shareText: passed
+        ? 'I scored 8/10 in the HeyMey Expo Challenge at CODISSIA. '
+              'Preparing for TNPSC Group 4.'
+        : null,
+    stickerCode: passed && posted ? stickerCode : null,
+  );
+
+  @override
+  Future<ExpoChecklist> checklist() async {
+    checklistCalls++;
+    return _list();
+  }
+
+  @override
+  Future<ExpoChecklist> shareResult({
+    String? line,
+    required String idempotencyKey,
+  }) async {
+    shares.add((line, idempotencyKey));
+    if (failShareOnce) {
+      failShareOnce = false;
+      throw HmApiException.network();
+    }
+    posted = true;
+    return _list();
+  }
 
   @override
   String newIdempotencyKey() => 'key-${++_keys}';
@@ -91,7 +145,7 @@ Future<void> pick(WidgetTester tester, String optionId) async {
 
 void main() {
   testWidgets(
-    'Expo Challenge: answer, time out, score, then the sticker code',
+    'Expo Challenge: answer, time out, score, then the checklist and the code',
     (tester) async {
       final repo = FakeExpoRepository();
       await pumpExpo(tester, repo);
@@ -111,7 +165,7 @@ void main() {
 
       for (var i = 3; i <= 10; i++) {
         expect(find.text('Question $i of 10'), findsOneWidget);
-        await pick(tester, i.isEven ? 'a' : 'b');
+        await pick(tester, i <= 7 ? 'a' : 'b');
       }
       await tester.pumpAndSettle();
 
@@ -120,15 +174,33 @@ void main() {
       expect(answers, hasLength(10));
       expect(answers[1].optionId, isNull);
       expect(answers[0].optionId, 'a');
-      // q1 and q4, q6, q8, q10 were right.
-      expect(find.text('You got 5 of 10'), findsOneWidget);
+      // q1 and q3 to q7 were right: a pass, so the next step is the post.
+      expect(find.text('You got 6 of 10'), findsOneWidget);
       expect(find.text('Explanation for q1.'), findsOneWidget);
+      expect(find.byKey(const Key('expo-collect-sticker')), findsNothing);
 
-      await tester.ensureVisible(find.byKey(const Key('expo-collect-sticker')));
-      await tester.tap(find.byKey(const Key('expo-collect-sticker')));
+      await tester.tap(find.byKey(const Key('expo-next-checklist')));
       await tester.pumpAndSettle();
+      expect(find.text('Passed 8/10'), findsOneWidget);
+      expect(find.byKey(const Key('checklist-code')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('checklist-post')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('I scored 8/10 in the HeyMey Expo Challenge'),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.byKey(const Key('composer-line')),
+        ' Group 4 in June ',
+      );
+      await tester.tap(find.byKey(const Key('composer-send')));
+      await tester.pumpAndSettle();
+
+      expect(repo.shares.single.$1, 'Group 4 in June');
+      expect(find.text('2 of 2 steps done'), findsOneWidget);
       expect(find.text('HM-7K2Q'), findsOneWidget);
-      expect(find.text('Show this at the HeyMey stall.'), findsOneWidget);
+      expect(find.text('Show this at stall A130'), findsOneWidget);
     },
   );
 
@@ -148,6 +220,105 @@ void main() {
     expect(repo.submits, hasLength(2));
     expect(repo.submits[0].$3, repo.submits[1].$3);
     expect(find.text('You got 10 of 10'), findsOneWidget);
+  });
+
+  testWidgets('a low score shows no checklist button', (tester) async {
+    final repo = FakeExpoRepository();
+    await pumpExpo(tester, repo);
+    for (var i = 1; i <= 10; i++) {
+      await pick(tester, 'b');
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('You got 0 of 10'), findsOneWidget);
+    expect(find.byKey(const Key('expo-next-checklist')), findsNothing);
+    expect(find.byKey(const Key('expo-no-sticker')), findsOneWidget);
+  });
+
+  Future<void> pumpChecklist(
+    WidgetTester tester,
+    FakeExpoRepository repo,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = Harness(extra: [expoRepositoryProvider.overrideWithValue(repo)]);
+    await tester.pumpWidget(h.app(const ExpoChecklistScreen()));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('checklist before the challenge: start, post step locked', (
+    tester,
+  ) async {
+    final repo = FakeExpoRepository();
+    await pumpChecklist(tester, repo);
+    expect(find.text('0 of 2 steps done'), findsOneWidget);
+    expect(find.byKey(const Key('checklist-start')), findsOneWidget);
+    expect(find.byKey(const Key('checklist-post')), findsNothing);
+    expect(find.text('Unlocks after you pass the challenge.'), findsOneWidget);
+    expect(find.byKey(const Key('checklist-code')), findsNothing);
+  });
+
+  testWidgets('"I already posted" asks the server again', (tester) async {
+    final repo = FakeExpoRepository(passed: true);
+    await pumpChecklist(tester, repo);
+    expect(find.text('1 of 2 steps done'), findsOneWidget);
+    final before = repo.checklistCalls;
+    repo.posted = true; // the user posted from the feed in the meantime
+    await tester.tap(find.byKey(const Key('checklist-recheck')));
+    await tester.pumpAndSettle();
+    expect(repo.checklistCalls, greaterThan(before));
+    expect(find.text('HM-7K2Q'), findsOneWidget);
+  });
+
+  testWidgets('a failed post shows the error and retries with the same key', (
+    tester,
+  ) async {
+    final repo = FakeExpoRepository(passed: true, failShareOnce: true);
+    await pumpChecklist(tester, repo);
+    await tester.tap(find.byKey(const Key('checklist-post')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('composer-send')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('composer-error')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('composer-send')));
+    await tester.pumpAndSettle();
+    expect(repo.shares, hasLength(2));
+    expect(repo.shares[0].$2, repo.shares[1].$2);
+    expect(repo.shares[1].$1, isNull);
+    expect(find.text('HM-7K2Q'), findsOneWidget);
+  });
+
+  testWidgets('Today tile shows checklist progress, then invites', (
+    tester,
+  ) async {
+    final repo = FakeExpoRepository(passed: true);
+    final h = Harness(extra: [expoRepositoryProvider.overrideWithValue(repo)]);
+    var opened = 0;
+    await tester.pumpWidget(
+      h.app(Scaffold(body: ExpoEntryTile(onOpen: () => opened++))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 2 done'), findsOneWidget);
+    expect(find.text('Post about it'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('today-expo-hero')));
+    await tester.pumpAndSettle();
+    expect(
+      opened,
+      0,
+    ); // passed: the tile opens the checklist, not the challenge
+    expect(find.byType(ExpoChecklistScreen), findsOneWidget);
+  });
+
+  testWidgets('Today tile invites friends once the code is earned', (
+    tester,
+  ) async {
+    final repo = FakeExpoRepository(passed: true, posted: true);
+    final h = Harness(extra: [expoRepositoryProvider.overrideWithValue(repo)]);
+    await tester.pumpWidget(
+      h.app(Scaffold(body: ExpoEntryTile(onOpen: () {}))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('today-invite')), findsOneWidget);
   });
 
   testWidgets('sticker screen without a code explains how to get one', (
@@ -194,5 +365,22 @@ void main() {
       ExpoJson.sticker({'code': 'HM-7K2Q', 'redeemed': true}).redeemed,
       isTrue,
     );
+    final l = parseExpoChecklist({
+      'steps': [
+        {'key': 'challenge', 'done': true, 'detail': 'Passed with 8/10.'},
+        {'key': 'post', 'done': false, 'detail': 'Share your result.'},
+      ],
+      'challenge': {'score': 8, 'total': 10, 'passMark': 6},
+      'post': null,
+      'shareText': 'I scored 8/10.',
+      'stickerCode': null,
+      'redeemed': false,
+    });
+    expect(l.challengeDone, isTrue);
+    expect(l.postDone, isFalse);
+    expect(l.stepsDone, 1);
+    expect(l.score, 8);
+    expect(l.shareText, 'I scored 8/10.');
+    expect(parseExpoChecklist(const {}).stepsDone, 0);
   });
 }

@@ -4,6 +4,9 @@ export type ExamSummaryDto = z.infer<typeof ExamSummary>;
 export type ExamDetailDto = z.infer<typeof ExamDetail>;
 
 /** An exam as the exams module stores it (§19.1 Q6). Only `published` exams are ever shown. */
+export const EXAM_CATEGORIES = ["school", "entrance", "university", "government", "professional", "others"] as const;
+export type ExamCategory = (typeof EXAM_CATEGORIES)[number];
+
 export interface ExamRecord {
   code: string;
   name: string;
@@ -11,6 +14,9 @@ export interface ExamRecord {
   level: "state" | "central";
   minQualification: Qualification;
   fullPrep: boolean;
+  category?: ExamCategory;
+  audience?: "adult" | "minor";
+  sortOrder?: number;
   description: string;
   stages: string[];
   patternMode: "omr" | "cbt";
@@ -25,9 +31,11 @@ export interface ExamRecord {
 
 export const isPublished = (exam: Pick<ExamRecord, "status">): boolean => exam.status === "published";
 
-/** Exam list order: launch exams (full preparation) first, then by name. */
-export function sortExams<T extends Pick<ExamRecord, "fullPrep" | "name">>(exams: readonly T[]): T[] {
-  return [...exams].sort((a, b) => (a.fullPrep === b.fullPrep ? a.name.localeCompare(b.name) : a.fullPrep ? -1 : 1));
+/** Exam list order: launch exams (full preparation) first, then the catalogue order, then by name. */
+export function sortExams<T extends Pick<ExamRecord, "fullPrep" | "name" | "sortOrder">>(exams: readonly T[]): T[] {
+  return [...exams].sort((a, b) =>
+    a.fullPrep !== b.fullPrep ? (a.fullPrep ? -1 : 1) : (a.sortOrder ?? 100) - (b.sortOrder ?? 100) || a.name.localeCompare(b.name),
+  );
 }
 
 export function toSummary(e: ExamRecord): ExamSummaryDto {
@@ -38,6 +46,8 @@ export function toSummary(e: ExamRecord): ExamSummaryDto {
     level: e.level,
     minQualification: e.minQualification,
     fullPrep: e.fullPrep,
+    category: e.category ?? "government",
+    audience: e.audience ?? "adult",
   };
 }
 

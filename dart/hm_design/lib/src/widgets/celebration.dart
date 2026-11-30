@@ -1,13 +1,30 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens.dart';
 import 'buttons.dart';
+import 'mey.dart';
+import 'screen.dart';
 
 /// What is being celebrated (§5.1 lamps, §5.2 rank-ups).
-enum HmCelebrationKind { lampLit, lampGold, rankUp }
+enum HmCelebrationKind {
+  lampLit(HmMood.cheer),
+  lampGold(HmMood.fired),
+  rankUp(HmMood.fired),
+  mockFinished(HmMood.cheer),
+  weeklyGoal(HmMood.cheer),
+  referral(HmMood.wow),
+  chest(HmMood.wow),
+  trophy(HmMood.wink);
+
+  const HmCelebrationKind(this.mood);
+
+  /// Mey's mood for this win (plan v2 section 5 mascot table).
+  final HmMood mood;
+}
 
 /// A short burst of confetti and a title card: at most 1.2 s ([HmMotion.celebration]), skippable
 /// with one tap, then it closes by itself (§10.4).
@@ -23,6 +40,7 @@ abstract final class HmCelebration {
     String? subtitle,
   }) async {
     if (!enabled(context)) return false;
+    unawaited(HapticFeedback.mediumImpact());
     await showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -98,13 +116,12 @@ class _HmCelebrationViewState extends State<HmCelebrationView>
   Widget build(BuildContext context) {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
-    final (icon, accent) = switch (widget.kind) {
-      HmCelebrationKind.lampLit => (
-        Icons.local_fire_department_rounded,
-        p.flame,
-      ),
-      HmCelebrationKind.lampGold => (Icons.workspace_premium_rounded, p.gold),
-      HmCelebrationKind.rankUp => (Icons.military_tech_rounded, p.gold),
+    final accent = switch (widget.kind) {
+      HmCelebrationKind.lampLit => p.flame,
+      HmCelebrationKind.mockFinished ||
+      HmCelebrationKind.weeklyGoal => p.success,
+      HmCelebrationKind.referral => p.blue,
+      _ => p.gold,
     };
     return Semantics(
       liveRegion: true,
@@ -159,20 +176,17 @@ class _HmCelebrationViewState extends State<HmCelebrationView>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Container(
-                                width: 88,
-                                height: 88,
+                                width: 112,
+                                height: 112,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: Color.alphaBlend(
-                                    accent.withValues(alpha: 0.25),
+                                    accent.withValues(alpha: 0.22),
                                     p.surface,
                                   ),
-                                  border: Border.all(
-                                    color: p.outline,
-                                    width: HmBauhaus.stroke,
-                                  ),
                                 ),
-                                child: Icon(icon, size: 56, color: accent),
+                                alignment: Alignment.center,
+                                child: HmMey(widget.kind.mood.pic, size: 96),
                               ),
                               const SizedBox(height: HmSpace.lg),
                               Text(

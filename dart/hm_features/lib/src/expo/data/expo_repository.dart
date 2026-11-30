@@ -17,6 +17,15 @@ abstract interface class ExpoRepository {
 
   Future<StickerCode> myStickerCode();
 
+  /// The stall checklist (D-2026-11-30-10). The server issues the code here once both steps are done.
+  Future<ExpoChecklist> checklist();
+
+  /// Posts the passed result to the feed, with an optional own [line]; returns the new checklist.
+  Future<ExpoChecklist> shareResult({
+    String? line,
+    required String idempotencyKey,
+  });
+
   String newIdempotencyKey();
 }
 
@@ -47,6 +56,18 @@ class ApiExpoRepository implements ExpoRepository {
   @override
   Future<StickerCode> myStickerCode() async =>
       ExpoJson.sticker(await _api.getMyStickerCode());
+
+  @override
+  Future<ExpoChecklist> checklist() async =>
+      parseExpoChecklist(await _api.getExpoChecklist());
+
+  @override
+  Future<ExpoChecklist> shareResult({
+    String? line,
+    required String idempotencyKey,
+  }) async => parseExpoChecklist(
+    await _api.shareExpoResult(line: line, idempotencyKey: idempotencyKey),
+  );
 
   @override
   String newIdempotencyKey() => _api.newIdempotencyKey();

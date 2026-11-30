@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../tracks/application/tracks_provider.dart';
+
 import '../../common/ports.dart';
 import '../../progress/application/progress_controller.dart';
 import '../../study_map/application/study_providers.dart';
 import '../application/profile_controller.dart';
+import '../../guardian/presentation/guardian_screens.dart';
 import 'name_screen.dart';
 
 /// Profile (§10.5). Phase 1: who you are, Calm Mode, log out, log out of all devices, delete account.
@@ -129,12 +132,7 @@ class ProfileTab extends ConsumerWidget {
         final name = (user.nickname ?? '').trim().isNotEmpty
             ? user.nickname!.trim()
             : (user.isGuest ? 'Guest' : 'Add your name');
-        final examName = switch (exam) {
-          'tnpsc-group-4' => 'Group 4',
-          'tnpsc-group-2' || 'tnpsc-group-2a' => 'Group 2/2A',
-          'tnpsc-group-1' => 'Group 1',
-          _ => null,
-        };
+        final examTitle = exam == null ? null : examName(exam);
         final header = HmCard(
           key: const Key('profile-header'),
           child: Row(
@@ -160,7 +158,7 @@ class ProfileTab extends ConsumerWidget {
                     ),
                     Text(
                       [
-                        ?examName,
+                        ?examTitle,
                         if (progress != null) 'Level ${progress.level}',
                       ].join(' · '),
                       style: text.bodyLarge,
@@ -278,6 +276,17 @@ class ProfileTab extends ConsumerWidget {
                   MaterialPageRoute<void>(builder: (_) => const NameScreen()),
                 ),
               ),
+              if (user.email case final guardianEmail?)
+                _MenuRow(
+                  key: const Key('profile-guardian'),
+                  icon: Icons.family_restroom_rounded,
+                  label: 'Parent or guardian',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => GuardianHomeScreen(email: guardianEmail),
+                    ),
+                  ),
+                ),
               for (final (key, label, icon, onTap) in _links)
                 _MenuRow(key: Key(key), icon: icon, label: label, onTap: onTap),
               if (onOpenLeaderboard != null)
@@ -602,8 +611,8 @@ class DeleteAccountScreen extends ConsumerWidget {
     final state = ref.watch(deleteAccountProvider);
     final c = ref.read(deleteAccountProvider.notifier);
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Delete account')),
+    return HmScreen(
+      title: 'Delete account',
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: switch (state.step) {
@@ -790,8 +799,8 @@ class _SaveProgressScreenState extends ConsumerState<SaveProgressScreen> {
     final state = ref.watch(saveProgressProvider);
     final c = ref.read(saveProgressProvider.notifier);
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Save your progress')),
+    return HmScreen(
+      title: 'Save your progress',
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: switch (state.step) {

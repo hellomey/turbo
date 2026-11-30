@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 import { createCipheriv, randomBytes, randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { generate } from "otplib";
@@ -100,7 +100,7 @@ describe("auth: OTP verify", () => {
     expect(session.expiresAt.getTime() - h.clock.now().getTime()).toBe(60 * 24 * 3600_000);
     expect(new Date(res.tokens.accessTokenExpiresAt).getTime() - h.clock.now().getTime()).toBe(15 * 60_000);
     const ctx = await h.auth.verifyAccessToken(res.tokens.accessToken);
-    expect(ctx).toEqual({ userId: user.id, sessionId: session.id, roles: ["ASPIRANT"], isDesk: false, deviceId: session.deviceId });
+    expect(ctx).toEqual({ userId: user.id, sessionId: session.id, roles: ["ASPIRANT"], isDesk: false, deviceId: session.deviceId, isMinor: false, profileRequired: true });
   });
 
   it("second sign-in is not a new user and does not grant again", async () => {
@@ -276,6 +276,7 @@ describe("auth: refresh rotation", () => {
     const h = identityHarness();
     const s = await signIn(h);
     const next = await h.auth.refresh(s.tokens.refreshToken, ACTOR);
+    h.clock.advanceMinutes(3);
     await expect(h.auth.refresh(s.tokens.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
     await expect(h.auth.refresh(next.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
     expect(await h.auth.verifyAccessToken(next.accessToken)).toBeNull();
@@ -286,15 +287,36 @@ describe("auth: refresh rotation", () => {
     expect(JSON.stringify(audit)).not.toContain(s.tokens.refreshToken);
   });
 
-  it("a concurrent second use of the same token is treated as reuse", async () => {
+  it("a concurrent second use of the same token gets its own fresh pair; the session stays", async () => {
     const h = identityHarness();
     const s = await signIn(h);
-    const tok = [...h.mem.tokens.values()][0]!;
     const realMark = h.mem.repos.refreshTokens.markUsed;
     h.mem.repos.refreshTokens.markUsed = async () => false;
-    await expect(h.auth.refresh(s.tokens.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
+    const pair = await h.auth.refresh(s.tokens.refreshToken, ACTOR);
     h.mem.repos.refreshTokens.markUsed = realMark;
-    expect(tok).toBeDefined();
+    expect(await h.auth.verifyAccessToken(pair.accessToken)).not.toBeNull();
+    expect([...h.mem.sessions.values()][0]!.revokedAt).toBeFalsy();
+  });
+
+  it("a retry with the just-used token inside the grace window keeps the user signed in", async () => {
+    const h = identityHarness();
+    const s = await signIn(h);
+    await h.auth.refresh(s.tokens.refreshToken, ACTOR); // reply lost on the way back
+    h.clock.advanceMinutes(1);
+    const retry = await h.auth.refresh(s.tokens.refreshToken, ACTOR);
+    expect(await h.auth.verifyAccessToken(retry.accessToken)).not.toBeNull();
+    expect(await h.auth.refresh(retry.refreshToken, ACTOR)).toBeDefined();
+    expect(h.auditRows.some((a) => a.action === "auth.session_revoked")).toBe(false);
+  });
+
+  it("a just-used token replayed again and again inside the grace window cannot mint unlimited tokens", async () => {
+    const h = identityHarness();
+    const s = await signIn(h);
+    h.clock.advanceMinutes(5);
+    await h.auth.refresh(s.tokens.refreshToken, ACTOR); // normal rotation
+    await h.auth.refresh(s.tokens.refreshToken, ACTOR); // a retry
+    await h.auth.refresh(s.tokens.refreshToken, ACTOR); // a second retry
+    await expect(h.auth.refresh(s.tokens.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
     expect([...h.mem.sessions.values()][0]!.revokedReason).toBe("token_reuse");
   });
 

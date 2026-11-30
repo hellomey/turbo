@@ -8,6 +8,7 @@ import {
   barValues,
   buildReportBody,
   createReadinessModule,
+  dueWeek,
   istWeekOf,
   labelFor,
   pct,
@@ -29,6 +30,9 @@ class MemRepo implements ReadinessRepository {
   seq = 0;
   async upsertSnapshot(s: SnapshotRow) {
     this.snaps.set(`${s.userId}|${s.examCode}|${s.istDay}`, s);
+  }
+  async hasSnapshot(userId: string, examCode: string, istDay: string) {
+    return this.snaps.has(`${userId}|${examCode}|${istDay}`);
   }
   async snapshotsBetween(userId: string, examCode: string, from: string, to: string) {
     return [...this.snaps.values()].filter((s) => s.userId === userId && s.examCode === examCode && s.istDay >= from && s.istDay <= to).sort((a, b) => a.istDay.localeCompare(b.istDay));
@@ -333,13 +337,38 @@ describe("Sunday Report (invariants 7, 8)", () => {
       { examCode: "tnpsc-group-4", score: 1, max: 2, startedAt: "2026-10-30T04:30:00.000Z" },
     ] });
     const first = await api.buildSundayReports(async (userId) => void pushed.push(userId));
-    expect(first).toEqual({ weekStart: "2026-11-02", users: 3, created: 2, existing: 0, failed: 1 });
+    expect(first).toEqual({ weekStart: "2026-11-02", users: 3, created: 2, existing: 0, failed: 1, done: true });
     const again = await api.buildSundayReports(async (userId) => void pushed.push(userId));
-    expect(again).toEqual({ weekStart: "2026-11-02", users: 3, created: 0, existing: 2, failed: 1 });
+    expect(again).toEqual({ weekStart: "2026-11-02", users: 3, created: 0, existing: 2, failed: 1, done: true });
     expect(pushed).toEqual([U, "0199f5a0-0000-7000-8000-00000000a003"]);
     const mine = repo.reports.find((r) => r.userId === U);
     expect(mine?.tier).toBe("full");
     expect(mine?.body).toMatchObject({ lampsLit: 4, steadyEarned: 3, goldEarned: 1, relit: 2, questionsAnswered: 40, accuracyPct: 75, mocksTaken: 1, studyMinutes: 95 });
+  });
+
+  it("stops after a budget of new reports so one job call stays short; the next call carries on", async () => {
+    const { api } = world({ activeUsers: [U, OTHER] });
+    expect(await api.buildSundayReports(undefined, { maxCreated: 1 })).toMatchObject({ created: 1, done: false });
+    expect(await api.buildSundayReports(undefined, { maxCreated: 1 })).toMatchObject({ created: 1, existing: 1, done: false });
+    expect(await api.buildSundayReports(undefined, { maxCreated: 1 })).toMatchObject({ created: 0, existing: 2, done: true });
+  });
+
+  it("snapshot job: one meter row per active learner and exam per IST day; rerun writes nothing; failures counted", async () => {
+    const A3 = "0199f5a0-0000-7000-8000-00000000a003";
+    const { api, repo, clock } = world({ activeUsers: [U, OTHER, A3], failUser: OTHER, rings: lit(3) });
+    const first = await api.snapshotAll();
+    expect(first).toEqual({ istDay: "2026-11-08", users: 3, written: 2, existing: 0, failed: 1, done: true });
+    expect([...repo.snaps.keys()].sort()).toEqual([`${U}|tnpsc-group-4|2026-11-08`, `${A3}|tnpsc-group-4|2026-11-08`].sort());
+    expect(await api.snapshotAll()).toMatchObject({ written: 0, existing: 2, failed: 1 });
+    clock.advanceDays(1);
+    expect(await api.snapshotAll()).toMatchObject({ istDay: "2026-11-09", written: 2, existing: 0 });
+  });
+
+  it("snapshot job stops at its budget and the next call carries on", async () => {
+    const { api } = world({ activeUsers: [U, OTHER], rings: lit(2) });
+    expect(await api.snapshotAll({ maxWritten: 1 })).toMatchObject({ written: 1, done: false });
+    expect(await api.snapshotAll({ maxWritten: 1 })).toMatchObject({ written: 1, existing: 1, done: false });
+    expect(await api.snapshotAll({ maxWritten: 1 })).toMatchObject({ written: 0, existing: 2, done: true });
   });
 
   it("list (owner, newest first, cursor) and get (owner only, SundayReport shape)", async () => {
@@ -360,5 +389,19 @@ describe("Sunday Report (invariants 7, 8)", () => {
     expect(SundayReport.parse(r).nextWeek).toBeNull();
     await expect(api.getReport(OTHER, id)).rejects.toMatchObject({ code: "REPORT_NOT_FOUND" });
     await expect(api.getReport(U, "0199f5a0-0000-7000-8000-0000000fffff")).rejects.toMatchObject({ code: "REPORT_NOT_FOUND" });
+  });
+
+  it("due week: this week from Sunday 08:00 IST, otherwise last week", () => {
+    expect(dueWeek(new Date("2026-11-08T02:30:00.000Z")).weekStart).toBe("2026-11-02"); // Sun 08:00 IST
+    expect(dueWeek(new Date("2026-11-08T02:29:00.000Z")).weekStart).toBe("2026-10-26"); // Sun 07:59 IST
+    expect(dueWeek(new Date("2026-11-11T06:00:00.000Z")).weekStart).toBe("2026-11-02"); // Wednesday
+  });
+
+  it("opening the list builds the due report once, without the scheduled job", async () => {
+    const { api, repo } = world({ activeUsers: [U] });
+    const first = await api.listReports(U, { limit: 5 });
+    expect(first.items.map((i) => i.weekStart)).toEqual(["2026-11-02"]);
+    await api.listReports(U, { limit: 5 });
+    expect(repo.reports).toHaveLength(1);
   });
 });

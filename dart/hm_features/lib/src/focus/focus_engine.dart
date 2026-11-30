@@ -139,3 +139,11 @@ String hoursText(int seconds) {
   if (m < 60) return '${m}m';
   return '${m ~/ 60}h ${m % 60}m';
 }
+
+/// "45 min", "1 h 30 min": for the words of a shared study log.
+String minutesWords(int seconds) {
+  final m = seconds ~/ 60;
+  if (m < 60) return '$m min';
+  final rest = m % 60;
+  return rest == 0 ? '${m ~/ 60} h' : '${m ~/ 60} h $rest min';
+}

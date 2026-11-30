@@ -43,6 +43,12 @@ async function signIn(email: string): Promise<string> {
   return res.json().tokens.accessToken as string;
 }
 
+/** Saves an adult date of birth: rankings and similar routes stay closed (PROFILE_REQUIRED) until the 18+ check runs. */
+async function saveAdultProfile(token: string): Promise<void> {
+  const body = { dateOfBirth: "1998-06-15", qualification: "degree", community: "BC", pstm: false, specialCategories: [] };
+  expect((await call("PUT", "/v1/me/profile", { token, body })).statusCode).toBe(200);
+}
+
 beforeAll(async () => {
   pg = await startPostgres();
   prisma = createPrismaClient(pg.url);
@@ -154,6 +160,7 @@ describe("Exam Hall over HTTP", () => {
     expect((await call("GET", "/v1/state-mock-sunday")).statusCode).toBe(400);
 
     const token = await signIn("hall-c@example.com");
+    await saveAdultProfile(token);
     const mockId = (await call("GET", "/v1/mocks?examCode=tnpsc-group-4", { token })).json().items[0].id as string;
     const rank = await call("GET", `/v1/mocks/${mockId}/statewide-rank`, { token });
     expect(rank.statusCode).toBe(409);

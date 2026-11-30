@@ -79,6 +79,50 @@ class PracticeApi {
     return null;
   }
 
+  /// Questions I answered and my accuracy for each of the last 8 weeks (IST, Monday start).
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getPracticeTrendWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/practice/trend';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Questions I answered and my accuracy for each of the last 8 weeks (IST, Monday start).
+  Future<PracticeTrend?> getPracticeTrend() async {
+    final response = await getPracticeTrendWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PracticeTrend',) as PracticeTrend;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'GET /v1/me/practice/usage' operation and returns the [Response].
   Future<Response> getPracticeUsageWithHttpInfo() async {
     // ignore: prefer_const_declarations

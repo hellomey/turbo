@@ -45,7 +45,10 @@ class OtpDeskChallengeOutcome extends OtpVerifyOutcome {
 /// Contract `OtpPurpose`.
 enum OtpPurpose {
   login('login'),
-  deleteAccount('delete_account');
+  deleteAccount('delete_account'),
+
+  /// A guardian confirms an action on a child's account (plan v2 Phase 7).
+  guardianAction('guardian_action');
 
   const OtpPurpose(this.wire);
   final String wire;
@@ -67,6 +70,7 @@ class MeInfo {
     required this.roles,
     this.isGuest = false,
     this.nickname,
+    this.avatarId,
     this.liteMode,
     this.hasProfile = false,
     this.deletionScheduledFor,
@@ -80,6 +84,9 @@ class MeInfo {
   /// Trying HeyMey without an email (guest mode). "Save your progress" signs in with email.
   final bool isGuest;
   final String? nickname;
+
+  /// Built-in avatar 1-12 saved on the account; null = initial.
+  final int? avatarId;
   final bool calmMode;
 
   /// null = automatic.
@@ -93,6 +100,7 @@ class MeInfo {
     email: json['email'] as String?,
     isGuest: json['isGuest'] == true,
     nickname: json['nickname'] as String?,
+    avatarId: (json['avatarId'] as num?)?.toInt(),
     calmMode: json['calmMode'] as bool? ?? false,
     liteMode: json['liteMode'] as bool?,
     hasProfile: json['profile'] != null,
@@ -149,8 +157,8 @@ class ProfileAnswersInput {
   const ProfileAnswersInput({
     required this.dateOfBirth,
     required this.qualification,
-    required this.community,
-    required this.pstm,
+    this.community,
+    this.pstm,
     this.degreeSubject,
     this.specialCategories = const [],
   });
@@ -159,11 +167,13 @@ class ProfileAnswersInput {
   final DateTime dateOfBirth;
   final String qualification;
   final String? degreeSubject;
-  final String community;
-  final bool pstm;
+
+  /// Tamil Nadu community; null when not asked (non-TN exams, plan v2).
+  final String? community;
+  final bool? pstm;
   final List<String> specialCategories;
 
-  Map<String, Object> toJson() {
+  Map<String, Object?> toJson() {
     String two(int n) => n.toString().padLeft(2, '0');
     final d = dateOfBirth;
     final subject = degreeSubject?.trim();
@@ -172,8 +182,8 @@ class ProfileAnswersInput {
           '${d.year.toString().padLeft(4, '0')}-${two(d.month)}-${two(d.day)}',
       'qualification': qualification,
       if (subject != null && subject.isNotEmpty) 'degreeSubject': subject,
-      'community': community,
-      'pstm': pstm,
+      'community': ?community,
+      'pstm': ?pstm,
       'specialCategories': specialCategories,
     };
   }
@@ -217,6 +227,10 @@ class HmApi {
   /// True once the server says this app version is too old (§37).
   final ValueNotifier<bool> updateRequired = ValueNotifier(false);
 
+  /// Counts PROFILE_REQUIRED answers: the account has no saved date of birth yet. The app shell listens and asks
+  /// for it (a counter, so a second refusal opens the prompt again).
+  final ValueNotifier<int> profileRequired = ValueNotifier(0);
+
   Future<bool> hasSession() async => (await _tokens.read()) != null;
 
   /// Forgets the tokens on this phone (no server call).
@@ -243,8 +257,16 @@ class HmApi {
     required String deviceId,
     required ClientPlatform platform,
     ClientKind client = ClientKind.app,
+
+    /// An under-18 whom a guardian approved: the request id and pairing secret (plan v2 Phase 7).
+    ({String requestId, String secret})? guardianPairing,
   }) async {
     final json = await _write('POST', '/v1/auth/otp/verify', {
+      if (guardianPairing != null)
+        'guardianPairing': {
+          'requestId': guardianPairing.requestId,
+          'secret': guardianPairing.secret,
+        },
       'email': email.trim(),
       'code': code,
       'deviceId': deviceId,
@@ -337,6 +359,609 @@ class HmApi {
     return when;
   }
 
+  // ------------------------------------------------------------------ billing (plan v2 Phase 1, Razorpay)
+
+  /// `GET /v1/billing/products` (contract `ProductList`).
+  Future<Map<String, dynamic>> listProducts() async =>
+      _map(await _get('/v1/billing/products'));
+
+  /// `POST /v1/billing/orders` (contract `CheckoutOrder`). The amount comes from the server.
+  Future<Map<String, dynamic>> createOrder(String productId) async => _map(
+    await _write('POST', '/v1/billing/orders', {'productId': productId}),
+  );
+
+  /// `POST /v1/billing/orders/{orderId}/verify` (contract `VerifyResult`).
+  Future<Map<String, dynamic>> verifyPayment(
+    String orderId, {
+    required String paymentId,
+    required String signature,
+  }) async => _map(
+    await _write(
+      'POST',
+      '/v1/billing/orders/${Uri.encodeComponent(orderId)}/verify',
+      {'paymentId': paymentId, 'signature': signature},
+    ),
+  );
+
+  /// `POST /v1/billing/subscriptions` (contract `SubscriptionCheckout`): an auto-renewing plan. The amount and the
+  /// mandate terms come from the server.
+  Future<Map<String, dynamic>> createSubscription(String productId) async =>
+      _map(
+        await _write('POST', '/v1/billing/subscriptions', {
+          'productId': productId,
+        }),
+      );
+
+  /// `POST /v1/billing/subscriptions/{id}/verify` (contract `SubscriptionVerifyResult`).
+  Future<Map<String, dynamic>> verifySubscription(
+    String id, {
+    required String paymentId,
+    required String signature,
+  }) async => _map(
+    await _write(
+      'POST',
+      '/v1/billing/subscriptions/${Uri.encodeComponent(id)}/verify',
+      {'paymentId': paymentId, 'signature': signature},
+    ),
+  );
+
+  /// `POST /v1/billing/subscriptions/{id}/cancel` (contract `MySubscription`): stop auto-renew in one tap.
+  Future<Map<String, dynamic>> cancelSubscription(String id) async => _map(
+    await _write(
+      'POST',
+      '/v1/billing/subscriptions/${Uri.encodeComponent(id)}/cancel',
+      null,
+    ),
+  );
+
+  /// `GET /v1/me/subscription` (contract `MySubscription`).
+  Future<Map<String, dynamic>> mySubscription() async =>
+      _map(await _get('/v1/me/subscription'));
+
+  /// `GET /v1/me/invoices` (contract `InvoiceList`).
+  Future<Map<String, dynamic>> myInvoices() async =>
+      _map(await _get('/v1/me/invoices'));
+
+  /// `POST /v1/me/invoices/{id}/link` (contract `InvoiceLink`), returned as a
+  /// full URL that opens the printable invoice in a browser for 10 minutes.
+  Future<String> invoiceUrl(String invoiceId) async {
+    final json = _map(
+      await _write(
+        'POST',
+        '/v1/me/invoices/${Uri.encodeComponent(invoiceId)}/link',
+        <String, dynamic>{},
+      ),
+    );
+    return '${config.baseUrl}${json['path']}';
+  }
+
+  /// `GET /v1/desk/payments` (contract `DeskPaymentList`). Role FINANCE or ADMIN.
+  Future<Map<String, dynamic>> deskPayments({String? status}) async => _map(
+    await _get('/v1/desk/payments${status == null ? '' : '?status=$status'}'),
+  );
+
+  /// `GET /v1/desk/billing/products` (contract `DeskProductList`). FINANCE or ADMIN.
+  Future<Map<String, dynamic>> deskProducts() async =>
+      _map(await _get('/v1/desk/billing/products'));
+
+  /// `POST /v1/desk/billing/products/{productId}` (ADMIN). Send only the
+  /// fields that change; a price change needs [confirm] = the product code.
+  Future<Map<String, dynamic>> updateDeskProduct(
+    String productId, {
+    String? title,
+    String? description,
+    int? pricePaise,
+    bool? active,
+    String? confirm,
+  }) async => _map(
+    await _write('POST', '/v1/desk/billing/products/$productId', {
+      'title': ?title,
+      'description': ?description,
+      'pricePaise': ?pricePaise,
+      'active': ?active,
+      'confirm': ?confirm,
+    }),
+  );
+
+  // ------------------------------------------------------------------ exam catalogue (plan v2 Phase 3)
+
+  /// `GET /v1/exams` (public, contract `ExamList`): every published exam with its category.
+  Future<List<Map<String, dynamic>>> listExams() async =>
+      _items(await _get('/v1/exams'));
+
+  /// `GET /v1/desk/tracks` (contract `DeskTrackList`). OPS or ADMIN.
+  Future<Map<String, dynamic>> deskTracks() async =>
+      _map(await _get('/v1/desk/tracks'));
+
+  /// `PATCH /v1/desk/tracks/{code}` (contract `DeskTrack`).
+  Future<Map<String, dynamic>> updateDeskTrack(
+    String code,
+    Map<String, Object?> patch,
+  ) async => _map(
+    await _write(
+      'PATCH',
+      '/v1/desk/tracks/${Uri.encodeComponent(code)}',
+      patch,
+    ),
+  );
+
+  // ------------------------------------------------------------------ feed (plan v2 Phase 2)
+
+  /// `GET /v1/feed?tab=for_you|mates` (contract `FeedPage`).
+  Future<Map<String, dynamic>> feed(String tab, {String? cursor}) async => _map(
+    await _get(
+      '/v1/feed?${Uri(queryParameters: {'tab': tab, 'cursor': ?cursor}).query}',
+    ),
+  );
+
+  /// `POST /v1/posts` (contract `FeedPost`). kind: text | doubt | question.
+  Future<Map<String, dynamic>> createPost(String kind, String body) async =>
+      _map(await _write('POST', '/v1/posts', {'kind': kind, 'body': body}));
+
+  /// `POST /v1/posts/share`: a real study moment the learner chose to share.
+  Future<Map<String, dynamic>> sharePost(String kind, String body) async =>
+      _map(
+        await _write('POST', '/v1/posts/share', {'kind': kind, 'body': body}),
+      );
+
+  // ------------------------------------------------------------------ guardians (plan v2 Phase 7)
+
+  /// `GET /v1/guardian/notice` (contract `GuardianNotice`): the text a guardian reads before approving.
+  Future<Map<String, dynamic>> guardianNotice() async =>
+      _map(await _get('/v1/guardian/notice'));
+
+  /// `POST /v1/guardian/requests` (contract `GuardianRequestCreated`): a 13 to 17 year old asks a guardian to approve.
+  /// Errors: UNDER_13 (waitlist), NOT_A_MINOR, EMAIL_NOT_ALLOWED, RATE_LIMITED.
+  Future<Map<String, dynamic>> createGuardianRequest({
+    required String dateOfBirth,
+    required String guardianEmail,
+  }) async => _map(
+    await _write('POST', '/v1/guardian/requests', {
+      'dateOfBirth': dateOfBirth,
+      'guardianEmail': guardianEmail.trim(),
+    }),
+  );
+
+  /// `GET /v1/guardian/requests/status` (contract `GuardianRequestStatus`): pending, approved or expired.
+  Future<Map<String, dynamic>> guardianRequestStatus({
+    required String requestId,
+    required String secret,
+  }) async => _map(
+    await _call(
+      'GET',
+      '/v1/guardian/requests/status',
+      headers: {'x-guardian-pairing': '$requestId.$secret'},
+    ),
+  );
+
+  /// `POST /v1/guardian/approve`: the signed-in guardian approves with the emailed code.
+  Future<void> approveGuardianRequest({
+    required String code,
+    required String noticeVersion,
+  }) async => _write('POST', '/v1/guardian/approve', {
+    'code': code,
+    'noticeVersion': noticeVersion,
+    'confirmAdultGuardian': true,
+  });
+
+  /// `POST /v1/guardian/decline`: the guardian says no; the pending request is erased.
+  Future<void> declineGuardianRequest(String code) =>
+      _write('POST', '/v1/guardian/decline', {'code': code});
+
+  /// `GET /v1/guardian/children` (contract `GuardianChildList`).
+  Future<Map<String, dynamic>> guardianChildren() async =>
+      _map(await _get('/v1/guardian/children'));
+
+  /// `GET /v1/guardian/children/{id}/summary` (contract `GuardianChildSummary`).
+  Future<Map<String, dynamic>> guardianChildSummary(String childId) async =>
+      _map(
+        await _get(
+          '/v1/guardian/children/${Uri.encodeComponent(childId)}/summary',
+        ),
+      );
+
+  Future<Map<String, dynamic>> pauseGuardianChild(String childId) async => _map(
+    await _write(
+      'POST',
+      '/v1/guardian/children/${Uri.encodeComponent(childId)}/pause',
+      null,
+    ),
+  );
+
+  Future<Map<String, dynamic>> resumeGuardianChild(String childId) async =>
+      _map(
+        await _write(
+          'POST',
+          '/v1/guardian/children/${Uri.encodeComponent(childId)}/resume',
+          null,
+        ),
+      );
+
+  /// `POST /v1/guardian/children/{id}/delete`: withdraw consent and delete. [code] comes by email
+  /// (request it with `requestOtp(email, purpose: OtpPurpose.guardianAction)`).
+  Future<DateTime> deleteGuardianChild(String childId, String code) async {
+    final map = _map(
+      await _write(
+        'POST',
+        '/v1/guardian/children/${Uri.encodeComponent(childId)}/delete',
+        {'code': code},
+      ),
+    );
+    final when = DateTime.tryParse('${map['deletionScheduledFor']}');
+    if (when == null) throw _unknown;
+    return when;
+  }
+
+  /// `GET /v1/me/guardian` (contract `MyGuardian`): for an under-18 account.
+  Future<Map<String, dynamic>> myGuardian() async =>
+      _map(await _get('/v1/me/guardian'));
+
+  /// `GET /v1/desk/guardian/{childId}` (contract `DeskGuardianLink`): Support sees the link state.
+  Future<Map<String, dynamic>> deskGuardianLink(String childId) async =>
+      _map(await _get('/v1/desk/guardian/${Uri.encodeComponent(childId)}'));
+
+  /// `POST /v1/desk/guardian/{childId}/revoke`: audited with [reason].
+  Future<Map<String, dynamic>> deskGuardianRevoke(
+    String childId,
+    String reason,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/guardian/${Uri.encodeComponent(childId)}/revoke',
+      {'reason': reason},
+    ),
+  );
+
+  // ------------------------------------------------------------------ referrals (plan v2 Phase 4)
+
+  /// `GET /v1/me/referral` (contract `MyReferral`): my invite code, link and how my invites are going.
+  Future<Map<String, dynamic>> myReferral() async =>
+      _map(await _get('/v1/me/referral'));
+
+  /// `POST /v1/referrals/claim` (contract `ClaimReferralResult`): use a friend's invite code once.
+  Future<Map<String, dynamic>> claimReferral(String code) async =>
+      _map(await _write('POST', '/v1/referrals/claim', {'code': code}));
+
+  // ------------------------------------------------------------------ cam study rooms (ADR 0016)
+
+  /// `GET /v1/rooms` (contract `RoomList`): open rooms of my squads and rooms I started or am in.
+  Future<List<Map<String, dynamic>>> listRooms() async =>
+      _items(await _get('/v1/rooms'));
+
+  /// `POST /v1/rooms` (contract `Room`): start a room. [squadId] null = an invite-code room.
+  Future<Map<String, dynamic>> createRoom({
+    required String title,
+    required int minutes,
+    String? squadId,
+    int? maxPeople,
+  }) async => _map(
+    await _write('POST', '/v1/rooms', {
+      'title': title,
+      'minutes': minutes,
+      'squadId': ?squadId,
+      'maxPeople': ?maxPeople,
+    }),
+  );
+
+  /// `POST /v1/rooms/join` (contract `Room`): by squad room id, or by invite code.
+  Future<Map<String, dynamic>> joinRoom({
+    String? roomId,
+    String? inviteCode,
+  }) async => _map(
+    await _write('POST', '/v1/rooms/join', {
+      'roomId': ?roomId,
+      'inviteCode': ?inviteCode,
+    }),
+  );
+
+  /// `GET /v1/rooms/{roomId}` (contract `RoomState`): people connected now, the timer and ICE servers.
+  Future<Map<String, dynamic>> roomState(String roomId) async =>
+      _map(await _get('/v1/rooms/${Uri.encodeComponent(roomId)}'));
+
+  /// `GET /v1/rooms/{roomId}/signals` (contract `RoomSignalList`): my unread signalling messages.
+  Future<Map<String, dynamic>> roomSignals(String roomId) async =>
+      _map(await _get('/v1/rooms/${Uri.encodeComponent(roomId)}/signals'));
+
+  /// `POST /v1/rooms/{roomId}/signals`: an offer, answer, ICE candidate or bye to one person.
+  Future<void> sendRoomSignal(
+    String roomId, {
+    required String toUserId,
+    required String kind,
+    required String payload,
+  }) async => _write(
+    'POST',
+    '/v1/rooms/${Uri.encodeComponent(roomId)}/signals',
+    {'toUserId': toUserId, 'kind': kind, 'payload': payload},
+  );
+
+  /// `POST /v1/rooms/{roomId}/leave`.
+  Future<void> leaveRoom(String roomId) async => _write(
+    'POST',
+    '/v1/rooms/${Uri.encodeComponent(roomId)}/leave',
+    <String, dynamic>{},
+  );
+
+  /// `POST /v1/rooms/{roomId}/close`: the person who started the room ends it for everyone.
+  Future<void> closeRoom(String roomId) async => _write(
+    'POST',
+    '/v1/rooms/${Uri.encodeComponent(roomId)}/close',
+    <String, dynamic>{},
+  );
+
+  /// `POST /v1/rooms/{roomId}/remove`: the person who started the room removes someone.
+  Future<void> removeRoomPeer(String roomId, String userId) async => _write(
+    'POST',
+    '/v1/rooms/${Uri.encodeComponent(roomId)}/remove',
+    {'userId': userId},
+  );
+
+  /// `POST /v1/rooms/{roomId}/report`: report the room to moderators and leave it.
+  Future<void> reportRoom(String roomId, String reason, {String? note}) async =>
+      _write('POST', '/v1/rooms/${Uri.encodeComponent(roomId)}/report', {
+        'reason': reason,
+        'note': ?note,
+      });
+
+  // ------------------------------------------------------------------ calendar subscription feed (ADR 0016)
+
+  /// `GET /v1/me/calendar-feed` (contract `CalendarFeedStatus`).
+  Future<Map<String, dynamic>> calendarFeedStatus() async =>
+      _map(await _get('/v1/me/calendar-feed'));
+
+  /// `POST /v1/me/calendar-feed`: a new private link (replaces the old one). Returns the full https URL.
+  Future<String> createCalendarFeed() async {
+    final json = _map(
+      await _write('POST', '/v1/me/calendar-feed', <String, dynamic>{}),
+    );
+    return '${config.baseUrl}${json['path']}';
+  }
+
+  /// `POST /v1/me/calendar-feed/revoke`: turn the link off.
+  Future<void> revokeCalendarFeed() async =>
+      _write('POST', '/v1/me/calendar-feed/revoke', <String, dynamic>{});
+
+  // ------------------------------------------------------------------ institutions (plan v2 Phase 8)
+
+  /// `POST /v1/institutes/preview` (contract `InstitutePreview`): which institute a code is for and what would be shared.
+  Future<Map<String, dynamic>> previewInstituteCode(String code) async =>
+      _map(await _write('POST', '/v1/institutes/preview', {'code': code}));
+
+  /// `POST /v1/institutes/join` (contract `MyInstituteResponse`): join with consent to the notice [noticeVersion].
+  Future<Map<String, dynamic>> joinInstitute({
+    required String code,
+    required bool consent,
+    required String noticeVersion,
+  }) async => _map(
+    await _write('POST', '/v1/institutes/join', {
+      'code': code,
+      'consent': consent,
+      'noticeVersion': noticeVersion,
+    }),
+  );
+
+  /// `GET /v1/me/institute` (contract `MyInstituteResponse`): my batch and what it can see, or `institute: null`.
+  Future<Map<String, dynamic>> myInstitute() async =>
+      _map(await _get('/v1/me/institute'));
+
+  /// `POST /v1/me/institute/leave` (contract `LeaveInstituteResult`): sharing stops at once.
+  Future<Map<String, dynamic>> leaveInstitute() async =>
+      _map(await _write('POST', '/v1/me/institute/leave', null));
+
+  /// Desk: `GET /v1/desk/institutions` (contract `InstitutionList`).
+  Future<Map<String, dynamic>> deskInstitutions() async =>
+      _map(await _get('/v1/desk/institutions'));
+
+  /// Desk: `GET /v1/desk/institutions/{id}` (contract `InstitutionDetail`).
+  Future<Map<String, dynamic>> deskInstitution(String id) async =>
+      _map(await _get('/v1/desk/institutions/${Uri.encodeComponent(id)}'));
+
+  /// Desk: `POST /v1/desk/institutions` (contract `CreateInstitutionBody`), ADMIN only.
+  Future<Map<String, dynamic>> createDeskInstitution(
+    Map<String, dynamic> body,
+  ) async => _map(await _write('POST', '/v1/desk/institutions', body));
+
+  /// Desk: `POST /v1/desk/institutions/{id}` (contract `UpdateInstitutionBody`), ADMIN only.
+  Future<Map<String, dynamic>> updateDeskInstitution(
+    String id,
+    Map<String, dynamic> body,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}',
+      body,
+    ),
+  );
+
+  /// Desk: `POST /v1/desk/institutions/{id}/batches` (contract `CreateBatchBody`).
+  Future<Map<String, dynamic>> createDeskBatch(
+    String id,
+    Map<String, dynamic> body,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches',
+      body,
+    ),
+  );
+
+  /// Desk: `POST .../batches/{batchId}` (contract `UpdateBatchBody`).
+  Future<Map<String, dynamic>> updateDeskBatch(
+    String id,
+    String batchId,
+    Map<String, dynamic> body,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches/${Uri.encodeComponent(batchId)}',
+      body,
+    ),
+  );
+
+  /// Desk: `POST .../batches/{batchId}/invite`: a new invite code; the old one stops working.
+  Future<Map<String, dynamic>> rotateDeskBatchInvite(
+    String id,
+    String batchId,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches/${Uri.encodeComponent(batchId)}/invite',
+      <String, dynamic>{},
+    ),
+  );
+
+  /// Desk: `POST .../seat-plans` (contract `CreateSeatPlanBody`), ADMIN only.
+  Future<Map<String, dynamic>> createDeskSeatPlan(
+    String id,
+    Map<String, dynamic> body,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/seat-plans',
+      body,
+    ),
+  );
+
+  /// Desk: `POST .../seat-plans/{planId}/cancel`, ADMIN only.
+  Future<Map<String, dynamic>> cancelDeskSeatPlan(
+    String id,
+    String planId,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/seat-plans/${Uri.encodeComponent(planId)}/cancel',
+      null,
+    ),
+  );
+
+  /// Desk: `POST .../admins` (contract `AddInstitutionAdminBody`), ADMIN only.
+  Future<Map<String, dynamic>> addDeskInstitutionAdmin(
+    String id,
+    String email,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/admins',
+      {'email': email},
+    ),
+  );
+
+  /// Desk: `POST .../admins/{userId}/remove`, ADMIN only.
+  Future<Map<String, dynamic>> removeDeskInstitutionAdmin(
+    String id,
+    String userId,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/admins/${Uri.encodeComponent(userId)}/remove',
+      null,
+    ),
+  );
+
+  /// Desk: `POST .../seats/{seatId}/remove`.
+  Future<Map<String, dynamic>> removeDeskSeat(
+    String id,
+    String seatId,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/seats/${Uri.encodeComponent(seatId)}/remove',
+      null,
+    ),
+  );
+
+  /// Desk: `GET .../batches/{batchId}/progress` (contract `BatchProgress`): consented learners only.
+  Future<Map<String, dynamic>> deskBatchProgress(
+    String id,
+    String batchId,
+  ) async => _map(
+    await _get(
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches/${Uri.encodeComponent(batchId)}/progress',
+    ),
+  );
+
+  /// Desk: `GET .../batches/{batchId}/export` (contract `BatchProgressExport`): plain-text CSV.
+  Future<Map<String, dynamic>> exportDeskBatchProgress(
+    String id,
+    String batchId,
+  ) async => _map(
+    await _get(
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches/${Uri.encodeComponent(batchId)}/export',
+    ),
+  );
+
+  Future<Map<String, dynamic>> getPost(String id) async =>
+      _map(await _get('/v1/posts/${Uri.encodeComponent(id)}'));
+
+  Future<void> deletePost(String id) async =>
+      _write('DELETE', '/v1/posts/${Uri.encodeComponent(id)}', null);
+
+  Future<Map<String, dynamic>> likePost(String id, bool on) async => _map(
+    await _write('POST', '/v1/posts/${Uri.encodeComponent(id)}/like', {
+      'on': on,
+    }),
+  );
+
+  Future<Map<String, dynamic>> savePost(String id, bool on) async => _map(
+    await _write('POST', '/v1/posts/${Uri.encodeComponent(id)}/save', {
+      'on': on,
+    }),
+  );
+
+  Future<Map<String, dynamic>> repost(String id) async => _map(
+    await _write('POST', '/v1/posts/${Uri.encodeComponent(id)}/repost', null),
+  );
+
+  Future<Map<String, dynamic>> savedPosts({String? cursor}) async => _map(
+    await _get(
+      '/v1/me/saved-posts${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+    ),
+  );
+
+  Future<Map<String, dynamic>> comments(
+    String postId, {
+    String? cursor,
+  }) async => _map(
+    await _get(
+      '/v1/posts/${Uri.encodeComponent(postId)}/comments${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+    ),
+  );
+
+  Future<Map<String, dynamic>> addComment(String postId, String body) async =>
+      _map(
+        await _write(
+          'POST',
+          '/v1/posts/${Uri.encodeComponent(postId)}/comments',
+          {'body': body},
+        ),
+      );
+
+  Future<void> deleteComment(String id) async =>
+      _write('DELETE', '/v1/comments/${Uri.encodeComponent(id)}', null);
+
+  Future<void> reportPost({
+    required String targetKind,
+    required String targetId,
+    required String reason,
+    String? note,
+  }) async => _write('POST', '/v1/posts/report', {
+    'targetKind': targetKind,
+    'targetId': targetId,
+    'reason': reason,
+    'note': ?note,
+  });
+
+  Future<Map<String, dynamic>> follow(String userId, bool on) async => _map(
+    await _write('POST', '/v1/people/${Uri.encodeComponent(userId)}/follow', {
+      'on': on,
+    }),
+  );
+
+  Future<Map<String, dynamic>> publicProfile(String userId) async =>
+      _map(await _get('/v1/people/${Uri.encodeComponent(userId)}'));
+
+  Future<Map<String, dynamic>> search(String q) async =>
+      _map(await _get('/v1/search?q=${Uri.encodeQueryComponent(q)}'));
+
   // ------------------------------------------------------------------ users
 
   Future<MeInfo> getMe() async => MeInfo.fromJson(_map(await _get('/v1/me')));
@@ -345,9 +970,11 @@ class HmApi {
     bool? calmMode,
     bool? hideFromLeaderboards,
     String? nickname,
+    int? avatarId,
   }) async {
     final json = await _write('PATCH', '/v1/me', {
       'nickname': ?nickname,
+      'avatarId': ?avatarId,
       'calmMode': ?calmMode,
       'hideFromLeaderboards': ?hideFromLeaderboards,
     });
@@ -613,6 +1240,14 @@ class HmApi {
   Future<Map<String, dynamic>> getPracticeUsage() async =>
       _map(await _get('/v1/me/practice/usage'));
 
+  /// `GET /v1/me/practice/trend` (contract `PracticeTrend` JSON): 8 IST weeks, oldest first.
+  Future<Map<String, dynamic>> getPracticeTrend() async =>
+      _map(await _get('/v1/me/practice/trend'));
+
+  /// `GET /v1/me/mock-attempts` (contract `MockAttemptPage` JSON), newest first.
+  Future<Map<String, dynamic>> listMyMockAttempts({String? cursor}) async =>
+      _map(await _get('/v1/me/mock-attempts${_query({'cursor': cursor})}'));
+
   /// `GET /v1/me/mistakes` (contract `MistakePage` JSON).
   Future<Map<String, dynamic>> listMyMistakes({String? cursor}) async => _map(
     await _get(
@@ -782,6 +1417,14 @@ class HmApi {
   Future<Map<String, dynamic>> checkIn() async =>
       _map(await _write('POST', '/v1/me/check-in', null));
 
+  /// `GET /v1/me/chest` (contract `ChestState` JSON): today's daily chest and its odds.
+  Future<Map<String, dynamic>> getChest() async =>
+      _map(await _get('/v1/me/chest'));
+
+  /// `POST /v1/me/chest/open` (contract `ChestState` JSON). Once per IST day; Points only.
+  Future<Map<String, dynamic>> openChest() async =>
+      _map(await _write('POST', '/v1/me/chest/open', null));
+
   /// `GET /v1/leaderboard/weekly` (contract `WeeklyLeaderboard` JSON).
   Future<Map<String, dynamic>> getWeeklyLeaderboard() async =>
       _map(await _get('/v1/leaderboard/weekly'));
@@ -893,6 +1536,27 @@ class HmApi {
   Future<Map<String, dynamic>> getMyStickerCode() async =>
       _map(await _get('/v1/me/sticker-code'));
 
+  /// `GET /v1/expo/checklist` (contract `ExpoChecklist`, D-2026-11-30-10): both steps, the server-written
+  /// share text and the sticker code once both steps are done (the server issues it here).
+  Future<Map<String, dynamic>> getExpoChecklist() async =>
+      _map(await _get('/v1/expo/checklist'));
+
+  /// `POST /v1/expo/share-result` (contract `ShareExpoResultBody` -> `ExpoChecklist`): posts the passed result
+  /// to my feed with an optional own [line]. Throws `EXPO_CHALLENGE_NOT_PASSED`, `VALIDATION_FAILED` or
+  /// `FEED_RESTRICTED`.
+  Future<Map<String, dynamic>> shareExpoResult({
+    String? line,
+    String? idempotencyKey,
+  }) async => _map(
+    await _call(
+      'POST',
+      '/v1/expo/share-result',
+      body: {'line': ?line},
+      idempotent: true,
+      idempotencyKey: idempotencyKey,
+    ),
+  );
+
   /// `GET /v1/desk/admin/staff` (contract `StaffList`): everyone with a Desk role. ADMIN only.
   Future<Map<String, dynamic>> listStaff() async =>
       _map(await _get('/v1/desk/admin/staff'));
@@ -927,6 +1591,12 @@ class HmApi {
   /// `GET /v1/desk/stall` (contract `StallStats`): stall counts and this week's board. OPS, ADMIN, SUPPORT_AGENT.
   Future<Map<String, dynamic>> getStallStats() async =>
       _map(await _get('/v1/desk/stall'));
+
+  /// `GET /v1/desk/sticker-codes/{code}` (contract `StickerCodeLookup`): the code's checklist ticks and the
+  /// post by display name, before redeeming. Throws `STICKER_CODE_NOT_FOUND`.
+  Future<Map<String, dynamic>> deskLookupStickerCode(String code) async => _map(
+    await _get('/v1/desk/sticker-codes/${Uri.encodeComponent(code.trim())}'),
+  );
 
   /// `POST /v1/desk/sticker-codes/redeem` (OPS, ADMIN, SUPPORT_AGENT). Throws `STICKER_CODE_NOT_FOUND` or
   /// `STICKER_CODE_ALREADY_REDEEMED`.
@@ -1229,13 +1899,42 @@ class HmApi {
   /// `GET /v1/desk/moderation/cases`
   Future<Map<String, dynamic>> moderationCases({
     String tab = 'waiting',
+    String scope = 'all',
     int offset = 0,
     int limit = 20,
   }) async => _map(
     await _get(
-      '/v1/desk/moderation/cases${_query({'tab': tab, 'offset': offset, 'limit': limit})}',
+      '/v1/desk/moderation/cases${_query({'tab': tab, 'scope': scope, 'offset': offset, 'limit': limit})}',
     ),
   );
+
+  /// `GET /v1/desk/feed` (MODERATOR, ADMIN): newest learner posts, read-only.
+  Future<Map<String, dynamic>> deskFeed({
+    String? cursor,
+    int limit = 20,
+  }) async => _map(
+    await _get('/v1/desk/feed${_query({'cursor': cursor, 'limit': limit})}'),
+  );
+
+  /// `POST /v1/desk/feed/hide`: files and decides a moderation "hide" case. Audited.
+  Future<Map<String, dynamic>> deskFeedHide({
+    required String targetKind,
+    required String targetId,
+    required String reasonShown,
+    String? internalNote,
+  }) async => _map(
+    await _write('POST', '/v1/desk/feed/hide', {
+      'targetKind': targetKind,
+      'targetId': targetId,
+      'reasonShown': reasonShown,
+      if (internalNote != null && internalNote.trim().isNotEmpty)
+        'internalNote': internalNote.trim(),
+    }),
+  );
+
+  /// `GET /v1/desk/growth` (OPS, ADMIN): per-day counts for the last 30 days.
+  Future<Map<String, dynamic>> deskGrowth() async =>
+      _map(await _get('/v1/desk/growth'));
 
   /// `GET /v1/desk/moderation/cases/{id}`
   Future<Map<String, dynamic>> moderationCase(String id) async =>
@@ -1363,6 +2062,14 @@ class HmApi {
     {'key': key, 'on': on, 'reason': ?reason},
   );
 
+  /// `GET /v1/desk/ops/settings` (contract `SettingsList`). OPS or ADMIN.
+  Future<Map<String, dynamic>> listSettings() async =>
+      _map(await _get('/v1/desk/ops/settings'));
+
+  /// `POST /v1/desk/ops/settings` (ADMIN). [value] is an int or a String.
+  Future<void> setSetting(String key, Object value) =>
+      _write('POST', '/v1/desk/ops/settings', {'key': key, 'value': value});
+
   /// `GET /v1/desk/admin/audit` (ADMIN)
   Future<Map<String, dynamic>> searchAudit({
     String? action,
@@ -1475,6 +2182,27 @@ class HmApi {
   /// `GET /v1/squads/ranking`
   Future<Map<String, dynamic>> squadRanking() async =>
       _map(await _get('/v1/squads/ranking'));
+
+  /// `GET /v1/squads/chats` (contract `ChatInbox`): my chats, last message and unread counts.
+  Future<Map<String, dynamic>> squadChats() async =>
+      _map(await _get('/v1/squads/chats'));
+
+  /// `POST /v1/squads/{id}/read`: the chat was opened, so it is read up to now.
+  Future<void> markSquadRead(String squadId) =>
+      _write('POST', '/v1/squads/$squadId/read', null);
+
+  /// `GET /v1/rankings` (contract `Rankings`). board hours | points, period week | month,
+  /// scope exam | district | squad | all.
+  Future<Map<String, dynamic>> rankings({
+    String board = 'hours',
+    String period = 'week',
+    String scope = 'exam',
+    String? squadId,
+  }) async => _map(
+    await _get(
+      '/v1/rankings${_query({'board': board, 'period': period, 'scope': scope, 'squadId': squadId})}',
+    ),
+  );
 
   // ---------------------------------------------------------- Study Timer (BOLT-0134)
 
@@ -1593,6 +2321,7 @@ class HmApi {
   void dispose() {
     _http.close();
     updateRequired.dispose();
+    profileRequired.dispose();
   }
 
   // ------------------------------------------------------------------ plumbing
@@ -1613,7 +2342,7 @@ class HmApi {
   Future<Object?> _write(
     String method,
     String path,
-    Map<String, Object>? body,
+    Map<String, Object?>? body,
   ) => _call(method, path, body: body, idempotent: true);
 
   /// No request waits longer than this; a slow network shows "No internet connection" instead of a spinner.
@@ -1622,12 +2351,14 @@ class HmApi {
   Future<Object?> _call(
     String method,
     String path, {
-    Map<String, Object>? body,
+    Map<String, Object?>? body,
     bool idempotent = false,
     String? idempotencyKey,
+    Map<String, String>? headers,
   }) async {
     final request = http.Request(method, Uri.parse('${config.baseUrl}$path'))
       ..headers['accept'] = 'application/json';
+    if (headers != null) request.headers.addAll(headers);
     if (idempotencyKey != null) {
       request.headers[HmHttpClient.idempotencyHeader] = idempotencyKey;
     } else if (idempotent) {
@@ -1655,6 +2386,7 @@ class HmApi {
         headers: res.headers,
       );
       if (error.code == 'APP_UPDATE_REQUIRED') updateRequired.value = true;
+      if (error.code == 'PROFILE_REQUIRED') profileRequired.value++;
       throw error;
     }
     if (text.trim().isEmpty) return null;

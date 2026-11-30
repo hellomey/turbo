@@ -197,6 +197,8 @@ describe("identity API (integration)", () => {
     expect(pair.refreshToken).not.toBe(s.tokens.refreshToken);
     expect((await call("GET", "/v1/me", { token: pair.accessToken })).statusCode).toBe(200);
 
+    // Past the retry grace window (2 minutes), a reused token is theft, not a lost reply.
+    await prisma.refreshToken.updateMany({ where: { usedAt: { not: null } }, data: { usedAt: new Date(Date.now() - 10 * 60_000) } });
     const reuse = await call("POST", "/v1/auth/refresh", { body: { refreshToken: s.tokens.refreshToken } });
     expect(reuse.statusCode).toBe(401);
     expect(reuse.json().error.code).toBe("SESSION_REVOKED");

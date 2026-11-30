@@ -1,15 +1,18 @@
 # Module: `institutions`
 
-Institution licences, seats, batch analytics.
+Institutions, batches, invite codes, seat plans, seats with learner consent, consented batch progress.
 
 | | |
 |---|---|
 | Build week (blueprint §43) | 4 |
-| Coverage target (§44) | 70% |
-| Founder approval on every change | No (normal review) |
+| Coverage target (§44) | 80% |
+| Founder approval on every change | Yes (learner personal data) |
 
 ## Owns (tables, in `packages/db/prisma/schema/institutions.prisma`)
 - Institution
+- InstitutionAdmin
+- BatchInvite
+- SeatPlan
 - Seat
 - Batch
 
@@ -21,8 +24,9 @@ Institution licences, seats, batch analytics.
 
 ## May depend on (public `index.ts` only)
 - `users`
-- `exam-hall`
-- `readiness`
+- `billing`
+- `roles`
+- `exams`
 - `audit`
 
 ## Publishes domain events

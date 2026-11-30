@@ -1,14 +1,14 @@
-/// HeyMey Desk feature modules (Support, Moderation, Review, Ops, Admin, Institution, Studio, Partner). NEVER a dependency of apps/mobile.
+/// HeyMey Desk feature modules (Support, Moderation, Review, Ops, Growth, Admin, Institution, Studio). NEVER a dependency of apps/mobile.
 library;
 
 export 'src/desk_support/desk_support.dart';
 export 'src/desk_moderation/desk_moderation.dart';
 export 'src/desk_review/desk_review.dart';
 export 'src/desk_ops/desk_ops.dart';
+export 'src/desk_growth/desk_growth.dart';
 export 'src/desk_admin/desk_admin.dart';
 export 'src/desk_institution/desk_institution.dart';
 export 'src/desk_studio/desk_studio.dart';
-export 'src/desk_partner/desk_partner.dart';
 
 export 'src/home/presentation/desk_home.dart';
 export 'src/home/presentation/desk_dashboard.dart';

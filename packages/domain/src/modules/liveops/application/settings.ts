@@ -1,0 +1,126 @@
+/**
+ * Runtime settings (plan v2: "no static business values"). Only keys listed here exist: Desk cannot invent one, so no
+ * setting can turn a game or referral prize into Sparks (money/game firewall). Every change is ADMIN-only and audited.
+ * Defaults match the fallbacks the owning modules use in code.
+ */
+import type { AuditApi } from "../../audit/index.js";
+import { DomainError, type Actor, type Clock, type SettingsPort } from "../../../shared/index.js";
+
+export type SettingDef =
+  | { kind: "int"; description: string; default: number; min: number; max: number }
+  | { kind: "text"; description: string; default: string; maxLength: number };
+
+export const KNOWN_SETTINGS: Record<string, SettingDef> = {
+  "referrals.reward_points": { kind: "int", description: "Points each side gets when an invited friend qualifies.", default: 100, min: 0, max: 1000 },
+  "referrals.days_to_qualify": { kind: "int", description: "Different study days the friend needs before both sides are rewarded.", default: 3, min: 1, max: 30 },
+  "referrals.monthly_cap": { kind: "int", description: "Rewarded invites per learner per month.", default: 20, min: 0, max: 200 },
+  "referrals.claim_window_days": { kind: "int", description: "Days after joining in which a friend can still use an invite code.", default: 14, min: 1, max: 90 },
+  "economy.check_in_points": { kind: "int", description: "Points for the daily check-in.", default: 10, min: 0, max: 100 },
+  "economy.check_in_xp": { kind: "int", description: "XP for the daily check-in.", default: 5, min: 0, max: 100 },
+  "chest.odds": { kind: "text", description: "Daily chest prizes as JSON, e.g. [{\"points\":5,\"weight\":50}]. Points only (1-100 each); a bad value falls back to the default.", default: '[{"points":5,"weight":50},{"points":10,"weight":30},{"points":20,"weight":15},{"points":50,"weight":5}]', maxLength: 500 },
+  "feed.post_max_length": { kind: "int", description: "Longest feed post, in characters.", default: 1500, min: 200, max: 1500 },
+  "feed.comment_max_length": { kind: "int", description: "Longest feed comment, in characters.", default: 600, min: 100, max: 600 },
+  "institutions.seat_price_paise": { kind: "int", description: "Price of one institute seat for one month, in paise, GST included. Online checkout charges seats x months x this; a plan recorded by staff without a price uses seats x this. 0 keeps online purchase off and makes staff type the price.", default: 0, min: 0, max: 100_000_000 },
+  "institutions.invite_expiry_days": { kind: "int", description: "Days a new batch invite code works for.", default: 30, min: 1, max: 365 },
+  "institutions.max_seats_per_plan": { kind: "int", description: "Most seats one seat plan may hold.", default: 10000, min: 1, max: 100000 },
+  "billing.gst_note": { kind: "text", description: "The GST line shown under prices.", default: "Prices include 18% GST. You get a receipt by email and in the app.", maxLength: 300 },
+  "billing.seller_name": { kind: "text", description: "Seller name printed on GST invoices.", default: "", maxLength: 120 },
+  // Cam study rooms (ADR 0016). Free public STUN only by default; TURN is optional and blank.
+  "rooms.stun_urls": {
+    kind: "text",
+    description: "Comma separated STUN servers for cam study rooms (stun: URLs).",
+    default: "stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302,stun:stun.cloudflare.com:3478",
+    maxLength: 500,
+  },
+  "rooms.turn_url": { kind: "text", description: "Optional TURN server URLs (turn: or turns:, comma separated). Blank = none.", default: "", maxLength: 500 },
+  "rooms.turn_username": { kind: "text", description: "Optional TURN username. Blank = none.", default: "", maxLength: 200 },
+  "rooms.turn_credential": { kind: "text", description: "Optional TURN password. Shown to people in a room, so use a limited, rotating credential.", default: "", maxLength: 200 },
+  "billing.seller_gstin": { kind: "text", description: "Seller GSTIN printed on GST invoices. Empty shows [GSTIN pending].", default: "", maxLength: 15 },
+  "billing.seller_address": { kind: "text", description: "Seller registered address printed on GST invoices.", default: "", maxLength: 300 },
+  "billing.seller_state": { kind: "text", description: "Seller state. A buyer in the same state gets CGST and SGST, anyone else IGST.", default: "", maxLength: 60 },
+  "billing.sac_code": { kind: "text", description: "SAC code on invoice lines (999293 is online education).", default: "999293", maxLength: 8 },
+  "billing.autopay_enabled": { kind: "int", description: "1 lets learners start auto-renewing plans (UPI Autopay or card). 0 stops new ones; running ones are untouched.", default: 1, min: 0, max: 1 },
+  "billing.track_addon_required": { kind: "int", description: "1 makes Pro features on a 2nd or 3rd track need the extra-tracks add-on. 0: Pro covers every track. Turn on together with the add-on product.", default: 0, min: 0, max: 1 },
+  "billing.pre_debit_notice": { kind: "text", description: "Pre-debit notice text shown under auto-renewing plans.", default: "Before each auto-renew charge, your bank or UPI app sends you a pre-debit notice at least 24 hours ahead with the amount and date. Stop auto-renew here any time; the time you have paid for stays.", maxLength: 400 },
+  "institutions.max_checkout_paise": { kind: "int", description: "Most one online seat-plan checkout may charge, in paise.", default: 50000000, min: 100, max: 1000000000 },
+};
+
+export interface SettingRow {
+  key: string;
+  value: unknown;
+  updatedBy: string | null;
+  updatedAt: Date | null;
+}
+
+export interface SettingStore {
+  all(): Promise<SettingRow[]>;
+  set(key: string, value: unknown, by: string, at: Date): Promise<void>;
+}
+
+export interface SettingDeps {
+  store: SettingStore;
+  audit: AuditApi;
+  clock: Clock;
+  onChange?: () => void;
+}
+
+function valid(def: SettingDef, v: unknown): boolean {
+  if (def.kind === "int") return typeof v === "number" && Number.isInteger(v) && v >= def.min && v <= def.max;
+  return typeof v === "string" && v.trim().length > 0 && v.length <= def.maxLength;
+}
+
+export async function listSettings(d: SettingDeps) {
+  const rows = new Map((await d.store.all()).map((r) => [r.key, r]));
+  return Object.entries(KNOWN_SETTINGS).map(([key, def]) => {
+    const row = rows.get(key);
+    return {
+      key,
+      ...def,
+      value: row && valid(def, row.value) ? (row.value as number | string) : def.default,
+      updatedBy: row?.updatedBy ?? null,
+      updatedAt: row?.updatedAt ?? null,
+    };
+  });
+}
+
+export async function setSetting(d: SettingDeps, actor: Actor, key: string, value: unknown) {
+  if (actor.role !== "ADMIN" || !actor.userId) throw new DomainError("FORBIDDEN");
+  const def = KNOWN_SETTINGS[key];
+  if (!def) throw new DomainError("NOT_FOUND");
+  const v = typeof value === "string" ? value.trim() : value;
+  if (!valid(def, v)) throw new DomainError("VALIDATION_FAILED", { field: "value" });
+  const before = (await listSettings(d)).find((s) => s.key === key)?.value;
+  await d.store.set(key, v, actor.userId, d.clock.now());
+  d.onChange?.();
+  await d.audit.record({ actor, action: "setting.set", target: `setting:${key}`, before: { value: before }, after: { value: v } });
+  return { key, value: v as number | string };
+}
+
+const CACHE_MS = 60_000;
+
+/** The port other modules read through. One query per instance per minute; a failed read serves the fallback. */
+export function createSettingsReader(d: { store: SettingStore; clock: Clock }): SettingsPort & { invalidate(): void } {
+  let cache: { at: number; values: Map<string, unknown> } | null = null;
+  const values = async () => {
+    const now = d.clock.now().getTime();
+    if (!cache || now - cache.at >= CACHE_MS) {
+      try {
+        cache = { at: now, values: new Map((await d.store.all()).map((r) => [r.key, r.value])) };
+      } catch {
+        return new Map<string, unknown>();
+      }
+    }
+    return cache.values;
+  };
+  return {
+    int: async (key, fallback) => {
+      const v = (await values()).get(key);
+      return typeof v === "number" && Number.isInteger(v) ? v : fallback;
+    },
+    text: async (key, fallback) => {
+      const v = (await values()).get(key);
+      return typeof v === "string" && v.trim() ? v : fallback;
+    },
+    invalidate: () => void (cache = null),
+  };
+}

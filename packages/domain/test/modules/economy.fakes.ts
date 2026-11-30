@@ -5,7 +5,7 @@ const istDay = (d: Date) => new Date(d.getTime() + 330 * 60_000).toISOString().s
 /** In-memory EconomyRepository with the same uniqueness rules as the Prisma adapter. */
 export class FakeEconomyRepo implements EconomyRepository {
   xp: { userId: string; amount: number; reason: string; sourceKey: string; at: Date }[] = [];
-  points: { userId: string; delta: number; reason: string; key: string }[] = [];
+  points: { userId: string; delta: number; reason: string; key: string; at?: Date }[] = [];
   trophies: { userId: string; code: string; earnedAt: Date }[] = [];
   optIns = new Map<string, boolean>();
 
@@ -24,10 +24,27 @@ export class FakeEconomyRepo implements EconomyRepository {
   async hasCheckedIn(userId: string, day: string) {
     return this.points.some((p) => p.key === `check_in:${userId}:${day}`);
   }
+  async studiedOn(userId: string, day: string) {
+    return this.xp.some((x) => x.userId === userId && x.reason !== "check_in" && istDay(x.at) === day);
+  }
+  async pointsByKey(key: string) {
+    return this.points.find((p) => p.key === key)?.delta ?? null;
+  }
   async awardPoints(a: { userId: string; delta: number; reason: string; key: string; at: Date }) {
     if (this.points.some((p) => p.key === a.key)) return false;
-    this.points.push({ userId: a.userId, delta: a.delta, reason: a.reason, key: a.key });
+    this.points.push({ userId: a.userId, delta: a.delta, reason: a.reason, key: a.key, at: a.at });
     return true;
+  }
+  async optedInUserIds() {
+    return [...this.optIns].filter(([, v]) => v).map(([k]) => k);
+  }
+  async pointsEarned(userIds: string[], from: Date, to: Date) {
+    const ids = new Set(userIds);
+    const sums = new Map<string, number>();
+    for (const p of this.points) {
+      if (ids.has(p.userId) && p.delta > 0 && p.at && p.at >= from && p.at < to) sums.set(p.userId, (sums.get(p.userId) ?? 0) + p.delta);
+    }
+    return sums;
   }
   async xpTotal(userId: string) {
     return this.xp.filter((x) => x.userId === userId).reduce((s, x) => s + x.amount, 0);

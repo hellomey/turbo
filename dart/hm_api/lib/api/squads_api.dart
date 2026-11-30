@@ -254,6 +254,65 @@ class SquadsApi {
     return null;
   }
 
+  /// Mark this squad chat read up to now (when the chat is opened).
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> markSquadReadWithHttpInfo(String squadId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/read'
+      .replaceAll('{squadId}', squadId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Mark this squad chat read up to now (when the chat is opened).
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Ok?> markSquadRead(String squadId, String idempotencyKey,) async {
+    final response = await markSquadReadWithHttpInfo(squadId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
+    
+    }
+    return null;
+  }
+
   /// Wake-up nudges I have not seen.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -468,6 +527,83 @@ class SquadsApi {
     return null;
   }
 
+  /// Study hours or Points this week or month, for my exam, district, a squad of mine, or everyone. Opted-in people only.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] board:
+  ///
+  /// * [String] period:
+  ///
+  /// * [String] scope:
+  ///
+  /// * [String] squadId:
+  Future<Response> rankingsWithHttpInfo({ String? board, String? period, String? scope, String? squadId, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/rankings';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (board != null) {
+      queryParams.addAll(_queryParams('', 'board', board));
+    }
+    if (period != null) {
+      queryParams.addAll(_queryParams('', 'period', period));
+    }
+    if (scope != null) {
+      queryParams.addAll(_queryParams('', 'scope', scope));
+    }
+    if (squadId != null) {
+      queryParams.addAll(_queryParams('', 'squadId', squadId));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Study hours or Points this week or month, for my exam, district, a squad of mine, or everyone. Opted-in people only.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] board:
+  ///
+  /// * [String] period:
+  ///
+  /// * [String] scope:
+  ///
+  /// * [String] squadId:
+  Future<Rankings?> rankings({ String? board, String? period, String? scope, String? squadId, }) async {
+    final response = await rankingsWithHttpInfo( board: board, period: period, scope: scope, squadId: squadId, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Rankings',) as Rankings;
+    
+    }
+    return null;
+  }
+
   /// Report a message to the moderators.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -643,6 +779,50 @@ class SquadsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
+    
+    }
+    return null;
+  }
+
+  /// My squad chats: last message and unread count each, newest first. Polled about once a minute.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> squadChatsWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/chats';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// My squad chats: last message and unread count each, newest first. Polled about once a minute.
+  Future<ChatInbox?> squadChats() async {
+    final response = await squadChatsWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ChatInbox',) as ChatInbox;
     
     }
     return null;

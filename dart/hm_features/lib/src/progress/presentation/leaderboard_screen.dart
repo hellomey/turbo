@@ -34,8 +34,8 @@ class LeaderboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final board = ref.watch(weeklyLeaderboardProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Leaderboard'), centerTitle: true),
+    return HmScreen(
+      title: 'Leaderboard',
       body: board.when(
         loading: () => const HmSkeletonList(label: 'Loading the leaderboard'),
         error: (e, _) => HmErrorView(

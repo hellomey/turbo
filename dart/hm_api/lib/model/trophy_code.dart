@@ -29,6 +29,7 @@ class TrophyCode {
   static const firstMock = TrophyCode._(r'first_mock');
   static const fiveStudyDays = TrophyCode._(r'five_study_days');
   static const expoChallenge = TrophyCode._(r'expo_challenge');
+  static const firstReferral = TrophyCode._(r'first_referral');
 
   /// List of all possible values in this [enum][TrophyCode].
   static const values = <TrophyCode>[
@@ -38,6 +39,7 @@ class TrophyCode {
     firstMock,
     fiveStudyDays,
     expoChallenge,
+    firstReferral,
   ];
 
   static TrophyCode? fromJson(dynamic value) => TrophyCodeTypeTransformer().decode(value);
@@ -82,6 +84,7 @@ class TrophyCodeTypeTransformer {
         case r'first_mock': return TrophyCode.firstMock;
         case r'five_study_days': return TrophyCode.fiveStudyDays;
         case r'expo_challenge': return TrophyCode.expoChallenge;
+        case r'first_referral': return TrophyCode.firstReferral;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

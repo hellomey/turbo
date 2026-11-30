@@ -14,12 +14,14 @@ Method | HTTP request | Description
 [**getExam**](ExamsApi.md#getexam) | **GET** /v1/exams/{code} | 
 [**getExamStructure**](ExamsApi.md#getexamstructure) | **GET** /v1/exams/{code}/structure | Stages, papers and marking schemes (exam-agnostic, ADR-0013). Unverified schemes say so.
 [**getMyExams**](ExamsApi.md#getmyexams) | **GET** /v1/me/exams | 
+[**listDeskTracks**](ExamsApi.md#listdesktracks) | **GET** /v1/desk/tracks | Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
 [**listExamChanges**](ExamsApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
 [**listExams**](ExamsApi.md#listexams) | **GET** /v1/exams | 
 [**listMyExamAlerts**](ExamsApi.md#listmyexamalerts) | **GET** /v1/me/exam-alerts | Human-checked Exam Alerts for the exams I follow, newest first.
 [**putMyExams**](ExamsApi.md#putmyexams) | **PUT** /v1/me/exams | 
 [**receiveSiteChange**](ExamsApi.md#receivesitechange) | **POST** /v1/webhooks/changedetection | changedetection.io site-change webhook. Stores a pending change; NOTHING is sent to users (§17.5).
 [**rejectExamChange**](ExamsApi.md#rejectexamchange) | **POST** /v1/desk/exam-changes/{changeId}/reject | 
+[**updateDeskTrack**](ExamsApi.md#updatedesktrack) | **PATCH** /v1/desk/tracks/{code} | Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.
 
 
 # **approveExamChange**
@@ -227,6 +229,49 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**UserExams**](UserExams.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listDeskTracks**
+> DeskTrackList listDeskTracks()
+
+Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ExamsApi();
+
+try {
+    final result = api_instance.listDeskTracks();
+    print(result);
+} catch (e) {
+    print('Exception when calling ExamsApi->listDeskTracks: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**DeskTrackList**](DeskTrackList.md)
 
 ### Authorization
 
@@ -507,6 +552,57 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ExamChange**](ExamChange.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **updateDeskTrack**
+> DeskTrack updateDeskTrack(code, idempotencyKey, deskTrackPatch)
+
+Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ExamsApi();
+final code = code_example; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskTrackPatch = DeskTrackPatch(); // DeskTrackPatch | 
+
+try {
+    final result = api_instance.updateDeskTrack(code, idempotencyKey, deskTrackPatch);
+    print(result);
+} catch (e) {
+    print('Exception when calling ExamsApi->updateDeskTrack: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **code** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **deskTrackPatch** | [**DeskTrackPatch**](DeskTrackPatch.md)|  | [optional] 
+
+### Return type
+
+[**DeskTrack**](DeskTrack.md)
 
 ### Authorization
 

@@ -54,11 +54,20 @@ async function viaResend(env: MailEnv, m: Message, fetchImpl: typeof fetch): Pro
  * bad credentials). Plain text only. If both fail the request fails visibly. Never logs the address or the code.
  */
 export function httpOtpMailer(env: MailEnv, fetchImpl?: typeof fetch): OtpMailer {
-  const order: Provider[] = [env.EMAIL_PROVIDER, ...(env.EMAIL_FALLBACK_PROVIDER === "none" || env.EMAIL_FALLBACK_PROVIDER === env.EMAIL_PROVIDER ? [] : [env.EMAIL_FALLBACK_PROVIDER])];
+  const plain = httpPlainMailer(env, fetchImpl);
   return {
     async send({ to, code, purpose }) {
       const { subject, text } = composeOtpEmail(purpose, code);
-      const m = { to, subject, text };
+      await plain.send({ to, subject, text });
+    },
+  };
+}
+
+/** Any plain-text message (guardian approval emails) through the same primary and fallback providers. */
+export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch): { send(m: Message): Promise<void> } {
+  const order: Provider[] = [env.EMAIL_PROVIDER, ...(env.EMAIL_FALLBACK_PROVIDER === "none" || env.EMAIL_FALLBACK_PROVIDER === env.EMAIL_PROVIDER ? [] : [env.EMAIL_FALLBACK_PROVIDER])];
+  return {
+    async send(m) {
       const doFetch = fetchImpl ?? globalThis.fetch;
       const errors: string[] = [];
       for (const p of order) {

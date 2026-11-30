@@ -33,6 +33,7 @@ import {
   PracticeAnswerBody,
   PracticeAnswerResult,
   PracticeSession,
+  PracticeTrend,
   PracticeUsage,
   PyqFacetQuery,
   PyqFacets,
@@ -57,7 +58,7 @@ import { Plan, PlanDays, PlanDaysQuery, PlanItem, PutPlanBody, TodayScreen, Upda
 import { ReadinessMeter, ReadinessQuery, ReadinessTrend, ReadinessTrendQuery, SundayReport, SundayReportPage } from "./readiness.js";
 import { AlertSettings, PushTokenAck, PutAlertSettingsBody, RegisterPushTokenBody } from "./notifications.js";
 import { SyncBatchBody, SyncBatchResult } from "./sync.js";
-import { CheckInResult, LeaderboardOptIn, LeaderboardOptInBody, MyProgress, WeeklyLeaderboard } from "./economy.js";
+import { ChestState, CheckInResult, LeaderboardOptIn, LeaderboardOptInBody, MyProgress, WeeklyLeaderboard } from "./economy.js";
 
 const json = <T extends z.ZodType>(schema: T) => ({ content: { "application/json": { schema } } });
 const err = (description: string) => ({ description, ...json(ErrorEnvelope) });
@@ -205,6 +206,13 @@ export const studyRoutes: HmRoute[] = [
     method: "get", path: "/v1/me/practice/usage", tags: ["practice"], operationId: "getPracticeUsage",
     auth: "user", idempotent: false, security: bearer,
     responses: { 200: { description: "Today's usage (IST)", ...json(PracticeUsage) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/me/practice/trend", tags: ["practice"], operationId: "getPracticeTrend",
+    auth: "user", idempotent: false, security: bearer,
+    rateLimit: perUser(300, 600),
+    summary: "Questions I answered and my accuracy for each of the last 8 weeks (IST, Monday start).",
+    responses: { 200: { description: "Trend", ...json(PracticeTrend) }, ...authErrors },
   },
   {
     method: "get", path: "/v1/me/mistakes", tags: ["practice"], operationId: "listMyMistakes",
@@ -431,6 +439,20 @@ export const studyRoutes: HmRoute[] = [
     summary: "Daily check-in, once per IST day: small XP + Points. Missing a day resets nothing.",
     request: { headers: idempotency },
     responses: { 200: { description: "Checked in (or already today)", ...json(CheckInResult) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/me/chest", tags: ["economy"], operationId: "getChest",
+    auth: "user", idempotent: false, security: bearer,
+    summary: "Today's daily chest: status and the public odds. Points only, never Sparks or money.",
+    responses: { 200: { description: "Chest", ...json(ChestState) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/me/chest/open", tags: ["economy"], operationId: "openChest",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: perUser(20, 3600),
+    summary: "Open today's chest once per IST day after a check-in or a study task. The server draws the Points from the published odds. CHEST_LOCKED before that.",
+    request: { headers: idempotency },
+    responses: { 200: { description: "Opened (or already opened today)", ...json(ChestState) }, ...authErrors },
   },
   {
     method: "get", path: "/v1/leaderboard/weekly", tags: ["economy"], operationId: "getWeeklyLeaderboard",

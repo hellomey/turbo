@@ -1,7 +1,7 @@
 import { COMMUNITIES, QUALIFICATIONS, SPECIAL_CATEGORIES, z } from "@heymey/contracts";
 import type { Exam, EligibilityRule, PrismaClient } from "@heymey/db";
 import type { ExamsRepository } from "../application/ports.js";
-import type { ExamRecord } from "../domain/exam.js";
+import { EXAM_CATEGORIES, type ExamCategory, type ExamRecord } from "../domain/exam.js";
 import type { EligibilityRuleRecord, ExamWithRule } from "../domain/eligibility.js";
 import type { ExamChoice } from "../domain/my-exams.js";
 import type { CycleRecord } from "../domain/cycle.js";
@@ -18,6 +18,9 @@ function toExamRecord(row: Exam): ExamRecord {
     level: row.level === "central" ? "central" : "state",
     minQualification: Qualification.parse(row.minQualification),
     fullPrep: row.fullPrep,
+    category: ((EXAM_CATEGORIES as readonly string[]).includes(row.category) ? row.category : "government") as ExamCategory,
+    audience: row.audience === "minor" ? "minor" : "adult",
+    sortOrder: row.sortOrder,
     description: row.description,
     stages: row.stages,
     patternMode: row.patternMode === "cbt" ? "cbt" : "omr",

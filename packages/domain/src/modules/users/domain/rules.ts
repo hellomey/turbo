@@ -23,6 +23,29 @@ export function isAdultOn(dateOfBirth: string, today: string): boolean {
   return today >= eighteenth;
 }
 
+/** Youngest age a guardian can approve (DPDP: under 13 stays on the waitlist). */
+export const MINOR_MIN_AGE_YEARS = 13;
+
+/** The 18th birthday (YYYY-MM-DD) for a date of birth. A 29 Feb birthday falls on 1 March in non-leap years. */
+export function eighteenthBirthday(dateOfBirth: string): string {
+  const y = Number(dateOfBirth.slice(0, 4)) + MIN_AGE_YEARS;
+  return `${String(y).padStart(4, "0")}${dateOfBirth.slice(4)}`;
+}
+
+/** The 13th birthday (YYYY-MM-DD) for a date of birth. */
+export function thirteenthBirthday(dateOfBirth: string): string {
+  const y = Number(dateOfBirth.slice(0, 4)) + MINOR_MIN_AGE_YEARS;
+  return `${String(y).padStart(4, "0")}${dateOfBirth.slice(4)}`;
+}
+
+/** True while `today` is before the 18th birthday stored in `minorUntil` (null = an adult account). */
+export function isMinorOn(minorUntil: string | null, today: string): boolean {
+  return minorUntil !== null && today < minorUntil;
+}
+
+/** Consent purposes a minor cannot grant: no promotion or research profiling (DPDP s.9, plan v2 section 3). */
+export const MINOR_BLOCKED_CONSENTS: readonly Purpose[] = ["offers_email", "product_research"];
+
 export function assertAdult(dateOfBirth: string, today: string): void {
   if (!isAdultOn(dateOfBirth, today)) throw new DomainError("UNDER_18");
 }

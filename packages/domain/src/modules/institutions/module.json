@@ -1,25 +1,30 @@
 {
   "name": "institutions",
-  "summary": "Institution licences, seats, batch analytics.",
+  "summary": "Institutions, batches, invite codes, seat plans, seats with learner consent, consented batch progress.",
   "owns": [
     "Institution",
-    "Seat",
-    "Batch"
+    "InstitutionAdmin",
+    "Batch",
+    "BatchInvite",
+    "SeatPlan",
+    "Seat"
   ],
   "responsibilities": [
-    "Seat activation after invoice",
-    "student invites",
-    "private institution league",
-    "batch-level analytics only (students opt in to individual visibility)"
+    "Seat plans recorded by ADMIN after invoice (or paid through billing)",
+    "Pro for a seat through the billing module, revoked on leave, removal or plan end",
+    "invite codes per batch",
+    "a learner's progress is visible to the institution only after the learner consents, and only while they stay",
+    "batch aggregates and per-learner rows with display names only"
   ],
   "dependsOn": [
     "users",
-    "exam-hall",
-    "readiness",
+    "billing",
+    "roles",
+    "exams",
     "audit"
   ],
   "publishes": [],
   "buildWeek": 4,
-  "coverageTarget": 70,
-  "founderApprovalRequired": false
+  "coverageTarget": 80,
+  "founderApprovalRequired": true
 }

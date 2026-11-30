@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { CONSENT_NOTICE, isAdultOn } from "../../src/modules/users/index.js";
@@ -47,10 +47,12 @@ describe("users: Me", () => {
       email: "u@example.com",
       isGuest: false,
       nickname: null,
+      avatarId: null,
       district: null,
       calmMode: false,
       liteMode: null,
       hideFromLeaderboards: false,
+      isMinor: false,
       profile: null,
       roles: ["ASPIRANT"],
       deletionScheduledFor: null,

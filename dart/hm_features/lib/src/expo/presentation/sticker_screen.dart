@@ -17,7 +17,6 @@ class StickerScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.hm;
     final Widget body;
     var celebrate = false;
     if (initialCode != null) {
@@ -44,20 +43,12 @@ class StickerScreen extends ConsumerWidget {
       }
     }
 
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        centerTitle: true,
-        leading: IconButton(
-          tooltip: 'Close',
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: const Text(
-          'Your sticker',
-          style: TextStyle(fontWeight: FontWeight.w900),
-        ),
+    return HmScreen(
+      title: 'Your sticker',
+      leading: IconButton(
+        tooltip: 'Close',
+        icon: const Icon(Icons.close_rounded),
+        onPressed: () => Navigator.of(context).maybePop(),
       ),
       body: SafeArea(
         child: Stack(
@@ -293,7 +284,7 @@ class _NoCodeView extends StatelessWidget {
         ),
         const SizedBox(height: HmSpace.sm),
         Text(
-          'Light your first lamp or finish the Expo Challenge to get one.',
+          'Pass the Expo Challenge, then post about it on your feed. Your code shows up once both are done.',
           textAlign: TextAlign.center,
           style: text.bodyLarge,
         ),

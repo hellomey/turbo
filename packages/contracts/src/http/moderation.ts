@@ -34,6 +34,8 @@ export const ModSummary = z
 
 export const ModCasesQuery = z.object({
   tab: z.enum(["waiting", "auto", "done"]).default("waiting"),
+  /** "feed" lists only cases filed from the learners' feed (posts and comments). */
+  scope: z.enum(["all", "feed"]).default("all"),
   offset: z.coerce.number().int().min(0).default(0),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });

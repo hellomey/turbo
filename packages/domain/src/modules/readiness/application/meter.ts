@@ -66,7 +66,7 @@ export async function evidenceFor(d: ReadinessDeps, userId: string, examCode: st
  */
 export async function getMeter(d: ReadinessDeps, userId: string, examCode: string): Promise<ReadinessMeterDto> {
   const now = d.clock.now();
-  const [{ evidence, labelled }, isPro] = await Promise.all([evidenceFor(d, userId, examCode), d.entitlements.isPro(userId)]);
+  const [{ evidence, labelled }, isPro] = await Promise.all([evidenceFor(d, userId, examCode), d.entitlements.isPro(userId, examCode)]);
   const v = barValues(evidence);
   const label = labelFor(v, labelled);
   const coverage = coverageDetail(evidence);
@@ -98,7 +98,7 @@ export async function getMeter(d: ReadinessDeps, userId: string, examCode: strin
 
 /** GET /v1/me/readiness/trend (§19.5 Q47): Pro only (invariant 6). Days with no snapshot are simply absent. */
 export async function getTrend(d: ReadinessDeps, userId: string, examCode: string, days: number): Promise<ReadinessTrendDto> {
-  if (!(await d.entitlements.isPro(userId))) throw new DomainError("PRO_REQUIRED", { feature: "readiness_trend" });
+  if (!(await d.entitlements.isPro(userId, examCode))) throw new DomainError("PRO_REQUIRED", { feature: "readiness_trend" });
   const now = d.clock.now();
   const rows = await d.repo.snapshotsBetween(userId, examCode, istDayKey(new Date(now.getTime() - (days - 1) * DAY_MS)), istDayKey(now));
   return {

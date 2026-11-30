@@ -3,11 +3,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:hm_core/hm_core.dart';
 
 /// The phone's text-to-speech (Listen Mode, §19.3 Q27). Works offline with the device voice.
 abstract interface class TtsPort {
   Future<void> speak(String text);
   Future<void> stop();
+
+  /// Reading speed as a factor of a calm, clear pace (1.0). Takes effect from the next piece.
+  Future<void> setSpeed(double factor);
 
   /// Called when speech ends on its own.
   set onDone(void Function()? callback);
@@ -58,9 +62,22 @@ class FlutterTtsPort implements TtsPort {
     if (_configured) return;
     _configured = true;
     await _tts.awaitSpeakCompletion(true);
-    // Web rates run 0.1-10 with 1 as normal; phone rates run 0-1 with 0.5 as normal.
-    await _tts.setSpeechRate(kIsWeb ? 1.15 : 0.58);
+    await _applySpeed();
     await _tts.setPitch(1.05);
+  }
+
+  double _speed = 1;
+
+  /// Web rates run 0.1-10 with 1 as normal; phone rates run 0-1 with 0.5 as normal. Testers found the old pace
+  /// (0.58) too fast to follow, so 1.0 here is a slower, clear teaching pace.
+  Future<void> _applySpeed() => _tts.setSpeechRate(
+    kIsWeb ? 0.9 * _speed : (0.42 * _speed).clamp(0.2, 0.9),
+  );
+
+  @override
+  Future<void> setSpeed(double factor) async {
+    _speed = factor;
+    if (_configured) await _applySpeed();
   }
 
   Future<void> _language(String lang) async {
@@ -90,6 +107,35 @@ class FlutterTtsPort implements TtsPort {
 }
 
 final ttsProvider = Provider<TtsPort>((ref) => FlutterTtsPort());
+
+/// Listen speeds offered under the Listen button.
+const listenSpeeds = [0.75, 1.0, 1.25, 1.5];
+
+/// The chosen Listen speed, remembered on this device.
+class ListenSpeedController extends AsyncNotifier<double> {
+  static const _key = 'hm-listen-speed';
+
+  @override
+  Future<double> build() async {
+    final saved = double.tryParse(
+      await ref.read(secureKeyValueProvider).read(_key) ?? '',
+    );
+    final speed = listenSpeeds.contains(saved) ? saved! : 1.0;
+    await ref.read(ttsProvider).setSpeed(speed);
+    return speed;
+  }
+
+  Future<void> choose(double speed) async {
+    state = AsyncData(speed);
+    await ref.read(ttsProvider).setSpeed(speed);
+    await ref.read(secureKeyValueProvider).write(_key, '$speed');
+  }
+}
+
+final listenSpeedProvider =
+    AsyncNotifierProvider<ListenSpeedController, double>(
+      ListenSpeedController.new,
+    );
 
 enum ListenStatus { idle, speaking, unavailable }
 

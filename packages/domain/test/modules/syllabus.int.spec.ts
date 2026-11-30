@@ -44,7 +44,8 @@ describe("catalog seeder (integration)", () => {
     await seeder.run(prisma);
     expect(await counts()).toEqual(first);
     expect((await prisma.topic.findMany({ select: { id: true }, orderBy: { id: "asc" } })).map((t) => t.id)).toEqual(topicIds);
-    expect(first).toMatchObject({ exams: 5, rules: 5, subjects: 6, lessons: 4 });
+    // Shared plan v2 subjects (reasoning, quant, English, GS and the rest) are seeded alongside the TNPSC ones.
+    expect(first).toMatchObject({ exams: 5, rules: 5, subjects: 17, lessons: 4 });
     expect(first.topics).toBeGreaterThanOrEqual(18);
   });
 
@@ -108,7 +109,7 @@ describe("syllabus + content repositories (integration)", () => {
     });
     const lesson = await content().lesson(PREAMBLE);
     expect(lesson).toMatchObject({ title: "The Preamble", version: 1 });
-    expect(lesson.textbookRefs[0]).toMatchObject({ classLevel: 11, chapter: "1", url: "https://textbooksonline.tn.nic.in/" });
+    expect(lesson.textbookRefs[0]).toMatchObject({ classLevel: 11, chapter: "1", url: "https://tnschools.gov.in/textbooks" });
     expect(lesson.source.citation).toMatch(/Constitution of India/);
     await expect(content().lesson(RIVERS)).rejects.toMatchObject({ code: "LESSON_NOT_FOUND" });
     await prisma.lesson.deleteMany({ where: { topicId: PREAMBLE, version: 2 } });

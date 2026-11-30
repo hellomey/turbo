@@ -16,8 +16,8 @@ class SundayReportListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final page = ref.watch(sundayReportsProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sunday Reports')),
+    return HmScreen(
+      title: 'Sunday Reports',
       body: page.when(
         loading: () => const HmSkeletonList(label: 'Loading your reports'),
         error: (e, _) => HmErrorView(
@@ -132,8 +132,8 @@ class SundayReportScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final report = ref.watch(sundayReportProvider(reportId));
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sunday Report')),
+    return HmScreen(
+      title: 'Sunday Report',
       body: report.when(
         loading: () => const HmSkeletonList(label: 'Loading the report'),
         error: (e, _) => HmErrorView(

@@ -17,10 +17,12 @@ class Me {
     required this.email,
     required this.isGuest,
     required this.nickname,
+    required this.avatarId,
     required this.district,
     required this.calmMode,
     required this.liteMode,
     required this.hideFromLeaderboards,
+    required this.isMinor,
     required this.profile,
     this.roles = const [],
     required this.deletionScheduledFor,
@@ -36,6 +38,12 @@ class Me {
 
   String? nickname;
 
+  /// Built-in avatar 1-12; null = initial
+  ///
+  /// Minimum value: 1
+  /// Maximum value: 12
+  int? avatarId;
+
   District? district;
 
   bool calmMode;
@@ -44,6 +52,8 @@ class Me {
   bool? liteMode;
 
   bool hideFromLeaderboards;
+
+  bool isMinor;
 
   ProfileAnswers profile;
 
@@ -59,10 +69,12 @@ class Me {
     other.email == email &&
     other.isGuest == isGuest &&
     other.nickname == nickname &&
+    other.avatarId == avatarId &&
     other.district == district &&
     other.calmMode == calmMode &&
     other.liteMode == liteMode &&
     other.hideFromLeaderboards == hideFromLeaderboards &&
+    other.isMinor == isMinor &&
     other.profile == profile &&
     _deepEquality.equals(other.roles, roles) &&
     other.deletionScheduledFor == deletionScheduledFor &&
@@ -75,17 +87,19 @@ class Me {
     (email == null ? 0 : email!.hashCode) +
     (isGuest.hashCode) +
     (nickname == null ? 0 : nickname!.hashCode) +
+    (avatarId == null ? 0 : avatarId!.hashCode) +
     (district == null ? 0 : district!.hashCode) +
     (calmMode.hashCode) +
     (liteMode == null ? 0 : liteMode!.hashCode) +
     (hideFromLeaderboards.hashCode) +
+    (isMinor.hashCode) +
     (profile.hashCode) +
     (roles.hashCode) +
     (deletionScheduledFor == null ? 0 : deletionScheduledFor!.hashCode) +
     (createdAt.hashCode);
 
   @override
-  String toString() => 'Me[id=$id, email=$email, isGuest=$isGuest, nickname=$nickname, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards, profile=$profile, roles=$roles, deletionScheduledFor=$deletionScheduledFor, createdAt=$createdAt]';
+  String toString() => 'Me[id=$id, email=$email, isGuest=$isGuest, nickname=$nickname, avatarId=$avatarId, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards, isMinor=$isMinor, profile=$profile, roles=$roles, deletionScheduledFor=$deletionScheduledFor, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -101,6 +115,11 @@ class Me {
     } else {
       json[r'nickname'] = null;
     }
+    if (this.avatarId != null) {
+      json[r'avatarId'] = this.avatarId;
+    } else {
+      json[r'avatarId'] = null;
+    }
     if (this.district != null) {
       json[r'district'] = this.district;
     } else {
@@ -113,6 +132,7 @@ class Me {
       json[r'liteMode'] = null;
     }
       json[r'hideFromLeaderboards'] = this.hideFromLeaderboards;
+      json[r'isMinor'] = this.isMinor;
       json[r'profile'] = this.profile;
       json[r'roles'] = this.roles;
     if (this.deletionScheduledFor != null) {
@@ -143,6 +163,7 @@ class Me {
         assert(json[r'isGuest'] != null, 'Required key "Me[isGuest]" has a null value in JSON.');
         assert(json[r'calmMode'] != null, 'Required key "Me[calmMode]" has a null value in JSON.');
         assert(json[r'hideFromLeaderboards'] != null, 'Required key "Me[hideFromLeaderboards]" has a null value in JSON.');
+        assert(json[r'isMinor'] != null, 'Required key "Me[isMinor]" has a null value in JSON.');
         assert(json[r'profile'] != null, 'Required key "Me[profile]" has a null value in JSON.');
         assert(json[r'roles'] != null, 'Required key "Me[roles]" has a null value in JSON.');
         assert(json[r'createdAt'] != null, 'Required key "Me[createdAt]" has a null value in JSON.');
@@ -154,10 +175,12 @@ class Me {
         email: mapValueOfType<String>(json, r'email'),
         isGuest: mapValueOfType<bool>(json, r'isGuest')!,
         nickname: mapValueOfType<String>(json, r'nickname'),
+        avatarId: mapValueOfType<int>(json, r'avatarId'),
         district: District.fromJson(json[r'district']),
         calmMode: mapValueOfType<bool>(json, r'calmMode')!,
         liteMode: mapValueOfType<bool>(json, r'liteMode'),
         hideFromLeaderboards: mapValueOfType<bool>(json, r'hideFromLeaderboards')!,
+        isMinor: mapValueOfType<bool>(json, r'isMinor')!,
         profile: ProfileAnswers.fromJson(json[r'profile'])!,
         roles: Role.listFromJson(json[r'roles']),
         deletionScheduledFor: mapDateTime(json, r'deletionScheduledFor', r''),
@@ -213,10 +236,12 @@ class Me {
     'email',
     'isGuest',
     'nickname',
+    'avatarId',
     'district',
     'calmMode',
     'liteMode',
     'hideFromLeaderboards',
+    'isMinor',
     'profile',
     'roles',
     'deletionScheduledFor',

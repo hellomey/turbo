@@ -62,6 +62,21 @@ void main() {
     tester,
   ) async {
     await pump(tester, const FlagsScreen(isAdmin: true), [
+      settingsProvider.overrideWith(
+        (_) async => {
+          'items': [
+            {
+              'key': 'referrals.monthly_cap',
+              'description': 'Rewarded invites a month.',
+              'kind': 'int',
+              'value': 20,
+              'default': 20,
+              'min': 0,
+              'max': 200,
+            },
+          ],
+        },
+      ),
       flagsProvider.overrideWith(
         (_) async => {
           'flags': [
@@ -101,6 +116,10 @@ void main() {
     );
     expect(store.onChanged, isNotNull);
     expect(find.textContaining('Founder approval required'), findsOneWidget);
+    expect(
+      find.byKey(const Key('setting-referrals.monthly_cap')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the command palette filters pages', (tester) async {

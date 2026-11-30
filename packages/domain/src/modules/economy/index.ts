@@ -19,6 +19,8 @@ export {
   assertGameReward,
   assertSparksSource,
   assertPointsReason,
+  assertReferralReward,
+  REFERRAL_REWARD_POINTS,
   POINTS_REASON_PREFIXES,
   remainingEarnedSparks,
 } from "./domain/firewall.js";
@@ -34,11 +36,14 @@ export {
   istWeekRange,
   trophyTitle,
 } from "./domain/progression.js";
+export { DEFAULT_CHEST_ODDS, CHEST_MAX_POINTS, parseChestOdds, chestOddsPublic, drawChest } from "./domain/chest.js";
 export type { XpReason, TrophyCode } from "./domain/progression.js";
 
+import { randomInt } from "node:crypto";
 import type { PrismaClient } from "@heymey/db";
-import type { Clock, DomainEvent } from "../../shared/index.js";
+import { codeDefaults, type Clock, type DomainEvent, type SettingsPort } from "../../shared/index.js";
 import * as progression from "./application/progression.js";
+import * as chest from "./application/chest.js";
 import type { EconomyRepository, LearningPort, PeoplePort } from "./application/progression.js";
 import type { TrophyCode } from "./domain/progression.js";
 import { PrismaEconomyRepository } from "./infrastructure/prisma-economy-repository.js";
@@ -51,6 +56,10 @@ export interface EconomyProgressionApi {
   checkIn(userId: string): ReturnType<typeof progression.checkIn>;
   weeklyLeaderboard(userId: string): ReturnType<typeof progression.weeklyLeaderboard>;
   setOptIn(userId: string, optIn: boolean): ReturnType<typeof progression.setOptIn>;
+  /** Rankings (Phase 4): users who opted in to leaderboards. */
+  optedInUserIds(): Promise<string[]>;
+  /** Rankings (Phase 4): Points earned in [from, to) per user; spending never lowers it. */
+  pointsEarned(userIds: string[], from: Date, to: Date): Promise<Map<string, number>>;
   /** Subscriber for learning events (mastery.lamp_changed, exam_hall.mock_submitted). Idempotent per source event. */
   onLearningEvent(event: DomainEvent): Promise<void>;
   /**
@@ -60,24 +69,43 @@ export interface EconomyProgressionApi {
   awardTrophy(userId: string, code: TrophyCode): Promise<boolean>;
   /** Games -> economy firewall API: Points only, positive integer, idempotent per sourceKey. false = already credited. */
   awardGamePoints(a: { userId: string; game: string; amount: number; sourceKey: string }): Promise<boolean>;
+  /** Referrals -> economy firewall API: Points only, 1..REFERRAL_REWARD_POINTS, idempotent per (referral, user). */
+  awardReferralPoints(a: { userId: string; referralId: string; amount: number }): Promise<boolean>;
+  /** Distinct IST days with learning XP (check-in excluded). */
+  studyDays(userId: string): Promise<number>;
+  /** Daily chest state for today (IST). */
+  chest(userId: string): ReturnType<typeof chest.getChest>;
+  /** Open today's chest: Points only, once per IST day, after a check-in or study task. */
+  openChest(userId: string): ReturnType<typeof chest.openChest>;
 }
 
 export function createEconomyProgression(
-  deps: ({ prisma: PrismaClient } | { repository: EconomyRepository }) & { clock: Clock; people: PeoplePort; learning: LearningPort },
+  deps: ({ prisma: PrismaClient } | { repository: EconomyRepository }) & { clock: Clock; people: PeoplePort; learning: LearningPort; settings?: SettingsPort; randomInt?: (maxExclusive: number) => number },
 ): EconomyProgressionApi {
   const d: progression.ProgressionDeps = {
     repo: "repository" in deps ? deps.repository : new PrismaEconomyRepository(deps.prisma),
     clock: deps.clock,
     people: deps.people,
     learning: deps.learning,
+    settings: deps.settings ?? codeDefaults,
+    randomInt: deps.randomInt ?? ((max) => randomInt(max)),
   };
   return {
     progress: (userId) => progression.getProgress(d, userId),
     checkIn: (userId) => progression.checkIn(d, userId),
     weeklyLeaderboard: (userId) => progression.weeklyLeaderboard(d, userId),
     setOptIn: (userId, optIn) => progression.setOptIn(d, userId, optIn),
+    optedInUserIds: () => d.repo.optedInUserIds(),
+    pointsEarned: (ids, from, to) => d.repo.pointsEarned(ids, from, to),
     onLearningEvent: (e) => progression.onLearningEvent(d, e),
     awardTrophy: (userId, code) => progression.awardTrophy(d, userId, code),
     awardGamePoints: (a) => progression.awardGamePoints(d, a),
+    awardReferralPoints: (a) => progression.awardReferralPoints(d, a),
+    studyDays: (u) => progression.studyDays(d, u),
+    chest: (u) => chest.getChest(d, u),
+    openChest: (u) => chest.openChest(d, u),
   };
 }
+
+export { createSparksWallet, type SparksStore, type SparksWallet } from "./wallet/sparks.js";
+export { PrismaSparksStore } from "./wallet/prisma-sparks-store.js";

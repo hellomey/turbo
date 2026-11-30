@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
@@ -8,7 +9,10 @@ import '../domain/plan_models.dart';
 
 /// My Plan: the 14-day view with item status and rebalance (INT-002-S12, §19.2 Q18).
 class MyPlanScreen extends ConsumerWidget {
-  const MyPlanScreen({super.key});
+  const MyPlanScreen({super.key, this.onSetUpPlan});
+
+  /// Opens plan setup. Shown instead of an error when this user has no plan yet.
+  final VoidCallback? onSetUpPlan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,14 +26,23 @@ class MyPlanScreen extends ConsumerWidget {
         ..showSnackBar(SnackBar(content: Text(msg)));
       controller.clearMessage();
     });
-    return Scaffold(
-      appBar: AppBar(title: const Text('My Plan')),
+    return HmScreen(
+      title: 'My Plan',
       body: days.when(
         loading: () => const HmSkeletonList(label: 'Loading your plan'),
-        error: (e, _) => HmErrorView(
-          message: messageOf(e),
-          onRetry: () => ref.invalidate(todayProvider),
-        ),
+        error: (e, _) => e is HmApiException && e.code == 'PLAN_NOT_FOUND'
+            ? HmEmptyView(
+                title: 'You have no plan yet',
+                message:
+                    'Tell us how much time you have each day and HeyMey '
+                    'builds a 14-day plan around your exam date.',
+                actionLabel: 'Set up my plan',
+                onAction: onSetUpPlan,
+              )
+            : HmErrorView(
+                message: messageOf(e),
+                onRetry: () => ref.invalidate(todayProvider),
+              ),
         data: (list) => MyPlanBody(
           days: list,
           rebalancing: plan.rebalancing,

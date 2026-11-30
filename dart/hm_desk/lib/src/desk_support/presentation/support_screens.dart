@@ -5,6 +5,7 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/desk_ui.dart';
+import 'guardian_link_screen.dart';
 
 String _err(Object e) =>
     e is HmApiException ? e.message : 'Something went wrong. Please try again.';
@@ -77,6 +78,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
   String? _selected;
   String? _openTicket;
   bool _replies = false;
+  bool _guardian = false;
   final _checked = <String>{};
 
   void _refresh() {
@@ -105,6 +107,11 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_guardian) {
+      return GuardianLinkScreen(
+        onBack: () => setState(() => _guardian = false),
+      );
+    }
     if (_replies) {
       return SavedRepliesScreen(onBack: () => setState(() => _replies = false));
     }
@@ -213,6 +220,12 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           key: const Key('support-saved-replies'),
           label: 'Saved replies',
           onPressed: () => setState(() => _replies = true),
+        ),
+        DeskButton(
+          key: const Key('support-guardian-links'),
+          label: 'Guardian links',
+          primary: false,
+          onPressed: () => setState(() => _guardian = true),
         ),
       ],
       stats: [

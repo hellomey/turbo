@@ -182,6 +182,8 @@ class ApiClient {
           return valueString == 'true' || valueString == '1';
         case 'DateTime':
           return value is DateTime ? value : DateTime.tryParse(value);
+        case 'AddInstitutionAdminBody':
+          return AddInstitutionAdminBody.fromJson(value);
         case 'AddTaskBody':
           return AddTaskBody.fromJson(value);
         case 'AlertDraft':
@@ -210,6 +212,24 @@ class ApiClient {
           return AuditEntryView.fromJson(value);
         case 'AuditPage':
           return AuditPage.fromJson(value);
+        case 'AutopayView':
+          return AutopayView.fromJson(value);
+        case 'BatchProgress':
+          return BatchProgress.fromJson(value);
+        case 'BatchProgressExport':
+          return BatchProgressExport.fromJson(value);
+        case 'BatchProgressRow':
+          return BatchProgressRow.fromJson(value);
+        case 'CalendarFeedLink':
+          return CalendarFeedLink.fromJson(value);
+        case 'CalendarFeedStatus':
+          return CalendarFeedStatus.fromJson(value);
+        case 'ChatInbox':
+          return ChatInbox.fromJson(value);
+        case 'ChatInboxItemsInner':
+          return ChatInboxItemsInner.fromJson(value);
+        case 'ChatInboxItemsInnerLast':
+          return ChatInboxItemsInnerLast.fromJson(value);
         case 'ChatMessageView':
           return ChatMessageView.fromJson(value);
         case 'ChatPage':
@@ -222,8 +242,22 @@ class ApiClient {
           return CheckKindTypeTransformer().decode(value);
         case 'CheckResult':
           return CheckResult.fromJson(value);
+        case 'CheckoutOrder':
+          return CheckoutOrder.fromJson(value);
+        case 'ChestPrize':
+          return ChestPrize.fromJson(value);
+        case 'ChestState':
+          return ChestState.fromJson(value);
+        case 'ClaimReferralBody':
+          return ClaimReferralBody.fromJson(value);
+        case 'ClaimReferralResult':
+          return ClaimReferralResult.fromJson(value);
         case 'ClientKind':
           return ClientKindTypeTransformer().decode(value);
+        case 'CommentBody':
+          return CommentBody.fromJson(value);
+        case 'CommentPage':
+          return CommentPage.fromJson(value);
         case 'Community':
           return CommunityTypeTransformer().decode(value);
         case 'ConceptDrill':
@@ -252,8 +286,24 @@ class ApiClient {
           return ContentPack.fromJson(value);
         case 'ContentPackList':
           return ContentPackList.fromJson(value);
+        case 'CreateBatchBody':
+          return CreateBatchBody.fromJson(value);
+        case 'CreateGuardianRequestBody':
+          return CreateGuardianRequestBody.fromJson(value);
+        case 'CreateInstitutionBody':
+          return CreateInstitutionBody.fromJson(value);
+        case 'CreateOrderBody':
+          return CreateOrderBody.fromJson(value);
+        case 'CreatePostBody':
+          return CreatePostBody.fromJson(value);
+        case 'CreateRoomBody':
+          return CreateRoomBody.fromJson(value);
+        case 'CreateSeatPlanBody':
+          return CreateSeatPlanBody.fromJson(value);
         case 'CreateSquadBody':
           return CreateSquadBody.fromJson(value);
+        case 'CreateSubscriptionBody':
+          return CreateSubscriptionBody.fromJson(value);
         case 'CurrentFocus':
           return CurrentFocus.fromJson(value);
         case 'DailySpinResult':
@@ -262,16 +312,46 @@ class ApiClient {
           return DailySpinState.fromJson(value);
         case 'DailySpinStateTodaysPrize':
           return DailySpinStateTodaysPrize.fromJson(value);
+        case 'DeclineGuardianRequest200Response':
+          return DeclineGuardianRequest200Response.fromJson(value);
         case 'DeleteAccountBody':
           return DeleteAccountBody.fromJson(value);
         case 'DeleteAccountResponse':
           return DeleteAccountResponse.fromJson(value);
+        case 'Deleted':
+          return Deleted.fromJson(value);
         case 'DeskChallenge':
           return DeskChallenge.fromJson(value);
+        case 'DeskFeedHidden':
+          return DeskFeedHidden.fromJson(value);
+        case 'DeskFeedHideBody':
+          return DeskFeedHideBody.fromJson(value);
+        case 'DeskFeedPage':
+          return DeskFeedPage.fromJson(value);
+        case 'DeskFeedPost':
+          return DeskFeedPost.fromJson(value);
+        case 'DeskGrowth':
+          return DeskGrowth.fromJson(value);
+        case 'DeskGrowthSeries':
+          return DeskGrowthSeries.fromJson(value);
+        case 'DeskGuardianLink':
+          return DeskGuardianLink.fromJson(value);
+        case 'DeskGuardianRevokeBody':
+          return DeskGuardianRevokeBody.fromJson(value);
         case 'DeskPaperList':
           return DeskPaperList.fromJson(value);
         case 'DeskPaperListCounts':
           return DeskPaperListCounts.fromJson(value);
+        case 'DeskPayment':
+          return DeskPayment.fromJson(value);
+        case 'DeskPaymentList':
+          return DeskPaymentList.fromJson(value);
+        case 'DeskPaymentListTotals':
+          return DeskPaymentListTotals.fromJson(value);
+        case 'DeskProduct':
+          return DeskProduct.fromJson(value);
+        case 'DeskProductList':
+          return DeskProductList.fromJson(value);
         case 'DeskReplyBody':
           return DeskReplyBody.fromJson(value);
         case 'DeskTicket':
@@ -284,6 +364,14 @@ class ApiClient {
           return DeskTotpEnrollResponse.fromJson(value);
         case 'DeskTotpVerifyBody':
           return DeskTotpVerifyBody.fromJson(value);
+        case 'DeskTrack':
+          return DeskTrack.fromJson(value);
+        case 'DeskTrackList':
+          return DeskTrackList.fromJson(value);
+        case 'DeskTrackListCounts':
+          return DeskTrackListCounts.fromJson(value);
+        case 'DeskTrackPatch':
+          return DeskTrackPatch.fromJson(value);
         case 'District':
           return DistrictTypeTransformer().decode(value);
         case 'DuelAnswerResult':
@@ -350,6 +438,20 @@ class ApiClient {
           return ExpoChallengeResult.fromJson(value);
         case 'ExpoChallengeResultResultsInner':
           return ExpoChallengeResultResultsInner.fromJson(value);
+        case 'ExpoChecklist':
+          return ExpoChecklist.fromJson(value);
+        case 'ExpoChecklistChallenge':
+          return ExpoChecklistChallenge.fromJson(value);
+        case 'ExpoChecklistPost':
+          return ExpoChecklistPost.fromJson(value);
+        case 'ExpoChecklistStep':
+          return ExpoChecklistStep.fromJson(value);
+        case 'FeedPage':
+          return FeedPage.fromJson(value);
+        case 'FeedPost':
+          return FeedPost.fromJson(value);
+        case 'FeedPostRepostOf':
+          return FeedPostRepostOf.fromJson(value);
         case 'FinishFocusBody':
           return FinishFocusBody.fromJson(value);
         case 'FlagSet':
@@ -388,10 +490,80 @@ class ApiClient {
           return GradedAnswer.fromJson(value);
         case 'GrantStaffRoleBody':
           return GrantStaffRoleBody.fromJson(value);
+        case 'GuardianApproveBody':
+          return GuardianApproveBody.fromJson(value);
+        case 'GuardianApproved':
+          return GuardianApproved.fromJson(value);
+        case 'GuardianChild':
+          return GuardianChild.fromJson(value);
+        case 'GuardianChildList':
+          return GuardianChildList.fromJson(value);
+        case 'GuardianChildSummary':
+          return GuardianChildSummary.fromJson(value);
+        case 'GuardianChildSummaryStudyMinutesLast7DaysInner':
+          return GuardianChildSummaryStudyMinutesLast7DaysInner.fromJson(value);
+        case 'GuardianDeclineBody':
+          return GuardianDeclineBody.fromJson(value);
+        case 'GuardianDeleteChildBody':
+          return GuardianDeleteChildBody.fromJson(value);
+        case 'GuardianDeleteChildResult':
+          return GuardianDeleteChildResult.fromJson(value);
+        case 'GuardianNotice':
+          return GuardianNotice.fromJson(value);
+        case 'GuardianNoticeSectionsInner':
+          return GuardianNoticeSectionsInner.fromJson(value);
+        case 'GuardianPairing':
+          return GuardianPairing.fromJson(value);
+        case 'GuardianRequestCreated':
+          return GuardianRequestCreated.fromJson(value);
+        case 'GuardianRequestStatus':
+          return GuardianRequestStatus.fromJson(value);
         case 'GuestSessionBody':
           return GuestSessionBody.fromJson(value);
         case 'HealthResponse':
           return HealthResponse.fromJson(value);
+        case 'InstituteBatch':
+          return InstituteBatch.fromJson(value);
+        case 'InstituteCodeBody':
+          return InstituteCodeBody.fromJson(value);
+        case 'InstituteNotice':
+          return InstituteNotice.fromJson(value);
+        case 'InstitutePreview':
+          return InstitutePreview.fromJson(value);
+        case 'InstituteSharedItem':
+          return InstituteSharedItem.fromJson(value);
+        case 'InstitutionAdminRow':
+          return InstitutionAdminRow.fromJson(value);
+        case 'InstitutionDetail':
+          return InstitutionDetail.fromJson(value);
+        case 'InstitutionDetailInstitution':
+          return InstitutionDetailInstitution.fromJson(value);
+        case 'InstitutionList':
+          return InstitutionList.fromJson(value);
+        case 'InstitutionOk':
+          return InstitutionOk.fromJson(value);
+        case 'InstitutionStatus':
+          return InstitutionStatusTypeTransformer().decode(value);
+        case 'InstitutionSummary':
+          return InstitutionSummary.fromJson(value);
+        case 'InstitutionType':
+          return InstitutionTypeTypeTransformer().decode(value);
+        case 'InviteStatus':
+          return InviteStatusTypeTransformer().decode(value);
+        case 'InvoiceLink':
+          return InvoiceLink.fromJson(value);
+        case 'InvoiceList':
+          return InvoiceList.fromJson(value);
+        case 'InvoiceView':
+          return InvoiceView.fromJson(value);
+        case 'InvoiceViewCreditNote':
+          return InvoiceViewCreditNote.fromJson(value);
+        case 'JobResult':
+          return JobResult.fromJson(value);
+        case 'JoinInstituteBody':
+          return JoinInstituteBody.fromJson(value);
+        case 'JoinRoomBody':
+          return JoinRoomBody.fromJson(value);
         case 'JoinSquadBody':
           return JoinSquadBody.fromJson(value);
         case 'KnownPapers':
@@ -404,6 +576,8 @@ class ApiClient {
           return LeaderboardOptIn.fromJson(value);
         case 'LeaderboardOptInBody':
           return LeaderboardOptInBody.fromJson(value);
+        case 'LeaveInstituteResult':
+          return LeaveInstituteResult.fromJson(value);
         case 'Lesson':
           return Lesson.fromJson(value);
         case 'LessonCompleteBody':
@@ -492,14 +666,28 @@ class ApiClient {
           return ModUserRecord.fromJson(value);
         case 'ModUserRecordUser':
           return ModUserRecordUser.fromJson(value);
+        case 'MyGuardian':
+          return MyGuardian.fromJson(value);
+        case 'MyInstitute':
+          return MyInstitute.fromJson(value);
+        case 'MyInstituteResponse':
+          return MyInstituteResponse.fromJson(value);
         case 'MyProgress':
           return MyProgress.fromJson(value);
+        case 'MyReferral':
+          return MyReferral.fromJson(value);
+        case 'MyReferralInvitedBy':
+          return MyReferralInvitedBy.fromJson(value);
+        case 'MyReferralInvitesInner':
+          return MyReferralInvitesInner.fromJson(value);
         case 'MySanctions':
           return MySanctions.fromJson(value);
         case 'MySanctionsItemsInner':
           return MySanctionsItemsInner.fromJson(value);
         case 'MyStickerCode':
           return MyStickerCode.fromJson(value);
+        case 'MySubscription':
+          return MySubscription.fromJson(value);
         case 'MyTicketThread':
           return MyTicketThread.fromJson(value);
         case 'MyTickets':
@@ -564,8 +752,12 @@ class ApiClient {
           return PlanItemKindTypeTransformer().decode(value);
         case 'PlanItemStatus':
           return PlanItemStatusTypeTransformer().decode(value);
+        case 'PostAuthor':
+          return PostAuthor.fromJson(value);
         case 'PostChatBody':
           return PostChatBody.fromJson(value);
+        case 'PostComment':
+          return PostComment.fromJson(value);
         case 'PracticeAnswerBody':
           return PracticeAnswerBody.fromJson(value);
         case 'PracticeAnswerResult':
@@ -574,10 +766,22 @@ class ApiClient {
           return PracticeModeTypeTransformer().decode(value);
         case 'PracticeSession':
           return PracticeSession.fromJson(value);
+        case 'PracticeTrend':
+          return PracticeTrend.fromJson(value);
+        case 'PracticeTrendWeeksInner':
+          return PracticeTrendWeeksInner.fromJson(value);
         case 'PracticeUsage':
           return PracticeUsage.fromJson(value);
+        case 'Product':
+          return Product.fromJson(value);
+        case 'ProductList':
+          return ProductList.fromJson(value);
         case 'ProfileAnswers':
           return ProfileAnswers.fromJson(value);
+        case 'PublicProfile':
+          return PublicProfile.fromJson(value);
+        case 'PurchaseView':
+          return PurchaseView.fromJson(value);
         case 'PushTokenAck':
           return PushTokenAck.fromJson(value);
         case 'PutAlertSettingsBody':
@@ -628,6 +832,16 @@ class ApiClient {
           return Rank.fromJson(value);
         case 'RankChange':
           return RankChange.fromJson(value);
+        case 'RankingEntry':
+          return RankingEntry.fromJson(value);
+        case 'Rankings':
+          return Rankings.fromJson(value);
+        case 'RankingsMe':
+          return RankingsMe.fromJson(value);
+        case 'RankingsSquadsInner':
+          return RankingsSquadsInner.fromJson(value);
+        case 'RazorpayWebhookAck':
+          return RazorpayWebhookAck.fromJson(value);
         case 'ReadinessBar':
           return ReadinessBar.fromJson(value);
         case 'ReadinessLabel':
@@ -652,16 +866,24 @@ class ApiClient {
           return RelightItem.fromJson(value);
         case 'RelightQueue':
           return RelightQueue.fromJson(value);
+        case 'RemovePeerBody':
+          return RemovePeerBody.fromJson(value);
         case 'ReplyDeleted':
           return ReplyDeleted.fromJson(value);
         case 'ReportChatBody':
           return ReportChatBody.fromJson(value);
+        case 'ReportPostBody':
+          return ReportPostBody.fromJson(value);
+        case 'ReportRoomBody':
+          return ReportRoomBody.fromJson(value);
         case 'ReportStatus':
           return ReportStatusTypeTransformer().decode(value);
         case 'ReportStatusBody':
           return ReportStatusBody.fromJson(value);
         case 'ReportStatusResult':
           return ReportStatusResult.fromJson(value);
+        case 'ReportedResult':
+          return ReportedResult.fromJson(value);
         case 'ResetStaffTotpBody':
           return ResetStaffTotpBody.fromJson(value);
         case 'RevealedEmail':
@@ -690,6 +912,28 @@ class ApiClient {
           return RingCounts.fromJson(value);
         case 'Role':
           return RoleTypeTransformer().decode(value);
+        case 'Room':
+          return Room.fromJson(value);
+        case 'RoomDone':
+          return RoomDone.fromJson(value);
+        case 'RoomIceServer':
+          return RoomIceServer.fromJson(value);
+        case 'RoomList':
+          return RoomList.fromJson(value);
+        case 'RoomListItem':
+          return RoomListItem.fromJson(value);
+        case 'RoomPeer':
+          return RoomPeer.fromJson(value);
+        case 'RoomSignal':
+          return RoomSignal.fromJson(value);
+        case 'RoomSignalKind':
+          return RoomSignalKindTypeTransformer().decode(value);
+        case 'RoomSignalList':
+          return RoomSignalList.fromJson(value);
+        case 'RoomState':
+          return RoomState.fromJson(value);
+        case 'RotateInviteBody':
+          return RotateInviteBody.fromJson(value);
         case 'SaveLessonBody':
           return SaveLessonBody.fromJson(value);
         case 'SaveMockAnswersBody':
@@ -706,8 +950,22 @@ class ApiClient {
           return SavedReplies.fromJson(value);
         case 'SavedReply':
           return SavedReply.fromJson(value);
+        case 'SearchResult':
+          return SearchResult.fromJson(value);
+        case 'SeatPlanCheckout':
+          return SeatPlanCheckout.fromJson(value);
+        case 'SeatPlanCheckoutBody':
+          return SeatPlanCheckoutBody.fromJson(value);
+        case 'SeatPlanCheckoutCheckout':
+          return SeatPlanCheckoutCheckout.fromJson(value);
+        case 'SeatPlanRow':
+          return SeatPlanRow.fromJson(value);
+        case 'SeatPlanStatus':
+          return SeatPlanStatusTypeTransformer().decode(value);
         case 'SectionResult':
           return SectionResult.fromJson(value);
+        case 'SendSignalBody':
+          return SendSignalBody.fromJson(value);
         case 'SentAlert':
           return SentAlert.fromJson(value);
         case 'SentAlerts':
@@ -716,10 +974,24 @@ class ApiClient {
           return SessionGranted.fromJson(value);
         case 'SetFlagBody':
           return SetFlagBody.fromJson(value);
+        case 'SetSettingBody':
+          return SetSettingBody.fromJson(value);
         case 'SetSwitchBody':
           return SetSwitchBody.fromJson(value);
+        case 'SettingSet':
+          return SettingSet.fromJson(value);
+        case 'SettingView':
+          return SettingView.fromJson(value);
+        case 'SettingsList':
+          return SettingsList.fromJson(value);
+        case 'ShareExpoResultBody':
+          return ShareExpoResultBody.fromJson(value);
+        case 'SharePostBody':
+          return SharePostBody.fromJson(value);
         case 'ShowStudyingBody':
           return ShowStudyingBody.fromJson(value);
+        case 'SignalSent':
+          return SignalSent.fromJson(value);
         case 'SiteChangeAck':
           return SiteChangeAck.fromJson(value);
         case 'SiteChangeWebhookBody':
@@ -772,6 +1044,12 @@ class ApiClient {
           return StateMockInfoMock.fromJson(value);
         case 'StatewideRank':
           return StatewideRank.fromJson(value);
+        case 'StickerCodeLookup':
+          return StickerCodeLookup.fromJson(value);
+        case 'StickerCodeLookupChallengeScore':
+          return StickerCodeLookupChallengeScore.fromJson(value);
+        case 'StickerCodeLookupPost':
+          return StickerCodeLookupPost.fromJson(value);
         case 'StickerCodeRedeemed':
           return StickerCodeRedeemed.fromJson(value);
         case 'StretchPhase':
@@ -816,6 +1094,10 @@ class ApiClient {
           return SubmitExpoChallengeBody.fromJson(value);
         case 'SubmitExpoChallengeBodyAnswersInner':
           return SubmitExpoChallengeBodyAnswersInner.fromJson(value);
+        case 'SubscriptionCheckout':
+          return SubscriptionCheckout.fromJson(value);
+        case 'SubscriptionVerifyResult':
+          return SubscriptionVerifyResult.fromJson(value);
         case 'SundayReport':
           return SundayReport.fromJson(value);
         case 'SundayReportPage':
@@ -868,6 +1150,8 @@ class ApiClient {
           return TodayScreen.fromJson(value);
         case 'TodayScreenRelight':
           return TodayScreenRelight.fromJson(value);
+        case 'ToggleBody':
+          return ToggleBody.fromJson(value);
         case 'TokenPair':
           return TokenPair.fromJson(value);
         case 'TopicCheck':
@@ -878,10 +1162,16 @@ class ApiClient {
           return TopicStatePage.fromJson(value);
         case 'TrophyCode':
           return TrophyCodeTypeTransformer().decode(value);
+        case 'UpdateBatchBody':
+          return UpdateBatchBody.fromJson(value);
+        case 'UpdateInstitutionBody':
+          return UpdateInstitutionBody.fromJson(value);
         case 'UpdateMeBody':
           return UpdateMeBody.fromJson(value);
         case 'UpdatePlanItemBody':
           return UpdatePlanItemBody.fromJson(value);
+        case 'UpdateProductBody':
+          return UpdateProductBody.fromJson(value);
         case 'UpdateTaskBody':
           return UpdateTaskBody.fromJson(value);
         case 'UserExams':
@@ -890,6 +1180,10 @@ class ApiClient {
           return UserExamsBody.fromJson(value);
         case 'UserExamsMain':
           return UserExamsMain.fromJson(value);
+        case 'VerifyPaymentBody':
+          return VerifyPaymentBody.fromJson(value);
+        case 'VerifyResult':
+          return VerifyResult.fromJson(value);
         case 'WeeklyLeaderboard':
           return WeeklyLeaderboard.fromJson(value);
         default:

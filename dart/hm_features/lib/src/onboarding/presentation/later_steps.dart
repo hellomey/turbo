@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../tracks/presentation/track_picker.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
 import '../../eligibility/presentation/eligibility_result_view.dart';
+import '../../invite/presentation/invite_screen.dart';
 import '../../study_map/application/study_providers.dart';
 import '../../study_map/presentation/study_map_body.dart';
 import '../application/onboarding_controller.dart';
@@ -43,6 +47,7 @@ HmPic examPic(String code) => code.contains('group-1') || code.endsWith('g1')
     ? HmPic.icGroup2
     : HmPic.icGroup4;
 
+/// Plan v2: step 2 is choosing the exam, from every exam HeyMey covers (category chips, search, cards).
 class PickExamsStep extends ConsumerWidget {
   const PickExamsStep({super.key});
 
@@ -50,77 +55,26 @@ class PickExamsStep extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(onboardingControllerProvider);
     final c = ref.read(onboardingControllerProvider.notifier);
-    final exams = state.result?.eligible ?? const [];
-    final text = Theme.of(context).textTheme;
-    final full = state.otherExams.length >= OnboardingState.maxOtherExams;
     return OnboardingPage(
-      title: 'Which exam are you preparing for?',
+      title: 'What are you preparing for?',
       scene: StoryScene.chooseExam,
       subtitle:
-          'Your Study Map is built for this exam. You can change it later.',
+          'Pick your main exam. Add up to 2 more with +. You can change them later.',
       children: [
-        for (final e in exams)
-          Semantics(
-            inMutuallyExclusiveGroup: true,
-            checked: state.mainExam == e.code,
-            child: ChoiceBox(
-              selected: state.mainExam == e.code,
-              child: ListTile(
-                key: Key('main-${e.code}'),
-                minTileHeight: 84,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: HmSpace.lg,
-                  vertical: HmSpace.sm,
-                ),
-                leading: ClipRRect(
-                  borderRadius: BorderRadius.circular(HmRadius.md),
-                  child: HmPicture(examPic(e.code), width: 60, height: 60),
-                ),
-                title: Text(
-                  e.name,
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: state.mainExam == e.code
-                        ? FontWeight.w900
-                        : FontWeight.w700,
-                  ),
-                ),
-                subtitle: Text(e.conductingBody),
-                trailing: state.mainExam == e.code
-                    ? Icon(
-                        Icons.check_circle_rounded,
-                        color: context.hm.primary,
-                        size: 32,
-                      )
-                    : null,
-                onTap: () => c.chooseMainExam(e.code),
-              ),
-            ),
-          ),
-        if (exams.length > 1) ...[
-          const SizedBox(height: 16),
-          Semantics(
-            header: true,
-            child: Text('Add up to 2 more (optional)', style: text.titleMedium),
-          ),
-          const SizedBox(height: HmSpace.sm),
-          for (final e in exams.where((e) => e.code != state.mainExam))
-            ChoiceBox(
-              selected: state.otherExams.contains(e.code),
-              child: CheckboxListTile(
-                key: Key('other-${e.code}'),
-                value: state.otherExams.contains(e.code),
-                title: Text(e.name),
-                onChanged: full && !state.otherExams.contains(e.code)
-                    ? null
-                    : (_) => c.toggleOtherExam(e.code),
-              ),
-            ),
-        ],
+        TrackPicker(
+          main: state.mainExam,
+          others: state.otherExams,
+          onMain: c.chooseMainExam,
+          onToggleOther: c.toggleOtherExam,
+          maxOthers: OnboardingState.maxOtherExams,
+          // An approved minor sees only exams written for minors; the server refuses the rest.
+          onlyForMinors: state.isMinor,
+        ),
         const SizedBox(height: 16),
         HmPrimaryButton(
           key: const Key('exams-continue'),
           label: 'Continue',
-          onPressed: state.mainExam == null ? null : c.continueToMapPreview,
+          onPressed: state.mainExam == null ? null : c.continueToAnswers,
         ),
         const SizedBox(height: 8),
         HmSecondaryButton(label: 'Back', onPressed: c.back),
@@ -359,6 +313,7 @@ class ConsentStep extends ConsumerWidget {
             child: const Text('Read our Privacy Policy'),
           ),
         ),
+        if (!state.signInOnly) const InviteCodeField(),
         StepError(state.error),
         const SizedBox(height: 16),
         HmPrimaryButton(

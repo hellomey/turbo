@@ -1,7 +1,7 @@
 import type { CheckInResult, LeaderboardOptIn, MyProgress, WeeklyLeaderboard, z } from "@heymey/contracts";
 import { DomainError } from "../../../shared/errors.js";
-import { assertGameReward, assertPointsReason } from "../domain/firewall.js";
-import { istDayKey, type Clock, type DomainEvent } from "../../../shared/index.js";
+import { assertGameReward, assertPointsReason, assertReferralReward } from "../domain/firewall.js";
+import { istDayKey, type Clock, type DomainEvent, type SettingsPort } from "../../../shared/index.js";
 import {
   CHECK_IN_REWARD,
   STUDY_DAYS_FOR_TROPHY,
@@ -21,6 +21,10 @@ export interface EconomyRepository {
   /** One transaction: Points row + XP row for this IST day. false = already checked in that day. */
   checkIn(a: { userId: string; day: string; xp: number; points: number; at: Date }): Promise<boolean>;
   hasCheckedIn(userId: string, day: string): Promise<boolean>;
+  /** True when the user earned learning XP (check-in excluded) on this IST day. */
+  studiedOn(userId: string, day: string): Promise<boolean>;
+  /** The delta of the Points row with this idempotency key, or null when there is none. */
+  pointsByKey(key: string): Promise<number | null>;
   /** Append one Points row. false = this idempotency key was already used. */
   awardPoints(a: { userId: string; delta: number; reason: string; key: string; at: Date }): Promise<boolean>;
   xpTotal(userId: string): Promise<number>;
@@ -34,6 +38,10 @@ export interface EconomyRepository {
   isOptedIn(userId: string): Promise<boolean>;
   /** XP in [from, to) summed per opted-in user, highest first. */
   weeklyXp(from: Date, to: Date, limit: number): Promise<{ userId: string; xp: number }[]>;
+  /** Users who opted in to leaderboards (the rankings audience). */
+  optedInUserIds(): Promise<string[]>;
+  /** Points earned (positive rows only; spending ignored) in [from, to) per user. */
+  pointsEarned(userIds: string[], from: Date, to: Date): Promise<Map<string, number>>;
 }
 
 /** Facts from `users`, passed in by the composition root (economy does not depend on users). */
@@ -52,6 +60,9 @@ export interface ProgressionDeps {
   clock: Clock;
   people: PeoplePort;
   learning: LearningPort;
+  settings: SettingsPort;
+  /** CSPRNG integer in [0, max) (node:crypto randomInt in apps), never Math.random. */
+  randomInt: (maxExclusive: number) => number;
 }
 
 const BOARD_SIZE = 50;
@@ -78,8 +89,12 @@ export async function getProgress(d: ProgressionDeps, userId: string): Promise<z
 
 export async function checkIn(d: ProgressionDeps, userId: string): Promise<z.infer<typeof CheckInResult>> {
   const at = d.clock.now();
-  const fresh = await d.repo.checkIn({ userId, day: istDayKey(at), xp: CHECK_IN_REWARD.xp, points: CHECK_IN_REWARD.points, at });
-  return fresh ? { awarded: { ...CHECK_IN_REWARD }, alreadyCheckedIn: false } : { awarded: { xp: 0, points: 0 }, alreadyCheckedIn: true };
+  const [xp, points] = await Promise.all([
+    d.settings.int("economy.check_in_xp", CHECK_IN_REWARD.xp),
+    d.settings.int("economy.check_in_points", CHECK_IN_REWARD.points),
+  ]);
+  const fresh = await d.repo.checkIn({ userId, day: istDayKey(at), xp, points, at });
+  return fresh ? { awarded: { xp, points }, alreadyCheckedIn: false } : { awarded: { xp: 0, points: 0 }, alreadyCheckedIn: true };
 }
 
 export async function awardTrophy(d: ProgressionDeps, userId: string, code: TrophyCode): Promise<boolean> {
@@ -169,3 +184,17 @@ export async function awardGamePoints(d: ProgressionDeps, a: { userId: string; g
   assertPointsReason(reason);
   return d.repo.awardPoints({ userId: a.userId, delta: a.amount, reason, key: `game:${a.sourceKey}`, at: d.clock.now() });
 }
+
+/**
+ * The referrals -> economy firewall API (Phase 4). An invite credits Points only, reason "referral:<id>", at most
+ * REFERRAL_REWARD_POINTS per side. Never Sparks, never XP. Idempotent per (referral, user).
+ */
+export async function awardReferralPoints(d: ProgressionDeps, a: { userId: string; referralId: string; amount: number }): Promise<boolean> {
+  assertReferralReward(a.amount);
+  const reason = `referral:${a.referralId}`;
+  assertPointsReason(reason);
+  return d.repo.awardPoints({ userId: a.userId, delta: a.amount, reason, key: `referral:${a.referralId}:${a.userId}`, at: d.clock.now() });
+}
+
+/** Distinct IST days with learning XP (check-in excluded). Read-only fact for referrals. */
+export const studyDays = (d: ProgressionDeps, userId: string): Promise<number> => d.repo.studyDays(userId);

@@ -48,3 +48,19 @@ def test_departmental_and_other_exams_skipped_by_default():
     ]
     assert [l.url for l in prioritise(links)] == ["https://www.tnpsc.gov.in/a/07_2025_CCSE_IV.pdf"]
     assert len(prioritise(links, include_other=True)) == 2
+
+
+def test_other_official_sources():
+    from app.crawler import ALLOWED_HOSTS, describe, is_group_exam, source_of
+
+    assert "ssc.gov.in" in ALLOWED_HOSTS and "ctet.nic.in" in ALLOWED_HOSTS
+    # Sites that block bots are not in the list at all.
+    assert "upsc.gov.in" not in ALLOWED_HOSTS and "neet.nta.nic.in" not in ALLOWED_HOSTS
+    assert source_of("https://ssc.gov.in/x.pdf").name == "ssc"
+    assert guess_exam("CGL Tier 1 answer key", "ssc") == "ssc-cgl"
+    assert guess_exam("Constable GD paper", "ssc") == "ssc-gd"
+    assert guess_exam("Selection Post notice", "ssc") == "ssc-other"
+    assert not is_group_exam("ssc-other")
+    assert guess_exam("anything", "ctet") == "ctet"
+    d = describe(PaperLink(url="https://www.ibps.in/qp/po_prelims_2024.pdf", page="https://www.ibps.in/", text="PO question paper", source="ibps"))
+    assert d["exam"] == "ibps-po"

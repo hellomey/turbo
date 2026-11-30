@@ -75,9 +75,9 @@ describe("mastery on Postgres (integration)", () => {
     expect(new Set(c.questions.map((q) => q.id)).size).toBe(3);
     expect(JSON.stringify(c)).not.toContain("correctOptionIds");
     const res = await api.submitCheck(USER, c.checkId, [
-      { questionId: c.questions[0]!.id, chosenOptionIds: ["a"] }, // eslint-disable-line @typescript-eslint/no-non-null-assertion
-      { questionId: c.questions[1]!.id, chosenOptionIds: ["a", "a"] }, // eslint-disable-line @typescript-eslint/no-non-null-assertion
-      { questionId: c.questions[2]!.id, chosenOptionIds: ["b"] }, // eslint-disable-line @typescript-eslint/no-non-null-assertion
+      { questionId: c.questions[0]!.id, chosenOptionIds: ["a"] },  
+      { questionId: c.questions[1]!.id, chosenOptionIds: ["a", "a"] },  
+      { questionId: c.questions[2]!.id, chosenOptionIds: ["b"] },  
     ]);
     expect(res).toMatchObject({ passed: true, correct: 2, total: 3 });
     expect(res.graded[2]).toMatchObject({ correct: false, whyChosenIsWrong: "B is wrong", source: { citation: "Test book p.1" } });

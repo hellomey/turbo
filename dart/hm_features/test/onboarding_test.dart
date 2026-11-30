@@ -6,7 +6,7 @@ import 'package:hm_features/hm_features.dart';
 
 import 'support/fakes.dart';
 
-const under18 = 'HeyMey is for 18+. See you on your 18th birthday.';
+const under18 = AgeGate.under13Message;
 
 Future<Harness> pumpFlow(WidgetTester tester, {Harness? harness}) async {
   tester.view.physicalSize = const Size(800, 2400);
@@ -18,7 +18,24 @@ Future<Harness> pumpFlow(WidgetTester tester, {Harness? harness}) async {
   return h;
 }
 
-/// Fills step 2 with taps only.
+/// Plan v2 order: date of birth, then choose the exam, then only the questions that exam needs.
+/// Leaves the flow on the first answers question for [main].
+Future<void> toAnswers(
+  WidgetTester tester,
+  Harness h, {
+  String main = 'tnpsc-group-4',
+  DateTime? dob,
+}) async {
+  h.controller.submitDateOfBirth(dob ?? DateTime(2000, 1, 15));
+  await tester.pumpAndSettle();
+  expect(h.state.step, OnboardingStep.pickExams);
+  h.controller.chooseMainExam(main);
+  await tester.pumpAndSettle();
+  await tapKey(tester, 'exams-continue');
+  expect(h.state.step, OnboardingStep.answers);
+}
+
+/// Fills step 2 with taps only (the Tamil Nadu path asks four questions).
 Future<void> answerProfile(WidgetTester tester) async {
   // One question per screen since BOLT-0121.
   for (final key in ['qualification-degree', 'community-BC', 'pstm-yes']) {
@@ -65,29 +82,154 @@ void main() {
   });
 
   group('DOB gate', () {
+    testWidgets('under 13 shows the waitlist message and stores nothing', (
+      tester,
+    ) async {
+      final h = await pumpFlow(tester);
+      expect(find.text("Let's find your exams"), findsOneWidget);
+      h.controller.submitDateOfBirth(
+        DateTime(2013, 10, 21),
+      ); // 12 years 364 days
+      await tester.pumpAndSettle();
+
+      expect(find.text(AgeGate.under13Message), findsOneWidget);
+      expect(h.state.step, OnboardingStep.under18);
+      expect(h.state.draft.dateOfBirth, isNull, reason: 'draft wiped');
+      expect(h.onboarding.calls, isEmpty, reason: 'nothing sent');
+      expect(h.guardian.calls, isEmpty, reason: 'no guardian email either');
+      expect(await h.tokens.read(), isNull, reason: 'nothing stored');
+    });
+
     testWidgets(
-      '17 years 364 days shows the exact message and stores nothing',
+      '13 to 17 asks for a guardian email first and sends nothing yet',
       (tester) async {
         final h = await pumpFlow(tester);
-        expect(find.text("Let's find your exams"), findsOneWidget);
-        h.controller.submitDateOfBirth(DateTime(2008, 10, 21));
+        h.controller.submitDateOfBirth(
+          DateTime(2008, 10, 21),
+        ); // 17 years 364 days
         await tester.pumpAndSettle();
 
-        expect(find.text(under18), findsOneWidget);
-        expect(h.state.step, OnboardingStep.under18);
-        expect(h.state.draft.dateOfBirth, isNull, reason: 'draft wiped');
-        expect(h.onboarding.calls, isEmpty, reason: 'nothing sent');
-        expect(await h.tokens.read(), isNull, reason: 'nothing stored');
+        expect(h.state.step, OnboardingStep.guardianEmail);
+        expect(h.state.isMinor, isTrue);
+        expect(find.byKey(const Key('guardian-email')), findsOneWidget);
+        expect(h.guardian.calls, isEmpty);
+        expect(await h.tokens.read(), isNull, reason: 'no account yet');
       },
     );
 
-    testWidgets('18 today continues to the questions', (tester) async {
+    testWidgets(
+      'a minor goes guardian email, waiting, approval, then own sign-in with the pairing',
+      (tester) async {
+        final h = await pumpFlow(tester);
+        h.controller.submitDateOfBirth(DateTime(2011, 3, 10));
+        await tester.pumpAndSettle();
+        await h.controller.submitGuardianEmail('not an email');
+        expect(h.state.error, isNotNull);
+        expect(h.guardian.calls, isEmpty);
+        await h.controller.submitGuardianEmail('parent@example.com');
+        await tester.pump();
+        expect(h.state.step, OnboardingStep.guardianWait);
+        expect(h.guardian.calls, ['createRequest:parent@example.com']);
+
+        await h.controller.checkGuardianApproval();
+        expect(
+          h.state.step,
+          OnboardingStep.guardianWait,
+          reason: 'still pending',
+        );
+        h.guardian.status = 'approved';
+        await h.controller.checkGuardianApproval();
+        expect(h.state.step, OnboardingStep.pickExams);
+        h.controller.back();
+        expect(
+          h.state.step,
+          OnboardingStep.pickExams,
+          reason: 'no way back once approved',
+        );
+
+        await h.controller.requestCode('kid@example.com');
+        await h.controller.verifyCode('123456');
+        expect(h.guardian.verifiedWith, '123456');
+        expect(h.guardian.verifiedPairing, FakeGuardianRepository.pairing);
+        expect(
+          h.onboarding.verifiedCode,
+          isNull,
+          reason: 'the plain sign-in was not used',
+        );
+      },
+    );
+
+    testWidgets('an expired request goes back to the email step', (
+      tester,
+    ) async {
+      final h = await pumpFlow(tester);
+      h.controller.submitDateOfBirth(DateTime(2011, 3, 10));
+      await tester.pumpAndSettle();
+      await h.controller.submitGuardianEmail('parent@example.com');
+      h.guardian.status = 'expired';
+      await h.controller.checkGuardianApproval();
+      expect(h.state.step, OnboardingStep.guardianEmail);
+      expect(h.state.guardianPairing, isNull);
+      expect(h.state.error, isNotNull);
+    });
+
+    testWidgets('a minor cannot start a guest session', (tester) async {
+      final h = await pumpFlow(tester);
+      h.controller.submitDateOfBirth(DateTime(2011, 3, 10));
+      await tester.pumpAndSettle();
+      await h.controller.tryAsGuest();
+      expect(h.onboarding.calls, isNot(contains('startGuest')));
+      expect(await h.tokens.read(), isNull);
+    });
+
+    testWidgets('18 today continues to choosing an exam', (tester) async {
       final h = await pumpFlow(tester);
       h.controller.submitDateOfBirth(DateTime(2008, 10, 20));
       await tester.pumpAndSettle();
-      expect(find.text('Your studies'), findsOneWidget);
+      expect(find.text('What are you preparing for?'), findsOneWidget);
       expect(find.text(under18), findsNothing);
+      expect(h.state.draft.dateOfBirth, DateTime(2008, 10, 20));
     });
+
+    testWidgets(
+      'a Tamil Nadu exam asks community and Tamil medium; others do not',
+      (tester) async {
+        final tn = await pumpFlow(tester);
+        await toAnswers(tester, tn, main: 'tnpsc-group-4');
+        expect(tn.state.draft.askTn, isTrue);
+        await tapKey(tester, 'qualification-degree');
+        await tapKey(tester, 'answers-next');
+        expect(find.text('Your community'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'a non-Tamil-Nadu exam skips community and Tamil medium and the result',
+      (tester) async {
+        final h = await pumpFlow(tester);
+        await toAnswers(tester, h, main: 'ssc-cgl');
+        expect(h.state.draft.askTn, isFalse);
+        await tapKey(tester, 'qualification-degree');
+        await tapKey(tester, 'answers-next');
+        expect(find.text('Your community'), findsNothing);
+        expect(find.text('Tamil medium'), findsNothing);
+        expect(find.text('Almost there'), findsOneWidget);
+        await tapKey(tester, 'answers-check');
+        expect(
+          h.state.step,
+          OnboardingStep.mapPreview,
+          reason: 'no result page',
+        );
+        expect(
+          h.onboarding.calls,
+          isNot(contains('checkEligibility')),
+          reason: 'the age-limit check is for Tamil Nadu exams only',
+        );
+        expect(h.state.draft.isComplete, isTrue);
+        expect(h.state.draft.toInput().community, isNull);
+        expect(h.state.draft.toInput().pstm, isNull);
+      },
+    );
 
     testWidgets('the server UNDER_18 also shows the 18+ screen', (
       tester,
@@ -102,8 +244,7 @@ void main() {
         ),
       );
       await pumpFlow(tester, harness: h);
-      h.controller.submitDateOfBirth(DateTime(2000, 1, 1));
-      await tester.pumpAndSettle();
+      await toAnswers(tester, h, dob: DateTime(2000, 1, 1));
       await answerProfile(tester);
       await tapKey(tester, 'answers-check');
       expect(find.text(under18), findsOneWidget);
@@ -134,8 +275,7 @@ void main() {
       'one-tap answers; degree subject only for degree/PG; body sent',
       (tester) async {
         final h = await pumpFlow(tester);
-        h.controller.submitDateOfBirth(DateTime(2000, 1, 15));
-        await tester.pumpAndSettle();
+        await toAnswers(tester, h);
 
         HmChunkyButton button(String key) => tester.widget<HmChunkyButton>(
           find.descendant(
@@ -262,17 +402,19 @@ void main() {
       final h = await pumpFlow(tester);
       h.controller.submitDateOfBirth(DateTime(2000, 1, 15));
       await tester.pumpAndSettle();
-      await answerProfile(tester);
-      await tapKey(tester, 'answers-check');
-      h.controller.continueToPickExams();
-      await tester.pumpAndSettle();
-      // main = best fit by default; add two more, a third is refused.
-      h.controller.toggleOtherExam('exam-2');
-      h.controller.toggleOtherExam('exam-3');
-      h.controller.toggleOtherExam('exam-4');
-      expect(h.state.otherExams, ['exam-2', 'exam-3']);
+      // Main exam first; add two more, a third is refused.
+      h.controller.chooseMainExam('tnpsc-group-4');
+      h.controller.toggleOtherExam('tnpsc-group-2');
+      h.controller.toggleOtherExam('ssc-cgl');
+      h.controller.toggleOtherExam('ibps-po');
+      expect(h.state.otherExams, ['tnpsc-group-2', 'ssc-cgl']);
       await tester.pumpAndSettle();
       await tapKey(tester, 'exams-continue');
+      await answerProfile(tester);
+      await tapKey(tester, 'answers-check');
+      expect(find.text("You're eligible for 7 exams"), findsOneWidget);
+      h.controller.continueToPickExams();
+      await tester.pumpAndSettle();
       expect(find.text('Your Study Map'), findsOneWidget);
       expect(find.text('Indian Polity'), findsOneWidget);
       await tapKey(tester, 'save-progress');
@@ -370,8 +512,8 @@ void main() {
           ),
           ['recordConsents', 'saveProfile', 'saveExams'],
         );
-        expect(h.onboarding.savedExams!.$1, 'exam-1');
-        expect(h.onboarding.savedExams!.$2, ['exam-2', 'exam-3']);
+        expect(h.onboarding.savedExams!.$1, 'tnpsc-group-4');
+        expect(h.onboarding.savedExams!.$2, ['tnpsc-group-2', 'ssc-cgl']);
         expect(
           h.onboarding.savedDraft!.qualification,
           QualificationChoice.degree,
@@ -401,13 +543,11 @@ void main() {
       'Try it now: a guest session after the 18+ check, then consent saves the answers',
       (tester) async {
         final h = await pumpFlow(tester);
-        h.controller.submitDateOfBirth(DateTime(2000, 1, 15));
-        await tester.pumpAndSettle();
+        await toAnswers(tester, h);
         await answerProfile(tester);
         await tapKey(tester, 'answers-check');
         h.controller.continueToPickExams();
         await tester.pumpAndSettle();
-        await tapKey(tester, 'exams-continue');
         await tapKey(tester, 'save-progress');
         await tapKey(tester, 'try-as-guest');
 

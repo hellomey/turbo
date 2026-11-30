@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Req } from "@nestjs/common";
-import { AlertDraftBody, AlertDraftsQuery, AuditQuery, SentAlertsQuery, SetFlagBody, SetSwitchBody, z } from "@heymey/contracts";
+import { AlertDraftBody, AlertDraftsQuery, AuditQuery, SentAlertsQuery, SetFlagBody, SetSettingBody, SetSwitchBody, z } from "@heymey/contracts";
 import type { AuditReader } from "@heymey/domain/modules/audit";
 import type { DraftRow, OpsDeskApi } from "@heymey/domain/modules/exams";
 import type { LiveopsApi } from "@heymey/domain/modules/liveops";
@@ -125,6 +125,21 @@ export class OpsController {
     this.opsRole(req);
     const b = parse(SetSwitchBody, body);
     return this.liveops.setSwitch(actorOf(req), b.key, b.on, b.reason ?? null);
+  }
+
+  @Get("v1/desk/ops/settings")
+  async settings(@Req() req: HmRequest) {
+    this.opsRole(req);
+    const items = await this.liveops.settings();
+    return { items: items.map(({ updatedBy: _by, ...s }) => ({ ...s, updatedAt: iso(s.updatedAt) })) };
+  }
+
+  @Post("v1/desk/ops/settings")
+  @HttpCode(200)
+  setSetting(@Req() req: HmRequest, @Body() body: unknown) {
+    this.admin(req);
+    const b = parse(SetSettingBody, body);
+    return this.liveops.setSetting({ ...actorOf(req), role: "ADMIN" }, b.key, b.value);
   }
 
   @Get("v1/desk/admin/audit")

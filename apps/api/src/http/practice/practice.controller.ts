@@ -34,6 +34,11 @@ export class PracticeController {
     return this.practice.usage(requireAuth(req).userId);
   }
 
+  @Get("v1/me/practice/trend")
+  trend(@Req() req: HmRequest) {
+    return this.practice.trend(requireAuth(req).userId);
+  }
+
   @Get("v1/me/mistakes")
   mistakes(@Req() req: HmRequest, @Query() query: unknown) {
     return this.practice.mistakes(requireAuth(req).userId, parse(CursorQuery, query));

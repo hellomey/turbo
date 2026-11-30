@@ -10,6 +10,8 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**appealSanction**](ModerationApi.md#appealsanction) | **POST** /v1/me/sanctions/{sanctionId}/appeal | Appeal a warning or limit once. Another moderator decides.
+[**deskCloseRoom**](ModerationApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+[**hideDeskFeedItem**](ModerationApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 [**moderationAppeals**](ModerationApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
 [**moderationCase**](ModerationApi.md#moderationcase) | **GET** /v1/desk/moderation/cases/{caseId} | One case with reports and the earlier cases of its author. Role MODERATOR or ADMIN.
 [**moderationCases**](ModerationApi.md#moderationcases) | **GET** /v1/desk/moderation/cases | Report queue: waiting, auto-flagged or done. Role MODERATOR or ADMIN.
@@ -20,6 +22,7 @@ Method | HTTP request | Description
 [**moderationSummary**](ModerationApi.md#moderationsummary) | **GET** /v1/desk/moderation/summary | Moderation counts. Role MODERATOR or ADMIN.
 [**moderationUserRecord**](ModerationApi.md#moderationuserrecord) | **GET** /v1/desk/moderation/users/{userId} | Safety record of one user: cases, sanctions and appeals (display name only). Role MODERATOR or ADMIN.
 [**mySanctions**](ModerationApi.md#mysanctions) | **GET** /v1/me/sanctions | My warnings and limits, with any appeal.
+[**reportRoom**](ModerationApi.md#reportroom) | **POST** /v1/rooms/{roomId}/report | Report a room to moderators and leave it. A room a moderator acts on is hidden and closed to new joins.
 
 
 # **appealSanction**
@@ -61,6 +64,104 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ModAppeal**](ModAppeal.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deskCloseRoom**
+> RoomDone deskCloseRoom(roomId, idempotencyKey)
+
+Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ModerationApi();
+final roomId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.deskCloseRoom(roomId, idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling ModerationApi->deskCloseRoom: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **roomId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**RoomDone**](RoomDone.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **hideDeskFeedItem**
+> DeskFeedHidden hideDeskFeedItem(idempotencyKey, deskFeedHideBody)
+
+Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ModerationApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskFeedHideBody = DeskFeedHideBody(); // DeskFeedHideBody | 
+
+try {
+    final result = api_instance.hideDeskFeedItem(idempotencyKey, deskFeedHideBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ModerationApi->hideDeskFeedItem: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskFeedHideBody** | [**DeskFeedHideBody**](DeskFeedHideBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskFeedHidden**](DeskFeedHidden.md)
 
 ### Authorization
 
@@ -172,7 +273,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **moderationCases**
-> ModCasePage moderationCases(tab, offset, limit)
+> ModCasePage moderationCases(tab, scope, offset, limit)
 
 Report queue: waiting, auto-flagged or done. Role MODERATOR or ADMIN.
 
@@ -188,11 +289,12 @@ import 'package:hm_api/api.dart';
 
 final api_instance = ModerationApi();
 final tab = tab_example; // String | 
+final scope = scope_example; // String | 
 final offset = 56; // int | 
 final limit = 56; // int | 
 
 try {
-    final result = api_instance.moderationCases(tab, offset, limit);
+    final result = api_instance.moderationCases(tab, scope, offset, limit);
     print(result);
 } catch (e) {
     print('Exception when calling ModerationApi->moderationCases: $e\n');
@@ -204,6 +306,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **tab** | **String**|  | [optional] [default to 'waiting']
+ **scope** | **String**|  | [optional] [default to 'all']
  **offset** | **int**|  | [optional] [default to 0]
  **limit** | **int**|  | [optional] [default to 20]
 
@@ -553,6 +656,57 @@ This endpoint does not need any parameter.
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **reportRoom**
+> RoomDone reportRoom(roomId, idempotencyKey, reportRoomBody)
+
+Report a room to moderators and leave it. A room a moderator acts on is hidden and closed to new joins.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ModerationApi();
+final roomId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final reportRoomBody = ReportRoomBody(); // ReportRoomBody | 
+
+try {
+    final result = api_instance.reportRoom(roomId, idempotencyKey, reportRoomBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ModerationApi->reportRoom: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **roomId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **reportRoomBody** | [**ReportRoomBody**](ReportRoomBody.md)|  | [optional] 
+
+### Return type
+
+[**RoomDone**](RoomDone.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
