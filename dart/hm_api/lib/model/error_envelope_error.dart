@@ -246,6 +246,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const REFERRAL_CLAIM_CLOSED = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_CLAIM_CLOSED');
   static const REFERRAL_MUTUAL = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_MUTUAL');
   static const MINOR_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'MINOR_RESTRICTED');
+  static const PROFILE_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'PROFILE_REQUIRED');
   static const ACCOUNT_PAUSED = ErrorEnvelopeErrorCodeEnum._(r'ACCOUNT_PAUSED');
   static const uNDER13 = ErrorEnvelopeErrorCodeEnum._(r'UNDER_13');
   static const NOT_A_MINOR = ErrorEnvelopeErrorCodeEnum._(r'NOT_A_MINOR');
@@ -379,6 +380,7 @@ class ErrorEnvelopeErrorCodeEnum {
     REFERRAL_CLAIM_CLOSED,
     REFERRAL_MUTUAL,
     MINOR_RESTRICTED,
+    PROFILE_REQUIRED,
     ACCOUNT_PAUSED,
     uNDER13,
     NOT_A_MINOR,
@@ -547,6 +549,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'REFERRAL_CLAIM_CLOSED': return ErrorEnvelopeErrorCodeEnum.REFERRAL_CLAIM_CLOSED;
         case r'REFERRAL_MUTUAL': return ErrorEnvelopeErrorCodeEnum.REFERRAL_MUTUAL;
         case r'MINOR_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.MINOR_RESTRICTED;
+        case r'PROFILE_REQUIRED': return ErrorEnvelopeErrorCodeEnum.PROFILE_REQUIRED;
         case r'ACCOUNT_PAUSED': return ErrorEnvelopeErrorCodeEnum.ACCOUNT_PAUSED;
         case r'UNDER_13': return ErrorEnvelopeErrorCodeEnum.uNDER13;
         case r'NOT_A_MINOR': return ErrorEnvelopeErrorCodeEnum.NOT_A_MINOR;

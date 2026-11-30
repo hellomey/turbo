@@ -12,6 +12,11 @@ export interface AccessContext {
   deviceId?: string;
   /** An approved under-18 account (set by verifyAccessToken from the live user row, never from the token). */
   isMinor?: boolean;
+  /**
+   * An email account with no saved date of birth (not a guest, not an approved minor, not a Desk session). PlatformGuard
+   * refuses MINOR_BLOCKED_OPERATIONS with PROFILE_REQUIRED until the profile route has run the 18+ check.
+   */
+  profileRequired?: boolean;
 }
 
 export interface OtpRecord {

@@ -360,7 +360,9 @@ export async function verifyAccessToken(d: AuthDeps, token: string): Promise<Acc
     const user = await d.users.getById(ctx.userId);
     if (!user || user.deletedAt || user.pausedByGuardianAt) return null; // a paused or erased account has no access
     const isMinor = isMinorOn(user.minorUntil, istDayKey(now));
-    return { ...ctx, deviceId: session.deviceId, isMinor }; // SEC-P2-L1: the device this session is bound to
+    // No saved date of birth yet: the 18+ check has not run, so treat the account like a minor for the risky operations.
+    const profileRequired = !isMinor && !user.isGuest && !user.hasProfile && !ctx.isDesk;
+    return { ...ctx, deviceId: session.deviceId, isMinor, profileRequired }; // SEC-P2-L1: the device this session is bound to
   } catch {
     return null;
   }

@@ -12,6 +12,8 @@ export interface AuthContext {
   deviceId?: string;
   /** An approved under-18 account: PlatformGuard refuses the operations in MINOR_BLOCKED_OPERATIONS. */
   isMinor?: boolean;
+  /** Email account with no saved date of birth: PlatformGuard refuses MINOR_BLOCKED_OPERATIONS with PROFILE_REQUIRED. */
+  profileRequired?: boolean;
 }
 
 export interface AccessTokenVerifier {

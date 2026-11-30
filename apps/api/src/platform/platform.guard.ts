@@ -57,6 +57,11 @@ export class PlatformGuard implements CanActivate {
     if (req.auth?.isMinor && isMinorBlocked(route.operationId)) {
       throw new DomainError("MINOR_RESTRICTED", { reason: MINOR_BLOCKED_OPERATIONS[route.operationId] });
     }
+    // An email account with no saved date of birth has not passed the 18+ check yet. It can study, but the same
+    // operations stay closed until the profile route saves an adult date of birth (or refuses with UNDER_18).
+    if (req.auth?.profileRequired && isMinorBlocked(route.operationId)) {
+      throw new DomainError("PROFILE_REQUIRED", { reason: MINOR_BLOCKED_OPERATIONS[route.operationId] });
+    }
 
     for (const rule of [DEFAULT_RATE_LIMIT, ...(route.rateLimit ?? [])]) {
       const who = rule.scope === "user" && req.auth ? `u:${req.auth.userId}` : `ip:${rateLimitIpKey(req.ip)}`;

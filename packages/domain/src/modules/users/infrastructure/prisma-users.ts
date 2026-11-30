@@ -25,7 +25,12 @@ type UserRow = {
   createdAt: Date;
   deletionRequestedAt: Date | null;
   deletedAt: Date | null;
+  /** Present when the query includes WITH_PROFILE; missing or null means no profile row. */
+  profile?: { userId: string } | null;
 };
+
+/** Selects only the profile key, so every read knows whether the date of birth was saved. */
+const WITH_PROFILE = { profile: { select: { userId: true } } } as const;
 
 const toRecord = (u: UserRow): UserRecord => ({
   id: u.id,
@@ -42,6 +47,7 @@ const toRecord = (u: UserRow): UserRecord => ({
   createdAt: u.createdAt,
   deletionRequestedAt: u.deletionRequestedAt,
   deletedAt: u.deletedAt,
+  hasProfile: Boolean(u.profile),
 });
 
 /** "YYYY-MM-DD" <-> @db.Date (stored at UTC midnight). */
@@ -54,6 +60,7 @@ export class PrismaUserRepository implements UserRepository {
   async searchByNickname(q: string, limit: number): Promise<UserRecord[]> {
     const rows = await this.prisma.user.findMany({
       where: { deletedAt: null, isGuest: false, nickname: { contains: q, mode: "insensitive" } },
+      include: WITH_PROFILE,
       orderBy: { nickname: "asc" },
       take: limit,
     });
@@ -61,12 +68,12 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   async findById(id: string): Promise<UserRecord | null> {
-    const u = await this.prisma.user.findUnique({ where: { id } });
+    const u = await this.prisma.user.findUnique({ where: { id }, include: WITH_PROFILE });
     return u ? toRecord(u) : null;
   }
 
   async findByEmail(email: string): Promise<UserRecord | null> {
-    const u = await this.prisma.user.findUnique({ where: { email } });
+    const u = await this.prisma.user.findUnique({ where: { email }, include: WITH_PROFILE });
     return u ? toRecord(u) : null;
   }
 
@@ -83,7 +90,7 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   async update(id: string, patch: SettingsPatch): Promise<UserRecord> {
-    return toRecord(await this.prisma.user.update({ where: { id }, data: patch }));
+    return toRecord(await this.prisma.user.update({ where: { id }, data: patch, include: WITH_PROFILE }));
   }
 
   async setMinorState(id: string, state: { minorUntil?: string | null; pausedByGuardianAt?: Date | null }): Promise<void> {

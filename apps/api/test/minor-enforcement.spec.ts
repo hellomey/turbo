@@ -64,3 +64,26 @@ describe("minor restrictions are enforced by PlatformGuard", () => {
     }
   });
 });
+
+// An email account with no saved date of birth (no 18+ check yet) gets the same closed list, with PROFILE_REQUIRED.
+const unprofiled: AuthContext = { ...asUser(false), profileRequired: true };
+
+describe("accounts with no saved date of birth are refused the restricted operations", () => {
+  for (const [rule, ops] of Object.entries(expected)) {
+    for (const op of ops) {
+      it(`${rule}: ${op} is refused with PROFILE_REQUIRED`, async () => {
+        await expect(call(op, unprofiled)).rejects.toMatchObject({ code: "PROFILE_REQUIRED", details: { reason: MINOR_BLOCKED_OPERATIONS[op as keyof typeof MINOR_BLOCKED_OPERATIONS] } });
+      });
+    }
+  }
+
+  it("an approved minor without a profile still gets MINOR_RESTRICTED", async () => {
+    await expect(call("createPost", { ...unprofiled, isMinor: true })).rejects.toMatchObject({ code: "MINOR_RESTRICTED" });
+  });
+
+  it("study, profile save and safety routes stay open, so the user can add the date of birth", async () => {
+    for (const op of ["getFeed", "getToday", "getMyMastery", "reportPost", "getMe", "putProfile", "joinSquad"]) {
+      await expect(call(op, unprofiled), op).resolves.toBe(true);
+    }
+  });
+});

@@ -122,6 +122,7 @@ export const ERROR_CODES = {
   REFERRAL_MUTUAL: "You joined this friend to HeyMey with your code, so you cannot use theirs.",
   // Phase 7: guardians and under-18 accounts (DPDP verifiable parental consent)
   MINOR_RESTRICTED: "This is not available on an account approved by a parent or guardian.",
+  PROFILE_REQUIRED: "Add your date of birth to unlock this.",
   ACCOUNT_PAUSED: "This account is paused by your parent or guardian.",
   UNDER_13: "HeyMey needs you to be 13 or older. Join the waitlist and we will tell you when we have something for you.",
   NOT_A_MINOR: "This is for ages 13 to 17. If you are 18 or older, sign in with your email.",

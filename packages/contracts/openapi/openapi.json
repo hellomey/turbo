@@ -183,6 +183,7 @@
                   "REFERRAL_CLAIM_CLOSED",
                   "REFERRAL_MUTUAL",
                   "MINOR_RESTRICTED",
+                  "PROFILE_REQUIRED",
                   "ACCOUNT_PAUSED",
                   "UNDER_13",
                   "NOT_A_MINOR",

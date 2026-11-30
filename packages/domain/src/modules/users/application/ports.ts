@@ -18,6 +18,11 @@ export interface UserRecord {
   minorUntil: string | null;
   /** Set while a guardian has paused the account. */
   pausedByGuardianAt: Date | null;
+  /**
+   * True once the onboarding profile (with the date of birth) is saved. An email account without it is "unprofiled":
+   * PlatformGuard refuses the restricted operations with PROFILE_REQUIRED until the 18+ check has run.
+   */
+  hasProfile: boolean;
   createdAt: Date;
   deletionRequestedAt: Date | null;
   deletedAt: Date | null;

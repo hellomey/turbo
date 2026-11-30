@@ -72,6 +72,7 @@ export class MemUsers implements UserRepository {
       hideFromLeaderboards: false,
       minorUntil: null,
       pausedByGuardianAt: null,
+      hasProfile: false,
       createdAt: this.clock.now(),
       deletionRequestedAt: null,
       deletedAt: null,
@@ -92,6 +93,7 @@ export class MemUsers implements UserRepository {
   }
   async saveProfile(userId: string, profile: Profile) {
     this.profiles.set(userId, profile);
+    await this.update(userId, { hasProfile: true });
   }
   async setDeletionRequestedAt(id: string, at: Date | null) {
     await this.update(id, { deletionRequestedAt: at });
@@ -108,7 +110,7 @@ export class MemUsers implements UserRepository {
     if (!u || u.deletedAt || !u.deletionRequestedAt || u.deletionRequestedAt > cutoff) return false;
     this.profiles.delete(id);
     this.consents?.rows.delete(id);
-    await this.update(id, { email: erasedEmail, nickname: null, district: null, deletedAt: at });
+    await this.update(id, { hasProfile: false, email: erasedEmail, nickname: null, district: null, deletedAt: at });
     return true;
   }
 }
