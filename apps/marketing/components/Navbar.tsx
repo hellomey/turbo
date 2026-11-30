@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { GetAppLink } from "./GetApp";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -63,9 +64,9 @@ export default function Navbar() {
         </div>
 
         <div className="d-nav__right">
-          <a href="/try" className="c-button--semi">
+          <GetAppLink className="c-button--semi">
             <span className="c-button__text">Get App</span>
-          </a>
+          </GetAppLink>
         </div>
       </div>
 
@@ -86,13 +87,12 @@ export default function Navbar() {
             </a>
           </div>
           <div className="m-nav__right">
-            <a
-              href="/try"
+            <GetAppLink
               className="m-nav__right__button"
-              onClick={() => setIsOpen(false)}
+              onNavigate={() => setIsOpen(false)}
             >
               <span className="c-button--semi">Get App</span>
-            </a>
+            </GetAppLink>
             <button
               className="m-nav__right__ham hamburger-nav__toggle"
               data-nav-toggle=""

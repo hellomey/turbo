@@ -761,7 +761,7 @@ export class OneClickAnimation extends BaseComponent {
 
       this.riveComponent = new RiveComponentManager();
       const riveFile = new RiveFile({
-        src: "/rive/create_with_one_click/create_with_one_click.riv?v=5",
+        src: "/rive/create_with_one_click/create_with_one_click.riv?v=6",
         assetLoader: (asset: any) => {
           if (asset.isImage) {
             this.loadImage(asset, decodeImage);

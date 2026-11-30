@@ -74,11 +74,11 @@ export default function MockupDashboard() {
                           <circle cx="164.5" cy="90" r="36" fill="#E5F6FF"></circle>
                           <circle cx="164.5" cy="90" r="24" fill="#99CFFF"></circle>
                           <path d="M164.5 78l4 8h8l-6 5 2 8-8-5-8 5 2-8-6-5h8z" fill="#0069E0"></path>
-                          <text x="164.5" y="145" textAnchor="middle" fill="#0A0D12" fontSize="13" fontWeight="600" fontFamily="sans-serif">Village Officer • Rank 4</text>
+                          <text x="164.5" y="145" textAnchor="middle" fill="#0A0D12" fontSize="13" fontWeight="600" fontFamily="sans-serif">Level 4 • New title unlocked</text>
                           <rect width="180" height="12" x="74.5" y="225" fill="#CCE7FF" rx="4"></rect>
                           <rect width="240" height="12" x="44.5" y="248" fill="#EBF5FF" rx="4"></rect>
                           <rect width="140" height="28" x="94.5" y="280" fill="#0069E0" rx="14"></rect>
-                          <text x="164.5" y="299" textAnchor="middle" fill="#FFF" fontSize="11" fontWeight="600" fontFamily="sans-serif">Promote to Tahsildar</text>
+                          <text x="164.5" y="299" textAnchor="middle" fill="#FFF" fontSize="11" fontWeight="600" fontFamily="sans-serif">See what you unlocked</text>
                         </g>
                       </g>
 

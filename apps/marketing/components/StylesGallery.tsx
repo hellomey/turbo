@@ -5,13 +5,13 @@ import React from "react";
 const stylesCards = [
   { title: "Study Map", desc: "Syllabus lamps: Lit → Steady → Gold", image: "/images/styles/1.webp" },
   { title: "Career Ladder", desc: "Level up as you study, with titles for your exam", image: "/images/styles/2.webp" },
-  { title: "Squads", desc: "Study with learners preparing for your exam", image: "/images/styles/3.webp" },
+  { title: "Study Mates", desc: "Follow, post doubts and study in groups", image: "/images/styles/3.webp" },
   { title: "Study Timer", desc: "Focus sessions, subject hours and a daily plan", image: "/images/styles/4.webp" },
   { title: "PYQ Vault", desc: "Official past papers, checked against the answer keys", image: "/images/styles/5.webp" },
   { title: "Clue Poker", desc: "Strategic elimination game on exam facts", image: "/images/styles/6.webp" },
   { title: "Confidence Duel", desc: "Say how sure you are, then see if you were right", image: "/images/styles/7.webp" },
   { title: "Daily Spin", desc: "One free spin a day for points, odds always shown", image: "/images/styles/8.webp" },
-  { title: "Exam Hall", desc: "Full-length timed state-level mock tests", image: "/images/styles/9.webp" },
+  { title: "Exam Hall", desc: "Full-length timed mock tests for your exam", image: "/images/styles/9.webp" },
   { title: "Listen Mode", desc: "Audio recall for your daily commute", image: "/images/styles/10.webp" },
 ];
 
