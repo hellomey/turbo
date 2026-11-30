@@ -365,3 +365,15 @@ Decided by: founder. Recorded by: Claude.
   only opens Desk. What an institution admin can see is decided on every request from a membership table, so one
   institution's admin never reaches another's data; the CSV export covers consenting learners only.
 Decided by: Claude (design), pending founder approval of the notice text. Recorded by: Claude.
+- D-2026-11-30-11. Guardians and under-18 accounts (plan v2 Phase 7), amending D-2026-11-30-06. A young person aged 13 to 17
+  can ask a parent or legal guardian to approve. The guardian signs in with their own email (email OTP), reads a versioned
+  consent notice and approves with a single-use code that locks after 5 wrong tries and expires after 7 days. Until then
+  only a pending record exists (hashed guardian email, date of birth, hashed secrets) and it is erased after 7 days.
+  Under 13 stays on the waitlist. The approved account is restricted on the server until the 18th birthday: no posting,
+  commenting, reposting, liking or following; no name search; no public profile; no nearby or public group discovery
+  (groups by invite only); no payments or Sparks purchase; no referrals; no rankings or public leaderboards; no
+  promotional or research consent; only exams written for minors; no behavioural analytics. The guardian can pause,
+  resume, see a progress summary (never messages) and withdraw consent, which closes the account at once and erases it
+  after the 7-day grace. Desk Support can see the link state and revoke on request, audited. Awaiting the lawyer: whether
+  email OTP of a self-declared adult is enough verification (see docs/security/guardian-dpdp.md).
+Decided by: founder (design default). Recorded by: Claude.

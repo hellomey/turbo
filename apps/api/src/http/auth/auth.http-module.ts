@@ -3,6 +3,7 @@ import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import type { AuditApi } from "@heymey/domain/modules/audit";
 import { createAuthModule, type AuthApi } from "@heymey/domain/modules/auth";
+import { createGuardianGrants, type GuardianGrants } from "@heymey/domain/modules/guardian";
 import type { RolesApi } from "@heymey/domain/modules/roles";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import type { Clock, RateLimiter } from "@heymey/domain/shared";
@@ -15,6 +16,7 @@ import {
   AUDIT_API,
   AUTH_API,
   CLOCK,
+  GUARDIAN_GRANTS,
   ENV,
   PRISMA,
   RATE_LIMITER,
@@ -34,7 +36,7 @@ import { AuthController } from "./auth.controller.js";
   providers: [
     {
       provide: AUTH_API,
-      inject: [ENV, PRISMA, USERS_API, ROLES_API, AUDIT_API, CLOCK, RATE_LIMITER],
+      inject: [ENV, PRISMA, USERS_API, ROLES_API, AUDIT_API, CLOCK, RATE_LIMITER, GUARDIAN_GRANTS],
       useFactory: (
         env: ApiEnv,
         prisma: PrismaClient,
@@ -43,6 +45,7 @@ import { AuthController } from "./auth.controller.js";
         audit: AuditApi,
         clock: Clock,
         rateLimiter: RateLimiter,
+        minors: GuardianGrants,
       ): AuthApi =>
         createAuthModule({
           prisma,
@@ -51,6 +54,7 @@ import { AuthController } from "./auth.controller.js";
           audit,
           clock,
           rateLimiter,
+          minors,
           mailer: httpOtpMailer(env),
           oneTimeTokens: pgOneTimeTokens(prisma),
           config: {
@@ -64,11 +68,17 @@ import { AuthController } from "./auth.controller.js";
         }),
     },
     {
+      provide: GUARDIAN_GRANTS,
+      inject: [ENV, PRISMA, USERS_API, AUDIT_API, CLOCK],
+      useFactory: (env: ApiEnv, prisma: PrismaClient, users: UsersApi, audit: AuditApi, clock: Clock): GuardianGrants =>
+        createGuardianGrants({ prisma, pepper: env.OTP_PEPPER, clock, users, audit }),
+    },
+    {
       provide: ACCESS_TOKEN_VERIFIER,
       inject: [AUTH_API],
       useFactory: (auth: AuthApi): AccessTokenVerifier => ({ verify: (token) => auth.verifyAccessToken(token) }),
     },
   ],
-  exports: [AUTH_API, ACCESS_TOKEN_VERIFIER],
+  exports: [AUTH_API, ACCESS_TOKEN_VERIFIER, GUARDIAN_GRANTS],
 })
 export class AuthHttpModule {}

@@ -245,6 +245,18 @@ class ErrorEnvelopeErrorCodeEnum {
   static const REFERRAL_OWN_CODE = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_OWN_CODE');
   static const REFERRAL_CLAIM_CLOSED = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_CLAIM_CLOSED');
   static const REFERRAL_MUTUAL = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_MUTUAL');
+  static const MINOR_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'MINOR_RESTRICTED');
+  static const ACCOUNT_PAUSED = ErrorEnvelopeErrorCodeEnum._(r'ACCOUNT_PAUSED');
+  static const uNDER13 = ErrorEnvelopeErrorCodeEnum._(r'UNDER_13');
+  static const NOT_A_MINOR = ErrorEnvelopeErrorCodeEnum._(r'NOT_A_MINOR');
+  static const GUARDIAN_CODE_INVALID = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_CODE_INVALID');
+  static const GUARDIAN_CODE_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_CODE_LOCKED');
+  static const GUARDIAN_REQUEST_EXPIRED = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_REQUEST_EXPIRED');
+  static const GUARDIAN_PAIRING_INVALID = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_PAIRING_INVALID');
+  static const GUARDIAN_SAME_PERSON = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_SAME_PERSON');
+  static const GUARDIAN_NOT_ADULT = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_NOT_ADULT');
+  static const GUARDIAN_LINK_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_LINK_NOT_FOUND');
+  static const GUARDIAN_NOTICE_OUTDATED = ErrorEnvelopeErrorCodeEnum._(r'GUARDIAN_NOTICE_OUTDATED');
   static const PRICE_CONFIRMATION_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'PRICE_CONFIRMATION_REQUIRED');
   static const INSTITUTION_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTION_NOT_FOUND');
   static const INSTITUTION_SUSPENDED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTION_SUSPENDED');
@@ -366,6 +378,18 @@ class ErrorEnvelopeErrorCodeEnum {
     REFERRAL_OWN_CODE,
     REFERRAL_CLAIM_CLOSED,
     REFERRAL_MUTUAL,
+    MINOR_RESTRICTED,
+    ACCOUNT_PAUSED,
+    uNDER13,
+    NOT_A_MINOR,
+    GUARDIAN_CODE_INVALID,
+    GUARDIAN_CODE_LOCKED,
+    GUARDIAN_REQUEST_EXPIRED,
+    GUARDIAN_PAIRING_INVALID,
+    GUARDIAN_SAME_PERSON,
+    GUARDIAN_NOT_ADULT,
+    GUARDIAN_LINK_NOT_FOUND,
+    GUARDIAN_NOTICE_OUTDATED,
     PRICE_CONFIRMATION_REQUIRED,
     INSTITUTION_NOT_FOUND,
     INSTITUTION_SUSPENDED,
@@ -522,6 +546,18 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'REFERRAL_OWN_CODE': return ErrorEnvelopeErrorCodeEnum.REFERRAL_OWN_CODE;
         case r'REFERRAL_CLAIM_CLOSED': return ErrorEnvelopeErrorCodeEnum.REFERRAL_CLAIM_CLOSED;
         case r'REFERRAL_MUTUAL': return ErrorEnvelopeErrorCodeEnum.REFERRAL_MUTUAL;
+        case r'MINOR_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.MINOR_RESTRICTED;
+        case r'ACCOUNT_PAUSED': return ErrorEnvelopeErrorCodeEnum.ACCOUNT_PAUSED;
+        case r'UNDER_13': return ErrorEnvelopeErrorCodeEnum.uNDER13;
+        case r'NOT_A_MINOR': return ErrorEnvelopeErrorCodeEnum.NOT_A_MINOR;
+        case r'GUARDIAN_CODE_INVALID': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_CODE_INVALID;
+        case r'GUARDIAN_CODE_LOCKED': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_CODE_LOCKED;
+        case r'GUARDIAN_REQUEST_EXPIRED': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_REQUEST_EXPIRED;
+        case r'GUARDIAN_PAIRING_INVALID': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_PAIRING_INVALID;
+        case r'GUARDIAN_SAME_PERSON': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_SAME_PERSON;
+        case r'GUARDIAN_NOT_ADULT': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_NOT_ADULT;
+        case r'GUARDIAN_LINK_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_LINK_NOT_FOUND;
+        case r'GUARDIAN_NOTICE_OUTDATED': return ErrorEnvelopeErrorCodeEnum.GUARDIAN_NOTICE_OUTDATED;
         case r'PRICE_CONFIRMATION_REQUIRED': return ErrorEnvelopeErrorCodeEnum.PRICE_CONFIRMATION_REQUIRED;
         case r'INSTITUTION_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.INSTITUTION_NOT_FOUND;
         case r'INSTITUTION_SUSPENDED': return ErrorEnvelopeErrorCodeEnum.INSTITUTION_SUSPENDED;

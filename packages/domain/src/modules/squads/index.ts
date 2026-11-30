@@ -17,7 +17,8 @@ type Create = Parameters<typeof svc.create>[2];
 export interface SquadsApi {
   discover(userId: string, pref: { district: string | null; examCode: string | null }, scope: "nearby" | "exam" | "all", q: string | null): ReturnType<typeof svc.discover>;
   create(userId: string, input: Create): Promise<svc.SquadRow>;
-  join(userId: string, by: { squadId?: string; inviteCode?: string }): Promise<svc.SquadRow>;
+  /** `minor`: an approved under-18 account joins only with an invite code. */
+  join(userId: string, by: { squadId?: string; inviteCode?: string }, opts?: { minor?: boolean }): Promise<svc.SquadRow>;
   leave(userId: string, squadId: string): Promise<{ left: boolean }>;
   mine(userId: string): Promise<svc.SquadRow[]>;
   detail(userId: string, squadId: string): ReturnType<typeof svc.squadDetail>;
@@ -60,7 +61,7 @@ export function createSquadsModule(
   return {
     discover: (u, p, s, q) => svc.discover(d, u, p, s, q),
     create: (u, i) => svc.create(d, u, i),
-    join: (u, b) => svc.join(d, u, b),
+    join: (u, b, o) => svc.join(d, u, b, o),
     leave: (u, s) => svc.leave(d, u, s),
     mine: (u) => svc.mySquads(d, u),
     detail: (u, s) => svc.squadDetail(d, u, s),

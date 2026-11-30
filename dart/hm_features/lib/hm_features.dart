@@ -2,6 +2,7 @@
 library;
 
 export 'src/onboarding/onboarding.dart';
+export 'src/guardian/guardian.dart';
 export 'src/today/today.dart';
 export 'src/study_map/study_map.dart';
 export 'src/lessons/lessons.dart';

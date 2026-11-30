@@ -20,6 +20,8 @@ type UserRow = {
   calmMode: boolean;
   liteMode: boolean | null;
   hideFromLeaderboards: boolean;
+  minorUntil: Date | null;
+  pausedByGuardianAt: Date | null;
   createdAt: Date;
   deletionRequestedAt: Date | null;
   deletedAt: Date | null;
@@ -35,6 +37,8 @@ const toRecord = (u: UserRow): UserRecord => ({
   calmMode: u.calmMode,
   liteMode: u.liteMode,
   hideFromLeaderboards: u.hideFromLeaderboards,
+  minorUntil: u.minorUntil ? u.minorUntil.toISOString().slice(0, 10) : null,
+  pausedByGuardianAt: u.pausedByGuardianAt,
   createdAt: u.createdAt,
   deletionRequestedAt: u.deletionRequestedAt,
   deletedAt: u.deletedAt,
@@ -80,6 +84,17 @@ export class PrismaUserRepository implements UserRepository {
 
   async update(id: string, patch: SettingsPatch): Promise<UserRecord> {
     return toRecord(await this.prisma.user.update({ where: { id }, data: patch }));
+  }
+
+  async setMinorState(id: string, state: { minorUntil?: string | null; pausedByGuardianAt?: Date | null }): Promise<void> {
+    await this.prisma.user.update({
+      where: { id },
+      data: {
+        ...(state.minorUntil !== undefined ? { minorUntil: state.minorUntil ? toDate(state.minorUntil) : null } : {}),
+        ...(state.minorUntil ? { hideFromLeaderboards: true } : {}), // a minor is never on a public leaderboard
+        ...(state.pausedByGuardianAt !== undefined ? { pausedByGuardianAt: state.pausedByGuardianAt } : {}),
+      },
+    });
   }
 
   async createGuest(): Promise<UserRecord> {

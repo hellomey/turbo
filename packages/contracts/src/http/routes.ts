@@ -39,6 +39,7 @@ import { billingRoutes } from "./routes-billing.js";
 import { feedRoutes } from "./routes-feed.js";
 import { referralRoutes } from "./routes-referrals.js";
 import { institutionRoutes } from "./routes-institutions.js";
+import { guardianRoutes } from "./routes-guardian.js";
 import {
   LessonForReview,
   QuestionForReview,
@@ -1149,4 +1150,6 @@ export const routes: HmRoute[] = [
   ...referralRoutes,
   // ---------------------------------------------------------------- institutions (plan v2 Phase 8)
   ...institutionRoutes,
+  // guardians (plan v2 Phase 7)
+  ...guardianRoutes,
 ];

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../tracks/presentation/track_picker.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
@@ -65,6 +67,8 @@ class PickExamsStep extends ConsumerWidget {
           onMain: c.chooseMainExam,
           onToggleOther: c.toggleOtherExam,
           maxOthers: OnboardingState.maxOtherExams,
+          // An approved minor sees only exams written for minors; the server refuses the rest.
+          onlyForMinors: state.isMinor,
         ),
         const SizedBox(height: 16),
         HmPrimaryButton(

@@ -278,6 +278,8 @@ class ApiClient {
           return ContentPackList.fromJson(value);
         case 'CreateBatchBody':
           return CreateBatchBody.fromJson(value);
+        case 'CreateGuardianRequestBody':
+          return CreateGuardianRequestBody.fromJson(value);
         case 'CreateInstitutionBody':
           return CreateInstitutionBody.fromJson(value);
         case 'CreateOrderBody':
@@ -296,6 +298,8 @@ class ApiClient {
           return DailySpinState.fromJson(value);
         case 'DailySpinStateTodaysPrize':
           return DailySpinStateTodaysPrize.fromJson(value);
+        case 'DeclineGuardianRequest200Response':
+          return DeclineGuardianRequest200Response.fromJson(value);
         case 'DeleteAccountBody':
           return DeleteAccountBody.fromJson(value);
         case 'DeleteAccountResponse':
@@ -316,6 +320,10 @@ class ApiClient {
           return DeskGrowth.fromJson(value);
         case 'DeskGrowthSeries':
           return DeskGrowthSeries.fromJson(value);
+        case 'DeskGuardianLink':
+          return DeskGuardianLink.fromJson(value);
+        case 'DeskGuardianRevokeBody':
+          return DeskGuardianRevokeBody.fromJson(value);
         case 'DeskPaperList':
           return DeskPaperList.fromJson(value);
         case 'DeskPaperListCounts':
@@ -468,6 +476,34 @@ class ApiClient {
           return GradedAnswer.fromJson(value);
         case 'GrantStaffRoleBody':
           return GrantStaffRoleBody.fromJson(value);
+        case 'GuardianApproveBody':
+          return GuardianApproveBody.fromJson(value);
+        case 'GuardianApproved':
+          return GuardianApproved.fromJson(value);
+        case 'GuardianChild':
+          return GuardianChild.fromJson(value);
+        case 'GuardianChildList':
+          return GuardianChildList.fromJson(value);
+        case 'GuardianChildSummary':
+          return GuardianChildSummary.fromJson(value);
+        case 'GuardianChildSummaryStudyMinutesLast7DaysInner':
+          return GuardianChildSummaryStudyMinutesLast7DaysInner.fromJson(value);
+        case 'GuardianDeclineBody':
+          return GuardianDeclineBody.fromJson(value);
+        case 'GuardianDeleteChildBody':
+          return GuardianDeleteChildBody.fromJson(value);
+        case 'GuardianDeleteChildResult':
+          return GuardianDeleteChildResult.fromJson(value);
+        case 'GuardianNotice':
+          return GuardianNotice.fromJson(value);
+        case 'GuardianNoticeSectionsInner':
+          return GuardianNoticeSectionsInner.fromJson(value);
+        case 'GuardianPairing':
+          return GuardianPairing.fromJson(value);
+        case 'GuardianRequestCreated':
+          return GuardianRequestCreated.fromJson(value);
+        case 'GuardianRequestStatus':
+          return GuardianRequestStatus.fromJson(value);
         case 'GuestSessionBody':
           return GuestSessionBody.fromJson(value);
         case 'HealthResponse':
@@ -614,6 +650,8 @@ class ApiClient {
           return ModUserRecord.fromJson(value);
         case 'ModUserRecordUser':
           return ModUserRecordUser.fromJson(value);
+        case 'MyGuardian':
+          return MyGuardian.fromJson(value);
         case 'MyInstitute':
           return MyInstitute.fromJson(value);
         case 'MyInstituteResponse':

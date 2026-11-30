@@ -111,6 +111,8 @@ export function composeOtpEmail(purpose: Purpose, code: string): { subject: stri
   const text =
     purpose === "delete_account"
       ? `Your HeyMey code is ${code}. It confirms deleting your HeyMey account. It expires in 10 minutes. ${ignore}`
-      : `Your HeyMey code is ${code}. It expires in 10 minutes. ${ignore}`;
+      : purpose === "guardian_action"
+        ? `Your HeyMey code is ${code}. It confirms an action on the HeyMey account of the young person you look after, such as deleting it. It expires in 10 minutes. ${ignore}`
+        : `Your HeyMey code is ${code}. It expires in 10 minutes. ${ignore}`;
   return { subject: "Your HeyMey code", text };
 }

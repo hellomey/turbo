@@ -65,21 +65,105 @@ void main() {
   });
 
   group('DOB gate', () {
+    testWidgets('under 13 shows the waitlist message and stores nothing', (
+      tester,
+    ) async {
+      final h = await pumpFlow(tester);
+      expect(find.text("Let's find your exams"), findsOneWidget);
+      h.controller.submitDateOfBirth(
+        DateTime(2013, 10, 21),
+      ); // 12 years 364 days
+      await tester.pumpAndSettle();
+
+      expect(find.text(AgeGate.under13Message), findsOneWidget);
+      expect(h.state.step, OnboardingStep.under18);
+      expect(h.state.draft.dateOfBirth, isNull, reason: 'draft wiped');
+      expect(h.onboarding.calls, isEmpty, reason: 'nothing sent');
+      expect(h.guardian.calls, isEmpty, reason: 'no guardian email either');
+      expect(await h.tokens.read(), isNull, reason: 'nothing stored');
+    });
+
     testWidgets(
-      '17 years 364 days shows the exact message and stores nothing',
+      '13 to 17 asks for a guardian email first and sends nothing yet',
       (tester) async {
         final h = await pumpFlow(tester);
-        expect(find.text("Let's find your exams"), findsOneWidget);
-        h.controller.submitDateOfBirth(DateTime(2008, 10, 21));
+        h.controller.submitDateOfBirth(
+          DateTime(2008, 10, 21),
+        ); // 17 years 364 days
         await tester.pumpAndSettle();
 
-        expect(find.text(under18), findsOneWidget);
-        expect(h.state.step, OnboardingStep.under18);
-        expect(h.state.draft.dateOfBirth, isNull, reason: 'draft wiped');
-        expect(h.onboarding.calls, isEmpty, reason: 'nothing sent');
-        expect(await h.tokens.read(), isNull, reason: 'nothing stored');
+        expect(h.state.step, OnboardingStep.guardianEmail);
+        expect(h.state.isMinor, isTrue);
+        expect(find.byKey(const Key('guardian-email')), findsOneWidget);
+        expect(h.guardian.calls, isEmpty);
+        expect(await h.tokens.read(), isNull, reason: 'no account yet');
       },
     );
+
+    testWidgets(
+      'a minor goes guardian email, waiting, approval, then own sign-in with the pairing',
+      (tester) async {
+        final h = await pumpFlow(tester);
+        h.controller.submitDateOfBirth(DateTime(2011, 3, 10));
+        await tester.pumpAndSettle();
+        await h.controller.submitGuardianEmail('not an email');
+        expect(h.state.error, isNotNull);
+        expect(h.guardian.calls, isEmpty);
+        await h.controller.submitGuardianEmail('parent@example.com');
+        await tester.pump();
+        expect(h.state.step, OnboardingStep.guardianWait);
+        expect(h.guardian.calls, ['createRequest:parent@example.com']);
+
+        await h.controller.checkGuardianApproval();
+        expect(
+          h.state.step,
+          OnboardingStep.guardianWait,
+          reason: 'still pending',
+        );
+        h.guardian.status = 'approved';
+        await h.controller.checkGuardianApproval();
+        expect(h.state.step, OnboardingStep.pickExams);
+        h.controller.back();
+        expect(
+          h.state.step,
+          OnboardingStep.pickExams,
+          reason: 'no way back once approved',
+        );
+
+        await h.controller.requestCode('kid@example.com');
+        await h.controller.verifyCode('123456');
+        expect(h.guardian.verifiedWith, '123456');
+        expect(h.guardian.verifiedPairing, FakeGuardianRepository.pairing);
+        expect(
+          h.onboarding.verifiedCode,
+          isNull,
+          reason: 'the plain sign-in was not used',
+        );
+      },
+    );
+
+    testWidgets('an expired request goes back to the email step', (
+      tester,
+    ) async {
+      final h = await pumpFlow(tester);
+      h.controller.submitDateOfBirth(DateTime(2011, 3, 10));
+      await tester.pumpAndSettle();
+      await h.controller.submitGuardianEmail('parent@example.com');
+      h.guardian.status = 'expired';
+      await h.controller.checkGuardianApproval();
+      expect(h.state.step, OnboardingStep.guardianEmail);
+      expect(h.state.guardianPairing, isNull);
+      expect(h.state.error, isNotNull);
+    });
+
+    testWidgets('a minor cannot start a guest session', (tester) async {
+      final h = await pumpFlow(tester);
+      h.controller.submitDateOfBirth(DateTime(2011, 3, 10));
+      await tester.pumpAndSettle();
+      await h.controller.tryAsGuest();
+      expect(h.onboarding.calls, isNot(contains('startGuest')));
+      expect(await h.tokens.read(), isNull);
+    });
 
     testWidgets('18 today continues to the questions', (tester) async {
       final h = await pumpFlow(tester);

@@ -70,12 +70,17 @@ export class MemUsers implements UserRepository {
       calmMode: false,
       liteMode: null,
       hideFromLeaderboards: false,
+      minorUntil: null,
+      pausedByGuardianAt: null,
       createdAt: this.clock.now(),
       deletionRequestedAt: null,
       deletedAt: null,
     };
     this.rows.set(user.id, user);
     return user;
+  }
+  async setMinorState(id: string, state: { minorUntil?: string | null; pausedByGuardianAt?: Date | null }) {
+    await this.update(id, state);
   }
   async update(id: string, patch: Partial<UserRecord>) {
     const u = { ...this.rows.get(id)!, ...patch };

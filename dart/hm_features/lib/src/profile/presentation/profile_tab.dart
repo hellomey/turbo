@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
+
 import '../../tracks/application/tracks_provider.dart';
 
 import '../../common/ports.dart';
 import '../../progress/application/progress_controller.dart';
 import '../../study_map/application/study_providers.dart';
 import '../application/profile_controller.dart';
+import '../../guardian/presentation/guardian_screens.dart';
 import 'name_screen.dart';
 
 /// Profile (§10.5). Phase 1: who you are, Calm Mode, log out, log out of all devices, delete account.
@@ -274,6 +276,17 @@ class ProfileTab extends ConsumerWidget {
                   MaterialPageRoute<void>(builder: (_) => const NameScreen()),
                 ),
               ),
+              if (user.email case final guardianEmail?)
+                _MenuRow(
+                  key: const Key('profile-guardian'),
+                  icon: Icons.family_restroom_rounded,
+                  label: 'Parent or guardian',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => GuardianHomeScreen(email: guardianEmail),
+                    ),
+                  ),
+                ),
               for (final (key, label, icon, onTap) in _links)
                 _MenuRow(key: Key(key), icon: icon, label: label, onTap: onTap),
               if (onOpenLeaderboard != null)

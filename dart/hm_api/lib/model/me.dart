@@ -22,6 +22,7 @@ class Me {
     required this.calmMode,
     required this.liteMode,
     required this.hideFromLeaderboards,
+    required this.isMinor,
     required this.profile,
     this.roles = const [],
     required this.deletionScheduledFor,
@@ -52,6 +53,8 @@ class Me {
 
   bool hideFromLeaderboards;
 
+  bool isMinor;
+
   ProfileAnswers profile;
 
   List<Role> roles;
@@ -71,6 +74,7 @@ class Me {
     other.calmMode == calmMode &&
     other.liteMode == liteMode &&
     other.hideFromLeaderboards == hideFromLeaderboards &&
+    other.isMinor == isMinor &&
     other.profile == profile &&
     _deepEquality.equals(other.roles, roles) &&
     other.deletionScheduledFor == deletionScheduledFor &&
@@ -88,13 +92,14 @@ class Me {
     (calmMode.hashCode) +
     (liteMode == null ? 0 : liteMode!.hashCode) +
     (hideFromLeaderboards.hashCode) +
+    (isMinor.hashCode) +
     (profile.hashCode) +
     (roles.hashCode) +
     (deletionScheduledFor == null ? 0 : deletionScheduledFor!.hashCode) +
     (createdAt.hashCode);
 
   @override
-  String toString() => 'Me[id=$id, email=$email, isGuest=$isGuest, nickname=$nickname, avatarId=$avatarId, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards, profile=$profile, roles=$roles, deletionScheduledFor=$deletionScheduledFor, createdAt=$createdAt]';
+  String toString() => 'Me[id=$id, email=$email, isGuest=$isGuest, nickname=$nickname, avatarId=$avatarId, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards, isMinor=$isMinor, profile=$profile, roles=$roles, deletionScheduledFor=$deletionScheduledFor, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -127,6 +132,7 @@ class Me {
       json[r'liteMode'] = null;
     }
       json[r'hideFromLeaderboards'] = this.hideFromLeaderboards;
+      json[r'isMinor'] = this.isMinor;
       json[r'profile'] = this.profile;
       json[r'roles'] = this.roles;
     if (this.deletionScheduledFor != null) {
@@ -157,6 +163,7 @@ class Me {
         assert(json[r'isGuest'] != null, 'Required key "Me[isGuest]" has a null value in JSON.');
         assert(json[r'calmMode'] != null, 'Required key "Me[calmMode]" has a null value in JSON.');
         assert(json[r'hideFromLeaderboards'] != null, 'Required key "Me[hideFromLeaderboards]" has a null value in JSON.');
+        assert(json[r'isMinor'] != null, 'Required key "Me[isMinor]" has a null value in JSON.');
         assert(json[r'profile'] != null, 'Required key "Me[profile]" has a null value in JSON.');
         assert(json[r'roles'] != null, 'Required key "Me[roles]" has a null value in JSON.');
         assert(json[r'createdAt'] != null, 'Required key "Me[createdAt]" has a null value in JSON.');
@@ -173,6 +180,7 @@ class Me {
         calmMode: mapValueOfType<bool>(json, r'calmMode')!,
         liteMode: mapValueOfType<bool>(json, r'liteMode'),
         hideFromLeaderboards: mapValueOfType<bool>(json, r'hideFromLeaderboards')!,
+        isMinor: mapValueOfType<bool>(json, r'isMinor')!,
         profile: ProfileAnswers.fromJson(json[r'profile'])!,
         roles: Role.listFromJson(json[r'roles']),
         deletionScheduledFor: mapDateTime(json, r'deletionScheduledFor', r''),
@@ -233,6 +241,7 @@ class Me {
     'calmMode',
     'liteMode',
     'hideFromLeaderboards',
+    'isMinor',
     'profile',
     'roles',
     'deletionScheduledFor',

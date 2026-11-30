@@ -10,6 +10,8 @@ model User {
   calmMode             Boolean   @default(false)
   liteMode             Boolean? // null = auto (<= 3 GB RAM)
   hideFromLeaderboards Boolean   @default(false)
+  minorUntil           DateTime? @db.Date // set for an approved under-18 account (guardian module): the 18th birthday; restricted until then
+  pausedByGuardianAt   DateTime? // a guardian paused this account; sign-in and API access are refused until resumed
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
   deletionRequestedAt  DateTime? // 7-day grace (§38.7); signing in clears it

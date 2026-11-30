@@ -45,7 +45,10 @@ class OtpDeskChallengeOutcome extends OtpVerifyOutcome {
 /// Contract `OtpPurpose`.
 enum OtpPurpose {
   login('login'),
-  deleteAccount('delete_account');
+  deleteAccount('delete_account'),
+
+  /// A guardian confirms an action on a child's account (plan v2 Phase 7).
+  guardianAction('guardian_action');
 
   const OtpPurpose(this.wire);
   final String wire;
@@ -250,8 +253,16 @@ class HmApi {
     required String deviceId,
     required ClientPlatform platform,
     ClientKind client = ClientKind.app,
+
+    /// An under-18 whom a guardian approved: the request id and pairing secret (plan v2 Phase 7).
+    ({String requestId, String secret})? guardianPairing,
   }) async {
     final json = await _write('POST', '/v1/auth/otp/verify', {
+      if (guardianPairing != null)
+        'guardianPairing': {
+          'requestId': guardianPairing.requestId,
+          'secret': guardianPairing.secret,
+        },
       'email': email.trim(),
       'code': code,
       'deviceId': deviceId,
@@ -457,6 +468,115 @@ class HmApi {
       _map(
         await _write('POST', '/v1/posts/share', {'kind': kind, 'body': body}),
       );
+
+  // ------------------------------------------------------------------ guardians (plan v2 Phase 7)
+
+  /// `GET /v1/guardian/notice` (contract `GuardianNotice`): the text a guardian reads before approving.
+  Future<Map<String, dynamic>> guardianNotice() async =>
+      _map(await _get('/v1/guardian/notice'));
+
+  /// `POST /v1/guardian/requests` (contract `GuardianRequestCreated`): a 13 to 17 year old asks a guardian to approve.
+  /// Errors: UNDER_13 (waitlist), NOT_A_MINOR, EMAIL_NOT_ALLOWED, RATE_LIMITED.
+  Future<Map<String, dynamic>> createGuardianRequest({
+    required String dateOfBirth,
+    required String guardianEmail,
+  }) async => _map(
+    await _write('POST', '/v1/guardian/requests', {
+      'dateOfBirth': dateOfBirth,
+      'guardianEmail': guardianEmail.trim(),
+    }),
+  );
+
+  /// `GET /v1/guardian/requests/status` (contract `GuardianRequestStatus`): pending, approved or expired.
+  Future<Map<String, dynamic>> guardianRequestStatus({
+    required String requestId,
+    required String secret,
+  }) async => _map(
+    await _call(
+      'GET',
+      '/v1/guardian/requests/status',
+      headers: {'x-guardian-pairing': '$requestId.$secret'},
+    ),
+  );
+
+  /// `POST /v1/guardian/approve`: the signed-in guardian approves with the emailed code.
+  Future<void> approveGuardianRequest({
+    required String code,
+    required String noticeVersion,
+  }) async => _write('POST', '/v1/guardian/approve', {
+    'code': code,
+    'noticeVersion': noticeVersion,
+    'confirmAdultGuardian': true,
+  });
+
+  /// `POST /v1/guardian/decline`: the guardian says no; the pending request is erased.
+  Future<void> declineGuardianRequest(String code) =>
+      _write('POST', '/v1/guardian/decline', {'code': code});
+
+  /// `GET /v1/guardian/children` (contract `GuardianChildList`).
+  Future<Map<String, dynamic>> guardianChildren() async =>
+      _map(await _get('/v1/guardian/children'));
+
+  /// `GET /v1/guardian/children/{id}/summary` (contract `GuardianChildSummary`).
+  Future<Map<String, dynamic>> guardianChildSummary(String childId) async =>
+      _map(
+        await _get(
+          '/v1/guardian/children/${Uri.encodeComponent(childId)}/summary',
+        ),
+      );
+
+  Future<Map<String, dynamic>> pauseGuardianChild(String childId) async => _map(
+    await _write(
+      'POST',
+      '/v1/guardian/children/${Uri.encodeComponent(childId)}/pause',
+      null,
+    ),
+  );
+
+  Future<Map<String, dynamic>> resumeGuardianChild(String childId) async =>
+      _map(
+        await _write(
+          'POST',
+          '/v1/guardian/children/${Uri.encodeComponent(childId)}/resume',
+          null,
+        ),
+      );
+
+  /// `POST /v1/guardian/children/{id}/delete`: withdraw consent and delete. [code] comes by email
+  /// (request it with `requestOtp(email, purpose: OtpPurpose.guardianAction)`).
+  Future<DateTime> deleteGuardianChild(String childId, String code) async {
+    final map = _map(
+      await _write(
+        'POST',
+        '/v1/guardian/children/${Uri.encodeComponent(childId)}/delete',
+        {'code': code},
+      ),
+    );
+    final when = DateTime.tryParse('${map['deletionScheduledFor']}');
+    if (when == null) throw _unknown;
+    return when;
+  }
+
+  /// `GET /v1/me/guardian` (contract `MyGuardian`): for an under-18 account.
+  Future<Map<String, dynamic>> myGuardian() async =>
+      _map(await _get('/v1/me/guardian'));
+
+  /// `GET /v1/desk/guardian/{childId}` (contract `DeskGuardianLink`): Support sees the link state.
+  Future<Map<String, dynamic>> deskGuardianLink(String childId) async => _map(
+    await _get('/v1/desk/guardian/${Uri.encodeComponent(childId)}'),
+  );
+
+  /// `POST /v1/desk/guardian/{childId}/revoke`: audited with [reason].
+  Future<Map<String, dynamic>> deskGuardianRevoke(
+    String childId,
+    String reason,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/guardian/${Uri.encodeComponent(childId)}/revoke',
+      {'reason': reason},
+    ),
+  );
 
   // ------------------------------------------------------------------ referrals (plan v2 Phase 4)
 
@@ -2089,9 +2209,11 @@ class HmApi {
     Map<String, Object?>? body,
     bool idempotent = false,
     String? idempotencyKey,
+    Map<String, String>? headers,
   }) async {
     final request = http.Request(method, Uri.parse('${config.baseUrl}$path'))
       ..headers['accept'] = 'application/json';
+    if (headers != null) request.headers.addAll(headers);
     if (idempotencyKey != null) {
       request.headers[HmHttpClient.idempotencyHeader] = idempotencyKey;
     } else if (idempotent) {

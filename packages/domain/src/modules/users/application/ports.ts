@@ -14,6 +14,10 @@ export interface UserRecord {
   calmMode: boolean;
   liteMode: boolean | null;
   hideFromLeaderboards: boolean;
+  /** The 18th birthday (YYYY-MM-DD) of an approved under-18 account; null for an adult. Restricted until that day. */
+  minorUntil: string | null;
+  /** Set while a guardian has paused the account. */
+  pausedByGuardianAt: Date | null;
   createdAt: Date;
   deletionRequestedAt: Date | null;
   deletedAt: Date | null;
@@ -44,6 +48,8 @@ export interface UserRepository {
   /** Creates the user; if the email already exists (race), returns the existing one with created=false. */
   create(email: string): Promise<{ user: UserRecord; created: boolean }>;
   update(id: string, patch: SettingsPatch): Promise<UserRecord>;
+  /** Guardian module only: mark an account as an approved minor / paused. */
+  setMinorState(id: string, state: { minorUntil?: string | null; pausedByGuardianAt?: Date | null }): Promise<void>;
   /** A new guest: no email, isGuest = true. */
   createGuest(): Promise<UserRecord>;
   /** Gives a live guest this email and makes it a normal account. null if not a live guest or the email is taken. */

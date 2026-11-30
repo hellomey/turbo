@@ -186,7 +186,9 @@ export async function create(
   return (await d.store.get(s.id)) ?? s;
 }
 
-export async function join(d: SquadDeps, userId: string, by: { squadId?: string; inviteCode?: string }) {
+export async function join(d: SquadDeps, userId: string, by: { squadId?: string; inviteCode?: string }, opts: { minor?: boolean } = {}) {
+  // An approved under-18 account joins only a group someone invited them to (plan v2 section 3), never a public one.
+  if (opts.minor && !by.inviteCode) throw new DomainError("MINOR_RESTRICTED", { reason: "group_invite_only" });
   await assertCanTalk(d, userId, false);
   const s = by.inviteCode ? await d.store.byInvite(by.inviteCode.trim().toUpperCase()) : by.squadId ? await d.store.get(by.squadId) : null;
   if (!s) throw new DomainError("SQUAD_NOT_FOUND");

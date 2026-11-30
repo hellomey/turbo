@@ -10,6 +10,8 @@ export interface AuthContext {
   isDesk: boolean;
   /** Device the session is bound to (SEC-P2-L1 push-token proof). */
   deviceId?: string;
+  /** An approved under-18 account: PlatformGuard refuses the operations in MINOR_BLOCKED_OPERATIONS. */
+  isMinor?: boolean;
 }
 
 export interface AccessTokenVerifier {

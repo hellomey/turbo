@@ -129,6 +129,8 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**createDeskInstitution**](doc//DeskApi.md#createdeskinstitution) | **POST** /v1/desk/institutions | Role ADMIN. Create an institution. Audited.
 *DeskApi* | [**createDeskSeatPlan**](doc//DeskApi.md#createdeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans | Role ADMIN. Record a seat plan after an invoice or offline payment. Audited. Price falls back to seats x the Desk default seat price.
 *DeskApi* | [**deleteSavedReply**](doc//DeskApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**deskGuardianLink**](doc//DeskApi.md#deskguardianlink) | **GET** /v1/desk/guardian/{childId} | Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
+*DeskApi* | [**deskGuardianRevoke**](doc//DeskApi.md#deskguardianrevoke) | **POST** /v1/desk/guardian/{childId}/revoke | Revoke a guardian link on the guardian's request: the child's account is closed and scheduled for deletion. Audited with the reason.
 *DeskApi* | [**deskPapers**](doc//DeskApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *DeskApi* | [**discardAlertDraft**](doc//DeskApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 *DeskApi* | [**enrollDeskTotp**](doc//DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
@@ -269,6 +271,19 @@ Class | Method | HTTP request | Description
 *GamesApi* | [**spinDailySpin**](doc//GamesApi.md#spindailyspin) | **POST** /v1/games/daily-spin | Today's one free spin (IST day). The server draws with a CSPRNG. A second call the same day returns the same prize.
 *GamesApi* | [**startConfidenceDuel**](doc//GamesApi.md#startconfidenceduel) | **GET** /v1/games/confidence-duel | Start a solo duel against the clock: 5 published practice questions (no answers) and the scoring rules.
 *GamesApi* | [**submitConfidenceDuel**](doc//GamesApi.md#submitconfidenceduel) | **POST** /v1/games/confidence-duel/{duelId}/submit | Submit answers with a confidence (1 to 3) each. The server grades and scores calibration; Points are capped per day.
+*GuardianApi* | [**approveGuardianRequest**](doc//GuardianApi.md#approveguardianrequest) | **POST** /v1/guardian/approve | The guardian, signed in with the email the code was sent to, approves. The code, the email and the notice version must all match. 5 wrong tries lock the code.
+*GuardianApi* | [**createGuardianRequest**](doc//GuardianApi.md#createguardianrequest) | **POST** /v1/guardian/requests | A young person aged 13 to 17 asks a guardian to approve. Emails the guardian a one-time approval code. Stores no account. Answers the same whether or not the guardian email has an account.
+*GuardianApi* | [**declineGuardianRequest**](doc//GuardianApi.md#declineguardianrequest) | **POST** /v1/guardian/decline | The guardian says no. The pending request is erased at once.
+*GuardianApi* | [**deleteGuardianChild**](doc//GuardianApi.md#deleteguardianchild) | **POST** /v1/guardian/children/{childId}/delete | Withdraw consent and delete the child's account (7-day grace like any deletion; the account is closed at once). Needs the emailed code (OTP purpose guardian_action).
+*GuardianApi* | [**deskGuardianLink**](doc//GuardianApi.md#deskguardianlink) | **GET** /v1/desk/guardian/{childId} | Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
+*GuardianApi* | [**deskGuardianRevoke**](doc//GuardianApi.md#deskguardianrevoke) | **POST** /v1/desk/guardian/{childId}/revoke | Revoke a guardian link on the guardian's request: the child's account is closed and scheduled for deletion. Audited with the reason.
+*GuardianApi* | [**getGuardianChildSummary**](doc//GuardianApi.md#getguardianchildsummary) | **GET** /v1/guardian/children/{childId}/summary | Study hours, lamps and last active. Never messages, posts or answers.
+*GuardianApi* | [**getGuardianNotice**](doc//GuardianApi.md#getguardiannotice) | **GET** /v1/guardian/notice | The consent notice a guardian reads before approving. Versioned; the version is sent back when approving.
+*GuardianApi* | [**getGuardianRequestStatus**](doc//GuardianApi.md#getguardianrequeststatus) | **GET** /v1/guardian/requests/status | Has the guardian approved yet? The X-Guardian-Pairing header carries '<requestId>.<secret>'.
+*GuardianApi* | [**getMyGuardian**](doc//GuardianApi.md#getmyguardian) | **GET** /v1/me/guardian | For an under-18 account: has a guardian approved, and until when the account is restricted.
+*GuardianApi* | [**listGuardianChildren**](doc//GuardianApi.md#listguardianchildren) | **GET** /v1/guardian/children | The young people this person has approved.
+*GuardianApi* | [**pauseGuardianChild**](doc//GuardianApi.md#pauseguardianchild) | **POST** /v1/guardian/children/{childId}/pause | Pause the account: the child is signed out and cannot sign in until it is resumed.
+*GuardianApi* | [**resumeGuardianChild**](doc//GuardianApi.md#resumeguardianchild) | **POST** /v1/guardian/children/{childId}/resume | Resume a paused account.
 *InstitutionsApi* | [**addDeskInstitutionAdmin**](doc//InstitutionsApi.md#adddeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins | Role ADMIN. Make a person an admin of this institution only. Audited.
 *InstitutionsApi* | [**cancelDeskSeatPlan**](doc//InstitutionsApi.md#canceldeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel | Role ADMIN. Cancel a seat plan: its seats are removed and their Pro from the seat is revoked. Audited.
 *InstitutionsApi* | [**createDeskBatch**](doc//InstitutionsApi.md#createdeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches | Create a batch with its first invite code. ADMIN, or an INSTITUTION_ADMIN of this institution. Audited.
@@ -443,6 +458,7 @@ Class | Method | HTTP request | Description
  - [ContentPack](doc//ContentPack.md)
  - [ContentPackList](doc//ContentPackList.md)
  - [CreateBatchBody](doc//CreateBatchBody.md)
+ - [CreateGuardianRequestBody](doc//CreateGuardianRequestBody.md)
  - [CreateInstitutionBody](doc//CreateInstitutionBody.md)
  - [CreateOrderBody](doc//CreateOrderBody.md)
  - [CreatePostBody](doc//CreatePostBody.md)
@@ -452,6 +468,7 @@ Class | Method | HTTP request | Description
  - [DailySpinResult](doc//DailySpinResult.md)
  - [DailySpinState](doc//DailySpinState.md)
  - [DailySpinStateTodaysPrize](doc//DailySpinStateTodaysPrize.md)
+ - [DeclineGuardianRequest200Response](doc//DeclineGuardianRequest200Response.md)
  - [DeleteAccountBody](doc//DeleteAccountBody.md)
  - [DeleteAccountResponse](doc//DeleteAccountResponse.md)
  - [Deleted](doc//Deleted.md)
@@ -462,6 +479,8 @@ Class | Method | HTTP request | Description
  - [DeskFeedPost](doc//DeskFeedPost.md)
  - [DeskGrowth](doc//DeskGrowth.md)
  - [DeskGrowthSeries](doc//DeskGrowthSeries.md)
+ - [DeskGuardianLink](doc//DeskGuardianLink.md)
+ - [DeskGuardianRevokeBody](doc//DeskGuardianRevokeBody.md)
  - [DeskPaperList](doc//DeskPaperList.md)
  - [DeskPaperListCounts](doc//DeskPaperListCounts.md)
  - [DeskPayment](doc//DeskPayment.md)
@@ -538,6 +557,20 @@ Class | Method | HTTP request | Description
  - [GlossaryListItemsInner](doc//GlossaryListItemsInner.md)
  - [GradedAnswer](doc//GradedAnswer.md)
  - [GrantStaffRoleBody](doc//GrantStaffRoleBody.md)
+ - [GuardianApproveBody](doc//GuardianApproveBody.md)
+ - [GuardianApproved](doc//GuardianApproved.md)
+ - [GuardianChild](doc//GuardianChild.md)
+ - [GuardianChildList](doc//GuardianChildList.md)
+ - [GuardianChildSummary](doc//GuardianChildSummary.md)
+ - [GuardianChildSummaryStudyMinutesLast7DaysInner](doc//GuardianChildSummaryStudyMinutesLast7DaysInner.md)
+ - [GuardianDeclineBody](doc//GuardianDeclineBody.md)
+ - [GuardianDeleteChildBody](doc//GuardianDeleteChildBody.md)
+ - [GuardianDeleteChildResult](doc//GuardianDeleteChildResult.md)
+ - [GuardianNotice](doc//GuardianNotice.md)
+ - [GuardianNoticeSectionsInner](doc//GuardianNoticeSectionsInner.md)
+ - [GuardianPairing](doc//GuardianPairing.md)
+ - [GuardianRequestCreated](doc//GuardianRequestCreated.md)
+ - [GuardianRequestStatus](doc//GuardianRequestStatus.md)
  - [GuestSessionBody](doc//GuestSessionBody.md)
  - [HealthResponse](doc//HealthResponse.md)
  - [InstituteBatch](doc//InstituteBatch.md)
@@ -611,6 +644,7 @@ Class | Method | HTTP request | Description
  - [ModSummary](doc//ModSummary.md)
  - [ModUserRecord](doc//ModUserRecord.md)
  - [ModUserRecordUser](doc//ModUserRecordUser.md)
+ - [MyGuardian](doc//MyGuardian.md)
  - [MyInstitute](doc//MyInstitute.md)
  - [MyInstituteResponse](doc//MyInstituteResponse.md)
  - [MyProgress](doc//MyProgress.md)

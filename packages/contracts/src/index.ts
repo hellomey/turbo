@@ -31,6 +31,8 @@ export * from "./http/billing.js";
 export * from "./http/feed.js";
 export * from "./http/referrals.js";
 export * from "./http/institutions.js";
+export * from "./http/guardian.js";
+export * from "./http/minors.js";
 export * from "./http/jobs.js";
 export { routes } from "./http/routes.js";
 export * from "./socket/events.js";

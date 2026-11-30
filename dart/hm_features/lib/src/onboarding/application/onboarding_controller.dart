@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
 import '../../eligibility/domain/eligibility_view.dart';
+import '../../guardian/data/guardian_repository.dart';
 import '../data/onboarding_repository.dart';
 import '../domain/age_gate.dart';
 import '../domain/profile_draft.dart';
@@ -12,6 +13,8 @@ import '../domain/profile_draft.dart';
 enum OnboardingStep {
   dob,
   under18,
+  guardianEmail,
+  guardianWait,
   answers,
   result,
   pickExams,
@@ -37,6 +40,9 @@ class OnboardingState {
     this.signInOnly = false,
     this.busy = false,
     this.error,
+    this.isMinor = false,
+    this.guardianEmail = '',
+    this.guardianPairing,
   });
 
   static const maxOtherExams = 2;
@@ -56,6 +62,13 @@ class OnboardingState {
   /// "I already have an account": email + code only.
   final bool signInOnly;
   final bool busy;
+
+  /// Aged 13 to 17: a guardian must approve before an account exists (plan v2 Phase 7).
+  final bool isMinor;
+  final String guardianEmail;
+
+  /// Kept in memory only, while the guardian decides.
+  final GuardianPairing? guardianPairing;
 
   /// Simple-English message to show on the current step.
   final String? error;
@@ -81,6 +94,10 @@ class OnboardingState {
     String? error,
     bool clearError = false,
     bool clearMainExam = false,
+    bool? isMinor,
+    String? guardianEmail,
+    GuardianPairing? guardianPairing,
+    bool clearPairing = false,
   }) => OnboardingState(
     step: step ?? this.step,
     draft: draft ?? this.draft,
@@ -94,6 +111,11 @@ class OnboardingState {
     signInOnly: signInOnly ?? this.signInOnly,
     busy: busy ?? this.busy,
     error: clearError ? null : (error ?? this.error),
+    isMinor: isMinor ?? this.isMinor,
+    guardianEmail: guardianEmail ?? this.guardianEmail,
+    guardianPairing: clearPairing
+        ? null
+        : (guardianPairing ?? this.guardianPairing),
   );
 }
 
@@ -108,6 +130,7 @@ final onboardingRepositoryProvider = Provider<OnboardingRepository>(
 /// passes, and the profile is saved only after sign-in and consent.
 class OnboardingController extends Notifier<OnboardingState> {
   OnboardingRepository get _repo => ref.read(onboardingRepositoryProvider);
+  GuardianRepository get _guardian => ref.read(guardianRepositoryProvider);
 
   @override
   OnboardingState build() => const OnboardingState();
@@ -116,6 +139,15 @@ class OnboardingController extends Notifier<OnboardingState> {
   void submitDateOfBirth(DateTime dateOfBirth) {
     final now = ref.read(clockProvider)();
     if (!AgeGate.isAdult(dateOfBirth, now)) {
+      if (AgeGate.isMinor(dateOfBirth, now)) {
+        // 13 to 17: nothing is sent yet. The next step asks for a guardian's email.
+        state = OnboardingState(
+          step: OnboardingStep.guardianEmail,
+          isMinor: true,
+          draft: state.draft.copyWith(dateOfBirth: dateOfBirth),
+        );
+        return;
+      }
       state = const OnboardingState(step: OnboardingStep.under18);
       return;
     }
@@ -129,6 +161,64 @@ class OnboardingController extends Notifier<OnboardingState> {
 
   void restart() => state = const OnboardingState();
 
+  static final _guardianEmailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
+  /// A minor asks a guardian to approve. The server emails them a one-time code and stores no account.
+  Future<void> submitGuardianEmail(String email) async {
+    final trimmed = email.trim();
+    final dob = state.draft.dateOfBirth;
+    if (dob == null || state.busy) return;
+    if (!_guardianEmailPattern.hasMatch(trimmed)) {
+      state = state.copyWith(error: 'Please enter a valid email address.');
+      return;
+    }
+    state = state.copyWith(busy: true, clearError: true);
+    try {
+      final r = await _guardian.createRequest(dob, trimmed);
+      state = state.copyWith(
+        step: OnboardingStep.guardianWait,
+        guardianEmail: trimmed,
+        guardianPairing: r.pairing,
+        busy: false,
+      );
+    } on HmApiException catch (e) {
+      if (e.code == 'UNDER_13') {
+        state = const OnboardingState(step: OnboardingStep.under18);
+        return;
+      }
+      state = state.copyWith(busy: false, error: e.message);
+    } on Object {
+      state = state.copyWith(
+        busy: false,
+        error: 'Could not reach HeyMey. Check your internet and try again.',
+      );
+    }
+  }
+
+  /// Polled while waiting. Approved: pick exams, then sign in with your own email.
+  Future<void> checkGuardianApproval() async {
+    final pairing = state.guardianPairing;
+    if (pairing == null || state.step != OnboardingStep.guardianWait) return;
+    try {
+      final status = await _guardian.requestStatus(pairing);
+      if (state.step != OnboardingStep.guardianWait) return;
+      if (status == 'approved') {
+        state = state.copyWith(
+          step: OnboardingStep.pickExams,
+          clearError: true,
+        );
+      } else if (status == 'expired') {
+        state = state.copyWith(
+          step: OnboardingStep.guardianEmail,
+          clearPairing: true,
+          error: 'That request expired. Please send a new email.',
+        );
+      }
+    } on Object {
+      // Try again on the next check; a missed poll changes nothing.
+    }
+  }
+
   void startSignIn() => state = const OnboardingState(
     step: OnboardingStep.email,
     signInOnly: true,
@@ -137,6 +227,10 @@ class OnboardingController extends Notifier<OnboardingState> {
   void back() {
     final s = state.step;
     final previous = switch (s) {
+      OnboardingStep.guardianEmail => OnboardingStep.dob,
+      OnboardingStep.guardianWait => OnboardingStep.guardianEmail,
+      // After a guardian approves there is no way back: the approval is already used up by this device.
+      OnboardingStep.pickExams when state.isMinor => OnboardingStep.pickExams,
       OnboardingStep.pickExams => OnboardingStep.dob,
       OnboardingStep.answers => OnboardingStep.pickExams,
       OnboardingStep.result => OnboardingStep.answers,
@@ -291,7 +385,12 @@ class OnboardingController extends Notifier<OnboardingState> {
     if (state.busy) return;
     state = state.copyWith(busy: true, clearError: true);
     try {
-      await _repo.verifyCode(state.email, code);
+      final pairing = state.guardianPairing;
+      if (pairing != null && !state.signInOnly) {
+        await _guardian.verifyChildCode(state.email, code, pairing);
+      } else {
+        await _repo.verifyCode(state.email, code);
+      }
       if (state.signInOnly) {
         state = state.copyWith(step: OnboardingStep.done, busy: false);
         return;
@@ -310,7 +409,11 @@ class OnboardingController extends Notifier<OnboardingState> {
   /// "Try it now" (guest mode): only reachable after the 18+ check passed. No email; the answers are
   /// saved to the guest account after consent, and "Save your progress" in Profile keeps them.
   Future<void> tryAsGuest() async {
-    if (state.busy || state.signInOnly || state.draft.dateOfBirth == null) {
+    // Guests are 18+ only: a minor needs a guardian's approval first.
+    if (state.busy ||
+        state.signInOnly ||
+        state.isMinor ||
+        state.draft.dateOfBirth == null) {
       return;
     }
     state = state.copyWith(busy: true, clearError: true);

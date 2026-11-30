@@ -22,9 +22,21 @@ export async function getMyExams(repo: ExamsRepository, userId: string): Promise
 }
 
 /** PUT /v1/me/exams: validate, check every code is a published exam, replace atomically. */
-export async function setMyExams(repo: ExamsRepository, userId: string, input: UserExamsInput): Promise<UserExamsDto> {
+export async function setMyExams(
+  repo: ExamsRepository,
+  userId: string,
+  input: UserExamsInput,
+  opts: { minor?: boolean } = {},
+): Promise<UserExamsDto> {
   const choices = validateExamChoice(input);
-  const published = new Set((await repo.listPublished()).filter(isPublished).map((e) => e.code));
+  const all = (await repo.listPublished()).filter(isPublished);
+  const published = new Set(all.map((e) => e.code));
+  if (opts.minor) {
+    // An approved under-18 may follow only exams written for minors (school, JEE, NEET, CUET, CLAT, NDA).
+    const minorOk = new Set(all.filter((e) => e.audience === "minor").map((e) => e.code));
+    const refused = choices.map((c) => c.examCode).filter((code) => published.has(code) && !minorOk.has(code));
+    if (refused.length) throw new DomainError("MINOR_RESTRICTED", { reason: "exam_audience", codes: refused });
+  }
   const missing = choices.map((c) => c.examCode).filter((code) => !published.has(code));
   if (missing.length) throw new DomainError("EXAM_NOT_FOUND", { codes: missing });
   await assertCyclesBelong(repo, choices); // R2: attemptCycles (BOLT-0012)
