@@ -19,7 +19,7 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "economy.check_in_xp": { kind: "int", description: "XP for the daily check-in.", default: 5, min: 0, max: 100 },
   "feed.post_max_length": { kind: "int", description: "Longest feed post, in characters.", default: 1500, min: 200, max: 1500 },
   "feed.comment_max_length": { kind: "int", description: "Longest feed comment, in characters.", default: 600, min: 100, max: 600 },
-  "institutions.seat_price_paise": { kind: "int", description: "Default price of one institute seat, in paise, used when a seat plan is recorded without a price. 0 means the price must be typed in.", default: 0, min: 0, max: 100_000_000 },
+  "institutions.seat_price_paise": { kind: "int", description: "Price of one institute seat for one month, in paise, GST included. Online checkout charges seats x months x this; a plan recorded by staff without a price uses seats x this. 0 keeps online purchase off and makes staff type the price.", default: 0, min: 0, max: 100_000_000 },
   "institutions.invite_expiry_days": { kind: "int", description: "Days a new batch invite code works for.", default: 30, min: 1, max: 365 },
   "institutions.max_seats_per_plan": { kind: "int", description: "Most seats one seat plan may hold.", default: 10000, min: 1, max: 100000 },
   "billing.gst_note": { kind: "text", description: "The GST line shown under prices.", default: "Prices include 18% GST. You get a receipt by email and in the app.", maxLength: 300 },

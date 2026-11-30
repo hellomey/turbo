@@ -42,7 +42,8 @@ export default function Page() {
         </tbody>
       </table>
       <p>
-        Pro does not renew by itself, so there is no renewal charge to cancel. Prices include 18% GST. When we refund a
+        One-time Pro does not renew by itself. Auto-renew Pro stops in one tap in the app, before the next charge, and you
+        keep the time already paid for. <Ph>Founder to decide: refund rule for an auto-renew charge</Ph>. Prices include 18% GST. When we refund a
         payment, the GST on it is refunded too.
       </p>
 
