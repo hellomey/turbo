@@ -30,5 +30,6 @@ export * from "./http/games.js";
 export * from "./http/billing.js";
 export * from "./http/feed.js";
 export * from "./http/referrals.js";
+export * from "./http/jobs.js";
 export { routes } from "./http/routes.js";
 export * from "./socket/events.js";

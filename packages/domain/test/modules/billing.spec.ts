@@ -138,3 +138,17 @@ describe("Desk: plans and prices", () => {
     await expect(billing.updateProduct(ADMIN, "pro_1m", { pricePaise: 10_000_001, confirm: "pro_1m" })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
   });
 });
+
+describe("seed SQL", () => {
+  it("infra/supabase/sql/10_dynamic_config.sql seeds exactly the catalogue in code", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sql = readFileSync(new URL("../../../../infra/supabase/sql/10_dynamic_config.sql", import.meta.url), "utf8");
+    const rows = [...sql.matchAll(/^\s*\('([a-z0-9_]+)',\s*'(\w+)',\s*'([^']*)',\s*'([^']*)',\s*(\d+),\s*(\w+),\s*(\w+),\s*(NULL|'[^']*'),\s*(\d+)\)/gm)];
+    const seeded = rows.map((m) => ({
+      id: m[1], kind: m[2], title: m[3], description: m[4], pricePaise: Number(m[5]),
+      days: m[6] === "NULL" ? null : Number(m[6]), sparks: m[7] === "NULL" ? null : Number(m[7]),
+      badge: m[8] === "NULL" ? null : m[8]!.slice(1, -1), sortOrder: Number(m[9]),
+    }));
+    expect(seeded).toEqual(CATALOGUE.map(({ active: _a, updatedBy: _b, updatedAt: _c, ...p }) => p));
+  });
+});

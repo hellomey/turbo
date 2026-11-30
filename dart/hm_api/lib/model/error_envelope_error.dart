@@ -243,6 +243,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const REFERRAL_ALREADY_CLAIMED = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_ALREADY_CLAIMED');
   static const REFERRAL_OWN_CODE = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_OWN_CODE');
   static const REFERRAL_CLAIM_CLOSED = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_CLAIM_CLOSED');
+  static const PRICE_CONFIRMATION_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'PRICE_CONFIRMATION_REQUIRED');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -352,6 +353,7 @@ class ErrorEnvelopeErrorCodeEnum {
     REFERRAL_ALREADY_CLAIMED,
     REFERRAL_OWN_CODE,
     REFERRAL_CLAIM_CLOSED,
+    PRICE_CONFIRMATION_REQUIRED,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -496,6 +498,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'REFERRAL_ALREADY_CLAIMED': return ErrorEnvelopeErrorCodeEnum.REFERRAL_ALREADY_CLAIMED;
         case r'REFERRAL_OWN_CODE': return ErrorEnvelopeErrorCodeEnum.REFERRAL_OWN_CODE;
         case r'REFERRAL_CLAIM_CLOSED': return ErrorEnvelopeErrorCodeEnum.REFERRAL_CLAIM_CLOSED;
+        case r'PRICE_CONFIRMATION_REQUIRED': return ErrorEnvelopeErrorCodeEnum.PRICE_CONFIRMATION_REQUIRED;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

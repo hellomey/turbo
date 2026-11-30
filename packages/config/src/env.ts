@@ -191,6 +191,11 @@ export const razorpayEnv = z.object({
   BILLING_LIVE: z.enum(["true", "false"]).default("false"),
 });
 
+/** Scheduled jobs (plan v2 §8): pg_cron + pg_net send this in x-heymey-jobs-secret. Optional: without it every job call is refused. */
+export const jobsEnv = z.object({
+  JOBS_SECRET: z.string().min(32).optional(),
+});
+
 export const openRouterEnv = z.object({
   OPENROUTER_API_KEY: z.string().min(1),
   OPENROUTER_BASE_URL: z.url().default("https://openrouter.ai/api/v1"),

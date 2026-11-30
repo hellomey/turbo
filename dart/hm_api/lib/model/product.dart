@@ -23,7 +23,7 @@ class Product {
     required this.badge,
   });
 
-  ProductIdEnum id;
+  String id;
 
   ProductKindEnum kind;
 
@@ -114,7 +114,7 @@ class Product {
       }());
 
       return Product(
-        id: ProductIdEnum.fromJson(json[r'id'])!,
+        id: mapValueOfType<String>(json, r'id')!,
         kind: ProductKindEnum.fromJson(json[r'kind'])!,
         title: mapValueOfType<String>(json, r'title')!,
         description: mapValueOfType<String>(json, r'description')!,
@@ -179,95 +179,6 @@ class Product {
     'badge',
   };
 }
-
-
-class ProductIdEnum {
-  /// Instantiate a new enum with the provided [value].
-  const ProductIdEnum._(this.value);
-
-  /// The underlying value of this enum member.
-  final String value;
-
-  @override
-  String toString() => value;
-
-  String toJson() => value;
-
-  static const pro1m = ProductIdEnum._(r'pro_1m');
-  static const pro3m = ProductIdEnum._(r'pro_3m');
-  static const pro12m = ProductIdEnum._(r'pro_12m');
-  static const examPass = ProductIdEnum._(r'exam_pass');
-  static const sparks100 = ProductIdEnum._(r'sparks_100');
-  static const sparks300 = ProductIdEnum._(r'sparks_300');
-  static const sparks800 = ProductIdEnum._(r'sparks_800');
-
-  /// List of all possible values in this [enum][ProductIdEnum].
-  static const values = <ProductIdEnum>[
-    pro1m,
-    pro3m,
-    pro12m,
-    examPass,
-    sparks100,
-    sparks300,
-    sparks800,
-  ];
-
-  static ProductIdEnum? fromJson(dynamic value) => ProductIdEnumTypeTransformer().decode(value);
-
-  static List<ProductIdEnum> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <ProductIdEnum>[];
-    if (json is List && json.isNotEmpty) {
-      for (final row in json) {
-        final value = ProductIdEnum.fromJson(row);
-        if (value != null) {
-          result.add(value);
-        }
-      }
-    }
-    return result.toList(growable: growable);
-  }
-}
-
-/// Transformation class that can [encode] an instance of [ProductIdEnum] to String,
-/// and [decode] dynamic data back to [ProductIdEnum].
-class ProductIdEnumTypeTransformer {
-  factory ProductIdEnumTypeTransformer() => _instance ??= const ProductIdEnumTypeTransformer._();
-
-  const ProductIdEnumTypeTransformer._();
-
-  String encode(ProductIdEnum data) => data.value;
-
-  /// Decodes a [dynamic value][data] to a ProductIdEnum.
-  ///
-  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
-  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
-  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
-  ///
-  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
-  /// and users are still using an old app with the old code.
-  ProductIdEnum? decode(dynamic data, {bool allowNull = true}) {
-    if (data != null) {
-      switch (data) {
-        case r'pro_1m': return ProductIdEnum.pro1m;
-        case r'pro_3m': return ProductIdEnum.pro3m;
-        case r'pro_12m': return ProductIdEnum.pro12m;
-        case r'exam_pass': return ProductIdEnum.examPass;
-        case r'sparks_100': return ProductIdEnum.sparks100;
-        case r'sparks_300': return ProductIdEnum.sparks300;
-        case r'sparks_800': return ProductIdEnum.sparks800;
-        default:
-          if (!allowNull) {
-            throw ArgumentError('Unknown enum value to decode: $data');
-          }
-      }
-    }
-    return null;
-  }
-
-  /// Singleton [ProductIdEnumTypeTransformer] instance.
-  static ProductIdEnumTypeTransformer? _instance;
-}
-
 
 
 class ProductKindEnum {

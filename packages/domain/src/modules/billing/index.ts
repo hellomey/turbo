@@ -20,7 +20,7 @@ import { PrismaBillingStore } from "./infrastructure/prisma-billing-store.js";
 import { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
 
 export type { BillingStore, EntitlementRow, PaymentGateway, PurchaseRow, PurchaseStatus } from "./application/payments.js";
-export { CATALOGUE, GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductPatch } from "./domain/catalogue.js";
+export { CATALOGUE, GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
 export { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
 
 const CATALOGUE_CACHE_MS = 60_000;

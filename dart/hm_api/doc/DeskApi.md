@@ -24,9 +24,11 @@ Method | HTTP request | Description
 [**lessonForReview**](DeskApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
 [**listDeskFeed**](DeskApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
 [**listDeskPayments**](DeskApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
+[**listDeskProducts**](DeskApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
 [**listDeskTracks**](DeskApi.md#listdesktracks) | **GET** /v1/desk/tracks | Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
 [**listExamChanges**](DeskApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
 [**listFlags**](DeskApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
+[**listSettings**](DeskApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
 [**listStaff**](DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
 [**moderationAppeals**](DeskApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
 [**moderationCase**](DeskApi.md#moderationcase) | **GET** /v1/desk/moderation/cases/{caseId} | One case with reports and the earlier cases of its author. Role MODERATOR or ADMIN.
@@ -56,6 +58,7 @@ Method | HTTP request | Description
 [**setFlag**](DeskApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
 [**setPaperStatus**](DeskApi.md#setpaperstatus) | **POST** /v1/desk/papers/{paperId}/status | Publish or hide a paper. Role OPS or ADMIN. Audited.
 [**setReportStatus**](DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
+[**setSetting**](DeskApi.md#setsetting) | **POST** /v1/desk/ops/settings | Change one setting inside its range. Unknown keys are refused. Role ADMIN. Audited with before and after.
 [**setSwitch**](DeskApi.md#setswitch) | **POST** /v1/desk/ops/switches | Turn an emergency switch on (reason required) or off. Role OPS or ADMIN. Audited.
 [**studioImport**](DeskApi.md#studioimport) | **POST** /v1/desk/studio/import | Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
 [**studioItems**](DeskApi.md#studioitems) | **GET** /v1/desk/studio/items | My questions and lessons, newest first. Role CREATOR or ADMIN.
@@ -72,6 +75,7 @@ Method | HTTP request | Description
 [**supportSummary**](DeskApi.md#supportsummary) | **GET** /v1/desk/support/summary | Support counts and median first reply this week. Role SUPPORT_AGENT or ADMIN.
 [**supportTicket**](DeskApi.md#supportticket) | **GET** /v1/desk/support/tickets/{ticketId} | One ticket with internal notes; the user's email is masked. Role SUPPORT_AGENT or ADMIN.
 [**supportUpdate**](DeskApi.md#supportupdate) | **POST** /v1/desk/support/tickets/update | Assign, unassign, set status or priority on one or more tickets. Audited. Role SUPPORT_AGENT or ADMIN.
+[**updateDeskProduct**](DeskApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 [**updateDeskTrack**](DeskApi.md#updatedesktrack) | **PATCH** /v1/desk/tracks/{code} | Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.
 [**verifyDeskTotp**](DeskApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 
@@ -783,6 +787,49 @@ This endpoint does not need any parameter.
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **listDeskProducts**
+> DeskProductList listDeskProducts()
+
+Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+
+try {
+    final result = api_instance.listDeskProducts();
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->listDeskProducts: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**DeskProductList**](DeskProductList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **listDeskTracks**
 > DeskTrackList listDeskTracks()
 
@@ -908,6 +955,49 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**FlagsView**](FlagsView.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listSettings**
+> SettingsList listSettings()
+
+Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+
+try {
+    final result = api_instance.listSettings();
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->listSettings: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**SettingsList**](SettingsList.md)
 
 ### Authorization
 
@@ -2331,6 +2421,55 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **setSetting**
+> SettingSet setSetting(idempotencyKey, setSettingBody)
+
+Change one setting inside its range. Unknown keys are refused. Role ADMIN. Audited with before and after.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final setSettingBody = SetSettingBody(); // SetSettingBody | 
+
+try {
+    final result = api_instance.setSetting(idempotencyKey, setSettingBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->setSetting: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **setSettingBody** | [**SetSettingBody**](SetSettingBody.md)|  | [optional] 
+
+### Return type
+
+[**SettingSet**](SettingSet.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **setSwitch**
 > SwitchSet setSwitch(idempotencyKey, setSwitchBody)
 
@@ -3091,6 +3230,57 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**TicketUpdated**](TicketUpdated.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **updateDeskProduct**
+> DeskProduct updateDeskProduct(productId, idempotencyKey, updateProductBody)
+
+Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final productId = productId_example; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final updateProductBody = UpdateProductBody(); // UpdateProductBody | 
+
+try {
+    final result = api_instance.updateDeskProduct(productId, idempotencyKey, updateProductBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->updateDeskProduct: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **productId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **updateProductBody** | [**UpdateProductBody**](UpdateProductBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskProduct**](DeskProduct.md)
 
 ### Authorization
 

@@ -1,9 +1,10 @@
 import { Global, Inject, Module, type OnApplicationShutdown } from "@nestjs/common";
 import { createPrismaClient, type PrismaClient } from "@heymey/db";
-import { systemClock } from "@heymey/domain/shared";
+import { createSettingsReaderFor } from "@heymey/domain/modules/liveops";
+import { systemClock, type Clock } from "@heymey/domain/shared";
 import { type ApiEnv, loadApiEnv } from "./env.js";
 import { PgIdempotencyStore, PgJobQueue, PgRateLimiter, type JobQueue } from "./pg-stores.js";
-import { CLOCK, ENV, IDEMPOTENCY_STORE, JOB_QUEUE, PRISMA, RATE_LIMITER } from "./tokens.js";
+import { CLOCK, ENV, IDEMPOTENCY_STORE, JOB_QUEUE, PRISMA, RATE_LIMITER, SETTINGS } from "./tokens.js";
 
 export type { JobQueue } from "./pg-stores.js";
 
@@ -21,8 +22,10 @@ export type { JobQueue } from "./pg-stores.js";
     { provide: RATE_LIMITER, inject: [PRISMA], useFactory: (p: PrismaClient) => new PgRateLimiter(p) },
     { provide: IDEMPOTENCY_STORE, inject: [PRISMA], useFactory: (p: PrismaClient) => new PgIdempotencyStore(p) },
     { provide: JOB_QUEUE, inject: [PRISMA], useFactory: (p: PrismaClient): JobQueue => new PgJobQueue(p) },
+    // Runtime settings from Postgres, cached 60 s per instance; modules fall back to their code defaults.
+    { provide: SETTINGS, inject: [PRISMA, CLOCK], useFactory: (p: PrismaClient, clock: Clock) => createSettingsReaderFor({ prisma: p, clock }) },
   ],
-  exports: [ENV, PRISMA, CLOCK, RATE_LIMITER, IDEMPOTENCY_STORE, JOB_QUEUE],
+  exports: [ENV, PRISMA, CLOCK, RATE_LIMITER, IDEMPOTENCY_STORE, JOB_QUEUE, SETTINGS],
 })
 export class InfraModule implements OnApplicationShutdown {
   constructor(@Inject(PRISMA) private readonly prisma: PrismaClient) {}

@@ -25,7 +25,7 @@ class CheckoutOrder {
 
   String orderId;
 
-  CheckoutOrderProductIdEnum productId;
+  String productId;
 
   int amountPaise;
 
@@ -109,7 +109,7 @@ class CheckoutOrder {
 
       return CheckoutOrder(
         orderId: mapValueOfType<String>(json, r'orderId')!,
-        productId: CheckoutOrderProductIdEnum.fromJson(json[r'productId'])!,
+        productId: mapValueOfType<String>(json, r'productId')!,
         amountPaise: mapValueOfType<int>(json, r'amountPaise')!,
         currency: CheckoutOrderCurrencyEnum.fromJson(json[r'currency'])!,
         keyId: mapValueOfType<String>(json, r'keyId')!,
@@ -173,95 +173,6 @@ class CheckoutOrder {
     'prefillEmail',
   };
 }
-
-
-class CheckoutOrderProductIdEnum {
-  /// Instantiate a new enum with the provided [value].
-  const CheckoutOrderProductIdEnum._(this.value);
-
-  /// The underlying value of this enum member.
-  final String value;
-
-  @override
-  String toString() => value;
-
-  String toJson() => value;
-
-  static const pro1m = CheckoutOrderProductIdEnum._(r'pro_1m');
-  static const pro3m = CheckoutOrderProductIdEnum._(r'pro_3m');
-  static const pro12m = CheckoutOrderProductIdEnum._(r'pro_12m');
-  static const examPass = CheckoutOrderProductIdEnum._(r'exam_pass');
-  static const sparks100 = CheckoutOrderProductIdEnum._(r'sparks_100');
-  static const sparks300 = CheckoutOrderProductIdEnum._(r'sparks_300');
-  static const sparks800 = CheckoutOrderProductIdEnum._(r'sparks_800');
-
-  /// List of all possible values in this [enum][CheckoutOrderProductIdEnum].
-  static const values = <CheckoutOrderProductIdEnum>[
-    pro1m,
-    pro3m,
-    pro12m,
-    examPass,
-    sparks100,
-    sparks300,
-    sparks800,
-  ];
-
-  static CheckoutOrderProductIdEnum? fromJson(dynamic value) => CheckoutOrderProductIdEnumTypeTransformer().decode(value);
-
-  static List<CheckoutOrderProductIdEnum> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <CheckoutOrderProductIdEnum>[];
-    if (json is List && json.isNotEmpty) {
-      for (final row in json) {
-        final value = CheckoutOrderProductIdEnum.fromJson(row);
-        if (value != null) {
-          result.add(value);
-        }
-      }
-    }
-    return result.toList(growable: growable);
-  }
-}
-
-/// Transformation class that can [encode] an instance of [CheckoutOrderProductIdEnum] to String,
-/// and [decode] dynamic data back to [CheckoutOrderProductIdEnum].
-class CheckoutOrderProductIdEnumTypeTransformer {
-  factory CheckoutOrderProductIdEnumTypeTransformer() => _instance ??= const CheckoutOrderProductIdEnumTypeTransformer._();
-
-  const CheckoutOrderProductIdEnumTypeTransformer._();
-
-  String encode(CheckoutOrderProductIdEnum data) => data.value;
-
-  /// Decodes a [dynamic value][data] to a CheckoutOrderProductIdEnum.
-  ///
-  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
-  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
-  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
-  ///
-  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
-  /// and users are still using an old app with the old code.
-  CheckoutOrderProductIdEnum? decode(dynamic data, {bool allowNull = true}) {
-    if (data != null) {
-      switch (data) {
-        case r'pro_1m': return CheckoutOrderProductIdEnum.pro1m;
-        case r'pro_3m': return CheckoutOrderProductIdEnum.pro3m;
-        case r'pro_12m': return CheckoutOrderProductIdEnum.pro12m;
-        case r'exam_pass': return CheckoutOrderProductIdEnum.examPass;
-        case r'sparks_100': return CheckoutOrderProductIdEnum.sparks100;
-        case r'sparks_300': return CheckoutOrderProductIdEnum.sparks300;
-        case r'sparks_800': return CheckoutOrderProductIdEnum.sparks800;
-        default:
-          if (!allowNull) {
-            throw ArgumentError('Unknown enum value to decode: $data');
-          }
-      }
-    }
-    return null;
-  }
-
-  /// Singleton [CheckoutOrderProductIdEnumTypeTransformer] instance.
-  static CheckoutOrderProductIdEnumTypeTransformer? _instance;
-}
-
 
 
 class CheckoutOrderCurrencyEnum {

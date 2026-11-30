@@ -179,7 +179,8 @@
                   "REFERRAL_CODE_NOT_FOUND",
                   "REFERRAL_ALREADY_CLAIMED",
                   "REFERRAL_OWN_CODE",
-                  "REFERRAL_CLAIM_CLOSED"
+                  "REFERRAL_CLAIM_CLOSED",
+                  "PRICE_CONFIRMATION_REQUIRED"
                 ]
               },
               "message": {
@@ -7766,6 +7767,161 @@
         ],
         "additionalProperties": false
       },
+      "SettingsList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettingView"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "SettingView": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "int",
+              "text"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "default": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "min": {
+            "type": "integer"
+          },
+          "max": {
+            "type": "integer"
+          },
+          "maxLength": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "description",
+          "value",
+          "default",
+          "updatedAt"
+        ]
+      },
+      "SettingSet": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "value"
+        ]
+      },
+      "SetSettingBody": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "maxLength": 300
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "JobResult": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "type": "string",
+            "enum": [
+              "sunday-reports",
+              "cleanup",
+              "referral-qualify"
+            ]
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "tookMs": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job",
+          "done",
+          "counts",
+          "tookMs"
+        ]
+      },
       "AuditPage": {
         "type": "object",
         "properties": {
@@ -9719,15 +9875,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "enum": [
-              "pro_1m",
-              "pro_3m",
-              "pro_12m",
-              "exam_pass",
-              "sparks_100",
-              "sparks_300",
-              "sparks_800"
-            ]
+            "pattern": "^[a-z0-9_]{2,40}$"
           },
           "kind": {
             "type": "string",
@@ -9784,15 +9932,7 @@
           },
           "productId": {
             "type": "string",
-            "enum": [
-              "pro_1m",
-              "pro_3m",
-              "pro_12m",
-              "exam_pass",
-              "sparks_100",
-              "sparks_300",
-              "sparks_800"
-            ]
+            "pattern": "^[a-z0-9_]{2,40}$"
           },
           "amountPaise": {
             "type": "integer"
@@ -9835,15 +9975,7 @@
         "properties": {
           "productId": {
             "type": "string",
-            "enum": [
-              "pro_1m",
-              "pro_3m",
-              "pro_12m",
-              "exam_pass",
-              "sparks_100",
-              "sparks_300",
-              "sparks_800"
-            ]
+            "pattern": "^[a-z0-9_]{2,40}$"
           }
         },
         "required": [
@@ -10055,6 +10187,97 @@
             ]
           }
         ]
+      },
+      "DeskProductList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskProduct"
+            }
+          },
+          "gstNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "gstNote"
+        ]
+      },
+      "DeskProduct": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Product"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "active": {
+                "type": "boolean"
+              },
+              "sortOrder": {
+                "type": "integer"
+              },
+              "updatedBy": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "updatedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "active",
+              "sortOrder",
+              "updatedBy",
+              "updatedAt"
+            ]
+          }
+        ]
+      },
+      "UpdateProductBody": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 300
+          },
+          "pricePaise": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 10000000
+          },
+          "badge": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 30
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "additionalProperties": false
       },
       "FeedPage": {
         "type": "object",
@@ -10904,6 +11127,9 @@
           "monthlyCap": {
             "type": "integer"
           },
+          "claimWindowDays": {
+            "type": "integer"
+          },
           "joined": {
             "type": "integer"
           },
@@ -10961,6 +11187,7 @@
           "rewardPoints",
           "daysToQualify",
           "monthlyCap",
+          "claimWindowDays",
           "joined",
           "qualified",
           "pointsEarned",
@@ -22847,6 +23074,261 @@
         }
       }
     },
+    "/v1/desk/ops/settings": {
+      "get": {
+        "tags": [
+          "ops",
+          "desk"
+        ],
+        "operationId": "listSettings",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ops",
+          "desk"
+        ],
+        "operationId": "setSetting",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Change one setting inside its range. Unknown keys are refused. Role ADMIN. Audited with before and after.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSettingBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingSet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown setting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/internal/jobs/{name}": {
+      "post": {
+        "tags": [
+          "ops",
+          "internal"
+        ],
+        "operationId": "runJob",
+        "summary": "Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.",
+        "x-heymey-auth": "public",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "ip",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sunday-reports",
+                "cleanup",
+                "referral-qualify"
+              ]
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "required": true,
+            "name": "x-heymey-jobs-secret",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ran",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bad secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/desk/admin/audit": {
       "get": {
         "tags": [
@@ -27127,6 +27609,198 @@
           },
           "403": {
             "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/billing/products": {
+      "get": {
+        "tags": [
+          "billing",
+          "desk"
+        ],
+        "operationId": "listDeskProducts",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskProductList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/billing/products/{productId}": {
+      "post": {
+        "tags": [
+          "billing",
+          "desk"
+        ],
+        "operationId": "updateDeskProduct",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 40
+            },
+            "required": true,
+            "name": "productId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskProduct"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or PRICE_CONFIRMATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {

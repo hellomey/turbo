@@ -9,7 +9,8 @@ extendZodWithOpenApi(z);
  */
 export const RAZORPAY_SIGNATURE_HEADER = "x-razorpay-signature";
 
-export const ProductId = z.enum(["pro_1m", "pro_3m", "pro_12m", "exam_pass", "sparks_100", "sparks_300", "sparks_800"]);
+/** Product code. Products live in the database and Desk can add or rename them, so this is a pattern, not a list. */
+export const ProductId = z.string().regex(/^[a-z0-9_]{2,40}$/);
 
 export const Product = z
   .object({
@@ -105,3 +106,27 @@ export const DeskPaymentList = z
     totals: z.object({ paidPaise: z.int(), paidCount: z.int(), todayPaise: z.int(), todayCount: z.int() }),
   })
   .openapi("DeskPaymentList");
+
+/** Desk Finance "Plans and prices" (ADMIN). Prices are integer paise with 18% GST included. */
+export const DeskProduct = Product.extend({
+  active: z.boolean(),
+  sortOrder: z.int(),
+  updatedBy: z.uuid().nullable(),
+  updatedAt: z.iso.datetime().nullable(),
+}).openapi("DeskProduct");
+
+export const DeskProductList = z.object({ items: z.array(DeskProduct), gstNote: z.string() }).openapi("DeskProductList");
+
+export const UpdateProductBody = z
+  .object({
+    title: z.string().trim().min(2).max(80).optional(),
+    description: z.string().trim().min(2).max(300).optional(),
+    /** 1 rupee to 1,00,000 rupees. */
+    pricePaise: z.int().min(100).max(10_000_000).optional(),
+    badge: z.string().trim().max(30).nullable().optional(),
+    active: z.boolean().optional(),
+    /** The product code typed back. Required when the price changes. */
+    confirm: z.string().max(40).optional(),
+  })
+  .strict()
+  .openapi("UpdateProductBody");

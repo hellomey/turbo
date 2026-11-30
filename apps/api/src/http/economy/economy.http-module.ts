@@ -5,8 +5,8 @@ import { createEconomyProgression, type EconomyProgressionApi } from "@heymey/do
 import type { MasteryApi } from "@heymey/domain/modules/mastery";
 import type { SyllabusApi } from "@heymey/domain/modules/syllabus";
 import type { UsersApi } from "@heymey/domain/modules/users";
-import type { Clock, DomainEvent, EventPublisher } from "@heymey/domain/shared";
-import { CLOCK, ECONOMY_API, MASTERY_API, PRISMA, SYLLABUS_API, USERS_API } from "../../platform/tokens.js";
+import type { Clock, DomainEvent, EventPublisher, SettingsPort } from "@heymey/domain/shared";
+import { CLOCK, ECONOMY_API, MASTERY_API, PRISMA, SETTINGS, SYLLABUS_API, USERS_API } from "../../platform/tokens.js";
 import { EconomyController } from "./economy.controller.js";
 
 const log = new Logger("economy");
@@ -48,11 +48,12 @@ export async function subjectFullyLit(syllabus: SyllabusApi, mastery: MasteryApi
   providers: [
     {
       provide: ECONOMY_API,
-      inject: [PRISMA, CLOCK, USERS_API, SYLLABUS_API, ModuleRef],
-      useFactory: (prisma: PrismaClient, clock: Clock, users: UsersApi, syllabus: SyllabusApi, refs: ModuleRef) =>
+      inject: [PRISMA, CLOCK, USERS_API, SYLLABUS_API, ModuleRef, SETTINGS],
+      useFactory: (prisma: PrismaClient, clock: Clock, users: UsersApi, syllabus: SyllabusApi, refs: ModuleRef, settings: SettingsPort) =>
         createEconomyProgression({
           prisma,
           clock,
+          settings,
           people: {
             profile: async (id) => {
               const u = await users.getById(id);

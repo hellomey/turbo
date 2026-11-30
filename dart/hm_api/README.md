@@ -84,8 +84,10 @@ Class | Method | HTTP request | Description
 *BillingApi* | [**createOrder**](doc//BillingApi.md#createorder) | **POST** /v1/billing/orders | Creates a Razorpay order for one product. The amount comes from the server's catalogue, never the app.
 *BillingApi* | [**getMySubscription**](doc//BillingApi.md#getmysubscription) | **GET** /v1/me/subscription | My plan, Pro end date, Sparks balance and receipts.
 *BillingApi* | [**listDeskPayments**](doc//BillingApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
+*BillingApi* | [**listDeskProducts**](doc//BillingApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
 *BillingApi* | [**listProducts**](doc//BillingApi.md#listproducts) | **GET** /v1/billing/products | What can be bought, with GST-included prices in paise.
 *BillingApi* | [**razorpayWebhook**](doc//BillingApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed). The source of truth for payments.
+*BillingApi* | [**updateDeskProduct**](doc//BillingApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 *BillingApi* | [**verifyPayment**](doc//BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
 *ContentApi* | [**deskPapers**](doc//ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
@@ -128,9 +130,11 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**lessonForReview**](doc//DeskApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
 *DeskApi* | [**listDeskFeed**](doc//DeskApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
 *DeskApi* | [**listDeskPayments**](doc//DeskApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
+*DeskApi* | [**listDeskProducts**](doc//DeskApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
 *DeskApi* | [**listDeskTracks**](doc//DeskApi.md#listdesktracks) | **GET** /v1/desk/tracks | Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
 *DeskApi* | [**listExamChanges**](doc//DeskApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
 *DeskApi* | [**listFlags**](doc//DeskApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
+*DeskApi* | [**listSettings**](doc//DeskApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
 *DeskApi* | [**listStaff**](doc//DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
 *DeskApi* | [**moderationAppeals**](doc//DeskApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
 *DeskApi* | [**moderationCase**](doc//DeskApi.md#moderationcase) | **GET** /v1/desk/moderation/cases/{caseId} | One case with reports and the earlier cases of its author. Role MODERATOR or ADMIN.
@@ -160,6 +164,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**setFlag**](doc//DeskApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
 *DeskApi* | [**setPaperStatus**](doc//DeskApi.md#setpaperstatus) | **POST** /v1/desk/papers/{paperId}/status | Publish or hide a paper. Role OPS or ADMIN. Audited.
 *DeskApi* | [**setReportStatus**](doc//DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
+*DeskApi* | [**setSetting**](doc//DeskApi.md#setsetting) | **POST** /v1/desk/ops/settings | Change one setting inside its range. Unknown keys are refused. Role ADMIN. Audited with before and after.
 *DeskApi* | [**setSwitch**](doc//DeskApi.md#setswitch) | **POST** /v1/desk/ops/switches | Turn an emergency switch on (reason required) or off. Role OPS or ADMIN. Audited.
 *DeskApi* | [**studioImport**](doc//DeskApi.md#studioimport) | **POST** /v1/desk/studio/import | Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
 *DeskApi* | [**studioItems**](doc//DeskApi.md#studioitems) | **GET** /v1/desk/studio/items | My questions and lessons, newest first. Role CREATOR or ADMIN.
@@ -176,6 +181,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**supportSummary**](doc//DeskApi.md#supportsummary) | **GET** /v1/desk/support/summary | Support counts and median first reply this week. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**supportTicket**](doc//DeskApi.md#supportticket) | **GET** /v1/desk/support/tickets/{ticketId} | One ticket with internal notes; the user's email is masked. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**supportUpdate**](doc//DeskApi.md#supportupdate) | **POST** /v1/desk/support/tickets/update | Assign, unassign, set status or priority on one or more tickets. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**updateDeskProduct**](doc//DeskApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 *DeskApi* | [**updateDeskTrack**](doc//DeskApi.md#updatedesktrack) | **PATCH** /v1/desk/tracks/{code} | Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.
 *DeskApi* | [**verifyDeskTotp**](doc//DeskApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *EconomyApi* | [**checkIn**](doc//EconomyApi.md#checkin) | **POST** /v1/me/check-in | Daily check-in, once per IST day: small XP + Points. Missing a day resets nothing.
@@ -243,6 +249,7 @@ Class | Method | HTTP request | Description
 *GamesApi* | [**submitConfidenceDuel**](doc//GamesApi.md#submitconfidenceduel) | **POST** /v1/games/confidence-duel/{duelId}/submit | Submit answers with a confidence (1 to 3) each. The server grades and scores calibration; Points are capped per day.
 *InternalApi* | [**ingestPapers**](doc//InternalApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 *InternalApi* | [**knownPapers**](doc//InternalApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
+*InternalApi* | [**runJob**](doc//InternalApi.md#runjob) | **POST** /v1/internal/jobs/{name} | Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
 *MasteryApi* | [**completeLesson**](doc//MasteryApi.md#completelesson) | **POST** /v1/topics/{topicId}/lesson-complete | I finished the lesson or the mapped textbook pages. Opens the 3-question Lit check.
 *MasteryApi* | [**getMyMastery**](doc//MasteryApi.md#getmymastery) | **GET** /v1/me/mastery | Rank (from lamps only), XP and ring counts across my exams.
 *MasteryApi* | [**getRelightQueue**](doc//MasteryApi.md#getrelightqueue) | **GET** /v1/me/relight-queue | Dimming lamps I can open, oldest first, with minutes (\"Relight 4 · 8 min\").
@@ -271,9 +278,12 @@ Class | Method | HTTP request | Description
 *OpsApi* | [**createAlertDraft**](doc//OpsApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
 *OpsApi* | [**discardAlertDraft**](doc//OpsApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 *OpsApi* | [**listFlags**](doc//OpsApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
+*OpsApi* | [**listSettings**](doc//OpsApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
 *OpsApi* | [**opsSummary**](doc//OpsApi.md#opssummary) | **GET** /v1/desk/ops/summary | Ops home: exam changes waiting, alert drafts waiting, alerts sent this week, flags on, watched official pages. Role OPS or ADMIN.
+*OpsApi* | [**runJob**](doc//OpsApi.md#runjob) | **POST** /v1/internal/jobs/{name} | Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
 *OpsApi* | [**sentAlerts**](doc//OpsApi.md#sentalerts) | **GET** /v1/desk/ops/alerts | Exam Alerts already sent, newest first. Role OPS or ADMIN.
 *OpsApi* | [**setFlag**](doc//OpsApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
+*OpsApi* | [**setSetting**](doc//OpsApi.md#setsetting) | **POST** /v1/desk/ops/settings | Change one setting inside its range. Unknown keys are refused. Role ADMIN. Audited with before and after.
 *OpsApi* | [**setSwitch**](doc//OpsApi.md#setswitch) | **POST** /v1/desk/ops/switches | Turn an emergency switch on (reason required) or off. Role OPS or ADMIN. Audited.
 *PlanApi* | [**getMyPlan**](doc//PlanApi.md#getmyplan) | **GET** /v1/me/plan | 
 *PlanApi* | [**getPlanDays**](doc//PlanApi.md#getplandays) | **GET** /v1/me/plan/days | Calendar view (max 62 days per request).
@@ -409,6 +419,8 @@ Class | Method | HTTP request | Description
  - [DeskPayment](doc//DeskPayment.md)
  - [DeskPaymentList](doc//DeskPaymentList.md)
  - [DeskPaymentListTotals](doc//DeskPaymentListTotals.md)
+ - [DeskProduct](doc//DeskProduct.md)
+ - [DeskProductList](doc//DeskProductList.md)
  - [DeskReplyBody](doc//DeskReplyBody.md)
  - [DeskTicket](doc//DeskTicket.md)
  - [DeskTicketUser](doc//DeskTicketUser.md)
@@ -477,6 +489,7 @@ Class | Method | HTTP request | Description
  - [GuestSessionBody](doc//GuestSessionBody.md)
  - [HealthResponse](doc//HealthResponse.md)
  - [InviteStatus](doc//InviteStatus.md)
+ - [JobResult](doc//JobResult.md)
  - [JoinSquadBody](doc//JoinSquadBody.md)
  - [KnownPapers](doc//KnownPapers.md)
  - [LampRing](doc//LampRing.md)
@@ -657,7 +670,13 @@ Class | Method | HTTP request | Description
  - [SentAlerts](doc//SentAlerts.md)
  - [SessionGranted](doc//SessionGranted.md)
  - [SetFlagBody](doc//SetFlagBody.md)
+ - [SetSettingBody](doc//SetSettingBody.md)
+ - [SetSettingBodyValue](doc//SetSettingBodyValue.md)
  - [SetSwitchBody](doc//SetSwitchBody.md)
+ - [SettingSet](doc//SettingSet.md)
+ - [SettingView](doc//SettingView.md)
+ - [SettingViewValue](doc//SettingViewValue.md)
+ - [SettingsList](doc//SettingsList.md)
  - [SharePostBody](doc//SharePostBody.md)
  - [ShowStudyingBody](doc//ShowStudyingBody.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
@@ -742,6 +761,7 @@ Class | Method | HTTP request | Description
  - [TrophyCode](doc//TrophyCode.md)
  - [UpdateMeBody](doc//UpdateMeBody.md)
  - [UpdatePlanItemBody](doc//UpdatePlanItemBody.md)
+ - [UpdateProductBody](doc//UpdateProductBody.md)
  - [UpdateTaskBody](doc//UpdateTaskBody.md)
  - [UserExams](doc//UserExams.md)
  - [UserExamsBody](doc//UserExamsBody.md)

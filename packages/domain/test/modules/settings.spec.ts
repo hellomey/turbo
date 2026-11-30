@@ -98,3 +98,12 @@ describe("settings reader", () => {
     expect(store.reads).toBe(2);
   });
 });
+
+describe("seed SQL", () => {
+  it("infra/supabase/sql/10_dynamic_config.sql seeds every known setting with its default", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sql = readFileSync(new URL("../../../../infra/supabase/sql/10_dynamic_config.sql", import.meta.url), "utf8");
+    const seeded = Object.fromEntries([...sql.matchAll(/^\s*\('([a-z_.]+)',\s*'(.*)'\)/gm)].map((m) => [m[1], JSON.parse(m[2]!)]));
+    expect(seeded).toEqual(Object.fromEntries(Object.entries(KNOWN_SETTINGS).map(([k, d]) => [k, d.default])));
+  });
+});

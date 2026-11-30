@@ -124,3 +124,24 @@ export const AuditEntryView = z
 export const AuditPage = z
   .object({ items: z.array(AuditEntryView), nextBefore: z.string().nullable() })
   .openapi("AuditPage");
+
+/** Runtime settings (liveops). Only known keys exist; each has a type and a range. Role ADMIN to change. */
+export const SettingView = z
+  .object({
+    key: z.string(),
+    kind: z.enum(["int", "text"]),
+    description: z.string(),
+    value: z.union([z.int(), z.string()]),
+    default: z.union([z.int(), z.string()]),
+    min: z.int().optional(),
+    max: z.int().optional(),
+    maxLength: z.int().optional(),
+    updatedAt: z.iso.datetime().nullable(),
+  })
+  .openapi("SettingView");
+export const SettingsList = z.object({ items: z.array(SettingView) }).openapi("SettingsList");
+export const SetSettingBody = z
+  .object({ key: z.string().min(3).max(64), value: z.union([z.int(), z.string().max(300)]) })
+  .strict()
+  .openapi("SetSettingBody");
+export const SettingSet = z.object({ key: z.string(), value: z.union([z.int(), z.string()]) }).openapi("SettingSet");

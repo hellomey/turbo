@@ -73,6 +73,8 @@ doc/DeskPaperListCounts.md
 doc/DeskPayment.md
 doc/DeskPaymentList.md
 doc/DeskPaymentListTotals.md
+doc/DeskProduct.md
+doc/DeskProductList.md
 doc/DeskReplyBody.md
 doc/DeskTicket.md
 doc/DeskTicketUser.md
@@ -149,6 +151,7 @@ doc/GuestSessionBody.md
 doc/HealthResponse.md
 doc/InternalApi.md
 doc/InviteStatus.md
+doc/JobResult.md
 doc/JoinSquadBody.md
 doc/KnownPapers.md
 doc/LampRing.md
@@ -339,7 +342,13 @@ doc/SentAlert.md
 doc/SentAlerts.md
 doc/SessionGranted.md
 doc/SetFlagBody.md
+doc/SetSettingBody.md
+doc/SetSettingBodyValue.md
 doc/SetSwitchBody.md
+doc/SettingSet.md
+doc/SettingView.md
+doc/SettingViewValue.md
+doc/SettingsList.md
 doc/SharePostBody.md
 doc/ShowStudyingBody.md
 doc/SiteChangeAck.md
@@ -428,6 +437,7 @@ doc/TopicStatePage.md
 doc/TrophyCode.md
 doc/UpdateMeBody.md
 doc/UpdatePlanItemBody.md
+doc/UpdateProductBody.md
 doc/UpdateTaskBody.md
 doc/UserExams.md
 doc/UserExamsBody.md
@@ -541,6 +551,8 @@ lib/model/desk_paper_list_counts.dart
 lib/model/desk_payment.dart
 lib/model/desk_payment_list.dart
 lib/model/desk_payment_list_totals.dart
+lib/model/desk_product.dart
+lib/model/desk_product_list.dart
 lib/model/desk_reply_body.dart
 lib/model/desk_ticket.dart
 lib/model/desk_ticket_user.dart
@@ -609,6 +621,7 @@ lib/model/grant_staff_role_body.dart
 lib/model/guest_session_body.dart
 lib/model/health_response.dart
 lib/model/invite_status.dart
+lib/model/job_result.dart
 lib/model/join_squad_body.dart
 lib/model/known_papers.dart
 lib/model/lamp_ring.dart
@@ -789,7 +802,13 @@ lib/model/sent_alert.dart
 lib/model/sent_alerts.dart
 lib/model/session_granted.dart
 lib/model/set_flag_body.dart
+lib/model/set_setting_body.dart
+lib/model/set_setting_body_value.dart
 lib/model/set_switch_body.dart
+lib/model/setting_set.dart
+lib/model/setting_view.dart
+lib/model/setting_view_value.dart
+lib/model/settings_list.dart
 lib/model/share_post_body.dart
 lib/model/show_studying_body.dart
 lib/model/site_change_ack.dart
@@ -874,6 +893,7 @@ lib/model/topic_state_page.dart
 lib/model/trophy_code.dart
 lib/model/update_me_body.dart
 lib/model/update_plan_item_body.dart
+lib/model/update_product_body.dart
 lib/model/update_task_body.dart
 lib/model/user_exams.dart
 lib/model/user_exams_body.dart
@@ -952,6 +972,8 @@ test/desk_paper_list_test.dart
 test/desk_payment_list_test.dart
 test/desk_payment_list_totals_test.dart
 test/desk_payment_test.dart
+test/desk_product_list_test.dart
+test/desk_product_test.dart
 test/desk_reply_body_test.dart
 test/desk_ticket_test.dart
 test/desk_ticket_user_test.dart
@@ -1028,6 +1050,7 @@ test/guest_session_body_test.dart
 test/health_response_test.dart
 test/internal_api_test.dart
 test/invite_status_test.dart
+test/job_result_test.dart
 test/join_squad_body_test.dart
 test/known_papers_test.dart
 test/lamp_ring_test.dart
@@ -1218,7 +1241,13 @@ test/sent_alert_test.dart
 test/sent_alerts_test.dart
 test/session_granted_test.dart
 test/set_flag_body_test.dart
+test/set_setting_body_test.dart
+test/set_setting_body_value_test.dart
 test/set_switch_body_test.dart
+test/setting_set_test.dart
+test/setting_view_test.dart
+test/setting_view_value_test.dart
+test/settings_list_test.dart
 test/share_post_body_test.dart
 test/show_studying_body_test.dart
 test/site_change_ack_test.dart
@@ -1307,6 +1336,7 @@ test/topic_state_test.dart
 test/trophy_code_test.dart
 test/update_me_body_test.dart
 test/update_plan_item_body_test.dart
+test/update_product_body_test.dart
 test/update_task_body_test.dart
 test/user_exams_body_test.dart
 test/user_exams_main_test.dart

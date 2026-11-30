@@ -8,6 +8,8 @@ Wait for "Success" before the next one.
 | 1 | `sql/01_extensions.sql` | pgcrypto and pg_trgm (safe to re-run) |
 | 2 | `sql/02_schema.sql` | All 71 tables, enums, indexes. **Run once on an empty database.** Re-running errors with "already exists"; that is expected and harmless. |
 | 3 | `sql/03_security.sql` | Turns on Row Level Security on every table and removes rights from `anon` and `authenticated`, so the publishable key can read nothing. |
+| 10 | `sql/10_dynamic_config.sql` | `Product` and `Setting` tables with the seed prices and setting defaults. Safe to re-run; never overwrites Desk edits. |
+| 11 | `sql/11_cron_jobs.sql` | pg_cron + pg_net schedules for the job endpoints. First store the secret: `select vault.create_secret('<secret>', 'jobs_secret');` (same value as `JOBS_SECRET` on Vercel). |
 
 After step 3, in **Table Editor** every table should show "RLS enabled".
 

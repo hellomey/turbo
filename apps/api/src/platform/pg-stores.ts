@@ -107,3 +107,16 @@ export class PgJobQueue implements JobQueue {
 
   async close(): Promise<void> {}
 }
+
+/**
+ * Job `cleanup`: deletes expired platform rows (idempotency records, rate-limit windows, one-time token marks), at most
+ * `limit` per table per call so one call stays short. Returns how many rows went from each table.
+ */
+export async function purgeExpiredPlatformRows(prisma: PrismaClient, limit: number) {
+  const [idempotency, rateLimits, oneTimeTokens] = await Promise.all([
+    prisma.$executeRaw`DELETE FROM "IdempotencyRecord" WHERE ctid IN (SELECT ctid FROM "IdempotencyRecord" WHERE "expiresAt" < now() LIMIT ${limit})`,
+    prisma.$executeRaw`DELETE FROM "RateLimitCounter" WHERE ctid IN (SELECT ctid FROM "RateLimitCounter" WHERE "resetAt" < now() LIMIT ${limit})`,
+    prisma.$executeRaw`DELETE FROM "OneTimeToken" WHERE ctid IN (SELECT ctid FROM "OneTimeToken" WHERE "expiresAt" < now() LIMIT ${limit})`,
+  ]);
+  return { idempotency, rateLimits, oneTimeTokens };
+}

@@ -107,7 +107,11 @@ import {
   SetFlagBody,
   SetSwitchBody,
   SwitchSet,
+  SetSettingBody,
+  SettingSet,
+  SettingsList,
 } from "./ops.js";
+import { JobName, JobResult } from "./jobs.js";
 import {
   AddTaskBody,
   ChatPage,
@@ -783,6 +787,30 @@ export const routes: HmRoute[] = [
     summary: "Turn an emergency switch on (reason required) or off. Role OPS or ADMIN. Audited.",
     request: { headers: idempotency, body: json(SetSwitchBody) },
     responses: { 200: { description: "Set", ...json(SwitchSet) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/ops/settings", tags: ["ops", "desk"], operationId: "listSettings",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 300, windowSeconds: 600 }],
+    summary: "Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.",
+    responses: { 200: { description: "Settings", ...json(SettingsList) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/ops/settings", tags: ["ops", "desk"], operationId: "setSetting",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 60, windowSeconds: 600 }],
+    summary: "Change one setting inside its range. Unknown keys are refused. Role ADMIN. Audited with before and after.",
+    request: { headers: idempotency, body: json(SetSettingBody) },
+    responses: { 200: { description: "Set", ...json(SettingSet) }, ...authErrors, 404: err("Unknown setting") },
+  },
+  {
+    method: "post", path: "/v1/internal/jobs/{name}", tags: ["ops", "internal"], operationId: "runJob",
+    // Machine caller (pg_cron + pg_net): shared-secret header, no Idempotency-Key. Every job is idempotent and chunked.
+    auth: "public", idempotent: false,
+    rateLimit: [{ scope: "ip", limit: 120, windowSeconds: 600 }],
+    summary: "Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.",
+    request: { headers: z.object({ "x-heymey-jobs-secret": z.string().min(32) }), params: z.object({ name: JobName }) },
+    responses: { 200: { description: "Ran", ...json(JobResult) }, 401: err("Bad secret"), 404: err("Unknown job") },
   },
   {
     method: "get", path: "/v1/desk/admin/audit", tags: ["audit", "desk"], operationId: "searchAudit",

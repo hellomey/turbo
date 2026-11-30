@@ -127,4 +127,63 @@ class InternalApi {
     }
     return null;
   }
+
+  /// Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] name (required):
+  ///
+  /// * [String] xHeymeyJobsSecret (required):
+  Future<Response> runJobWithHttpInfo(String name, String xHeymeyJobsSecret,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/internal/jobs/{name}'
+      .replaceAll('{name}', name);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'x-heymey-jobs-secret'] = parameterToString(xHeymeyJobsSecret);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] name (required):
+  ///
+  /// * [String] xHeymeyJobsSecret (required):
+  Future<JobResult?> runJob(String name, String xHeymeyJobsSecret,) async {
+    final response = await runJobWithHttpInfo(name, xHeymeyJobsSecret,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'JobResult',) as JobResult;
+    
+    }
+    return null;
+  }
 }
