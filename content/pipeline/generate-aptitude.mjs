@@ -192,4 +192,4 @@ ${shuffled.map((o, i) => `      - { id: ${"abcd"[i]}, text: ${quote(o)} }`).join
 `;
 });
 writeFileSync(new URL("../questions/aptitude.yaml", import.meta.url), out);
-console.log(`wrote ${q.length} questions`, counters);
+console.log("wrote %d questions", q.length, counters);

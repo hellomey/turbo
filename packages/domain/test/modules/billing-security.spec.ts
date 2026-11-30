@@ -104,7 +104,9 @@ function harness(opts: { keyId?: string; live?: boolean } = {}) {
 }
 
 const user = { userId: "u1", email: "a@example.test", isGuest: false };
+// nosemgrep: javascript.lang.security.audit.hardcoded-hmac-key.hardcoded-hmac-key -- dummy test fixture key
 const sign = (body: string) => createHmac("sha256", WEBHOOK_SECRET).update(body).digest("hex");
+// nosemgrep: javascript.lang.security.audit.hardcoded-hmac-key.hardcoded-hmac-key -- dummy test fixture key
 const checkoutSig = (o: string, p: string) => createHmac("sha256", KEY_SECRET).update(`${o}|${p}`).digest("hex");
 
 describe("billing security", () => {

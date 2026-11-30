@@ -144,7 +144,9 @@ function harness(opts: { settings?: Record<string, number>; keyId?: string; live
 
 const U = { userId: "u1", email: "a@example.test", isGuest: false };
 const V = { userId: "u2", email: "b@example.test", isGuest: false };
+// nosemgrep: javascript.lang.security.audit.hardcoded-hmac-key.hardcoded-hmac-key -- dummy test fixture key
 const sign = (body: string) => createHmac("sha256", WEBHOOK_SECRET).update(body).digest("hex");
+// nosemgrep: javascript.lang.security.audit.hardcoded-hmac-key.hardcoded-hmac-key -- dummy test fixture key
 const subSig = (paymentId: string, subId: string) => createHmac("sha256", KEY_SECRET).update(`${paymentId}|${subId}`).digest("hex");
 const unix = (d: Date) => Math.floor(d.getTime() / 1000);
 
@@ -227,6 +229,7 @@ describe("UPI Autopay subscriptions: charges", () => {
     await expect(h.billing.verifySubscription("u1", c.id, "pay_1", "0".repeat(64))).rejects.toMatchObject({ code: "PAYMENT_SIGNATURE_INVALID" });
     await expect(h.billing.verifySubscription("u2", c.id, "pay_1", subSig("pay_1", c.subscriptionId))).rejects.toMatchObject({ code: "NOT_FOUND" });
     // An order signature (order|payment) is not a subscription signature (payment|subscription).
+    // nosemgrep: javascript.lang.security.audit.hardcoded-hmac-key.hardcoded-hmac-key -- dummy test fixture key
     await expect(h.billing.verifySubscription("u1", c.id, "pay_1", createHmac("sha256", KEY_SECRET).update(`${c.subscriptionId}|pay_1`).digest("hex"))).rejects.toMatchObject({ code: "PAYMENT_SIGNATURE_INVALID" });
   });
 
