@@ -290,6 +290,18 @@ class ApiClient {
           return Deleted.fromJson(value);
         case 'DeskChallenge':
           return DeskChallenge.fromJson(value);
+        case 'DeskFeedHidden':
+          return DeskFeedHidden.fromJson(value);
+        case 'DeskFeedHideBody':
+          return DeskFeedHideBody.fromJson(value);
+        case 'DeskFeedPage':
+          return DeskFeedPage.fromJson(value);
+        case 'DeskFeedPost':
+          return DeskFeedPost.fromJson(value);
+        case 'DeskGrowth':
+          return DeskGrowth.fromJson(value);
+        case 'DeskGrowthSeries':
+          return DeskGrowthSeries.fromJson(value);
         case 'DeskPaperList':
           return DeskPaperList.fromJson(value);
         case 'DeskPaperListCounts':

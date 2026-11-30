@@ -7,7 +7,7 @@ import 'package:hm_desk/hm_desk.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 const deskNotAllowed =
-    'HeyMey Desk is only for partners and staff. Please use the HeyMey app.';
+    'HeyMey Desk is only for HeyMey staff. Please use the HeyMey app.';
 
 class FakeDeskAuth implements DeskAuthRepository {
   FakeDeskAuth({

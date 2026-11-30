@@ -170,7 +170,7 @@ class ProfileAnswersInput {
   final bool? pstm;
   final List<String> specialCategories;
 
-  Map<String, Object> toJson() {
+  Map<String, Object?> toJson() {
     String two(int n) => n.toString().padLeft(2, '0');
     final d = dateOfBirth;
     final subject = degreeSubject?.trim();
@@ -1395,13 +1395,42 @@ class HmApi {
   /// `GET /v1/desk/moderation/cases`
   Future<Map<String, dynamic>> moderationCases({
     String tab = 'waiting',
+    String scope = 'all',
     int offset = 0,
     int limit = 20,
   }) async => _map(
     await _get(
-      '/v1/desk/moderation/cases${_query({'tab': tab, 'offset': offset, 'limit': limit})}',
+      '/v1/desk/moderation/cases${_query({'tab': tab, 'scope': scope, 'offset': offset, 'limit': limit})}',
     ),
   );
+
+  /// `GET /v1/desk/feed` (MODERATOR, ADMIN): newest learner posts, read-only.
+  Future<Map<String, dynamic>> deskFeed({
+    String? cursor,
+    int limit = 20,
+  }) async => _map(
+    await _get('/v1/desk/feed${_query({'cursor': cursor, 'limit': limit})}'),
+  );
+
+  /// `POST /v1/desk/feed/hide`: files and decides a moderation "hide" case. Audited.
+  Future<Map<String, dynamic>> deskFeedHide({
+    required String targetKind,
+    required String targetId,
+    required String reasonShown,
+    String? internalNote,
+  }) async => _map(
+    await _write('POST', '/v1/desk/feed/hide', {
+      'targetKind': targetKind,
+      'targetId': targetId,
+      'reasonShown': reasonShown,
+      if (internalNote != null && internalNote.trim().isNotEmpty)
+        'internalNote': internalNote.trim(),
+    }),
+  );
+
+  /// `GET /v1/desk/growth` (OPS, ADMIN): per-day counts for the last 30 days.
+  Future<Map<String, dynamic>> deskGrowth() async =>
+      _map(await _get('/v1/desk/growth'));
 
   /// `GET /v1/desk/moderation/cases/{id}`
   Future<Map<String, dynamic>> moderationCase(String id) async =>

@@ -27,7 +27,7 @@ export const ERROR_CODES = {
   TOTP_INVALID: "That authenticator code is not right. Please try again.",
   TOTP_LOCKED: "Too many wrong authenticator codes. Please wait 15 minutes and sign in again.",
   CHALLENGE_EXPIRED: "Your sign-in took too long. Please start again.",
-  DESK_NOT_ALLOWED: "HeyMey Desk is only for partners and staff. Please use the HeyMey app.",
+  DESK_NOT_ALLOWED: "HeyMey Desk is only for HeyMey staff. Please use the HeyMey app.",
   SESSION_REVOKED: "You were signed out. Please sign in again.",
   CONSENT_REQUIRED: "Please tick 'Run my HeyMey account' to continue. The other choices are optional.",
   EXAM_NOT_FOUND: "We couldn't find that exam.",

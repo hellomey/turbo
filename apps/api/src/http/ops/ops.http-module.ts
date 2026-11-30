@@ -7,11 +7,12 @@ import type { Clock } from "@heymey/domain/shared";
 import type { JobQueue } from "../../platform/infra.module.js";
 import { AUDIT_API, AUDIT_READER, CLOCK, JOB_QUEUE, LIVEOPS_API, OPS_DESK_API, PRISMA } from "../../platform/tokens.js";
 import { jobEventPublisher } from "../exams/exam-alerts.http-module.js";
+import { GrowthController } from "./growth.controller.js";
 import { OpsController } from "./ops.controller.js";
 
 /** Ops and Admin Desk (BOLT-0130): Exam Alert drafts (exams), flags and switches (liveops), audit log (audit). */
 @Module({
-  controllers: [OpsController],
+  controllers: [OpsController, GrowthController],
   providers: [
     {
       provide: OPS_DESK_API,

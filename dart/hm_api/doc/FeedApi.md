@@ -17,8 +17,10 @@ Method | HTTP request | Description
 [**getFeed**](FeedApi.md#getfeed) | **GET** /v1/feed | For you (my exam track) or Mates (people I follow and me), newest first.
 [**getPost**](FeedApi.md#getpost) | **GET** /v1/posts/{postId} | 
 [**getPublicProfile**](FeedApi.md#getpublicprofile) | **GET** /v1/people/{userId} | A learner's public profile: display name, avatar, exam, counts and recent posts.
+[**hideDeskFeedItem**](FeedApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 [**likePost**](FeedApi.md#likepost) | **POST** /v1/posts/{postId}/like | 
 [**listComments**](FeedApi.md#listcomments) | **GET** /v1/posts/{postId}/comments | 
+[**listDeskFeed**](FeedApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
 [**mySavedPosts**](FeedApi.md#mysavedposts) | **GET** /v1/me/saved-posts | 
 [**reportPost**](FeedApi.md#reportpost) | **POST** /v1/posts/report | Report a post or comment to Desk Moderation.
 [**repost**](FeedApi.md#repost) | **POST** /v1/posts/{postId}/repost | 
@@ -413,6 +415,55 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **hideDeskFeedItem**
+> DeskFeedHidden hideDeskFeedItem(idempotencyKey, deskFeedHideBody)
+
+Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskFeedHideBody = DeskFeedHideBody(); // DeskFeedHideBody | 
+
+try {
+    final result = api_instance.hideDeskFeedItem(idempotencyKey, deskFeedHideBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->hideDeskFeedItem: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskFeedHideBody** | [**DeskFeedHideBody**](DeskFeedHideBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskFeedHidden**](DeskFeedHidden.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **likePost**
 > FeedPost likePost(postId, idempotencyKey, toggleBody)
 
@@ -499,6 +550,55 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**CommentPage**](CommentPage.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listDeskFeed**
+> DeskFeedPage listDeskFeed(cursor, limit)
+
+Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final cursor = cursor_example; // String | 
+final limit = 56; // int | 
+
+try {
+    final result = api_instance.listDeskFeed(cursor, limit);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->listDeskFeed: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **cursor** | **String**|  | [optional] 
+ **limit** | **int**|  | [optional] [default to 20]
+
+### Return type
+
+[**DeskFeedPage**](DeskFeedPage.md)
 
 ### Authorization
 

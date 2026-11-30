@@ -414,3 +414,48 @@ export async function search(d: FeedDeps, viewer: string, q: string) {
   const found = (await d.people.search(term, 20)).filter((p) => p.id !== viewer);
   return { people: found.map((p) => ({ id: p.id, displayName: p.displayName, avatarId: p.avatarId })) };
 }
+
+// ------------------------------------------------------------------ Desk (moderators, read-only)
+
+/**
+ * Newest posts for the Desk feed view (MODERATOR, ADMIN), whatever the track. Display names only. Posts the author
+ * deleted are left out; posts a moderator acted on are listed with `hidden: true` so staff can see what learners no
+ * longer see. Reposts are left out: the original is what gets moderated.
+ */
+export async function deskRecent(d: FeedDeps, q: { cursor?: string | null; limit: number }) {
+  const rows = await d.store.page({ authors: null, track: null, before: decodeCursor(q.cursor), limit: q.limit + 1 });
+  const page = rows.slice(0, q.limit);
+  const posts = page.filter((r) => r.kind !== "repost");
+  const ids = posts.map((r) => r.id);
+  const [people, actioned] = await Promise.all([
+    d.people.people([...new Set(posts.map((r) => r.authorId))]),
+    d.moderation.actionedTargets("post", ids),
+  ]);
+  const last = page.at(-1);
+  return {
+    items: posts.map((r) => ({
+      id: r.id,
+      kind: r.kind,
+      body: r.body,
+      trackCode: r.trackCode,
+      authorName: people.get(r.authorId)?.displayName ?? "Learner",
+      likeCount: r.likeCount,
+      commentCount: r.commentCount,
+      hidden: actioned.has(r.id),
+      createdAt: r.createdAt.toISOString(),
+    })),
+    nextCursor: rows.length > q.limit && last ? encodeCursor({ at: last.createdAt, id: last.id }) : null,
+  };
+}
+
+/** The trusted snapshot and author of a post or comment, for a moderator's hide. */
+export async function moderationTarget(d: FeedDeps, kind: "post" | "post_comment", id: string) {
+  if (kind === "post") {
+    const p = await d.store.get(id);
+    if (!p || p.hiddenAt) throw new DomainError("POST_NOT_FOUND");
+    return { targetKind: kind, targetId: p.id, targetUserId: p.authorId, snapshot: p.body };
+  }
+  const c = await d.store.comment(id);
+  if (!c || c.hiddenAt) throw new DomainError("POST_NOT_FOUND");
+  return { targetKind: kind, targetId: c.id, targetUserId: c.authorId, snapshot: c.body };
+}

@@ -484,6 +484,50 @@ class DeskApi {
     return null;
   }
 
+  /// Desk Growth (plan v2 Phase 4): per-day aggregates for the last 30 IST days. Counts only, no person is named. Role OPS or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getDeskGrowthWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/growth';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Desk Growth (plan v2 Phase 4): per-day aggregates for the last 30 IST days. Counts only, no person is named. Role OPS or ADMIN.
+  Future<DeskGrowth?> getDeskGrowth() async {
+    final response = await getDeskGrowthWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskGrowth',) as DeskGrowth;
+    
+    }
+    return null;
+  }
+
   /// Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -586,6 +630,64 @@ class DeskApi {
     return null;
   }
 
+  /// Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskFeedHideBody] deskFeedHideBody:
+  Future<Response> hideDeskFeedItemWithHttpInfo(String idempotencyKey, { DeskFeedHideBody? deskFeedHideBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/feed/hide';
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskFeedHideBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskFeedHideBody] deskFeedHideBody:
+  Future<DeskFeedHidden?> hideDeskFeedItem(String idempotencyKey, { DeskFeedHideBody? deskFeedHideBody, }) async {
+    final response = await hideDeskFeedItemWithHttpInfo(idempotencyKey,  deskFeedHideBody: deskFeedHideBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskFeedHidden',) as DeskFeedHidden;
+    
+    }
+    return null;
+  }
+
   /// One lesson with its source. Role REVIEWER or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -634,6 +736,69 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'LessonForReview',) as LessonForReview;
+    
+    }
+    return null;
+  }
+
+  /// Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<Response> listDeskFeedWithHttpInfo({ String? cursor, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/feed';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (cursor != null) {
+      queryParams.addAll(_queryParams('', 'cursor', cursor));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<DeskFeedPage?> listDeskFeed({ String? cursor, int? limit, }) async {
+    final response = await listDeskFeedWithHttpInfo( cursor: cursor, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskFeedPage',) as DeskFeedPage;
     
     }
     return null;
@@ -1016,10 +1181,12 @@ class DeskApi {
   ///
   /// * [String] tab:
   ///
+  /// * [String] scope:
+  ///
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<Response> moderationCasesWithHttpInfo({ String? tab, int? offset, int? limit, }) async {
+  Future<Response> moderationCasesWithHttpInfo({ String? tab, String? scope, int? offset, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/cases';
 
@@ -1032,6 +1199,9 @@ class DeskApi {
 
     if (tab != null) {
       queryParams.addAll(_queryParams('', 'tab', tab));
+    }
+    if (scope != null) {
+      queryParams.addAll(_queryParams('', 'scope', scope));
     }
     if (offset != null) {
       queryParams.addAll(_queryParams('', 'offset', offset));
@@ -1060,11 +1230,13 @@ class DeskApi {
   ///
   /// * [String] tab:
   ///
+  /// * [String] scope:
+  ///
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<ModCasePage?> moderationCases({ String? tab, int? offset, int? limit, }) async {
-    final response = await moderationCasesWithHttpInfo( tab: tab, offset: offset, limit: limit, );
+  Future<ModCasePage?> moderationCases({ String? tab, String? scope, int? offset, int? limit, }) async {
+    final response = await moderationCasesWithHttpInfo( tab: tab, scope: scope, offset: offset, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

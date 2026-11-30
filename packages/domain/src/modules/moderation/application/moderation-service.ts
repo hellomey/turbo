@@ -85,7 +85,8 @@ export interface ModerationStore {
     autoFlagged: boolean;
   }): Promise<{ caseId: string; isNew: boolean }>;
   counts(dayStart: Date): Promise<{ waiting: number; autoFlagged: number; actionedToday: number; appealsOpen: number }>;
-  cases(tab: "waiting" | "auto" | "done", offset: number, limit: number): Promise<{ items: CaseRow[]; total: number }>;
+  /** `kinds` limits the queue to these target kinds (e.g. the feed's post and post_comment). */
+  cases(tab: "waiting" | "auto" | "done", offset: number, limit: number, kinds?: readonly string[] | null): Promise<{ items: CaseRow[]; total: number }>;
   case(id: string): Promise<CaseRow | null>;
   reports(caseId: string): Promise<ReportRow[]>;
   casesForUser(userId: string): Promise<CaseRow[]>;
@@ -179,8 +180,11 @@ export async function summary(d: ModerationDeps) {
   return d.store.counts(dayStart);
 }
 
-export function listCases(d: ModerationDeps, tab: "waiting" | "auto" | "done", offset: number, limit: number) {
-  return d.store.cases(tab, offset, limit);
+/** Target kinds filed by the learners' feed. */
+export const FEED_KINDS = ["post", "post_comment"] as const;
+
+export function listCases(d: ModerationDeps, tab: "waiting" | "auto" | "done", offset: number, limit: number, scope: "all" | "feed" = "all") {
+  return d.store.cases(tab, offset, limit, scope === "feed" ? FEED_KINDS : null);
 }
 
 export async function caseDetail(d: ModerationDeps, id: string) {
@@ -287,4 +291,37 @@ export async function decideAppeal(d: ModerationDeps, actor: Actor, id: string, 
 /** For owning modules: which of these items a moderator acted on (they hide them). */
 export async function actionedTargets(d: ModerationDeps, kind: string, ids: string[]) {
   return new Set(ids.length ? await d.store.actionedTargets(kind, ids) : []);
+}
+
+/**
+ * A moderator hides an item they found themselves (the Desk feed view), without waiting for a learner report.
+ * It takes the same path as a report: a case is filed with no reporter and decided as "hide", so the owning
+ * module hides the item through actionedTargets, the author sees the guideline reason, and the decision is audited.
+ * The owning module supplies the trusted snapshot and author.
+ */
+export async function staffHide(
+  d: ModerationDeps,
+  actor: Actor,
+  input: { targetKind: string; targetId: string; targetUserId: string | null; snapshot: string; reasonShown: string; internalNote?: string | null },
+) {
+  const reason = input.reasonShown.trim();
+  if (!(GUIDELINES as readonly string[]).includes(reason)) throw new DomainError("MODERATION_REASON_REQUIRED");
+  if ((await actionedTargets(d, input.targetKind, [input.targetId])).has(input.targetId)) throw new DomainError("CASE_ALREADY_DECIDED");
+  const filed = await d.store.fileReport({
+    targetKind: input.targetKind,
+    targetId: input.targetId,
+    targetUserId: input.targetUserId,
+    snapshot: input.snapshot,
+    context: null,
+    squadName: null,
+    reporterId: null,
+    reason: "other",
+    note: "Hidden by a moderator from the Desk feed",
+    autoFlagged: false,
+  });
+  return decideCase(d, actor, filed.caseId, {
+    action: "hide",
+    reasonShown: reason,
+    internalNote: input.internalNote?.trim() || "Hidden from the Desk feed",
+  });
 }

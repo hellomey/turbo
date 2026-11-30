@@ -45,3 +45,4 @@ export function createFocusModule(deps: ({ prisma: PrismaClient } | { store: svc
     studyingNow: (ids) => svc.studyingNow(d, ids),
   };
 }
+export * from "./infrastructure/growth-reads.js";

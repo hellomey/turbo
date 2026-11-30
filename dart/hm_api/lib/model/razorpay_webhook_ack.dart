@@ -16,7 +16,7 @@ class RazorpayWebhookAck {
     required this.ok,
   });
 
-  RazorpayWebhookAckOkEnum ok;
+  bool ok;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is RazorpayWebhookAck &&
@@ -56,7 +56,7 @@ class RazorpayWebhookAck {
       }());
 
       return RazorpayWebhookAck(
-        ok: RazorpayWebhookAckOkEnum.fromJson(json[r'ok'])!,
+        ok: mapValueOfType<bool>(json, r'ok')!,
       );
     }
     return null;
@@ -107,75 +107,4 @@ class RazorpayWebhookAck {
     'ok',
   };
 }
-
-
-class RazorpayWebhookAckOkEnum {
-  /// Instantiate a new enum with the provided [value].
-  const RazorpayWebhookAckOkEnum._(this.value);
-
-  /// The underlying value of this enum member.
-  final bool value;
-
-  @override
-  String toString() => value.toString();
-
-  bool toJson() => value;
-
-  static const true_ = RazorpayWebhookAckOkEnum._('true');
-
-  /// List of all possible values in this [enum][RazorpayWebhookAckOkEnum].
-  static const values = <RazorpayWebhookAckOkEnum>[
-    true_,
-  ];
-
-  static RazorpayWebhookAckOkEnum? fromJson(dynamic value) => RazorpayWebhookAckOkEnumTypeTransformer().decode(value);
-
-  static List<RazorpayWebhookAckOkEnum> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <RazorpayWebhookAckOkEnum>[];
-    if (json is List && json.isNotEmpty) {
-      for (final row in json) {
-        final value = RazorpayWebhookAckOkEnum.fromJson(row);
-        if (value != null) {
-          result.add(value);
-        }
-      }
-    }
-    return result.toList(growable: growable);
-  }
-}
-
-/// Transformation class that can [encode] an instance of [RazorpayWebhookAckOkEnum] to bool,
-/// and [decode] dynamic data back to [RazorpayWebhookAckOkEnum].
-class RazorpayWebhookAckOkEnumTypeTransformer {
-  factory RazorpayWebhookAckOkEnumTypeTransformer() => _instance ??= const RazorpayWebhookAckOkEnumTypeTransformer._();
-
-  const RazorpayWebhookAckOkEnumTypeTransformer._();
-
-  bool encode(RazorpayWebhookAckOkEnum data) => data.value;
-
-  /// Decodes a [dynamic value][data] to a RazorpayWebhookAckOkEnum.
-  ///
-  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
-  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
-  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
-  ///
-  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
-  /// and users are still using an old app with the old code.
-  RazorpayWebhookAckOkEnum? decode(dynamic data, {bool allowNull = true}) {
-    if (data != null) {
-      switch (data) {
-        case 'true': return RazorpayWebhookAckOkEnum.true_;
-        default:
-          if (!allowNull) {
-            throw ArgumentError('Unknown enum value to decode: $data');
-          }
-      }
-    }
-    return null;
-  }
-
-  /// Singleton [RazorpayWebhookAckOkEnumTypeTransformer] instance.
-  static RazorpayWebhookAckOkEnumTypeTransformer? _instance;
-}
-
 

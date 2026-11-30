@@ -69,7 +69,7 @@ export class ModerationController {
   async cases(@Req() req: HmRequest, @Query() query: unknown) {
     this.moderator(req);
     const q = parse(ModCasesQuery, query);
-    const page = await this.mod.cases(q.tab, q.offset, q.limit);
+    const page = await this.mod.cases(q.tab, q.offset, q.limit, q.scope);
     return { items: page.items.map(kase), total: page.total, guidelines: [...GUIDELINES] };
   }
 

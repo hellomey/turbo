@@ -11,7 +11,7 @@ import { PrismaModerationStore } from "./infrastructure/prisma-moderation-store.
 export const ModerationModule = { name: "moderation" } as const;
 
 export type { AppealRow, CaseRow, ModAction, ModerationStore, ReportReason, ReportRow, SanctionRow } from "./application/moderation-service.js";
-export { ACTIONS, GUIDELINES, isActive, REPORT_REASONS, sanctionFor } from "./application/moderation-service.js";
+export { ACTIONS, FEED_KINDS, GUIDELINES, isActive, REPORT_REASONS, sanctionFor } from "./application/moderation-service.js";
 
 export interface ModerationApi {
   /** For owning modules (squads chat, help requests): they pass the trusted snapshot and author. */
@@ -22,7 +22,9 @@ export interface ModerationApi {
   mySanctions(userId: string): ReturnType<typeof svc.mySanctions>;
   appeal(userId: string, sanctionId: string, message: string): Promise<svc.AppealRow>;
   summary(): ReturnType<typeof svc.summary>;
-  cases(tab: "waiting" | "auto" | "done", offset: number, limit: number): Promise<{ items: svc.CaseRow[]; total: number }>;
+  cases(tab: "waiting" | "auto" | "done", offset: number, limit: number, scope?: "all" | "feed"): Promise<{ items: svc.CaseRow[]; total: number }>;
+  /** Hide an item a moderator found themselves: files and decides a "hide" case. Audited. */
+  staffHide(actor: Actor, input: Parameters<typeof svc.staffHide>[2]): ReturnType<typeof svc.staffHide>;
   caseDetail(id: string): ReturnType<typeof svc.caseDetail>;
   decide(actor: Actor, id: string, input: { action: svc.ModAction; reasonShown?: string | null; internalNote?: string | null }): ReturnType<typeof svc.decideCase>;
   userRecord(userId: string): ReturnType<typeof svc.userRecord>;
@@ -52,7 +54,8 @@ export function createModerationModule(
     mySanctions: (u) => svc.mySanctions(d, u),
     appeal: (u, s, m) => svc.appealSanction(d, u, s, m),
     summary: () => svc.summary(d),
-    cases: (t, o, l) => svc.listCases(d, t, o, l),
+    cases: (t, o, l, s) => svc.listCases(d, t, o, l, s),
+    staffHide: (a, i) => svc.staffHide(d, a, i),
     caseDetail: (id) => svc.caseDetail(d, id),
     decide: (a, id, i) => svc.decideCase(d, a, id, i),
     userRecord: (u) => svc.userRecord(d, u),

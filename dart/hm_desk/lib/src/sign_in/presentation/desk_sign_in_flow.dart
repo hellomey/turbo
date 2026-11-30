@@ -216,7 +216,7 @@ class _EmailStepState extends ConsumerState<_EmailStep> {
       children: [
         const _Header(
           'Sign in',
-          'For partners and staff. We will send a 6-digit code to your work email.',
+          'For HeyMey staff. We will send a 6-digit code to your work email.',
         ),
         TextField(
           key: const Key('desk-email'),

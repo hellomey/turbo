@@ -27,6 +27,10 @@ export interface FeedApi {
   follow(userId: string, targetId: string, on: boolean): ReturnType<typeof svc.setFollow>;
   profile(viewer: string, userId: string): ReturnType<typeof svc.profile>;
   search(viewer: string, q: string): ReturnType<typeof svc.search>;
+  /** Desk (MODERATOR, ADMIN): newest posts, read-only, with whether a moderator hid each. */
+  deskRecent(q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.deskRecent>;
+  /** Desk: trusted snapshot and author for a moderator hide. */
+  moderationTarget(kind: "post" | "post_comment", id: string): ReturnType<typeof svc.moderationTarget>;
 }
 
 export function createFeedModule(
@@ -55,5 +59,8 @@ export function createFeedModule(
     follow: (u, t, on) => svc.setFollow(d, u, t, on),
     profile: (v, u) => svc.profile(d, v, u),
     search: (v, q) => svc.search(d, v, q),
+    deskRecent: (q) => svc.deskRecent(d, q),
+    moderationTarget: (k, id) => svc.moderationTarget(d, k, id),
   };
 }
+export * from "./infrastructure/growth-reads.js";

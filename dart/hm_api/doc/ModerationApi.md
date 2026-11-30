@@ -10,6 +10,7 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**appealSanction**](ModerationApi.md#appealsanction) | **POST** /v1/me/sanctions/{sanctionId}/appeal | Appeal a warning or limit once. Another moderator decides.
+[**hideDeskFeedItem**](ModerationApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 [**moderationAppeals**](ModerationApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
 [**moderationCase**](ModerationApi.md#moderationcase) | **GET** /v1/desk/moderation/cases/{caseId} | One case with reports and the earlier cases of its author. Role MODERATOR or ADMIN.
 [**moderationCases**](ModerationApi.md#moderationcases) | **GET** /v1/desk/moderation/cases | Report queue: waiting, auto-flagged or done. Role MODERATOR or ADMIN.
@@ -61,6 +62,55 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ModAppeal**](ModAppeal.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **hideDeskFeedItem**
+> DeskFeedHidden hideDeskFeedItem(idempotencyKey, deskFeedHideBody)
+
+Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ModerationApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskFeedHideBody = DeskFeedHideBody(); // DeskFeedHideBody | 
+
+try {
+    final result = api_instance.hideDeskFeedItem(idempotencyKey, deskFeedHideBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ModerationApi->hideDeskFeedItem: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskFeedHideBody** | [**DeskFeedHideBody**](DeskFeedHideBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskFeedHidden**](DeskFeedHidden.md)
 
 ### Authorization
 
@@ -172,7 +222,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **moderationCases**
-> ModCasePage moderationCases(tab, offset, limit)
+> ModCasePage moderationCases(tab, scope, offset, limit)
 
 Report queue: waiting, auto-flagged or done. Role MODERATOR or ADMIN.
 
@@ -188,11 +238,12 @@ import 'package:hm_api/api.dart';
 
 final api_instance = ModerationApi();
 final tab = tab_example; // String | 
+final scope = scope_example; // String | 
 final offset = 56; // int | 
 final limit = 56; // int | 
 
 try {
-    final result = api_instance.moderationCases(tab, offset, limit);
+    final result = api_instance.moderationCases(tab, scope, offset, limit);
     print(result);
 } catch (e) {
     print('Exception when calling ModerationApi->moderationCases: $e\n');
@@ -204,6 +255,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **tab** | **String**|  | [optional] [default to 'waiting']
+ **scope** | **String**|  | [optional] [default to 'all']
  **offset** | **int**|  | [optional] [default to 0]
  **limit** | **int**|  | [optional] [default to 20]
 
