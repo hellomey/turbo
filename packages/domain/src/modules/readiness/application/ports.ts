@@ -32,6 +32,7 @@ export interface ReportRow {
 /** Port: readiness storage (ReadinessSnapshot, SundayReport). Adapter: infrastructure/prisma-readiness-repository.ts. */
 export interface ReadinessRepository {
   upsertSnapshot(s: SnapshotRow): Promise<void>;
+  hasSnapshot(userId: string, examCode: string, istDay: string): Promise<boolean>;
   /** Inclusive IST day keys, ascending by day. */
   snapshotsBetween(userId: string, examCode: string, fromDay: string, toDay: string): Promise<SnapshotRow[]>;
   hasReport(userId: string, weekStart: string): Promise<boolean>;

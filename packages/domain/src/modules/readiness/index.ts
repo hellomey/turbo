@@ -10,6 +10,7 @@ import type { Clock } from "../../shared/clock.js";
 import { getMeter, getTrend, type ReadinessMeterDto, type ReadinessTrendDto } from "./application/meter.js";
 import type { ExamFacts, PracticeStats, ReadinessDeps, ReadinessEntitlements, ReadinessRepository } from "./application/ports.js";
 import { buildSundayReports, getReport, listReports, type SundayReportDto, type SundayReportPageDto, type SundayRunResult } from "./application/reports.js";
+import { snapshotAll, type SnapshotRunResult } from "./application/snapshots.js";
 import { PrismaReadinessRepository } from "./infrastructure/prisma-readiness-repository.js";
 
 export const ReadinessModule = { name: "readiness" } as const;
@@ -19,6 +20,7 @@ export { barValues, labelFor, readyForFullMocks, meterBars, coverageDetail, sugg
 export { buildReportBody, istWeekOf, FORBIDDEN_REPORT_WORDS, type ReportBody, type WeekNumbers } from "./domain/report.js";
 export type { ExamFacts, PracticeStats, ReadinessEntitlements, ReadinessRepository, ReportRow, SnapshotRow } from "./application/ports.js";
 export type { ReadinessMeterDto, ReadinessTrendDto } from "./application/meter.js";
+export type { SnapshotRunResult } from "./application/snapshots.js";
 export { dueWeek } from "./application/reports.js";
 export type { SundayReportDto, SundayReportPageDto, SundayRunResult } from "./application/reports.js";
 
@@ -29,6 +31,8 @@ export interface ReadinessApi {
   getReport(userId: string, reportId: string): Promise<SundayReportDto>;
   /** Worker `readiness.sunday-report`. */
   buildSundayReports(onCreated?: (userId: string, reportId: string) => Promise<void>, opts?: { maxCreated?: number }): Promise<SundayRunResult>;
+  /** Job `readiness-snapshot`: stores today's meter for every recently active learner (idempotent per IST day). */
+  snapshotAll(opts?: { maxWritten?: number }): Promise<SnapshotRunResult>;
 }
 
 /** Until practice (BOLT-0010) is wired: no speed or answer evidence (bars stay null, never fake zeros). */
@@ -62,5 +66,6 @@ export function createReadinessModule(deps: ReadinessModuleDeps): ReadinessApi {
     listReports: (u, q) => listReports(d, u, q),
     getReport: (u, id) => getReport(d, u, id),
     buildSundayReports: (onCreated, opts) => buildSundayReports(d, onCreated, opts),
+    snapshotAll: (opts) => snapshotAll(d, opts),
   };
 }

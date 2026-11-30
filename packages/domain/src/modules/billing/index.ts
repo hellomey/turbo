@@ -19,6 +19,7 @@ import type { ProductDef, ProductPatch } from "./domain/catalogue.js";
 import { PrismaBillingStore } from "./infrastructure/prisma-billing-store.js";
 import { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
 
+export type { ReconcileResult } from "./application/payments.js";
 export type { BillingStore, EntitlementRow, PaymentGateway, PurchaseRow, PurchaseStatus } from "./application/payments.js";
 export { CATALOGUE, GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
 export { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
@@ -35,6 +36,8 @@ export interface BillingApi extends EntitlementReader {
   subscription(userId: string): ReturnType<typeof payments.mySubscription>;
   isPro(userId: string): Promise<boolean>;
   desk(f: { status: PurchaseStatus | null; limit: number }): ReturnType<typeof payments.deskPayments>;
+  /** Job `payments-reconcile`: settle purchases stuck pending by asking Razorpay (see payments.reconcilePending). */
+  reconcile(opts: { olderThanMs: number; limit: number; deadline: () => boolean }): Promise<payments.ReconcileResult>;
 }
 
 export function createBilling(
@@ -80,6 +83,7 @@ export function createBilling(
     entitlementOf: (userId) => payments.entitlementOf(d, userId),
     isPro: async (userId) => (await payments.entitlementOf(d, userId)) === "pro",
     desk: (f) => payments.deskPayments(d, f),
+    reconcile: (o) => payments.reconcilePending(d, o),
   };
 }
 

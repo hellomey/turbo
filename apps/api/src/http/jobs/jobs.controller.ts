@@ -2,7 +2,10 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { Controller, Headers, HttpCode, Inject, Param, Post } from "@nestjs/common";
 import { JOBS_SECRET_HEADER, JobName, type JobResult, type z } from "@heymey/contracts";
 import type { AuditApi } from "@heymey/domain/modules/audit";
-import { AUTH_POLICY, type OtpMaintenance } from "@heymey/domain/modules/auth";
+import { AUTH_POLICY, type AuthApi, type OtpMaintenance } from "@heymey/domain/modules/auth";
+import type { BillingApi } from "@heymey/domain/modules/billing";
+import type { ExamAlertsApi } from "@heymey/domain/modules/exams";
+import type { UsersApi } from "@heymey/domain/modules/users";
 import type { NotificationsApi } from "@heymey/domain/modules/notifications";
 import type { ReadinessApi } from "@heymey/domain/modules/readiness";
 import type { ReferralsApi } from "@heymey/domain/modules/referrals";
@@ -10,13 +13,32 @@ import type { PrismaClient } from "@heymey/db";
 import { DomainError, type Clock } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { purgeExpiredPlatformRows } from "../../platform/pg-stores.js";
-import { AUDIT_API, CLOCK, ENV, NOTIFICATIONS_API, OTP_MAINTENANCE, PRISMA, READINESS_API, REFERRALS_API } from "../../platform/tokens.js";
+import {
+  AUDIT_API,
+  AUTH_API,
+  BILLING_API,
+  CLOCK,
+  ENV,
+  EXAM_ALERTS_API,
+  NOTIFICATIONS_API,
+  OTP_MAINTENANCE,
+  PRISMA,
+  READINESS_API,
+  REFERRALS_API,
+  USERS_API,
+} from "../../platform/tokens.js";
+import { deletionSweep, fanOutExamAlerts } from "./job-work.js";
 
 /** Each call stops starting new work after this, well under the Vercel function limit (25 s). */
 const BUDGET_MS = 15_000;
 const SUNDAY_REPORTS_PER_CALL = 150;
 const CLEANUP_ROWS_PER_TABLE = 5_000;
 const REFERRALS_PER_PAGE = 100;
+const SNAPSHOTS_PER_CALL = 200;
+const REMINDERS_PER_CALL = 1_000;
+/** A purchase still pending after this long is asked about at Razorpay. */
+const RECONCILE_AFTER_MS = 3_600_000;
+const RECONCILE_PAGE = 50;
 
 function sameSecret(expected: string | undefined, provided: string | undefined) {
   if (!expected || !provided) return false;
@@ -40,6 +62,10 @@ export class JobsController {
     @Inject(NOTIFICATIONS_API) private readonly notifications: NotificationsApi,
     @Inject(REFERRALS_API) private readonly referrals: ReferralsApi,
     @Inject(OTP_MAINTENANCE) private readonly otps: OtpMaintenance,
+    @Inject(EXAM_ALERTS_API) private readonly examAlerts: ExamAlertsApi,
+    @Inject(BILLING_API) private readonly billing: BillingApi,
+    @Inject(USERS_API) private readonly users: UsersApi,
+    @Inject(AUTH_API) private readonly auth: AuthApi,
   ) {}
 
   @Post("v1/internal/jobs/:name")
@@ -72,6 +98,38 @@ export class JobsController {
         const counts = { ...rows, otpCodes };
         return { done: Object.values(rows).every((n) => n < CLEANUP_ROWS_PER_TABLE), counts };
       }
+      case "readiness-snapshot": {
+        const r = await this.readiness.snapshotAll({ maxWritten: SNAPSHOTS_PER_CALL });
+        return { done: r.done, counts: { users: r.users, written: r.written, existing: r.existing, failed: r.failed } };
+      }
+      case "exam-alert-fanout":
+        return fanOutExamAlerts({
+          now: () => this.clock.now(),
+          exams: this.examAlerts,
+          notifications: this.notifications,
+          outOfTime: () => this.clock.now().getTime() - started >= BUDGET_MS,
+        });
+      case "study-reminders": {
+        const r = await this.notifications.sendStudyReminders({ maxUsers: REMINDERS_PER_CALL });
+        return { done: r.done, counts: { users: r.users, ...r.outcomes } };
+      }
+      case "payments-reconcile": {
+        const r = await this.billing.reconcile({
+          olderThanMs: RECONCILE_AFTER_MS,
+          limit: RECONCILE_PAGE,
+          deadline: () => this.clock.now().getTime() - started >= BUDGET_MS,
+        });
+        const { done, ...counts } = r;
+        return { done, counts };
+      }
+      case "deletion-sweep":
+        return deletionSweep({
+          users: this.users,
+          sessions: this.auth,
+          otps: this.otps,
+          notifications: this.notifications,
+          outOfTime: () => this.clock.now().getTime() - started >= BUDGET_MS,
+        });
       case "referral-qualify": {
         const counts = { checked: 0, rewarded: 0 };
         let after: string | null = null;

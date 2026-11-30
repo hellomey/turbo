@@ -61,6 +61,15 @@ export class PrismaBillingStore implements BillingStore {
     return r.count > 0;
   }
 
+  async pendingBefore(cutoff: Date, afterId: string | null, limit: number) {
+    const rows = await this.prisma.purchase.findMany({
+      where: { store: "razorpay", status: "pending", createdAt: { lt: cutoff }, ...(afterId ? { id: { gt: afterId } } : {}) },
+      orderBy: { id: "asc" },
+      take: limit,
+    });
+    return rows.map(toRow);
+  }
+
   async markFailed(orderId: string, raw: unknown) {
     await this.prisma.purchase.updateMany({ where: { storeTxnId: orderId, status: "pending" }, data: { status: "failed", rawPayload: json(raw) } });
   }

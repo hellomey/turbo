@@ -127,6 +127,11 @@ export class PrismaExamAlertsRepository implements ExamAlertsRepository {
     return rows.map(({ exam, ...a }) => ({ ...a, kind: a.kind as ExamAlertKind, examCode: exam.code }));
   }
 
+  async alertsSince(since: Date, limit: number) {
+    const rows = await this.prisma.examAlert.findMany({ where: { publishedAt: { gte: since } }, select: { id: true, exam: { select: { code: true } } }, orderBy: { id: "asc" }, take: limit });
+    return rows.map((r) => ({ id: r.id, examCode: r.exam.code }));
+  }
+
   async followersOf(examCode: string) {
     const rows = await this.prisma.userExamChoice.findMany({ where: { examCode }, select: { userId: true } });
     return rows.map((r) => r.userId);

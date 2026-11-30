@@ -61,6 +61,8 @@ export interface NotificationsApi {
   enqueueExamAlert(alertId: string, followerIds: readonly string[], hasActiveExamHallAttempt?: (userId: string) => Promise<boolean>): Promise<Record<string, number>>;
   send(sendLogId: string): Promise<SendStatus | "skipped">;
   releaseHeld(limit?: number): Promise<number>;
+  /** Job `study-reminders`: the morning reminder for this 10-minute IST window (idempotent per user per IST day). */
+  sendStudyReminders(opts: { maxUsers: number }): ReturnType<typeof svc.sendStudyReminders>;
   forgetUser(userId: string): Promise<number>;
 }
 
@@ -116,6 +118,7 @@ export function createNotificationsModule(deps: NotificationsModuleDeps): Notifi
     },
     send: (id) => svc.send(d, id),
     releaseHeld: (limit) => svc.releaseHeld(d, limit),
+    sendStudyReminders: (o) => svc.sendStudyReminders(d, o),
     forgetUser: (u) => svc.forgetUser(d, u),
   };
 }

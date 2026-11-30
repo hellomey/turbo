@@ -31,6 +31,9 @@ class MemRepo implements ReadinessRepository {
   async upsertSnapshot(s: SnapshotRow) {
     this.snaps.set(`${s.userId}|${s.examCode}|${s.istDay}`, s);
   }
+  async hasSnapshot(userId: string, examCode: string, istDay: string) {
+    return this.snaps.has(`${userId}|${examCode}|${istDay}`);
+  }
   async snapshotsBetween(userId: string, examCode: string, from: string, to: string) {
     return [...this.snaps.values()].filter((s) => s.userId === userId && s.examCode === examCode && s.istDay >= from && s.istDay <= to).sort((a, b) => a.istDay.localeCompare(b.istDay));
   }
@@ -348,6 +351,24 @@ describe("Sunday Report (invariants 7, 8)", () => {
     expect(await api.buildSundayReports(undefined, { maxCreated: 1 })).toMatchObject({ created: 1, done: false });
     expect(await api.buildSundayReports(undefined, { maxCreated: 1 })).toMatchObject({ created: 1, existing: 1, done: false });
     expect(await api.buildSundayReports(undefined, { maxCreated: 1 })).toMatchObject({ created: 0, existing: 2, done: true });
+  });
+
+  it("snapshot job: one meter row per active learner and exam per IST day; rerun writes nothing; failures counted", async () => {
+    const A3 = "0199f5a0-0000-7000-8000-00000000a003";
+    const { api, repo, clock } = world({ activeUsers: [U, OTHER, A3], failUser: OTHER, rings: lit(3) });
+    const first = await api.snapshotAll();
+    expect(first).toEqual({ istDay: "2026-11-08", users: 3, written: 2, existing: 0, failed: 1, done: true });
+    expect([...repo.snaps.keys()].sort()).toEqual([`${U}|tnpsc-group-4|2026-11-08`, `${A3}|tnpsc-group-4|2026-11-08`].sort());
+    expect(await api.snapshotAll()).toMatchObject({ written: 0, existing: 2, failed: 1 });
+    clock.advanceDays(1);
+    expect(await api.snapshotAll()).toMatchObject({ istDay: "2026-11-09", written: 2, existing: 0 });
+  });
+
+  it("snapshot job stops at its budget and the next call carries on", async () => {
+    const { api } = world({ activeUsers: [U, OTHER], rings: lit(2) });
+    expect(await api.snapshotAll({ maxWritten: 1 })).toMatchObject({ written: 1, done: false });
+    expect(await api.snapshotAll({ maxWritten: 1 })).toMatchObject({ written: 1, existing: 1, done: false });
+    expect(await api.snapshotAll({ maxWritten: 1 })).toMatchObject({ written: 0, existing: 2, done: true });
   });
 
   it("list (owner, newest first, cursor) and get (owner only, SundayReport shape)", async () => {

@@ -107,6 +107,35 @@ export async function enqueue(d: NotificationsDeps, input: EnqueueInput): Promis
   return { id: row.id, status: row.status, created };
 }
 
+/**
+ * Job `study-reminders` (every 10 minutes): the daily reminder for everyone whose chosen morning time falls in this
+ * 10-minute IST window. Goes through enqueue, so opt-outs, quiet hours and the daily budget all apply. One reminder per
+ * user per IST day (dedupe key), so a repeat call or a changed setting never sends twice.
+ */
+export async function sendStudyReminders(d: NotificationsDeps, opts: { maxUsers: number }) {
+  const now = d.clock.now();
+  const fromMinute = Math.floor(istMinuteOfDay(now) / 10) * 10;
+  const window = { fromMinute, toMinute: fromMinute + 9, defaultMinute: defaultPrefs().morningAlertMinute };
+  const day = istDayKey(now);
+  const counts: Record<string, number> = {};
+  let users = 0;
+  let after: string | null = null;
+  for (;;) {
+    const room = opts.maxUsers - users;
+    if (room <= 0) return { users, outcomes: counts, done: false };
+    const page = Math.min(100, room);
+    const ids = await d.prefs.usersDueForMorning(window, after, page);
+    for (const userId of ids) {
+      users++;
+      const r = await enqueue(d, { userId, category: "study", templateKey: "study.reminder", dedupeKey: `study-reminder:${day}:${userId}` });
+      const key = r.created ? r.status : "existing";
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    if (ids.length < page) return { users, outcomes: counts, done: true };
+    after = ids[ids.length - 1] ?? null;
+  }
+}
+
 /** `push.send` job: deliver a queued row to every active device. Safe to retry. */
 export async function send(d: NotificationsDeps, sendLogId: string): Promise<SendStatus | "skipped"> {
   if (!d.sender) throw new Error("notifications.send needs a PushSender");

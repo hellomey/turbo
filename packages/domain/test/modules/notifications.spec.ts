@@ -135,6 +135,19 @@ class MemPrefs implements AlertPreferenceRepository {
   async put(u: string, p: AlertPrefs) {
     this.map.set(u, p);
   }
+  /** Users with an active device (the real query joins PushToken). */
+  holders: string[] = [];
+  async usersDueForMorning(w: { fromMinute: number; toMinute: number; defaultMinute: number }, after: string | null, limit: number) {
+    return this.holders
+      .filter((u) => !after || u > after)
+      .filter((u) => {
+        const p = this.map.get(u);
+        const m = p?.morningAlertMinute ?? w.defaultMinute;
+        return (p?.studyReminders ?? true) && m >= w.fromMinute && m <= w.toMinute;
+      })
+      .sort()
+      .slice(0, limit);
+  }
 }
 
 class MemLog implements SendLogRepository {
@@ -286,5 +299,43 @@ describe("enqueue / send / release", () => {
       consent: { offersGranted: async () => false },
     });
     await expect(api.send("x")).rejects.toThrow(/PushSender/);
+  });
+});
+
+describe('study reminders job', () => {
+  const MORNING = new Date('2026-10-22T02:05:00.000Z'); // 07:35 IST, window 07:30-07:39
+  const U2 = '0199f5a0-0000-7000-8000-00000000bbbb';
+  const U3 = '0199f5a0-0000-7000-8000-00000000cccc';
+
+  it('reminds users whose morning time (saved or default 07:30) falls in this window, once per IST day', async () => {
+    const s = setup(MORNING);
+    s.prefs.holders = [U, U2, U3];
+    await s.prefs.put(U2, { ...defaultPrefs(), morningAlertMinute: 8 * 60 }); // later window
+    await s.prefs.put(U3, { ...defaultPrefs(), studyReminders: false });
+    const first = await s.api.sendStudyReminders({ maxUsers: 50 });
+    expect(first).toEqual({ users: 1, outcomes: { queued: 1 }, done: true });
+    expect(s.dispatched).toHaveLength(1);
+    const again = await s.api.sendStudyReminders({ maxUsers: 50 });
+    expect(again).toEqual({ users: 1, outcomes: { existing: 1 }, done: true });
+    expect(s.dispatched).toHaveLength(1);
+    s.clock.advanceDays(1);
+    expect(await s.api.sendStudyReminders({ maxUsers: 50 })).toMatchObject({ outcomes: { queued: 1 } });
+  });
+
+  it('a chosen time inside quiet hours is dropped, not sent', async () => {
+    const s = setup(new Date('2026-10-21T22:05:00.000Z')); // 03:35 IST
+    s.prefs.holders = [U];
+    await s.prefs.put(U, { ...defaultPrefs(), morningAlertMinute: 3 * 60 + 30 });
+    expect(await s.api.sendStudyReminders({ maxUsers: 50 })).toMatchObject({ outcomes: { dropped_quiet: 1 } });
+    expect(s.dispatched).toHaveLength(0);
+  });
+
+  it('stops at maxUsers and says it is not done; pages through more than one page', async () => {
+    const s = setup(MORNING);
+    s.prefs.holders = Array.from({ length: 130 }, (_, i) => '0199f5a0-0000-7000-8000-' + String(i).padStart(12, '0'));
+    const part = await s.api.sendStudyReminders({ maxUsers: 120 });
+    expect(part).toMatchObject({ users: 120, done: false });
+    const rest = await s.api.sendStudyReminders({ maxUsers: 500 });
+    expect(rest).toMatchObject({ users: 130, outcomes: { existing: 120, queued: 10 }, done: true });
   });
 });
