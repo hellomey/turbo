@@ -7,6 +7,7 @@ import '../../feed/application/feed_controller.dart';
 import '../../feed/presentation/feed_screens.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../progress/application/progress_controller.dart';
+import '../../squad/application/chats_provider.dart';
 import '../../store/application/store_controller.dart';
 
 /// This week's study time, for the side sheet.
@@ -89,11 +90,21 @@ class HomeTopBar extends ConsumerWidget {
               ),
             ),
           ),
-          IconButton(
-            key: const Key('home-chat'),
-            tooltip: 'Chats',
-            icon: const Icon(Icons.chat_bubble_outline_rounded),
-            onPressed: onOpenChat,
+          Builder(
+            builder: (context) {
+              final unread = ref.watch(chatUnreadProvider);
+              return IconButton(
+                key: const Key('home-chat'),
+                tooltip: unread > 0 ? 'Chats, $unread unread' : 'Chats',
+                icon: Badge(
+                  key: const Key('home-chat-badge'),
+                  isLabelVisible: unread > 0,
+                  label: Text(unread > 99 ? '99+' : '$unread'),
+                  child: const Icon(Icons.chat_bubble_outline_rounded),
+                ),
+                onPressed: onOpenChat,
+              );
+            },
           ),
         ],
       ),
@@ -115,6 +126,7 @@ class SideSheetLinks {
     this.onSaved,
     this.onGroups,
     this.onTrophies,
+    this.onRankings,
     this.onSettings,
     this.onNotifications,
     this.onHelp,
@@ -129,6 +141,7 @@ class SideSheetLinks {
   final VoidCallback? onSaved;
   final VoidCallback? onGroups;
   final VoidCallback? onTrophies;
+  final VoidCallback? onRankings;
   final VoidCallback? onSettings;
   final VoidCallback? onNotifications;
   final VoidCallback? onHelp;
@@ -249,6 +262,12 @@ class ProfileSideSheet extends ConsumerWidget {
             link(Icons.bar_chart_rounded, 'My study stats', links.onStats),
             link(Icons.event_note_rounded, 'My plan', links.onPlan),
             link(Icons.groups_rounded, 'Groups', links.onGroups),
+            link(
+              Icons.leaderboard_outlined,
+              'Rankings',
+              links.onRankings,
+              key: const Key('sheet-rankings'),
+            ),
             link(
               Icons.emoji_events_outlined,
               'Trophies and leaderboard',

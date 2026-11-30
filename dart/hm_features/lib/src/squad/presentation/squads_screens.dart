@@ -8,6 +8,7 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
+import '../application/chats_provider.dart';
 
 /// Tamil Nadu's 38 districts (contract `District`).
 const tnDistricts = [
@@ -95,9 +96,17 @@ final squadDetailProvider = FutureProvider.autoDispose
 
 /// Squads home: nudges for me, my squads, then squads to join (near me, my exam, all) and this week's ranking.
 class SquadsHome extends ConsumerStatefulWidget {
-  const SquadsHome({super.key, required this.onOpenSquad, this.onBackToToday});
+  const SquadsHome({
+    super.key,
+    required this.onOpenSquad,
+    this.onBackToToday,
+    this.onOpenRankings,
+  });
   final ValueChanged<String> onOpenSquad;
   final VoidCallback? onBackToToday;
+
+  /// Opens the people rankings (hours and Points). Hidden when null.
+  final VoidCallback? onOpenRankings;
 
   @override
   ConsumerState<SquadsHome> createState() => _SquadsHomeState();
@@ -396,6 +405,16 @@ class _SquadsHomeState extends ConsumerState<SquadsHome> {
                         'Counts only hours members chose to share.',
                         style: text.bodySmall?.copyWith(color: p.textMuted),
                       ),
+                      if (widget.onOpenRankings != null)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            key: const Key('squads-open-rankings'),
+                            onPressed: widget.onOpenRankings,
+                            icon: const Icon(Icons.leaderboard_outlined),
+                            label: const Text('See people rankings'),
+                          ),
+                        ),
                     ],
                   ),
                 );
@@ -756,9 +775,17 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
 
 /// One squad: Chat, Members (studying now, weekly hours, nudge) and About (invite, privacy, leave).
 class SquadRoomScreen extends ConsumerStatefulWidget {
-  const SquadRoomScreen({super.key, required this.id, required this.onLeft});
+  const SquadRoomScreen({
+    super.key,
+    required this.id,
+    required this.onLeft,
+    this.onOpenRankings,
+  });
   final String id;
   final VoidCallback onLeft;
+
+  /// Opens this squad's study-hours board. Hidden when null.
+  final ValueChanged<String>? onOpenRankings;
 
   @override
   ConsumerState<SquadRoomScreen> createState() => _SquadRoomScreenState();
@@ -796,7 +823,11 @@ class _SquadRoomScreenState extends ConsumerState<SquadRoomScreen> {
           data: (m) => TabBarView(
             children: [
               SquadChat(squadId: widget.id),
-              _Members(id: widget.id, detail: m),
+              _Members(
+                id: widget.id,
+                detail: m,
+                onOpenRankings: widget.onOpenRankings,
+              ),
               _About(id: widget.id, detail: m, onLeft: widget.onLeft),
             ],
           ),
@@ -856,6 +887,7 @@ class _SquadChatState extends ConsumerState<SquadChat> {
         _error = null;
       });
       _toBottom();
+      unawaited(markChatRead(ref, widget.squadId));
     } on Object catch (e) {
       if (mounted) {
         setState(() {
@@ -879,6 +911,7 @@ class _SquadChatState extends ConsumerState<SquadChat> {
         () => _messages.addAll(rows.where((r) => !known.contains(r['id']))),
       );
       _toBottom();
+      unawaited(markChatRead(ref, widget.squadId));
     } on Object {
       // Try again on the next tick; the chat keeps what it has.
     }
@@ -1083,9 +1116,10 @@ class _SquadChatState extends ConsumerState<SquadChat> {
 }
 
 class _Members extends ConsumerWidget {
-  const _Members({required this.id, required this.detail});
+  const _Members({required this.id, required this.detail, this.onOpenRankings});
   final String id;
   final Map<String, dynamic> detail;
+  final ValueChanged<String>? onOpenRankings;
 
   Future<void> _nudge(
     BuildContext context,
@@ -1132,6 +1166,12 @@ class _Members extends ConsumerWidget {
                     ),
                   ),
                 ),
+                if (onOpenRankings != null)
+                  TextButton(
+                    key: const Key('squad-open-rankings'),
+                    onPressed: () => onOpenRankings!(id),
+                    child: const Text('Rankings'),
+                  ),
               ],
             ),
           ),

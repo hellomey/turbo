@@ -1632,6 +1632,27 @@ class HmApi {
   Future<Map<String, dynamic>> squadRanking() async =>
       _map(await _get('/v1/squads/ranking'));
 
+  /// `GET /v1/squads/chats` (contract `ChatInbox`): my chats, last message and unread counts.
+  Future<Map<String, dynamic>> squadChats() async =>
+      _map(await _get('/v1/squads/chats'));
+
+  /// `POST /v1/squads/{id}/read`: the chat was opened, so it is read up to now.
+  Future<void> markSquadRead(String squadId) =>
+      _write('POST', '/v1/squads/$squadId/read', null);
+
+  /// `GET /v1/rankings` (contract `Rankings`). board hours | points, period week | month,
+  /// scope exam | district | squad | all.
+  Future<Map<String, dynamic>> rankings({
+    String board = 'hours',
+    String period = 'week',
+    String scope = 'exam',
+    String? squadId,
+  }) async => _map(
+    await _get(
+      '/v1/rankings${_query({'board': board, 'period': period, 'scope': scope, 'squadId': squadId})}',
+    ),
+  );
+
   // ---------------------------------------------------------- Study Timer (BOLT-0134)
 
   /// `GET /v1/focus/current`: the running session or null.
