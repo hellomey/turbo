@@ -167,6 +167,8 @@ export async function claim(d: ReferralsDeps, userId: string, rawCode: string): 
   const owner = await d.store.ownerOf(code);
   if (!owner) throw new DomainError("REFERRAL_CODE_NOT_FOUND");
   if (owner === userId) throw new DomainError("REFERRAL_OWN_CODE");
+  // Two people cannot invite each other: that would pay each side twice for one friendship.
+  if ((await d.store.byInvitee(owner))?.referrerId === userId) throw new DomainError("REFERRAL_MUTUAL");
   if (await d.store.byInvitee(userId)) throw new DomainError("REFERRAL_ALREADY_CLAIMED");
   const at = d.clock.now();
   if (at.getTime() - account.createdAt.getTime() > REFERRAL_RULES.claimWindowDays * 86_400_000) throw new DomainError("REFERRAL_CLAIM_CLOSED");

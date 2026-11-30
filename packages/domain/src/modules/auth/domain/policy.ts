@@ -16,6 +16,11 @@ export const AUTH_POLICY = {
   accessTokenTtlMs: 15 * MINUTE,
   /** A just-used refresh token presented again within this window is a retry from the same device, not reuse. */
   refreshReuseGraceMs: 2 * MINUTE,
+  /**
+   * Most refresh tokens one session may be issued inside a grace window (the normal rotation plus retries). More is
+   * someone replaying a stolen token to mint parallel live tokens, so the whole family is revoked.
+   */
+  refreshGraceMaxIssued: 3,
   appSessionTtlMs: 60 * DAY,
   /** Guest mode (D-2026-11-27): never extended; signing in with email starts a normal app session. */
   guestSessionTtlMs: 30 * DAY,

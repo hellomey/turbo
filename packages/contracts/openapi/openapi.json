@@ -179,7 +179,8 @@
                   "REFERRAL_CODE_NOT_FOUND",
                   "REFERRAL_ALREADY_CLAIMED",
                   "REFERRAL_OWN_CODE",
-                  "REFERRAL_CLAIM_CLOSED"
+                  "REFERRAL_CLAIM_CLOSED",
+                  "REFERRAL_MUTUAL"
                 ]
               },
               "message": {
@@ -29319,7 +29320,7 @@
             }
           },
           "409": {
-            "description": "REFERRAL_ALREADY_CLAIMED or REFERRAL_CLAIM_CLOSED",
+            "description": "REFERRAL_ALREADY_CLAIMED, REFERRAL_CLAIM_CLOSED or REFERRAL_MUTUAL",
             "content": {
               "application/json": {
                 "schema": {
