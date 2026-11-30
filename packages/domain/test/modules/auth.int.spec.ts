@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 // Integration: identity modules (auth, users, roles) with their Prisma adapters on REAL PostgreSQL (blueprint §44).
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

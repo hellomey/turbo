@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 // In-memory adapters for the identity modules' ports (unit tests only).
 import { generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
 import type { Role } from "@heymey/contracts";
@@ -169,7 +169,7 @@ export function memAuthRepos() {
   const otps = new Map<string, OtpRecord & { seq?: number }>();
   const devices = new Map<string, DeviceRecord>();
   const sessions = new Map<string, SessionRecord>();
-  const tokens = new Map<string, RefreshTokenRecord & { tokenHash: string }>();
+  const tokens = new Map<string, RefreshTokenRecord & { tokenHash: string; createdAt: Date }>();
   const twoFactors = new Map<string, TwoFactorRecord>();
   let seq = 0;
   const repos: AuthRepositories = {

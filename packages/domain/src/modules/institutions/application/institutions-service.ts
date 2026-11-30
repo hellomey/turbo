@@ -2,6 +2,12 @@ import { randomInt } from "node:crypto";
 import { DomainError, type Actor, type Clock, type SettingsPort } from "../../../shared/index.js";
 import { currentNotice, NOTICE_VERSION } from "../domain/notice.js";
 
+/** The acting staff member's id; a system actor never reaches these writes. */
+function actorId(a: Actor): string {
+  if (!a.userId) throw new DomainError("FORBIDDEN");
+  return a.userId;
+}
+
 const DAY_MS = 86_400_000;
 const IST_MS = 330 * 60_000;
 
@@ -236,7 +242,7 @@ async function detail(d: InstitutionsDeps, institution: InstitutionRow) {
     summaries(d, [institution]),
   ]);
   return {
-    institution: { ...summary!, contactPhone: institution.contactPhone },
+    institution: { ...(summary as NonNullable<typeof summary>), contactPhone: institution.contactPhone },
     batches: batches.map((b) => batchView(b, invites.find((i) => i.batchId === b.id && (!i.expiresAt || i.expiresAt > now)), learners.get(b.id) ?? 0)),
     seatPlans: plans.map((p) => planView(p, used.get(p.id) ?? 0)),
     admins: admins.map((a) => ({ userId: a.userId, email: emails.get(a.userId) ?? null, grantedAt: a.grantedAt.toISOString() })),
@@ -266,7 +272,7 @@ export async function createInstitution(
   input: { name: string; type: InstitutionType; contactName: string; contactEmail: string; contactPhone?: string | null | undefined },
 ) {
   const actor = requireAdmin(caller);
-  const row = await d.store.createInstitution({ ...input, contactPhone: input.contactPhone ?? null, createdBy: actor.userId!, at: d.clock.now() });
+  const row = await d.store.createInstitution({ ...input, contactPhone: input.contactPhone ?? null, createdBy: actorId(actor), at: d.clock.now() });
   await d.audit.record({ actor, action: "institution.create", target: `institution:${row.id}`, after: { name: row.name, type: row.type } });
   return detail(d, row);
 }
@@ -307,8 +313,8 @@ async function newInvite(d: InstitutionsDeps, batchId: string, by: string, days:
 export async function createBatch(d: InstitutionsDeps, caller: Caller, institutionId: string, input: { name: string; examCode: string; examDate?: string | null | undefined }) {
   const { actor } = await authorise(d, caller, institutionId, "write");
   if (!(await d.tracks.exists(input.examCode))) throw new DomainError("EXAM_NOT_FOUND");
-  const batch = await d.store.createBatch({ institutionId, name: input.name, examCode: input.examCode, examDate: input.examDate ?? null, createdBy: actor.userId!, at: d.clock.now() });
-  await newInvite(d, batch.id, actor.userId!, undefined);
+  const batch = await d.store.createBatch({ institutionId, name: input.name, examCode: input.examCode, examDate: input.examDate ?? null, createdBy: actorId(actor), at: d.clock.now() });
+  await newInvite(d, batch.id, actorId(actor), undefined);
   await d.audit.record({ actor, action: "institution.batch_create", target: `batch:${batch.id}`, after: { institutionId, name: batch.name, examCode: batch.examCode } });
   return oneBatchView(d, batch);
 }
@@ -323,7 +329,7 @@ export async function updateBatch(d: InstitutionsDeps, caller: Caller, instituti
   if (patch.archived !== undefined) data.archivedAt = patch.archived ? (before.archivedAt ?? now) : null;
   const after = await d.store.updateBatch(batchId, data);
   if (patch.archived === true) await d.store.revokeInvites(batchId, now);
-  if (patch.archived === false && before.archivedAt) await newInvite(d, batchId, actor.userId!, undefined);
+  if (patch.archived === false && before.archivedAt) await newInvite(d, batchId, actorId(actor), undefined);
   await d.audit.record({ actor, action: "institution.batch_update", target: `batch:${batchId}`, before: { name: before.name, examDate: before.examDate, archived: !!before.archivedAt }, after: patch });
   return oneBatchView(d, after);
 }
@@ -332,7 +338,7 @@ export async function rotateInvite(d: InstitutionsDeps, caller: Caller, institut
   const { actor } = await authorise(d, caller, institutionId, "write");
   const batch = await inInstitution(await d.store.batch(batchId), institutionId);
   if (batch.archivedAt) throw new DomainError("VALIDATION_FAILED", { reason: "batch is archived" });
-  await newInvite(d, batchId, actor.userId!, expiresInDays);
+  await newInvite(d, batchId, actorId(actor), expiresInDays);
   // The code itself is a secret: the audit trail records that it changed, never the value.
   await d.audit.record({ actor, action: "institution.invite_rotate", target: `batch:${batchId}` });
   return oneBatchView(d, batch);
@@ -356,7 +362,7 @@ export async function createSeatPlan(d: InstitutionsDeps, caller: Caller, instit
     if (each <= 0) throw new DomainError("SEAT_PLAN_INVALID", { reason: "price is required" });
     price = each * input.seats;
   }
-  const plan = await d.store.createPlan({ institutionId, seats: input.seats, startsAt, endsAt, pricePaise: price, paidVia: "invoice", paymentRef: input.invoiceRef, createdBy: actor.userId!, at: now });
+  const plan = await d.store.createPlan({ institutionId, seats: input.seats, startsAt, endsAt, pricePaise: price, paidVia: "invoice", paymentRef: input.invoiceRef, createdBy: actorId(actor), at: now });
   await d.audit.record({ actor, action: "institution.plan_create", target: `plan:${plan.id}`, after: { institutionId, seats: plan.seats, startsAt, endsAt, pricePaise: plan.pricePaise, invoiceRef: input.invoiceRef } });
   return planView(plan, 0);
 }
@@ -473,7 +479,7 @@ export async function addInstitutionAdmin(d: InstitutionsDeps, caller: Caller, i
   if (!(await d.store.institution(institutionId))) throw new DomainError("INSTITUTION_NOT_FOUND");
   const userId = await d.people.userIdByEmail(email.trim().toLowerCase());
   if (!userId) throw new DomainError("VALIDATION_FAILED", { reason: "no account for that email" });
-  const added = await d.store.addAdmin(institutionId, userId, actor.userId!, d.clock.now());
+  const added = await d.store.addAdmin(institutionId, userId, actorId(actor), d.clock.now());
   // The role only opens Desk. What the person may see is decided by the membership row above.
   await d.roles.grantInstitutionAdmin(actor, userId);
   if (added) await d.audit.record({ actor, action: "institution.admin_add", target: `institution:${institutionId}`, after: { userId } });

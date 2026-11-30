@@ -4,7 +4,7 @@ import { DomainError } from "../../../shared/errors.js";
 import type { Actor, RateLimiter } from "../../../shared/ports.js";
 import type { AuditApi } from "../../audit/index.js";
 import type { UsersApi } from "../../users/index.js";
-import { isMinorOn } from "../../users/domain/rules.js";
+import { isMinorOn } from "../../users/index.js";
 import { istDayKey } from "../../../shared/clock.js";
 import {
   AUTH_POLICY,

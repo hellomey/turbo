@@ -3,9 +3,9 @@ import { istDayKey, type Clock } from "../../../shared/clock.js";
 import { DomainError } from "../../../shared/errors.js";
 import type { Actor, RateLimiter } from "../../../shared/ports.js";
 import type { AuditApi } from "../../audit/index.js";
-import { isDisposableEmail, normalizeEmail } from "../../auth/domain/policy.js";
+import { isDisposableEmail, normalizeEmail } from "../../auth/index.js";
 import type { UsersApi } from "../../users/index.js";
-import { eighteenthBirthday, isAdultOn, isMinorOn, thirteenthBirthday } from "../../users/domain/rules.js";
+import { eighteenthBirthday, isAdultOn, isMinorOn, thirteenthBirthday } from "../../users/index.js";
 import { GUARDIAN_NOTICE } from "../domain/notice.js";
 import { DAY_MS, GUARDIAN_POLICY, composeGuardianEmail, formatApprovalCode, parseApprovalCode } from "../domain/rules.js";
 

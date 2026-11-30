@@ -47,18 +47,18 @@ model Entitlement {
 /// What can be bought (plan v2 §7). Edited in Desk Finance by ADMIN (audited); seeded by infra/supabase/sql/10_dynamic_config.sql.
 /// Orders always take the amount from this row, never from the app.
 model Product {
-  id          String    @id // product code, e.g. "pro_1m"
-  kind        String // pro | exam_pass | sparks | pro_sub | track_addon
-  title       String
-  description String
-  pricePaise  Int // integer paise, 18% GST included
-  days        Int? // Pro days granted; null for Sparks
-  sparks      Int? // Sparks granted; null for Pro
-  badge       String?
-  active      Boolean   @default(true)
-  sortOrder   Int       @default(0)
-  updatedBy   String?   @db.Uuid
-  updatedAt   DateTime? @default(now())
+  id             String    @id // product code, e.g. "pro_1m"
+  kind           String // pro | exam_pass | sparks | pro_sub | track_addon
+  title          String
+  description    String
+  pricePaise     Int // integer paise, 18% GST included
+  days           Int? // Pro days granted; null for Sparks
+  sparks         Int? // Sparks granted; null for Pro
+  badge          String?
+  active         Boolean   @default(true)
+  sortOrder      Int       @default(0)
+  updatedBy      String?   @db.Uuid
+  updatedAt      DateTime? @default(now())
   /// Razorpay plan of a recurring product (pro_sub, track_addon), created through the Plans API on first use.
   /// Cleared when the price changes, because a Razorpay plan's amount can never change.
   razorpayPlanId String?
@@ -89,12 +89,12 @@ model Subscription {
 /// One GST tax invoice per paid purchase. Numbers run in order per financial year (HM/2026-27/000001) and are never reused.
 /// Seller and buyer details are copied onto the row when it is issued, so a later settings change never rewrites an old invoice.
 model Invoice {
-  id            String   @id @default(uuid(7)) @db.Uuid
-  purchaseId    String   @unique @db.Uuid // one invoice per purchase: a repeated webhook cannot make a second one
-  userId        String   @db.Uuid
+  id            String      @id @default(uuid(7)) @db.Uuid
+  purchaseId    String      @unique @db.Uuid // one invoice per purchase: a repeated webhook cannot make a second one
+  userId        String      @db.Uuid
   fy            String // "2026-27"
   seq           Int
-  number        String   @unique
+  number        String      @unique
   issuedAt      DateTime
   sellerName    String
   sellerGstin   String // empty until the founder fills billing.seller_gstin

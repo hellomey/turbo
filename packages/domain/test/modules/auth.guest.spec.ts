@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 // Guest mode (D-2026-11-27): try the app without an email, then save progress by signing in with email.
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";

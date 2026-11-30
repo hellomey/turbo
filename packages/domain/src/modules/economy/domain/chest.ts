@@ -63,7 +63,9 @@ export function drawChest(rows: readonly ChestPrizeRow[], roll: number): ChestPr
     acc += r.weight;
     if (roll < acc) return r;
   }
-  return rows[rows.length - 1]!;
+  const last = rows.at(-1);
+  if (!last) throw new Error("drawChest: no prizes");
+  return last;
 }
 
 export const chestTotalWeight = (rows: readonly ChestPrizeRow[]) => rows.reduce((s, r) => s + r.weight, 0);

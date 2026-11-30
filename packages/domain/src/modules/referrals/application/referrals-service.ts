@@ -107,7 +107,10 @@ async function ensureCode(d: ReferralsDeps, userId: string): Promise<string> {
   const existing = await d.store.codeOf(userId);
   if (existing) return existing;
   for (let i = 0; i < 8; i++) {
-    if (await d.store.saveCode(userId, d.randomCode())) return (await d.store.codeOf(userId))!;
+    if (await d.store.saveCode(userId, d.randomCode())) {
+      const saved = await d.store.codeOf(userId);
+      if (saved) return saved;
+    }
   }
   throw new DomainError("INTERNAL_ERROR", { reason: "invite code space" });
 }

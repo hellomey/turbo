@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { createAuthModule, normalizeEmail } from "../../src/modules/auth/index.js";
@@ -56,7 +56,12 @@ class MemGuardianStore implements GuardianStore {
   }
   async deleteExpired(before: Date) {
     let n = 0;
-    for (const [id, r] of this.requests) if (r.expiresAt <= before) (this.requests.delete(id), n++);
+    for (const [id, r] of this.requests) {
+      if (r.expiresAt <= before) {
+        this.requests.delete(id);
+        n++;
+      }
+    }
     return n;
   }
   async createLink(l: Pick<LinkRow, "guardianId" | "childId" | "consentVersion" | "consentedAt">) {
@@ -444,7 +449,7 @@ describe("minor restrictions inside modules (enforced server-side)", () => {
   it("a minor's profile must carry the approved age, and an adult path still refuses under 18", async () => {
     const c = setup();
     const kid = await approvedChild(c);
-    const profile = { dateOfBirth: "2005-01-01", qualification: "hsc" as const };
+    const profile = { dateOfBirth: "2005-01-01", qualification: "hsc" as const, community: null, pstm: null, specialCategories: [] };
     await expect(c.h.users.putProfile(kid.child.userId, profile)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     await expect(c.h.users.putProfile(kid.child.userId, { ...profile, dateOfBirth: DOB_15 })).resolves.toBeTruthy();
     const adult = await signIn(c.h.auth, c.h, "grown.up@example.com");

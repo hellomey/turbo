@@ -13,6 +13,8 @@ export default tseslint.config(
       // Nest modules are decorator-only classes.
       "@typescript-eslint/no-extraneous-class": ["error", { allowWithDecorator: true }],
       "@typescript-eslint/consistent-type-imports": "error",
+      // A leading underscore marks a parameter kept for an interface's signature.
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" }],
       // Money paths must never use floats. Use integer paise / integer Sparks.
       "no-restricted-syntax": [
         "error",
@@ -29,6 +31,7 @@ export default tseslint.config(
   },
   {
     files: ["**/*.spec.ts", "**/*.test.ts", "**/test/**"],
-    rules: { "no-restricted-properties": "off" },
+    // Tests assert on fixtures they just built; a non-null assertion there fails loudly, which is what a test wants.
+    rules: { "no-restricted-properties": "off", "@typescript-eslint/no-non-null-assertion": "off" },
   },
 );

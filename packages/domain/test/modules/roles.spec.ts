@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 import { describe, expect, it } from "vitest";
 import { canUseDesk } from "../../src/modules/roles/index.js";
 import { ACTOR, identityHarness } from "./auth.fakes.js";

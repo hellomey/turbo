@@ -253,7 +253,7 @@ describe("mastery use cases (fakes)", () => {
     await api.completeLesson(U1, T1);
     const c = await api.startCheck(U1, T1, "lit");
     const res = await api.submitCheck(U1, c.checkId, [
-      { questionId: c.questions[0]!.id, chosenOptionIds: ["a"] }, // eslint-disable-line @typescript-eslint/no-non-null-assertion
+      { questionId: c.questions[0]!.id, chosenOptionIds: ["a"] },  
       { questionId: topicId(77), chosenOptionIds: ["a"] },
     ]);
     expect(res.passed).toBe(false);
@@ -351,7 +351,7 @@ describe("mastery use cases (fakes)", () => {
     const p2 = await api.topicStates(U1, { examCode: "exam-a", limit: 2, cursor: p1.nextCursor as string });
     expect(p2.items.map((i) => i.topicId)).toEqual([topicId(3)]);
     expect(p2.nextCursor).toBeNull();
-    const since = await api.topicStates(U1, { examCode: "exam-a", limit: 10, since: p1.items[1]!.updatedAt }); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+    const since = await api.topicStates(U1, { examCode: "exam-a", limit: 10, since: p1.items[1]!.updatedAt });  
     expect(since.items.map((i) => i.topicId)).toEqual([topicId(3)]);
     expect(await codeOf(api.topicStates(U1, { examCode: "exam-a", limit: 2, cursor: "bad" }))).toBe("VALIDATION_FAILED");
   });

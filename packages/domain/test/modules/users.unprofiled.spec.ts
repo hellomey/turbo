@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 // An email account with no saved date of birth has not passed the 18+ check. verifyAccessToken marks it
 // profileRequired, so PlatformGuard refuses the restricted operations until the profile route saves an adult date.
 import { randomUUID } from "node:crypto";

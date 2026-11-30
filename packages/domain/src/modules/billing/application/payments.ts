@@ -2,14 +2,7 @@ import { DomainError } from "../../../shared/errors.js";
 import type { Actor, Clock, SettingsPort } from "../../../shared/index.js";
 import { issueCreditNote, issueInvoice, type InvoiceDeps } from "./invoices.js";
 import { GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, SEAT_PLAN_PRODUCT, isRecurring, type ProductDef, type ProductPatch } from "../domain/catalogue.js";
-import {
-  SUB_SOURCE,
-  handleSubscriptionEvent,
-  handleSubscriptionPayment,
-  subscriptionView,
-  type SubscriptionGateway,
-  type SubscriptionStore,
-} from "./subscriptions.js";
+import { SUB_SOURCE, subscriptionView, type SubscriptionGateway, type SubscriptionStore } from "./subscription-model.js";
 
 export type EntitlementKind = "pro" | "exam_pass" | "track_addon";
 
@@ -177,7 +170,9 @@ export async function updateProduct(d: BillingDeps, actor: Actor, id: string, pa
     before: Object.fromEntries(keys.map((k) => [k, current[k]])),
     after: clean,
   });
-  return (await deskProducts(d)).items.find((p) => p.id === id)!;
+  const updated = (await deskProducts(d)).items.find((p) => p.id === id);
+  if (!updated) throw new DomainError("NOT_FOUND");
+  return updated;
 }
 
 /** Pro (or Exam Pass) is active now; the latest end date wins. The track add-on is not Pro. */
@@ -440,8 +435,13 @@ interface RazorpayEvent {
   };
 }
 
-/** Razorpay webhook. The signature covers the exact raw body. Unknown orders and events are acknowledged and ignored. */
-export async function handleWebhook(d: BillingDeps, rawBody: string, signature: string): Promise<{ ok: true }> {
+export interface SubscriptionWebhookHandlers {
+  event(e: RazorpayEvent): Promise<void>;
+  payment(p: { id: string; subscription_id?: string; amount?: number; currency?: string }): Promise<void>;
+}
+
+/** Razorpay webhook. Subscription events go to `subs` (subscriptions.ts), passed in so the two files do not import each other. */
+export async function handleWebhook(d: BillingDeps, rawBody: string, signature: string, subs: SubscriptionWebhookHandlers): Promise<{ ok: true }> {
   if (!d.gateway.verifyWebhook(rawBody, signature)) throw new DomainError("WEBHOOK_UNAUTHORIZED");
   let e: RazorpayEvent;
   try {
@@ -450,7 +450,7 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
     return { ok: true };
   }
   if (e.event?.startsWith("subscription.")) {
-    await handleSubscriptionEvent(d, e);
+    await subs.event(e);
     return { ok: true };
   }
   const payment = e.payload?.payment?.entity;
@@ -458,7 +458,7 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
   // A subscription charge has no order of ours: it is found by its payment key.
   const row = (orderId ? await d.store.byOrderId(orderId) : null) ?? (payment?.id ? await d.store.byOrderId(`${SUB_SOURCE}${payment.id}`) : null);
   if (!row) {
-    if (e.event === "payment.captured" && payment?.id) await handleSubscriptionPayment(d, { ...payment, id: payment.id });
+    if (e.event === "payment.captured" && payment?.id) await subs.payment({ ...payment, id: payment.id });
     return { ok: true };
   }
   const key = row.orderId;

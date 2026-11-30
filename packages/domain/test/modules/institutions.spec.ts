@@ -131,7 +131,7 @@ class FakeStore implements InstitutionsStore {
   async overdueSeats(now: Date, limit: number) {
     return this.seatRows
       .filter((s) => s.status === "active")
-      .flatMap((seat) => {
+      .flatMap((seat): { seat: SeatRow; reason: "plan_cancelled" | "plan_ended" }[] => {
         const p = this.planRows.find((x) => x.id === seat.planId)!;
         return p.status === "cancelled" ? [{ seat, reason: "plan_cancelled" as const }] : p.endsAt <= now ? [{ seat, reason: "plan_ended" as const }] : [];
       })

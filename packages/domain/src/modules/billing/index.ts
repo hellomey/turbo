@@ -131,7 +131,11 @@ export function createBilling(
     updateProduct: (actor, id, patch) => payments.updateProduct(d, actor, id, patch),
     createOrder: (user, productId) => payments.createOrder(d, user, productId),
     verify: (userId, orderId, paymentId, signature) => payments.verifyPayment(d, userId, orderId, paymentId, signature),
-    webhook: (raw, sig) => payments.handleWebhook(d, raw, sig),
+    webhook: (raw, sig) =>
+      payments.handleWebhook(d, raw, sig, {
+        event: (e) => subscriptions.handleSubscriptionEvent(d, e),
+        payment: (p) => subscriptions.handleSubscriptionPayment(d, p),
+      }),
     subscription: (userId) => payments.mySubscription(d, userId),
     entitlementOf: (userId) => payments.entitlementOf(d, userId),
     isPro: async (userId) => (await payments.entitlementOf(d, userId)) === "pro",

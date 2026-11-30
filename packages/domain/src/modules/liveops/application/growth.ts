@@ -51,7 +51,7 @@ export function composeGrowth(days: string[], src: GrowthSources): { days: strin
     const points = days.map(() => 0);
     for (const r of rows) {
       const i = index.get(r.day);
-      if (i !== undefined) points[i]! += Number(r.n);
+      if (i !== undefined) points[i] = (points[i] ?? 0) + Number(r.n);
     }
     return { key, label, points, total: points.reduce((a, b) => a + b, 0), totalKind: "sum" };
   };
@@ -59,7 +59,7 @@ export function composeGrowth(days: string[], src: GrowthSources): { days: strin
   for (const source of src.active) {
     for (const r of source) {
       const i = index.get(r.day);
-      if (i !== undefined) seen[i]!.add(r.userId);
+      if (i !== undefined) seen[i]?.add(r.userId);
     }
   }
   const activePoints = seen.map((s) => s.size);
