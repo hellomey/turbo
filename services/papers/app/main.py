@@ -4,7 +4,7 @@ POST /run     start a fetch in the background (secret header required); Desk cal
 GET  /status  last run, counts and recent log lines (secret header required).
 GET  /        health check for Render.
 
-Each run: read tnpsc.gov.in (crawler.py), upload new PDFs to Cloudinary (raw files, named by their SHA-256 so the
+Each run: read the official exam websites listed in crawler.SOURCES (crawler.py), upload new PDFs to Cloudinary (raw files, named by their SHA-256 so the
 same file is never stored twice), then report them to the HeyMey API, where they start hidden until Ops publishes.
 
 Environment (set in Render, never in git): CLOUDINARY_URL, HEYMEY_API_URL, PAPERS_SERVICE_SECRET.

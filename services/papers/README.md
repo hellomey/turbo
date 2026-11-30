@@ -1,6 +1,8 @@
 # HeyMey papers service
 
-Fetches official TNPSC question papers and answer keys from **tnpsc.gov.in only**, stores each PDF on Cloudinary,
+Fetches official question papers and answer keys from **exam bodies' own websites only** (TNPSC, SSC, IBPS, CTET,
+UGC NET, CUET, ICAI; see `SOURCES` in `app/crawler.py`). Sites that block bots (UPSC, JEE Main, NEET) are skipped.
+Stores each PDF on Cloudinary,
 and reports it to the HeyMey API. Papers arrive in Desk (Ops → Question papers) as **hidden**; Ops publishes them
 after a check. Third-party sites and Google Drive copies are not fetched (CLAUDE.md section 6).
 
