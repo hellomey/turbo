@@ -81,6 +81,12 @@ Class | Method | HTTP request | Description
 *AuthApi* | [**startGuestSession**](doc//AuthApi.md#startguestsession) | **POST** /v1/auth/guest | Try HeyMey without an email (18+ only). Guest sessions last 30 days; sign in with email to keep progress.
 *AuthApi* | [**verifyDeskTotp**](doc//AuthApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *AuthApi* | [**verifyOtp**](doc//AuthApi.md#verifyotp) | **POST** /v1/auth/otp/verify | Exchange email + code for a session bound to this device (or a Desk 2FA challenge). With a guest token it keeps the guest progress (see guestProgress).
+*BillingApi* | [**createOrder**](doc//BillingApi.md#createorder) | **POST** /v1/billing/orders | Creates a Razorpay order for one product. The amount comes from the server's catalogue, never the app.
+*BillingApi* | [**getMySubscription**](doc//BillingApi.md#getmysubscription) | **GET** /v1/me/subscription | My plan, Pro end date, Sparks balance and receipts.
+*BillingApi* | [**listDeskPayments**](doc//BillingApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
+*BillingApi* | [**listProducts**](doc//BillingApi.md#listproducts) | **GET** /v1/billing/products | What can be bought, with GST-included prices in paise.
+*BillingApi* | [**razorpayWebhook**](doc//BillingApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed). The source of truth for payments.
+*BillingApi* | [**verifyPayment**](doc//BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
 *ContentApi* | [**deskPapers**](doc//ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
 *ContentApi* | [**ingestPapers**](doc//ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
@@ -118,6 +124,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**getStallStats**](doc//DeskApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
 *DeskApi* | [**grantStaffRole**](doc//DeskApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
 *DeskApi* | [**lessonForReview**](doc//DeskApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
+*DeskApi* | [**listDeskPayments**](doc//DeskApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
 *DeskApi* | [**listExamChanges**](doc//DeskApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
 *DeskApi* | [**listFlags**](doc//DeskApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
 *DeskApi* | [**listStaff**](doc//DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
@@ -300,6 +307,7 @@ Class | Method | HTTP request | Description
 *UsersApi* | [**putProfile**](doc//UsersApi.md#putprofile) | **PUT** /v1/me/profile | Save the onboarding eligibility answers. Under 18 is refused (UNDER_18).
 *UsersApi* | [**recordConsents**](doc//UsersApi.md#recordconsents) | **POST** /v1/me/consents | 
 *UsersApi* | [**updateMe**](doc//UsersApi.md#updateme) | **PATCH** /v1/me | 
+*WebhooksApi* | [**razorpayWebhook**](doc//WebhooksApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed). The source of truth for payments.
 *WebhooksApi* | [**receiveSiteChange**](doc//WebhooksApi.md#receivesitechange) | **POST** /v1/webhooks/changedetection | changedetection.io site-change webhook. Stores a pending change; NOTHING is sent to users (§17.5).
 
 
@@ -325,6 +333,7 @@ Class | Method | HTTP request | Description
  - [CheckInResultAwarded](doc//CheckInResultAwarded.md)
  - [CheckKind](doc//CheckKind.md)
  - [CheckResult](doc//CheckResult.md)
+ - [CheckoutOrder](doc//CheckoutOrder.md)
  - [ClientKind](doc//ClientKind.md)
  - [Community](doc//Community.md)
  - [ConceptDrill](doc//ConceptDrill.md)
@@ -340,6 +349,7 @@ Class | Method | HTTP request | Description
  - [ContentLanguage](doc//ContentLanguage.md)
  - [ContentPack](doc//ContentPack.md)
  - [ContentPackList](doc//ContentPackList.md)
+ - [CreateOrderBody](doc//CreateOrderBody.md)
  - [CreateSquadBody](doc//CreateSquadBody.md)
  - [CurrentFocus](doc//CurrentFocus.md)
  - [DailySpinResult](doc//DailySpinResult.md)
@@ -350,6 +360,9 @@ Class | Method | HTTP request | Description
  - [DeskChallenge](doc//DeskChallenge.md)
  - [DeskPaperList](doc//DeskPaperList.md)
  - [DeskPaperListCounts](doc//DeskPaperListCounts.md)
+ - [DeskPayment](doc//DeskPayment.md)
+ - [DeskPaymentList](doc//DeskPaymentList.md)
+ - [DeskPaymentListTotals](doc//DeskPaymentListTotals.md)
  - [DeskReplyBody](doc//DeskReplyBody.md)
  - [DeskTicket](doc//DeskTicket.md)
  - [DeskTicketUser](doc//DeskTicketUser.md)
@@ -464,6 +477,7 @@ Class | Method | HTTP request | Description
  - [MySanctions](doc//MySanctions.md)
  - [MySanctionsItemsInner](doc//MySanctionsItemsInner.md)
  - [MyStickerCode](doc//MyStickerCode.md)
+ - [MySubscription](doc//MySubscription.md)
  - [MyTicketThread](doc//MyTicketThread.md)
  - [MyTickets](doc//MyTickets.md)
  - [NudgeBody](doc//NudgeBody.md)
@@ -502,7 +516,10 @@ Class | Method | HTTP request | Description
  - [PracticeMode](doc//PracticeMode.md)
  - [PracticeSession](doc//PracticeSession.md)
  - [PracticeUsage](doc//PracticeUsage.md)
+ - [Product](doc//Product.md)
+ - [ProductList](doc//ProductList.md)
  - [ProfileAnswers](doc//ProfileAnswers.md)
+ - [PurchaseView](doc//PurchaseView.md)
  - [PushTokenAck](doc//PushTokenAck.md)
  - [PutAlertSettingsBody](doc//PutAlertSettingsBody.md)
  - [PutPlanBody](doc//PutPlanBody.md)
@@ -528,6 +545,7 @@ Class | Method | HTTP request | Description
  - [QuestionSourcePyq](doc//QuestionSourcePyq.md)
  - [Rank](doc//Rank.md)
  - [RankChange](doc//RankChange.md)
+ - [RazorpayWebhookAck](doc//RazorpayWebhookAck.md)
  - [ReadinessBar](doc//ReadinessBar.md)
  - [ReadinessLabel](doc//ReadinessLabel.md)
  - [ReadinessMeter](doc//ReadinessMeter.md)
@@ -659,6 +677,8 @@ Class | Method | HTTP request | Description
  - [UserExams](doc//UserExams.md)
  - [UserExamsBody](doc//UserExamsBody.md)
  - [UserExamsMain](doc//UserExamsMain.md)
+ - [VerifyPaymentBody](doc//VerifyPaymentBody.md)
+ - [VerifyResult](doc//VerifyResult.md)
  - [WeeklyLeaderboard](doc//WeeklyLeaderboard.md)
 
 

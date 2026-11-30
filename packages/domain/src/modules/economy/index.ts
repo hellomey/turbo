@@ -81,3 +81,6 @@ export function createEconomyProgression(
     awardGamePoints: (a) => progression.awardGamePoints(d, a),
   };
 }
+
+export { createSparksWallet, type SparksStore, type SparksWallet } from "./wallet/sparks.js";
+export { PrismaSparksStore } from "./wallet/prisma-sparks-store.js";

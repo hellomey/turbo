@@ -19,8 +19,9 @@ model Purchase {
   userId      String        @db.Uuid
   store       PurchaseStore
   productId   String
-  storeTxnId  String        @unique // idempotency for duplicate store notifications
-  status      String // pending | verified | acknowledged | refunded | revoked
+  storeTxnId  String        @unique // idempotency for duplicate store notifications (Razorpay: the order id)
+  paymentId   String? // Razorpay payment id once paid
+  status      String // razorpay: pending | paid | failed | refunded
   amountPaise Int? // integer paise, GST included
   rawPayload  Json // recorded for audit + integration tests
   verifiedAt  DateTime?

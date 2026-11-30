@@ -24,6 +24,7 @@ import { GlossaryList, GlossaryQuery, Lesson, StudyMap } from "./study.js";
 import { studyRoutes } from "./routes-study.js";
 import { ExpoChallenge, ExpoChallengeResult, MyStickerCode, RedeemStickerCodeBody, StallStats, StickerCodeRedeemed, SubmitExpoChallengeBody } from "./expo.js";
 import { gamesRoutes } from "./routes-games.js";
+import { billingRoutes } from "./routes-billing.js";
 import {
   LessonForReview,
   QuestionForReview,
@@ -1044,4 +1045,7 @@ export const routes: HmRoute[] = [
 
   // ---------------------------------------------------------------- games (BOLT-0115)
   ...gamesRoutes,
+
+  // ---------------------------------------------------------------- billing (plan v2 Phase 1)
+  ...billingRoutes,
 ];

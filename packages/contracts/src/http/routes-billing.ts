@@ -1,0 +1,72 @@
+import { z } from "../zod.js";
+import { ErrorEnvelope } from "../errors.js";
+import type { HmRoute } from "./common.js";
+import {
+  CheckoutOrder,
+  CreateOrderBody,
+  DeskPaymentList,
+  MySubscription,
+  ProductList,
+  RazorpayWebhookAck,
+  VerifyPaymentBody,
+  VerifyResult,
+} from "./billing.js";
+
+const json = <T extends z.ZodType>(schema: T) => ({ content: { "application/json": { schema } } });
+const err = (description: string) => ({ description, ...json(ErrorEnvelope) });
+const authErrors = { 400: err("Validation failed"), 401: err("Not signed in"), 403: err("Not allowed"), 429: err("Rate limited (see Retry-After)") };
+const idempotency = z.object({ "idempotency-key": z.uuid() });
+const bearer = [{ bearerAuth: [] }];
+const perUser = (limit: number, windowSeconds: number) => [{ scope: "user" as const, limit, windowSeconds }];
+
+/** Payments with Razorpay (plan v2 Phase 1). */
+export const billingRoutes: HmRoute[] = [
+  {
+    method: "get", path: "/v1/billing/products", tags: ["billing"], operationId: "listProducts",
+    auth: "public", idempotent: false,
+    summary: "What can be bought, with GST-included prices in paise.",
+    responses: { 200: { description: "Products", ...json(ProductList) }, 429: err("Rate limited") },
+  },
+  {
+    method: "post", path: "/v1/billing/orders", tags: ["billing"], operationId: "createOrder",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: perUser(20, 3600),
+    summary: "Creates a Razorpay order for one product. The amount comes from the server's catalogue, never the app.",
+    request: { headers: idempotency, body: json(CreateOrderBody) },
+    responses: {
+      200: { description: "Order for Razorpay Checkout", ...json(CheckoutOrder) },
+      ...authErrors, 503: err("PAYMENTS_NOT_SET_UP"), 403: err("Not allowed, or GUEST_CANNOT_PAY"),
+    },
+  },
+  {
+    method: "post", path: "/v1/billing/orders/{orderId}/verify", tags: ["billing"], operationId: "verifyPayment",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: perUser(30, 3600),
+    summary: "Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.",
+    request: { headers: idempotency, params: z.object({ orderId: z.string().min(4).max(64) }), body: json(VerifyPaymentBody) },
+    responses: { 200: { description: "Granted", ...json(VerifyResult) }, ...authErrors, 400: err("Validation failed, or PAYMENT_SIGNATURE_INVALID"), 404: err("ORDER_NOT_FOUND") },
+  },
+  {
+    method: "post", path: "/v1/webhooks/razorpay", tags: ["billing", "webhooks"], operationId: "razorpayWebhook",
+    // Machine caller (Razorpay): no Idempotency-Key. Signed with the webhook secret over the raw body; granting is
+    // keyed by the order id, so a repeated event changes nothing.
+    auth: "public", idempotent: false,
+    rateLimit: [{ scope: "ip", limit: 600, windowSeconds: 600 }],
+    summary: "Razorpay events (payment.captured, payment.failed, refund.processed). The source of truth for payments.",
+    request: { headers: z.object({ "x-razorpay-signature": z.string().min(16) }), body: json(z.object({}).passthrough()) },
+    responses: { 200: { description: "Received", ...json(RazorpayWebhookAck) }, 401: err("Bad signature") },
+  },
+  {
+    method: "get", path: "/v1/me/subscription", tags: ["billing"], operationId: "getMySubscription",
+    auth: "user", idempotent: false, security: bearer,
+    summary: "My plan, Pro end date, Sparks balance and receipts.",
+    responses: { 200: { description: "Subscription", ...json(MySubscription) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/payments", tags: ["billing", "desk"], operationId: "listDeskPayments",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: perUser(120, 600),
+    summary: "Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.",
+    responses: { 200: { description: "Payments", ...json(DeskPaymentList) }, ...authErrors },
+  },
+];

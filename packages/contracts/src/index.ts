@@ -27,5 +27,6 @@ export * from "./http/sync.js";
 export * from "./http/expo.js";
 export * from "./http/economy.js";
 export * from "./http/games.js";
+export * from "./http/billing.js";
 export { routes } from "./http/routes.js";
 export * from "./socket/events.js";

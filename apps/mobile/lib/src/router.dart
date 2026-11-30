@@ -303,6 +303,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+      // Pro, Exam Pass, Sparks and receipts (plan v2 Phase 1, Razorpay).
+      GoRoute(
+        path: '/store',
+        builder: (context, _) =>
+            StoreScreen(onOpenReceipts: () => context.push('/receipts')),
+      ),
+      GoRoute(path: '/receipts', builder: (_, _) => const ReceiptsScreen()),
       // Plan, readiness, reports, alerts (BOLT-0018, INT-002-S12..S17).
       GoRoute(
         path: '/plan',

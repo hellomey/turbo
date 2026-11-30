@@ -180,6 +180,17 @@ export const papersEnv = z.object({
   PAPERS_SERVICE_SECRET: z.string().min(32).optional(),
 });
 
+/** Razorpay (plan v2 Phase 1). Accepts RAZORPAY_API_KEY/RAZORPAY_SECRET (founder naming) or KEY_ID/KEY_SECRET. */
+export const razorpayEnv = z.object({
+  RAZORPAY_API_KEY: z.string().min(8).optional(),
+  RAZORPAY_SECRET: z.string().min(8).optional(),
+  RAZORPAY_KEY_ID: z.string().min(8).optional(),
+  RAZORPAY_KEY_SECRET: z.string().min(8).optional(),
+  RAZORPAY_WEBHOOK_SECRET: z.string().min(8).optional(),
+  /** Founder switch: true only with live keys. Test mode works either way. */
+  BILLING_LIVE: z.enum(["true", "false"]).default("false"),
+});
+
 export const openRouterEnv = z.object({
   OPENROUTER_API_KEY: z.string().min(1),
   OPENROUTER_BASE_URL: z.url().default("https://openrouter.ai/api/v1"),

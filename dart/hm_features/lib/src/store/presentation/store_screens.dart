@@ -1,0 +1,518 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hm_design/hm_design.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../common/ports.dart';
+import '../application/store_controller.dart';
+import '../domain/store_models.dart';
+
+/// What Pro adds. Plain facts, no pressure words (dark-pattern guidelines 2023).
+const proBenefits = [
+  (Icons.all_inclusive_rounded, 'Unlimited practice and full mock tests'),
+  (Icons.insights_rounded, 'Full Sunday Report and readiness trend'),
+  (Icons.psychology_alt_rounded, 'AI doubt help'),
+  (Icons.download_for_offline_rounded, 'Offline study packs'),
+  (Icons.bar_chart_rounded, 'Detailed study statistics'),
+];
+
+/// Pro, Exam Pass and Sparks (plan v2 Phase 1). Prices are GST-included and come from the server.
+class StoreScreen extends ConsumerWidget {
+  const StoreScreen({super.key, this.onOpenReceipts});
+
+  final VoidCallback? onOpenReceipts;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final catalogue = ref.watch(catalogueProvider);
+    final sub = ref.watch(subscriptionProvider).value;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('HeyMey Pro'),
+        actions: [
+          if (onOpenReceipts != null)
+            TextButton(
+              onPressed: onOpenReceipts,
+              child: const Text('Receipts'),
+            ),
+        ],
+      ),
+      body: catalogue.when(
+        loading: () => const HmSkeletonList(label: 'Loading plans'),
+        error: (e, _) => HmErrorView(
+          message: messageOf(e),
+          onRetry: () => ref.invalidate(catalogueProvider),
+        ),
+        data: (c) => _StoreBody(catalogue: c, subscription: sub),
+      ),
+    );
+  }
+}
+
+class _StoreBody extends ConsumerWidget {
+  const _StoreBody({required this.catalogue, required this.subscription});
+
+  final StoreCatalogue catalogue;
+  final SubscriptionView? subscription;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final p = context.hm;
+    final pro = catalogue.products.where((x) => x.isPro).toList();
+    final sparks = catalogue.products.where((x) => x.kind == 'sparks').toList();
+    final buying = ref.watch(buyControllerProvider);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        HmSpace.lg,
+        HmSpace.md,
+        HmSpace.lg,
+        HmSpace.xxl,
+      ),
+      children: [
+        if (!catalogue.live)
+          Padding(
+            padding: const EdgeInsets.only(bottom: HmSpace.md),
+            child: HmCard(
+              color: HmTint.amber,
+              child: Text(
+                'Test mode: payments here use Razorpay test cards and no real '
+                'money moves.',
+                style: text.bodyMedium,
+              ),
+            ),
+          ),
+        _ProHero(subscription: subscription),
+        const SizedBox(height: HmSpace.lg),
+        Text('Choose a plan', style: text.titleLarge),
+        const SizedBox(height: HmSpace.xs),
+        Text(
+          'Pay once. Nothing renews on its own, so there is nothing to cancel.',
+          style: text.bodyMedium?.copyWith(color: p.textMuted),
+        ),
+        const SizedBox(height: HmSpace.md),
+        for (final product in pro) ...[
+          _PlanTile(
+            product: product,
+            busy: buying == product.id,
+            enabled: buying == null,
+          ),
+          const SizedBox(height: HmSpace.sm),
+        ],
+        const SizedBox(height: HmSpace.lg),
+        Row(
+          children: [
+            Expanded(child: Text('Sparks', style: text.titleLarge)),
+            if (subscription != null)
+              HmTag(
+                label: '${subscription!.sparks} Sparks',
+                icon: Icons.auto_awesome_rounded,
+              ),
+          ],
+        ),
+        const SizedBox(height: HmSpace.xs),
+        Text(
+          'Sparks buy avatar frames, themes and Map skins. They never win '
+          'prizes and cannot be cashed out.',
+          style: text.bodyMedium?.copyWith(color: p.textMuted),
+        ),
+        const SizedBox(height: HmSpace.md),
+        Row(
+          children: [
+            for (final s in sparks)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: HmSpace.xs),
+                  child: _SparksTile(
+                    product: s,
+                    busy: buying == s.id,
+                    enabled: buying == null,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: HmSpace.lg),
+        Text(
+          '${catalogue.gstNote} Payments are processed by Razorpay. '
+          'Refunds: heymey.app/refunds',
+          style: text.bodySmall?.copyWith(color: p.textMuted),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProHero extends StatelessWidget {
+  const _ProHero({required this.subscription});
+
+  final SubscriptionView? subscription;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final until = subscription?.proUntil;
+    return HmCard(
+      color: HmTint.amber,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const HmMey(HmPic.meyCheer, size: 96),
+              const SizedBox(width: HmSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      subscription?.isPro == true
+                          ? 'You have Pro'
+                          : 'Study without limits',
+                      style: text.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    if (until != null)
+                      Text('Until ${_date(until)}', style: text.bodyMedium),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: HmSpace.md),
+          for (final (icon, words) in proBenefits)
+            Padding(
+              padding: const EdgeInsets.only(bottom: HmSpace.xs),
+              child: Row(
+                children: [
+                  Icon(icon, size: 20),
+                  const SizedBox(width: HmSpace.sm),
+                  Expanded(child: Text(words, style: text.bodyMedium)),
+                ],
+              ),
+            ),
+          const SizedBox(height: HmSpace.xs),
+          Text(
+            'The free plan keeps your Study Map, lessons, daily practice, '
+            'focus timer and mates. Always.',
+            style: text.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _date(DateTime d) {
+  const m = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  final l = d.toLocal();
+  return '${l.day} ${m[l.month - 1]} ${l.year}';
+}
+
+Future<void> _buy(
+  BuildContext context,
+  WidgetRef ref,
+  ProductView product,
+) async {
+  final outcome = await ref.read(buyControllerProvider.notifier).buy(product);
+  if (!context.mounted) return;
+  switch (outcome) {
+    case BuyPaid(:final subscription):
+      await HapticFeedback.heavyImpact();
+      if (!context.mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (_) =>
+            _PaidDialog(product: product, subscription: subscription),
+      );
+    case BuyCancelled(:final message):
+      if (message != null && message.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Payment not completed. $message')),
+        );
+      }
+    case BuyFailed(:final message):
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+  }
+}
+
+class _PlanTile extends ConsumerWidget {
+  const _PlanTile({
+    required this.product,
+    required this.busy,
+    required this.enabled,
+  });
+
+  final ProductView product;
+  final bool busy;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final p = context.hm;
+    return HmCard(
+      key: Key('plan-${product.id}'),
+      onTap: enabled ? () => _buy(context, ref, product) : null,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        product.title,
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    if (product.badge != null) ...[
+                      const SizedBox(width: HmSpace.sm),
+                      HmTag(label: product.badge!),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: HmSpace.xs),
+                Text(
+                  product.description,
+                  style: text.bodySmall?.copyWith(color: p.textMuted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: HmSpace.md),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (busy)
+                const SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(strokeWidth: 3),
+                )
+              else
+                Text(
+                  product.price,
+                  style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                ),
+              if (product.perMonth != null)
+                Text(product.perMonth!, style: text.bodySmall),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SparksTile extends ConsumerWidget {
+  const _SparksTile({
+    required this.product,
+    required this.busy,
+    required this.enabled,
+  });
+
+  final ProductView product;
+  final bool busy;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    return HmCard(
+      key: Key('sparks-${product.id}'),
+      color: HmTint.sky,
+      onTap: enabled ? () => _buy(context, ref, product) : null,
+      child: Column(
+        children: [
+          const HmPicture(HmPic.coin, width: 44, height: 44),
+          const SizedBox(height: HmSpace.xs),
+          Text(
+            '${product.sparks}',
+            style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: HmSpace.xs),
+          if (busy)
+            const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 3),
+            )
+          else
+            Text(product.price, style: text.labelLarge),
+        ],
+      ),
+    );
+  }
+}
+
+class _PaidDialog extends StatelessWidget {
+  const _PaidDialog({required this.product, required this.subscription});
+
+  final ProductView product;
+  final SubscriptionView subscription;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final until = subscription.proUntil;
+    return Dialog(
+      child: Padding(
+        padding: const EdgeInsets.all(HmSpace.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const HmMey(HmPic.meyWow, size: 140),
+            const SizedBox(height: HmSpace.md),
+            Text(
+              product.isPro ? 'Pro is on' : '${product.sparks} Sparks added',
+              style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: HmSpace.xs),
+            Text(
+              product.isPro && until != null
+                  ? 'Enjoy everything in Pro until ${_date(until)}. Your receipt '
+                        'is in Receipts.'
+                  : 'Your balance is ${subscription.sparks} Sparks. Your receipt '
+                        'is in Receipts.',
+              textAlign: TextAlign.center,
+              style: text.bodyMedium,
+            ),
+            const SizedBox(height: HmSpace.lg),
+            HmChunkyButton(
+              label: 'Back to studying',
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// My plan and receipts.
+class ReceiptsScreen extends ConsumerWidget {
+  const ReceiptsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sub = ref.watch(subscriptionProvider);
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Plan and receipts')),
+      body: sub.when(
+        loading: () => const HmSkeletonList(label: 'Loading receipts'),
+        error: (e, _) => HmErrorView(
+          message: messageOf(e),
+          onRetry: () => ref.invalidate(subscriptionProvider),
+        ),
+        data: (s) => ListView(
+          padding: const EdgeInsets.all(HmSpace.lg),
+          children: [
+            HmCard(
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  s.isPro
+                      ? Icons.workspace_premium_rounded
+                      : Icons.person_rounded,
+                ),
+                title: Text(s.isPro ? 'Pro' : 'Free plan'),
+                subtitle: Text(
+                  s.proUntil != null
+                      ? 'Until ${_date(s.proUntil!)}. Does not renew on its own.'
+                      : 'Everything you need to study every day.',
+                ),
+                trailing: Text('${s.sparks} Sparks', style: text.labelLarge),
+              ),
+            ),
+            const SizedBox(height: HmSpace.lg),
+            Text('Receipts', style: text.titleLarge),
+            const SizedBox(height: HmSpace.sm),
+            if (s.receipts.isEmpty)
+              const HmEmptyView(
+                title: 'No purchases yet',
+                message:
+                    'When you buy Pro or Sparks, the receipt appears here.',
+              ),
+            for (final r in s.receipts)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(r.title),
+                subtitle: Text(
+                  [
+                    _date(r.createdAt),
+                    _status(r.status),
+                    if (r.paymentRef != null) r.paymentRef!,
+                  ].join(' · '),
+                ),
+                trailing: Text(
+                  r.amountPaise == null ? '' : rupees(r.amountPaise!),
+                  style: text.titleMedium,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _status(String s) => switch (s) {
+    'paid' => 'Paid',
+    'refunded' => 'Refunded',
+    'failed' => 'Not completed',
+    _ => 'Waiting for payment',
+  };
+}
+
+/// The paywall (plan v2 §7): what Pro adds, the plan to pick, and an equal "Not now" (no confirm-shaming).
+Future<void> showPaywall(
+  BuildContext context, {
+  required String reason,
+  required VoidCallback onSeePlans,
+}) => showModalBottomSheet<void>(
+  context: context,
+  showDragHandle: true,
+  builder: (sheet) {
+    final text = Theme.of(sheet).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(HmSpace.lg, 0, HmSpace.lg, HmSpace.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const HmMey(HmPic.meyThink, size: 110),
+          const SizedBox(height: HmSpace.sm),
+          Text(reason, style: text.titleMedium, textAlign: TextAlign.center),
+          const SizedBox(height: HmSpace.md),
+          for (final (icon, words) in proBenefits.take(3))
+            ListTile(dense: true, leading: Icon(icon), title: Text(words)),
+          const SizedBox(height: HmSpace.md),
+          HmChunkyButton(
+            key: const Key('paywall-plans'),
+            label: 'See Pro plans',
+            onPressed: () {
+              Navigator.of(sheet).pop();
+              onSeePlans();
+            },
+          ),
+          const SizedBox(height: HmSpace.sm),
+          HmChunkyButton(
+            key: const Key('paywall-not-now'),
+            label: 'Not now',
+            tone: HmButtonTone.secondary,
+            onPressed: () => Navigator.of(sheet).pop(),
+          ),
+        ],
+      ),
+    );
+  },
+);

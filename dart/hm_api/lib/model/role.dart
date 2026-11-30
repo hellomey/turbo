@@ -34,6 +34,7 @@ class Role {
   static const SUPPORT_AGENT = Role._(r'SUPPORT_AGENT');
   static const MODERATOR = Role._(r'MODERATOR');
   static const OPS = Role._(r'OPS');
+  static const FINANCE = Role._(r'FINANCE');
   static const ADMIN = Role._(r'ADMIN');
   static const SYSTEM = Role._(r'SYSTEM');
 
@@ -50,6 +51,7 @@ class Role {
     SUPPORT_AGENT,
     MODERATOR,
     OPS,
+    FINANCE,
     ADMIN,
     SYSTEM,
   ];
@@ -101,6 +103,7 @@ class RoleTypeTransformer {
         case r'SUPPORT_AGENT': return Role.SUPPORT_AGENT;
         case r'MODERATOR': return Role.MODERATOR;
         case r'OPS': return Role.OPS;
+        case r'FINANCE': return Role.FINANCE;
         case r'ADMIN': return Role.ADMIN;
         case r'SYSTEM': return Role.SYSTEM;
         default:

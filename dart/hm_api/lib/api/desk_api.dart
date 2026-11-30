@@ -639,6 +639,50 @@ class DeskApi {
     return null;
   }
 
+  /// Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> listDeskPaymentsWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/payments';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
+  Future<DeskPaymentList?> listDeskPayments() async {
+    final response = await listDeskPaymentsWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaymentList',) as DeskPaymentList;
+    
+    }
+    return null;
+  }
+
   /// Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
   ///
   /// Note: This method returns the HTTP [Response].

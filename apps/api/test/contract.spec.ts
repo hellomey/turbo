@@ -45,6 +45,8 @@ describe("contract", () => {
       "/v1/webhooks/changedetection",
       // BOLT-0136: machine caller (papers service) upserts by official URL, so a repeat changes nothing.
       "/v1/internal/papers",
+      // Plan v2 Phase 1: Razorpay webhooks are signed over the raw body and keyed by order id; a repeat changes nothing.
+      "/v1/webhooks/razorpay",
     ]);
   });
 });

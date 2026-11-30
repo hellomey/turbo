@@ -342,6 +342,39 @@ class HmApi {
     return when;
   }
 
+  // ------------------------------------------------------------------ billing (plan v2 Phase 1, Razorpay)
+
+  /// `GET /v1/billing/products` (contract `ProductList`).
+  Future<Map<String, dynamic>> listProducts() async =>
+      _map(await _get('/v1/billing/products'));
+
+  /// `POST /v1/billing/orders` (contract `CheckoutOrder`). The amount comes from the server.
+  Future<Map<String, dynamic>> createOrder(String productId) async => _map(
+    await _write('POST', '/v1/billing/orders', {'productId': productId}),
+  );
+
+  /// `POST /v1/billing/orders/{orderId}/verify` (contract `VerifyResult`).
+  Future<Map<String, dynamic>> verifyPayment(
+    String orderId, {
+    required String paymentId,
+    required String signature,
+  }) async => _map(
+    await _write(
+      'POST',
+      '/v1/billing/orders/${Uri.encodeComponent(orderId)}/verify',
+      {'paymentId': paymentId, 'signature': signature},
+    ),
+  );
+
+  /// `GET /v1/me/subscription` (contract `MySubscription`).
+  Future<Map<String, dynamic>> mySubscription() async =>
+      _map(await _get('/v1/me/subscription'));
+
+  /// `GET /v1/desk/payments` (contract `DeskPaymentList`). Role FINANCE or ADMIN.
+  Future<Map<String, dynamic>> deskPayments({String? status}) async => _map(
+    await _get('/v1/desk/payments${status == null ? '' : '?status=$status'}'),
+  );
+
   // ------------------------------------------------------------------ users
 
   Future<MeInfo> getMe() async => MeInfo.fromJson(_map(await _get('/v1/me')));

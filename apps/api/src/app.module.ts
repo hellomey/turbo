@@ -3,6 +3,7 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { HealthController } from "./health/health.controller.js";
 import { AuditHttpModule } from "./http/audit/audit.http-module.js";
 import { AuthHttpModule } from "./http/auth/auth.http-module.js";
+import { BillingHttpModule } from "./http/billing/billing.http-module.js";
 import { ContentHttpModule } from "./http/content/content.http-module.js";
 import { EconomyHttpModule } from "./http/economy/economy.http-module.js";
 import { GamesHttpModule } from "./http/games/games.http-module.js";
@@ -45,6 +46,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     ExamAlertsHttpModule,
     NotificationsHttpModule,
     SyllabusHttpModule,
+    BillingHttpModule,
     ContentHttpModule,
     MasteryHttpModule,
     PracticeHttpModule,

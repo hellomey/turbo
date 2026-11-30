@@ -199,6 +199,12 @@ class ErrorEnvelopeErrorCodeEnum {
   static const FLAG_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'FLAG_LOCKED');
   static const PAPERS_SERVICE_NOT_SET_UP = ErrorEnvelopeErrorCodeEnum._(r'PAPERS_SERVICE_NOT_SET_UP');
   static const PAPERS_SERVICE_UNAVAILABLE = ErrorEnvelopeErrorCodeEnum._(r'PAPERS_SERVICE_UNAVAILABLE');
+  static const PAYMENTS_NOT_SET_UP = ErrorEnvelopeErrorCodeEnum._(r'PAYMENTS_NOT_SET_UP');
+  static const GUEST_CANNOT_PAY = ErrorEnvelopeErrorCodeEnum._(r'GUEST_CANNOT_PAY');
+  static const PAYMENT_SIGNATURE_INVALID = ErrorEnvelopeErrorCodeEnum._(r'PAYMENT_SIGNATURE_INVALID');
+  static const ORDER_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'ORDER_NOT_FOUND');
+  static const PAYMENT_GATEWAY_ERROR = ErrorEnvelopeErrorCodeEnum._(r'PAYMENT_GATEWAY_ERROR');
+  static const NOT_ENOUGH_SPARKS = ErrorEnvelopeErrorCodeEnum._(r'NOT_ENOUGH_SPARKS');
   static const SQUAD_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_FOUND');
   static const SQUAD_NOT_MEMBER = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_MEMBER');
   static const SQUAD_FULL = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_FULL');
@@ -296,6 +302,12 @@ class ErrorEnvelopeErrorCodeEnum {
     FLAG_LOCKED,
     PAPERS_SERVICE_NOT_SET_UP,
     PAPERS_SERVICE_UNAVAILABLE,
+    PAYMENTS_NOT_SET_UP,
+    GUEST_CANNOT_PAY,
+    PAYMENT_SIGNATURE_INVALID,
+    ORDER_NOT_FOUND,
+    PAYMENT_GATEWAY_ERROR,
+    NOT_ENOUGH_SPARKS,
     SQUAD_NOT_FOUND,
     SQUAD_NOT_MEMBER,
     SQUAD_FULL,
@@ -428,6 +440,12 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'FLAG_LOCKED': return ErrorEnvelopeErrorCodeEnum.FLAG_LOCKED;
         case r'PAPERS_SERVICE_NOT_SET_UP': return ErrorEnvelopeErrorCodeEnum.PAPERS_SERVICE_NOT_SET_UP;
         case r'PAPERS_SERVICE_UNAVAILABLE': return ErrorEnvelopeErrorCodeEnum.PAPERS_SERVICE_UNAVAILABLE;
+        case r'PAYMENTS_NOT_SET_UP': return ErrorEnvelopeErrorCodeEnum.PAYMENTS_NOT_SET_UP;
+        case r'GUEST_CANNOT_PAY': return ErrorEnvelopeErrorCodeEnum.GUEST_CANNOT_PAY;
+        case r'PAYMENT_SIGNATURE_INVALID': return ErrorEnvelopeErrorCodeEnum.PAYMENT_SIGNATURE_INVALID;
+        case r'ORDER_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.ORDER_NOT_FOUND;
+        case r'PAYMENT_GATEWAY_ERROR': return ErrorEnvelopeErrorCodeEnum.PAYMENT_GATEWAY_ERROR;
+        case r'NOT_ENOUGH_SPARKS': return ErrorEnvelopeErrorCodeEnum.NOT_ENOUGH_SPARKS;
         case r'SQUAD_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_FOUND;
         case r'SQUAD_NOT_MEMBER': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_MEMBER;
         case r'SQUAD_FULL': return ErrorEnvelopeErrorCodeEnum.SQUAD_FULL;

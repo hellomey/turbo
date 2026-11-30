@@ -1,11 +1,12 @@
 import { Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
+import type { BillingApi } from "@heymey/domain/modules/billing";
 import type { ExamHallApi } from "@heymey/domain/modules/exam-hall";
 import type { ExamsApi } from "@heymey/domain/modules/exams";
 import { createMasteryActivity, type MasteryApi } from "@heymey/domain/modules/mastery";
 import { createReadinessModule } from "@heymey/domain/modules/readiness";
 import { DomainError, type Clock } from "@heymey/domain/shared";
-import { CLOCK, EXAM_HALL_API, EXAMS_API, MASTERY_API, PRISMA, READINESS_API } from "../../platform/tokens.js";
+import { BILLING_API, CLOCK, EXAM_HALL_API, EXAMS_API, MASTERY_API, PRISMA, READINESS_API } from "../../platform/tokens.js";
 import { ExamHallHttpModule } from "../exam-hall/exam-hall.http-module.js";
 import { ReadinessController } from "./readiness.controller.js";
 
@@ -21,14 +22,15 @@ import { ReadinessController } from "./readiness.controller.js";
   providers: [
     {
       provide: READINESS_API,
-      inject: [PRISMA, CLOCK, MASTERY_API, EXAM_HALL_API, EXAMS_API],
-      useFactory: (prisma: PrismaClient, clock: Clock, mastery: MasteryApi, examHall: ExamHallApi, exams: ExamsApi) =>
+      inject: [PRISMA, CLOCK, MASTERY_API, EXAM_HALL_API, EXAMS_API, BILLING_API],
+      useFactory: (prisma: PrismaClient, clock: Clock, mastery: MasteryApi, examHall: ExamHallApi, exams: ExamsApi, billing: BillingApi) =>
         createReadinessModule({
           prisma,
           clock,
           mastery,
           masteryActivity: createMasteryActivity({ prisma }),
           examHall,
+          entitlements: { isPro: (userId: string) => billing.isPro(userId) },
           exams: {
             examInfo: async (code) => {
               try {

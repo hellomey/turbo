@@ -1,12 +1,12 @@
 import { randomInt } from "node:crypto";
 import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
-import { createEntitlementStub, type EntitlementReader } from "@heymey/domain/modules/billing";
+import type { BillingApi, EntitlementReader } from "@heymey/domain/modules/billing";
 import { createPracticeContent, type PracticeContentApi } from "@heymey/domain/modules/content";
 import { createPracticeModule } from "@heymey/domain/modules/practice";
 import type { SyllabusApi } from "@heymey/domain/modules/syllabus";
 import type { Clock } from "@heymey/domain/shared";
-import { CLOCK, ENTITLEMENTS, PRACTICE_API, PRACTICE_CONTENT_API, PRISMA, SYLLABUS_API } from "../../platform/tokens.js";
+import { BILLING_API, CLOCK, ENTITLEMENTS, PRACTICE_API, PRACTICE_CONTENT_API, PRISMA, SYLLABUS_API } from "../../platform/tokens.js";
 import { QuestionsController } from "../content/questions.controller.js";
 import { PracticeController } from "./practice.controller.js";
 
@@ -19,7 +19,8 @@ import { PracticeController } from "./practice.controller.js";
 @Module({
   controllers: [PracticeController, QuestionsController],
   providers: [
-    { provide: ENTITLEMENTS, useFactory: (): EntitlementReader => createEntitlementStub() },
+    // Real entitlements from billing (plan v2 Phase 1).
+    { provide: ENTITLEMENTS, inject: [BILLING_API], useFactory: (billing: BillingApi): EntitlementReader => billing },
     {
       provide: PRACTICE_CONTENT_API,
       inject: [PRISMA, SYLLABUS_API],

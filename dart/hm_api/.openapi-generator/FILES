@@ -19,12 +19,14 @@ doc/AuditApi.md
 doc/AuditEntryView.md
 doc/AuditPage.md
 doc/AuthApi.md
+doc/BillingApi.md
 doc/ChatMessageView.md
 doc/ChatPage.md
 doc/CheckInResult.md
 doc/CheckInResultAwarded.md
 doc/CheckKind.md
 doc/CheckResult.md
+doc/CheckoutOrder.md
 doc/ClientKind.md
 doc/Community.md
 doc/ConceptDrill.md
@@ -41,6 +43,7 @@ doc/ContentApi.md
 doc/ContentLanguage.md
 doc/ContentPack.md
 doc/ContentPackList.md
+doc/CreateOrderBody.md
 doc/CreateSquadBody.md
 doc/CurrentFocus.md
 doc/DailySpinResult.md
@@ -52,6 +55,9 @@ doc/DeskApi.md
 doc/DeskChallenge.md
 doc/DeskPaperList.md
 doc/DeskPaperListCounts.md
+doc/DeskPayment.md
+doc/DeskPaymentList.md
+doc/DeskPaymentListTotals.md
 doc/DeskReplyBody.md
 doc/DeskTicket.md
 doc/DeskTicketUser.md
@@ -175,6 +181,7 @@ doc/MyProgress.md
 doc/MySanctions.md
 doc/MySanctionsItemsInner.md
 doc/MyStickerCode.md
+doc/MySubscription.md
 doc/MyTicketThread.md
 doc/MyTickets.md
 doc/NotificationsApi.md
@@ -218,7 +225,10 @@ doc/PracticeApi.md
 doc/PracticeMode.md
 doc/PracticeSession.md
 doc/PracticeUsage.md
+doc/Product.md
+doc/ProductList.md
 doc/ProfileAnswers.md
+doc/PurchaseView.md
 doc/PushTokenAck.md
 doc/PutAlertSettingsBody.md
 doc/PutPlanBody.md
@@ -244,6 +254,7 @@ doc/QuestionSource.md
 doc/QuestionSourcePyq.md
 doc/Rank.md
 doc/RankChange.md
+doc/RazorpayWebhookAck.md
 doc/ReadinessApi.md
 doc/ReadinessBar.md
 doc/ReadinessLabel.md
@@ -382,12 +393,15 @@ doc/UserExams.md
 doc/UserExamsBody.md
 doc/UserExamsMain.md
 doc/UsersApi.md
+doc/VerifyPaymentBody.md
+doc/VerifyResult.md
 doc/WebhooksApi.md
 doc/WeeklyLeaderboard.md
 git_push.sh
 lib/api.dart
 lib/api/audit_api.dart
 lib/api/auth_api.dart
+lib/api/billing_api.dart
 lib/api/content_api.dart
 lib/api/desk_api.dart
 lib/api/economy_api.dart
@@ -440,6 +454,7 @@ lib/model/check_in_result.dart
 lib/model/check_in_result_awarded.dart
 lib/model/check_kind.dart
 lib/model/check_result.dart
+lib/model/checkout_order.dart
 lib/model/client_kind.dart
 lib/model/community.dart
 lib/model/concept_drill.dart
@@ -455,6 +470,7 @@ lib/model/consent_state_choices_inner.dart
 lib/model/content_language.dart
 lib/model/content_pack.dart
 lib/model/content_pack_list.dart
+lib/model/create_order_body.dart
 lib/model/create_squad_body.dart
 lib/model/current_focus.dart
 lib/model/daily_spin_result.dart
@@ -465,6 +481,9 @@ lib/model/delete_account_response.dart
 lib/model/desk_challenge.dart
 lib/model/desk_paper_list.dart
 lib/model/desk_paper_list_counts.dart
+lib/model/desk_payment.dart
+lib/model/desk_payment_list.dart
+lib/model/desk_payment_list_totals.dart
 lib/model/desk_reply_body.dart
 lib/model/desk_ticket.dart
 lib/model/desk_ticket_user.dart
@@ -579,6 +598,7 @@ lib/model/my_progress.dart
 lib/model/my_sanctions.dart
 lib/model/my_sanctions_items_inner.dart
 lib/model/my_sticker_code.dart
+lib/model/my_subscription.dart
 lib/model/my_ticket_thread.dart
 lib/model/my_tickets.dart
 lib/model/nudge_body.dart
@@ -617,7 +637,10 @@ lib/model/practice_answer_result.dart
 lib/model/practice_mode.dart
 lib/model/practice_session.dart
 lib/model/practice_usage.dart
+lib/model/product.dart
+lib/model/product_list.dart
 lib/model/profile_answers.dart
+lib/model/purchase_view.dart
 lib/model/push_token_ack.dart
 lib/model/put_alert_settings_body.dart
 lib/model/put_plan_body.dart
@@ -643,6 +666,7 @@ lib/model/question_source.dart
 lib/model/question_source_pyq.dart
 lib/model/rank.dart
 lib/model/rank_change.dart
+lib/model/razorpay_webhook_ack.dart
 lib/model/readiness_bar.dart
 lib/model/readiness_label.dart
 lib/model/readiness_meter.dart
@@ -774,6 +798,8 @@ lib/model/update_task_body.dart
 lib/model/user_exams.dart
 lib/model/user_exams_body.dart
 lib/model/user_exams_main.dart
+lib/model/verify_payment_body.dart
+lib/model/verify_result.dart
 lib/model/weekly_leaderboard.dart
 pubspec.yaml
 test/add_task_body_test.dart
@@ -792,12 +818,14 @@ test/audit_api_test.dart
 test/audit_entry_view_test.dart
 test/audit_page_test.dart
 test/auth_api_test.dart
+test/billing_api_test.dart
 test/chat_message_view_test.dart
 test/chat_page_test.dart
 test/check_in_result_awarded_test.dart
 test/check_in_result_test.dart
 test/check_kind_test.dart
 test/check_result_test.dart
+test/checkout_order_test.dart
 test/client_kind_test.dart
 test/community_test.dart
 test/concept_drill_list_test.dart
@@ -814,6 +842,7 @@ test/content_api_test.dart
 test/content_language_test.dart
 test/content_pack_list_test.dart
 test/content_pack_test.dart
+test/create_order_body_test.dart
 test/create_squad_body_test.dart
 test/current_focus_test.dart
 test/daily_spin_result_test.dart
@@ -825,6 +854,9 @@ test/desk_api_test.dart
 test/desk_challenge_test.dart
 test/desk_paper_list_counts_test.dart
 test/desk_paper_list_test.dart
+test/desk_payment_list_test.dart
+test/desk_payment_list_totals_test.dart
+test/desk_payment_test.dart
 test/desk_reply_body_test.dart
 test/desk_ticket_test.dart
 test/desk_ticket_user_test.dart
@@ -948,6 +980,7 @@ test/my_progress_test.dart
 test/my_sanctions_items_inner_test.dart
 test/my_sanctions_test.dart
 test/my_sticker_code_test.dart
+test/my_subscription_test.dart
 test/my_ticket_thread_test.dart
 test/my_tickets_test.dart
 test/notifications_api_test.dart
@@ -991,7 +1024,10 @@ test/practice_api_test.dart
 test/practice_mode_test.dart
 test/practice_session_test.dart
 test/practice_usage_test.dart
+test/product_list_test.dart
+test/product_test.dart
 test/profile_answers_test.dart
+test/purchase_view_test.dart
 test/push_token_ack_test.dart
 test/put_alert_settings_body_test.dart
 test/put_plan_body_test.dart
@@ -1017,6 +1053,7 @@ test/question_source_test.dart
 test/question_test.dart
 test/rank_change_test.dart
 test/rank_test.dart
+test/razorpay_webhook_ack_test.dart
 test/readiness_api_test.dart
 test/readiness_bar_test.dart
 test/readiness_label_test.dart
@@ -1155,5 +1192,7 @@ test/user_exams_body_test.dart
 test/user_exams_main_test.dart
 test/user_exams_test.dart
 test/users_api_test.dart
+test/verify_payment_body_test.dart
+test/verify_result_test.dart
 test/webhooks_api_test.dart
 test/weekly_leaderboard_test.dart

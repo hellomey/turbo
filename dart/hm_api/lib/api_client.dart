@@ -222,6 +222,8 @@ class ApiClient {
           return CheckKindTypeTransformer().decode(value);
         case 'CheckResult':
           return CheckResult.fromJson(value);
+        case 'CheckoutOrder':
+          return CheckoutOrder.fromJson(value);
         case 'ClientKind':
           return ClientKindTypeTransformer().decode(value);
         case 'Community':
@@ -252,6 +254,8 @@ class ApiClient {
           return ContentPack.fromJson(value);
         case 'ContentPackList':
           return ContentPackList.fromJson(value);
+        case 'CreateOrderBody':
+          return CreateOrderBody.fromJson(value);
         case 'CreateSquadBody':
           return CreateSquadBody.fromJson(value);
         case 'CurrentFocus':
@@ -272,6 +276,12 @@ class ApiClient {
           return DeskPaperList.fromJson(value);
         case 'DeskPaperListCounts':
           return DeskPaperListCounts.fromJson(value);
+        case 'DeskPayment':
+          return DeskPayment.fromJson(value);
+        case 'DeskPaymentList':
+          return DeskPaymentList.fromJson(value);
+        case 'DeskPaymentListTotals':
+          return DeskPaymentListTotals.fromJson(value);
         case 'DeskReplyBody':
           return DeskReplyBody.fromJson(value);
         case 'DeskTicket':
@@ -500,6 +510,8 @@ class ApiClient {
           return MySanctionsItemsInner.fromJson(value);
         case 'MyStickerCode':
           return MyStickerCode.fromJson(value);
+        case 'MySubscription':
+          return MySubscription.fromJson(value);
         case 'MyTicketThread':
           return MyTicketThread.fromJson(value);
         case 'MyTickets':
@@ -576,8 +588,14 @@ class ApiClient {
           return PracticeSession.fromJson(value);
         case 'PracticeUsage':
           return PracticeUsage.fromJson(value);
+        case 'Product':
+          return Product.fromJson(value);
+        case 'ProductList':
+          return ProductList.fromJson(value);
         case 'ProfileAnswers':
           return ProfileAnswers.fromJson(value);
+        case 'PurchaseView':
+          return PurchaseView.fromJson(value);
         case 'PushTokenAck':
           return PushTokenAck.fromJson(value);
         case 'PutAlertSettingsBody':
@@ -628,6 +646,8 @@ class ApiClient {
           return Rank.fromJson(value);
         case 'RankChange':
           return RankChange.fromJson(value);
+        case 'RazorpayWebhookAck':
+          return RazorpayWebhookAck.fromJson(value);
         case 'ReadinessBar':
           return ReadinessBar.fromJson(value);
         case 'ReadinessLabel':
@@ -890,6 +910,10 @@ class ApiClient {
           return UserExamsBody.fromJson(value);
         case 'UserExamsMain':
           return UserExamsMain.fromJson(value);
+        case 'VerifyPaymentBody':
+          return VerifyPaymentBody.fromJson(value);
+        case 'VerifyResult':
+          return VerifyResult.fromJson(value);
         case 'WeeklyLeaderboard':
           return WeeklyLeaderboard.fromJson(value);
         default:

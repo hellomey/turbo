@@ -6,6 +6,7 @@ import 'package:hm_design/hm_design.dart';
 import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_ops/presentation/ops_screens.dart';
+import '../../desk_finance/presentation/finance_screen.dart';
 import '../../desk_ops/presentation/papers_desk_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
 import '../../desk_moderation/presentation/moderation_screens.dart';
@@ -22,11 +23,11 @@ import 'desk_ui.dart';
 const deskRoleLabels = {
   'CREATOR': 'Creator',
   'REVIEWER': 'Reviewer',
-  'PUBLISHER': 'Publisher partner',
   'INSTITUTION_ADMIN': 'Institution admin',
   'SUPPORT_AGENT': 'Support agent',
   'MODERATOR': 'Moderator',
   'OPS': 'Ops',
+  'FINANCE': 'Finance',
   'ADMIN': 'Admin',
 };
 
@@ -75,6 +76,7 @@ enum DeskSection {
     'OPS',
     'ADMIN',
   }),
+  finance('Money', 'Finance', Icons.payments_outlined, {'FINANCE', 'ADMIN'}),
   staff('Admin', 'Staff and roles', Icons.group_outlined, {'ADMIN'}),
   audit('Admin', 'Audit log', Icons.receipt_long_outlined, {'ADMIN'});
 
@@ -102,6 +104,7 @@ enum DeskSection {
     DeskSection.examAlerts => const ExamAlertsScreen(),
     DeskSection.papers => const PapersDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
+    DeskSection.finance => const FinanceScreen(),
     DeskSection.staff => const StaffScreen(),
     DeskSection.audit => const AuditLogScreen(),
   };

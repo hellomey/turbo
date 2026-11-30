@@ -1,0 +1,107 @@
+import { z } from "zod";
+import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
+
+extendZodWithOpenApi(z);
+
+/**
+ * Payments with Razorpay (plan v2 Phase 1). Prepaid Pro (no auto-renew), Exam Pass and Sparks packs.
+ * Prices are integer paise with 18% GST included. Sparks buy cosmetics only (money/game firewall).
+ */
+export const RAZORPAY_SIGNATURE_HEADER = "x-razorpay-signature";
+
+export const ProductId = z.enum(["pro_1m", "pro_3m", "pro_12m", "exam_pass", "sparks_100", "sparks_300", "sparks_800"]);
+
+export const Product = z
+  .object({
+    id: ProductId,
+    kind: z.enum(["pro", "exam_pass", "sparks"]),
+    title: z.string(),
+    description: z.string(),
+    pricePaise: z.int(),
+    /** Pro days granted; null for Sparks. */
+    days: z.int().nullable(),
+    /** Sparks granted; null for Pro. */
+    sparks: z.int().nullable(),
+    /** Shown as a quiet label, e.g. "Best value". Never a fake discount or countdown. */
+    badge: z.string().nullable(),
+  })
+  .openapi("Product");
+
+export const ProductList = z
+  .object({
+    items: z.array(Product),
+    currency: z.literal("INR"),
+    gstNote: z.string(),
+    /** False until the founder turns on live payments (`billing.live`); test payments still work in test mode. */
+    live: z.boolean(),
+  })
+  .openapi("ProductList");
+
+export const CreateOrderBody = z.object({ productId: ProductId }).strict().openapi("CreateOrderBody");
+
+export const CheckoutOrder = z
+  .object({
+    orderId: z.string(),
+    productId: ProductId,
+    amountPaise: z.int(),
+    currency: z.literal("INR"),
+    /** Razorpay key id (public). The key secret never leaves the server. */
+    keyId: z.string(),
+    name: z.string(),
+    description: z.string(),
+    prefillEmail: z.string().nullable(),
+  })
+  .openapi("CheckoutOrder");
+
+export const VerifyPaymentBody = z
+  .object({
+    paymentId: z.string().min(4).max(64),
+    signature: z.string().min(16).max(256),
+  })
+  .strict()
+  .openapi("VerifyPaymentBody");
+
+export const PurchaseView = z
+  .object({
+    id: z.uuid(),
+    productId: z.string(),
+    title: z.string(),
+    amountPaise: z.int().nullable(),
+    status: z.enum(["pending", "paid", "refunded", "failed"]),
+    createdAt: z.iso.datetime(),
+    paidAt: z.iso.datetime().nullable(),
+    /** Razorpay payment id, shown on the receipt for support. */
+    paymentRef: z.string().nullable(),
+  })
+  .openapi("PurchaseView");
+
+export const MySubscription = z
+  .object({
+    plan: z.enum(["free", "pro"]),
+    /** End of Pro access (prepaid; nothing renews on its own). */
+    proUntil: z.iso.datetime().nullable(),
+    sparks: z.int(),
+    purchases: z.array(PurchaseView),
+  })
+  .openapi("MySubscription");
+
+export const VerifyResult = z
+  .object({ status: z.enum(["paid", "already_paid"]), subscription: MySubscription })
+  .openapi("VerifyResult");
+
+export const RazorpayWebhookAck = z.object({ ok: z.literal(true) }).openapi("RazorpayWebhookAck");
+
+/** Desk Finance. */
+export const DeskPaymentsQuery = z.object({
+  status: z.enum(["pending", "paid", "refunded", "failed"]).optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
+
+export const DeskPayment = PurchaseView.extend({ userId: z.uuid(), email: z.string().nullable() }).openapi("DeskPayment");
+
+export const DeskPaymentList = z
+  .object({
+    items: z.array(DeskPayment),
+    totals: z.object({ paidPaise: z.int(), paidCount: z.int(), todayPaise: z.int(), todayCount: z.int() }),
+  })
+  .openapi("DeskPaymentList");

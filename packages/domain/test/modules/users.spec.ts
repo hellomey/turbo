@@ -47,6 +47,7 @@ describe("users: Me", () => {
       email: "u@example.com",
       isGuest: false,
       nickname: null,
+      avatarId: null,
       district: null,
       calmMode: false,
       liteMode: null,
