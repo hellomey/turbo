@@ -23,3 +23,28 @@ TRACKS.forEach((t, i) => {
 lines.push(`UPDATE "Exam" SET "category" = 'government', "audience" = 'adult' WHERE "code" IN ('tnpsc-group-4','tnpsc-group-2','tnpsc-group-2a','ssc-chsl','ssc-mts');`, "");
 writeFileSync(new URL("../infra/supabase/sql/08_exam_tracks.sql", import.meta.url), lines.join("\n"));
 console.log(`08_exam_tracks.sql: ${TRACKS.length} exams`);
+
+// The marketing site's exam pages (heymey.app/exams/<code>) use the same list, plus the first five exams.
+const FIRST = [
+  { code: "tnpsc-group-4", name: "TNPSC Group 4 (including VAO)", category: "government", conductingBody: "TNPSC", officialUrl: "https://www.tnpsc.gov.in/", description: "Combined Civil Services Examination - IV: one written exam for posts such as Village Administrative Officer, Junior Assistant and Typist.", fullCourse: true },
+  { code: "tnpsc-group-2", name: "TNPSC Group 2", category: "government", conductingBody: "TNPSC", officialUrl: "https://www.tnpsc.gov.in/", description: "Combined Civil Services Examination - II for interview and non-interview posts in Tamil Nadu.", fullCourse: true },
+  { code: "tnpsc-group-2a", name: "TNPSC Group 2A", category: "government", conductingBody: "TNPSC", officialUrl: "https://www.tnpsc.gov.in/", description: "Non-interview posts under the Combined Civil Services Examination - II.", fullCourse: true },
+  { code: "ssc-chsl", name: "SSC CHSL", category: "government", conductingBody: "SSC", officialUrl: "https://ssc.gov.in/", description: "Combined Higher Secondary Level exam for LDC, JSA and Data Entry Operator posts.", fullCourse: false },
+  { code: "ssc-mts", name: "SSC MTS", category: "government", conductingBody: "SSC", officialUrl: "https://ssc.gov.in/", description: "Multi-Tasking (Non-Technical) Staff and Havaldar posts.", fullCourse: false },
+];
+const site = [
+  ...FIRST,
+  ...TRACKS.map((t) => ({
+    code: t.code,
+    name: t.name,
+    category: t.category,
+    conductingBody: t.conductingBody,
+    officialUrl: t.officialUrl,
+    description: t.description,
+    fullCourse: false,
+    audience: t.audience,
+    pattern: t.pattern ?? null,
+  })),
+];
+writeFileSync(new URL("../apps/marketing/lib/exams.generated.json", import.meta.url), `${JSON.stringify(site, null, 2)}\n`);
+console.log(`exams.generated.json: ${site.length} exams`);

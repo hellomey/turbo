@@ -57,6 +57,7 @@ export default function Footer() {
           <nav className="f-links" aria-label="Footer Navigation">
             <a href="#how">How It Works</a>
             <a href="#styles">Study Map</a>
+            <a href="/exams">Exams</a>
             <a href="/privacy">Privacy Policy</a>
             <a href="/terms">Terms</a>
             <a href="/rules">Game Rules &amp; Odds</a>

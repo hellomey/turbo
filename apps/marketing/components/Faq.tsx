@@ -5,11 +5,11 @@ import React from "react";
 const faqs = [
   {
     q: "Is HeyMey a coaching institute or course seller?",
-    a: "No. HeyMey is a product company building a gamified preparation app. We don't sell 100-hour passive lecture videos. We convert the official TNPSC syllabus into glowing lamps, spaced recall checks, and squad battles.",
+    a: "No. HeyMey is a product company building a gamified preparation app. We don't sell 100-hour passive lecture videos. We turn each exam's official syllabus into a map of lamps, with spaced recall checks, practice, mock tests and study mates.",
   },
   {
-    q: "Which exams are covered at launch?",
-    a: "TNPSC Group 4 (including VAO) first, with Group 2 and 2A being added next. Exam Alerts come only from official TNPSC pages, and every alert is checked by a person before it reaches you.",
+    q: "Which exams does HeyMey cover?",
+    a: "Government exams (UPSC, SSC, banking, railways, TNPSC and other state PSCs, defence, CTET, judicial services), entrance exams (JEE, NEET, CUET, CLAT, NDA), GATE, CAT and placements, professional courses (CA, CS, CMA, UGC NET, NEET-PG) and study abroad (IELTS, GRE, GMAT). TNPSC has the full course today; for other exams you start with the official syllabus map and practice while our team writes and checks the lessons. Exam Alerts come only from official websites, and a person checks every alert before it reaches you.",
   },
   {
     q: "How does the Study Map and Lamp system work?",
@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     q: "Is HeyMey available for free?",
-    a: "Yes. HeyMey is free to use: the Study Map, recall checks, practice, the Study Timer, squads and the daily games. Paid plans are not on sale yet. When they are, prices will be shown before you pay, and nothing you earn in games can be bought or cashed out.",
+    a: "Yes. The free plan keeps the Study Map, lessons, daily practice, a weekly mock test, the Study Timer, study mates and the daily games. HeyMey Pro adds unlimited mocks, full reports, AI doubt help and offline packs. Pro is paid once for 1, 3 or 12 months and never renews on its own. Prices include GST and are shown before you pay. Nothing you earn in games can be bought or cashed out.",
   },
   {
     q: "How do I install HeyMey on Android?",

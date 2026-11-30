@@ -103,7 +103,7 @@ export default function FeaturesGrid() {
             </div>
 
             <div className="c-folder__front">
-              <div className="c-folder__front__label">TNPSC General Studies</div>
+              <div className="c-folder__front__label">General Studies</div>
               <div className="c-folder__front__count">142 lamps</div>
             </div>
           </div>
