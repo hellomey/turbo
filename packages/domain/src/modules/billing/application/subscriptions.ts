@@ -197,7 +197,8 @@ export async function cancelSubscription(d: BillingDeps, userId: string, id: str
     } catch {
       throw new DomainError("PAYMENT_GATEWAY_ERROR");
     }
-    await subs.updateSubscription(sub.id, { cancelAtCycleEnd: true, nextChargeAt: null, ...(statusOf(remote.status) ? { status: statusOf(remote.status)! } : {}) }, d.clock.now());
+    const status = statusOf(remote.status);
+    await subs.updateSubscription(sub.id, { cancelAtCycleEnd: true, nextChargeAt: null, ...(status ? { status } : {}) }, d.clock.now());
     await d.audit.record({ actor: { userId, role: "USER" }, action: "billing.subscription_cancelled", target: `subscription:${sub.id}`, after: { atCycleEnd } });
   }
   return mySubscription(d, userId);
@@ -221,12 +222,13 @@ export async function cancelAllFor(d: BillingDeps, userId: string): Promise<numb
 }
 
 async function sync(d: BillingDeps, sub: SubscriptionRow, remote: GatewaySubscription): Promise<void> {
+  if (!d.subs) return;
   const status = statusOf(remote.status);
   const patch: SubPatch = {};
   if (status && status !== sub.status) patch.status = status;
   if (remote.currentEnd) patch.currentPeriodEnd = remote.currentEnd;
   patch.nextChargeAt = status && ENDED.includes(status) ? null : sub.cancelAtCycleEnd ? null : remote.chargeAt;
-  await d.subs!.updateSubscription(sub.id, patch, d.clock.now());
+  await d.subs.updateSubscription(sub.id, patch, d.clock.now());
 }
 
 /**
