@@ -147,7 +147,8 @@ jobs:
         run: pipx run semgrep scan --config p/default --config p/typescript --config p/secrets --error
       - name: osv-scanner
         uses: google/osv-scanner-action/osv-scanner-action@b1d267aea5211fa648d9d442fa64b90dbdcbdd36 # v2.7.0
-        with: { scan-args: "-r ./" }
+        # App lockfiles only: vendored .claude/skills ship their own dev tooling and are not deployed.
+        with: { scan-args: "-L pnpm-lock.yaml -L pubspec.lock -L requirements.txt:services/papers/requirements.txt" }
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with: { node-version: 24, cache: pnpm }
