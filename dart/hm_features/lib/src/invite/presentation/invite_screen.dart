@@ -129,7 +129,7 @@ class _InviteBody extends ConsumerWidget {
               const SizedBox(height: HmSpace.sm),
               for (final line in [
                 'Your friend signs up and enters your code in their first '
-                    '14 days.',
+                    '${r.claimWindowDays} days.',
                 'You both get ${r.rewardPoints} Points when your friend '
                     'studies on ${r.daysToQualify} different days.',
                 'Points buy cosmetics; they are never money.',

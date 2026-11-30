@@ -113,7 +113,7 @@ enum DeskSection {
     DeskSection.tracks => const TracksScreen(),
     DeskSection.papers => const PapersDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
-    DeskSection.finance => const FinanceScreen(),
+    DeskSection.finance => FinanceScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.staff => const StaffScreen(),
     DeskSection.audit => const AuditLogScreen(),
   };
