@@ -16,6 +16,7 @@ class TrackPicker extends ConsumerStatefulWidget {
     required this.onMain,
     required this.onToggleOther,
     this.maxOthers = 2,
+    this.onlyForMinors = false,
   });
 
   final String? main;
@@ -23,6 +24,9 @@ class TrackPicker extends ConsumerStatefulWidget {
   final ValueChanged<String> onMain;
   final ValueChanged<String> onToggleOther;
   final int maxOthers;
+
+  /// Show only exams with audience=minor (an approved under-18).
+  final bool onlyForMinors;
 
   @override
   ConsumerState<TrackPicker> createState() => _TrackPickerState();
@@ -46,7 +50,10 @@ class _TrackPickerState extends ConsumerState<TrackPicker> {
         message: messageOf(e),
         onRetry: () => ref.invalidate(tracksProvider),
       ),
-      data: (all) {
+      data: (every) {
+        final all = widget.onlyForMinors
+            ? every.where((t) => t.forMinors).toList()
+            : every;
         if (all.isEmpty) {
           return const Text('No exams yet. Please try again later.');
         }

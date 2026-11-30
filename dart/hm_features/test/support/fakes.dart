@@ -324,20 +324,136 @@ class FakeProfileRepository implements ProfileRepository {
 }
 
 /// A ProviderScope + MaterialApp with fakes for every port. Returns the container for assertions.
+/// Guardian flows (plan v2 Phase 7) with a scripted server.
+class FakeGuardianRepository implements GuardianRepository {
+  FakeGuardianRepository({this.createError, this.approveError});
+
+  HmApiException? createError;
+  HmApiException? approveError;
+  String status = 'pending';
+  final calls = <String>[];
+  String? approvedCode;
+  String? deletedCode;
+  bool paused = false;
+  String? verifiedWith;
+  GuardianPairing? verifiedPairing;
+
+  static const pairing = GuardianPairing(
+    requestId: '11111111-1111-4111-8111-111111111111',
+    secret: 'secret-secret-secret-1234',
+  );
+
+  @override
+  Future<GuardianRequestResult> createRequest(
+    DateTime dateOfBirth,
+    String guardianEmail,
+  ) async {
+    calls.add('createRequest:$guardianEmail');
+    if (createError != null) throw createError!;
+    return const GuardianRequestResult(
+      pairing: pairing,
+      resendAfterSeconds: 60,
+    );
+  }
+
+  @override
+  Future<String> requestStatus(GuardianPairing p) async => status;
+
+  @override
+  Future<bool> verifyChildCode(
+    String email,
+    String code,
+    GuardianPairing p,
+  ) async {
+    calls.add('verifyChildCode:$email');
+    verifiedWith = code;
+    verifiedPairing = p;
+    return true;
+  }
+
+  @override
+  Future<GuardianNoticeInfo> notice() async => const GuardianNoticeInfo(
+    version: 'g-test',
+    title: 'Approve your child\'s HeyMey account',
+    sections: [(heading: 'What we collect', body: 'Email and progress.')],
+    neverDoes: ['Show ads'],
+  );
+
+  @override
+  Future<void> approve(String code, String noticeVersion) async {
+    if (approveError != null) throw approveError!;
+    approvedCode = code;
+    calls.add('approve:$noticeVersion');
+  }
+
+  @override
+  Future<void> decline(String code) async => calls.add('decline');
+
+  GuardianChildInfo get child => GuardianChildInfo(
+    childId: 'c1',
+    displayName: 'Ravi',
+    status: paused ? 'paused' : 'active',
+    adultOn: '2029-03-10',
+  );
+
+  @override
+  Future<List<GuardianChildInfo>> children() async => [child];
+
+  @override
+  Future<GuardianSummary> summary(String childId) async => GuardianSummary(
+    child: child,
+    minutesByDay: const [
+      (day: '2026-10-19', minutes: 90),
+      (day: '2026-10-20', minutes: 45),
+    ],
+    lampsLit: 4,
+    lampsTotal: 12,
+    lastActiveAt: null,
+  );
+
+  @override
+  Future<GuardianChildInfo> pause(String childId) async {
+    paused = true;
+    calls.add('pause');
+    return child;
+  }
+
+  @override
+  Future<GuardianChildInfo> resume(String childId) async {
+    paused = false;
+    calls.add('resume');
+    return child;
+  }
+
+  @override
+  Future<void> requestActionCode(String guardianEmail) async =>
+      calls.add('requestActionCode:$guardianEmail');
+
+  @override
+  Future<DateTime> deleteChild(String childId, String code) async {
+    deletedCode = code;
+    calls.add('deleteChild');
+    return DateTime(2026, 10, 27);
+  }
+}
+
 class Harness {
   Harness({
     FakeOnboardingRepository? onboarding,
+    FakeGuardianRepository? guardian,
     FakeStudyRepository? study,
     FakeProfileRepository? profile,
     this.lite = false,
     DateTime? now,
     this.extra = const [],
   }) : onboarding = onboarding ?? FakeOnboardingRepository(),
+       guardian = guardian ?? FakeGuardianRepository(),
        study = study ?? FakeStudyRepository(),
        profile = profile ?? FakeProfileRepository(),
        now = now ?? fixedNow;
 
   final FakeOnboardingRepository onboarding;
+  final FakeGuardianRepository guardian;
   final FakeStudyRepository study;
   final FakeProfileRepository profile;
   final tts = FakeTts();
@@ -352,6 +468,7 @@ class Harness {
 
   List<Override> get overrides => [
     onboardingRepositoryProvider.overrideWithValue(onboarding),
+    guardianRepositoryProvider.overrideWithValue(guardian),
     studyRepositoryProvider.overrideWithValue(study),
     profileRepositoryProvider.overrideWithValue(profile),
     ttsProvider.overrideWithValue(tts),

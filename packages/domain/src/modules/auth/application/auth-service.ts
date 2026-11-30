@@ -4,6 +4,8 @@ import { DomainError } from "../../../shared/errors.js";
 import type { Actor, RateLimiter } from "../../../shared/ports.js";
 import type { AuditApi } from "../../audit/index.js";
 import type { UsersApi } from "../../users/index.js";
+import { isMinorOn } from "../../users/domain/rules.js";
+import { istDayKey } from "../../../shared/clock.js";
 import {
   AUTH_POLICY,
   candidateSteps,
@@ -50,6 +52,13 @@ export interface AuthDeps {
   crypto: AuthCrypto;
   /** Single-use Desk challenges (SEC-H2). */
   oneTimeTokens: OneTimeTokenStore;
+  /** Guardian grants (plan v2 Phase 7): lets an approved under-18 sign in to a new, restricted account. */
+  minors?: MinorGrants;
+}
+
+export interface MinorGrants {
+  assertRedeemable(g: { requestId: string; secret: string; childEmail: string }): Promise<{ dateOfBirth: string }>;
+  redeem(g: { requestId: string; secret: string; childUserId: string }): Promise<void>;
 }
 
 const SYSTEM: Actor = { userId: null, role: "SYSTEM" };
@@ -69,7 +78,7 @@ export async function requestOtp(d: AuthDeps, input: RequestOtpInput): Promise<{
   const email = normalizeEmail(input.email);
   if (isDisposableEmail(email)) throw new DomainError("EMAIL_NOT_ALLOWED");
 
-  if (input.purpose === "delete_account") {
+  if (input.purpose === "delete_account" || input.purpose === "guardian_action") {
     const caller = input.callerUserId ? await d.users.getById(input.callerUserId) : null;
     if (!caller || caller.deletedAt || caller.email !== email) throw new DomainError("FORBIDDEN");
   }
@@ -145,6 +154,8 @@ export interface VerifyOtpInput {
   deviceId: string;
   platform: "android" | "ios" | "web";
   client: "app" | "desk";
+  /** An approved under-18's pairing from the guardian request. */
+  guardianPairing?: { requestId: string; secret: string } | undefined;
 }
 
 export async function verifyOtp(d: AuthDeps, input: VerifyOtpInput): Promise<OtpVerifyView> {
@@ -156,6 +167,16 @@ export async function verifyOtp(d: AuthDeps, input: VerifyOtpInput): Promise<Otp
   if (device && device.userId !== existing?.id && !(await isLiveGuest(d, device.userId))) {
     // One device, one account (§18). The code stays unused so the user can retry from their own device.
     throw new DomainError("VALIDATION_FAILED", { field: "deviceId", reason: "device belongs to another account" });
+  }
+  if (existing?.pausedByGuardianAt && !existing.deletedAt) throw new DomainError("ACCOUNT_PAUSED");
+  const pairing = input.guardianPairing;
+  if (pairing) {
+    // Only a brand-new email can become an approved minor account. No pairing for a Desk sign-in, a guest or an existing account.
+    if (existing || input.client === "desk" || (input.callerUserId && (await isLiveGuest(d, input.callerUserId)))) {
+      throw new DomainError("GUARDIAN_PAIRING_INVALID");
+    }
+    if (!d.minors) throw new DomainError("FEATURE_PAUSED");
+    await d.minors.assertRedeemable({ requestId: pairing.requestId, secret: pairing.secret, childEmail: email });
   }
   await consume(d, otp);
   const now = d.clock.now();
@@ -181,6 +202,15 @@ export async function verifyOtp(d: AuthDeps, input: VerifyOtpInput): Promise<Otp
 
   const { user, created } = existing ? { user: existing, created: false } : await d.users.findOrCreateByEmail(email);
   if (created) await d.roles.grant({ userId: user.id, role: "ASPIRANT", actor: SYSTEM });
+  if (pairing && d.minors) {
+    try {
+      await d.minors.redeem({ requestId: pairing.requestId, secret: pairing.secret, childUserId: user.id });
+    } catch (e) {
+      // Never leave an unrestricted account behind a failed grant.
+      await d.users.requestDeletion(user.id, SYSTEM);
+      throw e;
+    }
+  }
   const deletionCancelled = created ? false : await d.users.cancelDeletion(user.id);
   await bindDevice(d, input.deviceId, user.id, input.platform, now);
   const tokens = await issueSession(d, user.id, input.deviceId, false);
@@ -327,7 +357,10 @@ export async function verifyAccessToken(d: AuthDeps, token: string): Promise<Acc
     const session = await d.repos.sessions.findById(ctx.sessionId);
     if (!session || session.revokedAt || session.expiresAt <= now || session.userId !== ctx.userId) return null;
     if (session.isDesk !== ctx.isDesk) return null;
-    return { ...ctx, deviceId: session.deviceId }; // SEC-P2-L1: the device this session is bound to
+    const user = await d.users.getById(ctx.userId);
+    if (!user || user.deletedAt || user.pausedByGuardianAt) return null; // a paused or erased account has no access
+    const isMinor = isMinorOn(user.minorUntil, istDayKey(now));
+    return { ...ctx, deviceId: session.deviceId, isMinor }; // SEC-P2-L1: the device this session is bound to
   } catch {
     return null;
   }
@@ -473,6 +506,14 @@ export function purgeExpiredOtpCodes(d: { repos: Pick<AuthRepositories, "otps"> 
 }
 
 // ---------------------------------------------------------------- delete account (§38 step 7)
+
+/** A guardian confirms a sensitive action with the code emailed to their own address (OTP purpose guardian_action). */
+export async function confirmStepUp(d: AuthDeps, userId: string, code: string): Promise<void> {
+  const user = await d.users.getById(userId);
+  if (!user || user.deletedAt || !user.email) throw new DomainError("UNAUTHENTICATED");
+  const otp = await checkCode(d, user.email, "guardian_action", code);
+  await consume(d, otp);
+}
 
 export async function deleteAccount(d: AuthDeps, userId: string, code: string, actor: Actor): Promise<{ deletionScheduledFor: string }> {
   const user = await d.users.getById(userId);

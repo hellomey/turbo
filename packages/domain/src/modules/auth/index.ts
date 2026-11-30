@@ -76,6 +76,8 @@ export interface AuthModuleDeps {
   secretBox?: SecretBox;
   totp?: TotpService;
   crypto?: AuthCrypto;
+  /** Guardian grants (plan v2 Phase 7). */
+  minors?: svc.MinorGrants;
 }
 
 export interface AuthApi {
@@ -91,6 +93,8 @@ export interface AuthApi {
   /** Admin Desk (caller checks ADMIN): remove a staff member's authenticator and end their sessions. */
   resetDeskTotp(userId: string, actor: Actor): Promise<{ reset: boolean }>;
   deleteAccount(userId: string, code: string, actor: Actor): Promise<{ deletionScheduledFor: string }>;
+  /** Consumes a guardian_action code for the signed-in guardian. Throws OTP_* errors. */
+  confirmStepUp(userId: string, code: string): Promise<void>;
   /** Returns null for any invalid, expired or revoked token. Never throws. */
   verifyAccessToken(token: string): Promise<AccessContext | null>;
   revokeAllForUser(userId: string, reason: RevokeReason, actor: Actor): Promise<number>;
@@ -126,6 +130,7 @@ export function createAuthModule(deps: AuthModuleDeps): AuthApi {
     totp: deps.totp ?? otplibTotp,
     crypto: deps.crypto ?? nodeAuthCrypto,
     oneTimeTokens: deps.oneTimeTokens,
+    ...(deps.minors ? { minors: deps.minors } : {}),
   };
 
   return {
@@ -139,6 +144,7 @@ export function createAuthModule(deps: AuthModuleDeps): AuthApi {
     verifyDeskTotp: (token, code, actor) => svc.verifyDeskTotp(d, token, code, actor),
     resetDeskTotp: (userId, actor) => svc.resetDeskTotp(d, userId, actor),
     deleteAccount: (userId, code, actor) => svc.deleteAccount(d, userId, code, actor),
+    confirmStepUp: (userId, code) => svc.confirmStepUp(d, userId, code),
     verifyAccessToken: (token) => svc.verifyAccessToken(d, token),
     revokeAllForUser: (userId, reason, actor) => svc.revokeAllForUser(d, userId, reason, actor),
     purgeOtpCodesFor: (email) => svc.purgeOtpCodesFor(d, email),
@@ -167,5 +173,15 @@ export function createOtpMaintenance(deps: { prisma: PrismaClient } | { reposito
   return {
     purgeOtpCodesFor: (email) => svc.purgeOtpCodesFor({ repos }, email),
     purgeExpiredOtpCodes: (olderThan) => svc.purgeExpiredOtpCodes({ repos }, olderThan),
+  };
+}
+
+/** When the user last used the app (newest session), for the guardian's progress summary. Auth owns sessions. */
+export function createAuthActivity(deps: { prisma: PrismaClient }): { lastActiveAt(userId: string): Promise<Date | null> } {
+  return {
+    async lastActiveAt(userId) {
+      const s = await deps.prisma.session.findFirst({ where: { userId }, orderBy: { lastUsedAt: "desc" }, select: { lastUsedAt: true } });
+      return s?.lastUsedAt ?? null;
+    },
   };
 }

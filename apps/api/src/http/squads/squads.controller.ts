@@ -146,11 +146,16 @@ export class SquadsController {
   @HttpCode(200)
   async join(@Req() req: HmRequest, @Body() body: unknown) {
     const b = parse(JoinSquadBody, body);
+    const auth = requireAuth(req);
     return squad(
-      await this.squads.join(requireAuth(req).userId, {
-        ...(b.squadId ? { squadId: b.squadId } : {}),
-        ...(b.inviteCode ? { inviteCode: b.inviteCode } : {}),
-      }),
+      await this.squads.join(
+        auth.userId,
+        {
+          ...(b.squadId ? { squadId: b.squadId } : {}),
+          ...(b.inviteCode ? { inviteCode: b.inviteCode } : {}),
+        },
+        { minor: auth.isMinor === true },
+      ),
       true,
     );
   }

@@ -9,6 +9,7 @@ import type { UsersApi } from "@heymey/domain/modules/users";
 import type { NotificationsApi } from "@heymey/domain/modules/notifications";
 import type { ReadinessApi } from "@heymey/domain/modules/readiness";
 import type { ReferralsApi } from "@heymey/domain/modules/referrals";
+import type { GuardianApi } from "@heymey/domain/modules/guardian";
 import type { PrismaClient } from "@heymey/db";
 import { DomainError, type Clock } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
@@ -20,6 +21,7 @@ import {
   CLOCK,
   ENV,
   EXAM_ALERTS_API,
+  GUARDIAN_API,
   NOTIFICATIONS_API,
   OTP_MAINTENANCE,
   PRISMA,
@@ -66,6 +68,7 @@ export class JobsController {
     @Inject(BILLING_API) private readonly billing: BillingApi,
     @Inject(USERS_API) private readonly users: UsersApi,
     @Inject(AUTH_API) private readonly auth: AuthApi,
+    @Inject(GUARDIAN_API) private readonly guardian: GuardianApi,
   ) {}
 
   @Post("v1/internal/jobs/:name")
@@ -95,7 +98,9 @@ export class JobsController {
       case "cleanup": {
         const rows = await purgeExpiredPlatformRows(this.prisma, CLEANUP_ROWS_PER_TABLE);
         const otpCodes = await this.otps.purgeExpiredOtpCodes(new Date(this.clock.now().getTime() - AUTH_POLICY.otpRetentionMs));
-        const counts = { ...rows, otpCodes };
+        // Pending guardian requests are erased after 7 days (DPDP data minimisation).
+        const guardianRequests = await this.guardian.sweepExpired();
+        const counts = { ...rows, otpCodes, guardianRequests };
         return { done: Object.values(rows).every((n) => n < CLEANUP_ROWS_PER_TABLE), counts };
       }
       case "readiness-snapshot": {

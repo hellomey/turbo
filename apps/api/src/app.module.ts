@@ -6,6 +6,7 @@ import { AuthHttpModule } from "./http/auth/auth.http-module.js";
 import { BillingHttpModule } from "./http/billing/billing.http-module.js";
 import { FeedHttpModule } from "./http/feed/feed.http-module.js";
 import { ReferralsHttpModule } from "./http/referrals/referrals.http-module.js";
+import { GuardianHttpModule } from "./http/guardian/guardian.http-module.js";
 import { JobsHttpModule } from "./http/jobs/jobs.http-module.js";
 import { TracksHttpModule } from "./http/tracks/tracks.http-module.js";
 import { ContentHttpModule } from "./http/content/content.http-module.js";
@@ -53,6 +54,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     BillingHttpModule,
     FeedHttpModule,
     ReferralsHttpModule, // plan v2 Phase 4
+    GuardianHttpModule, // plan v2 Phase 7
     TracksHttpModule,
     ContentHttpModule,
     MasteryHttpModule,

@@ -1,5 +1,5 @@
 import { type CanActivate, type ExecutionContext, Inject, Injectable } from "@nestjs/common";
-import { DEFAULT_RATE_LIMIT, DESK_ROLES } from "@heymey/contracts";
+import { DEFAULT_RATE_LIMIT, DESK_ROLES, MINOR_BLOCKED_OPERATIONS, isMinorBlocked } from "@heymey/contracts";
 import { DomainError, type RateLimiter } from "@heymey/domain/shared";
 import type { AccessTokenVerifier, HmRequest } from "./request-context.js";
 import { policyFor } from "./route-policy.js";
@@ -51,6 +51,11 @@ export class PlatformGuard implements CanActivate {
         if (!auth.isDesk) throw new DomainError("DESK_2FA_REQUIRED");
         if (!auth.roles.some((r) => DESK_ROLES.includes(r))) throw new DomainError("DESK_NOT_ALLOWED");
       }
+    }
+
+    // Approved under-18 accounts: the server refuses these operations, whatever the app shows (plan v2 section 3).
+    if (req.auth?.isMinor && isMinorBlocked(route.operationId)) {
+      throw new DomainError("MINOR_RESTRICTED", { reason: MINOR_BLOCKED_OPERATIONS[route.operationId] });
     }
 
     for (const rule of [DEFAULT_RATE_LIMIT, ...(route.rateLimit ?? [])]) {

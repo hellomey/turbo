@@ -120,6 +120,19 @@ export const ERROR_CODES = {
   REFERRAL_OWN_CODE: "That is your own invite code. Share it with a friend instead.",
   REFERRAL_CLAIM_CLOSED: "Invite codes can only be used in your first days on HeyMey.",
   REFERRAL_MUTUAL: "You joined this friend to HeyMey with your code, so you cannot use theirs.",
+  // Phase 7: guardians and under-18 accounts (DPDP verifiable parental consent)
+  MINOR_RESTRICTED: "This is not available on an account approved by a parent or guardian.",
+  ACCOUNT_PAUSED: "This account is paused by your parent or guardian.",
+  UNDER_13: "HeyMey needs you to be 13 or older. Join the waitlist and we will tell you when we have something for you.",
+  NOT_A_MINOR: "This is for ages 13 to 17. If you are 18 or older, sign in with your email.",
+  GUARDIAN_CODE_INVALID: "That approval code is not right, or it is for a different email address. Please check the email and try again.",
+  GUARDIAN_CODE_LOCKED: "Too many wrong tries. Ask the young person to send a new approval email.",
+  GUARDIAN_REQUEST_EXPIRED: "This approval request has expired. Ask the young person to send a new one.",
+  GUARDIAN_PAIRING_INVALID: "This approval is no longer valid. Please start again.",
+  GUARDIAN_SAME_PERSON: "A parent or guardian must use a different email address from the young person.",
+  GUARDIAN_NOT_ADULT: "Only a person aged 18 or older can approve.",
+  GUARDIAN_LINK_NOT_FOUND: "We couldn't find that child account.",
+  GUARDIAN_NOTICE_OUTDATED: "The consent notice has changed. Please read the new notice and try again.",
   PRICE_CONFIRMATION_REQUIRED: "Type the product code exactly to confirm the new price.",
 } as const;
 

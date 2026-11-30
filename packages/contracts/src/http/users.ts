@@ -26,6 +26,8 @@ export const Me = z
     calmMode: z.boolean(),
     liteMode: z.boolean().nullable().openapi({ description: "null = automatic (3 GB RAM or less)" }),
     hideFromLeaderboards: z.boolean(),
+    /** True for an approved under-18 account (restricted until the 18th birthday). The app turns analytics off. */
+    isMinor: z.boolean(),
     profile: ProfileAnswers.nullable(),
     roles: z.array(Role),
     deletionScheduledFor: z.iso.datetime().nullable(),

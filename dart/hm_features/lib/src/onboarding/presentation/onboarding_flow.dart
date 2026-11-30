@@ -6,6 +6,7 @@ import 'package:hm_design/hm_design.dart';
 import '../../plan/application/plan_setup_controller.dart';
 import '../application/onboarding_controller.dart';
 import 'answers_step.dart';
+import '../../guardian/presentation/minor_steps.dart';
 import 'dob_step.dart';
 import 'later_steps.dart';
 import 'story_intro.dart';
@@ -41,6 +42,8 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
     final step = ref.watch(onboardingControllerProvider.select((s) => s.step));
     final c = ref.read(onboardingControllerProvider.notifier);
     final canGoBack = switch (step) {
+      OnboardingStep.guardianEmail ||
+      OnboardingStep.guardianWait ||
       OnboardingStep.answers ||
       OnboardingStep.result ||
       OnboardingStep.pickExams ||
@@ -110,6 +113,8 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
       child: switch (step) {
         OnboardingStep.dob => const DobStep(),
         OnboardingStep.under18 => const Under18View(),
+        OnboardingStep.guardianEmail => const GuardianEmailStep(),
+        OnboardingStep.guardianWait => const GuardianWaitStep(),
         OnboardingStep.answers => const AnswersStep(),
         OnboardingStep.result => const ResultStep(),
         OnboardingStep.pickExams => const PickExamsStep(),

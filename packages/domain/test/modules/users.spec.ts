@@ -52,6 +52,7 @@ describe("users: Me", () => {
       calmMode: false,
       liteMode: null,
       hideFromLeaderboards: false,
+      isMinor: false,
       profile: null,
       roles: ["ASPIRANT"],
       deletionScheduledFor: null,

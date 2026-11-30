@@ -18,6 +18,7 @@ class OtpVerifyBody {
     required this.deviceId,
     required this.platform,
     this.client,
+    this.guardianPairing,
   });
 
   String email;
@@ -36,13 +37,22 @@ class OtpVerifyBody {
   ///
   ClientKind? client;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  GuardianPairing? guardianPairing;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is OtpVerifyBody &&
     other.email == email &&
     other.code == code &&
     other.deviceId == deviceId &&
     other.platform == platform &&
-    other.client == client;
+    other.client == client &&
+    other.guardianPairing == guardianPairing;
 
   @override
   int get hashCode =>
@@ -51,10 +61,11 @@ class OtpVerifyBody {
     (code.hashCode) +
     (deviceId.hashCode) +
     (platform.hashCode) +
-    (client == null ? 0 : client!.hashCode);
+    (client == null ? 0 : client!.hashCode) +
+    (guardianPairing == null ? 0 : guardianPairing!.hashCode);
 
   @override
-  String toString() => 'OtpVerifyBody[email=$email, code=$code, deviceId=$deviceId, platform=$platform, client=$client]';
+  String toString() => 'OtpVerifyBody[email=$email, code=$code, deviceId=$deviceId, platform=$platform, client=$client, guardianPairing=$guardianPairing]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -66,6 +77,11 @@ class OtpVerifyBody {
       json[r'client'] = this.client;
     } else {
       json[r'client'] = null;
+    }
+    if (this.guardianPairing != null) {
+      json[r'guardianPairing'] = this.guardianPairing;
+    } else {
+      json[r'guardianPairing'] = null;
     }
     return json;
   }
@@ -98,6 +114,7 @@ class OtpVerifyBody {
         deviceId: mapValueOfType<String>(json, r'deviceId')!,
         platform: OtpVerifyBodyPlatformEnum.fromJson(json[r'platform'])!,
         client: ClientKind.fromJson(json[r'client']),
+        guardianPairing: GuardianPairing.fromJson(json[r'guardianPairing']),
       );
     }
     return null;

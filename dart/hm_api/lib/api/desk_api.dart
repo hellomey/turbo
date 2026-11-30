@@ -311,6 +311,122 @@ class DeskApi {
     return null;
   }
 
+  /// Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] childId (required):
+  Future<Response> deskGuardianLinkWithHttpInfo(String childId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/guardian/{childId}'
+      .replaceAll('{childId}', childId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] childId (required):
+  Future<DeskGuardianLink?> deskGuardianLink(String childId,) async {
+    final response = await deskGuardianLinkWithHttpInfo(childId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskGuardianLink',) as DeskGuardianLink;
+    
+    }
+    return null;
+  }
+
+  /// Revoke a guardian link on the guardian's request: the child's account is closed and scheduled for deletion. Audited with the reason.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] childId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskGuardianRevokeBody] deskGuardianRevokeBody:
+  Future<Response> deskGuardianRevokeWithHttpInfo(String childId, String idempotencyKey, { DeskGuardianRevokeBody? deskGuardianRevokeBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/guardian/{childId}/revoke'
+      .replaceAll('{childId}', childId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskGuardianRevokeBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Revoke a guardian link on the guardian's request: the child's account is closed and scheduled for deletion. Audited with the reason.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] childId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskGuardianRevokeBody] deskGuardianRevokeBody:
+  Future<DeskGuardianLink?> deskGuardianRevoke(String childId, String idempotencyKey, { DeskGuardianRevokeBody? deskGuardianRevokeBody, }) async {
+    final response = await deskGuardianRevokeWithHttpInfo(childId, idempotencyKey,  deskGuardianRevokeBody: deskGuardianRevokeBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskGuardianLink',) as DeskGuardianLink;
+    
+    }
+    return null;
+  }
+
   /// All fetched papers with their status. Role OPS or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].

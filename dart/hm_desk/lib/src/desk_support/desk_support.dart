@@ -7,4 +7,5 @@
 ///   data/          repositories over hm_api (online) + hm_data (offline)
 library;
 
+export 'presentation/guardian_link_screen.dart';
 export 'presentation/support_screens.dart';

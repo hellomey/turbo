@@ -10,6 +10,8 @@ export interface AccessContext {
   isDesk: boolean;
   /** Device the session is bound to (set by verifyAccessToken; SEC-P2-L1). */
   deviceId?: string;
+  /** An approved under-18 account (set by verifyAccessToken from the live user row, never from the token). */
+  isMinor?: boolean;
 }
 
 export interface OtpRecord {

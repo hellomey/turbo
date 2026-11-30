@@ -38,7 +38,8 @@ export interface ExamsApi {
   checkEligibility(answers: Answers): Promise<EligibilityResultDto>;
   publishedCodes(): Promise<Set<string>>;
   getMyExams(userId: string): Promise<UserExamsDto>;
-  setMyExams(userId: string, input: UserExamsInput): Promise<UserExamsDto>;
+  /** `minor`: an approved under-18 account, which may follow only exams with audience=minor. */
+  setMyExams(userId: string, input: UserExamsInput, opts?: { minor?: boolean }): Promise<UserExamsDto>;
   /** BOLT-0012 (R2): my exams with attempt cycle + next stage date, for plan. */
   planTargets(userId: string): Promise<PlanTargetDto[]>;
 }
@@ -53,7 +54,7 @@ export function createExamsModule(
     checkEligibility: (answers) => checkEligibility(repo, deps.clock, answers),
     publishedCodes: () => publishedExamCodes(repo),
     getMyExams: (userId) => getMyExams(repo, userId),
-    setMyExams: (userId, input) => setMyExams(repo, userId, input),
+    setMyExams: (userId, input, opts) => setMyExams(repo, userId, input, opts),
     planTargets: (userId) => planTargets(repo, deps.clock, userId),
   };
 }

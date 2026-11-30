@@ -1,0 +1,66 @@
+// Plan v2 Phase 7: every restriction on an approved under-18 account is enforced by the API platform, not the app.
+import { describe, expect, it } from "vitest";
+import type { ExecutionContext } from "@nestjs/common";
+import { MINOR_BLOCKED_OPERATIONS, isMinorBlocked, routes } from "@heymey/contracts";
+import { PlatformGuard } from "../src/platform/platform.guard.js";
+import { toFastifyPath } from "../src/platform/route-policy.js";
+import type { AuthContext } from "../src/platform/request-context.js";
+
+const allowAll = { hit: async () => ({ allowed: true, retryAfterSeconds: 0 }) };
+const asUser = (isMinor: boolean): AuthContext => ({ userId: "u1", sessionId: "s1", roles: ["ASPIRANT"], isDesk: false, isMinor });
+
+async function call(operationId: string, auth: AuthContext) {
+  const route = routes.find((r) => r.operationId === operationId);
+  if (!route) throw new Error(`no route ${operationId}`);
+  const guard = new PlatformGuard({ verify: async () => auth }, allowAll);
+  const req = { method: route.method.toUpperCase(), routeOptions: { url: toFastifyPath(route.path) }, headers: { authorization: "Bearer t" }, ip: "203.0.113.7" };
+  return guard.canActivate({ switchToHttp: () => ({ getRequest: () => req }) } as unknown as ExecutionContext);
+}
+
+const expected: Record<string, string[]> = {
+  "feed: no posting, commenting, reposting, sharing, liking or following": ["createPost", "sharePost", "repost", "addComment", "likePost", "followPerson"],
+  "no search by name": ["search"],
+  "no public profile": ["getPublicProfile"],
+  "no nearby or public group discovery, no creating groups": ["discoverSquads", "createSquad"],
+  "no Sparks purchase and no payments": ["createOrder", "verifyPayment"],
+  "no referral claim or code": ["claimReferral", "getMyReferral"],
+  "no rankings opt-in and no public leaderboards": ["getWeeklyLeaderboard", "putLeaderboardOptIn", "getMyStatewideRank", "rankings"],
+};
+
+describe("minor restrictions are enforced by PlatformGuard", () => {
+  for (const [rule, ops] of Object.entries(expected)) {
+    for (const op of ops) {
+      it(`${rule}: ${op} is refused for a minor with MINOR_RESTRICTED`, async () => {
+        expect(isMinorBlocked(op)).toBe(true);
+        await expect(call(op, asUser(true))).rejects.toMatchObject({ code: "MINOR_RESTRICTED", details: { reason: MINOR_BLOCKED_OPERATIONS[op as keyof typeof MINOR_BLOCKED_OPERATIONS] } });
+      });
+      it(`${op} is still open to an adult`, async () => {
+        await expect(call(op, asUser(false))).resolves.toBe(true);
+      });
+    }
+  }
+
+  it("every blocked operation exists in the contract (a rename cannot silently drop a restriction)", () => {
+    const ids = new Set(routes.map((r) => r.operationId));
+    for (const op of Object.keys(MINOR_BLOCKED_OPERATIONS)) expect(ids.has(op), op).toBe(true);
+  });
+
+  it("every feed write route is either blocked for minors or a safety, private or delete action", () => {
+    const safe = new Set(["deletePost", "deleteComment", "savePost", "reportPost", "mySavedPosts", "getFeed", "getPost", "listComments"]);
+    const feedWrites = routes.filter((r) => r.tags?.includes("feed") && !r.tags.includes("desk") && r.method !== "get");
+    for (const r of feedWrites) {
+      expect(isMinorBlocked(r.operationId) || safe.has(r.operationId ?? ""), `${r.operationId} must be blocked for minors or listed as safe`).toBe(true);
+    }
+  });
+
+  it("every billing purchase route is blocked for minors", () => {
+    const purchases = routes.filter((r) => r.tags?.includes("billing") && r.method === "post" && r.auth === "user");
+    for (const r of purchases) expect(isMinorBlocked(r.operationId), r.operationId).toBe(true);
+  });
+
+  it("study, guardian-link and safety routes stay open to a minor (restrictions are not a lockout)", async () => {
+    for (const op of ["getFeed", "getToday", "getMyMastery", "reportPost", "getMyGuardian", "joinSquad", "getMe"]) {
+      await expect(call(op, asUser(true)), op).resolves.toBe(true);
+    }
+  });
+});
