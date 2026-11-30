@@ -129,8 +129,7 @@ class _TrackRow extends ConsumerWidget {
             verified ? 'Verified' : 'Not verified',
             color: verified ? const Color(0xFF2E7D32) : const Color(0xFFB26A00),
           ),
-          if (!published)
-            const DeskChip('Hidden', color: Color(0xFF6B6B6B)),
+          if (!published) const DeskChip('Hidden', color: Color(0xFF6B6B6B)),
           if (track['fullPrep'] == true)
             const DeskChip('Full course', color: Color(0xFF1565C0)),
           IconButton(

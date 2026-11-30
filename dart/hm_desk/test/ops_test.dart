@@ -116,7 +116,10 @@ void main() {
     );
     expect(store.onChanged, isNotNull);
     expect(find.textContaining('Founder approval required'), findsOneWidget);
-    expect(find.byKey(const Key('setting-referrals.monthly_cap')), findsOneWidget);
+    expect(
+      find.byKey(const Key('setting-referrals.monthly_cap')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the command palette filters pages', (tester) async {

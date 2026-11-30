@@ -191,39 +191,45 @@ void main() {
       expect(h.state.draft.dateOfBirth, DateTime(2008, 10, 20));
     });
 
-    testWidgets('a Tamil Nadu exam asks community and Tamil medium; others do not', (
-      tester,
-    ) async {
-      final tn = await pumpFlow(tester);
-      await toAnswers(tester, tn, main: 'tnpsc-group-4');
-      expect(tn.state.draft.askTn, isTrue);
-      await tapKey(tester, 'qualification-degree');
-      await tapKey(tester, 'answers-next');
-      expect(find.text('Your community'), findsOneWidget);
-    });
+    testWidgets(
+      'a Tamil Nadu exam asks community and Tamil medium; others do not',
+      (tester) async {
+        final tn = await pumpFlow(tester);
+        await toAnswers(tester, tn, main: 'tnpsc-group-4');
+        expect(tn.state.draft.askTn, isTrue);
+        await tapKey(tester, 'qualification-degree');
+        await tapKey(tester, 'answers-next');
+        expect(find.text('Your community'), findsOneWidget);
+      },
+    );
 
-    testWidgets('a non-Tamil-Nadu exam skips community and Tamil medium and the result', (
-      tester,
-    ) async {
-      final h = await pumpFlow(tester);
-      await toAnswers(tester, h, main: 'ssc-cgl');
-      expect(h.state.draft.askTn, isFalse);
-      await tapKey(tester, 'qualification-degree');
-      await tapKey(tester, 'answers-next');
-      expect(find.text('Your community'), findsNothing);
-      expect(find.text('Tamil medium'), findsNothing);
-      expect(find.text('Almost there'), findsOneWidget);
-      await tapKey(tester, 'answers-check');
-      expect(h.state.step, OnboardingStep.mapPreview, reason: 'no result page');
-      expect(
-        h.onboarding.calls,
-        isNot(contains('checkEligibility')),
-        reason: 'the age-limit check is for Tamil Nadu exams only',
-      );
-      expect(h.state.draft.isComplete, isTrue);
-      expect(h.state.draft.toInput().community, isNull);
-      expect(h.state.draft.toInput().pstm, isNull);
-    });
+    testWidgets(
+      'a non-Tamil-Nadu exam skips community and Tamil medium and the result',
+      (tester) async {
+        final h = await pumpFlow(tester);
+        await toAnswers(tester, h, main: 'ssc-cgl');
+        expect(h.state.draft.askTn, isFalse);
+        await tapKey(tester, 'qualification-degree');
+        await tapKey(tester, 'answers-next');
+        expect(find.text('Your community'), findsNothing);
+        expect(find.text('Tamil medium'), findsNothing);
+        expect(find.text('Almost there'), findsOneWidget);
+        await tapKey(tester, 'answers-check');
+        expect(
+          h.state.step,
+          OnboardingStep.mapPreview,
+          reason: 'no result page',
+        );
+        expect(
+          h.onboarding.calls,
+          isNot(contains('checkEligibility')),
+          reason: 'the age-limit check is for Tamil Nadu exams only',
+        );
+        expect(h.state.draft.isComplete, isTrue);
+        expect(h.state.draft.toInput().community, isNull);
+        expect(h.state.draft.toInput().pstm, isNull);
+      },
+    );
 
     testWidgets('the server UNDER_18 also shows the 18+ screen', (
       tester,

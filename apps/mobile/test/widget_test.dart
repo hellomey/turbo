@@ -28,22 +28,23 @@ Future<void> _skipStory(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('signed in: the bar shows Today, Map, Create, Alerts and Play, and no Me tab (plan v2 §4)', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app(MemoryTokenStore(_tokens)));
-    await tester.pumpAndSettle();
-    await _skipStory(tester);
-    for (final tab in ['Today', 'Map', 'Create', 'Alerts', 'Play']) {
-      expect(find.text(tab), findsWidgets);
-    }
-    expect(find.text('Me'), findsNothing, reason: 'the Me tab is removed');
-    expect(find.text('Open Study Map'), findsOneWidget);
+  testWidgets(
+    'signed in: the bar shows Today, Map, Create, Alerts and Play, and no Me tab (plan v2 §4)',
+    (tester) async {
+      await tester.pumpWidget(_app(MemoryTokenStore(_tokens)));
+      await tester.pumpAndSettle();
+      await _skipStory(tester);
+      for (final tab in ['Today', 'Map', 'Create', 'Alerts', 'Play']) {
+        expect(find.text(tab), findsWidgets);
+      }
+      expect(find.text('Me'), findsNothing, reason: 'the Me tab is removed');
+      expect(find.text('Open Study Map'), findsOneWidget);
 
-    await tester.tap(find.text('Play'));
-    await tester.pumpAndSettle();
-    expect(find.text('Daily Spin'), findsOneWidget);
-  });
+      await tester.tap(find.text('Play'));
+      await tester.pumpAndSettle();
+      expect(find.text('Daily Spin'), findsOneWidget);
+    },
+  );
 
   testWidgets('signed in: the profile photo on Today opens the side sheet', (
     tester,

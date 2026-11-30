@@ -182,7 +182,8 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
     ];
     return DeskPage(
       title: 'Moderation',
-      subtitle: 'Reports from squads, help requests and the feed. A person decides every case; the user sees the guideline reason.',
+      subtitle:
+          'Reports from squads, help requests and the feed. A person decides every case; the user sees the guideline reason.',
       pic: HmPic.meyPuzzled,
       onRefresh: () async {
         ref.invalidate(modCasesProvider);
@@ -803,8 +804,9 @@ class UserRecordScreen extends ConsumerWidget {
       ref.invalidate(modRecordProvider(userId));
     } on Object catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(_err(e))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_err(e))));
       }
     }
   }
@@ -954,7 +956,8 @@ class AppealsScreen extends ConsumerWidget {
     final items = _list(a.value?['items']);
     return DeskPage(
       title: 'Appeals',
-      subtitle: 'Users can appeal a limit once. A different moderator decides; overturning lifts the limit.',
+      subtitle:
+          'Users can appeal a limit once. A different moderator decides; overturning lifts the limit.',
       pic: HmPic.meyThumbs,
       onRefresh: () async => ref.invalidate(modAppealsProvider),
       actions: [

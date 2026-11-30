@@ -312,9 +312,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Sticker checklist (D-2026-11-30-10): pass, post about it, then the code.
       GoRoute(
         path: '/expo/checklist',
-        builder: (context, _) => ExpoChecklistScreen(
-          onStartChallenge: () => context.push('/expo'),
-        ),
+        builder: (context, _) =>
+            ExpoChecklistScreen(onStartChallenge: () => context.push('/expo')),
       ),
       GoRoute(
         path: '/sticker',

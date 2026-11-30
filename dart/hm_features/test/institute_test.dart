@@ -7,11 +7,15 @@ import 'package:hm_features/hm_features.dart';
 
 const _notice = {
   'version': 'v1',
-  'summary': 'If you join, the people who run this batch can see the items below.',
+  'summary':
+      'If you join, the people who run this batch can see the items below.',
   'shared': [
     {'key': 'display_name', 'label': 'Your display name'},
     {'key': 'study_hours', 'label': 'Hours you study each week'},
-    {'key': 'lamps_lit', 'label': 'How many lamps you have lit on your Study Map'},
+    {
+      'key': 'lamps_lit',
+      'label': 'How many lamps you have lit on your Study Map',
+    },
     {'key': 'mock_scores', 'label': 'Your mock test scores'},
   ],
   'notShared': ['Your chats, squad messages and posts'],
@@ -71,7 +75,8 @@ class _FakeApi implements HmApi {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 Future<void> _pump(WidgetTester tester, _FakeApi api) async {
@@ -96,32 +101,51 @@ void main() {
     expect(normaliseInstituteCode(null), isNull);
   });
 
-  testWidgets('join: nothing is sent until the learner reads the notice and agrees', (tester) async {
-    final api = _FakeApi();
-    await _pump(tester, api);
-    expect(find.byKey(const Key('institute-code-field')), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('institute-code-field')), 'ab12cd34');
-    await tester.tap(find.byKey(const Key('institute-check')));
-    await tester.pumpAndSettle();
-    expect(api.calls, ['preview:AB12CD34']);
-    expect(find.text('Anna College'), findsOneWidget);
-    expect(find.text('• Hours you study each week'), findsOneWidget);
-    expect(find.text('• Your chats, squad messages and posts'), findsOneWidget);
-    // The Join button is off until the box is ticked; the box starts unticked.
-    expect(tester.widget<CheckboxListTile>(find.byKey(const Key('institute-agree'))).value, isFalse);
-    await tester.tap(find.byKey(const Key('institute-join')), warnIfMissed: false);
-    await tester.pumpAndSettle();
-    expect(api.calls.where((c) => c.startsWith('join')), isEmpty);
-    await tester.tap(find.byKey(const Key('institute-agree')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('institute-join')));
-    await tester.pumpAndSettle();
-    expect(api.calls.last, 'join:AB12CD34:true:v1');
-    expect(find.byKey(const Key('my-institute')), findsOneWidget);
-    expect(find.text('What your institute sees'), findsOneWidget);
-  });
+  testWidgets(
+    'join: nothing is sent until the learner reads the notice and agrees',
+    (tester) async {
+      final api = _FakeApi();
+      await _pump(tester, api);
+      expect(find.byKey(const Key('institute-code-field')), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('institute-code-field')),
+        'ab12cd34',
+      );
+      await tester.tap(find.byKey(const Key('institute-check')));
+      await tester.pumpAndSettle();
+      expect(api.calls, ['preview:AB12CD34']);
+      expect(find.text('Anna College'), findsOneWidget);
+      expect(find.text('• Hours you study each week'), findsOneWidget);
+      expect(
+        find.text('• Your chats, squad messages and posts'),
+        findsOneWidget,
+      );
+      // The Join button is off until the box is ticked; the box starts unticked.
+      expect(
+        tester
+            .widget<CheckboxListTile>(find.byKey(const Key('institute-agree')))
+            .value,
+        isFalse,
+      );
+      await tester.tap(
+        find.byKey(const Key('institute-join')),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+      expect(api.calls.where((c) => c.startsWith('join')), isEmpty);
+      await tester.tap(find.byKey(const Key('institute-agree')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('institute-join')));
+      await tester.pumpAndSettle();
+      expect(api.calls.last, 'join:AB12CD34:true:v1');
+      expect(find.byKey(const Key('my-institute')), findsOneWidget);
+      expect(find.text('What your institute sees'), findsOneWidget);
+    },
+  );
 
-  testWidgets('a wrong code shows the server message and joins nothing', (tester) async {
+  testWidgets('a wrong code shows the server message and joins nothing', (
+    tester,
+  ) async {
     final api = _FakeApi()
       ..previewError = const HmApiException(
         'INSTITUTE_CODE_INVALID',
@@ -129,33 +153,45 @@ void main() {
         statusCode: 404,
       );
     await _pump(tester, api);
-    await tester.enterText(find.byKey(const Key('institute-code-field')), 'ZZZZZZ');
+    await tester.enterText(
+      find.byKey(const Key('institute-code-field')),
+      'ZZZZZZ',
+    );
     await tester.tap(find.byKey(const Key('institute-check')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('institute-error')), findsOneWidget);
     expect(find.byKey(const Key('institute-consent')), findsNothing);
   });
 
-  testWidgets('leave asks first, then stops sharing and returns to the join form', (tester) async {
-    final api = _FakeApi();
-    await api.joinInstitute(code: 'AB12CD34', consent: true, noticeVersion: 'v1');
-    await _pump(tester, api);
-    expect(find.byKey(const Key('my-institute')), findsOneWidget);
-    expect(find.byKey(const Key('institute-ends')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('institute-leave')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('institute-leave-cancel')));
-    await tester.pumpAndSettle();
-    expect(api.calls.contains('leave'), isFalse);
-    await tester.tap(find.byKey(const Key('institute-leave')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('institute-leave-confirm')));
-    await tester.pumpAndSettle();
-    expect(api.calls.last, 'leave');
-    expect(find.byKey(const Key('institute-code-field')), findsOneWidget);
-  });
+  testWidgets(
+    'leave asks first, then stops sharing and returns to the join form',
+    (tester) async {
+      final api = _FakeApi();
+      await api.joinInstitute(
+        code: 'AB12CD34',
+        consent: true,
+        noticeVersion: 'v1',
+      );
+      await _pump(tester, api);
+      expect(find.byKey(const Key('my-institute')), findsOneWidget);
+      expect(find.byKey(const Key('institute-ends')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('institute-leave')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('institute-leave-cancel')));
+      await tester.pumpAndSettle();
+      expect(api.calls.contains('leave'), isFalse);
+      await tester.tap(find.byKey(const Key('institute-leave')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('institute-leave-confirm')));
+      await tester.pumpAndSettle();
+      expect(api.calls.last, 'leave');
+      expect(find.byKey(const Key('institute-code-field')), findsOneWidget);
+    },
+  );
 
-  testWidgets('at 200% text the consent card still builds without overflow', (tester) async {
+  testWidgets('at 200% text the consent card still builds without overflow', (
+    tester,
+  ) async {
     final api = _FakeApi();
     tester.view.physicalSize = const Size(1080, 2600);
     tester.view.devicePixelRatio = 2.5;
@@ -166,13 +202,21 @@ void main() {
         overrides: [hmApiProvider.overrideWithValue(api)],
         child: MaterialApp(
           theme: HmTheme.dark(),
-          builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(2)), child: w!),
+          builder: (c, w) => MediaQuery(
+            data: MediaQuery.of(
+              c,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: w!,
+          ),
           home: const InstituteScreen(),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('institute-code-field')), 'ab12cd34');
+    await tester.enterText(
+      find.byKey(const Key('institute-code-field')),
+      'ab12cd34',
+    );
     await tester.tap(find.byKey(const Key('institute-check')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

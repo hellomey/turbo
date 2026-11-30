@@ -67,8 +67,9 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
       });
     } on Object catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(_err(e))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_err(e))));
       }
     } finally {
       if (mounted) setState(() => _loadingMore = false);
@@ -114,7 +115,8 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
     final posts = [...firstItems, ..._older];
     return DeskPage(
       title: 'Feed',
-      subtitle: 'The newest learner posts, as they were written. Hide one when it breaks the Community Guidelines; the author sees the reason.',
+      subtitle:
+          'The newest learner posts, as they were written. Hide one when it breaks the Community Guidelines; the author sees the reason.',
       pic: HmPic.meyReading,
       onRefresh: _refresh,
       children: [

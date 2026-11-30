@@ -47,17 +47,22 @@ void main() {
       return h;
     }
 
-    testWidgets('shows a chip for each category that has exams, starting with the first', (
-      tester,
-    ) async {
-      await pumpPicker(tester);
-      expect(find.byKey(const Key('cat-government')), findsOneWidget);
-      expect(find.byKey(const Key('cat-entrance')), findsOneWidget);
-      expect(find.byKey(const Key('cat-professional')), findsOneWidget);
-      expect(find.byKey(const Key('cat-school')), findsNothing, reason: 'no school exam in the catalogue');
-      expect(find.byKey(const Key('track-tnpsc-group-4')), findsOneWidget);
-      expect(find.byKey(const Key('track-neet-ug')), findsNothing);
-    });
+    testWidgets(
+      'shows a chip for each category that has exams, starting with the first',
+      (tester) async {
+        await pumpPicker(tester);
+        expect(find.byKey(const Key('cat-government')), findsOneWidget);
+        expect(find.byKey(const Key('cat-entrance')), findsOneWidget);
+        expect(find.byKey(const Key('cat-professional')), findsOneWidget);
+        expect(
+          find.byKey(const Key('cat-school')),
+          findsNothing,
+          reason: 'no school exam in the catalogue',
+        );
+        expect(find.byKey(const Key('track-tnpsc-group-4')), findsOneWidget);
+        expect(find.byKey(const Key('track-neet-ug')), findsNothing);
+      },
+    );
 
     testWidgets('a category chip switches the exams shown', (tester) async {
       await pumpPicker(tester);
@@ -67,20 +72,21 @@ void main() {
       expect(find.byKey(const Key('track-tnpsc-group-4')), findsNothing);
     });
 
-    testWidgets('search finds an exam in any category by name or body and hides the chips', (
-      tester,
-    ) async {
-      await pumpPicker(tester);
-      await tester.enterText(find.byKey(const Key('track-search')), 'icai');
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('track-ca-foundation')), findsOneWidget);
-      expect(find.byKey(const Key('track-ssc-cgl')), findsNothing);
-      expect(find.byKey(const Key('cat-government')), findsNothing);
+    testWidgets(
+      'search finds an exam in any category by name or body and hides the chips',
+      (tester) async {
+        await pumpPicker(tester);
+        await tester.enterText(find.byKey(const Key('track-search')), 'icai');
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('track-ca-foundation')), findsOneWidget);
+        expect(find.byKey(const Key('track-ssc-cgl')), findsNothing);
+        expect(find.byKey(const Key('cat-government')), findsNothing);
 
-      await tester.enterText(find.byKey(const Key('track-search')), 'zzzz');
-      await tester.pumpAndSettle();
-      expect(find.text('No exam matches. Try another word.'), findsOneWidget);
-    });
+        await tester.enterText(find.byKey(const Key('track-search')), 'zzzz');
+        await tester.pumpAndSettle();
+        expect(find.text('No exam matches. Try another word.'), findsOneWidget);
+      },
+    );
 
     testWidgets('one main exam and at most two others', (tester) async {
       final h = await pumpPicker(tester);
@@ -100,7 +106,10 @@ void main() {
       await tester.tap(find.byKey(const Key('add-ssc-cgl')));
       await tester.pumpAndSettle();
       expect(h.state.otherExams, ['tnpsc-group-2', 'ssc-cgl']);
-      expect(find.text('Main exam: TNPSC Group 4, plus 2 more'), findsOneWidget);
+      expect(
+        find.text('Main exam: TNPSC Group 4, plus 2 more'),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const Key('add-ibps-po')),
         findsNothing,
@@ -165,21 +174,24 @@ void main() {
       return h;
     }
 
-    testWidgets('shows my code and the rules in plain words, Points never money', (
+    testWidgets(
+      'shows my code and the rules in plain words, Points never money',
+      (tester) async {
+        await pumpInvite(tester, referral());
+        expect(find.text('Invite friends'), findsOneWidget);
+        expect(find.text('PRIYA7'), findsOneWidget);
+        expect(find.textContaining('You both get 100 Points'), findsOneWidget);
+        expect(find.textContaining('5 different days'), findsOneWidget);
+        expect(
+          find.text('• Points buy cosmetics; they are never money.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('with no invites it says so and invents nobody', (
       tester,
     ) async {
-      await pumpInvite(tester, referral());
-      expect(find.text('Invite friends'), findsOneWidget);
-      expect(find.text('PRIYA7'), findsOneWidget);
-      expect(find.textContaining('You both get 100 Points'), findsOneWidget);
-      expect(find.textContaining('5 different days'), findsOneWidget);
-      expect(
-        find.text('• Points buy cosmetics; they are never money.'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('with no invites it says so and invents nobody', (tester) async {
       await pumpInvite(tester, referral());
       expect(find.byKey(const Key('invite-empty')), findsOneWidget);
       expect(find.text('No one has used your code yet.'), findsOneWidget);
@@ -196,7 +208,10 @@ void main() {
       await tester.pump();
       expect(h.share.shared, hasLength(1));
       expect(h.share.shared.single, contains('PRIYA7'));
-      expect(h.share.shared.single, contains('https://heymey.app/try?ref=PRIYA7'));
+      expect(
+        h.share.shared.single,
+        contains('https://heymey.app/try?ref=PRIYA7'),
+      );
     });
 
     testWidgets('Copy confirms with a message', (tester) async {
@@ -282,7 +297,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('an empty board says so plainly and shows no one', (tester) async {
+    testWidgets('an empty board says so plainly and shows no one', (
+      tester,
+    ) async {
       await pumpRankings(tester, board());
       expect(find.text('No one is on this board yet.'), findsOneWidget);
       expect(
@@ -297,24 +314,36 @@ void main() {
       await pumpRankings(tester, board());
       await tester.tap(find.text('Points'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('has earned Points in this period yet'), findsOneWidget);
+      expect(
+        find.textContaining('has earned Points in this period yet'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('someone who has not opted in is asked first, with the switch off', (
+    testWidgets(
+      'someone who has not opted in is asked first, with the switch off',
+      (tester) async {
+        await pumpRankings(tester, board(optedIn: false));
+        expect(find.byKey(const Key('rankings-opt-in')), findsOneWidget);
+        final sw = tester.widget<SwitchListTile>(
+          find.byKey(const Key('rankings-opt-in-switch')),
+        );
+        expect(sw.value, isFalse, reason: 'never pre-ticked');
+        expect(find.text('No one is on this board yet.'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a board that cannot be shown explains what to do', (
       tester,
     ) async {
-      await pumpRankings(tester, board(optedIn: false));
-      expect(find.byKey(const Key('rankings-opt-in')), findsOneWidget);
-      final sw = tester.widget<SwitchListTile>(
-        find.byKey(const Key('rankings-opt-in-switch')),
+      await pumpRankings(
+        tester,
+        board(unavailable: 'no_squad', scope: 'squad'),
       );
-      expect(sw.value, isFalse, reason: 'never pre-ticked');
-      expect(find.text('No one is on this board yet.'), findsOneWidget);
-    });
-
-    testWidgets('a board that cannot be shown explains what to do', (tester) async {
-      await pumpRankings(tester, board(unavailable: 'no_squad', scope: 'squad'));
-      expect(find.text('Join a squad to see your squad board.'), findsOneWidget);
+      expect(
+        find.text('Join a squad to see your squad board.'),
+        findsOneWidget,
+      );
       expect(find.text('No one is on this board yet.'), findsNothing);
     });
   });
@@ -329,27 +358,34 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('before the challenge: step 1 open, post and code locked, no code', (
-      tester,
-    ) async {
-      await pumpChecklist(
-        tester,
-        const ExpoChecklist(
-          challengeDone: false,
-          challengeDetail: '',
-          postDone: false,
-          postDetail: '',
-        ),
-      );
-      expect(find.text('Sticker checklist'), findsOneWidget);
-      expect(find.text('0 of 2 steps done'), findsOneWidget);
-      expect(find.text('Pass the Expo Challenge'), findsOneWidget);
-      expect(find.byKey(const Key('checklist-start')), findsOneWidget);
-      expect(find.text('Unlocks after you pass the challenge.'), findsOneWidget);
-      expect(find.byKey(const Key('checklist-post')), findsNothing);
-      expect(find.text('Shows here once both steps are done.'), findsOneWidget);
-      expect(find.byKey(const Key('checklist-code')), findsNothing);
-    });
+    testWidgets(
+      'before the challenge: step 1 open, post and code locked, no code',
+      (tester) async {
+        await pumpChecklist(
+          tester,
+          const ExpoChecklist(
+            challengeDone: false,
+            challengeDetail: '',
+            postDone: false,
+            postDetail: '',
+          ),
+        );
+        expect(find.text('Sticker checklist'), findsOneWidget);
+        expect(find.text('0 of 2 steps done'), findsOneWidget);
+        expect(find.text('Pass the Expo Challenge'), findsOneWidget);
+        expect(find.byKey(const Key('checklist-start')), findsOneWidget);
+        expect(
+          find.text('Unlocks after you pass the challenge.'),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('checklist-post')), findsNothing);
+        expect(
+          find.text('Shows here once both steps are done.'),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('checklist-code')), findsNothing);
+      },
+    );
 
     testWidgets('after passing: step 2 is open and the code still waits', (
       tester,

@@ -17,7 +17,8 @@ String _err(Object e) =>
 /// What each series counts, in plain words.
 const growthHelp = {
   'signups': 'New accounts with an email. Guests are not counted.',
-  'activeLearners': 'Learners who practised, studied a lesson, ran a focus session or started a mock that day. Each counted once.',
+  'activeLearners':
+      'Learners who practised, studied a lesson, ran a focus session or started a mock that day. Each counted once.',
   'posts': 'Posts written in the feed. Reposts are not counted.',
   'comments': 'Comments on feed posts.',
   'focusMinutes': 'Server-checked focus time, by the day the session started.',
@@ -84,7 +85,8 @@ class GrowthScreen extends ConsumerWidget {
     ];
     return DeskPage(
       title: 'Growth',
-      subtitle: 'Real daily counts for the last 30 days, India time. Totals only; no person is named.',
+      subtitle:
+          'Real daily counts for the last 30 days, India time. Totals only; no person is named.',
       pic: HmPic.meyCheer,
       onRefresh: () async => ref.invalidate(deskGrowthProvider),
       stats: [

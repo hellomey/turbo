@@ -46,7 +46,11 @@ final _detail = {
     },
   ],
   'admins': [
-    {'userId': '0193a000-0000-7000-8000-000000000501', 'email': 'ia@anna.test', 'grantedAt': '2026-11-01T00:00:00.000Z'},
+    {
+      'userId': '0193a000-0000-7000-8000-000000000501',
+      'email': 'ia@anna.test',
+      'grantedAt': '2026-11-01T00:00:00.000Z',
+    },
   ],
 };
 
@@ -61,7 +65,17 @@ Future<void> _pump(WidgetTester tester, {required bool isAdmin}) async {
         deskInstitutionsProvider.overrideWith(
           (_) async => {
             'items': [
-              {'id': _id, 'name': 'Anna College', 'type': 'college', 'status': 'active', 'contactName': 'Registrar', 'contactEmail': 'reg@anna.test', 'batches': 1, 'seatsTotal': 50, 'seatsUsed': 2},
+              {
+                'id': _id,
+                'name': 'Anna College',
+                'type': 'college',
+                'status': 'active',
+                'contactName': 'Registrar',
+                'contactEmail': 'reg@anna.test',
+                'batches': 1,
+                'seatsTotal': 50,
+                'seatsUsed': 2,
+              },
             ],
           },
         ),
@@ -77,32 +91,41 @@ Future<void> _pump(WidgetTester tester, {required bool isAdmin}) async {
 }
 
 void main() {
-  test('the Institutions section opens to ADMIN and INSTITUTION_ADMIN only', () {
-    expect(DeskSection.institutions.openTo(['ADMIN']), isTrue);
-    expect(DeskSection.institutions.openTo(['INSTITUTION_ADMIN']), isTrue);
-    expect(DeskSection.institutions.openTo(['SUPPORT_AGENT']), isFalse);
-    expect(DeskSection.institutions.openTo(['FINANCE', 'OPS']), isFalse);
-  });
+  test(
+    'the Institutions section opens to ADMIN and INSTITUTION_ADMIN only',
+    () {
+      expect(DeskSection.institutions.openTo(['ADMIN']), isTrue);
+      expect(DeskSection.institutions.openTo(['INSTITUTION_ADMIN']), isTrue);
+      expect(DeskSection.institutions.openTo(['SUPPORT_AGENT']), isFalse);
+      expect(DeskSection.institutions.openTo(['FINANCE', 'OPS']), isFalse);
+    },
+  );
 
-  testWidgets('an Admin sees the list with New institution, and the plan and admin controls inside', (tester) async {
-    await _pump(tester, isAdmin: true);
-    expect(find.byKey(const Key('inst-new')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('inst-$_id')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('plan-new')), findsOneWidget);
-    expect(find.byKey(const Key('admin-add')), findsOneWidget);
-    expect(find.byKey(const Key('inst-suspend')), findsOneWidget);
-    expect(find.text('ABCD2345'), findsOneWidget);
-  });
+  testWidgets(
+    'an Admin sees the list with New institution, and the plan and admin controls inside',
+    (tester) async {
+      await _pump(tester, isAdmin: true);
+      expect(find.byKey(const Key('inst-new')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('inst-$_id')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('plan-new')), findsOneWidget);
+      expect(find.byKey(const Key('admin-add')), findsOneWidget);
+      expect(find.byKey(const Key('inst-suspend')), findsOneWidget);
+      expect(find.text('ABCD2345'), findsOneWidget);
+    },
+  );
 
-  testWidgets('an institution admin lands on their own institution with no plan, admin or status controls', (tester) async {
-    await _pump(tester, isAdmin: false);
-    expect(find.byKey(const Key('inst-new')), findsNothing);
-    expect(find.byKey(const Key('batches-card')), findsOneWidget);
-    expect(find.byKey(const Key('batch-new')), findsOneWidget);
-    expect(find.byKey(const Key('plan-new')), findsNothing);
-    expect(find.byKey(const Key('admin-add')), findsNothing);
-    expect(find.byKey(const Key('inst-suspend')), findsNothing);
-    expect(find.byKey(const Key('admins-card')), findsNothing);
-  });
+  testWidgets(
+    'an institution admin lands on their own institution with no plan, admin or status controls',
+    (tester) async {
+      await _pump(tester, isAdmin: false);
+      expect(find.byKey(const Key('inst-new')), findsNothing);
+      expect(find.byKey(const Key('batches-card')), findsOneWidget);
+      expect(find.byKey(const Key('batch-new')), findsOneWidget);
+      expect(find.byKey(const Key('plan-new')), findsNothing);
+      expect(find.byKey(const Key('admin-add')), findsNothing);
+      expect(find.byKey(const Key('inst-suspend')), findsNothing);
+      expect(find.byKey(const Key('admins-card')), findsNothing);
+    },
+  );
 }

@@ -49,6 +49,13 @@ SOURCES = (
 ALLOWED_HOSTS = set().union(*(src.hosts for src in SOURCES))
 SEED_PAGES = list(SOURCES[0].seeds)
 MAX_PAGES = 200
+
+
+def source_of(url: str) -> Source | None:
+    """The official source whose website serves `url`, or None for any other host."""
+    host = urlparse(url).netloc.lower()
+    return next((src for src in SOURCES if host in src.hosts), None)
+
 # Site-wide menu PDFs (rules, forms, departmental tests for serving staff) are not exam papers for aspirants.
 SKIP_PATHS = re.compile(
     r"/static_pdf/(document|departmental|halfyearly|governmentusers|mvi_[^/]*|dptpreviousyearquestion)/|/deptl/",

@@ -597,9 +597,8 @@ class HmApi {
       _map(await _get('/v1/me/guardian'));
 
   /// `GET /v1/desk/guardian/{childId}` (contract `DeskGuardianLink`): Support sees the link state.
-  Future<Map<String, dynamic>> deskGuardianLink(String childId) async => _map(
-    await _get('/v1/desk/guardian/${Uri.encodeComponent(childId)}'),
-  );
+  Future<Map<String, dynamic>> deskGuardianLink(String childId) async =>
+      _map(await _get('/v1/desk/guardian/${Uri.encodeComponent(childId)}'));
 
   /// `POST /v1/desk/guardian/{childId}/revoke`: audited with [reason].
   Future<Map<String, dynamic>> deskGuardianRevoke(
@@ -718,11 +717,8 @@ class HmApi {
   }
 
   /// `POST /v1/me/calendar-feed/revoke`: turn the link off.
-  Future<void> revokeCalendarFeed() async => _write(
-    'POST',
-    '/v1/me/calendar-feed/revoke',
-    <String, dynamic>{},
-  );
+  Future<void> revokeCalendarFeed() async =>
+      _write('POST', '/v1/me/calendar-feed/revoke', <String, dynamic>{});
 
   // ------------------------------------------------------------------ institutions (plan v2 Phase 8)
 
@@ -862,22 +858,26 @@ class HmApi {
   );
 
   /// Desk: `POST .../seats/{seatId}/remove`.
-  Future<Map<String, dynamic>> removeDeskSeat(String id, String seatId) async =>
-      _map(
-        await _write(
-          'POST',
-          '/v1/desk/institutions/${Uri.encodeComponent(id)}/seats/${Uri.encodeComponent(seatId)}/remove',
-          null,
-        ),
-      );
+  Future<Map<String, dynamic>> removeDeskSeat(
+    String id,
+    String seatId,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/seats/${Uri.encodeComponent(seatId)}/remove',
+      null,
+    ),
+  );
 
   /// Desk: `GET .../batches/{batchId}/progress` (contract `BatchProgress`): consented learners only.
-  Future<Map<String, dynamic>> deskBatchProgress(String id, String batchId) async =>
-      _map(
-        await _get(
-          '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches/${Uri.encodeComponent(batchId)}/progress',
-        ),
-      );
+  Future<Map<String, dynamic>> deskBatchProgress(
+    String id,
+    String batchId,
+  ) async => _map(
+    await _get(
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/batches/${Uri.encodeComponent(batchId)}/progress',
+    ),
+  );
 
   /// Desk: `GET .../batches/{batchId}/export` (contract `BatchProgressExport`): plain-text CSV.
   Future<Map<String, dynamic>> exportDeskBatchProgress(
