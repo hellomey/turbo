@@ -23,6 +23,9 @@ export const MINOR_BLOCKED_OPERATIONS = {
   createOrder: "no_payments",
   verifyPayment: "no_payments",
   createInvoiceLink: "no_payments",
+  createSubscription: "no_payments",
+  verifySubscription: "no_payments",
+  cancelSubscription: "no_payments",
   // Referrals: no claim and no code to share.
   claimReferral: "no_referrals",
   getMyReferral: "no_referrals",

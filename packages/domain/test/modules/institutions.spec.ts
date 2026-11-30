@@ -78,16 +78,23 @@ class FakeStore implements InstitutionsStore {
   }
   liveInvites = async (ids: string[]) => this.invites.filter((x) => ids.includes(x.batchId) && !x.revokedAt);
   inviteByCode = async (code: string) => this.invites.find((x) => x.code === code) ?? null;
-  async createPlan(p: Omit<PlanRow, "id" | "status"> & { createdBy: string; at: Date }) {
-    const r: PlanRow = { id: this.id("p"), institutionId: p.institutionId, seats: p.seats, startsAt: p.startsAt, endsAt: p.endsAt, pricePaise: p.pricePaise, status: "active", paidVia: p.paidVia, paymentRef: p.paymentRef };
+  async createPlan(p: Omit<PlanRow, "id" | "status"> & { status?: "pending" | "active"; createdBy: string; at: Date }) {
+    const r: PlanRow = { id: this.id("p"), institutionId: p.institutionId, seats: p.seats, startsAt: p.startsAt, endsAt: p.endsAt, pricePaise: p.pricePaise, status: p.status ?? "active", paidVia: p.paidVia, paymentRef: p.paymentRef };
     this.planRows.push(r);
     return r;
   }
   plan = async (id: string) => this.planRows.find((p) => p.id === id) ?? null;
   plans = async (i: string) => this.planRows.filter((p) => p.institutionId === i);
+  planByPaymentRef = async (ref: string) => this.planRows.find((p) => p.paymentRef === ref && p.paidVia === "razorpay") ?? null;
+  async activatePlan(id: string, startsAt: Date, endsAt: Date) {
+    const p = this.planRows.find((x) => x.id === id)!;
+    if (p.status !== "pending") return false;
+    Object.assign(p, { status: "active", startsAt, endsAt });
+    return true;
+  }
   async cancelPlan(id: string) {
     const p = this.planRows.find((x) => x.id === id)!;
-    const was = p.status === "active";
+    const was = p.status !== "cancelled";
     p.status = "cancelled";
     return was;
   }
@@ -137,6 +144,7 @@ function setup(opts: { settings?: Record<string, number> } = {}) {
   const clock = new FakeClock("2026-11-30T06:00:00.000Z"); // Monday, IST morning
   const grants: { userId: string; seatId: string; endsAt: Date }[] = [];
   const revoked: string[] = [];
+  const orders: { userId: string; email: string | null; institutionId: string; amountPaise: number; description: string }[] = [];
   const audit: { actor: { userId: string | null; role: string }; action: string; target: string; before?: unknown; after?: unknown }[] = [];
   const roleCalls: string[] = [];
   const guests = new Set<string>();
@@ -156,6 +164,10 @@ function setup(opts: { settings?: Record<string, number> } = {}) {
         grants.push(g);
       },
       revokeSeat: async (id) => void revoked.push(id),
+      createSeatOrder: async (a) => {
+        orders.push(a);
+        return { orderId: `order_seat_${orders.length}`, productId: "seat_plan", amountPaise: a.amountPaise, currency: "INR" as const, keyId: "rzp_test_x", name: "HeyMey", description: a.description, prefillEmail: a.email };
+      },
     },
     people: {
       account: async (id) => (id.startsWith("x") ? null : { isGuest: guests.has(id) }),
@@ -176,7 +188,7 @@ function setup(opts: { settings?: Record<string, number> } = {}) {
     },
     audit: { record: async (e) => void audit.push(e) },
   });
-  return { api, store, clock, grants, revoked, audit, roleCalls, guests, progress, asked, failGrant: (v: boolean) => (failGrant = v) };
+  return { api, store, clock, grants, revoked, orders, audit, roleCalls, guests, progress, asked, failGrant: (v: boolean) => (failGrant = v) };
 }
 
 /** An institution with one batch and a 2-seat plan, and the batch's invite code. */
@@ -469,5 +481,75 @@ describe("Desk: plans, admins, seats", () => {
     await expect(s.api.createBatch(ADMIN, id, { name: "Bad", examCode: "nope" })).rejects.toMatchObject({ code: "EXAM_NOT_FOUND" });
     await s.api.rotateInvite(ADMIN, id, batchId, 7);
     expect(JSON.stringify(s.audit)).not.toMatch(/CODE\d{4}/);
+  });
+});
+
+describe("seat plan checkout through Razorpay", () => {
+  const priced = { settings: { "institutions.seat_price_paise": 10_000 } };
+
+  it("the amount is seats x months x the Desk seat price; the plan waits pending with no seats", async () => {
+    const s = setup(priced);
+    const { id } = await seeded(s);
+    const r = await s.api.checkoutSeatPlan(IA1, id, { seats: 30, months: 3 });
+    expect(s.orders).toEqual([expect.objectContaining({ userId: IA1.userId, institutionId: id, amountPaise: 900_000, email: "u-ia1@school.test" })]);
+    expect(r.checkout.amountPaise).toBe(900_000);
+    const plan = s.store.planRows.find((p) => p.id === r.planId)!;
+    expect(plan).toMatchObject({ status: "pending", seats: 30, paidVia: "razorpay", paymentRef: r.checkout.orderId, pricePaise: 900_000 });
+    expect(s.audit.some((a) => a.action === "institution.plan_checkout")).toBe(true);
+  });
+
+  it("is off until the founder sets a seat price, and bounded by the online limit", async () => {
+    const off = setup();
+    const a = await seeded(off);
+    await expect(off.api.checkoutSeatPlan(ADMIN, a.id, { seats: 5, months: 1 })).rejects.toMatchObject({ code: "PAYMENTS_NOT_SET_UP" });
+    const s = setup({ settings: { "institutions.seat_price_paise": 10_000, "institutions.max_checkout_paise": 1_000_000 } });
+    const { id } = await seeded(s);
+    await expect(s.api.checkoutSeatPlan(ADMIN, id, { seats: 101, months: 1 })).rejects.toMatchObject({ code: "SEAT_PLAN_INVALID" });
+    await expect(s.api.checkoutSeatPlan(ADMIN, id, { seats: 5, months: 13 })).rejects.toMatchObject({ code: "SEAT_PLAN_INVALID" });
+    await expect(s.api.checkoutSeatPlan(ADMIN, id, { seats: 0, months: 1 })).rejects.toMatchObject({ code: "SEAT_PLAN_INVALID" });
+    expect(s.orders).toHaveLength(0);
+  });
+
+  it("IDOR: an admin of another institution, or a learner, cannot buy for it", async () => {
+    const s = setup(priced);
+    const { id } = await seeded(s);
+    await expect(s.api.checkoutSeatPlan(IA2, id, { seats: 5, months: 1 })).rejects.toMatchObject({ code: "INSTITUTION_NOT_FOUND" });
+    await expect(s.api.checkoutSeatPlan(SUPPORT, id, { seats: 5, months: 1 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await s.api.update(ADMIN, id, { status: "suspended" });
+    await expect(s.api.checkoutSeatPlan(IA1, id, { seats: 5, months: 1 })).rejects.toMatchObject({ code: "INSTITUTION_SUSPENDED" });
+    expect(s.orders).toHaveLength(0);
+  });
+
+  it("payment activates the plan once, from the payment date, and names the institution for the invoice; the buyer gets no Pro", async () => {
+    const s = setup(priced);
+    const { id } = await seeded(s);
+    const r = await s.api.checkoutSeatPlan(IA1, id, { seats: 10, months: 1 });
+    s.clock.advance(DAY);
+    const first = await s.api.activatePaidPlan(r.checkout.orderId);
+    const again = await s.api.activatePaidPlan(r.checkout.orderId);
+    expect(first).toEqual({ title: "Institute seat plan: 10 seats", buyerName: "Anna College" });
+    expect(again).toEqual(first);
+    const plan = s.store.planRows.find((p) => p.id === r.planId)!;
+    expect(plan.status).toBe("active");
+    expect(plan.startsAt).toEqual(s.clock.now());
+    expect(plan.endsAt.getTime() - plan.startsAt.getTime()).toBe(30 * DAY);
+    expect(s.audit.filter((a) => a.action === "institution.plan_paid")).toHaveLength(1);
+    expect(s.grants).toHaveLength(0);
+    expect(await s.api.activatePaidPlan("order_unknown")).toBeNull();
+  });
+
+  it("a refund cancels the plan and ends its seats and their Pro", async () => {
+    const s = setup(priced);
+    const { id, code } = await seeded(s);
+    // Only the bought plan has seats.
+    s.store.planRows[0]!.status = "cancelled";
+    const r = await s.api.checkoutSeatPlan(IA1, id, { seats: 2, months: 1 });
+    await s.api.activatePaidPlan(r.checkout.orderId);
+    await s.api.join("u-learner", joinBody(code));
+    expect(s.grants).toHaveLength(1);
+    await s.api.refundPaidPlan(r.checkout.orderId);
+    await s.api.refundPaidPlan(r.checkout.orderId);
+    expect(s.store.planRows.find((p) => p.id === r.planId)!.status).toBe("cancelled");
+    expect(s.revoked).toEqual([s.grants[0]!.seatId]);
   });
 });

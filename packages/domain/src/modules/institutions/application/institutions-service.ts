@@ -39,7 +39,7 @@ export interface PlanRow {
   startsAt: Date;
   endsAt: Date;
   pricePaise: number;
-  status: "active" | "cancelled";
+  status: "pending" | "active" | "cancelled";
   paidVia: string;
   paymentRef: string | null;
 }
@@ -80,7 +80,11 @@ export interface InstitutionsStore {
   liveInvites(batchIds: string[]): Promise<InviteRow[]>;
   inviteByCode(code: string): Promise<InviteRow | null>;
 
-  createPlan(p: Omit<PlanRow, "id" | "status"> & { createdBy: string; at: Date }): Promise<PlanRow>;
+  createPlan(p: Omit<PlanRow, "id" | "status"> & { status?: "pending" | "active"; createdBy: string; at: Date }): Promise<PlanRow>;
+  /** The plan bought with this Razorpay order (paymentRef), if any. */
+  planByPaymentRef(ref: string): Promise<PlanRow | null>;
+  /** pending -> active with its final dates. False if it was not pending (a repeat). */
+  activatePlan(id: string, startsAt: Date, endsAt: Date): Promise<boolean>;
   plan(id: string): Promise<PlanRow | null>;
   plans(institutionId: string): Promise<PlanRow[]>;
   cancelPlan(id: string, at: Date): Promise<boolean>;
@@ -108,7 +112,12 @@ export interface WeeklyProgress {
 
 export interface InstitutionsDeps {
   store: InstitutionsStore;
-  billing: { grantSeat(g: { userId: string; seatId: string; endsAt: Date }): Promise<void>; revokeSeat(seatId: string): Promise<void> };
+  billing: {
+    grantSeat(g: { userId: string; seatId: string; endsAt: Date }): Promise<void>;
+    revokeSeat(seatId: string): Promise<void>;
+    /** Razorpay order for a seat plan (billing's createSeatOrder). Absent: online purchase is off. */
+    createSeatOrder?(a: { userId: string; email: string | null; institutionId: string; amountPaise: number; description: string }): Promise<SeatCheckout>;
+  };
   people: {
     account(userId: string): Promise<{ isGuest: boolean } | null>;
     /** Display names only. Never email or anything else. */
@@ -368,6 +377,93 @@ export async function cancelSeatPlan(d: InstitutionsDeps, caller: Caller, instit
   for (const s of seats) await endSeatAndRevoke(d, s, "removed", "plan_cancelled", actor.userId);
   await d.audit.record({ actor, action: "institution.plan_cancel", target: `plan:${plan.id}`, after: { institutionId, seatsRemoved: seats.length } });
   return { ok: true as const };
+}
+
+export interface SeatCheckout {
+  orderId: string;
+  productId: string;
+  amountPaise: number;
+  currency: "INR";
+  keyId: string;
+  name: string;
+  description: string;
+  prefillEmail: string | null;
+}
+
+/** Most a single seat-plan checkout may charge, in paise, unless Desk sets `institutions.max_checkout_paise`. */
+const MAX_CHECKOUT_PAISE = 50_000_000;
+
+/**
+ * An institution admin (or ADMIN) buys seats online. The amount is seats x months x `institutions.seat_price_paise` on
+ * the server, never from the client. The plan waits as `pending` (no seats) until billing sees the payment; then
+ * `activatePaidPlan` starts it from the payment date. The buyer gets no Pro: the seats are the institution's.
+ */
+export async function checkoutSeatPlan(d: InstitutionsDeps, caller: Caller, institutionId: string, input: { seats: number; months: number }) {
+  const { institution, actor } = await authorise(d, caller, institutionId, "write");
+  if (!d.billing.createSeatOrder) throw new DomainError("PAYMENTS_NOT_SET_UP");
+  const [each, maxSeats, maxPaise] = await Promise.all([
+    d.settings.int("institutions.seat_price_paise", 0),
+    d.settings.int("institutions.max_seats_per_plan", 10_000),
+    d.settings.int("institutions.max_checkout_paise", MAX_CHECKOUT_PAISE),
+  ]);
+  // No price set: online purchase stays off. The price is the founder's, never guessed.
+  if (each <= 0) throw new DomainError("PAYMENTS_NOT_SET_UP", { reason: "seat price not set" });
+  const { seats, months } = input;
+  if (!Number.isInteger(seats) || seats < 1 || seats > maxSeats || !Number.isInteger(months) || months < 1 || months > 12) throw new DomainError("SEAT_PLAN_INVALID");
+  const amountPaise = each * seats * months;
+  if (!Number.isSafeInteger(amountPaise) || amountPaise > maxPaise) throw new DomainError("SEAT_PLAN_INVALID", { reason: "amount over the online limit" });
+  const email = (await d.people.emails([caller.userId])).get(caller.userId) ?? null;
+  const checkout = await d.billing.createSeatOrder({
+    userId: caller.userId,
+    email,
+    institutionId,
+    amountPaise,
+    description: `${seats} seats for ${months} month${months === 1 ? "" : "s"}, ${institution.name}`.slice(0, 120),
+  });
+  const now = d.clock.now();
+  const plan = await d.store.createPlan({
+    institutionId,
+    seats,
+    startsAt: now,
+    endsAt: new Date(now.getTime() + months * 30 * DAY_MS),
+    pricePaise: amountPaise,
+    paidVia: "razorpay",
+    paymentRef: checkout.orderId,
+    status: "pending",
+    createdBy: caller.userId,
+    at: now,
+  });
+  await d.audit.record({ actor, action: "institution.plan_checkout", target: `plan:${plan.id}`, after: { institutionId, seats, months, amountPaise, orderId: checkout.orderId } });
+  return { planId: plan.id, checkout };
+}
+
+/**
+ * Billing saw the seat-plan order paid: the plan starts now, for the length that was bought. Idempotent: a repeat finds
+ * the plan already active and answers the same, so the invoice repair path still has the institution's name.
+ */
+export async function activatePaidPlan(d: InstitutionsDeps, orderId: string): Promise<{ title: string; buyerName: string } | null> {
+  const plan = await d.store.planByPaymentRef(orderId);
+  if (!plan || plan.paidVia !== "razorpay") return null;
+  const institution = await d.store.institution(plan.institutionId);
+  if (!institution) return null;
+  if (plan.status === "pending") {
+    const now = d.clock.now();
+    const length = plan.endsAt.getTime() - plan.startsAt.getTime();
+    if (await d.store.activatePlan(plan.id, now, new Date(now.getTime() + length))) {
+      await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "institution.plan_paid", target: `plan:${plan.id}`, after: { institutionId: plan.institutionId, seats: plan.seats, orderId } });
+    }
+  }
+  return { title: `Institute seat plan: ${plan.seats} seats`, buyerName: institution.name };
+}
+
+/** The seat-plan payment was refunded: the plan is cancelled and its seats (and their Pro) end. Idempotent. */
+export async function refundPaidPlan(d: InstitutionsDeps, orderId: string): Promise<void> {
+  const plan = await d.store.planByPaymentRef(orderId);
+  if (!plan || plan.paidVia !== "razorpay") return;
+  const seats = await d.store.activeSeatsOfPlan(plan.id);
+  await d.store.cancelPlan(plan.id, d.clock.now());
+  for (const s of seats) await endSeatAndRevoke(d, s, "removed", "plan_cancelled", null);
+  await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "institution.plan_refunded", target: `plan:${plan.id}`, after: { seatsRemoved: seats.length } });
 }
 
 // ---------------------------------------------------------------------------------------------------- admins

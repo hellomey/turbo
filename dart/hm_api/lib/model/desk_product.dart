@@ -21,10 +21,12 @@ class DeskProduct {
     required this.days,
     required this.sparks,
     required this.badge,
+    required this.recurring,
     required this.active,
     required this.sortOrder,
     required this.updatedBy,
     required this.updatedAt,
+    required this.razorpayPlanId,
   });
 
   String id;
@@ -43,6 +45,8 @@ class DeskProduct {
 
   String badge;
 
+  bool recurring;
+
   bool active;
 
   int sortOrder;
@@ -50,6 +54,8 @@ class DeskProduct {
   String? updatedBy;
 
   DateTime? updatedAt;
+
+  String? razorpayPlanId;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is DeskProduct &&
@@ -61,10 +67,12 @@ class DeskProduct {
     other.days == days &&
     other.sparks == sparks &&
     other.badge == badge &&
+    other.recurring == recurring &&
     other.active == active &&
     other.sortOrder == sortOrder &&
     other.updatedBy == updatedBy &&
-    other.updatedAt == updatedAt;
+    other.updatedAt == updatedAt &&
+    other.razorpayPlanId == razorpayPlanId;
 
   @override
   int get hashCode =>
@@ -77,13 +85,15 @@ class DeskProduct {
     (days.hashCode) +
     (sparks.hashCode) +
     (badge.hashCode) +
+    (recurring.hashCode) +
     (active.hashCode) +
     (sortOrder.hashCode) +
     (updatedBy == null ? 0 : updatedBy!.hashCode) +
-    (updatedAt == null ? 0 : updatedAt!.hashCode);
+    (updatedAt == null ? 0 : updatedAt!.hashCode) +
+    (razorpayPlanId == null ? 0 : razorpayPlanId!.hashCode);
 
   @override
-  String toString() => 'DeskProduct[id=$id, kind=$kind, title=$title, description=$description, pricePaise=$pricePaise, days=$days, sparks=$sparks, badge=$badge, active=$active, sortOrder=$sortOrder, updatedBy=$updatedBy, updatedAt=$updatedAt]';
+  String toString() => 'DeskProduct[id=$id, kind=$kind, title=$title, description=$description, pricePaise=$pricePaise, days=$days, sparks=$sparks, badge=$badge, recurring=$recurring, active=$active, sortOrder=$sortOrder, updatedBy=$updatedBy, updatedAt=$updatedAt, razorpayPlanId=$razorpayPlanId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -95,6 +105,7 @@ class DeskProduct {
       json[r'days'] = this.days;
       json[r'sparks'] = this.sparks;
       json[r'badge'] = this.badge;
+      json[r'recurring'] = this.recurring;
       json[r'active'] = this.active;
       json[r'sortOrder'] = this.sortOrder;
     if (this.updatedBy != null) {
@@ -106,6 +117,11 @@ class DeskProduct {
       json[r'updatedAt'] = this.updatedAt!.toUtc().toIso8601String();
     } else {
       json[r'updatedAt'] = null;
+    }
+    if (this.razorpayPlanId != null) {
+      json[r'razorpayPlanId'] = this.razorpayPlanId;
+    } else {
+      json[r'razorpayPlanId'] = null;
     }
     return json;
   }
@@ -133,6 +149,7 @@ class DeskProduct {
         assert(json[r'days'] != null, 'Required key "DeskProduct[days]" has a null value in JSON.');
         assert(json[r'sparks'] != null, 'Required key "DeskProduct[sparks]" has a null value in JSON.');
         assert(json[r'badge'] != null, 'Required key "DeskProduct[badge]" has a null value in JSON.');
+        assert(json[r'recurring'] != null, 'Required key "DeskProduct[recurring]" has a null value in JSON.');
         assert(json[r'active'] != null, 'Required key "DeskProduct[active]" has a null value in JSON.');
         assert(json[r'sortOrder'] != null, 'Required key "DeskProduct[sortOrder]" has a null value in JSON.');
         return true;
@@ -147,10 +164,12 @@ class DeskProduct {
         days: mapValueOfType<int>(json, r'days')!,
         sparks: mapValueOfType<int>(json, r'sparks')!,
         badge: mapValueOfType<String>(json, r'badge')!,
+        recurring: mapValueOfType<bool>(json, r'recurring')!,
         active: mapValueOfType<bool>(json, r'active')!,
         sortOrder: mapValueOfType<int>(json, r'sortOrder')!,
         updatedBy: mapValueOfType<String>(json, r'updatedBy'),
         updatedAt: mapDateTime(json, r'updatedAt', r''),
+        razorpayPlanId: mapValueOfType<String>(json, r'razorpayPlanId'),
       );
     }
     return null;
@@ -206,10 +225,12 @@ class DeskProduct {
     'days',
     'sparks',
     'badge',
+    'recurring',
     'active',
     'sortOrder',
     'updatedBy',
     'updatedAt',
+    'razorpayPlanId',
   };
 }
 
@@ -229,12 +250,16 @@ class DeskProductKindEnum {
   static const pro = DeskProductKindEnum._(r'pro');
   static const examPass = DeskProductKindEnum._(r'exam_pass');
   static const sparks = DeskProductKindEnum._(r'sparks');
+  static const proSub = DeskProductKindEnum._(r'pro_sub');
+  static const trackAddon = DeskProductKindEnum._(r'track_addon');
 
   /// List of all possible values in this [enum][DeskProductKindEnum].
   static const values = <DeskProductKindEnum>[
     pro,
     examPass,
     sparks,
+    proSub,
+    trackAddon,
   ];
 
   static DeskProductKindEnum? fromJson(dynamic value) => DeskProductKindEnumTypeTransformer().decode(value);
@@ -276,6 +301,8 @@ class DeskProductKindEnumTypeTransformer {
         case r'pro': return DeskProductKindEnum.pro;
         case r'exam_pass': return DeskProductKindEnum.examPass;
         case r'sparks': return DeskProductKindEnum.sparks;
+        case r'pro_sub': return DeskProductKindEnum.proSub;
+        case r'track_addon': return DeskProductKindEnum.trackAddon;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

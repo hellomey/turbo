@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req, Res } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
-import { CreateOrderBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, UpdateProductBody, VerifyPaymentBody, z } from "@heymey/contracts";
+import { CreateOrderBody, CreateSubscriptionBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, UpdateProductBody, VerifyPaymentBody, z } from "@heymey/contracts";
 import type { BillingApi } from "@heymey/domain/modules/billing";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import { DomainError } from "@heymey/domain/shared";
@@ -41,6 +41,29 @@ export class BillingController {
     const { userId } = requireAuth(req);
     const b = parse(VerifyPaymentBody, body);
     return this.billing.verify(userId, parse(OrderId, orderId), b.paymentId, b.signature);
+  }
+
+  /** UPI Autopay: amount from the server's product, never the app. Minors are refused by PlatformGuard. */
+  @Post("v1/billing/subscriptions")
+  @HttpCode(200)
+  async createSubscription(@Req() req: HmRequest, @Body() body: unknown) {
+    const { userId } = requireAuth(req);
+    const me = await this.users.getMe(userId);
+    return this.billing.createSubscription({ userId, email: me.email, isGuest: me.isGuest }, parse(CreateSubscriptionBody, body).productId);
+  }
+
+  @Post("v1/billing/subscriptions/:id/verify")
+  @HttpCode(200)
+  verifySubscription(@Req() req: HmRequest, @Param("id") id: string, @Body() body: unknown) {
+    const { userId } = requireAuth(req);
+    const b = parse(VerifyPaymentBody, body);
+    return this.billing.verifySubscription(userId, parse(z.uuid(), id), b.paymentId, b.signature);
+  }
+
+  @Post("v1/billing/subscriptions/:id/cancel")
+  @HttpCode(200)
+  cancelSubscription(@Req() req: HmRequest, @Param("id") id: string) {
+    return this.billing.cancelSubscription(requireAuth(req).userId, parse(z.uuid(), id));
   }
 
   @Post("v1/webhooks/razorpay")

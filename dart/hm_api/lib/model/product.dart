@@ -21,6 +21,7 @@ class Product {
     required this.days,
     required this.sparks,
     required this.badge,
+    required this.recurring,
   });
 
   String id;
@@ -39,6 +40,8 @@ class Product {
 
   String? badge;
 
+  bool recurring;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is Product &&
     other.id == id &&
@@ -48,7 +51,8 @@ class Product {
     other.pricePaise == pricePaise &&
     other.days == days &&
     other.sparks == sparks &&
-    other.badge == badge;
+    other.badge == badge &&
+    other.recurring == recurring;
 
   @override
   int get hashCode =>
@@ -60,10 +64,11 @@ class Product {
     (pricePaise.hashCode) +
     (days == null ? 0 : days!.hashCode) +
     (sparks == null ? 0 : sparks!.hashCode) +
-    (badge == null ? 0 : badge!.hashCode);
+    (badge == null ? 0 : badge!.hashCode) +
+    (recurring.hashCode);
 
   @override
-  String toString() => 'Product[id=$id, kind=$kind, title=$title, description=$description, pricePaise=$pricePaise, days=$days, sparks=$sparks, badge=$badge]';
+  String toString() => 'Product[id=$id, kind=$kind, title=$title, description=$description, pricePaise=$pricePaise, days=$days, sparks=$sparks, badge=$badge, recurring=$recurring]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -87,6 +92,7 @@ class Product {
     } else {
       json[r'badge'] = null;
     }
+      json[r'recurring'] = this.recurring;
     return json;
   }
 
@@ -110,6 +116,7 @@ class Product {
         assert(json[r'title'] != null, 'Required key "Product[title]" has a null value in JSON.');
         assert(json[r'description'] != null, 'Required key "Product[description]" has a null value in JSON.');
         assert(json[r'pricePaise'] != null, 'Required key "Product[pricePaise]" has a null value in JSON.');
+        assert(json[r'recurring'] != null, 'Required key "Product[recurring]" has a null value in JSON.');
         return true;
       }());
 
@@ -122,6 +129,7 @@ class Product {
         days: mapValueOfType<int>(json, r'days'),
         sparks: mapValueOfType<int>(json, r'sparks'),
         badge: mapValueOfType<String>(json, r'badge'),
+        recurring: mapValueOfType<bool>(json, r'recurring')!,
       );
     }
     return null;
@@ -177,6 +185,7 @@ class Product {
     'days',
     'sparks',
     'badge',
+    'recurring',
   };
 }
 
@@ -196,12 +205,16 @@ class ProductKindEnum {
   static const pro = ProductKindEnum._(r'pro');
   static const examPass = ProductKindEnum._(r'exam_pass');
   static const sparks = ProductKindEnum._(r'sparks');
+  static const proSub = ProductKindEnum._(r'pro_sub');
+  static const trackAddon = ProductKindEnum._(r'track_addon');
 
   /// List of all possible values in this [enum][ProductKindEnum].
   static const values = <ProductKindEnum>[
     pro,
     examPass,
     sparks,
+    proSub,
+    trackAddon,
   ];
 
   static ProductKindEnum? fromJson(dynamic value) => ProductKindEnumTypeTransformer().decode(value);
@@ -243,6 +256,8 @@ class ProductKindEnumTypeTransformer {
         case r'pro': return ProductKindEnum.pro;
         case r'exam_pass': return ProductKindEnum.examPass;
         case r'sparks': return ProductKindEnum.sparks;
+        case r'pro_sub': return ProductKindEnum.proSub;
+        case r'track_addon': return ProductKindEnum.trackAddon;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

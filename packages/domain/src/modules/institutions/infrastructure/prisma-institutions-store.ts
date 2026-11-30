@@ -107,11 +107,19 @@ export class PrismaInstitutionsStore implements InstitutionsStore {
     const r = await this.prisma.seatPlan.findUnique({ where: { id } });
     return r ? plan(r) : null;
   }
+  async planByPaymentRef(ref: string) {
+    const r = await this.prisma.seatPlan.findFirst({ where: { paymentRef: ref, paidVia: "razorpay" } });
+    return r ? plan(r) : null;
+  }
+  async activatePlan(id: string, startsAt: Date, endsAt: Date) {
+    const r = await this.prisma.seatPlan.updateMany({ where: { id, status: "pending" }, data: { status: "active", startsAt, endsAt } });
+    return r.count > 0;
+  }
   async plans(institutionId: string) {
     return (await this.prisma.seatPlan.findMany({ where: { institutionId }, orderBy: [{ startsAt: "desc" }, { id: "asc" }] })).map(plan);
   }
   async cancelPlan(id: string, at: Date) {
-    const r = await this.prisma.seatPlan.updateMany({ where: { id, status: "active" }, data: { status: "cancelled", cancelledAt: at } });
+    const r = await this.prisma.seatPlan.updateMany({ where: { id, status: { in: ["active", "pending"] } }, data: { status: "cancelled", cancelledAt: at } });
     return r.count > 0;
   }
 

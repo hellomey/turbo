@@ -57,6 +57,10 @@ export interface DeletionSweepDeps {
   sessions: { revokeAllForUser(userId: string, reason: "deleted", actor: Actor): Promise<number> };
   otps: { purgeOtpCodesFor(email: string): Promise<number> };
   notifications: { forgetUser(userId: string): Promise<number> };
+  /** Ends the learner's institute seat (and its Pro) and with it the consent to share progress. */
+  institutions: { eraseLearner(userId: string): Promise<void> };
+  /** Stops every UPI Autopay mandate, so a deleted account is never charged again. */
+  billing: { cancelAllSubscriptions(userId: string): Promise<number> };
   outOfTime: () => boolean;
 }
 
@@ -70,7 +74,7 @@ const ERASE_BATCH = 500;
  * `users.deletion` processor.
  */
 export async function deletionSweep(d: DeletionSweepDeps): Promise<{ done: boolean; counts: Record<string, number> }> {
-  const counts = { inactiveGuestsScheduled: 0, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0 };
+  const counts = { inactiveGuestsScheduled: 0, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0 };
   counts.inactiveGuestsScheduled = await d.users.scheduleInactiveGuestErasure();
   let done = false;
   while (!done) {
@@ -78,6 +82,9 @@ export async function deletionSweep(d: DeletionSweepDeps): Promise<{ done: boole
     const ids = await d.users.eraseDueAccounts({
       beforeErase: async (user) => {
         if (user.email) counts.otpRowsPurged += await d.otps.purgeOtpCodesFor(user.email);
+        // Before the account goes: no seat, no shared progress, no further debits.
+        await d.institutions.eraseLearner(user.id);
+        counts.mandatesCancelled += await d.billing.cancelAllSubscriptions(user.id);
       },
     });
     for (const id of ids) {

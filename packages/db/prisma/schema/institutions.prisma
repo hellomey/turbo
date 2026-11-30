@@ -18,6 +18,7 @@ enum InstitutionStatus {
 }
 
 enum SeatPlanStatus {
+  pending // bought through Razorpay, waiting for the payment; gives no seats
   active
   cancelled
 }

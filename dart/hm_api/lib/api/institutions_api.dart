@@ -143,6 +143,69 @@ class InstitutionsApi {
     return null;
   }
 
+  /// INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SeatPlanCheckoutBody] seatPlanCheckoutBody:
+  Future<Response> checkoutSeatPlanWithHttpInfo(String institutionId, String idempotencyKey, { SeatPlanCheckoutBody? seatPlanCheckoutBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/institutes/{institutionId}/seat-plans/checkout'
+      .replaceAll('{institutionId}', institutionId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = seatPlanCheckoutBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SeatPlanCheckoutBody] seatPlanCheckoutBody:
+  Future<SeatPlanCheckout?> checkoutSeatPlan(String institutionId, String idempotencyKey, { SeatPlanCheckoutBody? seatPlanCheckoutBody, }) async {
+    final response = await checkoutSeatPlanWithHttpInfo(institutionId, idempotencyKey,  seatPlanCheckoutBody: seatPlanCheckoutBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeatPlanCheckout',) as SeatPlanCheckout;
+    
+    }
+    return null;
+  }
+
   /// Create a batch with its first invite code. ADMIN, or an INSTITUTION_ADMIN of this institution. Audited.
   ///
   /// Note: This method returns the HTTP [Response].

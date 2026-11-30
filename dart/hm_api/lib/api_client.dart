@@ -212,6 +212,8 @@ class ApiClient {
           return AuditEntryView.fromJson(value);
         case 'AuditPage':
           return AuditPage.fromJson(value);
+        case 'AutopayView':
+          return AutopayView.fromJson(value);
         case 'BatchProgress':
           return BatchProgress.fromJson(value);
         case 'BatchProgressExport':
@@ -300,6 +302,8 @@ class ApiClient {
           return CreateSeatPlanBody.fromJson(value);
         case 'CreateSquadBody':
           return CreateSquadBody.fromJson(value);
+        case 'CreateSubscriptionBody':
+          return CreateSubscriptionBody.fromJson(value);
         case 'CurrentFocus':
           return CurrentFocus.fromJson(value);
         case 'DailySpinResult':
@@ -948,6 +952,12 @@ class ApiClient {
           return SavedReply.fromJson(value);
         case 'SearchResult':
           return SearchResult.fromJson(value);
+        case 'SeatPlanCheckout':
+          return SeatPlanCheckout.fromJson(value);
+        case 'SeatPlanCheckoutBody':
+          return SeatPlanCheckoutBody.fromJson(value);
+        case 'SeatPlanCheckoutCheckout':
+          return SeatPlanCheckoutCheckout.fromJson(value);
         case 'SeatPlanRow':
           return SeatPlanRow.fromJson(value);
         case 'SeatPlanStatus':
@@ -1084,6 +1094,10 @@ class ApiClient {
           return SubmitExpoChallengeBody.fromJson(value);
         case 'SubmitExpoChallengeBodyAnswersInner':
           return SubmitExpoChallengeBodyAnswersInner.fromJson(value);
+        case 'SubscriptionCheckout':
+          return SubscriptionCheckout.fromJson(value);
+        case 'SubscriptionVerifyResult':
+          return SubscriptionVerifyResult.fromJson(value);
         case 'SundayReport':
           return SundayReport.fromJson(value);
         case 'SundayReportPage':

@@ -7,6 +7,7 @@ import {
   InstituteCodeBody,
   JoinInstituteBody,
   RotateInviteBody,
+  SeatPlanCheckoutBody,
   UpdateBatchBody,
   UpdateInstitutionBody,
   z,
@@ -96,6 +97,13 @@ export class InstitutionsController {
   @HttpCode(200)
   rotate(@Req() req: HmRequest, @Param("institutionId") id: string, @Param("batchId") batchId: string, @Body() body: unknown) {
     return this.institutions.rotateInvite(this.caller(req), parse(Id, id), parse(Id, batchId), parse(RotateInviteBody, body ?? {}).expiresInDays);
+  }
+
+  /** Online seat purchase. Scope (this institution only) and the amount are decided in the module, never here. */
+  @Post("v1/institutes/:institutionId/seat-plans/checkout")
+  @HttpCode(200)
+  checkoutPlan(@Req() req: HmRequest, @Param("institutionId") id: string, @Body() body: unknown) {
+    return this.institutions.checkoutSeatPlan(this.caller(req), parse(Id, id), parse(SeatPlanCheckoutBody, body));
   }
 
   @Post("v1/desk/institutions/:institutionId/seat-plans")

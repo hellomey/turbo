@@ -279,6 +279,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const ROOM_SIGNAL_TOO_LARGE = ErrorEnvelopeErrorCodeEnum._(r'ROOM_SIGNAL_TOO_LARGE');
   static const ROOM_SIGNAL_RATE = ErrorEnvelopeErrorCodeEnum._(r'ROOM_SIGNAL_RATE');
   static const CALENDAR_FEED_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CALENDAR_FEED_NOT_FOUND');
+  static const SUBSCRIPTION_EXISTS = ErrorEnvelopeErrorCodeEnum._(r'SUBSCRIPTION_EXISTS');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -424,6 +425,7 @@ class ErrorEnvelopeErrorCodeEnum {
     ROOM_SIGNAL_TOO_LARGE,
     ROOM_SIGNAL_RATE,
     CALENDAR_FEED_NOT_FOUND,
+    SUBSCRIPTION_EXISTS,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -604,6 +606,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'ROOM_SIGNAL_TOO_LARGE': return ErrorEnvelopeErrorCodeEnum.ROOM_SIGNAL_TOO_LARGE;
         case r'ROOM_SIGNAL_RATE': return ErrorEnvelopeErrorCodeEnum.ROOM_SIGNAL_RATE;
         case r'CALENDAR_FEED_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CALENDAR_FEED_NOT_FOUND;
+        case r'SUBSCRIPTION_EXISTS': return ErrorEnvelopeErrorCodeEnum.SUBSCRIPTION_EXISTS;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

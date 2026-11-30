@@ -18,6 +18,7 @@ export const JOB_NAMES = [
   "study-reminders",
   "payments-reconcile",
   "deletion-sweep",
+  "institutions-sweep",
 ] as const;
 export const JobName = z.enum(JOB_NAMES);
 

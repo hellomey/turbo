@@ -85,11 +85,11 @@ export class PrismaBillingStore implements BillingStore {
   }
 
   async entitlementsOf(userId: string): Promise<EntitlementRow[]> {
-    const rows = await this.prisma.entitlement.findMany({ where: { userId, kind: { in: ["pro", "exam_pass"] } } });
-    return rows.map((e) => ({ kind: e.kind as "pro" | "exam_pass", startsAt: e.startsAt, endsAt: e.endsAt, revokedAt: e.revokedAt, source: e.source }));
+    const rows = await this.prisma.entitlement.findMany({ where: { userId, kind: { in: ["pro", "exam_pass", "track_addon"] } } });
+    return rows.map((e) => ({ kind: e.kind as EntitlementRow["kind"], startsAt: e.startsAt, endsAt: e.endsAt, revokedAt: e.revokedAt, source: e.source }));
   }
 
-  async addEntitlement(e: { userId: string; kind: "pro" | "exam_pass"; startsAt: Date; endsAt: Date; source: string }) {
+  async addEntitlement(e: { userId: string; kind: EntitlementRow["kind"]; startsAt: Date; endsAt: Date; source: string }) {
     await this.prisma.entitlement.create({ data: e });
   }
 

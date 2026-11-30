@@ -48,7 +48,8 @@ class PlansCard extends ConsumerWidget {
                   title: Text('${p['title']}'),
                   subtitle: Text(
                     '${p['id']} · '
-                    '${p['active'] == true ? 'on sale' : 'switched off'}',
+                    '${p['active'] == true ? 'on sale' : 'switched off'}'
+                    '${p['recurring'] == true ? ' · auto-renew · Razorpay plan: ${p['razorpayPlanId'] ?? 'created on first sale'}' : ''}',
                   ),
                   trailing: Text(_rupees((p['pricePaise'] as num?) ?? 0)),
                   onTap: isAdmin

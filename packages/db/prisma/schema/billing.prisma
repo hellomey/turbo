@@ -5,6 +5,7 @@ enum EntitlementKind {
   pro
   exam_pass
   season_pass
+  track_addon // Pro-level features on the 2nd and 3rd track (multi-track add-on)
 }
 
 enum PurchaseStore {
@@ -47,7 +48,7 @@ model Entitlement {
 /// Orders always take the amount from this row, never from the app.
 model Product {
   id          String    @id // product code, e.g. "pro_1m"
-  kind        String // pro | exam_pass | sparks
+  kind        String // pro | exam_pass | sparks | pro_sub | track_addon
   title       String
   description String
   pricePaise  Int // integer paise, 18% GST included
@@ -58,6 +59,29 @@ model Product {
   sortOrder   Int       @default(0)
   updatedBy   String?   @db.Uuid
   updatedAt   DateTime? @default(now())
+  /// Razorpay plan of a recurring product (pro_sub, track_addon), created through the Plans API on first use.
+  /// Cleared when the price changes, because a Razorpay plan's amount can never change.
+  razorpayPlanId String?
+}
+
+/// A UPI Autopay or card mandate subscription at Razorpay (plan v2 §7). The webhook is the source of truth. Each successful
+/// charge is a Purchase (storeTxnId "sub:<paymentId>") that adds the product's days of access exactly once.
+model Subscription {
+  id                     String    @id @default(uuid(7)) @db.Uuid
+  userId                 String    @db.Uuid
+  productId              String
+  razorpaySubscriptionId String    @unique
+  /// created | authenticated | active | pending | halted | cancelled | completed | expired | paused
+  status                 String
+  amountPaise            Int // per charge, GST included, copied from the product when the subscription was made
+  currentPeriodEnd       DateTime?
+  nextChargeAt           DateTime?
+  cancelAtCycleEnd       Boolean   @default(false)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @default(now())
+
+  @@index([userId])
+  @@index([status, updatedAt])
 }
 
 // To model later: Refund, Gift, RazorpayOrder.

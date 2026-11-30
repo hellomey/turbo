@@ -9,8 +9,9 @@ class _NativeCheckout implements CheckoutPort {
   @override
   Future<CheckoutSuccess> pay({
     required String keyId,
-    required String orderId,
-    required int amountPaise,
+    String? orderId,
+    String? subscriptionId,
+    int? amountPaise,
     required String name,
     required String description,
     String? email,
@@ -27,7 +28,8 @@ class _NativeCheckout implements CheckoutPort {
         } else {
           done.complete(
             CheckoutSuccess(
-              orderId: r.orderId ?? orderId,
+              orderId: subscriptionId == null ? (r.orderId ?? orderId) : null,
+              subscriptionId: subscriptionId,
               paymentId: id,
               signature: sig,
             ),
@@ -44,8 +46,9 @@ class _NativeCheckout implements CheckoutPort {
       });
     rp.open({
       'key': keyId,
-      'order_id': orderId,
-      'amount': amountPaise,
+      'order_id': ?orderId,
+      'subscription_id': ?subscriptionId,
+      'amount': ?amountPaise,
       'currency': 'INR',
       'name': name,
       'description': description,

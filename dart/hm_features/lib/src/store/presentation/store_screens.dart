@@ -55,7 +55,10 @@ class _StoreBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
-    final pro = catalogue.products.where((x) => x.isPro).toList();
+    final pro = catalogue.products
+        .where((x) => x.isPro && !x.recurring)
+        .toList();
+    final renewing = catalogue.products.where((x) => x.recurring).toList();
     final sparks = catalogue.products.where((x) => x.kind == 'sparks').toList();
     final buying = ref.watch(buyControllerProvider);
     return ListView(
@@ -80,13 +83,16 @@ class _StoreBody extends ConsumerWidget {
           ),
         _ProHero(subscription: subscription),
         const SizedBox(height: HmSpace.lg),
-        Text('Choose a plan', style: text.titleLarge),
-        const SizedBox(height: HmSpace.xs),
-        Text(
-          'Pay once. Nothing renews on its own, so there is nothing to cancel.',
-          style: text.bodyMedium?.copyWith(color: p.textMuted),
-        ),
-        const SizedBox(height: HmSpace.md),
+        if (pro.isNotEmpty) ...[
+          Text('Choose a plan', style: text.titleLarge),
+          const SizedBox(height: HmSpace.xs),
+          Text(
+            'Pay once. These never renew on their own, so there is nothing '
+            'to cancel.',
+            style: text.bodyMedium?.copyWith(color: p.textMuted),
+          ),
+          const SizedBox(height: HmSpace.md),
+        ],
         for (final product in pro) ...[
           _PlanTile(
             product: product,
@@ -94,6 +100,26 @@ class _StoreBody extends ConsumerWidget {
             enabled: buying == null,
           ),
           const SizedBox(height: HmSpace.sm),
+        ],
+        if (renewing.isNotEmpty) ...[
+          const SizedBox(height: HmSpace.lg),
+          Text('Or auto-renew', style: text.titleLarge),
+          const SizedBox(height: HmSpace.xs),
+          Text(
+            'Renews by UPI Autopay or card until you stop it. Your bank sends '
+            'a notice before each charge. Stop any time in Plan and receipts; '
+            'the time you paid for stays.',
+            style: text.bodyMedium?.copyWith(color: p.textMuted),
+          ),
+          const SizedBox(height: HmSpace.md),
+          for (final product in renewing) ...[
+            _PlanTile(
+              product: product,
+              busy: buying == product.id,
+              enabled: buying == null,
+            ),
+            const SizedBox(height: HmSpace.sm),
+          ],
         ],
         const SizedBox(height: HmSpace.lg),
         Row(
@@ -214,16 +240,31 @@ Future<void> _buy(
   WidgetRef ref,
   ProductView product,
 ) async {
-  final outcome = await ref.read(buyControllerProvider.notifier).buy(product);
+  final outcome = await ref
+      .read(buyControllerProvider.notifier)
+      .buy(
+        product,
+        confirmMandate: (terms) async {
+          if (!context.mounted) return false;
+          final agreed = await showDialog<bool>(
+            context: context,
+            builder: (_) => _MandateDialog(terms: terms),
+          );
+          return agreed ?? false;
+        },
+      );
   if (!context.mounted) return;
   switch (outcome) {
-    case BuyPaid(:final subscription):
+    case BuyPaid(:final subscription, :final processing):
       await HapticFeedback.heavyImpact();
       if (!context.mounted) return;
       await showDialog<void>(
         context: context,
-        builder: (_) =>
-            _PaidDialog(product: product, subscription: subscription),
+        builder: (_) => _PaidDialog(
+          product: product,
+          subscription: subscription,
+          processing: processing,
+        ),
       );
     case BuyCancelled(:final message):
       if (message != null && message.isNotEmpty) {
@@ -351,15 +392,42 @@ class _SparksTile extends ConsumerWidget {
 }
 
 class _PaidDialog extends StatelessWidget {
-  const _PaidDialog({required this.product, required this.subscription});
+  const _PaidDialog({
+    required this.product,
+    required this.subscription,
+    this.processing = false,
+  });
 
   final ProductView product;
   final SubscriptionView subscription;
+  final bool processing;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final until = subscription.proUntil;
+    final (title, body) = switch (product) {
+      _ when processing => (
+        'Auto-renew is set up',
+        'Razorpay is confirming the first payment. It shows in Plan and '
+            'receipts within a few minutes.',
+      ),
+      ProductView(kind: 'track_addon') => (
+        'Extra tracks are on',
+        'Pro features now cover your other tracks too. Your receipt is in '
+            'Receipts.',
+      ),
+      ProductView(isPro: true) when until != null => (
+        'Pro is on',
+        'Enjoy everything in Pro until ${_date(until)}. Your receipt is in '
+            'Receipts.',
+      ),
+      _ => (
+        '${product.sparks} Sparks added',
+        'Your balance is ${subscription.sparks} Sparks. Your receipt is in '
+            'Receipts.',
+      ),
+    };
     return Dialog(
       child: Padding(
         padding: const EdgeInsets.all(HmSpace.lg),
@@ -369,20 +437,12 @@ class _PaidDialog extends StatelessWidget {
             const HmMey(HmPic.meyWow, size: 140),
             const SizedBox(height: HmSpace.md),
             Text(
-              product.isPro ? 'Pro is on' : '${product.sparks} Sparks added',
+              title,
               style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: HmSpace.xs),
-            Text(
-              product.isPro && until != null
-                  ? 'Enjoy everything in Pro until ${_date(until)}. Your receipt '
-                        'is in Receipts.'
-                  : 'Your balance is ${subscription.sparks} Sparks. Your receipt '
-                        'is in Receipts.',
-              textAlign: TextAlign.center,
-              style: text.bodyMedium,
-            ),
+            Text(body, textAlign: TextAlign.center, style: text.bodyMedium),
             const SizedBox(height: HmSpace.lg),
             HmChunkyButton(
               label: 'Back to studying',
@@ -390,6 +450,157 @@ class _PaidDialog extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The e-mandate terms from the server, shown before Checkout opens. "Not now" is as easy as agreeing.
+class _MandateDialog extends StatelessWidget {
+  const _MandateDialog({required this.terms});
+
+  final String terms;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return AlertDialog(
+      title: const Text('Auto-renew terms'),
+      content: SingleChildScrollView(
+        child: Text(
+          terms,
+          key: const Key('mandate-terms'),
+          style: text.bodyMedium,
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('mandate-not-now'),
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Not now'),
+        ),
+        FilledButton(
+          key: const Key('mandate-agree'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Agree and continue'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Auto-renewing plans on Plan and receipts: next charge, the pre-debit notice and a one-tap "Stop auto-renew".
+class _AutopaySection extends ConsumerWidget {
+  const _AutopaySection({required this.subscription});
+
+  final SubscriptionView subscription;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final p = context.hm;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Auto-renew', style: text.titleLarge),
+        const SizedBox(height: HmSpace.sm),
+        for (final a in subscription.autopay)
+          Padding(
+            padding: const EdgeInsets.only(bottom: HmSpace.sm),
+            child: HmCard(
+              key: Key('autopay-${a.id}'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          a.title,
+                          style: text.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      Text(rupees(a.amountPaise), style: text.titleMedium),
+                    ],
+                  ),
+                  const SizedBox(height: HmSpace.xs),
+                  Text(_autopayLine(a), style: text.bodyMedium),
+                  if (a.canCancel) ...[
+                    const SizedBox(height: HmSpace.sm),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton(
+                        key: Key('stop-autopay-${a.id}'),
+                        onPressed: () => _stop(context, ref, a),
+                        child: const Text('Stop auto-renew'),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        if (subscription.preDebitNotice.isNotEmpty)
+          Text(
+            subscription.preDebitNotice,
+            style: text.bodySmall?.copyWith(color: p.textMuted),
+          ),
+      ],
+    );
+  }
+
+  static String _autopayLine(AutopayView a) {
+    final next = a.nextChargeAt;
+    final end = a.currentPeriodEnd;
+    return switch (a.status) {
+      'active' || 'authenticated' when next != null =>
+        'Next charge ${rupees(a.amountPaise)} on ${_date(next)}.',
+      'halted' || 'pending' =>
+        'The last charge did not go through. Razorpay will try again; you '
+            'can also stop auto-renew.',
+      'cancelled' || 'completed' || 'expired' => 'Auto-renew has ended.',
+      _ when a.cancelAtCycleEnd && end != null =>
+        'Auto-renew stopped. Pro you paid for stays until ${_date(end)}.',
+      _ when !a.canCancel => 'Auto-renew stopped. No further charges.',
+      _ => 'Auto-renew is on.',
+    };
+  }
+
+  static Future<void> _stop(
+    BuildContext context,
+    WidgetRef ref,
+    AutopayView a,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Stop auto-renew?'),
+        content: const Text(
+          'There will be no further charges. The time you have paid for stays.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: const Text('Keep it'),
+          ),
+          FilledButton(
+            key: const Key('stop-autopay-confirm'),
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: const Text('Stop auto-renew'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    final error = await ref
+        .read(buyControllerProvider.notifier)
+        .stopAutoRenew(a.id);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(error ?? 'Auto-renew stopped. No further charges.'),
       ),
     );
   }
@@ -426,13 +637,19 @@ class ReceiptsScreen extends ConsumerWidget {
                 title: Text(s.isPro ? 'Pro' : 'Free plan'),
                 subtitle: Text(
                   s.proUntil != null
-                      ? 'Until ${_date(s.proUntil!)}. Does not renew on its own.'
+                      ? s.autopay.any((a) => a.canCancel)
+                            ? 'Until ${_date(s.proUntil!)}. Auto-renew is on.'
+                            : 'Until ${_date(s.proUntil!)}. Does not renew on its own.'
                       : 'Everything you need to study every day.',
                 ),
                 trailing: Text('${s.sparks} Sparks', style: text.labelLarge),
               ),
             ),
             const SizedBox(height: HmSpace.lg),
+            if (s.autopay.isNotEmpty) ...[
+              _AutopaySection(subscription: s),
+              const SizedBox(height: HmSpace.lg),
+            ],
             Text('Receipts', style: text.titleLarge),
             const SizedBox(height: HmSpace.sm),
             if (s.receipts.isEmpty)

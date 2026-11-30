@@ -30,8 +30,9 @@ class _WebCheckout implements CheckoutPort {
   @override
   Future<CheckoutSuccess> pay({
     required String keyId,
-    required String orderId,
-    required int amountPaise,
+    String? orderId,
+    String? subscriptionId,
+    int? amountPaise,
     required String name,
     required String description,
     String? email,
@@ -41,8 +42,9 @@ class _WebCheckout implements CheckoutPort {
     final options =
         <String, Object?>{
               'key': keyId,
-              'order_id': orderId,
-              'amount': amountPaise,
+              'order_id': ?orderId,
+              'subscription_id': ?subscriptionId,
+              'amount': ?amountPaise,
               'currency': 'INR',
               'name': name,
               'description': description,
@@ -63,7 +65,10 @@ class _WebCheckout implements CheckoutPort {
           } else {
             done.complete(
               CheckoutSuccess(
-                orderId: order?.toDart ?? orderId,
+                orderId: subscriptionId == null
+                    ? (order?.toDart ?? orderId)
+                    : null,
+                subscriptionId: subscriptionId,
                 paymentId: id.toDart,
                 signature: sig.toDart,
               ),

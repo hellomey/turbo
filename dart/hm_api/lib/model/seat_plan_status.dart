@@ -23,11 +23,13 @@ class SeatPlanStatus {
 
   String toJson() => value;
 
+  static const pending = SeatPlanStatus._(r'pending');
   static const active = SeatPlanStatus._(r'active');
   static const cancelled = SeatPlanStatus._(r'cancelled');
 
   /// List of all possible values in this [enum][SeatPlanStatus].
   static const values = <SeatPlanStatus>[
+    pending,
     active,
     cancelled,
   ];
@@ -68,6 +70,7 @@ class SeatPlanStatusTypeTransformer {
   SeatPlanStatus? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
+        case r'pending': return SeatPlanStatus.pending;
         case r'active': return SeatPlanStatus.active;
         case r'cancelled': return SeatPlanStatus.cancelled;
         default:

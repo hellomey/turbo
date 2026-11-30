@@ -20,7 +20,7 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "chest.odds": { kind: "text", description: "Daily chest prizes as JSON, e.g. [{\"points\":5,\"weight\":50}]. Points only (1-100 each); a bad value falls back to the default.", default: '[{"points":5,"weight":50},{"points":10,"weight":30},{"points":20,"weight":15},{"points":50,"weight":5}]', maxLength: 500 },
   "feed.post_max_length": { kind: "int", description: "Longest feed post, in characters.", default: 1500, min: 200, max: 1500 },
   "feed.comment_max_length": { kind: "int", description: "Longest feed comment, in characters.", default: 600, min: 100, max: 600 },
-  "institutions.seat_price_paise": { kind: "int", description: "Default price of one institute seat, in paise, used when a seat plan is recorded without a price. 0 means the price must be typed in.", default: 0, min: 0, max: 100_000_000 },
+  "institutions.seat_price_paise": { kind: "int", description: "Price of one institute seat for one month, in paise, GST included. Online checkout charges seats x months x this; a plan recorded by staff without a price uses seats x this. 0 keeps online purchase off and makes staff type the price.", default: 0, min: 0, max: 100_000_000 },
   "institutions.invite_expiry_days": { kind: "int", description: "Days a new batch invite code works for.", default: 30, min: 1, max: 365 },
   "institutions.max_seats_per_plan": { kind: "int", description: "Most seats one seat plan may hold.", default: 10000, min: 1, max: 100000 },
   "billing.gst_note": { kind: "text", description: "The GST line shown under prices.", default: "Prices include 18% GST. You get a receipt by email and in the app.", maxLength: 300 },
@@ -39,6 +39,10 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "billing.seller_address": { kind: "text", description: "Seller registered address printed on GST invoices.", default: "", maxLength: 300 },
   "billing.seller_state": { kind: "text", description: "Seller state. A buyer in the same state gets CGST and SGST, anyone else IGST.", default: "", maxLength: 60 },
   "billing.sac_code": { kind: "text", description: "SAC code on invoice lines (999293 is online education).", default: "999293", maxLength: 8 },
+  "billing.autopay_enabled": { kind: "int", description: "1 lets learners start auto-renewing plans (UPI Autopay or card). 0 stops new ones; running ones are untouched.", default: 1, min: 0, max: 1 },
+  "billing.track_addon_required": { kind: "int", description: "1 makes Pro features on a 2nd or 3rd track need the extra-tracks add-on. 0: Pro covers every track. Turn on together with the add-on product.", default: 0, min: 0, max: 1 },
+  "billing.pre_debit_notice": { kind: "text", description: "Pre-debit notice text shown under auto-renewing plans.", default: "Before each auto-renew charge, your bank or UPI app sends you a pre-debit notice at least 24 hours ahead with the amount and date. Stop auto-renew here any time; the time you have paid for stays.", maxLength: 400 },
+  "institutions.max_checkout_paise": { kind: "int", description: "Most one online seat-plan checkout may charge, in paise.", default: 50000000, min: 100, max: 1000000000 },
 };
 
 export interface SettingRow {

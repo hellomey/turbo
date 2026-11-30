@@ -35,6 +35,7 @@ Rotate any secret that was ever pasted in a chat or file.
 1. `01`-`04` base schema and security (already applied)  2. `05_desk_squads_focus`  3. `06_past_papers`  4. `07_v2_platform`
 5. `08_exam_tracks`  6. `09_syllabus_v2`  7. `10_dynamic_config`  8. set `JOBS_SECRET` in Vercel and Vault, then `11_cron_jobs` and `12_cron_jobs_more`
 9. the final v2 migration (feed, referrals, chat read, exam columns, `leftApp`, billing columns), generated from the Prisma schema diff at the end.
+10. `13_invoices`, `14_v2_schema_diff`, then `15_billing_v2` (UPI Autopay `Subscription` table, `Product.razorpayPlanId`, enum values `track_addon` and seat plan `pending`, recurring product rows, `institutions-sweep` schedule). Re-run `12` and `15` after any re-run of `11`.
 Then: grant staff roles (`04_grant_staff`), set TOTP for staff, run seeds only on staging. Verify with the smoke tests in section 8.
 **Never run a production migration without a fresh backup.** Row-level security stays on for every table; the API connects with the service role.
 
@@ -64,7 +65,10 @@ Then: grant staff roles (`04_grant_staff`), set TOTP for staff, run seeds only o
 ## 7. Money
 
 - Decide and confirm prices (proposal: Pro 1/3/12 months ₹149/₹399/₹999, Exam Pass ₹499, Sparks packs). Edit in Desk → Finance.
-- Razorpay go-live: complete KYC, switch to live keys in Vercel production only, set `BILLING_LIVE=true`, create the webhook (events `payment.captured`, `payment.failed`, `refund.processed`) with its secret, place one real small payment and refund end to end.
+- Razorpay go-live: complete KYC, switch to live keys in Vercel production only, set `BILLING_LIVE=true`, create the webhook with its secret (events `payment.captured`, `payment.failed`, `order.paid`, `refund.created`, `refund.processed`, and for auto-renew `subscription.authenticated`, `subscription.activated`, `subscription.charged`, `subscription.pending`, `subscription.halted`, `subscription.cancelled`, `subscription.completed`, `subscription.paused`, `subscription.resumed`), place one real small payment and refund end to end, and one auto-renew subscription, its first charge, and a stop.
+- UPI Autopay (Razorpay Subscriptions): ask Razorpay to enable Subscriptions and UPI Autopay / e-mandate on the account (test and live). Plans are created by the API on first sale (no dashboard plans needed) and their ids show in Desk Finance; a price change makes a new plan, running subscriptions keep their price. `billing.autopay_enabled` (Desk setting, default 1) stops new subscriptions. Confirm the auto-renew prices (seeded equal to prepaid Pro: ₹149 a month, ₹399 every 3 months, ₹999 a year) and the refund rule for an auto-renew charge. RBI e-mandate rules: the app shows the mandate terms before Checkout and the pre-debit notice under each plan; Razorpay and the bank send the actual pre-debit notification (check it arrives in test mode).
+- Extra-tracks add-on (₹49 a month, seeded switched off): decide whether Pro on tracks 2 and 3 needs it. If yes, switch the `track_addon_1m` product on and set `billing.track_addon_required = 1` together; never one without the other. Today it gates the Pro readiness bars and trend on a non-main track.
+- Institute seat plans online: set `institutions.seat_price_paise` (per seat per month, GST included; 0 keeps online purchase off) and, if needed, `institutions.max_checkout_paise` (default ₹5,00,000 per checkout). The invoice is issued to the institution by name; add buyer GSTIN handling with the CA before the first B2B sale.
 - Google Play: if the app goes on the Play Store, digital goods need Play's billing rules; decide Play Billing or the alternative-billing programme before the listing. The sideloaded APK and web app use Razorpay.
 - Refund rule: partial refunds currently revoke the whole purchase; decide.
 - Bookkeeping: GST filing, TDS/TCS handling, settlement reconciliation (a daily reconcile job is being added).

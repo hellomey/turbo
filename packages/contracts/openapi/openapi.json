@@ -215,7 +215,8 @@
                   "ROOM_REMOVED",
                   "ROOM_SIGNAL_TOO_LARGE",
                   "ROOM_SIGNAL_RATE",
-                  "CALENDAR_FEED_NOT_FOUND"
+                  "CALENDAR_FEED_NOT_FOUND",
+                  "SUBSCRIPTION_EXISTS"
                 ]
               },
               "message": {
@@ -8150,7 +8151,8 @@
               "exam-alert-fanout",
               "study-reminders",
               "payments-reconcile",
-              "deletion-sweep"
+              "deletion-sweep",
+              "institutions-sweep"
             ]
           },
           "done": {
@@ -10226,7 +10228,9 @@
             "enum": [
               "pro",
               "exam_pass",
-              "sparks"
+              "sparks",
+              "pro_sub",
+              "track_addon"
             ]
           },
           "title": {
@@ -10255,6 +10259,9 @@
               "string",
               "null"
             ]
+          },
+          "recurring": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -10265,7 +10272,8 @@
           "pricePaise",
           "days",
           "sparks",
-          "badge"
+          "badge",
+          "recurring"
         ]
       },
       "CheckoutOrder": {
@@ -10363,6 +10371,13 @@
             ],
             "format": "date-time"
           },
+          "addonUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
           "sparks": {
             "type": "integer"
           },
@@ -10371,13 +10386,25 @@
             "items": {
               "$ref": "#/components/schemas/PurchaseView"
             }
+          },
+          "autopay": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutopayView"
+            }
+          },
+          "preDebitNotice": {
+            "type": "string"
           }
         },
         "required": [
           "plan",
           "proUntil",
+          "addonUntil",
           "sparks",
-          "purchases"
+          "purchases",
+          "autopay",
+          "preDebitNotice"
         ]
       },
       "PurchaseView": {
@@ -10437,6 +10464,69 @@
           "paymentRef"
         ]
       },
+      "AutopayView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "authenticated",
+              "active",
+              "pending",
+              "halted",
+              "cancelled",
+              "completed",
+              "expired",
+              "paused"
+            ]
+          },
+          "amountPaise": {
+            "type": "integer"
+          },
+          "currentPeriodEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "nextChargeAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "cancelAtCycleEnd": {
+            "type": "boolean"
+          },
+          "canCancel": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "title",
+          "status",
+          "amountPaise",
+          "currentPeriodEnd",
+          "nextChargeAt",
+          "cancelAtCycleEnd",
+          "canCancel"
+        ]
+      },
       "VerifyPaymentBody": {
         "type": "object",
         "properties": {
@@ -10456,6 +10546,93 @@
           "signature"
         ],
         "additionalProperties": false
+      },
+      "SubscriptionCheckout": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscriptionId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{2,40}$"
+          },
+          "amountPaise": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR"
+            ]
+          },
+          "keyId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "prefillEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mandateTerms": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subscriptionId",
+          "productId",
+          "amountPaise",
+          "currency",
+          "keyId",
+          "name",
+          "description",
+          "prefillEmail",
+          "mandateTerms"
+        ]
+      },
+      "CreateSubscriptionBody": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{2,40}$"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "additionalProperties": false
+      },
+      "SubscriptionVerifyResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "processing"
+            ]
+          },
+          "subscription": {
+            "$ref": "#/components/schemas/MySubscription"
+          }
+        },
+        "required": [
+          "status",
+          "subscription"
+        ]
       },
       "RazorpayWebhookAck": {
         "type": "object",
@@ -10724,13 +10901,20 @@
                   "null"
                 ],
                 "format": "date-time"
+              },
+              "razorpayPlanId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
               "active",
               "sortOrder",
               "updatedBy",
-              "updatedAt"
+              "updatedAt",
+              "razorpayPlanId"
             ]
           }
         ]
@@ -12129,6 +12313,7 @@
       "SeatPlanStatus": {
         "type": "string",
         "enum": [
+          "pending",
           "active",
           "cancelled"
         ]
@@ -12314,6 +12499,84 @@
           "startsAt",
           "endsAt",
           "invoiceRef"
+        ],
+        "additionalProperties": false
+      },
+      "SeatPlanCheckout": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checkout": {
+            "type": "object",
+            "properties": {
+              "orderId": {
+                "type": "string"
+              },
+              "productId": {
+                "type": "string"
+              },
+              "amountPaise": {
+                "type": "integer"
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "INR"
+                ]
+              },
+              "keyId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "prefillEmail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "orderId",
+              "productId",
+              "amountPaise",
+              "currency",
+              "keyId",
+              "name",
+              "description",
+              "prefillEmail"
+            ]
+          }
+        },
+        "required": [
+          "planId",
+          "checkout"
+        ]
+      },
+      "SeatPlanCheckoutBody": {
+        "type": "object",
+        "properties": {
+          "seats": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        },
+        "required": [
+          "seats",
+          "months"
         ],
         "additionalProperties": false
       },
@@ -25733,7 +25996,8 @@
                 "exam-alert-fanout",
                 "study-reminders",
                 "payments-reconcile",
-                "deletion-sweep"
+                "deletion-sweep",
+                "institutions-sweep"
               ]
             },
             "required": true,
@@ -29976,6 +30240,340 @@
         }
       }
     },
+    "/v1/billing/subscriptions": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "operationId": "createSubscription",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Starts an auto-renewing plan (Razorpay subscription; UPI Autopay or card mandate). The amount is the server's price. Returns the Checkout parameters and the mandate terms to show first. One live subscription per kind.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 10,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubscriptionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Subscription for Razorpay Checkout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionCheckout"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed, GUEST_CANNOT_PAY, or PRO_REQUIRED (the add-on needs Pro)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SUBSCRIPTION_EXISTS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAYMENTS_NOT_SET_UP (also when auto-renew is switched off)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/subscriptions/{id}/verify": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "operationId": "verifySubscription",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Checks Razorpay's signature (payment_id|subscription_id) after Checkout. Grants the first charge once it is captured; otherwise the webhook does.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPaymentBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionVerifyResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or PAYMENT_SIGNATURE_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/billing/subscriptions/{id}/cancel": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "operationId": "cancelSubscription",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Stop auto-renew in one tap. No further charges; the time already paid for stays. Safe to repeat.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 20,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stopped",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySubscription"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/webhooks/razorpay": {
       "post": {
         "tags": [
@@ -29983,7 +30581,7 @@
           "webhooks"
         ],
         "operationId": "razorpayWebhook",
-        "summary": "Razorpay events (payment.captured, payment.failed, refund.processed). The source of truth for payments.",
+        "summary": "Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.",
         "x-heymey-auth": "public",
         "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [
@@ -34112,6 +34710,131 @@
           },
           "429": {
             "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/institutes/{institutionId}/seat-plans/checkout": {
+      "post": {
+        "tags": [
+          "institutions",
+          "billing"
+        ],
+        "operationId": "checkoutSeatPlan",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 10,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "institutionId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeatPlanCheckoutBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Order for Razorpay Checkout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeatPlanCheckout"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or SEAT_PLAN_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "INSTITUTION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAYMENTS_NOT_SET_UP (also when no seat price is set)",
             "content": {
               "application/json": {
                 "schema": {

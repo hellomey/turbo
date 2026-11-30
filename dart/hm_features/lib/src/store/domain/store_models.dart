@@ -11,11 +11,12 @@ class ProductView {
     this.days,
     this.sparks,
     this.badge,
+    this.recurring = false,
   });
 
   final String id;
 
-  /// pro | exam_pass | sparks
+  /// pro | exam_pass | sparks | pro_sub | track_addon
   final String kind;
   final String title;
   final String description;
@@ -24,14 +25,19 @@ class ProductView {
   final int? sparks;
   final String? badge;
 
-  bool get isPro => kind == 'pro' || kind == 'exam_pass';
+  /// Auto-renews by UPI Autopay or card until stopped (Razorpay subscription).
+  final bool recurring;
+
+  bool get isPro => kind == 'pro' || kind == 'exam_pass' || kind == 'pro_sub';
 
   /// "₹149" or "₹149.50".
   String get price => rupees(pricePaise);
 
   /// Honest per-month figure for longer Pro plans (no strike-through "was" prices).
   String? get perMonth {
-    if (kind != 'pro' || days == null || days! <= 31) return null;
+    if ((kind != 'pro' && kind != 'pro_sub') || days == null || days! <= 31) {
+      return null;
+    }
     final months = days! / 30;
     return '${rupees((pricePaise / months).round())} a month';
   }
@@ -45,6 +51,7 @@ class ProductView {
     days: (j['days'] as num?)?.toInt(),
     sparks: (j['sparks'] as num?)?.toInt(),
     badge: j['badge'] as String?,
+    recurring: j['recurring'] == true,
   );
 }
 
@@ -91,16 +98,32 @@ class SubscriptionView {
     required this.sparks,
     required this.receipts,
     this.proUntil,
+    this.addonUntil,
+    this.autopay = const [],
+    this.preDebitNotice = '',
   });
 
   final bool isPro;
   final DateTime? proUntil;
+  final DateTime? addonUntil;
+
+  /// Auto-renewing plans that were set up (newest first).
+  final List<AutopayView> autopay;
+
+  /// RBI e-mandate pre-debit notice, shown under auto-renewing plans.
+  final String preDebitNotice;
   final int sparks;
   final List<ReceiptView> receipts;
 
   static SubscriptionView fromJson(Map<String, dynamic> j) => SubscriptionView(
     isPro: j['plan'] == 'pro',
     proUntil: DateTime.tryParse('${j['proUntil']}'),
+    addonUntil: DateTime.tryParse('${j['addonUntil']}'),
+    preDebitNotice: '${j['preDebitNotice'] ?? ''}',
+    autopay: [
+      for (final a in (j['autopay'] as List? ?? const []))
+        AutopayView.fromJson(Map<String, dynamic>.from(a as Map)),
+    ],
     sparks: (j['sparks'] as num?)?.toInt() ?? 0,
     receipts: [
       for (final r in (j['purchases'] as List? ?? const []))
@@ -130,5 +153,48 @@ class StoreCatalogue {
     ],
     gstNote: '${j['gstNote'] ?? ''}',
     live: j['live'] == true,
+  );
+}
+
+/// One auto-renewing plan (Razorpay subscription with a UPI Autopay or card mandate).
+@immutable
+class AutopayView {
+  const AutopayView({
+    required this.id,
+    required this.title,
+    required this.status,
+    required this.amountPaise,
+    required this.canCancel,
+    this.cancelAtCycleEnd = false,
+    this.nextChargeAt,
+    this.currentPeriodEnd,
+  });
+
+  final String id;
+  final String title;
+
+  /// authenticated | active | pending | halted | cancelled | completed | expired | paused
+  final String status;
+  final int amountPaise;
+
+  /// Null once auto-renew is stopped or the mandate ended.
+  final DateTime? nextChargeAt;
+  final DateTime? currentPeriodEnd;
+
+  /// Show "Stop auto-renew".
+  final bool canCancel;
+
+  /// Stopped by the learner; access already paid for runs to the period end.
+  final bool cancelAtCycleEnd;
+
+  static AutopayView fromJson(Map<String, dynamic> j) => AutopayView(
+    id: '${j['id']}',
+    title: '${j['title']}',
+    status: '${j['status']}',
+    amountPaise: (j['amountPaise'] as num?)?.toInt() ?? 0,
+    nextChargeAt: DateTime.tryParse('${j['nextChargeAt']}'),
+    currentPeriodEnd: DateTime.tryParse('${j['currentPeriodEnd']}'),
+    canCancel: j['canCancel'] == true,
+    cancelAtCycleEnd: j['cancelAtCycleEnd'] == true,
   );
 }

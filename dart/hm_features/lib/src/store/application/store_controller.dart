@@ -35,8 +35,11 @@ sealed class BuyOutcome {
 }
 
 class BuyPaid extends BuyOutcome {
-  const BuyPaid(this.subscription);
+  const BuyPaid(this.subscription, {this.processing = false});
   final SubscriptionView subscription;
+
+  /// The auto-renew mandate is set up; the first charge is confirmed by Razorpay shortly.
+  final bool processing;
 }
 
 class BuyCancelled extends BuyOutcome {
@@ -55,32 +58,57 @@ class BuyController extends Notifier<String?> {
   @override
   String? build() => null;
 
-  Future<BuyOutcome> buy(ProductView product) async {
+  /// [confirmMandate] shows the server's e-mandate terms before an auto-renewing plan opens Checkout; false stops.
+  Future<BuyOutcome> buy(
+    ProductView product, {
+    Future<bool> Function(String terms)? confirmMandate,
+  }) async {
     if (state != null) return const BuyCancelled();
     state = product.id;
     final api = ref.read(hmApiProvider);
+    final checkout = ref.read(checkoutProvider);
     try {
-      final order = await api.createOrder(product.id);
-      final success = await ref
-          .read(checkoutProvider)
-          .pay(
-            keyId: '${order['keyId']}',
-            orderId: '${order['orderId']}',
-            amountPaise: (order['amountPaise'] as num).toInt(),
-            name: '${order['name']}',
-            description: '${order['description']}',
-            email: order['prefillEmail'] as String?,
-          );
-      final result = await api.verifyPayment(
-        success.orderId,
-        paymentId: success.paymentId,
-        signature: success.signature,
-      );
+      final Map<String, dynamic> result;
+      if (product.recurring) {
+        final sub = await api.createSubscription(product.id);
+        final ok =
+            confirmMandate == null ||
+            await confirmMandate('${sub['mandateTerms']}');
+        if (!ok) return const BuyCancelled();
+        final success = await checkout.pay(
+          keyId: '${sub['keyId']}',
+          subscriptionId: '${sub['subscriptionId']}',
+          name: '${sub['name']}',
+          description: '${sub['description']}',
+          email: sub['prefillEmail'] as String?,
+        );
+        result = await api.verifySubscription(
+          '${sub['id']}',
+          paymentId: success.paymentId,
+          signature: success.signature,
+        );
+      } else {
+        final order = await api.createOrder(product.id);
+        final success = await checkout.pay(
+          keyId: '${order['keyId']}',
+          orderId: '${order['orderId']}',
+          amountPaise: (order['amountPaise'] as num).toInt(),
+          name: '${order['name']}',
+          description: '${order['description']}',
+          email: order['prefillEmail'] as String?,
+        );
+        result = await api.verifyPayment(
+          success.orderId ?? '${order['orderId']}',
+          paymentId: success.paymentId,
+          signature: success.signature,
+        );
+      }
       ref.invalidate(subscriptionProvider);
       return BuyPaid(
         SubscriptionView.fromJson(
           Map<String, dynamic>.from(result['subscription'] as Map),
         ),
+        processing: result['status'] == 'processing',
       );
     } on CheckoutCancelled catch (e) {
       return BuyCancelled(e.message);
@@ -93,6 +121,19 @@ class BuyController extends Notifier<String?> {
       );
     } finally {
       if (ref.mounted) state = null;
+    }
+  }
+
+  /// One tap: no further charges. The time already paid for stays. Returns an error message, or null.
+  Future<String?> stopAutoRenew(String id) async {
+    try {
+      await ref.read(hmApiProvider).cancelSubscription(id);
+      ref.invalidate(subscriptionProvider);
+      return null;
+    } on HmApiException catch (e) {
+      return e.message;
+    } on Object {
+      return 'Could not stop auto-renew. Please try again.';
     }
   }
 }

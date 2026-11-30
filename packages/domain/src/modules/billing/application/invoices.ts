@@ -49,6 +49,8 @@ export interface PaidPurchase {
   title: string;
   totalPaise: number;
   paymentRef: string | null;
+  /** Overrides the account name on the invoice, e.g. the institution for a seat plan. */
+  buyerName?: string;
 }
 
 /** Issues the invoice for a paid purchase. Safe to call again: the second call returns the first invoice. */
@@ -74,7 +76,7 @@ export async function issueInvoice(d: InvoiceDeps, p: PaidPurchase): Promise<Inv
     sellerGstin,
     sellerAddress,
     sellerState,
-    buyerName: buyer.name,
+    buyerName: p.buyerName ?? buyer.name,
     buyerEmail: buyer.email,
     buyerState,
     title: p.title,

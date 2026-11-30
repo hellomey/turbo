@@ -16,10 +16,12 @@ Name | Type | Description | Notes
 **days** | **int** |  | 
 **sparks** | **int** |  | 
 **badge** | **String** |  | 
+**recurring** | **bool** |  | 
 **active** | **bool** |  | 
 **sortOrder** | **int** |  | 
 **updatedBy** | **String** |  | 
 **updatedAt** | [**DateTime**](DateTime.md) |  | 
+**razorpayPlanId** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

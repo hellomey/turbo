@@ -159,7 +159,7 @@ export const ERROR_CODES = {
   ROOM_SIGNAL_TOO_LARGE: "That connection message is too large.",
   ROOM_SIGNAL_RATE: "Too many connection messages. Please wait a moment.",
   CALENDAR_FEED_NOT_FOUND: "This calendar link is not valid any more. Make a new one in HeyMey.",
-} as const;
+  SUBSCRIPTION_EXISTS: "You already have this plan on auto-renew. Manage it in Subscription.",} as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
 

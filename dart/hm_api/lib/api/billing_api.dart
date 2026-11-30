@@ -16,6 +16,128 @@ class BillingApi {
 
   final ApiClient apiClient;
 
+  /// Stop auto-renew in one tap. No further charges; the time already paid for stays. Safe to repeat.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> cancelSubscriptionWithHttpInfo(String id, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/billing/subscriptions/{id}/cancel'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Stop auto-renew in one tap. No further charges; the time already paid for stays. Safe to repeat.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<MySubscription?> cancelSubscription(String id, String idempotencyKey,) async {
+    final response = await cancelSubscriptionWithHttpInfo(id, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MySubscription',) as MySubscription;
+    
+    }
+    return null;
+  }
+
+  /// INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SeatPlanCheckoutBody] seatPlanCheckoutBody:
+  Future<Response> checkoutSeatPlanWithHttpInfo(String institutionId, String idempotencyKey, { SeatPlanCheckoutBody? seatPlanCheckoutBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/institutes/{institutionId}/seat-plans/checkout'
+      .replaceAll('{institutionId}', institutionId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = seatPlanCheckoutBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SeatPlanCheckoutBody] seatPlanCheckoutBody:
+  Future<SeatPlanCheckout?> checkoutSeatPlan(String institutionId, String idempotencyKey, { SeatPlanCheckoutBody? seatPlanCheckoutBody, }) async {
+    final response = await checkoutSeatPlanWithHttpInfo(institutionId, idempotencyKey,  seatPlanCheckoutBody: seatPlanCheckoutBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeatPlanCheckout',) as SeatPlanCheckout;
+    
+    }
+    return null;
+  }
+
   /// A 10 minute signed link to the printable invoice page, so the phone's browser can open it.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -128,6 +250,64 @@ class BillingApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CheckoutOrder',) as CheckoutOrder;
+    
+    }
+    return null;
+  }
+
+  /// Starts an auto-renewing plan (Razorpay subscription; UPI Autopay or card mandate). The amount is the server's price. Returns the Checkout parameters and the mandate terms to show first. One live subscription per kind.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [CreateSubscriptionBody] createSubscriptionBody:
+  Future<Response> createSubscriptionWithHttpInfo(String idempotencyKey, { CreateSubscriptionBody? createSubscriptionBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/billing/subscriptions';
+
+    // ignore: prefer_final_locals
+    Object? postBody = createSubscriptionBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Starts an auto-renewing plan (Razorpay subscription; UPI Autopay or card mandate). The amount is the server's price. Returns the Checkout parameters and the mandate terms to show first. One live subscription per kind.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [CreateSubscriptionBody] createSubscriptionBody:
+  Future<SubscriptionCheckout?> createSubscription(String idempotencyKey, { CreateSubscriptionBody? createSubscriptionBody, }) async {
+    final response = await createSubscriptionWithHttpInfo(idempotencyKey,  createSubscriptionBody: createSubscriptionBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SubscriptionCheckout',) as SubscriptionCheckout;
     
     }
     return null;
@@ -406,7 +586,7 @@ class BillingApi {
     return null;
   }
 
-  /// Razorpay events (payment.captured, payment.failed, refund.processed). The source of truth for payments.
+  /// Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -442,7 +622,7 @@ class BillingApi {
     );
   }
 
-  /// Razorpay events (payment.captured, payment.failed, refund.processed). The source of truth for payments.
+  /// Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
   ///
   /// Parameters:
   ///
@@ -585,6 +765,69 @@ class BillingApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'VerifyResult',) as VerifyResult;
+    
+    }
+    return null;
+  }
+
+  /// Checks Razorpay's signature (payment_id|subscription_id) after Checkout. Grants the first charge once it is captured; otherwise the webhook does.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [VerifyPaymentBody] verifyPaymentBody:
+  Future<Response> verifySubscriptionWithHttpInfo(String id, String idempotencyKey, { VerifyPaymentBody? verifyPaymentBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/billing/subscriptions/{id}/verify'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = verifyPaymentBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Checks Razorpay's signature (payment_id|subscription_id) after Checkout. Grants the first charge once it is captured; otherwise the webhook does.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [VerifyPaymentBody] verifyPaymentBody:
+  Future<SubscriptionVerifyResult?> verifySubscription(String id, String idempotencyKey, { VerifyPaymentBody? verifyPaymentBody, }) async {
+    final response = await verifySubscriptionWithHttpInfo(id, idempotencyKey,  verifyPaymentBody: verifyPaymentBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SubscriptionVerifyResult',) as SubscriptionVerifyResult;
     
     }
     return null;

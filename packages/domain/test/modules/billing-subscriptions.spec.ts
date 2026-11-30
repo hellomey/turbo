@@ -1,0 +1,466 @@
+import { createHmac } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { FakeClock } from "@heymey/testing";
+import {
+  CATALOGUE,
+  RECURRING_SEED,
+  createBilling,
+  RazorpayGateway,
+  type BillingStore,
+  type EntitlementRow,
+  type ProductDef,
+  type PurchaseRow,
+  type PurchaseStatus,
+  type SubscriptionRow,
+  type SubscriptionStore,
+} from "../../src/modules/billing/index.js";
+
+const WEBHOOK_SECRET = "whsec_test_subs_0123456789";
+const KEY_SECRET = "key_secret_subs_0123456789";
+const DAY = 86_400_000;
+
+class MemStore implements BillingStore {
+  catalogue: ProductDef[] = [...CATALOGUE, ...RECURRING_SEED].map((p) => ({ ...p, active: true }));
+  rows: PurchaseRow[] = [];
+  ents: (EntitlementRow & { userId: string })[] = [];
+  async products() {
+    return this.catalogue.map((p) => ({ ...p }));
+  }
+  async updateProduct(id: string, patch: Partial<ProductDef>) {
+    Object.assign(this.catalogue.find((p) => p.id === id)!, patch);
+  }
+  async createPending(p: { userId: string; productId: string; orderId: string; amountPaise: number; at: Date }) {
+    if (this.rows.some((r) => r.orderId === p.orderId)) throw new Error("unique violation");
+    const row: PurchaseRow = { id: `p${this.rows.length}`, ...p, paymentId: null, status: "pending", createdAt: p.at, paidAt: null };
+    this.rows.push(row);
+    return row;
+  }
+  byOrderId = async (orderId: string) => this.rows.find((r) => r.orderId === orderId) ?? null;
+  async markPaid(orderId: string, paymentId: string, at: Date) {
+    const r = this.rows.find((x) => x.orderId === orderId && (x.status === "pending" || x.status === "failed"));
+    if (!r) return false;
+    Object.assign(r, { status: "paid", paymentId, paidAt: at });
+    return true;
+  }
+  pendingBefore = async (cutoff: Date, afterId: string | null, limit: number) =>
+    this.rows.filter((r) => r.status === "pending" && r.createdAt < cutoff && (!afterId || r.id > afterId)).slice(0, limit);
+  async markFailed(orderId: string) {
+    const r = this.rows.find((x) => x.orderId === orderId);
+    if (r) r.status = "failed";
+  }
+  async markRefunded(orderId: string) {
+    const r = this.rows.find((x) => x.orderId === orderId && x.status === "paid");
+    if (!r) return false;
+    r.status = "refunded";
+    return true;
+  }
+  purchasesOf = async (userId: string) => this.rows.filter((r) => r.userId === userId);
+  entitlementsOf = async (userId: string) => this.ents.filter((e) => e.userId === userId);
+  async addEntitlement(e: { userId: string; kind: EntitlementRow["kind"]; startsAt: Date; endsAt: Date; source: string }) {
+    this.ents.push({ ...e, revokedAt: null });
+  }
+  async revokeBySource(source: string, at: Date) {
+    for (const e of this.ents) if (e.source === source && !e.revokedAt) e.revokedAt = at;
+  }
+  recent = async (f: { status: PurchaseStatus | null; limit: number }) => this.rows.slice(0, f.limit).map((r) => ({ ...r, email: null }));
+  totals = async () => ({ paidPaise: 0, paidCount: 0, todayPaise: 0, todayCount: 0 });
+}
+
+class MemSubs implements SubscriptionStore {
+  constructor(private readonly products: MemStore) {}
+  rows: SubscriptionRow[] = [];
+  async setPlanId(productId: string, planId: string | null) {
+    this.products.catalogue.find((p) => p.id === productId)!.razorpayPlanId = planId;
+  }
+  async createSubscription(r: Omit<SubscriptionRow, "id" | "updatedAt">) {
+    const row: SubscriptionRow = { ...r, id: `0199f5a0-0000-7000-8000-00000000000${this.rows.length}`, updatedAt: r.createdAt };
+    this.rows.push(row);
+    return { ...row };
+  }
+  subscription = async (id: string) => (this.rows.find((s) => s.id === id) ? { ...this.rows.find((s) => s.id === id)! } : null);
+  byRazorpayId = async (id: string) => (this.rows.find((s) => s.razorpaySubscriptionId === id) ? { ...this.rows.find((s) => s.razorpaySubscriptionId === id)! } : null);
+  subscriptionsOf = async (u: string) => this.rows.filter((s) => s.userId === u).map((s) => ({ ...s }));
+  async updateSubscription(id: string, patch: Partial<SubscriptionRow>, at: Date) {
+    Object.assign(this.rows.find((s) => s.id === id)!, patch, { updatedAt: at });
+  }
+  stale = async (before: Date, limit: number) =>
+    this.rows.filter((s) => !["created", "cancelled", "completed", "expired"].includes(s.status) && s.updatedAt < before).slice(0, limit);
+}
+
+/** A fake Razorpay over fetch: plans, subscriptions, payments, orders. Records every call. */
+function fakeRazorpay() {
+  const calls: { method: string; path: string; body: Record<string, unknown> | null }[] = [];
+  const payments = new Map<string, { status: string; amount: number; currency: string }>();
+  const subs = new Map<string, { status: string; current_end?: number; charge_at?: number }>();
+  let seq = 0;
+  const fetcher = (async (url: string, init?: RequestInit) => {
+    const path = String(url).replace("https://api.razorpay.com/v1", "");
+    const method = init?.method ?? "GET";
+    const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null;
+    calls.push({ method, path, body });
+    const ok = (b: unknown) => new Response(JSON.stringify(b), { status: 200 });
+    if (path === "/plans") return ok({ id: `plan_${++seq}` });
+    if (path === "/subscriptions") {
+      const id = `sub_${++seq}`;
+      subs.set(id, { status: "created" });
+      return ok({ id });
+    }
+    if (path === "/orders") return ok({ id: `order_${++seq}` });
+    let m = /^\/subscriptions\/([^/]+)\/cancel$/.exec(path);
+    if (m) {
+      const s = subs.get(m[1]!)!;
+      if (body?.cancel_at_cycle_end === 0) s.status = "cancelled";
+      return ok(s);
+    }
+    m = /^\/subscriptions\/([^/]+)$/.exec(path);
+    if (m) return subs.has(m[1]!) ? ok(subs.get(m[1]!)) : new Response("{}", { status: 404 });
+    m = /^\/payments\/([^/]+)$/.exec(path);
+    if (m) return payments.has(m[1]!) ? ok(payments.get(m[1]!)) : new Response("{}", { status: 404 });
+    return new Response("{}", { status: 404 });
+  }) as unknown as typeof fetch;
+  return { calls, payments, subs, fetcher };
+}
+
+function harness(opts: { settings?: Record<string, number>; keyId?: string; live?: boolean } = {}) {
+  const store = new MemStore();
+  const subs = new MemSubs(store);
+  const rp = fakeRazorpay();
+  const audits: { action: string; target: string }[] = [];
+  const sparksCredits: string[] = [];
+  const clock = new FakeClock("2026-11-30T06:00:00.000Z");
+  const gateway = new RazorpayGateway({ keyId: opts.keyId ?? "rzp_test_subs1234", keySecret: KEY_SECRET, webhookSecret: WEBHOOK_SECRET }, rp.fetcher);
+  const billing = createBilling({
+    store,
+    subs,
+    sparks: { creditPurchase: async (_u, _a, ref) => (sparksCredits.push(ref), true), reversePurchase: async () => true, balance: async () => 0 },
+    gateway,
+    audit: { record: async (e) => void audits.push(e) },
+    clock,
+    live: opts.live ?? false,
+    settings: { int: async (k, f) => opts.settings?.[k] ?? f, text: async (_k, f) => f },
+  });
+  return { billing, store, subs, rp, audits, sparksCredits, clock };
+}
+
+const U = { userId: "u1", email: "a@example.test", isGuest: false };
+const V = { userId: "u2", email: "b@example.test", isGuest: false };
+const sign = (body: string) => createHmac("sha256", WEBHOOK_SECRET).update(body).digest("hex");
+const subSig = (paymentId: string, subId: string) => createHmac("sha256", KEY_SECRET).update(`${paymentId}|${subId}`).digest("hex");
+const unix = (d: Date) => Math.floor(d.getTime() / 1000);
+
+function chargedEvent(subId: string, paymentId: string, amount = 14_900, currency = "INR", currentEnd?: Date) {
+  return JSON.stringify({
+    event: "subscription.charged",
+    payload: {
+      subscription: { entity: { id: subId, status: "active", ...(currentEnd ? { current_end: unix(currentEnd), charge_at: unix(currentEnd) } : {}) } },
+      payment: { entity: { id: paymentId, amount, currency, status: "captured", order_id: "order_rzp_internal" } },
+    },
+  });
+}
+
+async function subscribed(h: ReturnType<typeof harness>, productId = "pro_sub_1m", user = U) {
+  return h.billing.createSubscription(user, productId);
+}
+
+const proEnds = (h: ReturnType<typeof harness>, userId = "u1") => h.store.ents.filter((e) => e.userId === userId && e.kind === "pro" && !e.revokedAt);
+
+describe("UPI Autopay subscriptions: creating", () => {
+  it("creates the Razorpay plan once from the server price, then a bounded subscription with the email to notify", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    await subscribed(h, "pro_sub_1m", V);
+    const plans = h.rp.calls.filter((c) => c.path === "/plans");
+    expect(plans).toHaveLength(1);
+    expect(plans[0]!.body).toMatchObject({ period: "monthly", interval: 1, item: { amount: 14_900, currency: "INR" } });
+    const created = h.rp.calls.filter((c) => c.path === "/subscriptions");
+    expect(created[0]!.body).toMatchObject({ plan_id: "plan_1", total_count: 60, customer_notify: 1, notify_info: { notify_email: "a@example.test" }, notes: { userId: "u1", productId: "pro_sub_1m" } });
+    expect(c).toMatchObject({ subscriptionId: "sub_2", amountPaise: 14_900, currency: "INR", keyId: "rzp_test_subs1234", prefillEmail: "a@example.test" });
+    expect(c.mandateTerms).toContain("Rs 149");
+    expect(c.mandateTerms).toContain("pre-debit notice");
+    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlanId).toBe("plan_1");
+  });
+
+  it("quarterly and yearly plans map to Razorpay periods with fewer charges", async () => {
+    const h = harness();
+    await subscribed(h, "pro_sub_3m");
+    await subscribed(h, "pro_sub_12m", V);
+    const plans = h.rp.calls.filter((c) => c.path === "/plans").map((c) => c.body);
+    expect(plans[0]).toMatchObject({ period: "monthly", interval: 3 });
+    expect(plans[1]).toMatchObject({ period: "yearly", interval: 1 });
+    const counts = h.rp.calls.filter((c) => c.path === "/subscriptions").map((c) => c.body!.total_count);
+    expect(counts).toEqual([20, 5]);
+  });
+
+  it("recurring products are never one-time orders, and one-time products are never subscriptions", async () => {
+    const h = harness();
+    await expect(h.billing.createOrder(U, "pro_sub_1m")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(h.billing.createSubscription(U, "pro_1m")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(h.billing.createSubscription(U, "sparks_100")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(h.billing.createOrder(U, "pro_1m")).resolves.toMatchObject({ amountPaise: 14_900 });
+  });
+
+  it("refuses guests, live keys while billing.live is off, the autopay switch off, and a second live subscription", async () => {
+    await expect(harness().billing.createSubscription({ ...U, isGuest: true }, "pro_sub_1m")).rejects.toMatchObject({ code: "GUEST_CANNOT_PAY" });
+    await expect(harness({ keyId: "rzp_live_abc12345" }).billing.createSubscription(U, "pro_sub_1m")).rejects.toMatchObject({ code: "PAYMENTS_NOT_SET_UP" });
+    await expect(harness({ settings: { "billing.autopay_enabled": 0 } }).billing.createSubscription(U, "pro_sub_1m")).rejects.toMatchObject({ code: "PAYMENTS_NOT_SET_UP" });
+    const h = harness();
+    const c = await subscribed(h);
+    h.subs.rows[0]!.status = "active";
+    await expect(subscribed(h, "pro_sub_12m")).rejects.toMatchObject({ code: "SUBSCRIPTION_EXISTS" });
+    await h.billing.cancelSubscription("u1", c.id);
+    h.subs.rows[0]!.status = "cancelled";
+    await expect(subscribed(h, "pro_sub_12m")).resolves.toMatchObject({ amountPaise: 99_900 });
+  });
+
+  it("a price change on Desk drops the cached plan so the next sale makes a new one", async () => {
+    const h = harness();
+    await subscribed(h);
+    await h.billing.updateProduct({ userId: "0199f5a0-0000-7000-8000-0000000000ad", role: "ADMIN" }, "pro_sub_1m", { pricePaise: 19_900, confirm: "pro_sub_1m" });
+    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlanId).toBeNull();
+  });
+});
+
+describe("UPI Autopay subscriptions: charges", () => {
+  it("checkout verify: a bad signature or another user's subscription is refused", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    await expect(h.billing.verifySubscription("u1", c.id, "pay_1", "0".repeat(64))).rejects.toMatchObject({ code: "PAYMENT_SIGNATURE_INVALID" });
+    await expect(h.billing.verifySubscription("u2", c.id, "pay_1", subSig("pay_1", c.subscriptionId))).rejects.toMatchObject({ code: "NOT_FOUND" });
+    // An order signature (order|payment) is not a subscription signature (payment|subscription).
+    await expect(h.billing.verifySubscription("u1", c.id, "pay_1", createHmac("sha256", KEY_SECRET).update(`${c.subscriptionId}|pay_1`).digest("hex"))).rejects.toMatchObject({ code: "PAYMENT_SIGNATURE_INVALID" });
+  });
+
+  it("checkout verify grants a captured first charge once; a later webhook for it changes nothing", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    h.rp.payments.set("pay_1", { status: "captured", amount: 14_900, currency: "INR" });
+    const end = new Date(h.clock.now().getTime() + 30 * DAY);
+    h.rp.subs.set(c.subscriptionId, { status: "active", current_end: unix(end), charge_at: unix(end) });
+    const r = await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
+    expect(r.status).toBe("paid");
+    expect(r.subscription.plan).toBe("pro");
+    expect(r.subscription.autopay[0]).toMatchObject({ status: "active", nextChargeAt: end.toISOString(), canCancel: true });
+    const body = chargedEvent(c.subscriptionId, "pay_1", 14_900, "INR", end);
+    await h.billing.webhook(body, sign(body));
+    await h.billing.webhook(body, sign(body));
+    expect(h.store.rows.filter((x) => x.orderId === "sub:pay_1")).toHaveLength(1);
+    expect(proEnds(h)).toHaveLength(1);
+    expect(h.audits.filter((a) => a.action === "billing.paid")).toHaveLength(1);
+  });
+
+  it("a payment not captured yet answers processing and grants nothing", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    h.rp.payments.set("pay_1", { status: "authorized", amount: 14_900, currency: "INR" });
+    h.rp.subs.set(c.subscriptionId, { status: "authenticated" });
+    const r = await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
+    expect(r.status).toBe("processing");
+    expect(proEnds(h)).toHaveLength(0);
+  });
+
+  it("each charge adds the product's days on top, exactly once, with no Sparks (firewall)", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    const first = chargedEvent(c.subscriptionId, "pay_1");
+    await h.billing.webhook(first, sign(first));
+    await h.billing.webhook(first, sign(first));
+    h.clock.advance(29 * DAY);
+    const second = chargedEvent(c.subscriptionId, "pay_2");
+    await h.billing.webhook(second, sign(second));
+    const ents = proEnds(h);
+    expect(ents.map((e) => e.source)).toEqual(["sub:pay_1", "sub:pay_2"]);
+    expect(ents[1]!.endsAt!.getTime() - Date.parse("2026-11-30T06:00:00.000Z")).toBe(60 * DAY);
+    expect(h.sparksCredits).toEqual([]);
+    expect(h.store.rows.map((r) => r.amountPaise)).toEqual([14_900, 14_900]);
+  });
+
+  it("a charge for a different amount or currency is audited and grants nothing", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    for (const body of [chargedEvent(c.subscriptionId, "pay_1", 100), chargedEvent(c.subscriptionId, "pay_2", 14_900, "USD")]) await h.billing.webhook(body, sign(body));
+    expect(proEnds(h)).toHaveLength(0);
+    expect(h.audits.filter((a) => a.action === "billing.amount_mismatch")).toHaveLength(2);
+  });
+
+  it("an unsigned webhook is refused; an unknown subscription is acknowledged and ignored", async () => {
+    const h = harness();
+    const body = chargedEvent("sub_unknown", "pay_1");
+    await expect(h.billing.webhook(body, "0".repeat(64))).rejects.toMatchObject({ code: "WEBHOOK_UNAUTHORIZED" });
+    await expect(h.billing.webhook(body, sign(body))).resolves.toEqual({ ok: true });
+    expect(h.store.rows).toHaveLength(0);
+  });
+
+  it("payment.captured carrying the subscription grants once, and subscription.charged for it adds nothing", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    const captured = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_9", subscription_id: c.subscriptionId, order_id: "order_rzp_internal", amount: 14_900, currency: "INR" } } } });
+    await h.billing.webhook(captured, sign(captured));
+    await h.billing.webhook(captured, sign(captured));
+    const charged = chargedEvent(c.subscriptionId, "pay_9");
+    await h.billing.webhook(charged, sign(charged));
+    expect(proEnds(h)).toHaveLength(1);
+  });
+
+  it("a refunded charge loses exactly that charge's time", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    for (const p of ["pay_1", "pay_2"]) {
+      const b = chargedEvent(c.subscriptionId, p);
+      await h.billing.webhook(b, sign(b));
+    }
+    const refund = JSON.stringify({ event: "refund.processed", payload: { payment: { entity: { id: "pay_2", order_id: "order_rzp_internal" } }, refund: { entity: { id: "rfnd_1", payment_id: "pay_2" } } } });
+    await h.billing.webhook(refund, sign(refund));
+    await h.billing.webhook(refund, sign(refund));
+    expect(proEnds(h).map((e) => e.source)).toEqual(["sub:pay_1"]);
+    expect(h.store.rows.find((r) => r.orderId === "sub:pay_2")!.status).toBe("refunded");
+    expect(h.audits.filter((a) => a.action === "billing.refunded")).toHaveLength(1);
+  });
+
+  it("halted, cancelled and completed events update the status; an ended one has no next charge", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    const ev = (event: string, status: string) => JSON.stringify({ event, payload: { subscription: { entity: { id: c.subscriptionId, status, charge_at: unix(new Date("2027-01-01")) } } } });
+    for (const [e, s] of [["subscription.authenticated", "authenticated"], ["subscription.activated", "active"], ["subscription.halted", "halted"]] as const) {
+      const b = ev(e, s);
+      await h.billing.webhook(b, sign(b));
+      expect(h.subs.rows[0]!.status).toBe(s);
+    }
+    const done = ev("subscription.cancelled", "cancelled");
+    await h.billing.webhook(done, sign(done));
+    expect(h.subs.rows[0]).toMatchObject({ status: "cancelled", nextChargeAt: null });
+    const view = await h.billing.subscription("u1");
+    expect(view.autopay[0]).toMatchObject({ status: "cancelled", canCancel: false });
+    expect(view.preDebitNotice).toMatch(/pre-debit notice/);
+  });
+});
+
+describe("UPI Autopay subscriptions: stopping", () => {
+  it("one tap stops auto-renew at the end of the paid cycle; only the owner can; repeating is harmless", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    h.subs.rows[0]!.status = "active";
+    h.rp.subs.set(c.subscriptionId, { status: "active" });
+    await expect(h.billing.cancelSubscription("u2", c.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    const view = await h.billing.cancelSubscription("u1", c.id);
+    await h.billing.cancelSubscription("u1", c.id);
+    const cancels = h.rp.calls.filter((x) => x.path.endsWith("/cancel"));
+    expect(cancels).toHaveLength(1);
+    expect(cancels[0]!.body).toEqual({ cancel_at_cycle_end: 1 });
+    expect(view.autopay[0]).toMatchObject({ cancelAtCycleEnd: true, nextChargeAt: null, canCancel: false });
+  });
+
+  it("account deletion cancels every live mandate at once", async () => {
+    const h = harness();
+    await subscribed(h);
+    h.subs.rows[0]!.status = "active";
+    expect(await h.billing.cancelAllSubscriptions("u1")).toBe(1);
+    expect(h.rp.calls.find((x) => x.path.endsWith("/cancel"))!.body).toEqual({ cancel_at_cycle_end: 0 });
+    expect(h.subs.rows[0]!.status).toBe("cancelled");
+    expect(await h.billing.cancelAllSubscriptions("u1")).toBe(0);
+  });
+
+  it("reconcile reads quiet subscriptions back from Razorpay", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    h.subs.rows[0]!.status = "active";
+    h.rp.subs.set(c.subscriptionId, { status: "halted" });
+    h.clock.advance(7 * 3_600_000);
+    const r = await h.billing.reconcile({ olderThanMs: 3_600_000, limit: 50, deadline: () => false });
+    expect(r).toMatchObject({ subsSynced: 1, subErrors: 0 });
+    expect(h.subs.rows[0]!.status).toBe("halted");
+  });
+
+  it("reconcile settles a charge row left pending by a crash, from the captured payment", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    await h.store.createPending({ userId: "u1", productId: "pro_sub_1m", orderId: "sub:pay_7", amountPaise: 14_900, at: h.clock.now() });
+    h.rp.payments.set("pay_7", { status: "captured", amount: 14_900, currency: "INR" });
+    h.rp.subs.set(c.subscriptionId, { status: "active" });
+    h.clock.advance(2 * 3_600_000);
+    const r = await h.billing.reconcile({ olderThanMs: 3_600_000, limit: 50, deadline: () => false });
+    expect(r.paid).toBe(1);
+    expect(proEnds(h).map((e) => e.source)).toEqual(["sub:pay_7"]);
+  });
+});
+
+describe("multi-track add-on", () => {
+  it("needs Pro to buy, and gives Pro features on tracks 2 and 3 only once it is required", async () => {
+    const h = harness({ settings: { "billing.track_addon_required": 1 } });
+    await expect(h.billing.createSubscription(U, "track_addon_1m")).rejects.toMatchObject({ code: "PRO_REQUIRED" });
+    const pro = await subscribed(h);
+    const b1 = chargedEvent(pro.subscriptionId, "pay_1");
+    await h.billing.webhook(b1, sign(b1));
+    expect(await h.billing.proForTrack("u1", true)).toBe(true);
+    expect(await h.billing.proForTrack("u1", false)).toBe(false);
+    const addon = await h.billing.createSubscription(U, "track_addon_1m");
+    expect(addon.amountPaise).toBe(4_900);
+    const b2 = chargedEvent(addon.subscriptionId, "pay_2", 4_900);
+    await h.billing.webhook(b2, sign(b2));
+    expect(await h.billing.proForTrack("u1", false)).toBe(true);
+    // The add-on is not Pro on its own.
+    expect(h.store.ents.find((e) => e.source === "sub:pay_2")!.kind).toBe("track_addon");
+    expect((await h.billing.subscription("u1")).addonUntil).not.toBeNull();
+  });
+
+  it("while the add-on is not required, Pro covers every track as before; free covers none", async () => {
+    const h = harness();
+    expect(await h.billing.proForTrack("u1", false)).toBe(false);
+    const pro = await subscribed(h);
+    const b = chargedEvent(pro.subscriptionId, "pay_1");
+    await h.billing.webhook(b, sign(b));
+    expect(await h.billing.proForTrack("u1", false)).toBe(true);
+  });
+
+  it("is seeded switched off", () => {
+    expect(RECURRING_SEED.find((p) => p.kind === "track_addon")).toMatchObject({ active: false, pricePaise: 4_900, days: 30 });
+  });
+});
+
+describe("institute seat-plan orders", () => {
+  it("activates the institution's plan, never Pro for the buyer, and refunds cancel it", async () => {
+    const h = harness();
+    const paid: string[] = [];
+    const refunded: string[] = [];
+    h.billing.setSeatPlanHooks({ paid: async (o) => (paid.push(o), { title: "Institute seat plan: 10 seats", buyerName: "Anna College" }), refunded: async (o) => void refunded.push(o) });
+    const o = await h.billing.createSeatOrder({ userId: "ia1", email: "ia@anna.test", institutionId: "inst1", amountPaise: 100_000, description: "10 seats" });
+    expect(h.rp.calls.find((c) => c.path === "/orders")!.body).toMatchObject({ amount: 100_000, notes: { productId: "seat_plan", institutionId: "inst1" } });
+    const cap = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_s", order_id: o.orderId, amount: 100_000, currency: "INR" } } } });
+    await h.billing.webhook(cap, sign(cap));
+    await h.billing.webhook(cap, sign(cap));
+    expect(paid).toEqual([o.orderId, o.orderId]);
+    expect(h.store.ents).toHaveLength(0);
+    expect(h.sparksCredits).toEqual([]);
+    const wrong = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_t", order_id: o.orderId, amount: 1, currency: "INR" } } } });
+    await h.billing.webhook(wrong, sign(wrong));
+    const refund = JSON.stringify({ event: "refund.processed", payload: { payment: { entity: { id: "pay_s", order_id: o.orderId } } } });
+    await h.billing.webhook(refund, sign(refund));
+    expect(refunded).toEqual([o.orderId]);
+  });
+
+  it("without the institutions hook a paid seat order fails loudly so Razorpay retries", async () => {
+    const h = harness();
+    const o = await h.billing.createSeatOrder({ userId: "ia1", email: "ia@anna.test", institutionId: "inst1", amountPaise: 100_000, description: "10 seats" });
+    const cap = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_s", order_id: o.orderId, amount: 100_000, currency: "INR" } } } });
+    await expect(h.billing.webhook(cap, sign(cap))).rejects.toMatchObject({ code: "INTERNAL_ERROR" });
+  });
+
+  it("needs an email and a real amount", async () => {
+    const h = harness();
+    await expect(h.billing.createSeatOrder({ userId: "ia1", email: null, institutionId: "i", amountPaise: 100_000, description: "x" })).rejects.toMatchObject({ code: "GUEST_CANNOT_PAY" });
+    await expect(h.billing.createSeatOrder({ userId: "ia1", email: "a@b.test", institutionId: "i", amountPaise: 1.5, description: "x" })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+});
+
+describe("seed SQL 15", () => {
+  it("infra/supabase/sql/15_billing_v2.sql seeds exactly RECURRING_SEED", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sql = readFileSync(new URL("../../../../infra/supabase/sql/15_billing_v2.sql", import.meta.url), "utf8");
+    const rows = [...sql.matchAll(/^\s*\('([a-z0-9_]+)',\s*'(\w+)',\s*'([^']*)',\s*'([^']*)',\s*(\d+),\s*(\w+),\s*(\w+),\s*(NULL|'[^']*'),\s*(\d+),\s*(true|false)\)/gm)];
+    const seeded = rows.map((m) => ({
+      id: m[1], kind: m[2], title: m[3], description: m[4], pricePaise: Number(m[5]),
+      days: m[6] === "NULL" ? null : Number(m[6]), sparks: m[7] === "NULL" ? null : Number(m[7]),
+      badge: m[8] === "NULL" ? null : m[8]!.slice(1, -1), sortOrder: Number(m[9]), active: m[10] === "true",
+    }));
+    expect(seeded).toEqual(RECURRING_SEED.map(({ updatedBy: _b, updatedAt: _c, ...p }) => p));
+  });
+});

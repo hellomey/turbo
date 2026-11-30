@@ -30,7 +30,14 @@ import { ReadinessController } from "./readiness.controller.js";
           mastery,
           masteryActivity: createMasteryActivity({ prisma }),
           examHall,
-          entitlements: { isPro: (userId: string) => billing.isPro(userId) },
+          // Multi-track add-on: Pro features on the main track need Pro; other tracks follow billing.proForTrack.
+          entitlements: {
+            isPro: async (userId: string, examCode?: string) => {
+              if (!examCode) return billing.isPro(userId);
+              const mine = await exams.getMyExams(userId);
+              return billing.proForTrack(userId, !mine.main || mine.main.code === examCode);
+            },
+          },
           exams: {
             examInfo: async (code) => {
               try {
