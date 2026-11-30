@@ -108,7 +108,7 @@ describe("syllabus + content repositories (integration)", () => {
     });
     const lesson = await content().lesson(PREAMBLE);
     expect(lesson).toMatchObject({ title: "The Preamble", version: 1 });
-    expect(lesson.textbookRefs[0]).toMatchObject({ classLevel: 11, chapter: "1", url: "https://textbooksonline.tn.nic.in/" });
+    expect(lesson.textbookRefs[0]).toMatchObject({ classLevel: 11, chapter: "1", url: "https://tnschools.gov.in/textbooks" });
     expect(lesson.source.citation).toMatch(/Constitution of India/);
     await expect(content().lesson(RIVERS)).rejects.toMatchObject({ code: "LESSON_NOT_FOUND" });
     await prisma.lesson.deleteMany({ where: { topicId: PREAMBLE, version: 2 } });

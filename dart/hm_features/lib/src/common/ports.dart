@@ -11,13 +11,31 @@ abstract interface class LinkOpener {
 class UrlLauncherLinkOpener implements LinkOpener {
   const UrlLauncherLinkOpener();
 
+  /// Official sites that moved. Old links already saved in content still open the live page.
+  static const _moved = {
+    'textbooksonline.tn.nic.in': 'https://tnschools.gov.in/textbooks',
+  };
+
   @override
-  Future<bool> open(String url) {
-    final uri = Uri.tryParse(url);
+  Future<bool> open(String url) async {
+    var uri = Uri.tryParse(url.trim());
     if (uri == null || !(uri.scheme == 'https' || uri.scheme == 'http')) {
-      return Future.value(false);
+      return false;
     }
-    return launchUrl(uri, mode: LaunchMode.externalApplication);
+    final moved = _moved[uri.host];
+    if (moved != null) uri = Uri.parse(moved);
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        return true;
+      }
+    } on Object {
+      // No browser app answered; try the in-app browser below.
+    }
+    try {
+      return await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+    } on Object {
+      return false;
+    }
   }
 }
 

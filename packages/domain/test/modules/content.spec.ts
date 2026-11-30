@@ -87,10 +87,10 @@ describe("getLesson", () => {
   });
 
   it("a lesson with a source URL keeps it; updatedAt is ISO-8601 UTC", async () => {
-    const withUrl = { ...lesson(1), sourceUrl: "https://textbooksonline.tn.nic.in/", updatedAt: new Date("2026-10-20T18:45:00+05:30") };
+    const withUrl = { ...lesson(1), sourceUrl: "https://tnschools.gov.in/textbooks", updatedAt: new Date("2026-10-20T18:45:00+05:30") };
     const api = createContentModule({ repository: repo([withUrl]), syllabus });
     expect(await api.lesson(TOPIC)).toMatchObject({
-      source: { citation: "Constitution of India, Preamble", url: "https://textbooksonline.tn.nic.in/" },
+      source: { citation: "Constitution of India, Preamble", url: "https://tnschools.gov.in/textbooks" },
       updatedAt: "2026-10-20T13:15:00.000Z",
     });
   });

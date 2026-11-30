@@ -192,6 +192,11 @@ class FakeTts implements TtsPort {
 
   @override
   Future<void> stop() async => stops++;
+
+  double speed = 1;
+
+  @override
+  Future<void> setSpeed(double factor) async => speed = factor;
 }
 
 class FakeLinks implements LinkOpener {

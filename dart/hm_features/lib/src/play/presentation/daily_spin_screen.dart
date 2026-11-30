@@ -82,8 +82,8 @@ class SpinWheelPainter extends CustomPainter {
       canvas
         ..drawArc(rect, start, sweep, true, fill)
         ..drawArc(rect, start, sweep, true, line);
-      if (labelStyle != null && sweep > 0.32) {
-        _label(canvas, centre, inner, start + sweep / 2, prizes[i]);
+      if (labelStyle != null && sweep > 0.2) {
+        _label(canvas, centre, inner, start + sweep / 2, sweep, prizes[i]);
       }
       start += sweep;
     }
@@ -92,30 +92,48 @@ class SpinWheelPainter extends CustomPainter {
       ..drawCircle(centre, r * 0.14, line);
   }
 
+  /// One line per segment, reading outward along the radius, centred in its slice and shrunk until it fits both
+  /// the radius and the slice's width. Labels on the left half are turned 180° so none reads upside down.
   void _label(
     Canvas canvas,
     Offset c,
     double r,
     double angle,
+    double sweep,
     SpinPrizeView p,
   ) {
-    final words = p.kind == 'none' ? 'Tomorrow' : '${p.amount}\nPoints';
-    final tp = TextPainter(
-      text: TextSpan(text: words, style: labelStyle),
-      textAlign: TextAlign.center,
-      textDirection: TextDirection.ltr,
-    )..layout(maxWidth: r * 0.7);
-    final at = c + Offset(math.cos(angle), math.sin(angle)) * r * 0.62;
-    // Labels in the lower half are turned the other way so no label reads upside down.
+    final words = p.kind == 'none' ? 'Tomorrow' : '${p.amount} pts';
+    const mid = 0.6; // label centre, as a share of the radius
+    final maxLength = r * 0.62;
+    final maxThickness =
+        2 * r * mid * math.sin(math.min(sweep, math.pi) / 2) * 0.7;
+    var style = labelStyle!;
+    var tp = _painter(words, style);
+    for (
+      var i = 0;
+      i < 12 && (tp.width > maxLength || tp.height > maxThickness);
+      i++
+    ) {
+      style = style.copyWith(fontSize: (style.fontSize ?? 14) * 0.9);
+      tp = _painter(words, style);
+    }
+    final at = c + Offset(math.cos(angle), math.sin(angle)) * r * mid;
     final a = angle % (2 * math.pi);
-    final lower = a > 0 && a < math.pi;
+    final leftHalf = a > math.pi / 2 && a < 3 * math.pi / 2;
     canvas
       ..save()
       ..translate(at.dx, at.dy)
-      ..rotate(lower ? angle - math.pi / 2 : angle + math.pi / 2);
+      ..rotate(leftHalf ? angle + math.pi : angle);
     tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
     canvas.restore();
   }
+
+  static TextPainter _painter(String words, TextStyle style) => TextPainter(
+    text: TextSpan(text: words, style: style),
+    textAlign: TextAlign.center,
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
 
   @override
   bool shouldRepaint(SpinWheelPainter old) =>

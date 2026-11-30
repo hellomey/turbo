@@ -212,7 +212,7 @@ class TodayBody extends StatelessWidget {
       enter(_hero(context)),
       if (onOpenExpo != null) ...[
         gap,
-        enter(ExpoHeroTile(onOpen: onOpenExpo!)),
+        enter(ExpoEntryTile(onOpen: onOpenExpo!)),
       ],
       if (today case AsyncError(:final error)) ...[
         gap,
