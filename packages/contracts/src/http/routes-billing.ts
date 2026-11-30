@@ -4,6 +4,9 @@ import type { HmRoute } from "./common.js";
 import {
   CheckoutOrder,
   CreateOrderBody,
+  CreateSubscriptionBody,
+  SubscriptionCheckout,
+  SubscriptionVerifyResult,
   DeskPaymentList,
   DeskProduct,
   DeskProductList,
@@ -53,12 +56,44 @@ export const billingRoutes: HmRoute[] = [
     responses: { 200: { description: "Granted", ...json(VerifyResult) }, ...authErrors, 400: err("Validation failed, or PAYMENT_SIGNATURE_INVALID"), 404: err("ORDER_NOT_FOUND") },
   },
   {
+    method: "post", path: "/v1/billing/subscriptions", tags: ["billing"], operationId: "createSubscription",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: perUser(10, 3600),
+    summary:
+      "Starts an auto-renewing plan (Razorpay subscription; UPI Autopay or card mandate). The amount is the server's price. " +
+      "Returns the Checkout parameters and the mandate terms to show first. One live subscription per kind.",
+    request: { headers: idempotency, body: json(CreateSubscriptionBody) },
+    responses: {
+      200: { description: "Subscription for Razorpay Checkout", ...json(SubscriptionCheckout) },
+      ...authErrors,
+      403: err("Not allowed, GUEST_CANNOT_PAY, or PRO_REQUIRED (the add-on needs Pro)"),
+      409: err("SUBSCRIPTION_EXISTS"),
+      503: err("PAYMENTS_NOT_SET_UP (also when auto-renew is switched off)"),
+    },
+  },
+  {
+    method: "post", path: "/v1/billing/subscriptions/{id}/verify", tags: ["billing"], operationId: "verifySubscription",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: perUser(30, 3600),
+    summary: "Checks Razorpay's signature (payment_id|subscription_id) after Checkout. Grants the first charge once it is captured; otherwise the webhook does.",
+    request: { headers: idempotency, params: z.object({ id: z.uuid() }), body: json(VerifyPaymentBody) },
+    responses: { 200: { description: "Recorded", ...json(SubscriptionVerifyResult) }, ...authErrors, 400: err("Validation failed, or PAYMENT_SIGNATURE_INVALID"), 404: err("NOT_FOUND") },
+  },
+  {
+    method: "post", path: "/v1/billing/subscriptions/{id}/cancel", tags: ["billing"], operationId: "cancelSubscription",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: perUser(20, 3600),
+    summary: "Stop auto-renew in one tap. No further charges; the time already paid for stays. Safe to repeat.",
+    request: { headers: idempotency, params: z.object({ id: z.uuid() }) },
+    responses: { 200: { description: "Stopped", ...json(MySubscription) }, ...authErrors, 404: err("NOT_FOUND") },
+  },
+  {
     method: "post", path: "/v1/webhooks/razorpay", tags: ["billing", "webhooks"], operationId: "razorpayWebhook",
     // Machine caller (Razorpay): no Idempotency-Key. Signed with the webhook secret over the raw body; granting is
     // keyed by the order id, so a repeated event changes nothing.
     auth: "public", idempotent: false,
     rateLimit: [{ scope: "ip", limit: 600, windowSeconds: 600 }],
-    summary: "Razorpay events (payment.captured, payment.failed, refund.processed). The source of truth for payments.",
+    summary: "Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.",
     request: { headers: z.object({ "x-razorpay-signature": z.string().min(16) }), body: json(z.object({}).passthrough()) },
     responses: { 200: { description: "Received", ...json(RazorpayWebhookAck) }, 401: err("Bad signature") },
   },

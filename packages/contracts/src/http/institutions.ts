@@ -3,7 +3,7 @@ import { z } from "../zod.js";
 /** Institutions, batches and seat plans (plan v2 Phase 8, D-2026-11-30-12). */
 export const InstitutionType = z.enum(["school", "college", "coaching"]).openapi("InstitutionType");
 export const InstitutionStatus = z.enum(["active", "suspended"]).openapi("InstitutionStatus");
-export const SeatPlanStatus = z.enum(["active", "cancelled"]).openapi("SeatPlanStatus");
+export const SeatPlanStatus = z.enum(["pending", "active", "cancelled"]).openapi("SeatPlanStatus");
 
 const Uuid = z.uuid();
 const Name = z.string().trim().min(2).max(120);
@@ -179,6 +179,32 @@ export const CreateSeatPlanBody = z
   })
   .strict()
   .openapi("CreateSeatPlanBody");
+
+/** Online purchase. The amount is seats x months x the Desk seat price, worked out on the server. */
+export const SeatPlanCheckoutBody = z
+  .object({
+    seats: z.int().min(1).max(100_000),
+    months: z.int().min(1).max(12),
+  })
+  .strict()
+  .openapi("SeatPlanCheckoutBody");
+
+export const SeatPlanCheckout = z
+  .object({
+    /** The plan, `pending` until the payment is confirmed. */
+    planId: Uuid,
+    checkout: z.object({
+      orderId: z.string(),
+      productId: z.string(),
+      amountPaise: z.int(),
+      currency: z.literal("INR"),
+      keyId: z.string(),
+      name: z.string(),
+      description: z.string(),
+      prefillEmail: z.string().nullable(),
+    }),
+  })
+  .openapi("SeatPlanCheckout");
 
 export const AddInstitutionAdminBody = z.object({ email: Email }).strict().openapi("AddInstitutionAdminBody");
 

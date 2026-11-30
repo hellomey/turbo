@@ -150,7 +150,7 @@ describe("billing security", () => {
       const fresh = await h.billing.createOrder(user, "sparks_100");
       h.remote.set(old.orderId, { status: "paid", amount: 2_900, currency: "INR", paymentId: "pay_ok" });
       h.remote.set(fresh.orderId, { status: "paid", amount: 2_900, currency: "INR", paymentId: "pay_ok2" });
-      expect(await run(h)).toEqual({ checked: 1, paid: 1, failed: 0, mismatched: 0, errors: 0, done: true });
+      expect(await run(h)).toEqual({ checked: 1, paid: 1, failed: 0, mismatched: 0, errors: 0, done: true, subsSynced: 0, subErrors: 0 });
       expect(h.sparks.get("u1")).toBe(100);
       expect(h.store.rows.map((r) => r.status)).toEqual(["paid", "pending"]);
       expect(await run(h)).toMatchObject({ checked: 0, paid: 0 });
@@ -177,7 +177,7 @@ describe("billing security", () => {
       h.remote.set(a.orderId, { status: "paid", amount: 100, currency: "INR", paymentId: "pay_a" });
       h.remote.set(c.orderId, { status: "paid", amount: 2_900, currency: "INR", paymentId: "pay_c" }); // b is unknown: 404
       h.clock.advance(2 * 3_600_000);
-      expect(await run(h)).toEqual({ checked: 3, paid: 1, failed: 0, mismatched: 1, errors: 1, done: true });
+      expect(await run(h)).toEqual({ checked: 3, paid: 1, failed: 0, mismatched: 1, errors: 1, done: true, subsSynced: 0, subErrors: 0 });
       expect(h.audits.some((x) => x.action === "billing.amount_mismatch")).toBe(true);
       expect(h.sparks.get("u1")).toBe(100);
       expect(b.orderId).toBeTruthy();

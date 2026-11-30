@@ -10,6 +10,7 @@ import type { NotificationsApi } from "@heymey/domain/modules/notifications";
 import type { ReadinessApi } from "@heymey/domain/modules/readiness";
 import type { ReferralsApi } from "@heymey/domain/modules/referrals";
 import type { GuardianApi } from "@heymey/domain/modules/guardian";
+import type { InstitutionsApi } from "@heymey/domain/modules/institutions";
 import type { PrismaClient } from "@heymey/db";
 import { DomainError, type Clock } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
@@ -22,6 +23,7 @@ import {
   ENV,
   EXAM_ALERTS_API,
   GUARDIAN_API,
+  INSTITUTIONS_API,
   NOTIFICATIONS_API,
   OTP_MAINTENANCE,
   PRISMA,
@@ -41,6 +43,8 @@ const REMINDERS_PER_CALL = 1_000;
 /** A purchase still pending after this long is asked about at Razorpay. */
 const RECONCILE_AFTER_MS = 3_600_000;
 const RECONCILE_PAGE = 50;
+/** Seats ended per institutions-sweep page. */
+const SEATS_PER_PAGE = 200;
 
 function sameSecret(expected: string | undefined, provided: string | undefined) {
   if (!expected || !provided) return false;
@@ -69,6 +73,7 @@ export class JobsController {
     @Inject(USERS_API) private readonly users: UsersApi,
     @Inject(AUTH_API) private readonly auth: AuthApi,
     @Inject(GUARDIAN_API) private readonly guardian: GuardianApi,
+    @Inject(INSTITUTIONS_API) private readonly institutions: InstitutionsApi,
   ) {}
 
   @Post("v1/internal/jobs/:name")
@@ -133,8 +138,21 @@ export class JobsController {
           sessions: this.auth,
           otps: this.otps,
           notifications: this.notifications,
+          institutions: this.institutions,
+          billing: this.billing,
           outOfTime: () => this.clock.now().getTime() - started >= BUDGET_MS,
         });
+      case "institutions-sweep": {
+        // Seats of plans that ended or were cancelled end, and their Pro with them. One page at a time, within budget.
+        let ended = 0;
+        let more = true;
+        while (more && this.clock.now().getTime() - started < BUDGET_MS) {
+          const r = await this.institutions.sweep({ limit: SEATS_PER_PAGE });
+          ended += r.ended;
+          more = r.more;
+        }
+        return { done: !more, counts: { ended } };
+      }
       case "referral-qualify": {
         const counts = { checked: 0, rewarded: 0 };
         let after: string | null = null;

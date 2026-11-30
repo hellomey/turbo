@@ -20,6 +20,7 @@ doc/AuditApi.md
 doc/AuditEntryView.md
 doc/AuditPage.md
 doc/AuthApi.md
+doc/AutopayView.md
 doc/BatchProgress.md
 doc/BatchProgressExport.md
 doc/BatchProgressRow.md
@@ -61,6 +62,7 @@ doc/CreateOrderBody.md
 doc/CreatePostBody.md
 doc/CreateSeatPlanBody.md
 doc/CreateSquadBody.md
+doc/CreateSubscriptionBody.md
 doc/CurrentFocus.md
 doc/DailySpinResult.md
 doc/DailySpinState.md
@@ -393,6 +395,9 @@ doc/SavedMockAnswer.md
 doc/SavedReplies.md
 doc/SavedReply.md
 doc/SearchResult.md
+doc/SeatPlanCheckout.md
+doc/SeatPlanCheckoutBody.md
+doc/SeatPlanCheckoutCheckout.md
 doc/SeatPlanRow.md
 doc/SeatPlanStatus.md
 doc/SectionResult.md
@@ -460,6 +465,8 @@ doc/SubmitDuelBody.md
 doc/SubmitDuelBodyAnswersInner.md
 doc/SubmitExpoChallengeBody.md
 doc/SubmitExpoChallengeBodyAnswersInner.md
+doc/SubscriptionCheckout.md
+doc/SubscriptionVerifyResult.md
 doc/SundayReport.md
 doc/SundayReportPage.md
 doc/SundayReportSummary.md
@@ -565,6 +572,7 @@ lib/model/approve_exam_change_body.dart
 lib/model/approve_exam_change_body_new_stage_date.dart
 lib/model/audit_entry_view.dart
 lib/model/audit_page.dart
+lib/model/autopay_view.dart
 lib/model/batch_progress.dart
 lib/model/batch_progress_export.dart
 lib/model/batch_progress_row.dart
@@ -604,6 +612,7 @@ lib/model/create_order_body.dart
 lib/model/create_post_body.dart
 lib/model/create_seat_plan_body.dart
 lib/model/create_squad_body.dart
+lib/model/create_subscription_body.dart
 lib/model/current_focus.dart
 lib/model/daily_spin_result.dart
 lib/model/daily_spin_state.dart
@@ -915,6 +924,9 @@ lib/model/saved_mock_answer.dart
 lib/model/saved_replies.dart
 lib/model/saved_reply.dart
 lib/model/search_result.dart
+lib/model/seat_plan_checkout.dart
+lib/model/seat_plan_checkout_body.dart
+lib/model/seat_plan_checkout_checkout.dart
 lib/model/seat_plan_row.dart
 lib/model/seat_plan_status.dart
 lib/model/section_result.dart
@@ -981,6 +993,8 @@ lib/model/submit_duel_body.dart
 lib/model/submit_duel_body_answers_inner.dart
 lib/model/submit_expo_challenge_body.dart
 lib/model/submit_expo_challenge_body_answers_inner.dart
+lib/model/subscription_checkout.dart
+lib/model/subscription_verify_result.dart
 lib/model/sunday_report.dart
 lib/model/sunday_report_page.dart
 lib/model/sunday_report_summary.dart
@@ -1043,6 +1057,7 @@ test/audit_api_test.dart
 test/audit_entry_view_test.dart
 test/audit_page_test.dart
 test/auth_api_test.dart
+test/autopay_view_test.dart
 test/batch_progress_export_test.dart
 test/batch_progress_row_test.dart
 test/batch_progress_test.dart
@@ -1084,6 +1099,7 @@ test/create_order_body_test.dart
 test/create_post_body_test.dart
 test/create_seat_plan_body_test.dart
 test/create_squad_body_test.dart
+test/create_subscription_body_test.dart
 test/current_focus_test.dart
 test/daily_spin_result_test.dart
 test/daily_spin_state_test.dart
@@ -1416,6 +1432,9 @@ test/saved_mock_answer_test.dart
 test/saved_replies_test.dart
 test/saved_reply_test.dart
 test/search_result_test.dart
+test/seat_plan_checkout_body_test.dart
+test/seat_plan_checkout_checkout_test.dart
+test/seat_plan_checkout_test.dart
 test/seat_plan_row_test.dart
 test/seat_plan_status_test.dart
 test/section_result_test.dart
@@ -1483,6 +1502,8 @@ test/submit_duel_body_answers_inner_test.dart
 test/submit_duel_body_test.dart
 test/submit_expo_challenge_body_answers_inner_test.dart
 test/submit_expo_challenge_body_test.dart
+test/subscription_checkout_test.dart
+test/subscription_verify_result_test.dart
 test/sunday_report_page_test.dart
 test/sunday_report_summary_test.dart
 test/sunday_report_test.dart

@@ -267,6 +267,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const INSTITUTE_NO_SEATS = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_NO_SEATS');
   static const INSTITUTE_NOT_JOINED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_NOT_JOINED');
   static const SEAT_PLAN_INVALID = ErrorEnvelopeErrorCodeEnum._(r'SEAT_PLAN_INVALID');
+  static const SUBSCRIPTION_EXISTS = ErrorEnvelopeErrorCodeEnum._(r'SUBSCRIPTION_EXISTS');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -400,6 +401,7 @@ class ErrorEnvelopeErrorCodeEnum {
     INSTITUTE_NO_SEATS,
     INSTITUTE_NOT_JOINED,
     SEAT_PLAN_INVALID,
+    SUBSCRIPTION_EXISTS,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -568,6 +570,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'INSTITUTE_NO_SEATS': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_NO_SEATS;
         case r'INSTITUTE_NOT_JOINED': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_NOT_JOINED;
         case r'SEAT_PLAN_INVALID': return ErrorEnvelopeErrorCodeEnum.SEAT_PLAN_INVALID;
+        case r'SUBSCRIPTION_EXISTS': return ErrorEnvelopeErrorCodeEnum.SUBSCRIPTION_EXISTS;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

@@ -58,7 +58,8 @@ export interface ExamFacts {
 
 /** Billing read through the composition root (logical design "Composition"). Phase 2: everyone is free. */
 export interface ReadinessEntitlements {
-  isPro(userId: string): Promise<boolean>;
+  /** `examCode`: the track asked about, so the composition root can apply the multi-track add-on rule. */
+  isPro(userId: string, examCode?: string): Promise<boolean>;
 }
 
 export interface ReadinessDeps {

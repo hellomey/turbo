@@ -18,6 +18,8 @@ import {
   LeaveInstituteResult,
   MyInstituteResponse,
   RotateInviteBody,
+  SeatPlanCheckout,
+  SeatPlanCheckoutBody,
   SeatPlanRow,
   UpdateBatchBody,
   UpdateInstitutionBody,
@@ -122,6 +124,21 @@ export const institutionRoutes: HmRoute[] = [
     summary: "Role ADMIN. Record a seat plan after an invoice or offline payment. Audited. Price falls back to seats x the Desk default seat price.",
     request: { headers: idempotency, params: inst, body: json(CreateSeatPlanBody) },
     responses: { 200: { description: "Created", ...json(SeatPlanRow) }, ...authErrors, 404: err("INSTITUTION_NOT_FOUND") },
+  },
+  {
+    method: "post", path: "/v1/institutes/{institutionId}/seat-plans/checkout", tags: ["institutions", "billing"], operationId: "checkoutSeatPlan",
+    auth: "desk", idempotent: true, security: bearer, rateLimit: perUser(10, 600),
+    summary:
+      "INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). " +
+      "The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.",
+    request: { headers: idempotency, params: inst, body: json(SeatPlanCheckoutBody) },
+    responses: {
+      200: { description: "Order for Razorpay Checkout", ...json(SeatPlanCheckout) },
+      ...authErrors,
+      400: err("Validation failed, or SEAT_PLAN_INVALID"),
+      404: err("INSTITUTION_NOT_FOUND"),
+      503: err("PAYMENTS_NOT_SET_UP (also when no seat price is set)"),
+    },
   },
   {
     method: "post", path: "/v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel", tags: ["institutions", "desk"], operationId: "cancelDeskSeatPlan",

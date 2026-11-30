@@ -10,7 +10,7 @@ import { weeklyProgress } from "./infrastructure/prisma-progress.js";
 
 export const InstitutionsModule = { name: "institutions" } as const;
 
-export type { InstitutionType, InstitutionStatus, Caller, InstitutionsDeps, InstitutionsStore, InstitutionRow, BatchRow, InviteRow, PlanRow, SeatRow, SeatEnd, WeeklyProgress } from "./application/institutions-service.js";
+export type { SeatCheckout, InstitutionType, InstitutionStatus, Caller, InstitutionsDeps, InstitutionsStore, InstitutionRow, BatchRow, InviteRow, PlanRow, SeatRow, SeatEnd, WeeklyProgress } from "./application/institutions-service.js";
 export { generateBatchCode, istWeek } from "./application/institutions-service.js";
 export { NOTICE_VERSION, currentNotice } from "./domain/notice.js";
 
@@ -35,6 +35,11 @@ export interface InstitutionsApi {
   join(userId: string, input: Parameters<typeof svc.join>[2]): ReturnType<typeof svc.join>;
   mine(userId: string): ReturnType<typeof svc.myInstitute>;
   leave(userId: string): ReturnType<typeof svc.leave>;
+  /** Online purchase of a seat plan through Razorpay (INSTITUTION_ADMIN of this institution, or ADMIN). */
+  checkoutSeatPlan(c: svc.Caller, institutionId: string, input: { seats: number; months: number }): ReturnType<typeof svc.checkoutSeatPlan>;
+  /** Billing hooks for seat-plan orders (registered with billing.setSeatPlanHooks by the composition root). */
+  activatePaidPlan(orderId: string): ReturnType<typeof svc.activatePaidPlan>;
+  refundPaidPlan(orderId: string): Promise<void>;
   /** Account deletion hook: ends the seat and its Pro. */
   eraseLearner(userId: string): Promise<void>;
   /** Job: end seats whose plan ended or was cancelled. */
@@ -77,6 +82,9 @@ export function createInstitutionsModule(
     join: (u, i) => svc.join(d, u, i),
     mine: (u) => svc.myInstitute(d, u),
     leave: (u) => svc.leave(d, u),
+    checkoutSeatPlan: (c, i, input) => svc.checkoutSeatPlan(d, c, i, input),
+    activatePaidPlan: (o) => svc.activatePaidPlan(d, o),
+    refundPaidPlan: (o) => svc.refundPaidPlan(d, o),
     eraseLearner: (u) => svc.eraseLearner(d, u),
     sweep: (o) => svc.sweep(d, o),
   };

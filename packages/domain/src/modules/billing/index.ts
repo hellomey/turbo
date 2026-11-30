@@ -17,14 +17,20 @@ import * as payments from "./application/payments.js";
 import type { BillingDeps, BillingStore, PaymentGateway, PurchaseStatus } from "./application/payments.js";
 import type { ProductDef, ProductPatch } from "./domain/catalogue.js";
 import * as invoices from "./application/invoices.js";
+import * as subscriptions from "./application/subscriptions.js";
+import type { SubscriptionGateway, SubscriptionStore } from "./application/subscriptions.js";
+import { PrismaSubscriptionStore } from "./infrastructure/prisma-subscription-store.js";
 import type { InvoiceStore } from "./application/invoices.js";
 import { PrismaInvoiceStore } from "./infrastructure/prisma-invoice-store.js";
 import { PrismaBillingStore } from "./infrastructure/prisma-billing-store.js";
 import { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
 
 export type { ReconcileResult } from "./application/payments.js";
-export type { BillingStore, EntitlementRow, PaymentGateway, PurchaseRow, PurchaseStatus } from "./application/payments.js";
-export { CATALOGUE, GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
+export type { BillingStore, EntitlementKind, EntitlementRow, PaymentGateway, PurchaseRow, PurchaseStatus, SeatPlanHooks } from "./application/payments.js";
+export { PRE_DEBIT_NOTICE } from "./application/payments.js";
+export type { GatewaySubscription, SubscriptionGateway, SubscriptionRow, SubscriptionStore, SubStatus } from "./application/subscriptions.js";
+export { SUB_SOURCE } from "./application/subscriptions.js";
+export { CATALOGUE, RECURRING_SEED, RECURRING_KINDS, SEAT_PLAN_PRODUCT, isRecurring, planPeriodOf, GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
 export type { InvoiceStore } from "./application/invoices.js";
 export * from "./domain/invoice.js";
 export { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
@@ -53,7 +59,18 @@ export interface BillingApi extends EntitlementReader {
   /** The printable page for a link token (no bearer token; the signature is the credential). */
   invoiceDocument(token: string): Promise<string>;
   /** Job `payments-reconcile`: settle purchases stuck pending by asking Razorpay (see payments.reconcilePending). */
-  reconcile(opts: { olderThanMs: number; limit: number; deadline: () => boolean }): Promise<payments.ReconcileResult>;
+  reconcile(opts: { olderThanMs: number; limit: number; deadline: () => boolean }): Promise<payments.ReconcileResult & { subsSynced: number; subErrors: number }>;
+  /** Pro features on a track: the main one needs Pro; tracks 2 and 3 also need the add-on once it is required. */
+  proForTrack(userId: string, isMain: boolean): Promise<boolean>;
+  // ---- UPI Autopay subscriptions
+  createSubscription(user: { userId: string; email: string | null; isGuest: boolean }, productId: string): ReturnType<typeof subscriptions.createSubscription>;
+  verifySubscription(userId: string, id: string, paymentId: string, signature: string): ReturnType<typeof subscriptions.verifySubscription>;
+  cancelSubscription(userId: string, id: string): ReturnType<typeof subscriptions.cancelSubscription>;
+  /** Account deletion: stop every mandate at once. */
+  cancelAllSubscriptions(userId: string): Promise<number>;
+  // ---- Institute seat plans (institutions calls these through the composition root)
+  createSeatOrder(a: { userId: string; email: string | null; institutionId: string; amountPaise: number; description: string }): ReturnType<typeof payments.createSeatOrder>;
+  setSeatPlanHooks(h: payments.SeatPlanHooks): void;
 }
 
 export function createBilling(
@@ -69,6 +86,10 @@ export function createBilling(
     /** Secret for invoice links (INVOICE_LINK_SECRET). Without it, links are refused. */
     invoiceLinkSecret?: string;
     buyerStateOf?: (userId: string) => Promise<string | null>;
+    /** Memory mode only; Prisma mode builds its own. */
+    subs?: SubscriptionStore;
+    /** Defaults to `gateway` when it speaks the Subscriptions API (RazorpayGateway does). */
+    subGateway?: SubscriptionGateway;
   },
 ): BillingApi {
   const store = "prisma" in deps ? new PrismaBillingStore(deps.prisma) : deps.store;
@@ -101,6 +122,8 @@ export function createBilling(
     clock: deps.clock,
     live: deps.live,
     examDateOf: deps.examDateOf ?? (async () => null),
+    subs: "prisma" in deps ? new PrismaSubscriptionStore(deps.prisma) : deps.subs,
+    subGateway: deps.subGateway ?? (deps.gateway instanceof RazorpayGateway ? deps.gateway : undefined),
   };
   return {
     products: () => payments.listProducts(d),
@@ -119,7 +142,18 @@ export function createBilling(
     myInvoice: (u, id) => invoices.getMyInvoice(need(), u, id),
     invoiceLink: (u, id) => invoices.invoiceLink(need(), u, id),
     invoiceDocument: (t) => invoices.renderByToken(need(), t),
-    reconcile: (o) => payments.reconcilePending(d, o),
+    reconcile: async (o) => {
+      const r = await payments.reconcilePending(d, o);
+      const s = await subscriptions.reconcileSubscriptions(d, { limit: o.limit, deadline: o.deadline });
+      return { ...r, subsSynced: s.synced, subErrors: s.errors };
+    },
+    proForTrack: (u, isMain) => payments.proForTrack(d, u, isMain),
+    createSubscription: (user, productId) => subscriptions.createSubscription(d, user, productId),
+    verifySubscription: (u, id, p, s) => subscriptions.verifySubscription(d, u, id, p, s),
+    cancelSubscription: (u, id) => subscriptions.cancelSubscription(d, u, id),
+    cancelAllSubscriptions: (u) => subscriptions.cancelAllFor(d, u),
+    createSeatOrder: (a) => payments.createSeatOrder(d, a),
+    setSeatPlanHooks: (h) => void (d.seatPlans = h),
   };
 }
 

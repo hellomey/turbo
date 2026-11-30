@@ -21,8 +21,8 @@ import { InstitutionsController } from "./institutions.controller.js";
     {
       provide: INSTITUTIONS_API,
       inject: [PRISMA, CLOCK, SETTINGS, AUDIT_API, BILLING_API, USERS_API, ROLES_API, EXAMS_API],
-      useFactory: (prisma: PrismaClient, clock: Clock, settings: SettingsPort, audit: AuditApi, billing: BillingApi, users: UsersApi, roles: RolesApi, exams: ExamsApi): InstitutionsApi =>
-        createInstitutionsModule({
+      useFactory: (prisma: PrismaClient, clock: Clock, settings: SettingsPort, audit: AuditApi, billing: BillingApi, users: UsersApi, roles: RolesApi, exams: ExamsApi): InstitutionsApi => {
+        const institutions = createInstitutionsModule({
           prisma,
           clock,
           settings,
@@ -52,7 +52,11 @@ import { InstitutionsController } from "./institutions.controller.js";
             revokeInstitutionAdmin: async (actor, userId) => void (await roles.revoke(actor, userId, "INSTITUTION_ADMIN")),
           },
           tracks: { exists: async (code) => (await exams.publishedCodes()).has(code) },
-        }),
+        });
+        // Seat plans bought online: billing asks institutions to start or cancel the plan (billing never reads its tables).
+        billing.setSeatPlanHooks({ paid: (o) => institutions.activatePaidPlan(o), refunded: (o) => institutions.refundPaidPlan(o) });
+        return institutions;
+      },
     },
   ],
   exports: [INSTITUTIONS_API],

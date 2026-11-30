@@ -15,7 +15,7 @@ export const ProductId = z.string().regex(/^[a-z0-9_]{2,40}$/);
 export const Product = z
   .object({
     id: ProductId,
-    kind: z.enum(["pro", "exam_pass", "sparks"]),
+    kind: z.enum(["pro", "exam_pass", "sparks", "pro_sub", "track_addon"]),
     title: z.string(),
     description: z.string(),
     pricePaise: z.int(),
@@ -25,6 +25,8 @@ export const Product = z
     sparks: z.int().nullable(),
     /** Shown as a quiet label, e.g. "Best value". Never a fake discount or countdown. */
     badge: z.string().nullable(),
+    /** True for auto-renewing plans (UPI Autopay or card): buy with POST /v1/billing/subscriptions, not an order. */
+    recurring: z.boolean(),
   })
   .openapi("Product");
 
@@ -76,15 +78,66 @@ export const PurchaseView = z
   })
   .openapi("PurchaseView");
 
+/** One auto-renewing plan (Razorpay subscription with a UPI Autopay or card mandate). */
+export const AutopayView = z
+  .object({
+    id: z.uuid(),
+    productId: z.string(),
+    title: z.string(),
+    status: z.enum(["created", "authenticated", "active", "pending", "halted", "cancelled", "completed", "expired", "paused"]),
+    /** Per charge, GST included. */
+    amountPaise: z.int(),
+    currentPeriodEnd: z.iso.datetime().nullable(),
+    /** Null once auto-renew is stopped or the mandate ended. */
+    nextChargeAt: z.iso.datetime().nullable(),
+    cancelAtCycleEnd: z.boolean(),
+    /** Show "Stop auto-renew". */
+    canCancel: z.boolean(),
+  })
+  .openapi("AutopayView");
+
 export const MySubscription = z
   .object({
     plan: z.enum(["free", "pro"]),
-    /** End of Pro access (prepaid; nothing renews on its own). */
+    /** End of Pro access (paid time; prepaid purchases never renew on their own). */
     proUntil: z.iso.datetime().nullable(),
+    /** End of the extra-tracks add-on, if any. */
+    addonUntil: z.iso.datetime().nullable(),
     sparks: z.int(),
     purchases: z.array(PurchaseView),
+    autopay: z.array(AutopayView),
+    /** RBI e-mandate pre-debit notice text, shown under auto-renewing plans. */
+    preDebitNotice: z.string(),
   })
   .openapi("MySubscription");
+
+export const CreateSubscriptionBody = z.object({ productId: ProductId }).strict().openapi("CreateSubscriptionBody");
+
+export const SubscriptionCheckout = z
+  .object({
+    /** Our subscription id: use it for verify and cancel. */
+    id: z.uuid(),
+    /** Razorpay subscription id for Checkout (`subscription_id`). */
+    subscriptionId: z.string(),
+    productId: ProductId,
+    amountPaise: z.int(),
+    currency: z.literal("INR"),
+    keyId: z.string(),
+    name: z.string(),
+    description: z.string(),
+    prefillEmail: z.string().nullable(),
+    /** E-mandate terms to show before Checkout opens (amount, frequency, how to stop, pre-debit notice). */
+    mandateTerms: z.string(),
+  })
+  .openapi("SubscriptionCheckout");
+
+export const SubscriptionVerifyResult = z
+  .object({
+    /** processing: the mandate is set up and the webhook will confirm the first charge shortly. */
+    status: z.enum(["paid", "processing"]),
+    subscription: MySubscription,
+  })
+  .openapi("SubscriptionVerifyResult");
 
 export const VerifyResult = z
   .object({ status: z.enum(["paid", "already_paid"]), subscription: MySubscription })
@@ -113,6 +166,8 @@ export const DeskProduct = Product.extend({
   sortOrder: z.int(),
   updatedBy: z.uuid().nullable(),
   updatedAt: z.iso.datetime().nullable(),
+  /** Razorpay plan of a recurring product, created on first sale; null until then or after a price change. */
+  razorpayPlanId: z.string().nullable(),
 }).openapi("DeskProduct");
 
 export const DeskProductList = z.object({ items: z.array(DeskProduct), gstNote: z.string() }).openapi("DeskProductList");

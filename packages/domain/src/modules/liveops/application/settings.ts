@@ -28,6 +28,10 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "billing.seller_address": { kind: "text", description: "Seller registered address printed on GST invoices.", default: "", maxLength: 300 },
   "billing.seller_state": { kind: "text", description: "Seller state. A buyer in the same state gets CGST and SGST, anyone else IGST.", default: "", maxLength: 60 },
   "billing.sac_code": { kind: "text", description: "SAC code on invoice lines (999293 is online education).", default: "999293", maxLength: 8 },
+  "billing.autopay_enabled": { kind: "int", description: "1 lets learners start auto-renewing plans (UPI Autopay or card). 0 stops new ones; running ones are untouched.", default: 1, min: 0, max: 1 },
+  "billing.track_addon_required": { kind: "int", description: "1 makes Pro features on a 2nd or 3rd track need the extra-tracks add-on. 0: Pro covers every track. Turn on together with the add-on product.", default: 0, min: 0, max: 1 },
+  "billing.pre_debit_notice": { kind: "text", description: "Pre-debit notice text shown under auto-renewing plans.", default: "Before each auto-renew charge, your bank or UPI app sends you a pre-debit notice at least 24 hours ahead with the amount and date. Stop auto-renew here any time; the time you have paid for stays.", maxLength: 400 },
+  "institutions.max_checkout_paise": { kind: "int", description: "Most one online seat-plan checkout may charge, in paise.", default: 50000000, min: 100, max: 1000000000 },
 };
 
 export interface SettingRow {

@@ -15,35 +15,50 @@ class MySubscription {
   MySubscription({
     required this.plan,
     required this.proUntil,
+    required this.addonUntil,
     required this.sparks,
     this.purchases = const [],
+    this.autopay = const [],
+    required this.preDebitNotice,
   });
 
   MySubscriptionPlanEnum plan;
 
   DateTime? proUntil;
 
+  DateTime? addonUntil;
+
   int sparks;
 
   List<PurchaseView> purchases;
+
+  List<AutopayView> autopay;
+
+  String preDebitNotice;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is MySubscription &&
     other.plan == plan &&
     other.proUntil == proUntil &&
+    other.addonUntil == addonUntil &&
     other.sparks == sparks &&
-    _deepEquality.equals(other.purchases, purchases);
+    _deepEquality.equals(other.purchases, purchases) &&
+    _deepEquality.equals(other.autopay, autopay) &&
+    other.preDebitNotice == preDebitNotice;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (plan.hashCode) +
     (proUntil == null ? 0 : proUntil!.hashCode) +
+    (addonUntil == null ? 0 : addonUntil!.hashCode) +
     (sparks.hashCode) +
-    (purchases.hashCode);
+    (purchases.hashCode) +
+    (autopay.hashCode) +
+    (preDebitNotice.hashCode);
 
   @override
-  String toString() => 'MySubscription[plan=$plan, proUntil=$proUntil, sparks=$sparks, purchases=$purchases]';
+  String toString() => 'MySubscription[plan=$plan, proUntil=$proUntil, addonUntil=$addonUntil, sparks=$sparks, purchases=$purchases, autopay=$autopay, preDebitNotice=$preDebitNotice]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -53,8 +68,15 @@ class MySubscription {
     } else {
       json[r'proUntil'] = null;
     }
+    if (this.addonUntil != null) {
+      json[r'addonUntil'] = this.addonUntil!.toUtc().toIso8601String();
+    } else {
+      json[r'addonUntil'] = null;
+    }
       json[r'sparks'] = this.sparks;
       json[r'purchases'] = this.purchases;
+      json[r'autopay'] = this.autopay;
+      json[r'preDebitNotice'] = this.preDebitNotice;
     return json;
   }
 
@@ -76,14 +98,19 @@ class MySubscription {
         assert(json[r'plan'] != null, 'Required key "MySubscription[plan]" has a null value in JSON.');
         assert(json[r'sparks'] != null, 'Required key "MySubscription[sparks]" has a null value in JSON.');
         assert(json[r'purchases'] != null, 'Required key "MySubscription[purchases]" has a null value in JSON.');
+        assert(json[r'autopay'] != null, 'Required key "MySubscription[autopay]" has a null value in JSON.');
+        assert(json[r'preDebitNotice'] != null, 'Required key "MySubscription[preDebitNotice]" has a null value in JSON.');
         return true;
       }());
 
       return MySubscription(
         plan: MySubscriptionPlanEnum.fromJson(json[r'plan'])!,
         proUntil: mapDateTime(json, r'proUntil', r''),
+        addonUntil: mapDateTime(json, r'addonUntil', r''),
         sparks: mapValueOfType<int>(json, r'sparks')!,
         purchases: PurchaseView.listFromJson(json[r'purchases']),
+        autopay: AutopayView.listFromJson(json[r'autopay']),
+        preDebitNotice: mapValueOfType<String>(json, r'preDebitNotice')!,
       );
     }
     return null;
@@ -133,8 +160,11 @@ class MySubscription {
   static const requiredKeys = <String>{
     'plan',
     'proUntil',
+    'addonUntil',
     'sparks',
     'purchases',
+    'autopay',
+    'preDebitNotice',
   };
 }
 

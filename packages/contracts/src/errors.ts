@@ -145,6 +145,7 @@ export const ERROR_CODES = {
   INSTITUTE_NO_SEATS: "This institute has no free seats right now. Please ask your institute.",
   INSTITUTE_NOT_JOINED: "You are not in an institute batch.",
   SEAT_PLAN_INVALID: "Check the seats and dates of this plan.",
+  SUBSCRIPTION_EXISTS: "You already have this plan on auto-renew. Manage it in Subscription.",
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

@@ -156,6 +156,7 @@ class JobResultJobEnum {
   static const studyReminders = JobResultJobEnum._(r'study-reminders');
   static const paymentsReconcile = JobResultJobEnum._(r'payments-reconcile');
   static const deletionSweep = JobResultJobEnum._(r'deletion-sweep');
+  static const institutionsSweep = JobResultJobEnum._(r'institutions-sweep');
 
   /// List of all possible values in this [enum][JobResultJobEnum].
   static const values = <JobResultJobEnum>[
@@ -167,6 +168,7 @@ class JobResultJobEnum {
     studyReminders,
     paymentsReconcile,
     deletionSweep,
+    institutionsSweep,
   ];
 
   static JobResultJobEnum? fromJson(dynamic value) => JobResultJobEnumTypeTransformer().decode(value);
@@ -213,6 +215,7 @@ class JobResultJobEnumTypeTransformer {
         case r'study-reminders': return JobResultJobEnum.studyReminders;
         case r'payments-reconcile': return JobResultJobEnum.paymentsReconcile;
         case r'deletion-sweep': return JobResultJobEnum.deletionSweep;
+        case r'institutions-sweep': return JobResultJobEnum.institutionsSweep;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
