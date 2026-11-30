@@ -17,7 +17,7 @@ abstract final class HmLevelUp {
   /// Opens the screen. Returns false when it was not shown.
   static Future<bool> show(
     BuildContext context, {
-    required int level,
+    int? level,
     required String title,
     String? note,
     List<String> unlocked = const [],
@@ -52,7 +52,7 @@ abstract final class HmLevelUp {
 class HmLevelUpView extends StatefulWidget {
   const HmLevelUpView({
     super.key,
-    required this.level,
+    this.level,
     required this.title,
     this.note,
     this.unlocked = const [],
@@ -60,7 +60,8 @@ class HmLevelUpView extends StatefulWidget {
     this.still = false,
   });
 
-  final int level;
+  /// The new level number; null when the server sends only the new title.
+  final int? level;
   final String title;
   final String? note;
 
@@ -146,7 +147,9 @@ class _HmLevelUpViewState extends State<HmLevelUpView>
                         header: true,
                         liveRegion: true,
                         child: Text(
-                          'Level ${widget.level}',
+                          widget.level == null
+                              ? 'New rank'
+                              : 'Level ${widget.level}',
                           key: const Key('level-up-level'),
                           textAlign: TextAlign.center,
                           style: text.displaySmall?.copyWith(
