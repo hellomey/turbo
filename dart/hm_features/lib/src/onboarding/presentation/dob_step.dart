@@ -58,7 +58,7 @@ class _DobStepState extends ConsumerState<DobStep> {
           spacing: HmSpace.md,
           runSpacing: HmSpace.md,
           children: [
-            _Picker(
+            DobPartPicker(
               key: const Key('dob-day'),
               label: 'Day',
               width: 96,
@@ -69,7 +69,7 @@ class _DobStepState extends ConsumerState<DobStep> {
                 _error = null;
               }),
             ),
-            _Picker(
+            DobPartPicker(
               key: const Key('dob-month'),
               label: 'Month',
               width: 160,
@@ -80,7 +80,7 @@ class _DobStepState extends ConsumerState<DobStep> {
                 _error = null;
               }),
             ),
-            _Picker(
+            DobPartPicker(
               key: const Key('dob-year'),
               label: 'Year',
               width: 120,
@@ -137,8 +137,8 @@ class _DobStepState extends ConsumerState<DobStep> {
   }
 }
 
-class _Picker extends StatelessWidget {
-  const _Picker({
+class DobPartPicker extends StatelessWidget {
+  const DobPartPicker({
     super.key,
     required this.label,
     required this.width,

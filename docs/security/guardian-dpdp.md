@@ -67,6 +67,21 @@ enforce the rest. There is one test per restriction in `apps/api/test/minor-enfo
 | Profile date of birth must match the approved age | users module |
 | No behavioural analytics | The app turns it off when `Me.isMinor` is true. No client analytics SDK is wired yet; when PostHog is added it must read `Me.isMinor`. The server has no analytics ingestion route. |
 
+## Accounts with no saved date of birth
+
+An email sign-in creates the account before the date of birth is saved, so the 18+ check has not run yet. Such an
+account (not a guest, not an approved minor, not a Desk session) is marked `profileRequired` by `verifyAccessToken`,
+from the live user row on every request (`User.profile` exists or not). `PlatformGuard` refuses every operation in
+`MINOR_BLOCKED_OPERATIONS` with `PROFILE_REQUIRED` (HTTP 403, "Add your date of birth to unlock this."). Studying,
+practice, reading the feed, reporting and `PUT /v1/me/profile` stay open. The profile route stores an adult date of
+birth and lifts the restriction on the next request; under 18 it answers `UNDER_18` and stores nothing, so the
+restriction stays. Accounts that already have a profile row are not affected.
+
+In the app, a `PROFILE_REQUIRED` answer opens a sheet (`ProfileRequiredSheet`) that asks for the date of birth and
+highest qualification (the profile needs both) and saves them. On `UNDER_18` it explains that a 13 to 17 account needs a
+parent or guardian's approval and offers sign-out. Tests: `apps/api/test/minor-enforcement.spec.ts`,
+`packages/domain/test/modules/users.unprofiled.spec.ts`, `dart/hm_features/test/profile_required_sheet_test.dart`.
+
 ## Guardian powers
 
 - See study minutes this week, lamps lit and total, and last active. Never messages, posts or answers.
@@ -86,11 +101,12 @@ enforce the rest. There is one test per restriction in `apps/api/test/minor-enfo
 
 ## Open engineering items
 
-- Accounts with no saved date of birth. An email sign-in creates the account before the date of birth is saved, so a
-  child who skips the guardian screen and signs in directly has an unrestricted account until the profile save, which
-  refuses under 18 with `UNDER_18` and stores nothing. The fix is to treat an account with no saved date of birth as
-  read-only for feed writes and payments. It touches the feed, billing and onboarding contracts, so it is left for their
-  owners to schedule.
+- Study rooms have no API routes yet. When the `focus` rooms routes land, add them to `MINOR_BLOCKED_OPERATIONS` (or a
+  finer rule) so minors and accounts with no saved date of birth are covered the same way.
+- An account with no saved date of birth whose user answers `UNDER_18` keeps its email account (restricted, study
+  only). Only a brand-new email can become a guardian-approved account, so the user must sign out and start again; the
+  existing account is left for the inactive-account and deletion flows. Decide with the lawyer whether it should be
+  closed automatically.
 - The Flutter widget tests could not run here: two generated models in `dart/hm_api` (`set_setting_body_value.dart` and
   `setting_view_value.dart`) do not compile at the base commit. `flutter analyze` is clean.
 

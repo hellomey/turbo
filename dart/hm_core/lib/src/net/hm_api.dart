@@ -227,6 +227,10 @@ class HmApi {
   /// True once the server says this app version is too old (§37).
   final ValueNotifier<bool> updateRequired = ValueNotifier(false);
 
+  /// Counts PROFILE_REQUIRED answers: the account has no saved date of birth yet. The app shell listens and asks
+  /// for it (a counter, so a second refusal opens the prompt again).
+  final ValueNotifier<int> profileRequired = ValueNotifier(0);
+
   Future<bool> hasSession() async => (await _tokens.read()) != null;
 
   /// Forgets the tokens on this phone (no server call).
@@ -2177,6 +2181,7 @@ class HmApi {
   void dispose() {
     _http.close();
     updateRequired.dispose();
+    profileRequired.dispose();
   }
 
   // ------------------------------------------------------------------ plumbing
@@ -2241,6 +2246,7 @@ class HmApi {
         headers: res.headers,
       );
       if (error.code == 'APP_UPDATE_REQUIRED') updateRequired.value = true;
+      if (error.code == 'PROFILE_REQUIRED') profileRequired.value++;
       throw error;
     }
     if (text.trim().isEmpty) return null;

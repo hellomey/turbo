@@ -54,11 +54,44 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
+  HmApi? _api;
+  bool _profileSheetOpen = false;
+
+  @override
+  void dispose() {
+    _api?.profileRequired.removeListener(_onProfileRequired);
+    super.dispose();
+  }
+
+  /// The server answered PROFILE_REQUIRED: this account has no saved date of birth, so ask for it once.
+  Future<void> _onProfileRequired() async {
+    if (!mounted || _profileSheetOpen) return;
+    _profileSheetOpen = true;
+    final api = ref.read(hmApiProvider);
+    try {
+      final saved = await showProfileRequiredSheet(
+        context,
+        now: ref.read(clockProvider)(),
+        save: api.putProfile,
+        onSignOut: () {
+          Navigator.of(context).pop(false);
+          ref.read(meProvider.notifier).logout();
+        },
+      );
+      if (saved && mounted) ref.invalidate(meProvider);
+    } finally {
+      _profileSheetOpen = false;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     Future.microtask(() {
       if (!mounted) return;
+      final api = ref.read(hmApiProvider);
+      api.profileRequired.addListener(_onProfileRequired);
+      _api = api;
       ref.read(syncStatusProvider.notifier).start();
       // Exam names everywhere come from the catalogue (plan v2 Phase 3).
       ref.read(tracksProvider.future).ignore();
