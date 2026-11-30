@@ -30,6 +30,10 @@ export interface SquadsApi {
   seenNudges(userId: string): Promise<{ ok: boolean }>;
   visibleMates(userId: string, squadId: string): Promise<svc.MemberRow[]>;
   rankingInputs(examCode: string): ReturnType<typeof svc.rankingInputs>;
+  /** Chats list: my squads with the last message and my unread count. */
+  chats(userId: string): ReturnType<typeof svc.chats>;
+  /** Mark a squad chat read up to now. */
+  markRead(userId: string, squadId: string): Promise<{ ok: boolean }>;
 }
 
 /** 8 characters from an alphabet without look-alikes (no 0/O, 1/I/L). */
@@ -69,5 +73,7 @@ export function createSquadsModule(
     seenNudges: (u) => svc.seenNudges(d, u),
     visibleMates: (u, s) => svc.visibleMates(d, u, s),
     rankingInputs: (e) => svc.rankingInputs(d, e),
+    chats: (u) => svc.chats(d, u),
+    markRead: (u, s) => svc.markRead(d, u, s),
   };
 }

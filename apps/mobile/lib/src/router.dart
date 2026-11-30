@@ -47,14 +47,39 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Squads (BOLT-0133): find near you, join, chat, nudge, rank.
       GoRoute(
         path: '/squad',
-        builder: (context, _) =>
-            SquadsHome(onOpenSquad: (id) => context.push('/squad/$id')),
+        builder: (context, _) => SquadsHome(
+          onOpenSquad: (id) => context.push('/squad/$id'),
+          onOpenRankings: () => context.push('/rankings'),
+        ),
+      ),
+      // Chats list (Phase 4): opened from the Today top bar.
+      GoRoute(
+        path: '/chats',
+        builder: (context, _) => ChatsScreen(
+          onOpenSquad: (id) => context.push('/squad/$id'),
+          onFindSquads: () => context.push('/squad'),
+        ),
+      ),
+      // Rankings (Phase 4): study hours and Points, opt-in only. ?scope=squad&squadId= opens a squad board.
+      GoRoute(
+        path: '/rankings',
+        builder: (_, s) => RankingsScreen(
+          initialScope: switch (s.uri.queryParameters['scope']) {
+            final v?
+                when const ['exam', 'district', 'squad', 'all'].contains(v) =>
+              v,
+            _ => 'exam',
+          },
+          squadId: s.uri.queryParameters['squadId'],
+        ),
       ),
       GoRoute(
         path: '/squad/:id',
         builder: (context, s) => SquadRoomScreen(
           id: s.pathParameters['id']!,
           onLeft: () => context.canPop() ? context.pop() : context.go('/squad'),
+          onOpenRankings: (id) =>
+              context.push('/rankings?scope=squad&squadId=$id'),
         ),
       ),
       // Help and appeals (BOLT-0132).
@@ -147,7 +172,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                       topBar: HomeTopBar(
                         onOpenSheet: () => Scaffold.of(context).openDrawer(),
                         onOpenSearch: () => context.push('/search'),
-                        onOpenChat: () => context.push('/squad'),
+                        onOpenChat: () => context.push('/chats'),
                       ),
                       onWritePost: () => context.push('/compose'),
                       onOpenStudyMap: () => context.go('/map'),

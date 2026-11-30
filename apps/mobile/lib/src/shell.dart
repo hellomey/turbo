@@ -88,6 +88,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           onSaved: () => context.push('/saved'),
           onGroups: () => context.push('/squad'),
           onTrophies: () => context.push('/leaderboard'),
+          onRankings: () => context.push('/rankings'),
           onSettings: () => context.push('/profile'),
           onNotifications: () => context.push('/alert-settings'),
           onHelp: () => context.push('/help'),

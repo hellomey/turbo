@@ -214,6 +214,12 @@ export function weeklyTotals(d: FocusDeps, userIds: string[]) {
   return d.store.totals(userIds, from, to);
 }
 
+/** Focus seconds per user in the current IST week or month, with the period bounds. */
+export async function periodTotals(d: FocusDeps, userIds: string[], period: "week" | "month") {
+  const { from, to } = istRange(d.now(), period);
+  return { from, to, totals: await d.store.totals(userIds, from, to) };
+}
+
 /** Who among these users is in a focus session right now. Sessions older than the cap are not counted. */
 export async function studyingNow(d: FocusDeps, userIds: string[]) {
   const rows = await d.store.runningFor(userIds);

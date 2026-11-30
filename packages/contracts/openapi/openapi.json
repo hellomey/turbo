@@ -8244,6 +8244,229 @@
           "items"
         ]
       },
+      "ChatInbox": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "squadId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "examCode": {
+                  "type": "string"
+                },
+                "unread": {
+                  "type": "integer"
+                },
+                "last": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "displayName": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "hidden": {
+                      "type": "boolean"
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "displayName",
+                    "body",
+                    "hidden",
+                    "mine",
+                    "createdAt"
+                  ]
+                }
+              },
+              "required": [
+                "squadId",
+                "name",
+                "examCode",
+                "unread",
+                "last"
+              ]
+            }
+          },
+          "totalUnread": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "totalUnread"
+        ]
+      },
+      "Rankings": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "enum": [
+              "hours",
+              "points"
+            ]
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "exam",
+              "district",
+              "squad",
+              "all"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scopeKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scopeLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unavailable": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "no_exam",
+              "no_district",
+              "no_squad",
+              null
+            ]
+          },
+          "squads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "optedIn": {
+            "type": "boolean"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankingEntry"
+            }
+          },
+          "me": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RankingEntry"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "board",
+          "period",
+          "scope",
+          "from",
+          "to",
+          "scopeKey",
+          "scopeLabel",
+          "unavailable",
+          "squads",
+          "optedIn",
+          "entries",
+          "me",
+          "total"
+        ]
+      },
+      "RankingEntry": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "avatarId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "integer"
+          },
+          "isMe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rank",
+          "displayName",
+          "avatarId",
+          "value",
+          "isMe"
+        ]
+      },
       "CurrentFocus": {
         "type": "object",
         "properties": {
@@ -23731,6 +23954,303 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SquadRanking"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/squads/chats": {
+      "get": {
+        "tags": [
+          "squads"
+        ],
+        "operationId": "squadChats",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "My squad chats: last message and unread count each, newest first. Polled about once a minute.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 600,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatInbox"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/squads/{squadId}/read": {
+      "post": {
+        "tags": [
+          "squads"
+        ],
+        "operationId": "markSquadRead",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Mark this squad chat read up to now (when the chat is opened).",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 600,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "squadId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rankings": {
+      "get": {
+        "tags": [
+          "squads"
+        ],
+        "operationId": "rankings",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Study hours or Points this week or month, for my exam, district, a squad of mine, or everyone. Opted-in people only.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hours",
+                "points"
+              ],
+              "default": "hours"
+            },
+            "required": false,
+            "name": "board",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "week",
+                "month"
+              ],
+              "default": "week"
+            },
+            "required": false,
+            "name": "period",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "exam",
+                "district",
+                "squad",
+                "all"
+              ],
+              "default": "exam"
+            },
+            "required": false,
+            "name": "scope",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "squadId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Board",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rankings"
                 }
               }
             }

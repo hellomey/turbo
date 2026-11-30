@@ -295,13 +295,16 @@ Class | Method | HTTP request | Description
 *SquadsApi* | [**discoverSquads**](doc//SquadsApi.md#discoversquads) | **GET** /v1/squads/discover | Open squads for me: near me (same district), for my exam, or all.
 *SquadsApi* | [**joinSquad**](doc//SquadsApi.md#joinsquad) | **POST** /v1/squads/join | Join an open squad, or any squad with its invite code.
 *SquadsApi* | [**leaveSquad**](doc//SquadsApi.md#leavesquad) | **POST** /v1/squads/{squadId}/leave | Leave a squad.
+*SquadsApi* | [**markSquadRead**](doc//SquadsApi.md#marksquadread) | **POST** /v1/squads/{squadId}/read | Mark this squad chat read up to now (when the chat is opened).
 *SquadsApi* | [**myNudges**](doc//SquadsApi.md#mynudges) | **GET** /v1/me/nudges | Wake-up nudges I have not seen.
 *SquadsApi* | [**mySquads**](doc//SquadsApi.md#mysquads) | **GET** /v1/squads/mine | Squads I am in (up to 3), with invite codes.
 *SquadsApi* | [**nudgeSquadMate**](doc//SquadsApi.md#nudgesquadmate) | **POST** /v1/squads/{squadId}/nudge | Send a friendly wake-up nudge to a squad mate (once every 6 hours each).
 *SquadsApi* | [**postSquadMessage**](doc//SquadsApi.md#postsquadmessage) | **POST** /v1/squads/{squadId}/messages | Send a chat message. No phone numbers, links, emails or handles.
+*SquadsApi* | [**rankings**](doc//SquadsApi.md#rankings) | **GET** /v1/rankings | Study hours or Points this week or month, for my exam, district, a squad of mine, or everyone. Opted-in people only.
 *SquadsApi* | [**reportSquadMessage**](doc//SquadsApi.md#reportsquadmessage) | **POST** /v1/squads/messages/{messageId}/report | Report a message to the moderators.
 *SquadsApi* | [**seenNudges**](doc//SquadsApi.md#seennudges) | **POST** /v1/me/nudges/seen | Mark my nudges as seen.
 *SquadsApi* | [**setSquadPrivacy**](doc//SquadsApi.md#setsquadprivacy) | **POST** /v1/squads/{squadId}/privacy | Show or hide when I am studying and my weekly hours in this squad.
+*SquadsApi* | [**squadChats**](doc//SquadsApi.md#squadchats) | **GET** /v1/squads/chats | My squad chats: last message and unread count each, newest first. Polled about once a minute.
 *SquadsApi* | [**squadDetail**](doc//SquadsApi.md#squaddetail) | **GET** /v1/squads/{squadId} | A squad I am in: members, who is studying now, and weekly hours of members who share them.
 *SquadsApi* | [**squadMessages**](doc//SquadsApi.md#squadmessages) | **GET** /v1/squads/{squadId}/messages | Chat messages, newest 50, or those after a time (polling). Moderated messages come back hidden.
 *SquadsApi* | [**squadRanking**](doc//SquadsApi.md#squadranking) | **GET** /v1/squads/ranking | This week: squads of my main exam ranked by the study hours members chose to share.
@@ -347,6 +350,9 @@ Class | Method | HTTP request | Description
  - [ApproveExamChangeBodyNewStageDate](doc//ApproveExamChangeBodyNewStageDate.md)
  - [AuditEntryView](doc//AuditEntryView.md)
  - [AuditPage](doc//AuditPage.md)
+ - [ChatInbox](doc//ChatInbox.md)
+ - [ChatInboxItemsInner](doc//ChatInboxItemsInner.md)
+ - [ChatInboxItemsInnerLast](doc//ChatInboxItemsInnerLast.md)
  - [ChatMessageView](doc//ChatMessageView.md)
  - [ChatPage](doc//ChatPage.md)
  - [CheckInResult](doc//CheckInResult.md)
@@ -579,6 +585,10 @@ Class | Method | HTTP request | Description
  - [QuestionSourcePyq](doc//QuestionSourcePyq.md)
  - [Rank](doc//Rank.md)
  - [RankChange](doc//RankChange.md)
+ - [RankingEntry](doc//RankingEntry.md)
+ - [Rankings](doc//Rankings.md)
+ - [RankingsMe](doc//RankingsMe.md)
+ - [RankingsSquadsInner](doc//RankingsSquadsInner.md)
  - [RazorpayWebhookAck](doc//RazorpayWebhookAck.md)
  - [ReadinessBar](doc//ReadinessBar.md)
  - [ReadinessLabel](doc//ReadinessLabel.md)

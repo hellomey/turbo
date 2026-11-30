@@ -13,6 +13,7 @@ function squadSetup(limits: Record<string, string[]> = {}) {
   const msgs: MessageRow[] = [];
   const reports: unknown[] = [];
   const nudges: { from: string; to: string; at: Date }[] = [];
+  const reads = new Map<string, Date>();
   let n = 0;
   const store: SquadStore = {
     create: async (s, at) => {
@@ -64,6 +65,19 @@ function squadSetup(limits: Record<string, string[]> = {}) {
     unseenNudges: async () => [],
     markNudgesSeen: async () => {},
     squadsForExam: async () => [],
+    markRead: async (squadId, userId, at) => void reads.set(`${squadId}:${userId}`, at),
+    inbox: async (userId) =>
+      [...squads.values()]
+        .filter((s) => members.get(s.id)?.has(userId))
+        .map((squad) => {
+          const since = reads.get(`${squad.id}:${userId}`) ?? members.get(squad.id)!.get(userId)!.joinedAt;
+          const mine = msgs.filter((m) => m.squadId === squad.id);
+          return {
+            squad,
+            last: mine.at(-1) ?? null,
+            unread: mine.filter((m) => m.userId !== userId && !m.hiddenAt && m.createdAt > since).length,
+          };
+        }),
   };
   const api = createSquadsModule({
     store,
@@ -151,6 +165,39 @@ describe("Squads (BOLT-0133)", () => {
     await api.join(B, { squadId: s.id });
     await api.leave(A, s.id);
     expect((await api.detail(B, s.id)).me.role).toBe("captain");
+  });
+
+  it("the chats list shows each squad's last message and what I have not read yet", async () => {
+    const { api, msgs } = squadSetup();
+    const s = await api.create(A, base);
+    const quiet = await api.create(A, { ...base, name: "Quiet room" });
+    await api.join(B, { squadId: s.id });
+    clock = new Date(clock.getTime() + 1000);
+    await api.post(B, s.id, "Did you finish polity?");
+    clock = new Date(clock.getTime() + 1000);
+    await api.post(B, s.id, "Mock at 7");
+    clock = new Date(clock.getTime() + 1000);
+    await api.post(A, s.id, "Yes");
+    let inbox = await api.chats(A);
+    const row = inbox.items.find((i) => i.squad.id === s.id);
+    expect(row?.last).toMatchObject({ displayName: "Arun", body: "Yes", mine: true, hidden: false });
+    expect(row?.unread).toBe(2);
+    expect(inbox.items.find((i) => i.squad.id === quiet.id)).toMatchObject({ last: null, unread: 0 });
+    expect(inbox.totalUnread).toBe(2);
+    expect(inbox.items[0]?.squad.id).toBe(s.id);
+
+    clock = new Date(clock.getTime() + 1000);
+    await api.markRead(A, s.id);
+    inbox = await api.chats(A);
+    expect(inbox.totalUnread).toBe(0);
+
+    clock = new Date(clock.getTime() + 1000);
+    const m = await api.post(B, s.id, "spam");
+    msgs.find((x) => x.id === m.id)!.hiddenAt = clock;
+    inbox = await api.chats(A);
+    expect(inbox.items[0]?.last).toMatchObject({ body: null, hidden: true });
+    expect(inbox.totalUnread).toBe(0);
+    await expect(api.markRead(C, s.id)).rejects.toMatchObject({ code: "SQUAD_NOT_MEMBER" });
   });
 });
 

@@ -27,6 +27,7 @@ model SquadMember {
   role         String   @default("member") // captain | member
   showStudying Boolean  @default(true) // others see when I am in a focus session and my weekly hours
   joinedAt     DateTime @default(now())
+  lastReadAt   DateTime? // chat read up to here (unread counts); null = never opened, count from joinedAt
 
   squad Squad @relation(fields: [squadId], references: [id])
 
