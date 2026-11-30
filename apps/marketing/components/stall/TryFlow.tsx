@@ -63,7 +63,7 @@ export default function TryFlow() {
   if (step === "age") {
     return (
       <>
-        <h1>Light up your TNPSC syllabus.</h1>
+        <h1>Light up your exam syllabus.</h1>
         <p>Try HeyMey free in your browser. No install needed.</p>
         <h2 id="age-q">Are you 18 or older?</h2>
         <div className="st-row" role="group" aria-labelledby="age-q">
