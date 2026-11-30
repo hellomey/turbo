@@ -90,6 +90,8 @@ export interface RefreshTokenRepository {
   findByHash(tokenHash: string): Promise<RefreshTokenRecord | null>;
   /** Marks used if unused. False if it was already used (reuse / race). */
   markUsed(id: string, at: Date): Promise<boolean>;
+  /** Refresh tokens issued for the session at or after `since` (bounds grace-window reissues). */
+  countIssuedSince(sessionId: string, since: Date): Promise<number>;
 }
 
 export interface TwoFactorRecord {

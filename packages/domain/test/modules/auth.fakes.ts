@@ -249,7 +249,7 @@ export function memAuthRepos() {
     },
     refreshTokens: {
       async create(i) {
-        tokens.set(i.tokenHash, { id: randomUUID(), sessionId: i.sessionId, expiresAt: i.expiresAt, usedAt: null, tokenHash: i.tokenHash });
+        tokens.set(i.tokenHash, { id: randomUUID(), sessionId: i.sessionId, expiresAt: i.expiresAt, usedAt: null, tokenHash: i.tokenHash, createdAt: i.at });
       },
       async findByHash(h) {
         const t = tokens.get(h);
@@ -260,6 +260,9 @@ export function memAuthRepos() {
         if (t.usedAt) return false;
         t.usedAt = at;
         return true;
+      },
+      async countIssuedSince(sessionId, since) {
+        return [...tokens.values()].filter((x) => x.sessionId === sessionId && x.createdAt >= since).length;
       },
     },
     twoFactors: {

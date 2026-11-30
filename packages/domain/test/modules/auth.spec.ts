@@ -309,6 +309,17 @@ describe("auth: refresh rotation", () => {
     expect(h.auditRows.some((a) => a.action === "auth.session_revoked")).toBe(false);
   });
 
+  it("a just-used token replayed again and again inside the grace window cannot mint unlimited tokens", async () => {
+    const h = identityHarness();
+    const s = await signIn(h);
+    h.clock.advanceMinutes(5);
+    await h.auth.refresh(s.tokens.refreshToken, ACTOR); // normal rotation
+    await h.auth.refresh(s.tokens.refreshToken, ACTOR); // a retry
+    await h.auth.refresh(s.tokens.refreshToken, ACTOR); // a second retry
+    await expect(h.auth.refresh(s.tokens.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
+    expect([...h.mem.sessions.values()][0]!.revokedReason).toBe("token_reuse");
+  });
+
   it("unknown token, expired session and revoked session -> SESSION_REVOKED", async () => {
     const h = identityHarness();
     await expect(h.auth.refresh("x".repeat(43), ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
