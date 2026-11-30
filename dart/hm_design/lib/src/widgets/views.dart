@@ -4,6 +4,7 @@ import '../tokens.dart';
 import 'art.dart';
 import 'buttons.dart';
 import 'illustrations.dart';
+import 'screen.dart';
 
 /// A surface card (warm light, BOLT-0117): white, 20 px corners and a soft shadow. Tappable cards
 /// dip slightly when pressed and are buttons for screen readers. Inside [HmPlain] (the Exam Hall)
@@ -93,79 +94,26 @@ class _HmCardState extends State<HmCard> {
   }
 }
 
-/// A friendly message block with a drawn illustration and at most one action (§10.1).
-class _MessageView extends StatelessWidget {
-  const _MessageView({
-    required this.kind,
-    required this.title,
-    this.message,
-    this.actionLabel,
-    this.onAction,
-    this.liveRegion = false,
-    this.art,
-  });
+/// The Mey mood for an older illustration or art name, so every empty state shows Mey (plan v2 section 5).
+HmMood _moodFor(HmIllustrationKind kind, HmArtName? art) => switch (art) {
+  HmArtName.emptyNoAlerts => HmMood.bell,
+  HmArtName.emptyNoMistakes => HmMood.cheer,
+  HmArtName.emptyOffline => HmMood.oops,
+  _ => switch (kind) {
+    HmIllustrationKind.empty => HmMood.wave,
+    HmIllustrationKind.error => HmMood.oops,
+    HmIllustrationKind.soon => HmMood.sleep,
+    HmIllustrationKind.welcome => HmMood.wave,
+    HmIllustrationKind.shield => HmMood.wink,
+    HmIllustrationKind.bell => HmMood.bell,
+    HmIllustrationKind.book => HmMood.reading,
+    HmIllustrationKind.chart => HmMood.think,
+    HmIllustrationKind.trophy => HmMood.wow,
+  },
+};
 
-  final HmIllustrationKind kind;
-
-  /// Bauhaus art (BOLT-0110); replaces the drawn illustration when set.
-  final HmArtName? art;
-  final String? title;
-  final String? message;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-  final bool liveRegion;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final p = context.hm;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(HmSpace.xl),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (art != null)
-                HmArt(art!, size: 140)
-              else
-                HmIllustration(kind: kind, size: 112),
-              const SizedBox(height: HmSpace.lg),
-              if (title != null)
-                Text(
-                  title!,
-                  style: text.titleLarge,
-                  textAlign: TextAlign.center,
-                ),
-              if (message != null) ...[
-                const SizedBox(height: HmSpace.sm),
-                Semantics(
-                  liveRegion: liveRegion,
-                  child: Text(
-                    message!,
-                    textAlign: TextAlign.center,
-                    style: text.bodyLarge?.copyWith(color: p.textMuted),
-                  ),
-                ),
-              ],
-              if (onAction != null && actionLabel != null) ...[
-                const SizedBox(height: HmSpace.xl),
-                HmSecondaryButton(
-                  label: actionLabel!,
-                  onPressed: onAction,
-                  expand: false,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A calm error state with one action. [message] is simple English (usually the API's message).
+/// A calm error state with one action and Mey looking sorry (kind, never mocking). [message] is
+/// simple English (usually the API's message).
 class HmErrorView extends StatelessWidget {
   const HmErrorView({
     super.key,
@@ -173,16 +121,18 @@ class HmErrorView extends StatelessWidget {
     this.onRetry,
     this.retryLabel = 'Try again',
     this.title,
+    this.mood = HmMood.oops,
   });
 
   final String message;
   final VoidCallback? onRetry;
   final String retryLabel;
   final String? title;
+  final HmMood mood;
 
   @override
-  Widget build(BuildContext context) => _MessageView(
-    kind: HmIllustrationKind.error,
+  Widget build(BuildContext context) => HmMoodMessage(
+    mood: mood,
     title: title,
     message: message,
     actionLabel: retryLabel,
@@ -191,7 +141,7 @@ class HmErrorView extends StatelessWidget {
   );
 }
 
-/// A friendly "nothing here yet" state with an optional single action.
+/// A friendly "nothing here yet" state with Mey and an optional single action.
 class HmEmptyView extends StatelessWidget {
   const HmEmptyView({
     super.key,
@@ -201,9 +151,10 @@ class HmEmptyView extends StatelessWidget {
     this.onAction,
     this.kind = HmIllustrationKind.empty,
     this.art,
+    this.mood,
   });
 
-  /// Bauhaus art (BOLT-0110), e.g. [HmArtName.emptyNoAlerts]; wins over [kind].
+  /// Older art names still pick a matching Mey mood.
   final HmArtName? art;
 
   final String title;
@@ -211,40 +162,32 @@ class HmEmptyView extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  /// The drawn illustration (BOLT-0022 adds book, bell, chart, shield, trophy, welcome).
+  /// Older illustration kinds still pick a matching Mey mood.
   final HmIllustrationKind kind;
 
+  /// Mey's mood; wins over [kind] and [art].
+  final HmMood? mood;
+
   @override
-  Widget build(BuildContext context) => _MessageView(
-    kind: kind,
-    art: art,
+  Widget build(BuildContext context) => HmMoodMessage(
+    mood: mood ?? _moodFor(kind, art),
     title: title,
     message: message,
     actionLabel: actionLabel,
     onAction: onAction,
+    primaryAction: true,
   );
 }
 
-/// A loading state. Screen readers hear [label].
+/// A loading state: a spinner, then Mey thinking if it takes more than 2 seconds. Screen readers
+/// hear [label].
 class HmLoadingView extends StatelessWidget {
   const HmLoadingView({super.key, this.label = 'Loading'});
 
   final String label;
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Semantics(
-        label: label,
-        liveRegion: true,
-        child: CircularProgressIndicator(
-          color: context.hm.primary,
-          strokeWidth: 4,
-          strokeCap: StrokeCap.round,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => HmMoodLoading(label: label);
 }
 
 /// A calm placeholder for parts that arrive later (Play, Squad in Phase 1).
@@ -256,7 +199,7 @@ class HmComingSoon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      _MessageView(kind: HmIllustrationKind.soon, title: title, message: body);
+      HmMoodMessage(mood: HmMood.sleep, title: title, message: body);
 }
 
 /// A skeleton placeholder block that gently pulses (static in Calm/Lite Mode and [HmPlain]).
