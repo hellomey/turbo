@@ -16,8 +16,8 @@ class ProfileAnswers {
     required this.dateOfBirth,
     required this.qualification,
     this.degreeSubject,
-    required this.community,
-    required this.pstm,
+    this.community,
+    this.pstm,
     this.specialCategories = const [],
   });
 
@@ -33,10 +33,10 @@ class ProfileAnswers {
   ///
   String? degreeSubject;
 
-  Community community;
+  Community? community;
 
-  /// Studied in Tamil medium (PSTM)
-  bool pstm;
+  /// Studied in Tamil medium (PSTM). TN exams only; null otherwise.
+  bool? pstm;
 
   List<SpecialCategory> specialCategories;
 
@@ -55,8 +55,8 @@ class ProfileAnswers {
     (dateOfBirth.hashCode) +
     (qualification.hashCode) +
     (degreeSubject == null ? 0 : degreeSubject!.hashCode) +
-    (community.hashCode) +
-    (pstm.hashCode) +
+    (community == null ? 0 : community!.hashCode) +
+    (pstm == null ? 0 : pstm!.hashCode) +
     (specialCategories.hashCode);
 
   @override
@@ -71,8 +71,16 @@ class ProfileAnswers {
     } else {
       json[r'degreeSubject'] = null;
     }
+    if (this.community != null) {
       json[r'community'] = this.community;
+    } else {
+      json[r'community'] = null;
+    }
+    if (this.pstm != null) {
       json[r'pstm'] = this.pstm;
+    } else {
+      json[r'pstm'] = null;
+    }
       json[r'specialCategories'] = this.specialCategories;
     return json;
   }
@@ -94,8 +102,6 @@ class ProfileAnswers {
         });
         assert(json[r'dateOfBirth'] != null, 'Required key "ProfileAnswers[dateOfBirth]" has a null value in JSON.');
         assert(json[r'qualification'] != null, 'Required key "ProfileAnswers[qualification]" has a null value in JSON.');
-        assert(json[r'community'] != null, 'Required key "ProfileAnswers[community]" has a null value in JSON.');
-        assert(json[r'pstm'] != null, 'Required key "ProfileAnswers[pstm]" has a null value in JSON.');
         return true;
       }());
 
@@ -103,8 +109,8 @@ class ProfileAnswers {
         dateOfBirth: mapDateTime(json, r'dateOfBirth', r'')!,
         qualification: Qualification.fromJson(json[r'qualification'])!,
         degreeSubject: mapValueOfType<String>(json, r'degreeSubject'),
-        community: Community.fromJson(json[r'community'])!,
-        pstm: mapValueOfType<bool>(json, r'pstm')!,
+        community: Community.fromJson(json[r'community']),
+        pstm: mapValueOfType<bool>(json, r'pstm'),
         specialCategories: SpecialCategory.listFromJson(json[r'specialCategories']),
       );
     }
@@ -155,8 +161,6 @@ class ProfileAnswers {
   static const requiredKeys = <String>{
     'dateOfBirth',
     'qualification',
-    'community',
-    'pstm',
   };
 }
 

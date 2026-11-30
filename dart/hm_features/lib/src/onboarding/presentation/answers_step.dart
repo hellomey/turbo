@@ -18,7 +18,6 @@ class AnswersStep extends ConsumerStatefulWidget {
 
 class _AnswersStepState extends ConsumerState<AnswersStep> {
   int _page = 0;
-  static const _pages = 4;
 
   void _back() {
     if (_page == 0) {
@@ -33,8 +32,12 @@ class _AnswersStepState extends ConsumerState<AnswersStep> {
     final state = ref.watch(onboardingControllerProvider);
     final c = ref.read(onboardingControllerProvider.notifier);
     final d = state.draft;
+    // Plan v2: community and Tamil medium (pages 1, 2) only for Tamil Nadu exams.
+    final order = d.askTn ? const [0, 1, 2, 3] : const [0, 3];
+    final pages = order.length;
+    final page = _page.clamp(0, pages - 1);
 
-    final (title, say, pose, body, ready) = switch (_page) {
+    final (title, say, pose, body, ready) = switch (order[page]) {
       0 => (
         'Your studies',
         'Which is the highest you have finished?',
@@ -128,7 +131,7 @@ class _AnswersStepState extends ConsumerState<AnswersStep> {
       ),
     };
 
-    final last = _page == _pages - 1;
+    final last = page == pages - 1;
     return AnimatedSwitcher(
       duration: HmModes.reduceMotion(context)
           ? Duration.zero
@@ -144,7 +147,7 @@ class _AnswersStepState extends ConsumerState<AnswersStep> {
         ),
       ),
       child: OnboardingPage(
-        key: ValueKey(_page),
+        key: ValueKey(page),
         title: title,
         subtitle: say,
         pose: pose,
@@ -153,14 +156,14 @@ class _AnswersStepState extends ConsumerState<AnswersStep> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              for (var i = 0; i < _pages; i++)
+              for (var i = 0; i < pages; i++)
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: i == _page ? 22 : 8,
+                  width: i == page ? 22 : 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: i <= _page
+                    color: i <= page
                         ? context.hm.primary
                         : const Color(0xFFE6DED0),
                     borderRadius: BorderRadius.circular(HmRadius.pill),
@@ -175,15 +178,15 @@ class _AnswersStepState extends ConsumerState<AnswersStep> {
           if (last)
             HmPrimaryButton(
               key: const Key('answers-check'),
-              label: 'Check my exams',
+              label: d.askTn ? 'Check my exams' : 'Continue',
               busy: state.busy,
-              onPressed: d.isComplete ? c.checkEligibility : null,
+              onPressed: d.isComplete ? c.finishAnswers : null,
             )
           else
             HmPrimaryButton(
               key: const Key('answers-next'),
               label: 'Next',
-              onPressed: ready ? () => setState(() => _page++) : null,
+              onPressed: ready ? () => setState(() => _page = page + 1) : null,
             ),
           const SizedBox(height: HmSpace.sm),
           HmSecondaryButton(label: 'Back', onPressed: _back),

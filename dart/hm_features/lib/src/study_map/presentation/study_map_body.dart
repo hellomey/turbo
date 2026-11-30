@@ -245,16 +245,26 @@ class StudyMapTab extends ConsumerWidget {
             message: messageOf(e),
             onRetry: () => ref.invalidate(studyMapProvider(code)),
           ),
-          data: (m) => StudyMapBody(
-            map: m,
-            lite: ref.watch(liteModeProvider),
-            onOpenTopic: onStartCheck == null
-                ? onOpenTopic
-                : (t) => _openTopic(context, ref, code, t),
-            header: actions == null
-                ? null
-                : StudyActionsRow(actions: actions!, examCode: code),
-          ),
+          data: (m) => m.subjects.every((s) => s.topics.isEmpty)
+              ? const HmEmptyView(
+                  art: null,
+                  kind: HmIllustrationKind.book,
+                  title: 'Your syllabus map is being prepared',
+                  message:
+                      'Our team is mapping this exam from its official '
+                      'syllabus. Meanwhile, practise with the + button and '
+                      'join your mates on Today.',
+                )
+              : StudyMapBody(
+                  map: m,
+                  lite: ref.watch(liteModeProvider),
+                  onOpenTopic: onStartCheck == null
+                      ? onOpenTopic
+                      : (t) => _openTopic(context, ref, code, t),
+                  header: actions == null
+                      ? null
+                      : StudyActionsRow(actions: actions!, examCode: code),
+                ),
         );
       },
     );
@@ -365,6 +375,7 @@ typedef StudyActions = ({
   ValueChanged<String> onPractice,
   VoidCallback onMistakes,
   ValueChanged<String> onPyqVault,
+  VoidCallback? onSyllabus,
 });
 
 /// Relight first: the one clear next action (§10.1), then practice, mistakes and the PYQ Vault.
@@ -448,6 +459,16 @@ class StudyActionsRow extends StatelessWidget {
             HmTint.sky,
             () => actions.onPyqVault(examCode),
           ),
+          if (actions.onSyllabus != null) ...[
+            const SizedBox(width: HmSpace.sm),
+            action(
+              const Key('study-syllabus'),
+              'Syllabus',
+              Icons.list_alt_rounded,
+              HmTint.cream,
+              actions.onSyllabus!,
+            ),
+          ],
         ],
       ),
     );

@@ -119,8 +119,9 @@ class OnboardingController extends Notifier<OnboardingState> {
       state = const OnboardingState(step: OnboardingStep.under18);
       return;
     }
+    // Plan v2: choose the exam first (any exam), then only the questions that exam needs.
     state = state.copyWith(
-      step: OnboardingStep.answers,
+      step: OnboardingStep.pickExams,
       draft: state.draft.copyWith(dateOfBirth: dateOfBirth),
       clearError: true,
     );
@@ -136,10 +137,11 @@ class OnboardingController extends Notifier<OnboardingState> {
   void back() {
     final s = state.step;
     final previous = switch (s) {
-      OnboardingStep.answers => OnboardingStep.dob,
+      OnboardingStep.pickExams => OnboardingStep.dob,
+      OnboardingStep.answers => OnboardingStep.pickExams,
       OnboardingStep.result => OnboardingStep.answers,
-      OnboardingStep.pickExams => OnboardingStep.result,
-      OnboardingStep.mapPreview => OnboardingStep.pickExams,
+      OnboardingStep.mapPreview =>
+        state.draft.askTn ? OnboardingStep.result : OnboardingStep.answers,
       OnboardingStep.email =>
         state.signInOnly ? OnboardingStep.dob : OnboardingStep.mapPreview,
       OnboardingStep.code => OnboardingStep.email,
@@ -181,16 +183,11 @@ class OnboardingController extends Notifier<OnboardingState> {
     state = state.copyWith(busy: true, clearError: true);
     try {
       final result = await _repo.checkEligibility(state.draft);
-      final keepMain =
-          state.mainExam != null &&
-          result.eligible.any((e) => e.code == state.mainExam);
+      // Plan v2: the exams are already chosen; the result only informs (age limits, relaxations).
       state = state.copyWith(
         step: OnboardingStep.result,
         result: result,
         busy: false,
-        mainExam: keepMain ? state.mainExam : null,
-        clearMainExam: !keepMain,
-        otherExams: keepMain ? state.otherExams : const [],
       );
     } on HmApiException catch (e) {
       if (e.code == 'UNDER_18') {
@@ -203,14 +200,27 @@ class OnboardingController extends Notifier<OnboardingState> {
 
   // ---------------------------------------------------------------- step 4
 
-  void continueToPickExams() {
-    final result = state.result;
-    if (result == null || result.eligible.isEmpty) return;
+  /// From the eligibility result (TN exams): on to the map preview.
+  void continueToPickExams() => continueToMapPreview();
+
+  /// After the exam picker: the answers step asks only what these exams need.
+  void continueToAnswers() {
+    if (state.mainExam == null) return;
+    final codes = [state.mainExam!, ...state.otherExams];
     state = state.copyWith(
-      step: OnboardingStep.pickExams,
-      mainExam: state.mainExam ?? result.eligible.first.code,
+      step: OnboardingStep.answers,
+      draft: state.draft.copyWith(
+        askTn: codes.any((c) => c.startsWith('tnpsc')),
+      ),
       clearError: true,
     );
+  }
+
+  /// Last answers screen: TN exams check eligibility (age limits); others go straight to the map preview.
+  Future<void> finishAnswers() async {
+    if (!state.draft.isComplete) return;
+    if (state.draft.askTn) return checkEligibility();
+    continueToMapPreview();
   }
 
   void chooseMainExam(String code) => state = state.copyWith(

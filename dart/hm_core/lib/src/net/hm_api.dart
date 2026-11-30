@@ -154,8 +154,8 @@ class ProfileAnswersInput {
   const ProfileAnswersInput({
     required this.dateOfBirth,
     required this.qualification,
-    required this.community,
-    required this.pstm,
+    this.community,
+    this.pstm,
     this.degreeSubject,
     this.specialCategories = const [],
   });
@@ -164,8 +164,10 @@ class ProfileAnswersInput {
   final DateTime dateOfBirth;
   final String qualification;
   final String? degreeSubject;
-  final String community;
-  final bool pstm;
+
+  /// Tamil Nadu community; null when not asked (non-TN exams, plan v2).
+  final String? community;
+  final bool? pstm;
   final List<String> specialCategories;
 
   Map<String, Object> toJson() {
@@ -374,6 +376,12 @@ class HmApi {
   Future<Map<String, dynamic>> deskPayments({String? status}) async => _map(
     await _get('/v1/desk/payments${status == null ? '' : '?status=$status'}'),
   );
+
+  // ------------------------------------------------------------------ exam catalogue (plan v2 Phase 3)
+
+  /// `GET /v1/exams` (public, contract `ExamList`): every published exam with its category.
+  Future<List<Map<String, dynamic>>> listExams() async =>
+      _items(await _get('/v1/exams'));
 
   // ------------------------------------------------------------------ feed (plan v2 Phase 2)
 

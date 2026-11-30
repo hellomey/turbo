@@ -1,0 +1,136 @@
+// Exam catalogue for plan v2 (D-2026-11-30-01): every exam HeyMey covers, grouped by category.
+// Only facts that are easy to check are stored here: the exam's name, who conducts it, its official website, and
+// whether most learners are under 18. Exam patterns are filled ONLY where they are stable and well known; everything
+// else is null until Ops copies it from the current official notification in Desk (Tracks). No eligibility rules
+// here: those are entered per notification and human-checked. Idempotent upserts by code. Safe for production:
+// existing TNPSC rows keep their pattern and status; this seeder never touches eligibility rules or content.
+import type { PrismaClient } from "@heymey/db";
+
+type Category = "school" | "entrance" | "university" | "government" | "professional" | "others";
+
+interface Track {
+  code: string;
+  name: string;
+  category: Category;
+  conductingBody: string;
+  level: "state" | "central";
+  minQualification: "sslc" | "hsc" | "iti" | "diploma" | "degree" | "pg";
+  audience: "adult" | "minor";
+  officialUrl: string;
+  description: string;
+  pattern?: { mode: "omr" | "cbt"; questions: number; minutes: number; negative: boolean };
+}
+
+const VERIFY = "Exam details on HeyMey are being checked against the official notification; always confirm on the official website.";
+
+export const TRACKS: Track[] = [
+  // ---------------------------------------------------------------- school (under 18: guardian consent first)
+  { code: "school-primary", name: "Primary School (Class 1-5)", category: "school", conductingBody: "State boards and CBSE", level: "state", minQualification: "sslc", audience: "minor", officialUrl: "https://ncert.nic.in/", description: "Reading, maths and environmental studies for Classes 1 to 5." },
+  { code: "school-middle", name: "Middle School (Class 6-8)", category: "school", conductingBody: "State boards and CBSE", level: "state", minQualification: "sslc", audience: "minor", officialUrl: "https://ncert.nic.in/", description: "Maths, science, social science and languages for Classes 6 to 8." },
+  { code: "school-board-10", name: "Class 9-10 (Board Exams)", category: "school", conductingBody: "State boards and CBSE", level: "state", minQualification: "sslc", audience: "minor", officialUrl: "https://ncert.nic.in/", description: "Board exam preparation for Classes 9 and 10." },
+  { code: "school-12-science", name: "Class 11-12 (Science)", category: "school", conductingBody: "State boards and CBSE", level: "state", minQualification: "sslc", audience: "minor", officialUrl: "https://ncert.nic.in/", description: "Physics, chemistry, maths and biology for Classes 11 and 12." },
+  { code: "school-12-commerce", name: "Class 11-12 (Commerce and all streams)", category: "school", conductingBody: "State boards and CBSE", level: "state", minQualification: "sslc", audience: "minor", officialUrl: "https://ncert.nic.in/", description: "Accountancy, business studies and economics for Classes 11 and 12." },
+  { code: "school-12-arts", name: "Class 11-12 (Arts and Humanities)", category: "school", conductingBody: "State boards and CBSE", level: "state", minQualification: "sslc", audience: "minor", officialUrl: "https://ncert.nic.in/", description: "History, political science, geography and more for Classes 11 and 12." },
+
+  // ---------------------------------------------------------------- entrance
+  { code: "jee", name: "JEE Main and Advanced", category: "entrance", conductingBody: "NTA / IITs", level: "central", minQualification: "hsc", audience: "minor", officialUrl: "https://jeemain.nta.nic.in/", description: "Engineering entrance for NITs, IIITs and the IITs." },
+  { code: "neet-ug", name: "NEET UG", category: "entrance", conductingBody: "NTA", level: "central", minQualification: "hsc", audience: "minor", officialUrl: "https://neet.nta.nic.in/", description: "Medical entrance for MBBS, BDS and allied courses." },
+  { code: "jee-repeater", name: "JEE Dropper (Repeater)", category: "entrance", conductingBody: "NTA / IITs", level: "central", minQualification: "hsc", audience: "adult", officialUrl: "https://jeemain.nta.nic.in/", description: "A focused second attempt at JEE after Class 12." },
+  { code: "neet-repeater", name: "NEET Dropper (Repeater)", category: "entrance", conductingBody: "NTA", level: "central", minQualification: "hsc", audience: "adult", officialUrl: "https://neet.nta.nic.in/", description: "A focused second attempt at NEET UG after Class 12." },
+  { code: "cuet-ug", name: "CUET UG", category: "entrance", conductingBody: "NTA", level: "central", minQualification: "hsc", audience: "minor", officialUrl: "https://cuet.nta.nic.in/", description: "Common entrance for central and participating universities." },
+  { code: "clat", name: "CLAT (Law Entrance)", category: "entrance", conductingBody: "Consortium of NLUs", level: "central", minQualification: "hsc", audience: "minor", officialUrl: "https://consortiumofnlus.ac.in/", description: "Entrance to the National Law Universities." },
+  { code: "nda", name: "NDA (Defence Entrance)", category: "entrance", conductingBody: "UPSC", level: "central", minQualification: "hsc", audience: "minor", officialUrl: "https://upsc.gov.in/", description: "National Defence Academy and Naval Academy entrance." },
+
+  // ---------------------------------------------------------------- university
+  { code: "ug-college", name: "Undergraduate (College and Diploma)", category: "university", conductingBody: "Universities", level: "central", minQualification: "hsc", audience: "adult", officialUrl: "https://www.ugc.gov.in/", description: "Semester exams and core subjects for degree and diploma students." },
+  { code: "pg-masters", name: "Postgraduate (Masters and PhD)", category: "university", conductingBody: "Universities", level: "central", minQualification: "degree", audience: "adult", officialUrl: "https://www.ugc.gov.in/", description: "Masters coursework and PhD entrance preparation." },
+  { code: "gate", name: "GATE (M.Tech and PSU)", category: "university", conductingBody: "IISc and IITs", level: "central", minQualification: "degree", audience: "adult", officialUrl: "https://gate2026.iitg.ac.in/", description: "Graduate Aptitude Test in Engineering for M.Tech admissions and PSU jobs." },
+  { code: "cat", name: "CAT (MBA Entrance)", category: "university", conductingBody: "IIMs", level: "central", minQualification: "degree", audience: "adult", officialUrl: "https://iimcat.ac.in/", description: "Common Admission Test for the IIMs and other B-schools." },
+  { code: "placements", name: "Placements (Coding Interviews)", category: "university", conductingBody: "Self-paced", level: "central", minQualification: "hsc", audience: "adult", officialUrl: "https://www.ugc.gov.in/", description: "Aptitude, coding and interview preparation for campus placements." },
+
+  // ---------------------------------------------------------------- government
+  { code: "upsc-cse", name: "UPSC Civil Services (IAS)", category: "government", conductingBody: "UPSC", level: "central", minQualification: "degree", audience: "adult", officialUrl: "https://upsc.gov.in/", description: "Civil Services Examination: Prelims, Mains and Personality Test.", pattern: { mode: "omr", questions: 100, minutes: 120, negative: true } },
+  { code: "ssc-cgl", name: "SSC CGL", category: "government", conductingBody: "SSC", level: "central", minQualification: "degree", audience: "adult", officialUrl: "https://ssc.gov.in/", description: "Combined Graduate Level exam for central government Group B and C posts.", pattern: { mode: "cbt", questions: 100, minutes: 60, negative: true } },
+  { code: "ssc-gd", name: "SSC GD Constable", category: "government", conductingBody: "SSC", level: "central", minQualification: "sslc", audience: "adult", officialUrl: "https://ssc.gov.in/", description: "Constable (General Duty) in the central armed police forces." },
+  { code: "ibps-po", name: "Banking: IBPS PO", category: "government", conductingBody: "IBPS", level: "central", minQualification: "degree", audience: "adult", officialUrl: "https://www.ibps.in/", description: "Probationary Officers in public sector banks.", pattern: { mode: "cbt", questions: 100, minutes: 60, negative: true } },
+  { code: "ibps-clerk", name: "Banking: IBPS Clerk", category: "government", conductingBody: "IBPS", level: "central", minQualification: "degree", audience: "adult", officialUrl: "https://www.ibps.in/", description: "Clerical cadre in public sector banks." },
+  { code: "sbi-po", name: "Banking: SBI PO and Clerk", category: "government", conductingBody: "SBI", level: "central", minQualification: "degree", audience: "adult", officialUrl: "https://sbi.co.in/web/careers", description: "Probationary Officers and Junior Associates at State Bank of India." },
+  { code: "rbi-grade-b", name: "Banking: RBI Grade B and Assistant", category: "government", conductingBody: "RBI", level: "central", minQualification: "degree", audience: "adult", officialUrl: "https://opportunities.rbi.org.in/", description: "Officers and Assistants at the Reserve Bank of India." },
+  { code: "rrb-ntpc", name: "Railway: RRB NTPC", category: "government", conductingBody: "RRB", level: "central", minQualification: "hsc", audience: "adult", officialUrl: "https://indianrailways.gov.in/", description: "Non-Technical Popular Categories in Indian Railways." },
+  { code: "rrb-group-d", name: "Railway: RRB Group D", category: "government", conductingBody: "RRB", level: "central", minQualification: "sslc", audience: "adult", officialUrl: "https://indianrailways.gov.in/", description: "Level 1 posts in Indian Railways." },
+  { code: "rrb-alp", name: "Railway: RRB ALP and Technician", category: "government", conductingBody: "RRB", level: "central", minQualification: "iti", audience: "adult", officialUrl: "https://indianrailways.gov.in/", description: "Assistant Loco Pilot and Technician posts in Indian Railways." },
+  { code: "tnpsc-group-1", name: "TNPSC Group 1", category: "government", conductingBody: "TNPSC", level: "state", minQualification: "degree", audience: "adult", officialUrl: "https://www.tnpsc.gov.in/", description: "Combined Civil Services Examination - I for Tamil Nadu's senior posts." },
+  { code: "cds", name: "CDS and AFCAT (Defence Officers)", category: "government", conductingBody: "UPSC / IAF", level: "central", minQualification: "degree", audience: "adult", officialUrl: "https://upsc.gov.in/", description: "Combined Defence Services and Air Force Common Admission Test." },
+  { code: "ctet", name: "CTET and State TET", category: "government", conductingBody: "CBSE / State TRBs", level: "central", minQualification: "hsc", audience: "adult", officialUrl: "https://ctet.nic.in/", description: "Teacher eligibility tests for primary and upper primary teachers.", pattern: { mode: "omr", questions: 150, minutes: 150, negative: false } },
+  { code: "judicial-services", name: "Judicial Services (PCS-J)", category: "government", conductingBody: "State High Courts / PSCs", level: "state", minQualification: "degree", audience: "adult", officialUrl: "https://ecourts.gov.in/", description: "Civil Judge (Junior Division) exams conducted by states." },
+
+  // ---------------------------------------------------------------- professional
+  { code: "ca", name: "CA (Chartered Accountancy)", category: "professional", conductingBody: "ICAI", level: "central", minQualification: "hsc", audience: "adult", officialUrl: "https://www.icai.org/", description: "Foundation, Intermediate and Final levels of Chartered Accountancy." },
+  { code: "cs", name: "CS (Company Secretary)", category: "professional", conductingBody: "ICSI", level: "central", minQualification: "hsc", audience: "adult", officialUrl: "https://www.icsi.edu/", description: "CSEET, Executive and Professional programmes." },
+  { code: "cma", name: "CMA (Cost and Management Accountancy)", category: "professional", conductingBody: "ICMAI", level: "central", minQualification: "hsc", audience: "adult", officialUrl: "https://icmai.in/", description: "Foundation, Intermediate and Final levels of CMA." },
+  { code: "acca", name: "ACCA and US CPA", category: "professional", conductingBody: "ACCA / AICPA", level: "central", minQualification: "hsc", audience: "adult", officialUrl: "https://www.accaglobal.com/", description: "Global accounting qualifications." },
+  { code: "ugc-net", name: "UGC NET and CSIR NET (JRF)", category: "professional", conductingBody: "NTA", level: "central", minQualification: "pg", audience: "adult", officialUrl: "https://ugcnet.nta.ac.in/", description: "Eligibility for Assistant Professor and Junior Research Fellowship." },
+  { code: "neet-pg", name: "NEET-PG, INI-CET and FMGE", category: "professional", conductingBody: "NBEMS / AIIMS", level: "central", minQualification: "degree", audience: "adult", officialUrl: "https://natboard.edu.in/", description: "Postgraduate medical entrance and the foreign medical graduate exam." },
+
+  // ---------------------------------------------------------------- others
+  { code: "ielts", name: "IELTS, GRE and GMAT (Study Abroad)", category: "others", conductingBody: "IDP / British Council / ETS / GMAC", level: "central", minQualification: "hsc", audience: "adult", officialUrl: "https://ielts.org/", description: "English and graduate admission tests for studying abroad." },
+  { code: "language-learning", name: "Language Learning", category: "others", conductingBody: "Self-paced", level: "central", minQualification: "sslc", audience: "adult", officialUrl: "https://www.education.gov.in/", description: "Spoken and written English and other languages, at your pace." },
+  { code: "self-study", name: "Self-study (Skills and Certifications)", category: "others", conductingBody: "Self-paced", level: "central", minQualification: "sslc", audience: "adult", officialUrl: "https://www.skillindiadigital.gov.in/", description: "Skills and certifications you set your own goals for." },
+];
+
+/** Category and order for exams that already exist (TNPSC and SSC from the first catalogue). Pattern untouched. */
+const EXISTING: Record<string, { category: Category; audience: "adult" | "minor" }> = {
+  "tnpsc-group-4": { category: "government", audience: "adult" },
+  "tnpsc-group-2": { category: "government", audience: "adult" },
+  "tnpsc-group-2a": { category: "government", audience: "adult" },
+  "ssc-chsl": { category: "government", audience: "adult" },
+  "ssc-mts": { category: "government", audience: "adult" },
+};
+
+export const seeder = {
+  name: "tracks",
+  async run(prisma: PrismaClient): Promise<string> {
+    let created = 0;
+    let updated = 0;
+    for (const [i, t] of TRACKS.entries()) {
+      const meta = {
+        name: t.name,
+        category: t.category,
+        audience: t.audience,
+        sortOrder: i + 1,
+        conductingBody: t.conductingBody,
+        level: t.level,
+        minQualification: t.minQualification,
+        officialUrl: t.officialUrl,
+      };
+      const existing = await prisma.exam.findUnique({ where: { code: t.code }, select: { id: true } });
+      if (existing) {
+        // Only the catalogue fields: a pattern or status Ops already checked is never overwritten.
+        await prisma.exam.update({ where: { code: t.code }, data: meta });
+        updated++;
+        continue;
+      }
+      await prisma.exam.create({
+        data: {
+          code: t.code,
+          ...meta,
+          fullPrep: false,
+          description: `${t.description} ${VERIFY}`,
+          stages: [],
+          patternMode: t.pattern?.mode ?? "cbt",
+          patternQuestions: t.pattern?.questions ?? null,
+          patternMinutes: t.pattern?.minutes ?? null,
+          negativeMarking: t.pattern?.negative ?? false,
+          notificationUrl: null,
+          status: "published",
+          sourceUrl: t.officialUrl,
+        },
+      });
+      created++;
+    }
+    for (const [code, m] of Object.entries(EXISTING)) {
+      await prisma.exam.updateMany({ where: { code }, data: m });
+    }
+    return `${created} exams added, ${updated} updated (catalogue fields only)`;
+  },
+};

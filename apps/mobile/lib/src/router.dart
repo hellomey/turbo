@@ -187,6 +187,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                       onPractice: (exam) => context.push('/practice/$exam'),
                       onMistakes: () => context.push('/mistakes'),
                       onPyqVault: (exam) => context.push('/pyq/$exam'),
+                      onSyllabus: () => context.push('/syllabus'),
                     ),
                   ),
                 ),
@@ -250,6 +251,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             ComposerScreen(kind: state.uri.queryParameters['kind'] ?? 'text'),
       ),
       GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
+      // Plan v2 Phase 3: full syllabus and changing exams.
+      GoRoute(
+        path: '/syllabus',
+        builder: (context, _) => SyllabusScreen(
+          onOpenTopic: (t) => context.push('/lesson/${t.id}'),
+          onChangeExams: () => context.push('/my-exams'),
+        ),
+      ),
+      GoRoute(path: '/my-exams', builder: (_, _) => const ChangeExamsScreen()),
       GoRoute(path: '/saved', builder: (_, _) => const SavedPostsScreen()),
       GoRoute(
         path: '/people/:id',

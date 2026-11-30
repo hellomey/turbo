@@ -25,8 +25,8 @@ model UserProfile {
   dateOfBirth       DateTime @db.Date // 18+ checked on write
   qualification     String // sslc | hsc | iti | diploma | degree | pg
   degreeSubject     String?
-  community         String // OC | BC | BCM | MBC_DNC | SC | SCA | ST
-  pstm              Boolean
+  community         String? // OC | BC | BCM | MBC_DNC | SC | SCA | ST; null = not asked (non-TN exams, plan v2)
+  pstm              Boolean? // null = not asked
   specialCategories String[]
   updatedAt         DateTime @updatedAt
 

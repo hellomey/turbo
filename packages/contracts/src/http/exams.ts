@@ -13,6 +13,10 @@ export const ExamSummary = z
     minQualification: Qualification,
     /** Full preparation content (lessons, PYQs, mocks) exists only for launch exams (§1 decision 16). */
     fullPrep: z.boolean(),
+    /** Plan v2: the catalogue group. */
+    category: z.enum(["school", "entrance", "university", "government", "professional", "others"]),
+    /** minor = mostly under-18 learners; opens only with guardian consent (DPDP). */
+    audience: z.enum(["adult", "minor"]),
   })
   .openapi("ExamSummary");
 

@@ -8,8 +8,9 @@ export const ProfileAnswers = z
     dateOfBirth: CalendarDate,
     qualification: Qualification,
     degreeSubject: z.string().max(80).optional(),
-    community: Community,
-    pstm: z.boolean().openapi({ description: "Studied in Tamil medium (PSTM)" }),
+    /** Tamil Nadu community. Asked only for Tamil Nadu state exams (plan v2: all exams); null otherwise. */
+    community: Community.nullable().default(null),
+    pstm: z.boolean().nullable().default(null).openapi({ description: "Studied in Tamil medium (PSTM). TN exams only; null otherwise." }),
     specialCategories: z.array(SpecialCategory).max(3).default([]),
   })
   .openapi("ProfileAnswers");

@@ -5,6 +5,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { parse } from "yaml";
 import type { PrismaClient } from "@heymey/db";
+import { TRACKS } from "./tracks.js";
 
 const SEED_MARK = "SEED DATA - verify against the official notification.";
 const TNPSC_URL = "https://www.tnpsc.gov.in/";
@@ -448,7 +449,9 @@ export const seeder = {
       });
     }
 
-    const { subjects, topics } = await seedSyllabus(prisma, await loadSyllabi(), new Set(SEED_EXAMS.map((e) => e.code)));
+    // Plan v2: topics may tag any exam in the catalogue (tracks seeder runs first).
+    const known = new Set([...SEED_EXAMS.map((e) => e.code), ...TRACKS.map((t) => t.code)]);
+    const { subjects, topics } = await seedSyllabus(prisma, await loadSyllabi(), known);
 
     for (const l of SEED_LESSONS) {
       const data = { ...l, status: "published", publishedAt: new Date("2026-10-20T00:00:00.000Z") };

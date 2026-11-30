@@ -628,8 +628,12 @@
             "$ref": "#/components/schemas/Community"
           },
           "pstm": {
-            "type": "boolean",
-            "description": "Studied in Tamil medium (PSTM)"
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null,
+            "description": "Studied in Tamil medium (PSTM). TN exams only; null otherwise."
           },
           "specialCategories": {
             "type": "array",
@@ -642,9 +646,7 @@
         },
         "required": [
           "dateOfBirth",
-          "qualification",
-          "community",
-          "pstm"
+          "qualification"
         ]
       },
       "Qualification": {
@@ -659,7 +661,10 @@
         ]
       },
       "Community": {
-        "type": "string",
+        "type": [
+          "string",
+          "null"
+        ],
         "enum": [
           "OC",
           "BC",
@@ -667,8 +672,10 @@
           "MBC_DNC",
           "SC",
           "SCA",
-          "ST"
-        ]
+          "ST",
+          null
+        ],
+        "default": null
       },
       "SpecialCategory": {
         "type": "string",
@@ -884,6 +891,24 @@
           },
           "fullPrep": {
             "type": "boolean"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "school",
+              "entrance",
+              "university",
+              "government",
+              "professional",
+              "others"
+            ]
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "adult",
+              "minor"
+            ]
           }
         },
         "required": [
@@ -892,7 +917,9 @@
           "conductingBody",
           "level",
           "minQualification",
-          "fullPrep"
+          "fullPrep",
+          "category",
+          "audience"
         ]
       },
       "ExamCode": {
@@ -1119,8 +1146,12 @@
             "$ref": "#/components/schemas/Community"
           },
           "pstm": {
-            "type": "boolean",
-            "description": "Studied in Tamil medium (PSTM)"
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null,
+            "description": "Studied in Tamil medium (PSTM). TN exams only; null otherwise."
           },
           "specialCategories": {
             "type": "array",
@@ -1133,9 +1164,7 @@
         },
         "required": [
           "dateOfBirth",
-          "qualification",
-          "community",
-          "pstm"
+          "qualification"
         ]
       },
       "UserExams": {
