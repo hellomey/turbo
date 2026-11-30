@@ -17,6 +17,8 @@ A student picks their exam, and HeyMey gives them:
 - a focus timer that blocks distracting apps;
 - study mates and groups that keep them coming back.
 
+Positioning (founder, 2026-11-30): **a professional network for learners**. Like LinkedIn in spirit (a profile that shows real progress, mates, a feed of useful posts) but built around gamified learning and good study connections, not job hunting or self-promotion.
+
 Brand promise, unchanged: **honest**. Readiness is a simple formula we can explain. No fake users, counts, reviews or
 "streak lost" guilt. Missing a day resets nothing.
 
@@ -307,6 +309,14 @@ Free covers daily study fully. Pro is for the serious final months: more mocks, 
 The Exam Pass matches how aspirants actually spend (once, before an exam).
 
 ---
+
+## 7a. Nothing static (founder, 2026-11-30)
+
+Business values live in the database and are edited in Desk, never hard-coded: product prices and plans, referral rewards and caps, limits, copy that changes with campaigns. Code keeps only safe defaults used when a value is missing. Every change is audited; money values are ADMIN only.
+
+## 7b. Security baseline
+
+Every route: authenticated unless public by design, role-checked for Desk, ownership-checked (no IDOR), validated with Zod and length caps, rate-limited, idempotent for writes. Secrets only in Vercel, Supabase and GitHub settings. Findings and fixes are kept in docs/security/.
 
 ## 8. Architecture changes
 
