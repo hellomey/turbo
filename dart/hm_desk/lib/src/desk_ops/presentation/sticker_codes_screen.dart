@@ -17,6 +17,14 @@ final stickerCodeRedeemerProvider = Provider<Future<void> Function(String)>((
   return (code) async => api.deskRedeemStickerCode(code);
 });
 
+/// Looks a code up before redeeming (`GET /v1/desk/sticker-codes/{code}`): both checklist ticks and the post by
+/// display name (D-2026-11-30-10). Overridden in tests.
+final stickerCodeLookupProvider =
+    Provider<Future<Map<String, dynamic>> Function(String)>((ref) {
+      final api = ref.watch(hmApiProvider);
+      return api.deskLookupStickerCode;
+    });
+
 /// Result of the last check: `null` before any check.
 typedef StickerCheck = ({bool give, String message});
 
@@ -39,6 +47,7 @@ class StickerCodesScreen extends ConsumerStatefulWidget {
 class _StickerCodesScreenState extends ConsumerState<StickerCodesScreen> {
   final _code = TextEditingController();
   StickerCheck? _result;
+  Map<String, dynamic>? _look;
   bool _busy = false;
 
   @override
@@ -47,13 +56,36 @@ class _StickerCodesScreenState extends ConsumerState<StickerCodesScreen> {
     super.dispose();
   }
 
+  /// Step one: show the checklist for the code. Nothing is redeemed yet.
   Future<void> _check() async {
     final code = _code.text.trim();
     if (code.isEmpty || _busy) return;
     setState(() {
       _busy = true;
       _result = null;
+      _look = null;
     });
+    try {
+      final look = await ref.read(stickerCodeLookupProvider)(code);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _look = look;
+      });
+    } on HmApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _result = (give: false, message: stickerRefusal(e));
+      });
+    }
+  }
+
+  /// Step two: staff confirm and the server burns the code (checks it again).
+  Future<void> _redeem() async {
+    final code = _code.text.trim();
+    if (code.isEmpty || _busy) return;
+    setState(() => _busy = true);
     StickerCheck result;
     try {
       await ref.read(stickerCodeRedeemerProvider)(code);
@@ -65,6 +97,7 @@ class _StickerCodesScreenState extends ConsumerState<StickerCodesScreen> {
     setState(() {
       _busy = false;
       _result = result;
+      _look = null;
       if (result.give) _code.clear();
     });
   }
@@ -106,11 +139,27 @@ class _StickerCodesScreenState extends ConsumerState<StickerCodesScreen> {
               const SizedBox(height: 16),
               DeskButton(
                 key: const Key('sticker-code-redeem'),
-                label: _busy ? 'Checking...' : 'Check and redeem',
+                label: _busy ? 'Checking...' : 'Check code',
                 busy: _busy,
                 onPressed: _check,
               ),
               const SizedBox(height: 24),
+              if (_look case final look?) ...[
+                _LookupCard(look: look),
+                const SizedBox(height: 16),
+                DeskButton(
+                  key: const Key('sticker-code-confirm'),
+                  label: 'Give sticker and mark used',
+                  busy: _busy,
+                  onPressed:
+                      look['redeemed'] == true ||
+                          look['challengeDone'] != true ||
+                          look['postDone'] != true
+                      ? null
+                      : _redeem,
+                ),
+                const SizedBox(height: 16),
+              ],
               if (result != null)
                 Semantics(
                   liveRegion: true,
@@ -154,6 +203,70 @@ class _StickerCodesScreenState extends ConsumerState<StickerCodesScreen> {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Both checklist items as ticks, and the post by display name, before staff give the sticker.
+class _LookupCard extends StatelessWidget {
+  const _LookupCard({required this.look});
+
+  final Map<String, dynamic> look;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final hm = context.hm;
+    final score = look['challengeScore'];
+    final post = look['post'];
+    Widget tick(String label, bool ok, String key) => Row(
+      key: Key(key),
+      children: [
+        Icon(
+          ok ? Icons.check_circle : Icons.cancel,
+          color: ok ? hm.success : hm.error,
+          semanticLabel: ok ? 'Done' : 'Not done',
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Text(label, style: text.titleMedium)),
+      ],
+    );
+    return Column(
+      key: const Key('sticker-code-lookup'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        tick(
+          score is Map
+              ? 'Passed the Expo Challenge (${score['score']}/${score['total']})'
+              : 'Has not passed the Expo Challenge',
+          look['challengeDone'] == true,
+          'lookup-challenge',
+        ),
+        const SizedBox(height: 8),
+        tick(
+          look['postDone'] == true
+              ? 'Posted on the HeyMey feed'
+              : 'No qualifying feed post yet',
+          look['postDone'] == true,
+          'lookup-post',
+        ),
+        if (post is Map) ...[
+          const SizedBox(height: 8),
+          Text('${post['displayName']} wrote:', style: text.labelLarge),
+          Text(
+            '${post['body']}',
+            key: const Key('lookup-post-body'),
+            style: text.bodyMedium,
+          ),
+        ],
+        if (look['redeemed'] == true) ...[
+          const SizedBox(height: 8),
+          Text(
+            'This code was already used for a sticker.',
+            style: text.titleSmall?.copyWith(color: hm.error),
+          ),
+        ],
       ],
     );
   }
