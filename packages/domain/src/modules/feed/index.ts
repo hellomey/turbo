@@ -14,6 +14,13 @@ export interface FeedApi {
   feed(viewer: string, q: { tab: "for_you" | "mates"; cursor?: string | null; limit: number }): ReturnType<typeof svc.feed>;
   create(userId: string, input: { kind: string; body: string }): ReturnType<typeof svc.createPost>;
   share(userId: string, input: { kind: "study_log" | "milestone" | "mock_score"; body: string }): ReturnType<typeof svc.shareActivity>;
+  /** A server-written milestone post (e.g. the stall result) with a longer limit for the user's optional own line. */
+  shareComposed(userId: string, body: string): ReturnType<typeof svc.shareActivity>;
+  /** Stall checklist (D-2026-11-30-10): each user's newest qualifying post since a time. */
+  latestPostsSince(
+    pairs: readonly { userId: string; since: Date }[],
+    rule: { kinds: readonly svc.PostKind[]; minChars: number },
+  ): ReturnType<typeof svc.latestPostsSince>;
   get(viewer: string, postId: string): ReturnType<typeof svc.getPost>;
   remove(userId: string, postId: string): Promise<{ deleted: boolean }>;
   like(userId: string, postId: string, on: boolean): ReturnType<typeof svc.setLike>;
@@ -46,6 +53,8 @@ export function createFeedModule(
     feed: (v, q) => svc.feed(d, v, q),
     create: (u, i) => svc.createPost(d, u, i),
     share: (u, i) => svc.shareActivity(d, u, i),
+    shareComposed: (u, body) => svc.shareActivity(d, u, { kind: "milestone", body }, 500),
+    latestPostsSince: (pairs, rule) => svc.latestPostsSince(d, pairs, rule),
     get: (v, id) => svc.getPost(d, v, id),
     remove: (u, id) => svc.deletePost(d, u, id),
     like: (u, id, on) => svc.setLike(d, u, id, on),

@@ -16,7 +16,51 @@ class ExpoApi {
 
   final ApiClient apiClient;
 
-  /// My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.
+  /// Stall checklist: challenge passed, post made, and the sticker code once both are done (issued here, on the server).
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getExpoChecklistWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/expo/checklist';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Stall checklist: challenge passed, post made, and the sticker code once both are done (issued here, on the server).
+  Future<ExpoChecklist?> getExpoChecklist() async {
+    final response = await getExpoChecklistWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoChecklist',) as ExpoChecklist;
+    
+    }
+    return null;
+  }
+
+  /// My sticker code, earned by finishing the stall checklist (pass the challenge, then post about it). One per person. null until earned.
   ///
   /// Note: This method returns the HTTP [Response].
   Future<Response> getMyStickerCodeWithHttpInfo() async {
@@ -44,7 +88,7 @@ class ExpoApi {
     );
   }
 
-  /// My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.
+  /// My sticker code, earned by finishing the stall checklist (pass the challenge, then post about it). One per person. null until earned.
   Future<MyStickerCode?> getMyStickerCode() async {
     final response = await getMyStickerCodeWithHttpInfo();
     if (response.statusCode >= HttpStatus.badRequest) {
@@ -99,6 +143,59 @@ class ExpoApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StallStats',) as StallStats;
+    
+    }
+    return null;
+  }
+
+  /// Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] code (required):
+  Future<Response> lookupStickerCodeWithHttpInfo(String code,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/sticker-codes/{code}'
+      .replaceAll('{code}', code);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] code (required):
+  Future<StickerCodeLookup?> lookupStickerCode(String code,) async {
+    final response = await lookupStickerCodeWithHttpInfo(code,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StickerCodeLookup',) as StickerCodeLookup;
     
     }
     return null;
@@ -162,6 +259,64 @@ class ExpoApi {
     return null;
   }
 
+  /// Post my passed result to my feed. The server writes the text from the real score; an optional own line follows it.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ShareExpoResultBody] shareExpoResultBody:
+  Future<Response> shareExpoResultWithHttpInfo(String idempotencyKey, { ShareExpoResultBody? shareExpoResultBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/expo/share-result';
+
+    // ignore: prefer_final_locals
+    Object? postBody = shareExpoResultBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Post my passed result to my feed. The server writes the text from the real score; an optional own line follows it.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ShareExpoResultBody] shareExpoResultBody:
+  Future<ExpoChecklist?> shareExpoResult(String idempotencyKey, { ShareExpoResultBody? shareExpoResultBody, }) async {
+    final response = await shareExpoResultWithHttpInfo(idempotencyKey,  shareExpoResultBody: shareExpoResultBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoChecklist',) as ExpoChecklist;
+    
+    }
+    return null;
+  }
+
   /// Start a 10-question stall challenge (guests allowed). Answers are never sent; the challenge expires in 15 minutes.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -206,7 +361,7 @@ class ExpoApi {
     return null;
   }
 
-  /// Grade once on the server. Finishing (any score) earns the user's sticker code.
+  /// Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -245,7 +400,7 @@ class ExpoApi {
     );
   }
 
-  /// Grade once on the server. Finishing (any score) earns the user's sticker code.
+  /// Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).
   ///
   /// Parameters:
   ///

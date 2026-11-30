@@ -230,6 +230,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const EXPO_CHALLENGE_EXPIRED = ErrorEnvelopeErrorCodeEnum._(r'EXPO_CHALLENGE_EXPIRED');
   static const EXPO_CHALLENGE_ALREADY_SUBMITTED = ErrorEnvelopeErrorCodeEnum._(r'EXPO_CHALLENGE_ALREADY_SUBMITTED');
   static const EXPO_CHALLENGE_UNAVAILABLE = ErrorEnvelopeErrorCodeEnum._(r'EXPO_CHALLENGE_UNAVAILABLE');
+  static const EXPO_CHALLENGE_NOT_PASSED = ErrorEnvelopeErrorCodeEnum._(r'EXPO_CHALLENGE_NOT_PASSED');
   static const STICKER_CODE_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'STICKER_CODE_NOT_FOUND');
   static const STICKER_CODE_ALREADY_REDEEMED = ErrorEnvelopeErrorCodeEnum._(r'STICKER_CODE_ALREADY_REDEEMED');
   static const ROLE_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'ROLE_NOT_ALLOWED');
@@ -339,6 +340,7 @@ class ErrorEnvelopeErrorCodeEnum {
     EXPO_CHALLENGE_EXPIRED,
     EXPO_CHALLENGE_ALREADY_SUBMITTED,
     EXPO_CHALLENGE_UNAVAILABLE,
+    EXPO_CHALLENGE_NOT_PASSED,
     STICKER_CODE_NOT_FOUND,
     STICKER_CODE_ALREADY_REDEEMED,
     ROLE_NOT_ALLOWED,
@@ -483,6 +485,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'EXPO_CHALLENGE_EXPIRED': return ErrorEnvelopeErrorCodeEnum.EXPO_CHALLENGE_EXPIRED;
         case r'EXPO_CHALLENGE_ALREADY_SUBMITTED': return ErrorEnvelopeErrorCodeEnum.EXPO_CHALLENGE_ALREADY_SUBMITTED;
         case r'EXPO_CHALLENGE_UNAVAILABLE': return ErrorEnvelopeErrorCodeEnum.EXPO_CHALLENGE_UNAVAILABLE;
+        case r'EXPO_CHALLENGE_NOT_PASSED': return ErrorEnvelopeErrorCodeEnum.EXPO_CHALLENGE_NOT_PASSED;
         case r'STICKER_CODE_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.STICKER_CODE_NOT_FOUND;
         case r'STICKER_CODE_ALREADY_REDEEMED': return ErrorEnvelopeErrorCodeEnum.STICKER_CODE_ALREADY_REDEEMED;
         case r'ROLE_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.ROLE_NOT_ALLOWED;

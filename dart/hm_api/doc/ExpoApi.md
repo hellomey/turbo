@@ -9,17 +9,63 @@ All URIs are relative to *https://api.heymey.app*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**getMyStickerCode**](ExpoApi.md#getmystickercode) | **GET** /v1/me/sticker-code | My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.
+[**getExpoChecklist**](ExpoApi.md#getexpochecklist) | **GET** /v1/expo/checklist | Stall checklist: challenge passed, post made, and the sticker code once both are done (issued here, on the server).
+[**getMyStickerCode**](ExpoApi.md#getmystickercode) | **GET** /v1/me/sticker-code | My sticker code, earned by finishing the stall checklist (pass the challenge, then post about it). One per person. null until earned.
 [**getStallStats**](ExpoApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
+[**lookupStickerCode**](ExpoApi.md#lookupstickercode) | **GET** /v1/desk/sticker-codes/{code} | Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
 [**redeemStickerCode**](ExpoApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
+[**shareExpoResult**](ExpoApi.md#shareexporesult) | **POST** /v1/expo/share-result | Post my passed result to my feed. The server writes the text from the real score; an optional own line follows it.
 [**startExpoChallenge**](ExpoApi.md#startexpochallenge) | **GET** /v1/expo/challenge | Start a 10-question stall challenge (guests allowed). Answers are never sent; the challenge expires in 15 minutes.
-[**submitExpoChallenge**](ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. Finishing (any score) earns the user's sticker code.
+[**submitExpoChallenge**](ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).
 
+
+# **getExpoChecklist**
+> ExpoChecklist getExpoChecklist()
+
+Stall checklist: challenge passed, post made, and the sticker code once both are done (issued here, on the server).
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ExpoApi();
+
+try {
+    final result = api_instance.getExpoChecklist();
+    print(result);
+} catch (e) {
+    print('Exception when calling ExpoApi->getExpoChecklist: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ExpoChecklist**](ExpoChecklist.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **getMyStickerCode**
 > MyStickerCode getMyStickerCode()
 
-My sticker code, earned by passing the expo challenge without leaving the app. One per person. null until earned.
+My sticker code, earned by finishing the stall checklist (pass the challenge, then post about it). One per person. null until earned.
 
 ### Example
 ```dart
@@ -102,6 +148,53 @@ This endpoint does not need any parameter.
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **lookupStickerCode**
+> StickerCodeLookup lookupStickerCode(code)
+
+Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ExpoApi();
+final code = code_example; // String | 
+
+try {
+    final result = api_instance.lookupStickerCode(code);
+    print(result);
+} catch (e) {
+    print('Exception when calling ExpoApi->lookupStickerCode: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **code** | **String**|  | 
+
+### Return type
+
+[**StickerCodeLookup**](StickerCodeLookup.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **redeemStickerCode**
 > StickerCodeRedeemed redeemStickerCode(idempotencyKey, redeemStickerCodeBody)
 
@@ -139,6 +232,55 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**StickerCodeRedeemed**](StickerCodeRedeemed.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **shareExpoResult**
+> ExpoChecklist shareExpoResult(idempotencyKey, shareExpoResultBody)
+
+Post my passed result to my feed. The server writes the text from the real score; an optional own line follows it.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ExpoApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final shareExpoResultBody = ShareExpoResultBody(); // ShareExpoResultBody | 
+
+try {
+    final result = api_instance.shareExpoResult(idempotencyKey, shareExpoResultBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ExpoApi->shareExpoResult: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **shareExpoResultBody** | [**ShareExpoResultBody**](ShareExpoResultBody.md)|  | [optional] 
+
+### Return type
+
+[**ExpoChecklist**](ExpoChecklist.md)
 
 ### Authorization
 
@@ -197,7 +339,7 @@ This endpoint does not need any parameter.
 # **submitExpoChallenge**
 > ExpoChallengeResult submitExpoChallenge(challengeId, idempotencyKey, submitExpoChallengeBody)
 
-Grade once on the server. Finishing (any score) earns the user's sticker code.
+Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).
 
 ### Example
 ```dart

@@ -1,6 +1,11 @@
 import { Prisma, type PrismaClient } from "@heymey/db";
 import type { ExpoChallengeRecord, ExpoRepository, RedeemOutcome, RedeemTxHook } from "../application/expo-service.js";
-import type { StickerReason } from "../domain/expo.js";
+import type { ExpoAttempt, StickerReason } from "../domain/expo.js";
+
+const ATTEMPT = { id: true, userId: true, score: true, questionIds: true, leftApp: true, submittedAt: true } as const;
+function attempt(c: { id: string; score: number | null; questionIds: string[]; leftApp: number | null; submittedAt: Date | null }): ExpoAttempt {
+  return { id: c.id, score: c.score ?? 0, total: c.questionIds.length, leftApp: c.leftApp, submittedAt: c.submittedAt ?? new Date(0) };
+}
 
 /** `ExpoChallenge` + `StickerCode` (owned by practice, BOLT-0112). */
 export class PrismaExpoRepository implements ExpoRepository {
@@ -18,9 +23,18 @@ export class PrismaExpoRepository implements ExpoRepository {
     });
   }
 
-  async markSubmitted(id: string, at: Date, score: number): Promise<boolean> {
-    const r = await this.prisma.expoChallenge.updateMany({ where: { id, submittedAt: null }, data: { submittedAt: at, score } });
+  async markSubmitted(id: string, at: Date, score: number, leftApp: number): Promise<boolean> {
+    const r = await this.prisma.expoChallenge.updateMany({ where: { id, submittedAt: null }, data: { submittedAt: at, score, leftApp } });
     return r.count === 1;
+  }
+
+  async attemptsOf(userId: string): Promise<ExpoAttempt[]> {
+    const rows = await this.prisma.expoChallenge.findMany({ where: { userId, submittedAt: { not: null } }, select: ATTEMPT });
+    return rows.map(attempt);
+  }
+
+  codeOwner(code: string): Promise<{ userId: string; code: string; redeemedAt: Date | null } | null> {
+    return this.prisma.stickerCode.findUnique({ where: { code }, select: { userId: true, code: true, redeemedAt: true } });
   }
 
   stickerCodeOf(userId: string): Promise<{ code: string; redeemedAt: Date | null } | null> {
@@ -55,7 +69,7 @@ export class PrismaExpoRepository implements ExpoRepository {
   async stallCounts() {
     const [started, submitted, issued, redeemed, recent] = await Promise.all([
       this.prisma.expoChallenge.count(),
-      this.prisma.expoChallenge.findMany({ where: { submittedAt: { not: null } }, select: { score: true, questionIds: true } }),
+      this.prisma.expoChallenge.findMany({ where: { submittedAt: { not: null } }, select: ATTEMPT }),
       this.prisma.stickerCode.count(),
       this.prisma.stickerCode.count({ where: { redeemedAt: { not: null } } }),
       this.prisma.stickerCode.findMany({
@@ -67,7 +81,7 @@ export class PrismaExpoRepository implements ExpoRepository {
     ]);
     return {
       started,
-      submitted: submitted.map((c) => ({ score: c.score ?? 0, total: c.questionIds.length })),
+      submitted: submitted.map((c) => ({ ...attempt(c), userId: c.userId })),
       issued,
       redeemed,
       recent: recent.flatMap((r) => (r.redeemedAt ? [{ code: r.code, redeemedAt: r.redeemedAt }] : [])),

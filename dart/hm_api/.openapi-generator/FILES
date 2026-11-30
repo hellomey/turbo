@@ -120,6 +120,10 @@ doc/ExpoChallengeQuestionsInner.md
 doc/ExpoChallengeQuestionsInnerOptionsInner.md
 doc/ExpoChallengeResult.md
 doc/ExpoChallengeResultResultsInner.md
+doc/ExpoChecklist.md
+doc/ExpoChecklistChallenge.md
+doc/ExpoChecklistPost.md
+doc/ExpoChecklistStep.md
 doc/FeedApi.md
 doc/FeedPage.md
 doc/FeedPost.md
@@ -340,6 +344,7 @@ doc/SentAlerts.md
 doc/SessionGranted.md
 doc/SetFlagBody.md
 doc/SetSwitchBody.md
+doc/ShareExpoResultBody.md
 doc/SharePostBody.md
 doc/ShowStudyingBody.md
 doc/SiteChangeAck.md
@@ -369,6 +374,9 @@ doc/StartPracticeBody.md
 doc/StateMockInfo.md
 doc/StateMockInfoMock.md
 doc/StatewideRank.md
+doc/StickerCodeLookup.md
+doc/StickerCodeLookupChallengeScore.md
+doc/StickerCodeLookupPost.md
 doc/StickerCodeRedeemed.md
 doc/StretchPhase.md
 doc/StudioCounts.md
@@ -584,6 +592,10 @@ lib/model/expo_challenge_questions_inner.dart
 lib/model/expo_challenge_questions_inner_options_inner.dart
 lib/model/expo_challenge_result.dart
 lib/model/expo_challenge_result_results_inner.dart
+lib/model/expo_checklist.dart
+lib/model/expo_checklist_challenge.dart
+lib/model/expo_checklist_post.dart
+lib/model/expo_checklist_step.dart
 lib/model/feed_page.dart
 lib/model/feed_post.dart
 lib/model/feed_post_repost_of.dart
@@ -790,6 +802,7 @@ lib/model/sent_alerts.dart
 lib/model/session_granted.dart
 lib/model/set_flag_body.dart
 lib/model/set_switch_body.dart
+lib/model/share_expo_result_body.dart
 lib/model/share_post_body.dart
 lib/model/show_studying_body.dart
 lib/model/site_change_ack.dart
@@ -818,6 +831,9 @@ lib/model/start_practice_body.dart
 lib/model/state_mock_info.dart
 lib/model/state_mock_info_mock.dart
 lib/model/statewide_rank.dart
+lib/model/sticker_code_lookup.dart
+lib/model/sticker_code_lookup_challenge_score.dart
+lib/model/sticker_code_lookup_post.dart
 lib/model/sticker_code_redeemed.dart
 lib/model/stretch_phase.dart
 lib/model/studio_counts.dart
@@ -999,6 +1015,10 @@ test/expo_challenge_questions_inner_test.dart
 test/expo_challenge_result_results_inner_test.dart
 test/expo_challenge_result_test.dart
 test/expo_challenge_test.dart
+test/expo_checklist_challenge_test.dart
+test/expo_checklist_post_test.dart
+test/expo_checklist_step_test.dart
+test/expo_checklist_test.dart
 test/feed_api_test.dart
 test/feed_page_test.dart
 test/feed_post_repost_of_test.dart
@@ -1219,6 +1239,7 @@ test/sent_alerts_test.dart
 test/session_granted_test.dart
 test/set_flag_body_test.dart
 test/set_switch_body_test.dart
+test/share_expo_result_body_test.dart
 test/share_post_body_test.dart
 test/show_studying_body_test.dart
 test/site_change_ack_test.dart
@@ -1248,6 +1269,9 @@ test/start_practice_body_test.dart
 test/state_mock_info_mock_test.dart
 test/state_mock_info_test.dart
 test/statewide_rank_test.dart
+test/sticker_code_lookup_challenge_score_test.dart
+test/sticker_code_lookup_post_test.dart
+test/sticker_code_lookup_test.dart
 test/sticker_code_redeemed_test.dart
 test/stretch_phase_test.dart
 test/studio_counts_test.dart
