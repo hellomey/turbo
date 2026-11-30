@@ -273,6 +273,50 @@ class ExamsApi {
     return null;
   }
 
+  /// Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> listDeskTracksWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/tracks';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
+  Future<DeskTrackList?> listDeskTracks() async {
+    final response = await listDeskTracksWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskTrackList',) as DeskTrackList;
+    
+    }
+    return null;
+  }
+
   /// Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
   ///
   /// Note: This method returns the HTTP [Response].
@@ -611,6 +655,69 @@ class ExamsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExamChange',) as ExamChange;
+    
+    }
+    return null;
+  }
+
+  /// Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] code (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskTrackPatch] deskTrackPatch:
+  Future<Response> updateDeskTrackWithHttpInfo(String code, String idempotencyKey, { DeskTrackPatch? deskTrackPatch, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/tracks/{code}'
+      .replaceAll('{code}', code);
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskTrackPatch;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PATCH',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] code (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskTrackPatch] deskTrackPatch:
+  Future<DeskTrack?> updateDeskTrack(String code, String idempotencyKey, { DeskTrackPatch? deskTrackPatch, }) async {
+    final response = await updateDeskTrackWithHttpInfo(code, idempotencyKey,  deskTrackPatch: deskTrackPatch, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskTrack',) as DeskTrack;
     
     }
     return null;

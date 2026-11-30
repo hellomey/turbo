@@ -125,3 +125,18 @@ export function createOpsDesk(
     summary: () => ops.opsSummary(d),
   };
 }
+
+// ---- Plan v2 Phase 3: Desk Tracks (review the exam catalogue).
+import * as tracksDesk from "./application/tracks-desk.js";
+import { PrismaTracksDeskStore } from "./infrastructure/prisma-tracks-desk-store.js";
+export type { TrackPatch, TrackRow } from "./application/tracks-desk.js";
+
+export interface TracksDeskApi {
+  list(): ReturnType<typeof tracksDesk.listTracks>;
+  update(actor: Actor, code: string, patch: tracksDesk.TrackPatch): ReturnType<typeof tracksDesk.updateTrack>;
+}
+
+export function createTracksDesk(deps: { prisma: PrismaClient; audit: tracksDesk.TracksDeskDeps["audit"]; now?: () => Date }): TracksDeskApi {
+  const d: tracksDesk.TracksDeskDeps = { store: new PrismaTracksDeskStore(deps.prisma), audit: deps.audit, now: deps.now ?? (() => new Date()) };
+  return { list: () => tracksDesk.listTracks(d), update: (a, c, p) => tracksDesk.updateTrack(d, a, c, p) };
+}

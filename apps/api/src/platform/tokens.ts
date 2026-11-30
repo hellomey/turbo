@@ -45,3 +45,4 @@ export const ECONOMY_API = Symbol("ECONOMY_API"); // BOLT-0113
 export const GAMES_API = Symbol("GAMES_API"); // BOLT-0115
 export const BILLING_API = Symbol("BILLING_API"); // plan v2 Phase 1 (Razorpay)
 export const FEED_API = Symbol("FEED_API"); // plan v2 Phase 2
+export const TRACKS_DESK_API = Symbol("TRACKS_DESK_API"); // plan v2 Phase 3

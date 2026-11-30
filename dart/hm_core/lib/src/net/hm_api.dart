@@ -383,6 +383,22 @@ class HmApi {
   Future<List<Map<String, dynamic>>> listExams() async =>
       _items(await _get('/v1/exams'));
 
+  /// `GET /v1/desk/tracks` (contract `DeskTrackList`). OPS or ADMIN.
+  Future<Map<String, dynamic>> deskTracks() async =>
+      _map(await _get('/v1/desk/tracks'));
+
+  /// `PATCH /v1/desk/tracks/{code}` (contract `DeskTrack`).
+  Future<Map<String, dynamic>> updateDeskTrack(
+    String code,
+    Map<String, Object?> patch,
+  ) async => _map(
+    await _write(
+      'PATCH',
+      '/v1/desk/tracks/${Uri.encodeComponent(code)}',
+      patch,
+    ),
+  );
+
   // ------------------------------------------------------------------ feed (plan v2 Phase 2)
 
   /// `GET /v1/feed?tab=for_you|mates` (contract `FeedPage`).

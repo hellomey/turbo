@@ -8,6 +8,7 @@ import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_ops/presentation/ops_screens.dart';
 import '../../desk_finance/presentation/finance_screen.dart';
 import '../../desk_ops/presentation/papers_desk_screen.dart';
+import '../../desk_ops/presentation/tracks_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
 import '../../desk_moderation/presentation/moderation_screens.dart';
 import '../../desk_studio/presentation/studio_screens.dart';
@@ -68,6 +69,7 @@ enum DeskSection {
     'OPS',
     'ADMIN',
   }),
+  tracks('Operations', 'Tracks', Icons.layers_outlined, {'OPS', 'ADMIN'}),
   papers('Operations', 'Question papers', Icons.description_outlined, {
     'OPS',
     'ADMIN',
@@ -102,6 +104,7 @@ enum DeskSection {
     DeskSection.opsHome => const _OpsHost(),
     DeskSection.examChanges => const ExamChangesScreen(),
     DeskSection.examAlerts => const ExamAlertsScreen(),
+    DeskSection.tracks => const TracksScreen(),
     DeskSection.papers => const PapersDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.finance => const FinanceScreen(),

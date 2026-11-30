@@ -68,6 +68,10 @@ doc/DeskTicketUser.md
 doc/DeskTotpEnrollBody.md
 doc/DeskTotpEnrollResponse.md
 doc/DeskTotpVerifyBody.md
+doc/DeskTrack.md
+doc/DeskTrackList.md
+doc/DeskTrackListCounts.md
+doc/DeskTrackPatch.md
 doc/District.md
 doc/DuelAnswerResult.md
 doc/DuelResult.md
@@ -511,6 +515,10 @@ lib/model/desk_ticket_user.dart
 lib/model/desk_totp_enroll_body.dart
 lib/model/desk_totp_enroll_response.dart
 lib/model/desk_totp_verify_body.dart
+lib/model/desk_track.dart
+lib/model/desk_track_list.dart
+lib/model/desk_track_list_counts.dart
+lib/model/desk_track_patch.dart
 lib/model/district.dart
 lib/model/duel_answer_result.dart
 lib/model/duel_result.dart
@@ -899,6 +907,10 @@ test/desk_ticket_user_test.dart
 test/desk_totp_enroll_body_test.dart
 test/desk_totp_enroll_response_test.dart
 test/desk_totp_verify_body_test.dart
+test/desk_track_list_counts_test.dart
+test/desk_track_list_test.dart
+test/desk_track_patch_test.dart
+test/desk_track_test.dart
 test/district_test.dart
 test/duel_answer_result_test.dart
 test/duel_result_test.dart

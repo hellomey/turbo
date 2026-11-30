@@ -1,6 +1,7 @@
 import { z } from "../zod.js";
 import { ErrorEnvelope } from "../errors.js";
 import type { HmRoute } from "./common.js";
+import { DeskTrack, DeskTrackList, DeskTrackPatch } from "./exams.js";
 import {
   CommentBody,
   CommentPage,
@@ -126,5 +127,18 @@ export const feedRoutes: HmRoute[] = [
     auth: "user", idempotent: false, security: bearer, rateLimit: perUser(120, 600),
     summary: "Find learners by display name.",
     responses: { 200: { description: "Results", ...json(SearchResult) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/tracks", tags: ["exams", "desk"], operationId: "listDeskTracks",
+    auth: "desk", idempotent: false, security: bearer, rateLimit: perUser(120, 600),
+    summary: "Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.",
+    responses: { 200: { description: "Tracks", ...json(DeskTrackList) }, ...authErrors },
+  },
+  {
+    method: "patch", path: "/v1/desk/tracks/{code}", tags: ["exams", "desk"], operationId: "updateDeskTrack",
+    auth: "desk", idempotent: true, security: bearer, rateLimit: perUser(240, 600),
+    summary: "Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.",
+    request: { headers: idempotency, params: z.object({ code: z.string().regex(/^[a-z0-9-]{2,40}$/) }), body: json(DeskTrackPatch) },
+    responses: { 200: { description: "Updated", ...json(DeskTrack) }, ...authErrors, 404: err("EXAM_NOT_FOUND") },
   },
 ];

@@ -302,6 +302,14 @@ class ApiClient {
           return DeskTotpEnrollResponse.fromJson(value);
         case 'DeskTotpVerifyBody':
           return DeskTotpVerifyBody.fromJson(value);
+        case 'DeskTrack':
+          return DeskTrack.fromJson(value);
+        case 'DeskTrackList':
+          return DeskTrackList.fromJson(value);
+        case 'DeskTrackListCounts':
+          return DeskTrackListCounts.fromJson(value);
+        case 'DeskTrackPatch':
+          return DeskTrackPatch.fromJson(value);
         case 'District':
           return DistrictTypeTransformer().decode(value);
         case 'DuelAnswerResult':

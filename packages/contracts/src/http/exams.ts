@@ -259,3 +259,45 @@ export const ExamChangePage = z
 
 /** Header that carries the changedetection.io shared secret (compared in constant time). */
 export const SITE_CHANGE_SECRET_HEADER = "x-heymey-webhook-secret";
+
+/** Desk Tracks (plan v2 Phase 3). */
+export const DeskTrack = z
+  .object({
+    code: z.string(),
+    name: z.string(),
+    category: z.string(),
+    audience: z.string(),
+    conductingBody: z.string(),
+    officialUrl: z.string(),
+    notificationUrl: z.string().nullable(),
+    status: z.string(),
+    fullPrep: z.boolean(),
+    patternMode: z.string(),
+    patternQuestions: z.int().nullable(),
+    patternMinutes: z.int().nullable(),
+    negativeMarking: z.boolean(),
+    verifiedAt: z.iso.datetime().nullable(),
+    sortOrder: z.int(),
+  })
+  .openapi("DeskTrack");
+
+export const DeskTrackList = z
+  .object({
+    items: z.array(DeskTrack),
+    counts: z.object({ total: z.int(), published: z.int(), verified: z.int(), fullCourse: z.int() }),
+  })
+  .openapi("DeskTrackList");
+
+export const DeskTrackPatch = z
+  .object({
+    status: z.enum(["published", "draft"]).optional(),
+    fullPrep: z.boolean().optional(),
+    patternMode: z.enum(["omr", "cbt"]).optional(),
+    patternQuestions: z.int().min(1).max(1000).nullable().optional(),
+    patternMinutes: z.int().min(1).max(600).nullable().optional(),
+    negativeMarking: z.boolean().optional(),
+    notificationUrl: z.url().nullable().optional(),
+    verified: z.boolean().optional(),
+  })
+  .strict()
+  .openapi("DeskTrackPatch");
