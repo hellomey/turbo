@@ -98,6 +98,14 @@ describe("referrals", () => {
     await expect(old.api.claim(B, oc)).rejects.toMatchObject({ code: "REFERRAL_CLAIM_CLOSED" });
   });
 
+  it("two people cannot invite each other (no double reward for one friendship)", async () => {
+    const s = setup();
+    const a = (await s.api.mine(A)).code;
+    const b = (await s.api.mine(B)).code;
+    await s.api.claim(B, a);
+    await expect(s.api.claim(A, b)).rejects.toMatchObject({ code: "REFERRAL_MUTUAL" });
+  });
+
   it("pays 100 Points to both sides once the friend has studied on 3 days, once, plus the first_referral trophy", async () => {
     const s = setup({ days: { [B]: 2 } });
     const { code } = await s.api.mine(A);

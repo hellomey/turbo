@@ -26,7 +26,7 @@ export const referralRoutes: HmRoute[] = [
       200: { description: "Claimed", ...json(ClaimReferralResult) },
       ...authErrors,
       404: err("REFERRAL_CODE_NOT_FOUND"),
-      409: err("REFERRAL_ALREADY_CLAIMED or REFERRAL_CLAIM_CLOSED"),
+      409: err("REFERRAL_ALREADY_CLAIMED, REFERRAL_CLAIM_CLOSED or REFERRAL_MUTUAL"),
     },
   },
 ];

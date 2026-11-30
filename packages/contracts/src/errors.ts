@@ -118,6 +118,7 @@ export const ERROR_CODES = {
   REFERRAL_ALREADY_CLAIMED: "You have already used an invite code.",
   REFERRAL_OWN_CODE: "That is your own invite code. Share it with a friend instead.",
   REFERRAL_CLAIM_CLOSED: "Invite codes can only be used in your first 14 days on HeyMey.",
+  REFERRAL_MUTUAL: "You joined this friend to HeyMey with your code, so you cannot use theirs.",
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
