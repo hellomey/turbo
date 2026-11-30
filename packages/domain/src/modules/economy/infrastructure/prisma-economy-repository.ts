@@ -34,6 +34,18 @@ export class PrismaEconomyRepository implements EconomyRepository {
     return (await this.prisma.pointsLedger.count({ where: { idempotencyKey: checkInKey(userId, day) } })) > 0;
   }
 
+  async studiedOn(userId: string, day: string): Promise<boolean> {
+    const rows = await this.prisma.$queryRaw<{ n: number }[]>`
+      SELECT COUNT(*)::int AS n FROM "XpAward"
+      WHERE "userId" = ${userId}::uuid AND "reason" <> 'check_in'
+        AND ("createdAt" + interval '330 minutes')::date = ${day}::date`;
+    return (rows[0]?.n ?? 0) > 0;
+  }
+
+  async pointsByKey(key: string): Promise<number | null> {
+    return (await this.prisma.pointsLedger.findFirst({ where: { idempotencyKey: key }, select: { delta: true } }))?.delta ?? null;
+  }
+
   async awardPoints(a: { userId: string; delta: number; reason: string; key: string; at: Date }): Promise<boolean> {
     const r = await this.prisma.pointsLedger.createMany({
       data: [{ userId: a.userId, delta: a.delta, reason: a.reason, idempotencyKey: a.key, createdAt: a.at }],

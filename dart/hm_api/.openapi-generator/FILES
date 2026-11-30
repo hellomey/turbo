@@ -34,6 +34,8 @@ doc/CheckInResultAwarded.md
 doc/CheckKind.md
 doc/CheckResult.md
 doc/CheckoutOrder.md
+doc/ChestPrize.md
+doc/ChestState.md
 doc/ClaimReferralBody.md
 doc/ClaimReferralResult.md
 doc/ClientKind.md
@@ -578,6 +580,8 @@ lib/model/check_in_result_awarded.dart
 lib/model/check_kind.dart
 lib/model/check_result.dart
 lib/model/checkout_order.dart
+lib/model/chest_prize.dart
+lib/model/chest_state.dart
 lib/model/claim_referral_body.dart
 lib/model/claim_referral_result.dart
 lib/model/client_kind.dart
@@ -1057,6 +1061,8 @@ test/check_in_result_test.dart
 test/check_kind_test.dart
 test/check_result_test.dart
 test/checkout_order_test.dart
+test/chest_prize_test.dart
+test/chest_state_test.dart
 test/claim_referral_body_test.dart
 test/claim_referral_result_test.dart
 test/client_kind_test.dart

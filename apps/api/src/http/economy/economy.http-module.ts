@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { Global, Logger, Module } from "@nestjs/common";
 import { ModuleRef } from "@nestjs/core";
 import type { PrismaClient } from "@heymey/db";
@@ -54,6 +55,7 @@ export async function subjectFullyLit(syllabus: SyllabusApi, mastery: MasteryApi
           prisma,
           clock,
           settings,
+          randomInt: (max) => randomInt(max),
           people: {
             profile: async (id) => {
               const u = await users.getById(id);

@@ -206,8 +206,10 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**updateDeskTrack**](doc//DeskApi.md#updatedesktrack) | **PATCH** /v1/desk/tracks/{code} | Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.
 *DeskApi* | [**verifyDeskTotp**](doc//DeskApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *EconomyApi* | [**checkIn**](doc//EconomyApi.md#checkin) | **POST** /v1/me/check-in | Daily check-in, once per IST day: small XP + Points. Missing a day resets nothing.
+*EconomyApi* | [**getChest**](doc//EconomyApi.md#getchest) | **GET** /v1/me/chest | Today's daily chest: status and the public odds. Points only, never Sparks or money.
 *EconomyApi* | [**getMyProgress**](doc//EconomyApi.md#getmyprogress) | **GET** /v1/me/progress | XP and level (from learning only), Points (never bought) and trophies.
 *EconomyApi* | [**getWeeklyLeaderboard**](doc//EconomyApi.md#getweeklyleaderboard) | **GET** /v1/leaderboard/weekly | This IST week's XP. Only real users who opted in, by nickname. Guests never appear.
+*EconomyApi* | [**openChest**](doc//EconomyApi.md#openchest) | **POST** /v1/me/chest/open | Open today's chest once per IST day after a check-in or a study task. The server draws the Points from the published odds. CHEST_LOCKED before that.
 *EconomyApi* | [**putLeaderboardOptIn**](doc//EconomyApi.md#putleaderboardoptin) | **PUT** /v1/me/leaderboard-opt-in | Join or leave the weekly leaderboard (off by default). Guests get GUEST_NOT_ALLOWED when joining.
 *ExamHallApi* | [**getMockAttempt**](doc//ExamHallApi.md#getmockattempt) | **GET** /v1/mock-attempts/{attemptId} | Resume exactly where I left off, with server remaining time (§19.8 Q76).
 *ExamHallApi* | [**getMockReport**](doc//ExamHallApi.md#getmockreport) | **GET** /v1/mock-attempts/{attemptId}/report | 
@@ -438,6 +440,8 @@ Class | Method | HTTP request | Description
  - [CheckKind](doc//CheckKind.md)
  - [CheckResult](doc//CheckResult.md)
  - [CheckoutOrder](doc//CheckoutOrder.md)
+ - [ChestPrize](doc//ChestPrize.md)
+ - [ChestState](doc//ChestState.md)
  - [ClaimReferralBody](doc//ClaimReferralBody.md)
  - [ClaimReferralResult](doc//ClaimReferralResult.md)
  - [ClientKind](doc//ClientKind.md)

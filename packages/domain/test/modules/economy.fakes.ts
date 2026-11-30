@@ -24,6 +24,12 @@ export class FakeEconomyRepo implements EconomyRepository {
   async hasCheckedIn(userId: string, day: string) {
     return this.points.some((p) => p.key === `check_in:${userId}:${day}`);
   }
+  async studiedOn(userId: string, day: string) {
+    return this.xp.some((x) => x.userId === userId && x.reason !== "check_in" && istDay(x.at) === day);
+  }
+  async pointsByKey(key: string) {
+    return this.points.find((p) => p.key === key)?.delta ?? null;
+  }
   async awardPoints(a: { userId: string; delta: number; reason: string; key: string; at: Date }) {
     if (this.points.some((p) => p.key === a.key)) return false;
     this.points.push({ userId: a.userId, delta: a.delta, reason: a.reason, key: a.key, at: a.at });

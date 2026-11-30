@@ -238,6 +238,10 @@ class ApiClient {
           return CheckResult.fromJson(value);
         case 'CheckoutOrder':
           return CheckoutOrder.fromJson(value);
+        case 'ChestPrize':
+          return ChestPrize.fromJson(value);
+        case 'ChestState':
+          return ChestState.fromJson(value);
         case 'ClaimReferralBody':
           return ClaimReferralBody.fromJson(value);
         case 'ClaimReferralResult':

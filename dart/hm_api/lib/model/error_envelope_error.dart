@@ -237,6 +237,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const USER_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'USER_NOT_FOUND');
   static const LAST_ADMIN = ErrorEnvelopeErrorCodeEnum._(r'LAST_ADMIN');
   static const FIREWALL_VIOLATION = ErrorEnvelopeErrorCodeEnum._(r'FIREWALL_VIOLATION');
+  static const CHEST_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'CHEST_LOCKED');
   static const GUEST_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'GUEST_NOT_ALLOWED');
   static const PURCHASE_NOT_VERIFIED = ErrorEnvelopeErrorCodeEnum._(r'PURCHASE_NOT_VERIFIED');
   static const SPENDING_LIMIT_REACHED = ErrorEnvelopeErrorCodeEnum._(r'SPENDING_LIMIT_REACHED');
@@ -370,6 +371,7 @@ class ErrorEnvelopeErrorCodeEnum {
     USER_NOT_FOUND,
     LAST_ADMIN,
     FIREWALL_VIOLATION,
+    CHEST_LOCKED,
     GUEST_NOT_ALLOWED,
     PURCHASE_NOT_VERIFIED,
     SPENDING_LIMIT_REACHED,
@@ -538,6 +540,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'USER_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.USER_NOT_FOUND;
         case r'LAST_ADMIN': return ErrorEnvelopeErrorCodeEnum.LAST_ADMIN;
         case r'FIREWALL_VIOLATION': return ErrorEnvelopeErrorCodeEnum.FIREWALL_VIOLATION;
+        case r'CHEST_LOCKED': return ErrorEnvelopeErrorCodeEnum.CHEST_LOCKED;
         case r'GUEST_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.GUEST_NOT_ALLOWED;
         case r'PURCHASE_NOT_VERIFIED': return ErrorEnvelopeErrorCodeEnum.PURCHASE_NOT_VERIFIED;
         case r'SPENDING_LIMIT_REACHED': return ErrorEnvelopeErrorCodeEnum.SPENDING_LIMIT_REACHED;

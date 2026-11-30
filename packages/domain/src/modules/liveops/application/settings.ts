@@ -17,6 +17,7 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "referrals.claim_window_days": { kind: "int", description: "Days after joining in which a friend can still use an invite code.", default: 14, min: 1, max: 90 },
   "economy.check_in_points": { kind: "int", description: "Points for the daily check-in.", default: 10, min: 0, max: 100 },
   "economy.check_in_xp": { kind: "int", description: "XP for the daily check-in.", default: 5, min: 0, max: 100 },
+  "chest.odds": { kind: "text", description: "Daily chest prizes as JSON, e.g. [{\"points\":5,\"weight\":50}]. Points only (1-100 each); a bad value falls back to the default.", default: '[{"points":5,"weight":50},{"points":10,"weight":30},{"points":20,"weight":15},{"points":50,"weight":5}]', maxLength: 500 },
   "feed.post_max_length": { kind: "int", description: "Longest feed post, in characters.", default: 1500, min: 200, max: 1500 },
   "feed.comment_max_length": { kind: "int", description: "Longest feed comment, in characters.", default: 600, min: 100, max: 600 },
   "institutions.seat_price_paise": { kind: "int", description: "Default price of one institute seat, in paise, used when a seat plan is recorded without a price. 0 means the price must be typed in.", default: 0, min: 0, max: 100_000_000 },
