@@ -295,6 +295,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Stall (BOLT-0111): Expo Challenge deep link, sticker code, story replay.
       GoRoute(path: '/expo', builder: (_, _) => const ExpoChallengeScreen()),
+      // Sticker checklist (D-2026-11-30-10): pass, post about it, then the code.
+      GoRoute(
+        path: '/expo/checklist',
+        builder: (context, _) => ExpoChecklistScreen(
+          onStartChallenge: () => context.push('/expo'),
+        ),
+      ),
       GoRoute(
         path: '/sticker',
         builder: (context, _) =>

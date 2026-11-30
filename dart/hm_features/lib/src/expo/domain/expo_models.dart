@@ -80,8 +80,12 @@ class ExpoResult {
   final List<ExpoQuestionResult> results;
   final String? stickerCode;
 
-  /// Why no code came back: `low_score` or `left_app`; null when a code did.
+  /// Why no code came back: `low_score`, `left_app` or `needs_post` (passed; post about it next, D-2026-11-30-10);
+  /// null when a code did.
   final String? stickerWithheld;
+
+  /// A clean pass: checklist step 1 is done (with or without the code yet).
+  bool get passed => stickerCode != null || stickerWithheld == 'needs_post';
 
   /// Right answers needed for a sticker.
   final int passMark;
@@ -136,6 +140,80 @@ abstract final class ExpoJson {
 
   static StickerCode sticker(Map<String, dynamic> json) => StickerCode(
     code: json['code'] as String?,
+    redeemed: json['redeemed'] == true,
+  );
+}
+
+/// The stall checklist (D-2026-11-30-10): pass the challenge, then post about it. The server issues the
+/// sticker code only when both steps are done.
+class ExpoChecklist {
+  const ExpoChecklist({
+    required this.challengeDone,
+    required this.challengeDetail,
+    required this.postDone,
+    required this.postDetail,
+    this.score,
+    this.total,
+    this.passMark = 6,
+    this.postBody,
+    this.shareText,
+    this.stickerCode,
+    this.redeemed = false,
+  });
+
+  final bool challengeDone;
+  final String challengeDetail;
+  final bool postDone;
+  final String postDetail;
+
+  /// Best clean pass, when there is one.
+  final int? score;
+  final int? total;
+  final int passMark;
+
+  /// The post that counts for step 2.
+  final String? postBody;
+
+  /// What "Post about it" publishes, written by the server from the real score.
+  final String? shareText;
+
+  /// Null until both steps are done.
+  final String? stickerCode;
+  final bool redeemed;
+
+  int get stepsDone => (challengeDone ? 1 : 0) + (postDone ? 1 : 0);
+}
+
+/// Parses `ExpoChecklist`. Missing steps count as not done.
+ExpoChecklist parseExpoChecklist(Map<String, dynamic> json) {
+  Map<dynamic, dynamic> step(String key) {
+    for (final s in (json['steps'] as List? ?? const [])) {
+      if (s is Map && s['key'] == key) return s;
+    }
+    return const {};
+  }
+
+  final challenge = json['challenge'];
+  final post = json['post'];
+  final c = step('challenge');
+  final p = step('post');
+  return ExpoChecklist(
+    challengeDone: c['done'] == true,
+    challengeDetail: '${c['detail'] ?? ''}',
+    postDone: p['done'] == true,
+    postDetail: '${p['detail'] ?? ''}',
+    score: challenge is Map && challenge['score'] is int
+        ? challenge['score'] as int
+        : null,
+    total: challenge is Map && challenge['total'] is int
+        ? challenge['total'] as int
+        : null,
+    passMark: challenge is Map && challenge['passMark'] is int
+        ? challenge['passMark'] as int
+        : 6,
+    postBody: post is Map ? post['body'] as String? : null,
+    shareText: json['shareText'] as String?,
+    stickerCode: json['stickerCode'] as String?,
     redeemed: json['redeemed'] == true,
   );
 }

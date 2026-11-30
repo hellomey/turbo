@@ -293,7 +293,7 @@ class _NoCodeView extends StatelessWidget {
         ),
         const SizedBox(height: HmSpace.sm),
         Text(
-          'Light your first lamp or finish the Expo Challenge to get one.',
+          'Pass the Expo Challenge, then post about it on your feed. Your code shows up once both are done.',
           textAlign: TextAlign.center,
           style: text.bodyLarge,
         ),
