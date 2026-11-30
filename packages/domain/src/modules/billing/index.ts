@@ -35,6 +35,10 @@ export interface BillingApi extends EntitlementReader {
   webhook(rawBody: string, signature: string): Promise<{ ok: true }>;
   subscription(userId: string): ReturnType<typeof payments.mySubscription>;
   isPro(userId: string): Promise<boolean>;
+  /** Institute seat: Pro until `endsAt`, source `seat:<seatId>`. Idempotent. Called by institutions only. */
+  grantSeat(g: { userId: string; seatId: string; endsAt: Date }): Promise<void>;
+  /** Ends the Pro of `seat:<seatId>`. Idempotent. */
+  revokeSeat(seatId: string): Promise<void>;
   desk(f: { status: PurchaseStatus | null; limit: number }): ReturnType<typeof payments.deskPayments>;
   /** Job `payments-reconcile`: settle purchases stuck pending by asking Razorpay (see payments.reconcilePending). */
   reconcile(opts: { olderThanMs: number; limit: number; deadline: () => boolean }): Promise<payments.ReconcileResult>;
@@ -82,6 +86,8 @@ export function createBilling(
     subscription: (userId) => payments.mySubscription(d, userId),
     entitlementOf: (userId) => payments.entitlementOf(d, userId),
     isPro: async (userId) => (await payments.entitlementOf(d, userId)) === "pro",
+    grantSeat: (g) => payments.grantSeat(d, g),
+    revokeSeat: (seatId) => payments.revokeSeat(d, seatId),
     desk: (f) => payments.deskPayments(d, f),
     reconcile: (o) => payments.reconcilePending(d, o),
   };
