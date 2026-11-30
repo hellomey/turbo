@@ -282,6 +282,9 @@ describe("Study Timer (BOLT-0134)", () => {
     ]);
     expect(st.completed).toBe(1);
     expect(st.todaySeconds).toBe(2700);
+    expect(st.hours).toHaveLength(24);
+    expect(st.hours[10]).toBe(2700); // both started after 10:00 IST
+    expect(st.hours.reduce((a, b) => a + b, 0)).toBe(2700);
   });
 
   it("planner tasks and the daily goal", async () => {

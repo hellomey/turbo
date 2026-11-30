@@ -142,6 +142,8 @@ export async function stats(d: FocusDeps, userId: string, unit: "day" | "week" |
   const rows = (await d.store.sessions(userId, from, to)).filter((s) => s.status !== "running");
   const bySubject = new Map<string, number>();
   const byDay = new Map<string, number>();
+  /** Focus seconds by the IST hour each session started (0-23), for "best time of day". */
+  const hours: number[] = Array.from({ length: 24 }, () => 0);
   let focus = 0;
   let breaks = 0;
   for (const s of rows) {
@@ -150,6 +152,8 @@ export async function stats(d: FocusDeps, userId: string, unit: "day" | "week" |
     bySubject.set(s.subject, (bySubject.get(s.subject) ?? 0) + s.focusSeconds);
     const day = istDay(s.startedAt);
     byDay.set(day, (byDay.get(day) ?? 0) + s.focusSeconds);
+    const h = new Date(s.startedAt.getTime() + IST).getUTCHours();
+    hours[h] = (hours[h] ?? 0) + s.focusSeconds;
   }
   const days: { day: string; focusSeconds: number }[] = [];
   for (let t = from.getTime(); t < to.getTime(); t += 24 * 3600 * 1000) {
@@ -168,6 +172,7 @@ export async function stats(d: FocusDeps, userId: string, unit: "day" | "week" |
     completed: rows.filter((s) => s.status === "done").length,
     subjects: [...bySubject].map(([subject, seconds]) => ({ subject, focusSeconds: seconds })).sort((a, b) => b.focusSeconds - a.focusSeconds),
     days,
+    hours,
     todaySeconds: unit === "day" ? focus : (byDay.get(today) ?? 0),
     goalMinutes,
   };

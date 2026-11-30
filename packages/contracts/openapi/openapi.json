@@ -8699,6 +8699,12 @@
               ]
             }
           },
+          "hours": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
           "todaySeconds": {
             "type": "integer"
           },
@@ -8746,6 +8752,7 @@
           "completed",
           "subjects",
           "days",
+          "hours",
           "todaySeconds",
           "goalMinutes",
           "exams"
