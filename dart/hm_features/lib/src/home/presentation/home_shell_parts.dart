@@ -126,6 +126,7 @@ class SideSheetLinks {
     this.onSaved,
     this.onGroups,
     this.onInvite,
+    this.onInstitute,
     this.onTrophies,
     this.onRankings,
     this.onSettings,
@@ -144,6 +145,9 @@ class SideSheetLinks {
 
   /// Invite friends (plan v2 Phase 4).
   final VoidCallback? onInvite;
+
+  /// Join with an institute code, or see my institute (plan v2 Phase 8).
+  final VoidCallback? onInstitute;
   final VoidCallback? onTrophies;
   final VoidCallback? onRankings;
   final VoidCallback? onSettings;
@@ -277,6 +281,12 @@ class ProfileSideSheet extends ConsumerWidget {
               'Invite friends',
               links.onInvite,
               key: const Key('side-invite'),
+            ),
+            link(
+              Icons.school_outlined,
+              'Join with institute code',
+              links.onInstitute,
+              key: const Key('side-institute'),
             ),
             link(
               Icons.emoji_events_outlined,

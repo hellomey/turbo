@@ -8,6 +8,7 @@ import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_ops/presentation/ops_screens.dart';
 import '../../desk_finance/presentation/finance_screen.dart';
 import '../../desk_growth/presentation/growth_screen.dart';
+import '../../desk_institution/presentation/institutions_screen.dart';
 import '../../desk_ops/presentation/papers_desk_screen.dart';
 import '../../desk_ops/presentation/tracks_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
@@ -83,6 +84,10 @@ enum DeskSection {
     'ADMIN',
   }),
   finance('Money', 'Finance', Icons.payments_outlined, {'FINANCE', 'ADMIN'}),
+  institutions('Money', 'Institutions', Icons.school_outlined, {
+    'ADMIN',
+    'INSTITUTION_ADMIN',
+  }),
   staff('Admin', 'Staff and roles', Icons.group_outlined, {'ADMIN'}),
   audit('Admin', 'Audit log', Icons.receipt_long_outlined, {'ADMIN'});
 
@@ -114,6 +119,7 @@ enum DeskSection {
     DeskSection.papers => const PapersDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.finance => FinanceScreen(isAdmin: held.contains('ADMIN')),
+    DeskSection.institutions => InstitutionsScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.staff => const StaffScreen(),
     DeskSection.audit => const AuditLogScreen(),
   };

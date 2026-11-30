@@ -299,6 +299,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/my-exams', builder: (_, _) => const ChangeExamsScreen()),
       GoRoute(path: '/saved', builder: (_, _) => const SavedPostsScreen()),
       GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
+      GoRoute(path: '/institute', builder: (_, _) => const InstituteScreen()),
       GoRoute(
         path: '/people/:id',
         builder: (_, state) =>
