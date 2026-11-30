@@ -283,6 +283,7 @@ Class | Method | HTTP request | Description
 *PlanApi* | [**updatePlanItem**](doc//PlanApi.md#updateplanitem) | **POST** /v1/me/plan/items/{itemId}/status | 
 *PlatformApi* | [**getHealth**](doc//PlatformApi.md#gethealth) | **GET** /v1/health | Liveness + dependency checks
 *PracticeApi* | [**answerPracticeQuestion**](doc//PracticeApi.md#answerpracticequestion) | **POST** /v1/practice/sessions/{sessionId}/answers | Grade one answer. The 31st counted answer of the IST day returns PRACTICE_DAILY_LIMIT for free users.
+*PracticeApi* | [**getPracticeTrend**](doc//PracticeApi.md#getpracticetrend) | **GET** /v1/me/practice/trend | Questions I answered and my accuracy for each of the last 8 weeks (IST, Monday start).
 *PracticeApi* | [**getPracticeUsage**](doc//PracticeApi.md#getpracticeusage) | **GET** /v1/me/practice/usage | 
 *PracticeApi* | [**getPyqFacets**](doc//PracticeApi.md#getpyqfacets) | **GET** /v1/pyq/facets | 
 *PracticeApi* | [**listMyDrills**](doc//PracticeApi.md#listmydrills) | **GET** /v1/me/drills | Concept drills from repeated mistakes (Pro, §19.6 Q60). `locked` for free users.
@@ -574,6 +575,8 @@ Class | Method | HTTP request | Description
  - [PracticeAnswerResult](doc//PracticeAnswerResult.md)
  - [PracticeMode](doc//PracticeMode.md)
  - [PracticeSession](doc//PracticeSession.md)
+ - [PracticeTrend](doc//PracticeTrend.md)
+ - [PracticeTrendWeeksInner](doc//PracticeTrendWeeksInner.md)
  - [PracticeUsage](doc//PracticeUsage.md)
  - [Product](doc//Product.md)
  - [ProductList](doc//ProductList.md)

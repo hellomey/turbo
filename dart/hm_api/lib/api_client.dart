@@ -642,6 +642,10 @@ class ApiClient {
           return PracticeModeTypeTransformer().decode(value);
         case 'PracticeSession':
           return PracticeSession.fromJson(value);
+        case 'PracticeTrend':
+          return PracticeTrend.fromJson(value);
+        case 'PracticeTrendWeeksInner':
+          return PracticeTrendWeeksInner.fromJson(value);
         case 'PracticeUsage':
           return PracticeUsage.fromJson(value);
         case 'Product':

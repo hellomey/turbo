@@ -288,6 +288,8 @@ part 'model/practice_answer_body.dart';
 part 'model/practice_answer_result.dart';
 part 'model/practice_mode.dart';
 part 'model/practice_session.dart';
+part 'model/practice_trend.dart';
+part 'model/practice_trend_weeks_inner.dart';
 part 'model/practice_usage.dart';
 part 'model/product.dart';
 part 'model/product_list.dart';

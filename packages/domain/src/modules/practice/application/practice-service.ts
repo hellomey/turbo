@@ -13,6 +13,7 @@ import type {
   z,
 } from "@heymey/contracts";
 import { DomainError, istDayKey } from "../../../shared/index.js";
+import { trendStart, weeklyTrend, type PracticeTrendDto } from "../domain/trend.js";
 import { gradeWithKey, type GradedAnswerDto, type QuestionDto } from "../../content/index.js";
 import { PRACTICE_CONFIG } from "../domain/config.js";
 import { dailyLimitFor, decideCount, judgedAnswerTime, usageOf, type PracticeModeValue, type PracticeUsageDto } from "../domain/limit.js";
@@ -52,6 +53,12 @@ async function weakTopics(d: PracticeDeps, userId: string): Promise<string[]> {
     .sort((a, b) => b.wrongCount - a.wrongCount || b.lastWrongAt.getTime() - a.lastWrongAt.getTime())
     .slice(0, WEAK_TOPICS_MAX)
     .map((t) => t.topicId);
+}
+
+/** GET /v1/me/practice/trend: the last 8 IST weeks of answers and accuracy. */
+export async function getTrend(d: PracticeDeps, userId: string): Promise<PracticeTrendDto> {
+  const today = istDayKey(d.clock.now());
+  return weeklyTrend(await d.repo.answerDays(userId, trendStart(today)), today);
 }
 
 /** GET /v1/me/practice/usage. */

@@ -10,6 +10,7 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**answerPracticeQuestion**](PracticeApi.md#answerpracticequestion) | **POST** /v1/practice/sessions/{sessionId}/answers | Grade one answer. The 31st counted answer of the IST day returns PRACTICE_DAILY_LIMIT for free users.
+[**getPracticeTrend**](PracticeApi.md#getpracticetrend) | **GET** /v1/me/practice/trend | Questions I answered and my accuracy for each of the last 8 weeks (IST, Monday start).
 [**getPracticeUsage**](PracticeApi.md#getpracticeusage) | **GET** /v1/me/practice/usage | 
 [**getPyqFacets**](PracticeApi.md#getpyqfacets) | **GET** /v1/pyq/facets | 
 [**listMyDrills**](PracticeApi.md#listmydrills) | **GET** /v1/me/drills | Concept drills from repeated mistakes (Pro, §19.6 Q60). `locked` for free users.
@@ -65,6 +66,49 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getPracticeTrend**
+> PracticeTrend getPracticeTrend()
+
+Questions I answered and my accuracy for each of the last 8 weeks (IST, Monday start).
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = PracticeApi();
+
+try {
+    final result = api_instance.getPracticeTrend();
+    print(result);
+} catch (e) {
+    print('Exception when calling PracticeApi->getPracticeTrend: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**PracticeTrend**](PracticeTrend.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

@@ -11,6 +11,7 @@ import type { PracticeDeps, PracticeRepository } from "./application/ports.js";
 import {
   acceptOfflineAnswer,
   answer,
+  getTrend,
   getUsage,
   listDrills,
   listMistakes,
@@ -30,6 +31,8 @@ import {
   type StartPracticeInput,
 } from "./application/practice-service.js";
 import type { PracticeUsageDto } from "./domain/limit.js";
+import type { PracticeTrendDto } from "./domain/trend.js";
+export { mondayOf, trendStart, weeklyTrend, TREND_WEEKS, type AnswerDay, type PracticeTrendDto, type TrendWeek } from "./domain/trend.js";
 import { PrismaPracticeRepository } from "./infrastructure/prisma-practice-repository.js";
 import { PrismaExpoRepository } from "./infrastructure/prisma-expo-repository.js";
 import {
@@ -89,6 +92,8 @@ export interface PracticeApi {
   /** One offline `practice_answer` from the sync dispatcher (§39). */
   syncAnswer(userId: string, action: PracticeSyncAction): Promise<PracticeSyncResultDto>;
   usage(userId: string): Promise<PracticeUsageDto>;
+  /** Last 8 IST weeks of answers and accuracy (study stats). */
+  trend(userId: string): Promise<PracticeTrendDto>;
   mistakes(userId: string, q: { cursor?: string | undefined; limit: number }): Promise<MistakePageDto>;
   drills(userId: string): Promise<ConceptDrillListDto>;
   searchPyqs(userId: string, q: PyqQueryInput): Promise<PyqPageDto>;
@@ -117,6 +122,7 @@ export function createPracticeModule(
     answer: (userId, sessionId, body) => answer(d, userId, sessionId, body),
     syncAnswer: (userId, action) => acceptOfflineAnswer(d, userId, action),
     usage: (userId) => getUsage(d, userId),
+    trend: (userId) => getTrend(d, userId),
     mistakes: (userId, q) => listMistakes(d, userId, q),
     drills: (userId) => listDrills(d, userId),
     searchPyqs: (userId, q) => searchPyqs(d, userId, q),

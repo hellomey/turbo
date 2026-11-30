@@ -253,6 +253,8 @@ doc/PracticeAnswerResult.md
 doc/PracticeApi.md
 doc/PracticeMode.md
 doc/PracticeSession.md
+doc/PracticeTrend.md
+doc/PracticeTrendWeeksInner.md
 doc/PracticeUsage.md
 doc/Product.md
 doc/ProductList.md
@@ -706,6 +708,8 @@ lib/model/practice_answer_body.dart
 lib/model/practice_answer_result.dart
 lib/model/practice_mode.dart
 lib/model/practice_session.dart
+lib/model/practice_trend.dart
+lib/model/practice_trend_weeks_inner.dart
 lib/model/practice_usage.dart
 lib/model/product.dart
 lib/model/product_list.dart
@@ -1132,6 +1136,8 @@ test/practice_answer_result_test.dart
 test/practice_api_test.dart
 test/practice_mode_test.dart
 test/practice_session_test.dart
+test/practice_trend_test.dart
+test/practice_trend_weeks_inner_test.dart
 test/practice_usage_test.dart
 test/product_list_test.dart
 test/product_test.dart
