@@ -10,7 +10,7 @@ import { weeklyProgress } from "./infrastructure/prisma-progress.js";
 
 export const InstitutionsModule = { name: "institutions" } as const;
 
-export type { Caller, InstitutionsDeps, InstitutionsStore, InstitutionRow, BatchRow, InviteRow, PlanRow, SeatRow, SeatEnd, WeeklyProgress } from "./application/institutions-service.js";
+export type { InstitutionType, InstitutionStatus, Caller, InstitutionsDeps, InstitutionsStore, InstitutionRow, BatchRow, InviteRow, PlanRow, SeatRow, SeatEnd, WeeklyProgress } from "./application/institutions-service.js";
 export { generateBatchCode, istWeek } from "./application/institutions-service.js";
 export { NOTICE_VERSION, currentNotice } from "./domain/notice.js";
 

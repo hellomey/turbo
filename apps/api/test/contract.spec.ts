@@ -49,6 +49,8 @@ describe("contract", () => {
       "/v1/internal/papers",
       // Plan v2 Phase 1: Razorpay webhooks are signed over the raw body and keyed by order id; a repeat changes nothing.
       "/v1/webhooks/razorpay",
+      // Plan v2 Phase 8: read-only lookup of an institute code (POST so the code stays out of URLs and logs); joins nothing.
+      "/v1/institutes/preview",
     ]);
   });
 });

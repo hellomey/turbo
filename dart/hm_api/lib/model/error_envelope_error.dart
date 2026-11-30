@@ -246,6 +246,15 @@ class ErrorEnvelopeErrorCodeEnum {
   static const REFERRAL_CLAIM_CLOSED = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_CLAIM_CLOSED');
   static const REFERRAL_MUTUAL = ErrorEnvelopeErrorCodeEnum._(r'REFERRAL_MUTUAL');
   static const PRICE_CONFIRMATION_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'PRICE_CONFIRMATION_REQUIRED');
+  static const INSTITUTION_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTION_NOT_FOUND');
+  static const INSTITUTION_SUSPENDED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTION_SUSPENDED');
+  static const INSTITUTE_CODE_INVALID = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_CODE_INVALID');
+  static const INSTITUTE_ALREADY_JOINED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_ALREADY_JOINED');
+  static const INSTITUTE_CONSENT_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_CONSENT_REQUIRED');
+  static const INSTITUTE_NOTICE_CHANGED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_NOTICE_CHANGED');
+  static const INSTITUTE_NO_SEATS = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_NO_SEATS');
+  static const INSTITUTE_NOT_JOINED = ErrorEnvelopeErrorCodeEnum._(r'INSTITUTE_NOT_JOINED');
+  static const SEAT_PLAN_INVALID = ErrorEnvelopeErrorCodeEnum._(r'SEAT_PLAN_INVALID');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -358,6 +367,15 @@ class ErrorEnvelopeErrorCodeEnum {
     REFERRAL_CLAIM_CLOSED,
     REFERRAL_MUTUAL,
     PRICE_CONFIRMATION_REQUIRED,
+    INSTITUTION_NOT_FOUND,
+    INSTITUTION_SUSPENDED,
+    INSTITUTE_CODE_INVALID,
+    INSTITUTE_ALREADY_JOINED,
+    INSTITUTE_CONSENT_REQUIRED,
+    INSTITUTE_NOTICE_CHANGED,
+    INSTITUTE_NO_SEATS,
+    INSTITUTE_NOT_JOINED,
+    SEAT_PLAN_INVALID,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -505,6 +523,15 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'REFERRAL_CLAIM_CLOSED': return ErrorEnvelopeErrorCodeEnum.REFERRAL_CLAIM_CLOSED;
         case r'REFERRAL_MUTUAL': return ErrorEnvelopeErrorCodeEnum.REFERRAL_MUTUAL;
         case r'PRICE_CONFIRMATION_REQUIRED': return ErrorEnvelopeErrorCodeEnum.PRICE_CONFIRMATION_REQUIRED;
+        case r'INSTITUTION_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.INSTITUTION_NOT_FOUND;
+        case r'INSTITUTION_SUSPENDED': return ErrorEnvelopeErrorCodeEnum.INSTITUTION_SUSPENDED;
+        case r'INSTITUTE_CODE_INVALID': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_CODE_INVALID;
+        case r'INSTITUTE_ALREADY_JOINED': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_ALREADY_JOINED;
+        case r'INSTITUTE_CONSENT_REQUIRED': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_CONSENT_REQUIRED;
+        case r'INSTITUTE_NOTICE_CHANGED': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_NOTICE_CHANGED;
+        case r'INSTITUTE_NO_SEATS': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_NO_SEATS;
+        case r'INSTITUTE_NOT_JOINED': return ErrorEnvelopeErrorCodeEnum.INSTITUTE_NOT_JOINED;
+        case r'SEAT_PLAN_INVALID': return ErrorEnvelopeErrorCodeEnum.SEAT_PLAN_INVALID;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
