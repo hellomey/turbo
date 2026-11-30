@@ -89,7 +89,7 @@ export const VerifyResult = z
   .object({ status: z.enum(["paid", "already_paid"]), subscription: MySubscription })
   .openapi("VerifyResult");
 
-export const RazorpayWebhookAck = z.object({ ok: z.literal(true) }).openapi("RazorpayWebhookAck");
+export const RazorpayWebhookAck = z.object({ ok: z.boolean() }).openapi("RazorpayWebhookAck");
 
 /** Desk Finance. */
 export const DeskPaymentsQuery = z.object({

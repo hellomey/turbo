@@ -179,8 +179,8 @@ class ProfileAnswersInput {
           '${d.year.toString().padLeft(4, '0')}-${two(d.month)}-${two(d.day)}',
       'qualification': qualification,
       if (subject != null && subject.isNotEmpty) 'degreeSubject': subject,
-      'community': community,
-      'pstm': pstm,
+      'community': ?community,
+      'pstm': ?pstm,
       'specialCategories': specialCategories,
     };
   }
@@ -1769,7 +1769,7 @@ class HmApi {
   Future<Object?> _write(
     String method,
     String path,
-    Map<String, Object>? body,
+    Map<String, Object?>? body,
   ) => _call(method, path, body: body, idempotent: true);
 
   /// No request waits longer than this; a slow network shows "No internet connection" instead of a spinner.
@@ -1778,7 +1778,7 @@ class HmApi {
   Future<Object?> _call(
     String method,
     String path, {
-    Map<String, Object>? body,
+    Map<String, Object?>? body,
     bool idempotent = false,
     String? idempotencyKey,
   }) async {
