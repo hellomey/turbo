@@ -151,12 +151,22 @@ class JobResultJobEnum {
   static const sundayReports = JobResultJobEnum._(r'sunday-reports');
   static const cleanup = JobResultJobEnum._(r'cleanup');
   static const referralQualify = JobResultJobEnum._(r'referral-qualify');
+  static const readinessSnapshot = JobResultJobEnum._(r'readiness-snapshot');
+  static const examAlertFanout = JobResultJobEnum._(r'exam-alert-fanout');
+  static const studyReminders = JobResultJobEnum._(r'study-reminders');
+  static const paymentsReconcile = JobResultJobEnum._(r'payments-reconcile');
+  static const deletionSweep = JobResultJobEnum._(r'deletion-sweep');
 
   /// List of all possible values in this [enum][JobResultJobEnum].
   static const values = <JobResultJobEnum>[
     sundayReports,
     cleanup,
     referralQualify,
+    readinessSnapshot,
+    examAlertFanout,
+    studyReminders,
+    paymentsReconcile,
+    deletionSweep,
   ];
 
   static JobResultJobEnum? fromJson(dynamic value) => JobResultJobEnumTypeTransformer().decode(value);
@@ -198,6 +208,11 @@ class JobResultJobEnumTypeTransformer {
         case r'sunday-reports': return JobResultJobEnum.sundayReports;
         case r'cleanup': return JobResultJobEnum.cleanup;
         case r'referral-qualify': return JobResultJobEnum.referralQualify;
+        case r'readiness-snapshot': return JobResultJobEnum.readinessSnapshot;
+        case r'exam-alert-fanout': return JobResultJobEnum.examAlertFanout;
+        case r'study-reminders': return JobResultJobEnum.studyReminders;
+        case r'payments-reconcile': return JobResultJobEnum.paymentsReconcile;
+        case r'deletion-sweep': return JobResultJobEnum.deletionSweep;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

@@ -66,6 +66,21 @@ export class PrismaAlertPreferenceRepository implements AlertPreferenceRepositor
     };
   }
 
+  async usersDueForMorning(w: { fromMinute: number; toMinute: number; defaultMinute: number }, after: string | null, limit: number): Promise<string[]> {
+    const rows = await this.prisma.$queryRaw<{ userId: string }[]>`
+      SELECT t."userId"::text AS "userId"
+      FROM "PushToken" t
+      LEFT JOIN "AlertPreference" p ON p."userId" = t."userId"
+      WHERE t."revokedAt" IS NULL
+        AND COALESCE(p."studyReminders", true)
+        AND COALESCE(p."morningAlertMinute", ${w.defaultMinute}) BETWEEN ${w.fromMinute} AND ${w.toMinute}
+        AND (${after}::uuid IS NULL OR t."userId" > ${after}::uuid)
+      GROUP BY t."userId"
+      ORDER BY t."userId"
+      LIMIT ${limit}`;
+    return rows.map((r) => r.userId);
+  }
+
   async put(userId: string, prefs: AlertPrefs): Promise<void> {
     await this.prisma.alertPreference.upsert({ where: { userId }, create: { userId, ...prefs }, update: prefs });
   }

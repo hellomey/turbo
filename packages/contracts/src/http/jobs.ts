@@ -9,7 +9,16 @@ extendZodWithOpenApi(z);
  */
 export const JOBS_SECRET_HEADER = "x-heymey-jobs-secret";
 
-export const JOB_NAMES = ["sunday-reports", "cleanup", "referral-qualify"] as const;
+export const JOB_NAMES = [
+  "sunday-reports",
+  "cleanup",
+  "referral-qualify",
+  "readiness-snapshot",
+  "exam-alert-fanout",
+  "study-reminders",
+  "payments-reconcile",
+  "deletion-sweep",
+] as const;
 export const JobName = z.enum(JOB_NAMES);
 
 export const JobResult = z

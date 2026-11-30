@@ -34,6 +34,7 @@ function fakeStore(): BillingStore & { catalogue: ProductDef[]; productReads: nu
     byOrderId: async (o: string) => purchases.find((p) => p.orderId === o) ?? null,
     markPaid: async () => true,
     markFailed: async () => {},
+    pendingBefore: async () => [],
     markRefunded: async () => true,
     purchasesOf: async (u: string) => purchases.filter((p) => p.userId === u),
     entitlementsOf: async () => [],
@@ -53,6 +54,7 @@ const gateway: PaymentGateway & { amounts: number[] } = {
     gateway.amounts.push(a.amountPaise);
     return { id: `order_${gateway.amounts.length}` };
   },
+  fetchOrder: async () => ({ status: "created" as const, paymentId: null, amountPaise: 0, currency: "INR" }),
   verifyPayment: () => true,
   verifyWebhook: () => true,
 };

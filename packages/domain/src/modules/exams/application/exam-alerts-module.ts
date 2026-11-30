@@ -16,6 +16,8 @@ export interface ExamAlertsApi {
   myAlerts(userId: string, q: { cursor?: string | undefined; limit: number }): Promise<uc.Page<ExamAlertDto>>;
   /** Worker composition root: who follows an exam (UserExamChoice). */
   followersOf(examCode: string): Promise<string[]>;
+  /** Fan-out job: alerts published since `since`, oldest first. */
+  recentAlerts(since: Date, limit: number): Promise<{ id: string; examCode: string }[]>;
 }
 
 export function createExamAlertsModule(
@@ -36,5 +38,6 @@ export function createExamAlertsModule(
     reject: (r, id, reason, h) => uc.rejectChange(d, r, id, reason, h),
     myAlerts: (u, q) => uc.myExamAlerts(d, u, q),
     followersOf: (code) => repo.followersOf(code),
+    recentAlerts: (since, limit) => repo.alertsSince(since, limit),
   };
 }

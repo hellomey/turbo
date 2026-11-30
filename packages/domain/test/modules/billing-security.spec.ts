@@ -15,6 +15,7 @@ const WEBHOOK_SECRET = "whsec_test_0123456789";
 const KEY_SECRET = "key_secret_0123456789";
 
 const credited = new Set<string>();
+let orderSeq = 0; // Sparks credits are keyed by order id and shared across harnesses, so ids stay unique
 
 class MemStore implements BillingStore {
   async products() {
@@ -36,6 +37,9 @@ class MemStore implements BillingStore {
     if (!r) return false;
     Object.assign(r, { status: "paid", paymentId, paidAt: at });
     return true;
+  }
+  async pendingBefore(cutoff: Date, afterId: string | null, limit: number) {
+    return this.rows.filter((r) => r.status === "pending" && r.createdAt < cutoff && (!afterId || r.id > afterId)).slice(0, limit);
   }
   async markFailed(orderId: string) {
     const r = this.rows.find((x) => x.orderId === orderId);
@@ -71,10 +75,18 @@ function harness(opts: { keyId?: string; live?: boolean } = {}) {
   const store = new MemStore();
   const sparks = new Map<string, number>();
   const audits: { action: string }[] = [];
-  let n = 0;
+  const remote = new Map<string, { status: string; amount: number; currency: string; paymentId?: string }>();
+  const clock = new FakeClock("2026-11-30T00:00:00.000Z");
   const gateway = new RazorpayGateway(
     { keyId: opts.keyId ?? "rzp_test_abc12345", keySecret: KEY_SECRET, webhookSecret: WEBHOOK_SECRET },
-    (async () => new Response(JSON.stringify({ id: `order_${++n}` }), { status: 200 })) as typeof fetch,
+    (async (url: string) => {
+      const m = /\/orders\/([^/]+)(\/payments)?$/.exec(String(url));
+      if (!m) return new Response(JSON.stringify({ id: `order_${++orderSeq}` }), { status: 200 });
+      const o = remote.get(m[1]!);
+      if (!o) return new Response("{}", { status: 404 });
+      if (m[2]) return new Response(JSON.stringify({ items: o.paymentId ? [{ id: "pay_failed", status: "failed" }, { id: o.paymentId, status: "captured" }] : [] }), { status: 200 });
+      return new Response(JSON.stringify({ status: o.status, amount: o.amount, currency: o.currency }), { status: 200 });
+    }) as unknown as typeof fetch,
   );
   const billing = createBilling({
     store,
@@ -85,10 +97,10 @@ function harness(opts: { keyId?: string; live?: boolean } = {}) {
     },
     gateway,
     audit: { record: async (e) => void audits.push(e) },
-    clock: new FakeClock("2026-11-30T00:00:00.000Z"),
+    clock,
     live: opts.live ?? false,
   });
-  return { billing, store, sparks, audits };
+  return { billing, store, sparks, audits, remote, clock };
 }
 
 const user = { userId: "u1", email: "a@example.test", isGuest: false };
@@ -125,6 +137,66 @@ describe("billing security", () => {
     await h.billing.webhook(body, sign(body));
     await h.billing.webhook(body, sign(body));
     expect(h.sparks.get("u1")).toBe(100);
+  });
+
+  describe("reconcile job", () => {
+    const run = (h: ReturnType<typeof harness>, extra: { deadline?: () => boolean; limit?: number } = {}) =>
+      h.billing.reconcile({ olderThanMs: 3_600_000, limit: extra.limit ?? 50, deadline: extra.deadline ?? (() => false) });
+
+    it("grants an order Razorpay says is paid, once, and leaves recent orders alone", async () => {
+      const h = harness();
+      const old = await h.billing.createOrder(user, "sparks_100");
+      h.clock.advance(2 * 3_600_000);
+      const fresh = await h.billing.createOrder(user, "sparks_100");
+      h.remote.set(old.orderId, { status: "paid", amount: 2_900, currency: "INR", paymentId: "pay_ok" });
+      h.remote.set(fresh.orderId, { status: "paid", amount: 2_900, currency: "INR", paymentId: "pay_ok2" });
+      expect(await run(h)).toEqual({ checked: 1, paid: 1, failed: 0, mismatched: 0, errors: 0, done: true });
+      expect(h.sparks.get("u1")).toBe(100);
+      expect(h.store.rows.map((r) => r.status)).toEqual(["paid", "pending"]);
+      expect(await run(h)).toMatchObject({ checked: 0, paid: 0 });
+      expect(h.sparks.get("u1")).toBe(100);
+    });
+
+    it("marks an order that was never paid as failed; a late webhook can still pay it", async () => {
+      const h = harness();
+      const o = await h.billing.createOrder(user, "sparks_100");
+      h.remote.set(o.orderId, { status: "attempted", amount: 2_900, currency: "INR" });
+      h.clock.advance(2 * 3_600_000);
+      expect(await run(h)).toMatchObject({ checked: 1, failed: 1 });
+      expect(h.store.rows[0]!.status).toBe("failed");
+      const body = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_late", order_id: o.orderId, amount: 2_900, currency: "INR" } } } });
+      await h.billing.webhook(body, sign(body));
+      expect(h.sparks.get("u1")).toBe(100);
+    });
+
+    it("a paid order whose amount differs is audited and not granted; a gateway error is counted and the rest go on", async () => {
+      const h = harness();
+      const a = await h.billing.createOrder(user, "sparks_100");
+      const b = await h.billing.createOrder(user, "sparks_100");
+      const c = await h.billing.createOrder(user, "sparks_100");
+      h.remote.set(a.orderId, { status: "paid", amount: 100, currency: "INR", paymentId: "pay_a" });
+      h.remote.set(c.orderId, { status: "paid", amount: 2_900, currency: "INR", paymentId: "pay_c" }); // b is unknown: 404
+      h.clock.advance(2 * 3_600_000);
+      expect(await run(h)).toEqual({ checked: 3, paid: 1, failed: 0, mismatched: 1, errors: 1, done: true });
+      expect(h.audits.some((x) => x.action === "billing.amount_mismatch")).toBe(true);
+      expect(h.sparks.get("u1")).toBe(100);
+      expect(b.orderId).toBeTruthy();
+    });
+
+    it("pages through more than one page and stops at the deadline", async () => {
+      const h = harness();
+      for (let i = 0; i < 3; i++) {
+        const o = await h.billing.createOrder(user, "sparks_100");
+        h.remote.set(o.orderId, { status: "created", amount: 2_900, currency: "INR" });
+      }
+      h.clock.advance(2 * 3_600_000);
+      expect(await run(h, { limit: 2 })).toMatchObject({ checked: 3, failed: 3, done: true });
+      const h2 = harness();
+      for (let i = 0; i < 3; i++) await h2.billing.createOrder(user, "sparks_100");
+      h2.clock.advance(2 * 3_600_000);
+      let calls = 0;
+      expect(await run(h2, { deadline: () => ++calls > 1 })).toMatchObject({ checked: 1, done: false });
+    });
   });
 
   it("an unsigned or wrongly signed webhook is rejected", async () => {

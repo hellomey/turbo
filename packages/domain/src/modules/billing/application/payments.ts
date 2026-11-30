@@ -35,6 +35,8 @@ export interface BillingStore {
   /** pending|failed -> paid. Returns false when it was already paid (a repeat), so grants happen once. */
   markPaid(orderId: string, paymentId: string, at: Date, raw: unknown): Promise<boolean>;
   markFailed(orderId: string, raw: unknown): Promise<void>;
+  /** Reconcile job: pending purchases created before `cutoff`, oldest first, keyset by row id. */
+  pendingBefore(cutoff: Date, afterId: string | null, limit: number): Promise<PurchaseRow[]>;
   /** paid -> refunded. False if not paid or already refunded. */
   markRefunded(orderId: string, at: Date, raw: unknown): Promise<boolean>;
   purchasesOf(userId: string, limit: number): Promise<PurchaseRow[]>;
@@ -50,6 +52,8 @@ export interface PaymentGateway {
   readonly configured: boolean;
   readonly keyId: string;
   createOrder(a: { amountPaise: number; receipt: string; notes: Record<string, string> }): Promise<{ id: string }>;
+  /** The gateway's own view of an order, for reconciliation. `paymentId` is the captured payment, when there is one. */
+  fetchOrder(orderId: string): Promise<{ status: "created" | "attempted" | "paid"; paymentId: string | null; amountPaise: number; currency: string }>;
   /** HMAC-SHA256(orderId + "|" + paymentId, key secret) === signature, compared in constant time. */
   verifyPayment(orderId: string, paymentId: string, signature: string): boolean;
   /** HMAC-SHA256(raw body, webhook secret) === signature. */
@@ -321,6 +325,62 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
     }
   }
   return { ok: true };
+}
+
+export interface ReconcileResult {
+  checked: number;
+  paid: number;
+  failed: number;
+  mismatched: number;
+  errors: number;
+  /** False when the run stopped at its budget; the next call carries on. */
+  done: boolean;
+}
+
+/**
+ * Job `payments-reconcile` (daily): purchases still pending after `olderThanMs` are checked against Razorpay. A paid order
+ * is granted through the same path as the webhook (so it happens once); one never attempted or not captured is marked
+ * failed (a late webhook can still turn it paid, markPaid accepts failed). An amount or currency that does not match the
+ * catalogue price is audited and left for staff. A gateway error on one order never stops the rest.
+ */
+export async function reconcilePending(
+  d: BillingDeps,
+  opts: { olderThanMs: number; limit: number; deadline: () => boolean },
+): Promise<ReconcileResult> {
+  const result: ReconcileResult = { checked: 0, paid: 0, failed: 0, mismatched: 0, errors: 0, done: true };
+  if (!d.gateway.configured) return result;
+  const cutoff = new Date(d.clock.now().getTime() - opts.olderThanMs);
+  let after: string | null = null;
+  for (;;) {
+    const rows = await d.store.pendingBefore(cutoff, after, opts.limit);
+    for (const row of rows) {
+      if (opts.deadline()) return { ...result, done: false };
+      result.checked++;
+      try {
+        const order = await d.gateway.fetchOrder(row.orderId);
+        if (order.status === "paid" && order.paymentId) {
+          if (order.currency !== "INR" || (row.amountPaise !== null && order.amountPaise !== row.amountPaise)) {
+            result.mismatched++;
+            await d.audit.record({
+              actor: { userId: null, role: "SYSTEM" },
+              action: "billing.amount_mismatch",
+              target: `order:${row.orderId}`,
+              after: { paymentId: order.paymentId, amount: order.amountPaise, currency: order.currency },
+            });
+            continue;
+          }
+          if (await grant(d, row, order.paymentId, { via: "reconcile", paymentId: order.paymentId })) result.paid++;
+        } else {
+          await d.store.markFailed(row.orderId, { via: "reconcile", orderStatus: order.status });
+          result.failed++;
+        }
+      } catch {
+        result.errors++;
+      }
+    }
+    if (rows.length < opts.limit) return result;
+    after = rows[rows.length - 1]?.id ?? null;
+  }
 }
 
 export async function deskPayments(d: BillingDeps, f: { status: PurchaseStatus | null; limit: number }) {
