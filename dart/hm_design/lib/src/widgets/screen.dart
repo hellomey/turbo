@@ -116,13 +116,7 @@ class HmScreen extends StatelessWidget {
           children: children!,
         );
     if (body != null) {
-      content = Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: kHmScreenMaxWidth),
-          child: content,
-        ),
-      );
+      content = HmContentColumn(child: content);
     }
     if (onRefresh != null) {
       content = RefreshIndicator(
@@ -199,26 +193,48 @@ class HmScreenBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: kHmScreenMaxWidth),
-        child: ListView(
-          controller: controller,
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding:
-              padding ??
-              const EdgeInsets.fromLTRB(
-                kHmScreenPadding,
-                HmSpace.sm,
-                kHmScreenPadding,
-                HmSpace.xxxl,
-              ),
-          children: children,
-        ),
+    return HmContentColumn(
+      child: ListView(
+        controller: controller,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding:
+            padding ??
+            const EdgeInsets.fromLTRB(
+              kHmScreenPadding,
+              HmSpace.sm,
+              kHmScreenPadding,
+              HmSpace.xxxl,
+            ),
+        children: children,
       ),
     );
   }
+}
+
+/// Centres [child] in a column at most [kHmScreenMaxWidth] wide and gives it the full height, with
+/// tight constraints so a screen body lays out exactly as it would full width on a phone.
+class HmContentColumn extends StatelessWidget {
+  const HmContentColumn({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final w = box.maxWidth.isFinite && box.maxWidth > kHmScreenMaxWidth
+          ? kHmScreenMaxWidth
+          : box.maxWidth;
+      if (w == box.maxWidth) return child;
+      return Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: w,
+          height: box.maxHeight.isFinite ? box.maxHeight : null,
+          child: child,
+        ),
+      );
+    },
+  );
 }
 
 /// The one hero tile of a screen: Mey in a [mood], a title, a short line and at most one action.
