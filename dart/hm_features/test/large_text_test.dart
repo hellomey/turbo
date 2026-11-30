@@ -37,22 +37,29 @@ void main() {
 
     h.controller.submitDateOfBirth(DateTime(2000, 1, 15));
     await tester.pumpAndSettle();
+    expect(h.state.step, OnboardingStep.pickExams);
+    expect(tester.takeException(), isNull, reason: 'pick exams');
+
+    h.controller
+      ..chooseMainExam('tnpsc-group-4')
+      ..toggleOtherExam('ssc-cgl')
+      ..continueToAnswers();
+    await tester.pumpAndSettle();
+    expect(h.state.step, OnboardingStep.answers);
     expect(tester.takeException(), isNull, reason: 'answers');
 
     h.controller
       ..setQualification(QualificationChoice.degree)
       ..setCommunity(CommunityChoice.mbcDnc)
       ..setPstm(true);
-    await h.controller.checkEligibility();
+    await h.controller.finishAnswers();
     await tester.pumpAndSettle();
+    expect(h.state.step, OnboardingStep.result);
     expect(tester.takeException(), isNull, reason: 'result');
-
-    h.controller.continueToPickExams();
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull, reason: 'pick exams');
 
     h.controller.continueToMapPreview();
     await tester.pumpAndSettle();
+    expect(h.state.step, OnboardingStep.mapPreview);
     expect(tester.takeException(), isNull, reason: 'map preview');
 
     h.controller.continueToSave();

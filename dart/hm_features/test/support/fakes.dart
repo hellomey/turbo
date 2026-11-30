@@ -23,6 +23,58 @@ EligibilityView eligibility({int count = 7}) => EligibilityView(
   disclaimer: officialConfirmLine,
 );
 
+/// The exam catalogue the picker shows (plan v2 Phase 3). Codes starting with `tnpsc` are Tamil Nadu exams.
+const sampleTracks = [
+  TrackView(
+    code: 'tnpsc-group-4',
+    name: 'TNPSC Group 4',
+    conductingBody: 'TNPSC',
+    category: TrackCategory.government,
+    live: true,
+    forMinors: false,
+  ),
+  TrackView(
+    code: 'tnpsc-group-2',
+    name: 'TNPSC Group 2',
+    conductingBody: 'TNPSC',
+    category: TrackCategory.government,
+    live: false,
+    forMinors: false,
+  ),
+  TrackView(
+    code: 'ssc-cgl',
+    name: 'SSC CGL',
+    conductingBody: 'SSC',
+    category: TrackCategory.government,
+    live: false,
+    forMinors: false,
+  ),
+  TrackView(
+    code: 'ibps-po',
+    name: 'IBPS PO',
+    conductingBody: 'IBPS',
+    category: TrackCategory.government,
+    live: false,
+    forMinors: false,
+  ),
+  TrackView(
+    code: 'neet-ug',
+    name: 'NEET UG',
+    conductingBody: 'NTA',
+    category: TrackCategory.entrance,
+    live: false,
+    forMinors: true,
+  ),
+  TrackView(
+    code: 'ca-foundation',
+    name: 'CA Foundation',
+    conductingBody: 'ICAI',
+    category: TrackCategory.professional,
+    live: false,
+    forMinors: false,
+  ),
+];
+
 class FakeOnboardingRepository implements OnboardingRepository {
   FakeOnboardingRepository({EligibilityView? result, this.eligibilityError})
     : result = result ?? eligibility();
@@ -471,6 +523,8 @@ class Harness {
     guardianRepositoryProvider.overrideWithValue(guardian),
     studyRepositoryProvider.overrideWithValue(study),
     profileRepositoryProvider.overrideWithValue(profile),
+    secureKeyValueProvider.overrideWithValue(MemoryKeyValue()),
+    tracksProvider.overrideWith((ref) async => sampleTracks),
     ttsProvider.overrideWithValue(tts),
     linkOpenerProvider.overrideWithValue(links),
     shareServiceProvider.overrideWithValue(share),

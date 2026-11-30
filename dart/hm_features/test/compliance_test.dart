@@ -155,6 +155,11 @@ void main() {
     await tester.pumpWidget(h.app(const OnboardingFlow()));
     h.controller.submitDateOfBirth(DateTime(2000, 1, 15));
     await tester.pumpAndSettle();
+    // Plan v2: the exam comes first; a Tamil Nadu exam asks community and Tamil medium too.
+    h.controller.chooseMainExam('tnpsc-group-4');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('exams-continue')));
+    await tester.pumpAndSettle();
     // One question per screen (BOLT-0121): answer the first three to reach special categories.
     for (final key in ['qualification-hsc', 'community-BC', 'pstm-no']) {
       await tester.tap(find.byKey(Key(key)));

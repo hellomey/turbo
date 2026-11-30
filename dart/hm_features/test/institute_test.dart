@@ -105,7 +105,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.calls, ['preview:AB12CD34']);
     expect(find.text('Anna College'), findsOneWidget);
-    expect(find.text('Hours you study each week'), findsOneWidget);
+    expect(find.text('• Hours you study each week'), findsOneWidget);
     expect(find.text('• Your chats, squad messages and posts'), findsOneWidget);
     // The Join button is off until the box is ticked; the box starts unticked.
     expect(tester.widget<CheckboxListTile>(find.byKey(const Key('institute-agree'))).value, isFalse);
