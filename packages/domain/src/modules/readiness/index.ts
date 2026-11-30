@@ -19,6 +19,7 @@ export { barValues, labelFor, readyForFullMocks, meterBars, coverageDetail, sugg
 export { buildReportBody, istWeekOf, FORBIDDEN_REPORT_WORDS, type ReportBody, type WeekNumbers } from "./domain/report.js";
 export type { ExamFacts, PracticeStats, ReadinessEntitlements, ReadinessRepository, ReportRow, SnapshotRow } from "./application/ports.js";
 export type { ReadinessMeterDto, ReadinessTrendDto } from "./application/meter.js";
+export { dueWeek } from "./application/reports.js";
 export type { SundayReportDto, SundayReportPageDto, SundayRunResult } from "./application/reports.js";
 
 export interface ReadinessApi {

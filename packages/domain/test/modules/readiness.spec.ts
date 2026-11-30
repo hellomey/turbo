@@ -8,6 +8,7 @@ import {
   barValues,
   buildReportBody,
   createReadinessModule,
+  dueWeek,
   istWeekOf,
   labelFor,
   pct,
@@ -360,5 +361,19 @@ describe("Sunday Report (invariants 7, 8)", () => {
     expect(SundayReport.parse(r).nextWeek).toBeNull();
     await expect(api.getReport(OTHER, id)).rejects.toMatchObject({ code: "REPORT_NOT_FOUND" });
     await expect(api.getReport(U, "0199f5a0-0000-7000-8000-0000000fffff")).rejects.toMatchObject({ code: "REPORT_NOT_FOUND" });
+  });
+
+  it("due week: this week from Sunday 08:00 IST, otherwise last week", () => {
+    expect(dueWeek(new Date("2026-11-08T02:30:00.000Z")).weekStart).toBe("2026-11-02"); // Sun 08:00 IST
+    expect(dueWeek(new Date("2026-11-08T02:29:00.000Z")).weekStart).toBe("2026-10-26"); // Sun 07:59 IST
+    expect(dueWeek(new Date("2026-11-11T06:00:00.000Z")).weekStart).toBe("2026-11-02"); // Wednesday
+  });
+
+  it("opening the list builds the due report once, without the scheduled job", async () => {
+    const { api, repo } = world({ activeUsers: [U] });
+    const first = await api.listReports(U, { limit: 5 });
+    expect(first.items.map((i) => i.weekStart)).toEqual(["2026-11-02"]);
+    await api.listReports(U, { limit: 5 });
+    expect(repo.reports).toHaveLength(1);
   });
 });
