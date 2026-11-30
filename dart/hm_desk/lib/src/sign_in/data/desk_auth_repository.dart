@@ -4,7 +4,7 @@ import 'package:hm_core/hm_core.dart';
 abstract interface class DeskAuthRepository {
   Future<int> requestCode(String email);
 
-  /// `client: desk`, `platform: web`. Staff/partners get a challenge; aspirants get `DESK_NOT_ALLOWED`.
+  /// `client: desk`, `platform: web`. Staff get a challenge; aspirants get `DESK_NOT_ALLOWED`.
   Future<OtpVerifyOutcome> verifyCode(String email, String code);
 
   /// First sign-in only: the authenticator secret (QR + manual entry).

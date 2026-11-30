@@ -10,10 +10,9 @@ const staffRoles = <(String, String, String)>[
   ('ADMIN', 'Admin', 'Everything, including staff and roles.'),
   ('OPS', 'Ops', 'Exam data changes, alerts, the stall and sticker codes.'),
   ('SUPPORT_AGENT', 'Support agent', 'Help tickets and sticker codes.'),
-  ('MODERATOR', 'Moderator', 'Reports and squad chat.'),
+  ('MODERATOR', 'Moderator', 'Reports, squad chat and the feed.'),
   ('REVIEWER', 'Reviewer', 'Checks questions and lessons before they go live.'),
-  ('CREATOR', 'Creator', 'Writes questions and lessons in Studio.'),
-  ('PUBLISHER', 'Publisher partner', 'Their own catalogue and orders.'),
+  ('CREATOR', 'Content editor', 'Writes questions and lessons in Studio.'),
   (
     'INSTITUTION_ADMIN',
     'Institution admin',

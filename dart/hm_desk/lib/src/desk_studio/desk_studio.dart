@@ -1,4 +1,4 @@
-/// Feature: desk_studio - Creator Studio: bulk upload, long-form editing
+/// Feature: desk_studio - Studio for staff content editors: bulk upload, long-form editing
 ///
 /// Layers (blueprint §35), created as the feature is built:
 ///   presentation/  widgets + screens (no logic beyond layout)

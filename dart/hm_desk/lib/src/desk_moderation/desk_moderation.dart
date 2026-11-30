@@ -8,3 +8,4 @@
 library;
 
 export 'presentation/moderation_screens.dart';
+export 'presentation/feed_screen.dart';

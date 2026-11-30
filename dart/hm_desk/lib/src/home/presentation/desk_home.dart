@@ -7,9 +7,11 @@ import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_ops/presentation/ops_screens.dart';
 import '../../desk_finance/presentation/finance_screen.dart';
+import '../../desk_growth/presentation/growth_screen.dart';
 import '../../desk_ops/presentation/papers_desk_screen.dart';
 import '../../desk_ops/presentation/tracks_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
+import '../../desk_moderation/presentation/feed_screen.dart';
 import '../../desk_moderation/presentation/moderation_screens.dart';
 import '../../desk_studio/presentation/studio_screens.dart';
 import '../../desk_support/presentation/support_screens.dart';
@@ -22,7 +24,7 @@ import 'desk_ui.dart';
 
 /// Plain-English role names (§16).
 const deskRoleLabels = {
-  'CREATOR': 'Creator',
+  'CREATOR': 'Content editor',
   'REVIEWER': 'Reviewer',
   'INSTITUTION_ADMIN': 'Institution admin',
   'SUPPORT_AGENT': 'Support agent',
@@ -49,6 +51,7 @@ enum DeskSection {
     'MODERATOR',
     'ADMIN',
   }),
+  feed('People', 'Feed', Icons.dynamic_feed_outlined, {'MODERATOR', 'ADMIN'}),
   review('Content', 'Review', Icons.fact_check_outlined, {'REVIEWER', 'ADMIN'}),
   corrections(
     'Content',
@@ -69,6 +72,7 @@ enum DeskSection {
     'OPS',
     'ADMIN',
   }),
+  growth('Operations', 'Growth', Icons.insights_outlined, {'OPS', 'ADMIN'}),
   tracks('Operations', 'Tracks', Icons.layers_outlined, {'OPS', 'ADMIN'}),
   papers('Operations', 'Question papers', Icons.description_outlined, {
     'OPS',
@@ -98,12 +102,14 @@ enum DeskSection {
     DeskSection.stickers => const StickerCodesScreen(),
     DeskSection.support => const SupportScreen(),
     DeskSection.moderation => const ModerationScreen(),
+    DeskSection.feed => const DeskFeedScreen(),
     DeskSection.review => const _ReviewHost(),
     DeskSection.corrections => const CorrectionLogScreen(),
     DeskSection.studio => const StudioScreen(),
     DeskSection.opsHome => const _OpsHost(),
     DeskSection.examChanges => const ExamChangesScreen(),
     DeskSection.examAlerts => const ExamAlertsScreen(),
+    DeskSection.growth => const GrowthScreen(),
     DeskSection.tracks => const TracksScreen(),
     DeskSection.papers => const PapersDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
