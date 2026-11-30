@@ -121,6 +121,8 @@ class FinanceScreen extends ConsumerWidget {
                               .first,
                           'user ${p['userId']}',
                           if (p['paymentRef'] != null) '${p['paymentRef']}',
+                          if (p['invoiceNumber'] != null)
+                            'invoice ${p['invoiceNumber']}',
                         ].join(' · '),
                       ),
                       trailing: Column(

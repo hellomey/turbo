@@ -95,6 +95,7 @@ export async function issueCreditNote(d: InvoiceDeps, p: PaidPurchase): Promise<
 export function invoiceView(inv: InvoiceRecord, cn: CreditNoteRecord | null) {
   return {
     id: inv.id,
+    purchaseId: inv.purchaseId,
     number: inv.number,
     issuedAt: inv.issuedAt.toISOString(),
     title: inv.title,

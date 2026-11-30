@@ -372,6 +372,23 @@ class HmApi {
   Future<Map<String, dynamic>> mySubscription() async =>
       _map(await _get('/v1/me/subscription'));
 
+  /// `GET /v1/me/invoices` (contract `InvoiceList`).
+  Future<Map<String, dynamic>> myInvoices() async =>
+      _map(await _get('/v1/me/invoices'));
+
+  /// `POST /v1/me/invoices/{id}/link` (contract `InvoiceLink`), returned as a
+  /// full URL that opens the printable invoice in a browser for 10 minutes.
+  Future<String> invoiceUrl(String invoiceId) async {
+    final json = _map(
+      await _write(
+        'POST',
+        '/v1/me/invoices/${Uri.encodeComponent(invoiceId)}/link',
+        <String, dynamic>{},
+      ),
+    );
+    return '${config.baseUrl}${json['path']}';
+  }
+
   /// `GET /v1/desk/payments` (contract `DeskPaymentList`). Role FINANCE or ADMIN.
   Future<Map<String, dynamic>> deskPayments({String? status}) async => _map(
     await _get('/v1/desk/payments${status == null ? '' : '?status=$status'}'),

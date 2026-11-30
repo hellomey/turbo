@@ -81,14 +81,18 @@ Class | Method | HTTP request | Description
 *AuthApi* | [**startGuestSession**](doc//AuthApi.md#startguestsession) | **POST** /v1/auth/guest | Try HeyMey without an email (18+ only). Guest sessions last 30 days; sign in with email to keep progress.
 *AuthApi* | [**verifyDeskTotp**](doc//AuthApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *AuthApi* | [**verifyOtp**](doc//AuthApi.md#verifyotp) | **POST** /v1/auth/otp/verify | Exchange email + code for a session bound to this device (or a Desk 2FA challenge). With a guest token it keeps the guest progress (see guestProgress).
+*BillingApi* | [**createInvoiceLink**](doc//BillingApi.md#createinvoicelink) | **POST** /v1/me/invoices/{id}/link | A 10 minute signed link to the printable invoice page, so the phone's browser can open it.
 *BillingApi* | [**createOrder**](doc//BillingApi.md#createorder) | **POST** /v1/billing/orders | Creates a Razorpay order for one product. The amount comes from the server's catalogue, never the app.
+*BillingApi* | [**getMyInvoice**](doc//BillingApi.md#getmyinvoice) | **GET** /v1/me/invoices/{id} | One of my GST invoices as JSON. Someone else's id is NOT_FOUND.
 *BillingApi* | [**getMySubscription**](doc//BillingApi.md#getmysubscription) | **GET** /v1/me/subscription | My plan, Pro end date, Sparks balance and receipts.
 *BillingApi* | [**listDeskPayments**](doc//BillingApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
 *BillingApi* | [**listDeskProducts**](doc//BillingApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+*BillingApi* | [**listMyInvoices**](doc//BillingApi.md#listmyinvoices) | **GET** /v1/me/invoices | My GST invoices, newest first. A refunded one carries its credit note.
 *BillingApi* | [**listProducts**](doc//BillingApi.md#listproducts) | **GET** /v1/billing/products | What can be bought, with GST-included prices in paise.
 *BillingApi* | [**razorpayWebhook**](doc//BillingApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed). The source of truth for payments.
 *BillingApi* | [**updateDeskProduct**](doc//BillingApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 *BillingApi* | [**verifyPayment**](doc//BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
+*BillingApi* | [**viewInvoiceDocument**](doc//BillingApi.md#viewinvoicedocument) | **GET** /v1/invoices/doc/{token} | Printable plain HTML invoice for a link token.
 *ContentApi* | [**deskPapers**](doc//ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
 *ContentApi* | [**ingestPapers**](doc//ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
@@ -498,6 +502,10 @@ Class | Method | HTTP request | Description
  - [GuestSessionBody](doc//GuestSessionBody.md)
  - [HealthResponse](doc//HealthResponse.md)
  - [InviteStatus](doc//InviteStatus.md)
+ - [InvoiceLink](doc//InvoiceLink.md)
+ - [InvoiceList](doc//InvoiceList.md)
+ - [InvoiceView](doc//InvoiceView.md)
+ - [InvoiceViewCreditNote](doc//InvoiceViewCreditNote.md)
  - [JobResult](doc//JobResult.md)
  - [JoinSquadBody](doc//JoinSquadBody.md)
  - [KnownPapers](doc//KnownPapers.md)

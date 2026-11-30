@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -406,6 +407,7 @@ class ReceiptsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sub = ref.watch(subscriptionProvider);
+    final invoiceIds = ref.watch(invoiceIdsProvider).value ?? const {};
     final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Plan and receipts')),
@@ -455,15 +457,48 @@ class ReceiptsScreen extends ConsumerWidget {
                     if (r.paymentRef != null) r.paymentRef!,
                   ].join(' · '),
                 ),
-                trailing: Text(
-                  r.amountPaise == null ? '' : rupees(r.amountPaise!),
-                  style: text.titleMedium,
+                trailing: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      r.amountPaise == null ? '' : rupees(r.amountPaise!),
+                      style: text.titleMedium,
+                    ),
+                    if (invoiceIds[r.id] != null)
+                      TextButton(
+                        key: Key('invoice-${r.id}'),
+                        onPressed: () =>
+                            _openInvoice(context, ref, invoiceIds[r.id]!),
+                        child: const Text('Invoice'),
+                      ),
+                  ],
                 ),
               ),
           ],
         ),
       ),
     );
+  }
+
+  /// Asks the server for a 10 minute signed link, then opens the printable invoice in the browser.
+  static Future<void> _openInvoice(
+    BuildContext context,
+    WidgetRef ref,
+    String invoiceId,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final url = await ref.read(hmApiProvider).invoiceUrl(invoiceId);
+      final opened = await ref.read(linkOpenerProvider).open(url);
+      if (!opened) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Could not open the invoice.')),
+        );
+      }
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+    }
   }
 
   static String _status(String s) => switch (s) {

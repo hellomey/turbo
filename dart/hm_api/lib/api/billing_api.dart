@@ -16,6 +16,65 @@ class BillingApi {
 
   final ApiClient apiClient;
 
+  /// A 10 minute signed link to the printable invoice page, so the phone's browser can open it.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> createInvoiceLinkWithHttpInfo(String id, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/invoices/{id}/link'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// A 10 minute signed link to the printable invoice page, so the phone's browser can open it.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<InvoiceLink?> createInvoiceLink(String id, String idempotencyKey,) async {
+    final response = await createInvoiceLinkWithHttpInfo(id, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InvoiceLink',) as InvoiceLink;
+    
+    }
+    return null;
+  }
+
   /// Creates a Razorpay order for one product. The amount comes from the server's catalogue, never the app.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -69,6 +128,59 @@ class BillingApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CheckoutOrder',) as CheckoutOrder;
+    
+    }
+    return null;
+  }
+
+  /// One of my GST invoices as JSON. Someone else's id is NOT_FOUND.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<Response> getMyInvoiceWithHttpInfo(String id,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/invoices/{id}'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// One of my GST invoices as JSON. Someone else's id is NOT_FOUND.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<InvoiceView?> getMyInvoice(String id,) async {
+    final response = await getMyInvoiceWithHttpInfo(id,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InvoiceView',) as InvoiceView;
     
     }
     return null;
@@ -201,6 +313,50 @@ class BillingApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskProductList',) as DeskProductList;
+    
+    }
+    return null;
+  }
+
+  /// My GST invoices, newest first. A refunded one carries its credit note.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> listMyInvoicesWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/invoices';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// My GST invoices, newest first. A refunded one carries its credit note.
+  Future<InvoiceList?> listMyInvoices() async {
+    final response = await listMyInvoicesWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InvoiceList',) as InvoiceList;
     
     }
     return null;
@@ -429,6 +585,59 @@ class BillingApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'VerifyResult',) as VerifyResult;
+    
+    }
+    return null;
+  }
+
+  /// Printable plain HTML invoice for a link token.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] token (required):
+  Future<Response> viewInvoiceDocumentWithHttpInfo(String token,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/invoices/doc/{token}'
+      .replaceAll('{token}', token);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Printable plain HTML invoice for a link token.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] token (required):
+  Future<String?> viewInvoiceDocument(String token,) async {
+    final response = await viewInvoiceDocumentWithHttpInfo(token,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'String',) as String;
     
     }
     return null;

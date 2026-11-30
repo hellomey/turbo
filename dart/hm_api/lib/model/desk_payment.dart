@@ -23,6 +23,7 @@ class DeskPayment {
     required this.paymentRef,
     required this.userId,
     required this.email,
+    required this.invoiceNumber,
   });
 
   String id;
@@ -45,6 +46,8 @@ class DeskPayment {
 
   String? email;
 
+  String? invoiceNumber;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is DeskPayment &&
     other.id == id &&
@@ -56,7 +59,8 @@ class DeskPayment {
     other.paidAt == paidAt &&
     other.paymentRef == paymentRef &&
     other.userId == userId &&
-    other.email == email;
+    other.email == email &&
+    other.invoiceNumber == invoiceNumber;
 
   @override
   int get hashCode =>
@@ -70,10 +74,11 @@ class DeskPayment {
     (paidAt.hashCode) +
     (paymentRef.hashCode) +
     (userId.hashCode) +
-    (email == null ? 0 : email!.hashCode);
+    (email == null ? 0 : email!.hashCode) +
+    (invoiceNumber == null ? 0 : invoiceNumber!.hashCode);
 
   @override
-  String toString() => 'DeskPayment[id=$id, productId=$productId, title=$title, amountPaise=$amountPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, paymentRef=$paymentRef, userId=$userId, email=$email]';
+  String toString() => 'DeskPayment[id=$id, productId=$productId, title=$title, amountPaise=$amountPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, paymentRef=$paymentRef, userId=$userId, email=$email, invoiceNumber=$invoiceNumber]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -90,6 +95,11 @@ class DeskPayment {
       json[r'email'] = this.email;
     } else {
       json[r'email'] = null;
+    }
+    if (this.invoiceNumber != null) {
+      json[r'invoiceNumber'] = this.invoiceNumber;
+    } else {
+      json[r'invoiceNumber'] = null;
     }
     return json;
   }
@@ -132,6 +142,7 @@ class DeskPayment {
         paymentRef: mapValueOfType<String>(json, r'paymentRef')!,
         userId: mapValueOfType<String>(json, r'userId')!,
         email: mapValueOfType<String>(json, r'email'),
+        invoiceNumber: mapValueOfType<String>(json, r'invoiceNumber'),
       );
     }
     return null;
@@ -189,6 +200,7 @@ class DeskPayment {
     'paymentRef',
     'userId',
     'email',
+    'invoiceNumber',
   };
 }
 

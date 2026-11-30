@@ -16,6 +16,15 @@ final subscriptionProvider = FutureProvider<SubscriptionView>((ref) async {
   return SubscriptionView.fromJson(json);
 });
 
+/// Invoice id by purchase id, so each receipt can open its GST invoice.
+final invoiceIdsProvider = FutureProvider<Map<String, String>>((ref) async {
+  final json = await ref.watch(hmApiProvider).myInvoices();
+  return {
+    for (final i in (json['items'] as List? ?? const []))
+      '${(i as Map)['purchaseId']}': '${i['id']}',
+  };
+});
+
 /// True when the signed-in user has Pro right now (server truth).
 final isProProvider = Provider<bool>(
   (ref) => ref.watch(subscriptionProvider).value?.isPro ?? false,

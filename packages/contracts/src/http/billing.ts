@@ -135,6 +135,7 @@ export const UpdateProductBody = z
 export const InvoiceView = z
   .object({
     id: z.uuid(),
+    purchaseId: z.uuid(),
     number: z.string(),
     issuedAt: z.iso.datetime(),
     title: z.string(),

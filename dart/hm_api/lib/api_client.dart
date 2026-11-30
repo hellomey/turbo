@@ -460,6 +460,14 @@ class ApiClient {
           return HealthResponse.fromJson(value);
         case 'InviteStatus':
           return InviteStatusTypeTransformer().decode(value);
+        case 'InvoiceLink':
+          return InvoiceLink.fromJson(value);
+        case 'InvoiceList':
+          return InvoiceList.fromJson(value);
+        case 'InvoiceView':
+          return InvoiceView.fromJson(value);
+        case 'InvoiceViewCreditNote':
+          return InvoiceViewCreditNote.fromJson(value);
         case 'JobResult':
           return JobResult.fromJson(value);
         case 'JoinSquadBody':

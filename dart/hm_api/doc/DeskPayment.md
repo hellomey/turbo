@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 **paymentRef** | **String** |  | 
 **userId** | **String** |  | 
 **email** | **String** |  | 
+**invoiceNumber** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

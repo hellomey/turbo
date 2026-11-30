@@ -155,6 +155,10 @@ doc/GuestSessionBody.md
 doc/HealthResponse.md
 doc/InternalApi.md
 doc/InviteStatus.md
+doc/InvoiceLink.md
+doc/InvoiceList.md
+doc/InvoiceView.md
+doc/InvoiceViewCreditNote.md
 doc/JobResult.md
 doc/JoinSquadBody.md
 doc/KnownPapers.md
@@ -635,6 +639,10 @@ lib/model/grant_staff_role_body.dart
 lib/model/guest_session_body.dart
 lib/model/health_response.dart
 lib/model/invite_status.dart
+lib/model/invoice_link.dart
+lib/model/invoice_list.dart
+lib/model/invoice_view.dart
+lib/model/invoice_view_credit_note.dart
 lib/model/job_result.dart
 lib/model/join_squad_body.dart
 lib/model/known_papers.dart
@@ -1074,6 +1082,10 @@ test/guest_session_body_test.dart
 test/health_response_test.dart
 test/internal_api_test.dart
 test/invite_status_test.dart
+test/invoice_link_test.dart
+test/invoice_list_test.dart
+test/invoice_view_credit_note_test.dart
+test/invoice_view_test.dart
 test/job_result_test.dart
 test/join_squad_body_test.dart
 test/known_papers_test.dart
