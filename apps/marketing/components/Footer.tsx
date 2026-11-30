@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { GetAppLink } from "./GetApp";
 
 const NIGHT =
   "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093217_cc690198-ad8c-4127-8734-8485bd878351.png";
@@ -30,12 +31,12 @@ export default function Footer() {
         <p className="cta-desc reveal">
           Light your first Study Map lamp in minutes and see your readiness soar on day one.
         </p>
-        <a className="btn-petal reveal" href="/try">
+        <GetAppLink className="btn-petal reveal">
           <span>Start Free Today</span>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </a>
+        </GetAppLink>
       </div>
 
       {/* 4e. Transparent Glassmorphism Footer directly on the background */}
