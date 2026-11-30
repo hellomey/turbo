@@ -17,6 +17,7 @@ class Me {
     required this.email,
     required this.isGuest,
     required this.nickname,
+    required this.avatarId,
     required this.district,
     required this.calmMode,
     required this.liteMode,
@@ -35,6 +36,12 @@ class Me {
   bool isGuest;
 
   String? nickname;
+
+  /// Built-in avatar 1-12; null = initial
+  ///
+  /// Minimum value: 1
+  /// Maximum value: 12
+  int? avatarId;
 
   District? district;
 
@@ -59,6 +66,7 @@ class Me {
     other.email == email &&
     other.isGuest == isGuest &&
     other.nickname == nickname &&
+    other.avatarId == avatarId &&
     other.district == district &&
     other.calmMode == calmMode &&
     other.liteMode == liteMode &&
@@ -75,6 +83,7 @@ class Me {
     (email == null ? 0 : email!.hashCode) +
     (isGuest.hashCode) +
     (nickname == null ? 0 : nickname!.hashCode) +
+    (avatarId == null ? 0 : avatarId!.hashCode) +
     (district == null ? 0 : district!.hashCode) +
     (calmMode.hashCode) +
     (liteMode == null ? 0 : liteMode!.hashCode) +
@@ -85,7 +94,7 @@ class Me {
     (createdAt.hashCode);
 
   @override
-  String toString() => 'Me[id=$id, email=$email, isGuest=$isGuest, nickname=$nickname, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards, profile=$profile, roles=$roles, deletionScheduledFor=$deletionScheduledFor, createdAt=$createdAt]';
+  String toString() => 'Me[id=$id, email=$email, isGuest=$isGuest, nickname=$nickname, avatarId=$avatarId, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards, profile=$profile, roles=$roles, deletionScheduledFor=$deletionScheduledFor, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -100,6 +109,11 @@ class Me {
       json[r'nickname'] = this.nickname;
     } else {
       json[r'nickname'] = null;
+    }
+    if (this.avatarId != null) {
+      json[r'avatarId'] = this.avatarId;
+    } else {
+      json[r'avatarId'] = null;
     }
     if (this.district != null) {
       json[r'district'] = this.district;
@@ -154,6 +168,7 @@ class Me {
         email: mapValueOfType<String>(json, r'email'),
         isGuest: mapValueOfType<bool>(json, r'isGuest')!,
         nickname: mapValueOfType<String>(json, r'nickname'),
+        avatarId: mapValueOfType<int>(json, r'avatarId'),
         district: District.fromJson(json[r'district']),
         calmMode: mapValueOfType<bool>(json, r'calmMode')!,
         liteMode: mapValueOfType<bool>(json, r'liteMode'),
@@ -213,6 +228,7 @@ class Me {
     'email',
     'isGuest',
     'nickname',
+    'avatarId',
     'district',
     'calmMode',
     'liteMode',

@@ -224,6 +224,19 @@ class FakeProfileRepository implements ProfileRepository {
   Future<MeInfo> me() async => user;
 
   @override
+  Future<MeInfo> setAvatar(int id) async {
+    calls.add('avatar:$id');
+    return user = MeInfo(
+      id: user.id,
+      email: user.email,
+      calmMode: user.calmMode,
+      roles: user.roles,
+      nickname: user.nickname,
+      avatarId: id,
+    );
+  }
+
+  @override
   Future<MeInfo> setCalmMode(bool on) async {
     calls.add('calm:$on');
     return user = MeInfo(

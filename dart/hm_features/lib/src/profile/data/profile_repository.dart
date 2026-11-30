@@ -6,6 +6,7 @@ abstract interface class ProfileRepository {
   Future<MeInfo> me();
   Future<MeInfo> setCalmMode(bool on);
   Future<MeInfo> setNickname(String name);
+  Future<MeInfo> setAvatar(int id);
   Future<void> logout();
   Future<void> logoutAll();
 
@@ -46,6 +47,9 @@ class ApiProfileRepository implements ProfileRepository {
 
   @override
   Future<MeInfo> setNickname(String name) => _api.updateMe(nickname: name);
+
+  @override
+  Future<MeInfo> setAvatar(int id) => _api.updateMe(avatarId: id);
 
   @override
   Future<void> logout() => _api.logout();

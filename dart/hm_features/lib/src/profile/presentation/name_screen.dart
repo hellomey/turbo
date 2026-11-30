@@ -11,11 +11,13 @@ import '../application/profile_controller.dart';
 const _avatarKey = 'hm-avatar';
 const _askedKey = 'hm-name-asked';
 
-/// The avatar picked on this device (1-12), or null for the initial. Kept on the device only: it is a picture
-/// choice, not personal data, and needs no server field.
+/// The avatar (1-12), or null for the initial. Saved on the account so it follows the user to every device and
+/// the web app; a copy on the device shows it instantly and covers old accounts until they pick again.
 class AvatarController extends AsyncNotifier<int?> {
   @override
   Future<int?> build() async {
+    final fromAccount = ref.watch(meProvider).value?.avatarId;
+    if (HmAvatars.valid(fromAccount)) return fromAccount;
     final v = await ref.read(secureKeyValueProvider).read(_avatarKey);
     final id = int.tryParse(v ?? '');
     return HmAvatars.valid(id) ? id : null;
@@ -24,6 +26,7 @@ class AvatarController extends AsyncNotifier<int?> {
   Future<void> pick(int id) async {
     state = AsyncData(id);
     await ref.read(secureKeyValueProvider).write(_avatarKey, '$id');
+    await ref.read(meProvider.notifier).setAvatar(id);
   }
 }
 

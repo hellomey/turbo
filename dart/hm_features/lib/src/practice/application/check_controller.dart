@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
+import '../../study_map/application/study_providers.dart';
 import '../domain/practice_models.dart';
 import '../domain/study_rules.dart';
 import 'practice_providers.dart';
@@ -85,6 +86,9 @@ class CheckController extends Notifier<CheckState> {
   Future<void> finishLesson() async {
     state = state.copyWith(stage: CheckStage.loading);
     await ref.read(studyRecorderProvider).lessonComplete(request.topicId);
+    ref
+      ..invalidate(studyMapProvider)
+      ..invalidate(nextChecksProvider);
     await load();
   }
 
@@ -148,7 +152,11 @@ class CheckController extends Notifier<CheckState> {
     if (!ref.mounted) return;
     state = state.copyWith(stage: CheckStage.done, outcome: outcome);
     if (outcome is Graded<CheckResultView>) {
-      ref.invalidate(relightQueueProvider);
+      ref
+        ..invalidate(relightQueueProvider)
+        // The lamp may have lit: reload the map so Mey moves to the next topic.
+        ..invalidate(studyMapProvider)
+        ..invalidate(nextChecksProvider);
     }
   }
 }

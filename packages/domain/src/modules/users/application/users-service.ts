@@ -41,6 +41,7 @@ export async function getMe(deps: UsersDeps, userId: string): Promise<MeView> {
     email: user.email,
     isGuest: user.isGuest,
     nickname: user.nickname,
+    avatarId: user.avatarId,
     district: user.district,
     calmMode: user.calmMode,
     liteMode: user.liteMode,
@@ -55,7 +56,7 @@ export async function getMe(deps: UsersDeps, userId: string): Promise<MeView> {
 export async function updateMe(deps: UsersDeps, userId: string, patch: SettingsPatch): Promise<MeView> {
   await load(deps, userId);
   const clean: SettingsPatch = {};
-  for (const k of ["nickname", "district", "calmMode", "liteMode", "hideFromLeaderboards"] as const) {
+  for (const k of ["nickname", "avatarId", "district", "calmMode", "liteMode", "hideFromLeaderboards"] as const) {
     if (patch[k] !== undefined) (clean as Record<string, unknown>)[k] = patch[k];
   }
   if (Object.keys(clean).length) await deps.users.update(userId, clean);

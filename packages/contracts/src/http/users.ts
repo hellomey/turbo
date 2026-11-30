@@ -20,6 +20,7 @@ export const Me = z
     email: z.email().nullable().openapi({ description: "null for a guest (no email yet)" }),
     isGuest: z.boolean(),
     nickname: z.string().nullable(),
+    avatarId: z.number().int().min(1).max(12).nullable().openapi({ description: "Built-in avatar 1-12; null = initial" }),
     district: District.nullable(),
     calmMode: z.boolean(),
     liteMode: z.boolean().nullable().openapi({ description: "null = automatic (3 GB RAM or less)" }),
@@ -42,6 +43,7 @@ export const Nickname = z
 export const UpdateMeBody = z
   .object({
     nickname: Nickname.optional(),
+    avatarId: z.number().int().min(1).max(12).optional(),
     district: District.optional(),
     calmMode: z.boolean().optional(),
     liteMode: z.boolean().nullable().optional(),

@@ -56,6 +56,7 @@ export class MemUsers implements UserRepository {
   }
   private insert(email: string | null): UserRecord {
     const user: UserRecord = {
+      avatarId: null,
       id: randomUUID(),
       email,
       isGuest: email === null,

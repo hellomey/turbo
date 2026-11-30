@@ -67,6 +67,7 @@ class MeInfo {
     required this.roles,
     this.isGuest = false,
     this.nickname,
+    this.avatarId,
     this.liteMode,
     this.hasProfile = false,
     this.deletionScheduledFor,
@@ -80,6 +81,9 @@ class MeInfo {
   /// Trying HeyMey without an email (guest mode). "Save your progress" signs in with email.
   final bool isGuest;
   final String? nickname;
+
+  /// Built-in avatar 1-12 saved on the account; null = initial.
+  final int? avatarId;
   final bool calmMode;
 
   /// null = automatic.
@@ -93,6 +97,7 @@ class MeInfo {
     email: json['email'] as String?,
     isGuest: json['isGuest'] == true,
     nickname: json['nickname'] as String?,
+    avatarId: (json['avatarId'] as num?)?.toInt(),
     calmMode: json['calmMode'] as bool? ?? false,
     liteMode: json['liteMode'] as bool?,
     hasProfile: json['profile'] != null,
@@ -345,9 +350,11 @@ class HmApi {
     bool? calmMode,
     bool? hideFromLeaderboards,
     String? nickname,
+    int? avatarId,
   }) async {
     final json = await _write('PATCH', '/v1/me', {
       'nickname': ?nickname,
+      'avatarId': ?avatarId,
       'calmMode': ?calmMode,
       'hideFromLeaderboards': ?hideFromLeaderboards,
     });

@@ -9,6 +9,7 @@ export interface UserRecord {
   email: string | null;
   isGuest: boolean;
   nickname: string | null;
+  avatarId: number | null;
   district: District | null;
   calmMode: boolean;
   liteMode: boolean | null;
@@ -20,6 +21,7 @@ export interface UserRecord {
 
 export interface SettingsPatch {
   nickname?: string;
+  avatarId?: number;
   district?: District;
   calmMode?: boolean;
   liteMode?: boolean | null;
