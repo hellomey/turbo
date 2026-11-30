@@ -323,3 +323,20 @@ Decided by: founder. Recorded by: Kural.
   longer earns a code. One code per person for the whole stall, and each code gives one sticker (server enforced).
   Screenshots cannot be detected on the web, so they are never penalised; leaving the app is what is counted.
 Decided by: founder. Recorded by: Claude (BOLT-0122).
+
+## 2026-11-30
+
+- D-2026-11-30-01. HeyMey covers every major Indian exam, not TNPSC alone. Each exam is a Track; launch follows the waves
+  in `docs/HEYMEY_PRODUCT_PLAN_V2.md` section 2. The plan becomes the second source of truth after CLAUDE.md.
+- D-2026-11-30-02. No creator marketplace and no Partner area. Studio stays for staff only. The `marketplace` module is retired.
+- D-2026-11-30-03. Business model: freemium SaaS (Free, Pro monthly/quarterly/yearly, Exam Pass, multi-track add-on, Sparks for
+  cosmetics, institution seats). Prices in the plan are proposals until the founder confirms them.
+- D-2026-11-30-04. Razorpay is the payment gateway, on the HeyMey Technologies account. Test keys now; live keys only in Vercel
+  production when the founder switches. The webhook is the source of truth for entitlements.
+- D-2026-11-30-05. New app shell: Today · Map · + · Alerts · Play; profile side sheet replaces the Me tab; feed with For you and
+  Mates tabs on Today.
+- D-2026-11-30-06. Under-18 accounts only after a verified guardian approves (DPDP). Until the guardian flow ships, the waitlist
+  rule stays.
+- D-2026-11-30-07. The fixed Dec dates in CLAUDE.md section 2 are replaced by phases; the founder sets dates.
+- D-2026-11-30-08. The Play Store build's billing approach is decided before the Play listing.
+Decided by: founder. Recorded by: Claude.

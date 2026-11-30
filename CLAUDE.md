@@ -2,29 +2,30 @@
 
 This file is the operating manual for every Claude session and sub-agent in this repo. Read it fully before any work.
 `AGENTS.md` names the crew and who owns what. When this file and an older doc disagree, this file wins, then
-`docs/HEYMEY_PRODUCT_BLUEPRINT.md`, then `aidlc/decisions.md`. `HEYMEY_COMPLETE_PLAN.md` is an earlier concept and is
+`docs/HEYMEY_PRODUCT_PLAN_V2.md` (the current product plan), then `docs/HEYMEY_PRODUCT_BLUEPRINT.md` (detail of the
+learning core), then `aidlc/decisions.md`. `HEYMEY_COMPLETE_PLAN.md` is an earlier concept and is
 superseded. Never build from it.
 
 ## 1. What HeyMey is
 
-HeyMey is an exam-preparation app for TNPSC aspirants in Tamil Nadu. It includes eligibility checks, a Study Map of lamps
-that light and dim with memory, recall and relight, practice, past papers, Exam Hall mocks, a readiness meter, a study plan,
-Exam Alerts, games, squads, Study Rooms, a store and staff tools (Desk). The brand promise is **honesty**: the readiness
-score is a simple, explainable formula, and nothing in the product is faked.
+HeyMey is a subscription study app (SaaS) by **HeyMey Technologies** for every major Indian exam: school boards,
+entrance exams (JEE, NEET, CUET, CLAT, NDA), university and GATE/CAT/placements, government exams (UPSC, SSC, banking,
+railways, state PSCs, defence, teaching, judiciary), professional exams (CA, CS, CMA, NET, NEET-PG) and study abroad.
+Each exam is a **Track** (syllabus, pattern, dates, question bank); adding an exam is content and configuration, not code.
+TNPSC is the first track family, not the whole product.
 
-## 2. The mission and the dates (fixed)
+It includes the Study Map of lamps that light and dim with memory, lessons, practice, past papers, Exam Hall mocks, a
+readiness meter, a study plan, Exam Alerts, a focus timer with app blocking, study statistics, a feed with mates and
+groups, games, a store, and staff tools (Desk). The brand promise is **honesty**: the readiness score is a simple,
+explainable formula, and nothing in the product is faked. Full plan: `docs/HEYMEY_PRODUCT_PLAN_V2.md`.
 
-| Date | Milestone |
-| --- | --- |
-| Nov 20 | Production infrastructure live on Vercel + Supabase. Docker removed from the deploy path. |
-| Nov 27 | Every module feature-complete (list in section 4), behind feature flags where approvals are pending. |
-| Nov 29 | Verified Group 4 content and the question bank seeded to production. Group 2/2A started. |
-| Dec 1 | Release candidate. Feature freeze. Bug fixes only. |
-| **Dec 2 (Wed)** | **Production testing release**: real testers on Android, the web app and Desk. |
-| Dec 6 | Stall build frozen (app, web app, install page, posters, stickers flow). |
-| Dec 9–13 | Stall at Products of PSG Products expo, CODISSIA, Coimbatore, Hall A, stall A130 (3 m × 2 m). |
+**No creator marketplace and no partner programme** (D-2026-11-30-02). Content is written and verified by HeyMey staff.
 
-We build the production app from now on. There is no separate "demo app".
+## 2. The mission and the phases
+
+Dates are no longer fixed; the founder sets them. Work follows the phases in the plan (section 10 there):
+0 Stabilise · 1 Money (Razorpay) · 2 New app shell · 3 Tracks · 4 Social feed · 5 Study tools · 6 Jobs ·
+7 Guardians (under-18) · 8 Institutions. We build the production app; there is no separate "demo app".
 
 ## 3. Production architecture (no Docker)
 
@@ -43,7 +44,7 @@ We build the production app from now on. There is no separate "demo app".
 | Email OTP | Brevo (primary, 300/day), Resend (fallback, 100/day) | Switch with `EMAIL_PROVIDER`. SPF, DKIM and DMARC on heymey.app. Email OTP only, never SMS. |
 | Push | Firebase Cloud Messaging | APNs when iOS ships. |
 | AI | `packages/ai-gateway` only: OpenRouter and Gemini, free models first | Budgets, fallbacks, no personal data in prompts, log costs. |
-| Payments | Razorpay **test mode**, Google Play Billing (when Play Console exists) | Fully built, flag `billing.live=false` in production until the company, GST, Razorpay KYC and store accounts exist. |
+| Payments | Razorpay (account of HeyMey Technologies; **test mode** now) | Orders for one-time payments, Subscriptions for Pro; the webhook is the source of truth. Keys `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`: test keys in the git-ignored root `.env` (local) and Vercel staging, live keys only in Vercel production. The secret never reaches the app. Flag `billing.live=false` until the founder switches to live keys. Play Store build's billing approach is a founder decision. |
 | Observability | Sentry (Flutter + NestJS), PostHog (after consent), Vercel logs, UptimeRobot | Strip personal data from events. |
 | CI/CD | GitHub Actions → Vercel; `prisma migrate deploy`; APK build; nightly `pg_dump` to R2 | Production deploys only from `main` after CI is green. |
 
@@ -55,9 +56,19 @@ Free-tier facts every agent must respect:
 - Move `infra/` Docker files to `infra/legacy-docker/` with a README. Do not delete git history. Local development runs
   `pnpm dev` against the **staging** Supabase project.
 
-## 4. Scope for Dec 2: everything
+## 4. Scope: everything in the plan
 
-Nothing is excluded. Each module ships complete, tested and behind a flag if an outside approval is still pending.
+Each module ships complete, tested and behind a flag if an outside approval is still pending.
+
+- **App shell (v2):** bottom bar Today · Map · + (Create) · Alerts · Play. Profile photo top-left opens a side sheet
+  (profile, metrics, settings and privacy); the Me tab is removed. Search and chat in the top bar. One-time story cards
+  explain each major screen.
+- **Tracks:** multi-exam model (`trackId` everywhere, shared topics, up to 3 tracks per user), Desk Tracks editor.
+- **Feed:** For you and Mates tabs; posts, comments, likes, reposts, saves, share, report; moderated in the write path.
+- **Study tools:** focus timer, Android app blocking, statistics, planner, Google Calendar sync, cam study rooms.
+- **Payments:** Razorpay orders, subscriptions, webhooks, GST invoices, Subscription screen, Finance in Desk.
+- **Referrals:** Points and cosmetics only, never cash or Sparks.
+- **Guardians:** verifiable guardian consent before any under-18 account.
 
 - **Learning (built, harden it):** auth, onboarding, eligibility, Study Map and lamps, lessons + Listen, Lit/recall/relight/Gold checks,
   practice, mistakes, PYQ Vault, Exam Hall (OMR + CBT), plan, Today, readiness + Sunday Report, Exam Alerts, offline sync.
@@ -68,9 +79,11 @@ Nothing is excluded. Each module ships complete, tested and behind a flag if an 
 - **Study Rooms:** new `focus` module (write the ADR first), server-timed rooms, hours boards, nudges, privacy toggles.
 - **Billing:** Razorpay, Google Play Billing, entitlements, restore purchases, spending limits, paywalls with "Not now".
 - **AI:** AI gateway and AI doubt help with budgets and safety filters.
-- **Desk:** Support, Moderation, Review, Ops, Admin, Institution, Creator Studio, Partner, Exam Alert approval, content review queue.
-- **Backend stubs to finish:** `ai`, `analytics`, `institutions`, `liveops`, `marketplace`, `moderation`, `squads`, `support`,
-  plus `economy`, `billing` and `games`.
+- **Desk:** Home, Support, Moderation, Studio (staff only), Review, Tracks, Past papers, Ops, Finance, Growth, Institutions, Admin,
+  Exam Alert approval. No Creator marketplace, no Partner area.
+- **Backend stubs to finish:** `ai`, `analytics`, `institutions`, `liveops`, `moderation`, `squads`, `support`,
+  plus `economy`, `billing` and `games`. New modules: `feed`, `payments`, `guardian`, `referrals`, `calendar`.
+  The `marketplace` module is retired.
 - **Flutter stubs to finish:** `play`, `squad`, `store`, `current_affairs`, `library`, `support`, `wellbeing`, `staff_quick_actions`.
 - **Phase 2 carry-overs:** offline cache for Today, plan and meter; Pro readiness trend; nightly readiness snapshot; real push;
   delete push token on logout; outbox for Exam Alert fan-out; `MOCK_NOT_SUBMITTED`; signed Pro-pack links; glossary and
@@ -83,7 +96,9 @@ Nothing is excluded. Each module ships complete, tested and behind a flag if an 
    and its Rules (in force from 1 May 2026) ban online money games; the firewall is how we stay out of that category.
 2. **Honesty.** No invented testimonials, users, counts, activity feeds or reviews. Live feeds and leaderboards show only real,
    opt-in activity, using display names only. No "streak lost" wording; missing a day resets nothing.
-3. **Privacy (DPDP Act).** Users under 18 join the waitlist only, with no account. Consent before analytics. No personal data
+3. **Privacy (DPDP Act).** Users under 18 join the waitlist only, with no account, until the guardian consent flow ships;
+   after that, an under-18 account exists only once a verified guardian approves it, with no behavioural analytics,
+   targeted promotion, public posting or nearby discovery. Consent before analytics. No personal data
    sent to AI. Never read `.env`. Secrets live only in Vercel, Supabase and GitHub settings.
 4. **Contract first.** Zod routes → OpenAPI 3.1 → generated Dart client (`dart/hm_api`). The contract test must pass.
 5. **Clean boundaries.** Business logic lives in `packages/domain`, free of frameworks. Controllers stay thin.
@@ -96,11 +111,14 @@ Nothing is excluded. Each module ships complete, tested and behind a flag if an 
 
 ## 6. Content, scraping and the question bank
 
-Goal: by Nov 29, production holds verified TNPSC Group 4 content (all units) and a real question bank, with Group 2/2A next.
+Goal: verified content per track, in launch waves (plan section 2): TNPSC first, then SSC, banking, railways, UPSC, CTET,
+then other adult tracks, then under-18 tracks once guardians ship. Shared topics (aptitude, reasoning, English, GS) are
+written once and mapped to every track that tests them. A track goes live only with its syllabus and one full verified mock.
 
 **Allowed sources** (respect `robots.txt` and terms of use; rate-limit to 1 request per second or slower; identify the crawler):
-- tnpsc.gov.in: notifications, syllabi, schemes of examination, previous question papers, tentative and final answer keys.
-- Tamil Nadu government textbooks (Samacheer Kalvi) and other government portals, **as references to write original lessons
+- Official exam bodies' own sites (tnpsc.gov.in, upsc.gov.in, ssc.gov.in, ibps.in, rrb sites, nta.ac.in, other state PSCs,
+  icai.org, natboard.edu.in and similar): notifications, syllabi, schemes, previous papers, answer keys.
+- Government textbooks (NCERT, Samacheer Kalvi, other state boards) and other government portals, **as references to write original lessons
   from**, not text to copy.
 - Official government sources (Gazette, PIB, TN government press releases) for current affairs.
 
@@ -112,7 +130,7 @@ paid books. When an item cannot be traced to an allowed source, write an origina
 to staging, then production. Every question stores `source_url`, `source_title`, `retrieved_at`, `exam`, `year`,
 `question_no`, `answer_key_source`, `review_status` and `reviewed_by`. Only `verified` items reach users. Items still
 unverified show the label "practice set, not official". Every item has a "Report a mistake" action feeding the Correction Log.
-**Verify with the founder's lawyer** how much of TNPSC's published papers may be reproduced before the Dec 2 release.
+**Verify with the founder's lawyer**, per exam body, how much of its published papers may be reproduced before showing them.
 
 **Exam data:** eligibility rules, age limits, community relaxations, exam patterns, negative marking and dates come only
 from official notifications. Store the notification URL and date on each rule. A watcher job checks official pages daily,
