@@ -11,7 +11,7 @@ function post(id: string, authorId: string, minute: number, extra: Partial<PostR
   };
 }
 
-function setup(rows: PostRow[], actioned: string[] = []) {
+function setup(rows: PostRow[], actioned: string[] = [], settings: Record<string, number> = {}) {
   const store = {
     page: async (f: { limit: number }) => rows.filter((r) => !r.hiddenAt).slice(0, f.limit),
     get: async (id: string) => rows.find((r) => r.id === id) ?? null,
@@ -24,6 +24,7 @@ function setup(rows: PostRow[], actioned: string[] = []) {
       search: async () => [],
       trackOf: async () => null,
     },
+    settings: { int: async (k, f) => settings[k] ?? f, text: async (_k, f) => f },
     moderation: {
       activeRestrictions: async () => [],
       actionedTargets: async (_k, ids) => new Set(ids.filter((i) => actioned.includes(i))),
@@ -56,5 +57,11 @@ describe("Feed for Desk moderators (plan v2 Phase 4)", () => {
     expect(await feed.moderationTarget("post", "p1")).toEqual({ targetKind: "post", targetId: "p1", targetUserId: A, snapshot: "body p1" });
     expect(await feed.moderationTarget("post_comment", "c1")).toMatchObject({ targetUserId: B, snapshot: "a comment" });
     await expect(feed.moderationTarget("post", "gone")).rejects.toMatchObject({ code: "POST_NOT_FOUND" });
+  });
+
+  it("post and comment length limits come from settings", async () => {
+    const feed = setup([post("p1", B, 1)], [], { "feed.post_max_length": 200, "feed.comment_max_length": 100 });
+    await expect(feed.create(A, { kind: "text", body: "a".repeat(201) })).rejects.toMatchObject({ code: "VALIDATION_FAILED", details: { reason: "Keep it under 200 characters." } });
+    await expect(feed.comment(A, "p1", "b".repeat(101))).rejects.toMatchObject({ code: "VALIDATION_FAILED", details: { reason: "Keep it under 100 characters." } });
   });
 });

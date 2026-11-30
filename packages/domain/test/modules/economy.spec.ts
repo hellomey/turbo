@@ -11,11 +11,12 @@ const U3 = "0199f5a0-0000-7000-8000-000000000003";
 const G = "0199f5a0-0000-7000-8000-000000000009";
 const T1 = "0199f5a0-0000-7000-9000-000000000001";
 
-function make(opts: { fullyLit?: boolean } = {}) {
+function make(opts: { fullyLit?: boolean; settings?: Record<string, number> } = {}) {
   const clock = new FakeClock("2026-11-25T04:30:00.000Z"); // Wed 10:00 IST
   const repo = new FakeEconomyRepo();
   const people = fakePeople({ [U1]: { nickname: "Kavi" }, [U2]: { nickname: "Arun" }, [U3]: { nickname: null }, [G]: { nickname: "Guest", isGuest: true } });
-  const api = createEconomyProgression({ repository: repo, clock, people, learning: { subjectFullyLit: async () => opts.fullyLit ?? false } });
+  const settings = { int: async (k: string, f: number) => opts.settings?.[k] ?? f, text: async (_k: string, f: string) => f };
+  const api = createEconomyProgression({ repository: repo, clock, people, learning: { subjectFullyLit: async () => opts.fullyLit ?? false }, settings });
   return { api, repo, clock };
 }
 
@@ -43,6 +44,12 @@ describe("daily check-in", () => {
     expect((await api.checkIn(U1)).alreadyCheckedIn).toBe(true);
     const p = await api.progress(U1);
     expect([p.xp, p.points, p.checkedInToday]).toEqual([5, 10, true]);
+  });
+
+  it("the check-in reward comes from settings", async () => {
+    const { api } = make({ settings: { "economy.check_in_points": 25, "economy.check_in_xp": 8 } });
+    expect(await api.checkIn(U1)).toEqual({ awarded: { xp: 8, points: 25 }, alreadyCheckedIn: false });
+    expect((await api.progress(U1)).points).toBe(25);
   });
 
   it("missing days resets nothing: the next check-in just adds", async () => {

@@ -28,7 +28,7 @@ export interface ReadinessApi {
   listReports(userId: string, q: { cursor?: string | undefined; limit: number }): Promise<SundayReportPageDto>;
   getReport(userId: string, reportId: string): Promise<SundayReportDto>;
   /** Worker `readiness.sunday-report`. */
-  buildSundayReports(onCreated?: (userId: string, reportId: string) => Promise<void>): Promise<SundayRunResult>;
+  buildSundayReports(onCreated?: (userId: string, reportId: string) => Promise<void>, opts?: { maxCreated?: number }): Promise<SundayRunResult>;
 }
 
 /** Until practice (BOLT-0010) is wired: no speed or answer evidence (bars stay null, never fake zeros). */
@@ -61,6 +61,6 @@ export function createReadinessModule(deps: ReadinessModuleDeps): ReadinessApi {
     trend: (u, e, days) => getTrend(d, u, e, days),
     listReports: (u, q) => listReports(d, u, q),
     getReport: (u, id) => getReport(d, u, id),
-    buildSundayReports: (onCreated) => buildSundayReports(d, onCreated),
+    buildSundayReports: (onCreated, opts) => buildSundayReports(d, onCreated, opts),
   };
 }

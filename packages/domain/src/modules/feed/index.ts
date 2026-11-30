@@ -2,6 +2,7 @@
  * Public API of the `feed` module (plan v2 Phase 2). Export use cases and types only.
  */
 import type { PrismaClient } from "@heymey/db";
+import { codeDefaults, type SettingsPort } from "../../shared/index.js";
 import * as svc from "./application/feed-service.js";
 import { PrismaFeedStore } from "./infrastructure/prisma-feed-store.js";
 
@@ -34,13 +35,14 @@ export interface FeedApi {
 }
 
 export function createFeedModule(
-  deps: ({ prisma: PrismaClient } | { store: svc.FeedStore }) & Omit<svc.FeedDeps, "store" | "now"> & { now?: () => Date },
+  deps: ({ prisma: PrismaClient } | { store: svc.FeedStore }) & Omit<svc.FeedDeps, "store" | "now" | "settings"> & { now?: () => Date; settings?: SettingsPort },
 ): FeedApi {
   const d: svc.FeedDeps = {
     store: "prisma" in deps ? new PrismaFeedStore(deps.prisma) : deps.store,
     people: deps.people,
     moderation: deps.moderation,
     now: deps.now ?? (() => new Date()),
+    settings: deps.settings ?? codeDefaults,
   };
   return {
     feed: (v, q) => svc.feed(d, v, q),

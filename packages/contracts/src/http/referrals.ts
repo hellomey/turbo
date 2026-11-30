@@ -10,6 +10,8 @@ export const MyReferral = z
     rewardPoints: z.int(),
     daysToQualify: z.int(),
     monthlyCap: z.int(),
+    /** Days after joining in which a friend can still use a code (a Desk setting). */
+    claimWindowDays: z.int(),
     joined: z.int(),
     qualified: z.int(),
     pointsEarned: z.int(),

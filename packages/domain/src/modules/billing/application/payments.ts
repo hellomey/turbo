@@ -1,6 +1,6 @@
 import { DomainError } from "../../../shared/errors.js";
-import type { Clock } from "../../../shared/index.js";
-import { CATALOGUE, GST_NOTE, productOf, type ProductDef } from "../domain/catalogue.js";
+import type { Actor, Clock, SettingsPort } from "../../../shared/index.js";
+import { GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductPatch } from "../domain/catalogue.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -27,6 +27,9 @@ export interface EntitlementRow {
 }
 
 export interface BillingStore {
+  /** Every product, switched off ones included (old orders still need their product). */
+  products(): Promise<ProductDef[]>;
+  updateProduct(id: string, patch: Omit<ProductPatch, "confirm">, by: string, at: Date): Promise<void>;
   createPending(p: { userId: string; productId: string; orderId: string; amountPaise: number; at: Date }): Promise<PurchaseRow>;
   byOrderId(orderId: string): Promise<PurchaseRow | null>;
   /** pending|failed -> paid. Returns false when it was already paid (a repeat), so grants happen once. */
@@ -63,18 +66,79 @@ export interface BillingDeps {
   };
   /** The user's nearest exam date, for the Exam Pass. Null when none is set. */
   examDateOf(userId: string): Promise<Date | null>;
-  audit: { record(e: { actor: { userId: string | null; role: string }; action: string; target: string; after?: unknown }): Promise<void> };
+  audit: { record(e: { actor: { userId: string | null; role: string }; action: string; target: string; before?: unknown; after?: unknown }): Promise<void> };
   clock: Clock;
   live: boolean;
+  /** The product table, cached briefly by the composition root; `invalidate` drops the cache after a Desk edit. */
+  catalogue: { all(): Promise<ProductDef[]>; invalidate(): void };
+  settings: SettingsPort;
 }
 
-export function listProducts(d: Pick<BillingDeps, "live">) {
+const publicProduct = (p: ProductDef) => ({
+  id: p.id,
+  kind: p.kind,
+  title: p.title,
+  description: p.description,
+  pricePaise: p.pricePaise,
+  days: p.days,
+  sparks: p.sparks,
+  badge: p.badge,
+});
+
+const sorted = (rows: ProductDef[]) => [...rows].sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
+
+async function productOf(d: BillingDeps, id: string): Promise<ProductDef | undefined> {
+  return (await d.catalogue.all()).find((p) => p.id === id);
+}
+
+export async function listProducts(d: BillingDeps) {
+  const [rows, gstNote] = await Promise.all([d.catalogue.all(), d.settings.text("billing.gst_note", GST_NOTE)]);
   return {
-    items: CATALOGUE.map((p) => ({ ...p })),
+    items: sorted(rows.filter((p) => p.active)).map(publicProduct),
     currency: "INR" as const,
-    gstNote: GST_NOTE,
+    gstNote,
     live: d.live,
   };
+}
+
+/** Desk Finance: every product with its state. */
+export async function deskProducts(d: BillingDeps) {
+  const [rows, gstNote] = await Promise.all([d.store.products(), d.settings.text("billing.gst_note", GST_NOTE)]);
+  return { items: sorted(rows).map((p) => ({ ...publicProduct(p), active: p.active, sortOrder: p.sortOrder, updatedBy: p.updatedBy, updatedAt: p.updatedAt })), gstNote };
+}
+
+/** ADMIN edits a product. A price change needs the product id typed back. Audited with before and after. */
+export async function updateProduct(d: BillingDeps, actor: Actor, id: string, patch: ProductPatch) {
+  if (actor.role !== "ADMIN" || !actor.userId) throw new DomainError("FORBIDDEN");
+  const current = (await d.store.products()).find((p) => p.id === id);
+  if (!current) throw new DomainError("NOT_FOUND");
+  const { confirm, ...change } = patch;
+  if (change.title !== undefined && !change.title.trim()) throw new DomainError("VALIDATION_FAILED", { field: "title" });
+  if (change.description !== undefined && !change.description.trim()) throw new DomainError("VALIDATION_FAILED", { field: "description" });
+  if (change.pricePaise !== undefined && change.pricePaise !== current.pricePaise) {
+    const p = change.pricePaise;
+    if (!Number.isInteger(p) || p < PRICE_MIN_PAISE || p > PRICE_MAX_PAISE) throw new DomainError("VALIDATION_FAILED", { field: "pricePaise" });
+    if (confirm !== id) throw new DomainError("PRICE_CONFIRMATION_REQUIRED");
+  }
+  const clean: Omit<ProductPatch, "confirm"> = {
+    ...(change.title !== undefined ? { title: change.title.trim() } : {}),
+    ...(change.description !== undefined ? { description: change.description.trim() } : {}),
+    ...(change.pricePaise !== undefined ? { pricePaise: change.pricePaise } : {}),
+    ...(change.badge !== undefined ? { badge: change.badge?.trim() || null } : {}),
+    ...(change.active !== undefined ? { active: change.active } : {}),
+  };
+  const keys = Object.keys(clean) as (keyof typeof clean)[];
+  if (keys.length === 0) throw new DomainError("VALIDATION_FAILED", { field: "patch" });
+  await d.store.updateProduct(id, clean, actor.userId, d.clock.now());
+  d.catalogue.invalidate();
+  await d.audit.record({
+    actor,
+    action: "billing.product_updated",
+    target: `product:${id}`,
+    before: Object.fromEntries(keys.map((k) => [k, current[k]])),
+    after: clean,
+  });
+  return (await deskProducts(d)).items.find((p) => p.id === id)!;
 }
 
 /** Pro (or Exam Pass) is active now; the latest end date wins. */
@@ -94,25 +158,30 @@ export async function entitlementOf(d: BillingDeps, userId: string): Promise<"fr
 
 export async function mySubscription(d: BillingDeps, userId: string) {
   const now = d.clock.now();
-  const [ents, purchases, sparks] = await Promise.all([
+  const [ents, purchases, sparks, titles] = await Promise.all([
     d.store.entitlementsOf(userId),
     d.store.purchasesOf(userId, 50),
     d.sparks.balance(userId),
+    titlesOf(d),
   ]);
   const until = proUntil(ents, now);
   return {
     plan: until ? ("pro" as const) : ("free" as const),
     proUntil: until ? until.toISOString() : null,
     sparks,
-    purchases: purchases.map(view),
+    purchases: purchases.map((p) => view(p, titles)),
   };
 }
 
-export function view(p: PurchaseRow) {
+async function titlesOf(d: BillingDeps): Promise<Map<string, string>> {
+  return new Map((await d.catalogue.all()).map((p) => [p.id, p.title]));
+}
+
+export function view(p: PurchaseRow, titles: Map<string, string>) {
   return {
     id: p.id,
     productId: p.productId,
-    title: productOf(p.productId)?.title ?? p.productId,
+    title: titles.get(p.productId) ?? p.productId,
     amountPaise: p.amountPaise,
     status: p.status,
     createdAt: p.createdAt.toISOString(),
@@ -128,8 +197,8 @@ export async function createOrder(
 ) {
   if (!d.gateway.configured) throw new DomainError("PAYMENTS_NOT_SET_UP");
   if (user.isGuest || !user.email) throw new DomainError("GUEST_CANNOT_PAY");
-  const product = productOf(productId);
-  if (!product) throw new DomainError("VALIDATION_FAILED", { field: "productId" });
+  const product = await productOf(d, productId);
+  if (!product?.active) throw new DomainError("VALIDATION_FAILED", { field: "productId" });
   const now = d.clock.now();
   let order: { id: string };
   try {
@@ -158,7 +227,8 @@ export async function createOrder(
 async function grant(d: BillingDeps, row: PurchaseRow, paymentId: string, raw: unknown): Promise<boolean> {
   const now = d.clock.now();
   if (!(await d.store.markPaid(row.orderId, paymentId, now, raw))) return false;
-  const product = productOf(row.productId) as ProductDef;
+  const product = await productOf(d, row.productId);
+  if (!product) throw new DomainError("INTERNAL_ERROR", { reason: "product missing" });
   if (product.kind === "sparks") {
     await d.sparks.creditPurchase(row.userId, product.sparks ?? 0, row.orderId);
   } else {
@@ -222,7 +292,7 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
     await d.store.markFailed(orderId, { event: e.event, paymentId: payment?.id ?? null });
   } else if (e.event === "refund.processed" || e.event === "refund.created") {
     if (await d.store.markRefunded(orderId, d.clock.now(), { event: e.event })) {
-      const product = productOf(row.productId);
+      const product = await productOf(d, row.productId);
       if (product?.kind === "sparks") await d.sparks.reversePurchase(row.userId, product.sparks ?? 0, row.orderId);
       else await d.store.revokeBySource(row.orderId, d.clock.now());
       await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "billing.refunded", target: `order:${orderId}` });
@@ -233,6 +303,6 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
 
 export async function deskPayments(d: BillingDeps, f: { status: PurchaseStatus | null; limit: number }) {
   const now = d.clock.now();
-  const [rows, totals] = await Promise.all([d.store.recent(f), d.store.totals(new Date(now.getTime() - DAY_MS))]);
-  return { items: rows.map((r) => ({ ...view(r), userId: r.userId, email: r.email })), totals };
+  const [rows, totals, titles] = await Promise.all([d.store.recent(f), d.store.totals(new Date(now.getTime() - DAY_MS)), titlesOf(d)]);
+  return { items: rows.map((r) => ({ ...view(r, titles), userId: r.userId, email: r.email })), totals };
 }

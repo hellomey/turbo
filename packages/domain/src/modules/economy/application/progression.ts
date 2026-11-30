@@ -1,7 +1,7 @@
 import type { CheckInResult, LeaderboardOptIn, MyProgress, WeeklyLeaderboard, z } from "@heymey/contracts";
 import { DomainError } from "../../../shared/errors.js";
 import { assertGameReward, assertPointsReason, assertReferralReward } from "../domain/firewall.js";
-import { istDayKey, type Clock, type DomainEvent } from "../../../shared/index.js";
+import { istDayKey, type Clock, type DomainEvent, type SettingsPort } from "../../../shared/index.js";
 import {
   CHECK_IN_REWARD,
   STUDY_DAYS_FOR_TROPHY,
@@ -56,6 +56,7 @@ export interface ProgressionDeps {
   clock: Clock;
   people: PeoplePort;
   learning: LearningPort;
+  settings: SettingsPort;
 }
 
 const BOARD_SIZE = 50;
@@ -82,8 +83,12 @@ export async function getProgress(d: ProgressionDeps, userId: string): Promise<z
 
 export async function checkIn(d: ProgressionDeps, userId: string): Promise<z.infer<typeof CheckInResult>> {
   const at = d.clock.now();
-  const fresh = await d.repo.checkIn({ userId, day: istDayKey(at), xp: CHECK_IN_REWARD.xp, points: CHECK_IN_REWARD.points, at });
-  return fresh ? { awarded: { ...CHECK_IN_REWARD }, alreadyCheckedIn: false } : { awarded: { xp: 0, points: 0 }, alreadyCheckedIn: true };
+  const [xp, points] = await Promise.all([
+    d.settings.int("economy.check_in_xp", CHECK_IN_REWARD.xp),
+    d.settings.int("economy.check_in_points", CHECK_IN_REWARD.points),
+  ]);
+  const fresh = await d.repo.checkIn({ userId, day: istDayKey(at), xp, points, at });
+  return fresh ? { awarded: { xp, points }, alreadyCheckedIn: false } : { awarded: { xp: 0, points: 0 }, alreadyCheckedIn: true };
 }
 
 export async function awardTrophy(d: ProgressionDeps, userId: string, code: TrophyCode): Promise<boolean> {

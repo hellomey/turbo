@@ -334,13 +334,20 @@ describe("Sunday Report (invariants 7, 8)", () => {
       { examCode: "tnpsc-group-4", score: 1, max: 2, startedAt: "2026-10-30T04:30:00.000Z" },
     ] });
     const first = await api.buildSundayReports(async (userId) => void pushed.push(userId));
-    expect(first).toEqual({ weekStart: "2026-11-02", users: 3, created: 2, existing: 0, failed: 1 });
+    expect(first).toEqual({ weekStart: "2026-11-02", users: 3, created: 2, existing: 0, failed: 1, done: true });
     const again = await api.buildSundayReports(async (userId) => void pushed.push(userId));
-    expect(again).toEqual({ weekStart: "2026-11-02", users: 3, created: 0, existing: 2, failed: 1 });
+    expect(again).toEqual({ weekStart: "2026-11-02", users: 3, created: 0, existing: 2, failed: 1, done: true });
     expect(pushed).toEqual([U, "0199f5a0-0000-7000-8000-00000000a003"]);
     const mine = repo.reports.find((r) => r.userId === U);
     expect(mine?.tier).toBe("full");
     expect(mine?.body).toMatchObject({ lampsLit: 4, steadyEarned: 3, goldEarned: 1, relit: 2, questionsAnswered: 40, accuracyPct: 75, mocksTaken: 1, studyMinutes: 95 });
+  });
+
+  it("stops after a budget of new reports so one job call stays short; the next call carries on", async () => {
+    const { api } = world({ activeUsers: [U, OTHER] });
+    expect(await api.buildSundayReports(undefined, { maxCreated: 1 })).toMatchObject({ created: 1, done: false });
+    expect(await api.buildSundayReports(undefined, { maxCreated: 1 })).toMatchObject({ created: 1, existing: 1, done: false });
+    expect(await api.buildSundayReports(undefined, { maxCreated: 1 })).toMatchObject({ created: 0, existing: 2, done: true });
   });
 
   it("list (owner, newest first, cursor) and get (owner only, SundayReport shape)", async () => {

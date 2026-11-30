@@ -1,4 +1,5 @@
 import { DomainError } from "../../../shared/errors.js";
+import type { SettingsPort } from "../../../shared/settings.js";
 
 /**
  * The learners' feed (plan v2 §4 Today): For you and Mates. Real posts by real learners only, display names only.
@@ -92,6 +93,7 @@ export interface FeedDeps {
     }): Promise<{ caseId: string; isNew: boolean }>;
   };
   now: () => Date;
+  settings: SettingsPort;
 }
 
 const MAX_POST = 1500;
@@ -196,7 +198,7 @@ export async function feed(d: FeedDeps, viewer: string, q: { tab: "for_you" | "m
 
 export async function createPost(d: FeedDeps, userId: string, input: { kind: string; body: string }) {
   if (!(USER_POST_KINDS as readonly string[]).includes(input.kind)) throw new DomainError("VALIDATION_FAILED", { field: "kind" });
-  check(input.body, MAX_POST);
+  check(input.body, await d.settings.int("feed.post_max_length", MAX_POST));
   await assertCanPost(d, userId);
   const row = await d.store.create({
     authorId: userId,
@@ -316,7 +318,7 @@ export async function comments(d: FeedDeps, viewer: string, postId: string, q: {
 
 export async function addComment(d: FeedDeps, userId: string, postId: string, body: string) {
   await visible(d, postId);
-  check(body, MAX_COMMENT);
+  check(body, await d.settings.int("feed.comment_max_length", MAX_COMMENT));
   await assertCanPost(d, userId);
   const c = await d.store.addComment({ postId, authorId: userId, body: body.trim(), createdAt: d.now() });
   const people = await d.people.people([userId]);

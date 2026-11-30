@@ -46,4 +46,16 @@ export class PrismaReferralStore implements ReferralStore {
   async update(id: string, patch: Partial<Pick<ReferralRow, "qualifiedAt" | "inviteeRewardedAt" | "referrerRewardedAt" | "referrerRewardMonth">>) {
     await this.prisma.referral.update({ where: { id }, data: patch });
   }
+
+  async unsettled(since: Date, afterId: string | null, limit: number) {
+    return this.prisma.referral.findMany({
+      where: {
+        claimedAt: { gte: since },
+        OR: [{ inviteeRewardedAt: null }, { referrerRewardedAt: null }],
+        ...(afterId ? { id: { gt: afterId } } : {}),
+      },
+      orderBy: { id: "asc" },
+      take: limit,
+    });
+  }
 }
