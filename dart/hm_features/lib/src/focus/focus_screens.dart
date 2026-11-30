@@ -1,6 +1,7 @@
 // Study Timer (BOLT-0134): focus sessions with Pomodoro or stopwatch, app blocking on Android, subject stats,
 // a daily planner, exam countdowns, and squad accountability.
 import 'dart:async';
+import '../tracks/application/tracks_provider.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,13 +25,6 @@ const focusSubjects = [
   'English',
   'Current Affairs',
 ];
-
-const _examNames = {
-  'tnpsc-group-4': 'Group 4',
-  'tnpsc-group-2': 'Group 2',
-  'tnpsc-group-2a': 'Group 2A',
-  'tnpsc-group-1': 'Group 1',
-};
 
 final focusStatsProvider = FutureProvider.autoDispose
     .family<Map<String, dynamic>, String>(
@@ -274,7 +268,7 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
                 for (final e in exams.take(2))
                   HmBentoTile(
                     eyebrow:
-                        '${_examNames[e['examCode']] ?? e['examCode']}${e['isMain'] == true ? '' : ' (other)'}',
+                        '${examName(e['examCode'])}${e['isMain'] == true ? '' : ' (other)'}',
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

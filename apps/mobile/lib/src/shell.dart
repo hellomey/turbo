@@ -59,6 +59,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     Future.microtask(() {
       if (!mounted) return;
       ref.read(syncStatusProvider.notifier).start();
+      // Exam names everywhere come from the catalogue (plan v2 Phase 3).
+      ref.read(tracksProvider.future).ignore();
       // Push token (BOLT-0018): a no-op until Firebase is set up (U-notifications, D-…-33).
       unawaited(ref.read(pushRegistrarProvider).registerIfAvailable());
     });

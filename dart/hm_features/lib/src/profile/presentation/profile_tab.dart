@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
+import '../../tracks/application/tracks_provider.dart';
 
 import '../../common/ports.dart';
 import '../../progress/application/progress_controller.dart';
@@ -129,12 +130,7 @@ class ProfileTab extends ConsumerWidget {
         final name = (user.nickname ?? '').trim().isNotEmpty
             ? user.nickname!.trim()
             : (user.isGuest ? 'Guest' : 'Add your name');
-        final examName = switch (exam) {
-          'tnpsc-group-4' => 'Group 4',
-          'tnpsc-group-2' || 'tnpsc-group-2a' => 'Group 2/2A',
-          'tnpsc-group-1' => 'Group 1',
-          _ => null,
-        };
+        final examTitle = exam == null ? null : examName(exam);
         final header = HmCard(
           key: const Key('profile-header'),
           child: Row(
@@ -160,7 +156,7 @@ class ProfileTab extends ConsumerWidget {
                     ),
                     Text(
                       [
-                        ?examName,
+                        ?examTitle,
                         if (progress != null) 'Level ${progress.level}',
                       ].join(' · '),
                       style: text.bodyLarge,

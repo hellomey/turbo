@@ -1,5 +1,6 @@
 // Squads (BOLT-0133): find a squad near you or for your exam, join, chat, see who is studying, nudge, rank.
 import 'dart:async';
+import '../../tracks/application/tracks_provider.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,7 +58,7 @@ const squadExamNames = {
   'tnpsc-group-1': 'Group 1',
 };
 
-String _examName(Object? code) => squadExamNames['$code'] ?? '$code';
+String _examName(Object? code) => examName(code);
 
 String errorText(Object e) {
   if (e is HmApiException && e.details['reason'] is String) {
@@ -606,7 +607,7 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
       final d = await api.myDistrict();
       if (!mounted) return;
       setState(() {
-        if (squadExamNames.containsKey(exams.mainCode)) _exam = exams.mainCode!;
+        if (exams.mainCode != null) _exam = exams.mainCode!;
         _district = d;
         _loaded = true;
       });
@@ -678,16 +679,23 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
                   maxLines: 3,
                   decoration: const InputDecoration(
                     labelText: 'What is it about? (optional)',
-                    hintText: 'Daily Group 4 mocks, 6 am',
+                    hintText: 'Daily mocks at 6 am',
                   ),
                 ),
                 DropdownButtonFormField<String>(
                   initialValue: _exam,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Exam'),
+                  // Plan v2: any exam in the catalogue; mine stays selected even before the list loads.
                   items: [
-                    for (final e in squadExamNames.entries)
-                      DropdownMenuItem(value: e.key, child: Text(e.value)),
+                    for (final code in {
+                      _exam,
+                      ...?ref.watch(tracksProvider).value?.map((t) => t.code),
+                    })
+                      DropdownMenuItem(
+                        value: code,
+                        child: Text(examName(code)),
+                      ),
                   ],
                   onChanged: (v) => setState(() => _exam = v ?? _exam),
                 ),
