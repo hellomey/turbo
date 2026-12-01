@@ -86,7 +86,7 @@ class PyqVaultBody extends StatelessWidget {
           child: HmBentoHero(
             key: Key('pyq-hero'),
             eyebrow: 'Past papers',
-            title: 'Real past-paper questions',
+            title: 'Real TNPSC questions',
             message: 'Each one shows its paper and question number.',
             pic: HmPic.chest,
             picSize: 120,
