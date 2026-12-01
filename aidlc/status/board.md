@@ -69,6 +69,7 @@ States: `todo`, `doing`, `review`, `blocked`, `done`. Depends lists bolts that m
 | BOLT-0110 | Bauhaus theme as the default (founder decision 2026-11-27): tokens, widgets, 32 hand-written SVGs with `HmArt`, bento Today/Study Map/Plan/Readiness/Profile, lesson reader, practice feedback motion, Beta chip | 0037 | Vizhi | Nov 28 | review | Goldens need regenerating on Linux CI |
 | BOLT-0111 | Story onboarding "The Lamplighter", Expo Challenge (`/expo`) with timer, lamp finale and "Collect your sticker", beta line (part of 0040) | Thoon expo API | Vizhi | Nov 28 | review | API built in parallel by Thoon |
 | R21-10 | Release 2.1 item 10: Focus blocking with real app icons and categories (Social, Games, Video, Shopping, Chat, Other); `DistractingApp` list with `GET /v1/focus/distracting-apps`, Desk "Distracting apps" editor (audited), Android icons and categories over the focus channel | - | Vizhi, Kaaval | Dec 1 | review (r21/focus) | Linux goldens generated in Docker; confirm on CI |
+| R22-01 | App guidance: How HeyMey works guided flow (re-openable in Settings > Help), coach marks for Plan, Create and Profile, progressive disclosure on Today and My Plan, no dead ends on Alerts and Readiness | - | Vizhi | Dec 1 | review (r22/app-guidance) | Server-side "seen" flag needs a contract field; Linux goldens generated in Docker |
 
 ### Vilaiyattu (games)
 

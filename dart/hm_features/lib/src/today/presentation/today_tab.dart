@@ -274,6 +274,8 @@ class TodayBody extends StatelessWidget {
           ),
         ),
       ],
+      // One next action first (the hero), then what needs doing now. Everything else waits under
+      // "More for today" so the screen is not a long flat list.
       if (live && !calm) ...[
         gap,
         enter(
@@ -281,42 +283,33 @@ class TodayBody extends StatelessWidget {
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        children: [
-                          const CheckInTile(),
-                          const SizedBox(height: HmSpace.lg),
-                          RecallTile(
-                            count: t?.relightCount ?? 0,
-                            minutes: t?.relightMinutes,
-                            onOpen: onOpenRelight,
-                          ),
-                        ],
+                    if (t != null && t.relightCount > 0) ...[
+                      Expanded(
+                        child: RecallTile(
+                          count: t.relightCount,
+                          minutes: t.relightMinutes,
+                          onOpen: onOpenRelight,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: HmSpace.lg),
+                      const SizedBox(width: HmSpace.lg),
+                    ],
                     Expanded(child: ReadinessTile(onOpen: onOpenReadiness)),
                   ],
                 )
               : Column(
                   children: [
-                    const CheckInTile(),
-                    gap,
-                    RecallTile(
-                      count: t?.relightCount ?? 0,
-                      minutes: t?.relightMinutes,
-                      onOpen: onOpenRelight,
-                    ),
-                    gap,
+                    if (t != null && t.relightCount > 0) ...[
+                      RecallTile(
+                        count: t.relightCount,
+                        minutes: t.relightMinutes,
+                        onOpen: onOpenRelight,
+                      ),
+                      gap,
+                    ],
                     ReadinessTile(onOpen: onOpenReadiness),
                   ],
                 ),
         ),
-        // The daily chest and weekly goals take no space until they have something real to show.
-        const ChestCard(),
-        gap,
-        enter(AlertTile(onOpen: onOpenAlerts)),
-        if (onStartItem != null) const WeeklyGoalsCard(),
       ] else if (t != null && t.relightCount > 0 && onOpenRelight != null) ...[
         gap,
         enter(
@@ -327,31 +320,52 @@ class TodayBody extends StatelessWidget {
           ),
         ),
       ],
-      if (t != null &&
-          (t.welcomeBack != null || (stretch != null && !calm))) ...[
-        gap,
-        enter(_notes(context, t, stretch)),
-      ],
       gap,
-      enter(HmBentoGrid(children: _links(context))),
-      if (!calm &&
-          t != null &&
-          onStartPocket != null &&
-          t.pocketSessions.isNotEmpty) ...[
-        gap,
-        enter(_pocket(context, t)),
-      ],
-      // The rank lives in the side sheet once the feed is on (plan v2): Today stays short.
-      if (!calm && t != null && topBar == null) ...[
-        gap,
-        enter(
-          HmBentoTile(
-            span: 2,
-            eyebrow: 'Your rank',
-            child: RankBar(rank: t.rank),
+      enter(
+        HmMoreSection(
+          key: const Key('today-more'),
+          title: 'More for today',
+          summary: calm
+              ? 'Shortcuts and papers'
+              : 'Check-in, alerts, goals and shortcuts',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (live && !calm) ...[
+                const CheckInTile(),
+                // The daily chest and weekly goals take no space until they have something real to show.
+                const ChestCard(),
+                gap,
+                AlertTile(onOpen: onOpenAlerts),
+                if (onStartItem != null) const WeeklyGoalsCard(),
+                gap,
+              ],
+              if (t != null &&
+                  (t.welcomeBack != null || (stretch != null && !calm))) ...[
+                _notes(context, t, stretch),
+                gap,
+              ],
+              HmBentoGrid(children: _links(context)),
+              if (!calm &&
+                  t != null &&
+                  onStartPocket != null &&
+                  t.pocketSessions.isNotEmpty) ...[
+                gap,
+                _pocket(context, t),
+              ],
+              // The rank lives in the side sheet once the feed is on (plan v2): Today stays short.
+              if (!calm && t != null && topBar == null) ...[
+                gap,
+                HmBentoTile(
+                  span: 2,
+                  eyebrow: 'Your rank',
+                  child: RankBar(rank: t.rank),
+                ),
+              ],
+            ],
           ),
         ),
-      ],
+      ),
     ];
     if (topBar != null) {
       return Align(
