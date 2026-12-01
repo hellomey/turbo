@@ -53,14 +53,14 @@ class RoomsScreen extends ConsumerWidget {
     String? roomId,
     String? code,
   }) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final r = await ref
           .read(hmApiProvider)
           .joinRoom(roomId: roomId, inviteCode: code);
       if (context.mounted) await _open(context, ref, r);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(errorText(e))));
+      messenger.show(errorText(e), kind: HmToastKind.error);
     }
   }
 
@@ -270,7 +270,7 @@ class _StartRoomSheetState extends ConsumerState<StartRoomSheet> {
 
   Future<void> _go() async {
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final r = await ref
           .read(hmApiProvider)
@@ -281,7 +281,7 @@ class _StartRoomSheetState extends ConsumerState<StartRoomSheet> {
           );
       if (mounted) Navigator.of(context).pop(r);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(errorText(e))));
+      messenger.show(errorText(e), kind: HmToastKind.error);
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -502,18 +502,14 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   }
 
   Future<void> _guard(Future<void> Function() f) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await f();
     } on Object catch (e) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            e is HmApiException
-                ? errorText(e)
-                : 'Your phone did not allow this. You can allow it in Settings.',
-          ),
-        ),
+      messenger.show(
+        e is HmApiException
+            ? errorText(e)
+            : 'Your phone did not allow this. You can allow it in Settings.',
       );
     }
   }
@@ -547,11 +543,9 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
       () => ref.read(hmApiProvider).reportRoom(widget.roomId, reason),
     );
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Thanks. A moderator will look at this room.'),
-        ),
-      );
+      HmToast.of(
+        context,
+      ).success('Thanks. A moderator will look at this room.');
       nav.pop();
     }
   }

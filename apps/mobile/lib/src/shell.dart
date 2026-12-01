@@ -141,7 +141,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           onInstitute: () => context.push('/institute'),
           onTrophies: () => context.push('/leaderboard'),
           onRankings: () => context.push('/rankings'),
-          onSettings: () => context.push('/profile'),
+          onSettings: () => context.push('/settings'),
           onNotifications: () => context.push('/alert-settings'),
           onHelp: () => context.push('/help'),
           onLogout: () => ref.read(meProvider.notifier).logout(),

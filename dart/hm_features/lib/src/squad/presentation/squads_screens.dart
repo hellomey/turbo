@@ -1,5 +1,6 @@
 // Squads (BOLT-0133): find a squad near you or for your exam, join, chat, see who is studying, nudge, rank.
 import 'dart:async';
+import '../../common/feedback.dart';
 import '../../tracks/application/tracks_provider.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -124,13 +125,13 @@ class _SquadsHomeState extends ConsumerState<SquadsHome> {
   }
 
   Future<void> _join(String id) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final s = await ref.read(hmApiProvider).joinSquad(squadId: id);
       _refresh();
       widget.onOpenSquad('${s['id']}');
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(errorText(e))));
+      messenger.show(errorText(e), kind: HmToastKind.error);
     }
   }
 
@@ -140,13 +141,13 @@ class _SquadsHomeState extends ConsumerState<SquadsHome> {
       builder: (_) => const _CodeDialog(),
     );
     if (code == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final s = await ref.read(hmApiProvider).joinSquad(inviteCode: code);
       _refresh();
       widget.onOpenSquad('${s['id']}');
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(errorText(e))));
+      messenger.show(errorText(e), kind: HmToastKind.error);
     }
   }
 
@@ -937,7 +938,7 @@ class _SquadChatState extends ConsumerState<SquadChat> {
     final body = _input.text.trim();
     if (body.isEmpty || _sending) return;
     setState(() => _sending = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final m = await ref
           .read(hmApiProvider)
@@ -950,7 +951,7 @@ class _SquadChatState extends ConsumerState<SquadChat> {
       }
       _toBottom();
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(errorText(e))));
+      messenger.show(errorText(e), kind: HmToastKind.error);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -983,14 +984,12 @@ class _SquadChatState extends ConsumerState<SquadChat> {
       ),
     );
     if (reason == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref.read(hmApiProvider).reportSquadMessage('${m['id']}', reason);
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Thanks. A moderator will look at it.')),
-      );
+      messenger.success('Thanks. A moderator will look at it.');
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+      messenger.failure(e);
     }
   }
 
@@ -1130,14 +1129,12 @@ class _Members extends ConsumerWidget {
     WidgetRef ref,
     Map<dynamic, dynamic> m,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref.read(hmApiProvider).nudgeSquadMate(id, '${m['userId']}');
-      messenger.showSnackBar(
-        SnackBar(content: Text('Nudge sent to ${m['displayName']}.')),
-      );
+      messenger.success('Nudge sent to ${m['displayName']}.');
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(errorText(e))));
+      messenger.show(errorText(e), kind: HmToastKind.error);
     }
   }
 

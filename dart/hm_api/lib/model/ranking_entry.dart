@@ -16,6 +16,8 @@ class RankingEntry {
     required this.rank,
     required this.displayName,
     required this.avatarId,
+    this.avatarSeed,
+    this.avatarStyle,
     required this.value,
     required this.isMe,
   });
@@ -26,6 +28,10 @@ class RankingEntry {
 
   int? avatarId;
 
+  String? avatarSeed;
+
+  String? avatarStyle;
+
   int value;
 
   bool isMe;
@@ -35,6 +41,8 @@ class RankingEntry {
     other.rank == rank &&
     other.displayName == displayName &&
     other.avatarId == avatarId &&
+    other.avatarSeed == avatarSeed &&
+    other.avatarStyle == avatarStyle &&
     other.value == value &&
     other.isMe == isMe;
 
@@ -44,11 +52,13 @@ class RankingEntry {
     (rank.hashCode) +
     (displayName.hashCode) +
     (avatarId == null ? 0 : avatarId!.hashCode) +
+    (avatarSeed == null ? 0 : avatarSeed!.hashCode) +
+    (avatarStyle == null ? 0 : avatarStyle!.hashCode) +
     (value.hashCode) +
     (isMe.hashCode);
 
   @override
-  String toString() => 'RankingEntry[rank=$rank, displayName=$displayName, avatarId=$avatarId, value=$value, isMe=$isMe]';
+  String toString() => 'RankingEntry[rank=$rank, displayName=$displayName, avatarId=$avatarId, avatarSeed=$avatarSeed, avatarStyle=$avatarStyle, value=$value, isMe=$isMe]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -58,6 +68,16 @@ class RankingEntry {
       json[r'avatarId'] = this.avatarId;
     } else {
       json[r'avatarId'] = null;
+    }
+    if (this.avatarSeed != null) {
+      json[r'avatarSeed'] = this.avatarSeed;
+    } else {
+      json[r'avatarSeed'] = null;
+    }
+    if (this.avatarStyle != null) {
+      json[r'avatarStyle'] = this.avatarStyle;
+    } else {
+      json[r'avatarStyle'] = null;
     }
       json[r'value'] = this.value;
       json[r'isMe'] = this.isMe;
@@ -90,6 +110,8 @@ class RankingEntry {
         rank: mapValueOfType<int>(json, r'rank')!,
         displayName: mapValueOfType<String>(json, r'displayName')!,
         avatarId: mapValueOfType<int>(json, r'avatarId'),
+        avatarSeed: mapValueOfType<String>(json, r'avatarSeed'),
+        avatarStyle: mapValueOfType<String>(json, r'avatarStyle'),
         value: mapValueOfType<int>(json, r'value')!,
         isMe: mapValueOfType<bool>(json, r'isMe')!,
       );

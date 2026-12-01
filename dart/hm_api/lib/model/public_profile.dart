@@ -16,6 +16,8 @@ class PublicProfile {
     required this.id,
     required this.displayName,
     required this.avatarId,
+    this.avatarSeed,
+    this.avatarStyle,
     required this.trackCode,
     required this.followers,
     required this.following,
@@ -30,6 +32,10 @@ class PublicProfile {
   String displayName;
 
   int? avatarId;
+
+  String? avatarSeed;
+
+  String? avatarStyle;
 
   String? trackCode;
 
@@ -50,6 +56,8 @@ class PublicProfile {
     other.id == id &&
     other.displayName == displayName &&
     other.avatarId == avatarId &&
+    other.avatarSeed == avatarSeed &&
+    other.avatarStyle == avatarStyle &&
     other.trackCode == trackCode &&
     other.followers == followers &&
     other.following == following &&
@@ -64,6 +72,8 @@ class PublicProfile {
     (id.hashCode) +
     (displayName.hashCode) +
     (avatarId == null ? 0 : avatarId!.hashCode) +
+    (avatarSeed == null ? 0 : avatarSeed!.hashCode) +
+    (avatarStyle == null ? 0 : avatarStyle!.hashCode) +
     (trackCode == null ? 0 : trackCode!.hashCode) +
     (followers.hashCode) +
     (following.hashCode) +
@@ -73,7 +83,7 @@ class PublicProfile {
     (recentPosts.hashCode);
 
   @override
-  String toString() => 'PublicProfile[id=$id, displayName=$displayName, avatarId=$avatarId, trackCode=$trackCode, followers=$followers, following=$following, posts=$posts, followedByMe=$followedByMe, isMe=$isMe, recentPosts=$recentPosts]';
+  String toString() => 'PublicProfile[id=$id, displayName=$displayName, avatarId=$avatarId, avatarSeed=$avatarSeed, avatarStyle=$avatarStyle, trackCode=$trackCode, followers=$followers, following=$following, posts=$posts, followedByMe=$followedByMe, isMe=$isMe, recentPosts=$recentPosts]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -83,6 +93,16 @@ class PublicProfile {
       json[r'avatarId'] = this.avatarId;
     } else {
       json[r'avatarId'] = null;
+    }
+    if (this.avatarSeed != null) {
+      json[r'avatarSeed'] = this.avatarSeed;
+    } else {
+      json[r'avatarSeed'] = null;
+    }
+    if (this.avatarStyle != null) {
+      json[r'avatarStyle'] = this.avatarStyle;
+    } else {
+      json[r'avatarStyle'] = null;
     }
     if (this.trackCode != null) {
       json[r'trackCode'] = this.trackCode;
@@ -128,6 +148,8 @@ class PublicProfile {
         id: mapValueOfType<String>(json, r'id')!,
         displayName: mapValueOfType<String>(json, r'displayName')!,
         avatarId: mapValueOfType<int>(json, r'avatarId'),
+        avatarSeed: mapValueOfType<String>(json, r'avatarSeed'),
+        avatarStyle: mapValueOfType<String>(json, r'avatarStyle'),
         trackCode: mapValueOfType<String>(json, r'trackCode'),
         followers: mapValueOfType<int>(json, r'followers')!,
         following: mapValueOfType<int>(json, r'following')!,

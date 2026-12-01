@@ -293,8 +293,52 @@ class FakeProfileRepository implements ProfileRepository {
     );
   }
 
+  MeInfo _copy({
+    String? avatarSeed,
+    String? avatarStyle,
+    bool? hideFromLeaderboards,
+    bool? liteMode,
+    bool clearLite = false,
+  }) => MeInfo(
+    id: user.id,
+    email: user.email,
+    isGuest: user.isGuest,
+    calmMode: user.calmMode,
+    roles: user.roles,
+    nickname: user.nickname,
+    avatarId: user.avatarId,
+    avatarSeed: avatarSeed ?? user.avatarSeed,
+    avatarStyle: avatarStyle ?? user.avatarStyle,
+    hideFromLeaderboards: hideFromLeaderboards ?? user.hideFromLeaderboards,
+    liteMode: clearLite ? null : (liteMode ?? user.liteMode),
+    isMinor: user.isMinor,
+    createdAt: user.createdAt,
+  );
+
+  @override
+  Future<MeInfo> setAvatarSeed(String seed, String style) async {
+    calls.add('avatarSeed:$seed:$style');
+    return user = _copy(avatarSeed: seed, avatarStyle: style);
+  }
+
+  @override
+  Future<MeInfo> setHideFromLeaderboards(bool hide) async {
+    calls.add('hideBoards:$hide');
+    return user = _copy(hideFromLeaderboards: hide);
+  }
+
+  @override
+  Future<MeInfo> setLiteMode(bool? on) async {
+    calls.add('lite:$on');
+    return user = _copy(liteMode: on, clearLite: on == null);
+  }
+
+  /// Set to make the next Calm Mode save fail.
+  Object? failCalm;
+
   @override
   Future<MeInfo> setCalmMode(bool on) async {
+    if (failCalm case final e?) throw e;
     calls.add('calm:$on');
     return user = MeInfo(
       id: user.id,
