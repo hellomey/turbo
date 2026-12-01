@@ -25,27 +25,24 @@ class ModDecideBody {
   String? internalNote;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ModDecideBody &&
-          other.action == action &&
-          other.reasonShown == reasonShown &&
-          other.internalNote == internalNote;
+  bool operator ==(Object other) => identical(this, other) || other is ModDecideBody &&
+    other.action == action &&
+    other.reasonShown == reasonShown &&
+    other.internalNote == internalNote;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (action.hashCode) +
-      (reasonShown == null ? 0 : reasonShown!.hashCode) +
-      (internalNote == null ? 0 : internalNote!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (action.hashCode) +
+    (reasonShown == null ? 0 : reasonShown!.hashCode) +
+    (internalNote == null ? 0 : internalNote!.hashCode);
 
   @override
-  String toString() =>
-      'ModDecideBody[action=$action, reasonShown=$reasonShown, internalNote=$internalNote]';
+  String toString() => 'ModDecideBody[action=$action, reasonShown=$reasonShown, internalNote=$internalNote]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'action'] = this.action;
+      json[r'action'] = this.action;
     if (this.reasonShown != null) {
       json[r'reasonShown'] = this.reasonShown;
     } else {
@@ -72,11 +69,9 @@ class ModDecideBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ModDecideBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ModDecideBody[$key]" is missing from JSON.');
         });
-        assert(json[r'action'] != null,
-            'Required key "ModDecideBody[action]" has a null value in JSON.');
+        assert(json[r'action'] != null, 'Required key "ModDecideBody[action]" has a null value in JSON.');
         return true;
       }());
 
@@ -89,10 +84,7 @@ class ModDecideBody {
     return null;
   }
 
-  static List<ModDecideBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ModDecideBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ModDecideBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -120,19 +112,13 @@ class ModDecideBody {
   }
 
   // maps a json object with a list of ModDecideBody-objects as value to a dart map
-  static Map<String, List<ModDecideBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ModDecideBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ModDecideBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModDecideBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ModDecideBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -143,3 +129,4 @@ class ModDecideBody {
     'action',
   };
 }
+

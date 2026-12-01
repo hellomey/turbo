@@ -80,66 +80,63 @@ class DeskCosmeticItem {
   int owners;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskCosmeticItem &&
-          other.key == key &&
-          other.kind == kind &&
-          other.name == name &&
-          other.description == description &&
-          other.rarity == rarity &&
-          other.unlockRule == unlockRule &&
-          other.pricePoints == pricePoints &&
-          other.priceSparks == priceSparks &&
-          other.minLevel == minLevel &&
-          other.trophyCode == trophyCode &&
-          other.seasonTag == seasonTag &&
-          other.collection == collection &&
-          other.artworkUrl == artworkUrl &&
-          other.bundledAsset == bundledAsset &&
-          _deepEquality.equals(other.palette, palette) &&
-          other.sortOrder == sortOrder &&
-          other.active == active &&
-          other.updatedBy == updatedBy &&
-          other.updatedAt == updatedAt &&
-          other.owners == owners;
+  bool operator ==(Object other) => identical(this, other) || other is DeskCosmeticItem &&
+    other.key == key &&
+    other.kind == kind &&
+    other.name == name &&
+    other.description == description &&
+    other.rarity == rarity &&
+    other.unlockRule == unlockRule &&
+    other.pricePoints == pricePoints &&
+    other.priceSparks == priceSparks &&
+    other.minLevel == minLevel &&
+    other.trophyCode == trophyCode &&
+    other.seasonTag == seasonTag &&
+    other.collection == collection &&
+    other.artworkUrl == artworkUrl &&
+    other.bundledAsset == bundledAsset &&
+    _deepEquality.equals(other.palette, palette) &&
+    other.sortOrder == sortOrder &&
+    other.active == active &&
+    other.updatedBy == updatedBy &&
+    other.updatedAt == updatedAt &&
+    other.owners == owners;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (key.hashCode) +
-      (kind.hashCode) +
-      (name.hashCode) +
-      (description.hashCode) +
-      (rarity.hashCode) +
-      (unlockRule.hashCode) +
-      (pricePoints == null ? 0 : pricePoints!.hashCode) +
-      (priceSparks == null ? 0 : priceSparks!.hashCode) +
-      (minLevel == null ? 0 : minLevel!.hashCode) +
-      (trophyCode == null ? 0 : trophyCode!.hashCode) +
-      (seasonTag == null ? 0 : seasonTag!.hashCode) +
-      (collection == null ? 0 : collection!.hashCode) +
-      (artworkUrl == null ? 0 : artworkUrl!.hashCode) +
-      (bundledAsset == null ? 0 : bundledAsset!.hashCode) +
-      (palette.hashCode) +
-      (sortOrder.hashCode) +
-      (active.hashCode) +
-      (updatedBy == null ? 0 : updatedBy!.hashCode) +
-      (updatedAt.hashCode) +
-      (owners.hashCode);
+    // ignore: unnecessary_parenthesis
+    (key.hashCode) +
+    (kind.hashCode) +
+    (name.hashCode) +
+    (description.hashCode) +
+    (rarity.hashCode) +
+    (unlockRule.hashCode) +
+    (pricePoints == null ? 0 : pricePoints!.hashCode) +
+    (priceSparks == null ? 0 : priceSparks!.hashCode) +
+    (minLevel == null ? 0 : minLevel!.hashCode) +
+    (trophyCode == null ? 0 : trophyCode!.hashCode) +
+    (seasonTag == null ? 0 : seasonTag!.hashCode) +
+    (collection == null ? 0 : collection!.hashCode) +
+    (artworkUrl == null ? 0 : artworkUrl!.hashCode) +
+    (bundledAsset == null ? 0 : bundledAsset!.hashCode) +
+    (palette.hashCode) +
+    (sortOrder.hashCode) +
+    (active.hashCode) +
+    (updatedBy == null ? 0 : updatedBy!.hashCode) +
+    (updatedAt.hashCode) +
+    (owners.hashCode);
 
   @override
-  String toString() =>
-      'DeskCosmeticItem[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, bundledAsset=$bundledAsset, palette=$palette, sortOrder=$sortOrder, active=$active, updatedBy=$updatedBy, updatedAt=$updatedAt, owners=$owners]';
+  String toString() => 'DeskCosmeticItem[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, bundledAsset=$bundledAsset, palette=$palette, sortOrder=$sortOrder, active=$active, updatedBy=$updatedBy, updatedAt=$updatedAt, owners=$owners]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'key'] = this.key;
-    json[r'kind'] = this.kind;
-    json[r'name'] = this.name;
-    json[r'description'] = this.description;
-    json[r'rarity'] = this.rarity;
-    json[r'unlockRule'] = this.unlockRule;
+      json[r'key'] = this.key;
+      json[r'kind'] = this.kind;
+      json[r'name'] = this.name;
+      json[r'description'] = this.description;
+      json[r'rarity'] = this.rarity;
+      json[r'unlockRule'] = this.unlockRule;
     if (this.pricePoints != null) {
       json[r'pricePoints'] = this.pricePoints;
     } else {
@@ -180,16 +177,16 @@ class DeskCosmeticItem {
     } else {
       json[r'bundledAsset'] = null;
     }
-    json[r'palette'] = this.palette;
-    json[r'sortOrder'] = this.sortOrder;
-    json[r'active'] = this.active;
+      json[r'palette'] = this.palette;
+      json[r'sortOrder'] = this.sortOrder;
+      json[r'active'] = this.active;
     if (this.updatedBy != null) {
       json[r'updatedBy'] = this.updatedBy;
     } else {
       json[r'updatedBy'] = null;
     }
-    json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
-    json[r'owners'] = this.owners;
+      json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
+      json[r'owners'] = this.owners;
     return json;
   }
 
@@ -206,31 +203,19 @@ class DeskCosmeticItem {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskCosmeticItem[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskCosmeticItem[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null,
-            'Required key "DeskCosmeticItem[key]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "DeskCosmeticItem[kind]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "DeskCosmeticItem[name]" has a null value in JSON.');
-        assert(json[r'description'] != null,
-            'Required key "DeskCosmeticItem[description]" has a null value in JSON.');
-        assert(json[r'rarity'] != null,
-            'Required key "DeskCosmeticItem[rarity]" has a null value in JSON.');
-        assert(json[r'unlockRule'] != null,
-            'Required key "DeskCosmeticItem[unlockRule]" has a null value in JSON.');
-        assert(json[r'palette'] != null,
-            'Required key "DeskCosmeticItem[palette]" has a null value in JSON.');
-        assert(json[r'sortOrder'] != null,
-            'Required key "DeskCosmeticItem[sortOrder]" has a null value in JSON.');
-        assert(json[r'active'] != null,
-            'Required key "DeskCosmeticItem[active]" has a null value in JSON.');
-        assert(json[r'updatedAt'] != null,
-            'Required key "DeskCosmeticItem[updatedAt]" has a null value in JSON.');
-        assert(json[r'owners'] != null,
-            'Required key "DeskCosmeticItem[owners]" has a null value in JSON.');
+        assert(json[r'key'] != null, 'Required key "DeskCosmeticItem[key]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "DeskCosmeticItem[kind]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "DeskCosmeticItem[name]" has a null value in JSON.');
+        assert(json[r'description'] != null, 'Required key "DeskCosmeticItem[description]" has a null value in JSON.');
+        assert(json[r'rarity'] != null, 'Required key "DeskCosmeticItem[rarity]" has a null value in JSON.');
+        assert(json[r'unlockRule'] != null, 'Required key "DeskCosmeticItem[unlockRule]" has a null value in JSON.');
+        assert(json[r'palette'] != null, 'Required key "DeskCosmeticItem[palette]" has a null value in JSON.');
+        assert(json[r'sortOrder'] != null, 'Required key "DeskCosmeticItem[sortOrder]" has a null value in JSON.');
+        assert(json[r'active'] != null, 'Required key "DeskCosmeticItem[active]" has a null value in JSON.');
+        assert(json[r'updatedAt'] != null, 'Required key "DeskCosmeticItem[updatedAt]" has a null value in JSON.');
+        assert(json[r'owners'] != null, 'Required key "DeskCosmeticItem[owners]" has a null value in JSON.');
         return true;
       }());
 
@@ -250,9 +235,7 @@ class DeskCosmeticItem {
         artworkUrl: mapValueOfType<String>(json, r'artworkUrl'),
         bundledAsset: mapValueOfType<String>(json, r'bundledAsset'),
         palette: json[r'palette'] is Iterable
-            ? (json[r'palette'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'palette'] as Iterable).cast<String>().toList(growable: false)
             : const [],
         sortOrder: mapValueOfType<int>(json, r'sortOrder')!,
         active: mapValueOfType<bool>(json, r'active')!,
@@ -264,10 +247,7 @@ class DeskCosmeticItem {
     return null;
   }
 
-  static List<DeskCosmeticItem> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskCosmeticItem> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskCosmeticItem>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -295,19 +275,13 @@ class DeskCosmeticItem {
   }
 
   // maps a json object with a list of DeskCosmeticItem-objects as value to a dart map
-  static Map<String, List<DeskCosmeticItem>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskCosmeticItem>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskCosmeticItem>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskCosmeticItem.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskCosmeticItem.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -337,3 +311,4 @@ class DeskCosmeticItem {
     'owners',
   };
 }
+

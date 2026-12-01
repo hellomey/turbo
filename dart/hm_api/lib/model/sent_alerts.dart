@@ -19,21 +19,20 @@ class SentAlerts {
   List<SentAlert> items;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SentAlerts && _deepEquality.equals(other.items, items);
+  bool operator ==(Object other) => identical(this, other) || other is SentAlerts &&
+    _deepEquality.equals(other.items, items);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode);
 
   @override
   String toString() => 'SentAlerts[items=$items]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
+      json[r'items'] = this.items;
     return json;
   }
 
@@ -50,11 +49,9 @@ class SentAlerts {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SentAlerts[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SentAlerts[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "SentAlerts[items]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "SentAlerts[items]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class SentAlerts {
     return null;
   }
 
-  static List<SentAlerts> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SentAlerts> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SentAlerts>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class SentAlerts {
   }
 
   // maps a json object with a list of SentAlerts-objects as value to a dart map
-  static Map<String, List<SentAlerts>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SentAlerts>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SentAlerts>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SentAlerts.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SentAlerts.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class SentAlerts {
     'items',
   };
 }
+

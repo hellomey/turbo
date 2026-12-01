@@ -19,21 +19,20 @@ class NudgeBody {
   String toUserId;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is NudgeBody && other.toUserId == toUserId;
+  bool operator ==(Object other) => identical(this, other) || other is NudgeBody &&
+    other.toUserId == toUserId;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (toUserId.hashCode);
+    // ignore: unnecessary_parenthesis
+    (toUserId.hashCode);
 
   @override
   String toString() => 'NudgeBody[toUserId=$toUserId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'toUserId'] = this.toUserId;
+      json[r'toUserId'] = this.toUserId;
     return json;
   }
 
@@ -50,11 +49,9 @@ class NudgeBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "NudgeBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "NudgeBody[$key]" is missing from JSON.');
         });
-        assert(json[r'toUserId'] != null,
-            'Required key "NudgeBody[toUserId]" has a null value in JSON.');
+        assert(json[r'toUserId'] != null, 'Required key "NudgeBody[toUserId]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class NudgeBody {
     return null;
   }
 
-  static List<NudgeBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<NudgeBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <NudgeBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class NudgeBody {
   }
 
   // maps a json object with a list of NudgeBody-objects as value to a dart map
-  static Map<String, List<NudgeBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<NudgeBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<NudgeBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = NudgeBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = NudgeBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class NudgeBody {
     'toUserId',
   };
 }
+

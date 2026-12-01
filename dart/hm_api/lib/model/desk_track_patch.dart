@@ -62,33 +62,30 @@ class DeskTrackPatch {
   bool? verified;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskTrackPatch &&
-          other.status == status &&
-          other.fullPrep == fullPrep &&
-          other.patternMode == patternMode &&
-          other.patternQuestions == patternQuestions &&
-          other.patternMinutes == patternMinutes &&
-          other.negativeMarking == negativeMarking &&
-          other.notificationUrl == notificationUrl &&
-          other.verified == verified;
+  bool operator ==(Object other) => identical(this, other) || other is DeskTrackPatch &&
+    other.status == status &&
+    other.fullPrep == fullPrep &&
+    other.patternMode == patternMode &&
+    other.patternQuestions == patternQuestions &&
+    other.patternMinutes == patternMinutes &&
+    other.negativeMarking == negativeMarking &&
+    other.notificationUrl == notificationUrl &&
+    other.verified == verified;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (status == null ? 0 : status!.hashCode) +
-      (fullPrep == null ? 0 : fullPrep!.hashCode) +
-      (patternMode == null ? 0 : patternMode!.hashCode) +
-      (patternQuestions == null ? 0 : patternQuestions!.hashCode) +
-      (patternMinutes == null ? 0 : patternMinutes!.hashCode) +
-      (negativeMarking == null ? 0 : negativeMarking!.hashCode) +
-      (notificationUrl == null ? 0 : notificationUrl!.hashCode) +
-      (verified == null ? 0 : verified!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (status == null ? 0 : status!.hashCode) +
+    (fullPrep == null ? 0 : fullPrep!.hashCode) +
+    (patternMode == null ? 0 : patternMode!.hashCode) +
+    (patternQuestions == null ? 0 : patternQuestions!.hashCode) +
+    (patternMinutes == null ? 0 : patternMinutes!.hashCode) +
+    (negativeMarking == null ? 0 : negativeMarking!.hashCode) +
+    (notificationUrl == null ? 0 : notificationUrl!.hashCode) +
+    (verified == null ? 0 : verified!.hashCode);
 
   @override
-  String toString() =>
-      'DeskTrackPatch[status=$status, fullPrep=$fullPrep, patternMode=$patternMode, patternQuestions=$patternQuestions, patternMinutes=$patternMinutes, negativeMarking=$negativeMarking, notificationUrl=$notificationUrl, verified=$verified]';
+  String toString() => 'DeskTrackPatch[status=$status, fullPrep=$fullPrep, patternMode=$patternMode, patternQuestions=$patternQuestions, patternMinutes=$patternMinutes, negativeMarking=$negativeMarking, notificationUrl=$notificationUrl, verified=$verified]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -148,8 +145,7 @@ class DeskTrackPatch {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskTrackPatch[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskTrackPatch[$key]" is missing from JSON.');
         });
         return true;
       }());
@@ -157,8 +153,7 @@ class DeskTrackPatch {
       return DeskTrackPatch(
         status: DeskTrackPatchStatusEnum.fromJson(json[r'status']),
         fullPrep: mapValueOfType<bool>(json, r'fullPrep'),
-        patternMode:
-            DeskTrackPatchPatternModeEnum.fromJson(json[r'patternMode']),
+        patternMode: DeskTrackPatchPatternModeEnum.fromJson(json[r'patternMode']),
         patternQuestions: mapValueOfType<int>(json, r'patternQuestions'),
         patternMinutes: mapValueOfType<int>(json, r'patternMinutes'),
         negativeMarking: mapValueOfType<bool>(json, r'negativeMarking'),
@@ -169,10 +164,7 @@ class DeskTrackPatch {
     return null;
   }
 
-  static List<DeskTrackPatch> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskTrackPatch> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskTrackPatch>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -200,27 +192,23 @@ class DeskTrackPatch {
   }
 
   // maps a json object with a list of DeskTrackPatch-objects as value to a dart map
-  static Map<String, List<DeskTrackPatch>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskTrackPatch>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskTrackPatch>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskTrackPatch.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskTrackPatch.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
   }
 
   /// The list of required keys that must be present in a JSON.
-  static const requiredKeys = <String>{};
+  static const requiredKeys = <String>{
+  };
 }
+
 
 class DeskTrackPatchStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -243,13 +231,9 @@ class DeskTrackPatchStatusEnum {
     draft,
   ];
 
-  static DeskTrackPatchStatusEnum? fromJson(dynamic value) =>
-      DeskTrackPatchStatusEnumTypeTransformer().decode(value);
+  static DeskTrackPatchStatusEnum? fromJson(dynamic value) => DeskTrackPatchStatusEnumTypeTransformer().decode(value);
 
-  static List<DeskTrackPatchStatusEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskTrackPatchStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskTrackPatchStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -266,8 +250,7 @@ class DeskTrackPatchStatusEnum {
 /// Transformation class that can [encode] an instance of [DeskTrackPatchStatusEnum] to String,
 /// and [decode] dynamic data back to [DeskTrackPatchStatusEnum].
 class DeskTrackPatchStatusEnumTypeTransformer {
-  factory DeskTrackPatchStatusEnumTypeTransformer() =>
-      _instance ??= const DeskTrackPatchStatusEnumTypeTransformer._();
+  factory DeskTrackPatchStatusEnumTypeTransformer() => _instance ??= const DeskTrackPatchStatusEnumTypeTransformer._();
 
   const DeskTrackPatchStatusEnumTypeTransformer._();
 
@@ -284,10 +267,8 @@ class DeskTrackPatchStatusEnumTypeTransformer {
   DeskTrackPatchStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'published':
-          return DeskTrackPatchStatusEnum.published;
-        case r'draft':
-          return DeskTrackPatchStatusEnum.draft;
+        case r'published': return DeskTrackPatchStatusEnum.published;
+        case r'draft': return DeskTrackPatchStatusEnum.draft;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -300,6 +281,8 @@ class DeskTrackPatchStatusEnumTypeTransformer {
   /// Singleton [DeskTrackPatchStatusEnumTypeTransformer] instance.
   static DeskTrackPatchStatusEnumTypeTransformer? _instance;
 }
+
+
 
 class DeskTrackPatchPatternModeEnum {
   /// Instantiate a new enum with the provided [value].
@@ -322,13 +305,9 @@ class DeskTrackPatchPatternModeEnum {
     cbt,
   ];
 
-  static DeskTrackPatchPatternModeEnum? fromJson(dynamic value) =>
-      DeskTrackPatchPatternModeEnumTypeTransformer().decode(value);
+  static DeskTrackPatchPatternModeEnum? fromJson(dynamic value) => DeskTrackPatchPatternModeEnumTypeTransformer().decode(value);
 
-  static List<DeskTrackPatchPatternModeEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskTrackPatchPatternModeEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskTrackPatchPatternModeEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -345,8 +324,7 @@ class DeskTrackPatchPatternModeEnum {
 /// Transformation class that can [encode] an instance of [DeskTrackPatchPatternModeEnum] to String,
 /// and [decode] dynamic data back to [DeskTrackPatchPatternModeEnum].
 class DeskTrackPatchPatternModeEnumTypeTransformer {
-  factory DeskTrackPatchPatternModeEnumTypeTransformer() =>
-      _instance ??= const DeskTrackPatchPatternModeEnumTypeTransformer._();
+  factory DeskTrackPatchPatternModeEnumTypeTransformer() => _instance ??= const DeskTrackPatchPatternModeEnumTypeTransformer._();
 
   const DeskTrackPatchPatternModeEnumTypeTransformer._();
 
@@ -363,10 +341,8 @@ class DeskTrackPatchPatternModeEnumTypeTransformer {
   DeskTrackPatchPatternModeEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'omr':
-          return DeskTrackPatchPatternModeEnum.omr;
-        case r'cbt':
-          return DeskTrackPatchPatternModeEnum.cbt;
+        case r'omr': return DeskTrackPatchPatternModeEnum.omr;
+        case r'cbt': return DeskTrackPatchPatternModeEnum.cbt;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -379,3 +355,5 @@ class DeskTrackPatchPatternModeEnumTypeTransformer {
   /// Singleton [DeskTrackPatchPatternModeEnumTypeTransformer] instance.
   static DeskTrackPatchPatternModeEnumTypeTransformer? _instance;
 }
+
+

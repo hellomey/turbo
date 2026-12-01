@@ -28,24 +28,22 @@ class DeskPaperQuestionDecision {
   String? note;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskPaperQuestionDecision &&
-          other.decision == decision &&
-          other.note == note;
+  bool operator ==(Object other) => identical(this, other) || other is DeskPaperQuestionDecision &&
+    other.decision == decision &&
+    other.note == note;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (decision.hashCode) + (note == null ? 0 : note!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (decision.hashCode) +
+    (note == null ? 0 : note!.hashCode);
 
   @override
-  String toString() =>
-      'DeskPaperQuestionDecision[decision=$decision, note=$note]';
+  String toString() => 'DeskPaperQuestionDecision[decision=$decision, note=$note]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'decision'] = this.decision;
+      json[r'decision'] = this.decision;
     if (this.note != null) {
       json[r'note'] = this.note;
     } else {
@@ -67,27 +65,21 @@ class DeskPaperQuestionDecision {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskPaperQuestionDecision[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskPaperQuestionDecision[$key]" is missing from JSON.');
         });
-        assert(json[r'decision'] != null,
-            'Required key "DeskPaperQuestionDecision[decision]" has a null value in JSON.');
+        assert(json[r'decision'] != null, 'Required key "DeskPaperQuestionDecision[decision]" has a null value in JSON.');
         return true;
       }());
 
       return DeskPaperQuestionDecision(
-        decision:
-            DeskPaperQuestionDecisionDecisionEnum.fromJson(json[r'decision'])!,
+        decision: DeskPaperQuestionDecisionDecisionEnum.fromJson(json[r'decision'])!,
         note: mapValueOfType<String>(json, r'note'),
       );
     }
     return null;
   }
 
-  static List<DeskPaperQuestionDecision> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskPaperQuestionDecision> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskPaperQuestionDecision>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -115,19 +107,13 @@ class DeskPaperQuestionDecision {
   }
 
   // maps a json object with a list of DeskPaperQuestionDecision-objects as value to a dart map
-  static Map<String, List<DeskPaperQuestionDecision>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskPaperQuestionDecision>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskPaperQuestionDecision>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskPaperQuestionDecision.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskPaperQuestionDecision.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -138,6 +124,7 @@ class DeskPaperQuestionDecision {
     'decision',
   };
 }
+
 
 class DeskPaperQuestionDecisionDecisionEnum {
   /// Instantiate a new enum with the provided [value].
@@ -160,13 +147,9 @@ class DeskPaperQuestionDecisionDecisionEnum {
     reject,
   ];
 
-  static DeskPaperQuestionDecisionDecisionEnum? fromJson(dynamic value) =>
-      DeskPaperQuestionDecisionDecisionEnumTypeTransformer().decode(value);
+  static DeskPaperQuestionDecisionDecisionEnum? fromJson(dynamic value) => DeskPaperQuestionDecisionDecisionEnumTypeTransformer().decode(value);
 
-  static List<DeskPaperQuestionDecisionDecisionEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskPaperQuestionDecisionDecisionEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskPaperQuestionDecisionDecisionEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -183,9 +166,7 @@ class DeskPaperQuestionDecisionDecisionEnum {
 /// Transformation class that can [encode] an instance of [DeskPaperQuestionDecisionDecisionEnum] to String,
 /// and [decode] dynamic data back to [DeskPaperQuestionDecisionDecisionEnum].
 class DeskPaperQuestionDecisionDecisionEnumTypeTransformer {
-  factory DeskPaperQuestionDecisionDecisionEnumTypeTransformer() =>
-      _instance ??=
-          const DeskPaperQuestionDecisionDecisionEnumTypeTransformer._();
+  factory DeskPaperQuestionDecisionDecisionEnumTypeTransformer() => _instance ??= const DeskPaperQuestionDecisionDecisionEnumTypeTransformer._();
 
   const DeskPaperQuestionDecisionDecisionEnumTypeTransformer._();
 
@@ -199,14 +180,11 @@ class DeskPaperQuestionDecisionDecisionEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  DeskPaperQuestionDecisionDecisionEnum? decode(dynamic data,
-      {bool allowNull = true}) {
+  DeskPaperQuestionDecisionDecisionEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'approve':
-          return DeskPaperQuestionDecisionDecisionEnum.approve;
-        case r'reject':
-          return DeskPaperQuestionDecisionDecisionEnum.reject;
+        case r'approve': return DeskPaperQuestionDecisionDecisionEnum.approve;
+        case r'reject': return DeskPaperQuestionDecisionDecisionEnum.reject;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -219,3 +197,5 @@ class DeskPaperQuestionDecisionDecisionEnumTypeTransformer {
   /// Singleton [DeskPaperQuestionDecisionDecisionEnumTypeTransformer] instance.
   static DeskPaperQuestionDecisionDecisionEnumTypeTransformer? _instance;
 }
+
+

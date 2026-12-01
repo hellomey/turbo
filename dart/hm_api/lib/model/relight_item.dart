@@ -34,38 +34,35 @@ class RelightItem {
   int minutes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is RelightItem &&
-          other.topicId == topicId &&
-          other.topicName == topicName &&
-          other.subjectCode == subjectCode &&
-          other.dim == dim &&
-          other.overdueSince == overdueSince &&
-          other.minutes == minutes;
+  bool operator ==(Object other) => identical(this, other) || other is RelightItem &&
+    other.topicId == topicId &&
+    other.topicName == topicName &&
+    other.subjectCode == subjectCode &&
+    other.dim == dim &&
+    other.overdueSince == overdueSince &&
+    other.minutes == minutes;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (topicId.hashCode) +
-      (topicName.hashCode) +
-      (subjectCode.hashCode) +
-      (dim.hashCode) +
-      (overdueSince.hashCode) +
-      (minutes.hashCode);
+    // ignore: unnecessary_parenthesis
+    (topicId.hashCode) +
+    (topicName.hashCode) +
+    (subjectCode.hashCode) +
+    (dim.hashCode) +
+    (overdueSince.hashCode) +
+    (minutes.hashCode);
 
   @override
-  String toString() =>
-      'RelightItem[topicId=$topicId, topicName=$topicName, subjectCode=$subjectCode, dim=$dim, overdueSince=$overdueSince, minutes=$minutes]';
+  String toString() => 'RelightItem[topicId=$topicId, topicName=$topicName, subjectCode=$subjectCode, dim=$dim, overdueSince=$overdueSince, minutes=$minutes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'topicId'] = this.topicId;
-    json[r'topicName'] = this.topicName;
-    json[r'subjectCode'] = this.subjectCode;
-    json[r'dim'] = this.dim;
-    json[r'overdueSince'] = this.overdueSince.toUtc().toIso8601String();
-    json[r'minutes'] = this.minutes;
+      json[r'topicId'] = this.topicId;
+      json[r'topicName'] = this.topicName;
+      json[r'subjectCode'] = this.subjectCode;
+      json[r'dim'] = this.dim;
+      json[r'overdueSince'] = this.overdueSince.toUtc().toIso8601String();
+      json[r'minutes'] = this.minutes;
     return json;
   }
 
@@ -82,21 +79,14 @@ class RelightItem {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "RelightItem[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "RelightItem[$key]" is missing from JSON.');
         });
-        assert(json[r'topicId'] != null,
-            'Required key "RelightItem[topicId]" has a null value in JSON.');
-        assert(json[r'topicName'] != null,
-            'Required key "RelightItem[topicName]" has a null value in JSON.');
-        assert(json[r'subjectCode'] != null,
-            'Required key "RelightItem[subjectCode]" has a null value in JSON.');
-        assert(json[r'dim'] != null,
-            'Required key "RelightItem[dim]" has a null value in JSON.');
-        assert(json[r'overdueSince'] != null,
-            'Required key "RelightItem[overdueSince]" has a null value in JSON.');
-        assert(json[r'minutes'] != null,
-            'Required key "RelightItem[minutes]" has a null value in JSON.');
+        assert(json[r'topicId'] != null, 'Required key "RelightItem[topicId]" has a null value in JSON.');
+        assert(json[r'topicName'] != null, 'Required key "RelightItem[topicName]" has a null value in JSON.');
+        assert(json[r'subjectCode'] != null, 'Required key "RelightItem[subjectCode]" has a null value in JSON.');
+        assert(json[r'dim'] != null, 'Required key "RelightItem[dim]" has a null value in JSON.');
+        assert(json[r'overdueSince'] != null, 'Required key "RelightItem[overdueSince]" has a null value in JSON.');
+        assert(json[r'minutes'] != null, 'Required key "RelightItem[minutes]" has a null value in JSON.');
         return true;
       }());
 
@@ -112,10 +102,7 @@ class RelightItem {
     return null;
   }
 
-  static List<RelightItem> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RelightItem> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RelightItem>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -143,19 +130,13 @@ class RelightItem {
   }
 
   // maps a json object with a list of RelightItem-objects as value to a dart map
-  static Map<String, List<RelightItem>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<RelightItem>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<RelightItem>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RelightItem.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = RelightItem.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -171,6 +152,7 @@ class RelightItem {
     'minutes',
   };
 }
+
 
 class RelightItemDimEnum {
   /// Instantiate a new enum with the provided [value].
@@ -193,13 +175,9 @@ class RelightItemDimEnum {
     dim,
   ];
 
-  static RelightItemDimEnum? fromJson(dynamic value) =>
-      RelightItemDimEnumTypeTransformer().decode(value);
+  static RelightItemDimEnum? fromJson(dynamic value) => RelightItemDimEnumTypeTransformer().decode(value);
 
-  static List<RelightItemDimEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RelightItemDimEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RelightItemDimEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -216,8 +194,7 @@ class RelightItemDimEnum {
 /// Transformation class that can [encode] an instance of [RelightItemDimEnum] to String,
 /// and [decode] dynamic data back to [RelightItemDimEnum].
 class RelightItemDimEnumTypeTransformer {
-  factory RelightItemDimEnumTypeTransformer() =>
-      _instance ??= const RelightItemDimEnumTypeTransformer._();
+  factory RelightItemDimEnumTypeTransformer() => _instance ??= const RelightItemDimEnumTypeTransformer._();
 
   const RelightItemDimEnumTypeTransformer._();
 
@@ -234,10 +211,8 @@ class RelightItemDimEnumTypeTransformer {
   RelightItemDimEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'dimming':
-          return RelightItemDimEnum.dimming;
-        case r'dim':
-          return RelightItemDimEnum.dim;
+        case r'dimming': return RelightItemDimEnum.dimming;
+        case r'dim': return RelightItemDimEnum.dim;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -250,3 +225,5 @@ class RelightItemDimEnumTypeTransformer {
   /// Singleton [RelightItemDimEnumTypeTransformer] instance.
   static RelightItemDimEnumTypeTransformer? _instance;
 }
+
+

@@ -22,24 +22,23 @@ class FlagsView {
   List<FlagsViewSwitchesInner> switches;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is FlagsView &&
-          _deepEquality.equals(other.flags, flags) &&
-          _deepEquality.equals(other.switches, switches);
+  bool operator ==(Object other) => identical(this, other) || other is FlagsView &&
+    _deepEquality.equals(other.flags, flags) &&
+    _deepEquality.equals(other.switches, switches);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (flags.hashCode) + (switches.hashCode);
+    // ignore: unnecessary_parenthesis
+    (flags.hashCode) +
+    (switches.hashCode);
 
   @override
   String toString() => 'FlagsView[flags=$flags, switches=$switches]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'flags'] = this.flags;
-    json[r'switches'] = this.switches;
+      json[r'flags'] = this.flags;
+      json[r'switches'] = this.switches;
     return json;
   }
 
@@ -56,13 +55,10 @@ class FlagsView {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "FlagsView[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "FlagsView[$key]" is missing from JSON.');
         });
-        assert(json[r'flags'] != null,
-            'Required key "FlagsView[flags]" has a null value in JSON.');
-        assert(json[r'switches'] != null,
-            'Required key "FlagsView[switches]" has a null value in JSON.');
+        assert(json[r'flags'] != null, 'Required key "FlagsView[flags]" has a null value in JSON.');
+        assert(json[r'switches'] != null, 'Required key "FlagsView[switches]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class FlagsView {
     return null;
   }
 
-  static List<FlagsView> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<FlagsView> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <FlagsView>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class FlagsView {
   }
 
   // maps a json object with a list of FlagsView-objects as value to a dart map
-  static Map<String, List<FlagsView>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<FlagsView>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<FlagsView>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = FlagsView.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = FlagsView.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class FlagsView {
     'switches',
   };
 }
+

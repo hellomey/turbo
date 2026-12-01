@@ -19,20 +19,20 @@ class LessonCompleteBody {
   LessonCompleteBodyViaEnum via;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other is LessonCompleteBody && other.via == via;
+  bool operator ==(Object other) => identical(this, other) || other is LessonCompleteBody &&
+    other.via == via;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (via.hashCode);
+    // ignore: unnecessary_parenthesis
+    (via.hashCode);
 
   @override
   String toString() => 'LessonCompleteBody[via=$via]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'via'] = this.via;
+      json[r'via'] = this.via;
     return json;
   }
 
@@ -49,11 +49,9 @@ class LessonCompleteBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "LessonCompleteBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "LessonCompleteBody[$key]" is missing from JSON.');
         });
-        assert(json[r'via'] != null,
-            'Required key "LessonCompleteBody[via]" has a null value in JSON.');
+        assert(json[r'via'] != null, 'Required key "LessonCompleteBody[via]" has a null value in JSON.');
         return true;
       }());
 
@@ -64,10 +62,7 @@ class LessonCompleteBody {
     return null;
   }
 
-  static List<LessonCompleteBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<LessonCompleteBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <LessonCompleteBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -95,19 +90,13 @@ class LessonCompleteBody {
   }
 
   // maps a json object with a list of LessonCompleteBody-objects as value to a dart map
-  static Map<String, List<LessonCompleteBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<LessonCompleteBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<LessonCompleteBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = LessonCompleteBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = LessonCompleteBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -118,6 +107,7 @@ class LessonCompleteBody {
     'via',
   };
 }
+
 
 class LessonCompleteBodyViaEnum {
   /// Instantiate a new enum with the provided [value].
@@ -140,13 +130,9 @@ class LessonCompleteBodyViaEnum {
     textbook,
   ];
 
-  static LessonCompleteBodyViaEnum? fromJson(dynamic value) =>
-      LessonCompleteBodyViaEnumTypeTransformer().decode(value);
+  static LessonCompleteBodyViaEnum? fromJson(dynamic value) => LessonCompleteBodyViaEnumTypeTransformer().decode(value);
 
-  static List<LessonCompleteBodyViaEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<LessonCompleteBodyViaEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <LessonCompleteBodyViaEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -163,8 +149,7 @@ class LessonCompleteBodyViaEnum {
 /// Transformation class that can [encode] an instance of [LessonCompleteBodyViaEnum] to String,
 /// and [decode] dynamic data back to [LessonCompleteBodyViaEnum].
 class LessonCompleteBodyViaEnumTypeTransformer {
-  factory LessonCompleteBodyViaEnumTypeTransformer() =>
-      _instance ??= const LessonCompleteBodyViaEnumTypeTransformer._();
+  factory LessonCompleteBodyViaEnumTypeTransformer() => _instance ??= const LessonCompleteBodyViaEnumTypeTransformer._();
 
   const LessonCompleteBodyViaEnumTypeTransformer._();
 
@@ -181,10 +166,8 @@ class LessonCompleteBodyViaEnumTypeTransformer {
   LessonCompleteBodyViaEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'lesson':
-          return LessonCompleteBodyViaEnum.lesson;
-        case r'textbook':
-          return LessonCompleteBodyViaEnum.textbook;
+        case r'lesson': return LessonCompleteBodyViaEnum.lesson;
+        case r'textbook': return LessonCompleteBodyViaEnum.textbook;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -197,3 +180,5 @@ class LessonCompleteBodyViaEnumTypeTransformer {
   /// Singleton [LessonCompleteBodyViaEnumTypeTransformer] instance.
   static LessonCompleteBodyViaEnumTypeTransformer? _instance;
 }
+
+

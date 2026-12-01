@@ -42,44 +42,41 @@ class SyncActionOneOf {
   SyncActionOneOfModeEnum mode;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SyncActionOneOf &&
-          other.clientActionId == clientActionId &&
-          other.clientAt == clientAt &&
-          other.kind == kind &&
-          other.questionId == questionId &&
-          other.questionVersion == questionVersion &&
-          _deepEquality.equals(other.chosenOptionIds, chosenOptionIds) &&
-          other.timeMs == timeMs &&
-          other.mode == mode;
+  bool operator ==(Object other) => identical(this, other) || other is SyncActionOneOf &&
+    other.clientActionId == clientActionId &&
+    other.clientAt == clientAt &&
+    other.kind == kind &&
+    other.questionId == questionId &&
+    other.questionVersion == questionVersion &&
+    _deepEquality.equals(other.chosenOptionIds, chosenOptionIds) &&
+    other.timeMs == timeMs &&
+    other.mode == mode;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (clientActionId.hashCode) +
-      (clientAt.hashCode) +
-      (kind.hashCode) +
-      (questionId.hashCode) +
-      (questionVersion.hashCode) +
-      (chosenOptionIds.hashCode) +
-      (timeMs.hashCode) +
-      (mode.hashCode);
+    // ignore: unnecessary_parenthesis
+    (clientActionId.hashCode) +
+    (clientAt.hashCode) +
+    (kind.hashCode) +
+    (questionId.hashCode) +
+    (questionVersion.hashCode) +
+    (chosenOptionIds.hashCode) +
+    (timeMs.hashCode) +
+    (mode.hashCode);
 
   @override
-  String toString() =>
-      'SyncActionOneOf[clientActionId=$clientActionId, clientAt=$clientAt, kind=$kind, questionId=$questionId, questionVersion=$questionVersion, chosenOptionIds=$chosenOptionIds, timeMs=$timeMs, mode=$mode]';
+  String toString() => 'SyncActionOneOf[clientActionId=$clientActionId, clientAt=$clientAt, kind=$kind, questionId=$questionId, questionVersion=$questionVersion, chosenOptionIds=$chosenOptionIds, timeMs=$timeMs, mode=$mode]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'clientActionId'] = this.clientActionId;
-    json[r'clientAt'] = this.clientAt.toUtc().toIso8601String();
-    json[r'kind'] = this.kind;
-    json[r'questionId'] = this.questionId;
-    json[r'questionVersion'] = this.questionVersion;
-    json[r'chosenOptionIds'] = this.chosenOptionIds;
-    json[r'timeMs'] = this.timeMs;
-    json[r'mode'] = this.mode;
+      json[r'clientActionId'] = this.clientActionId;
+      json[r'clientAt'] = this.clientAt.toUtc().toIso8601String();
+      json[r'kind'] = this.kind;
+      json[r'questionId'] = this.questionId;
+      json[r'questionVersion'] = this.questionVersion;
+      json[r'chosenOptionIds'] = this.chosenOptionIds;
+      json[r'timeMs'] = this.timeMs;
+      json[r'mode'] = this.mode;
     return json;
   }
 
@@ -96,25 +93,16 @@ class SyncActionOneOf {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SyncActionOneOf[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SyncActionOneOf[$key]" is missing from JSON.');
         });
-        assert(json[r'clientActionId'] != null,
-            'Required key "SyncActionOneOf[clientActionId]" has a null value in JSON.');
-        assert(json[r'clientAt'] != null,
-            'Required key "SyncActionOneOf[clientAt]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "SyncActionOneOf[kind]" has a null value in JSON.');
-        assert(json[r'questionId'] != null,
-            'Required key "SyncActionOneOf[questionId]" has a null value in JSON.');
-        assert(json[r'questionVersion'] != null,
-            'Required key "SyncActionOneOf[questionVersion]" has a null value in JSON.');
-        assert(json[r'chosenOptionIds'] != null,
-            'Required key "SyncActionOneOf[chosenOptionIds]" has a null value in JSON.');
-        assert(json[r'timeMs'] != null,
-            'Required key "SyncActionOneOf[timeMs]" has a null value in JSON.');
-        assert(json[r'mode'] != null,
-            'Required key "SyncActionOneOf[mode]" has a null value in JSON.');
+        assert(json[r'clientActionId'] != null, 'Required key "SyncActionOneOf[clientActionId]" has a null value in JSON.');
+        assert(json[r'clientAt'] != null, 'Required key "SyncActionOneOf[clientAt]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "SyncActionOneOf[kind]" has a null value in JSON.');
+        assert(json[r'questionId'] != null, 'Required key "SyncActionOneOf[questionId]" has a null value in JSON.');
+        assert(json[r'questionVersion'] != null, 'Required key "SyncActionOneOf[questionVersion]" has a null value in JSON.');
+        assert(json[r'chosenOptionIds'] != null, 'Required key "SyncActionOneOf[chosenOptionIds]" has a null value in JSON.');
+        assert(json[r'timeMs'] != null, 'Required key "SyncActionOneOf[timeMs]" has a null value in JSON.');
+        assert(json[r'mode'] != null, 'Required key "SyncActionOneOf[mode]" has a null value in JSON.');
         return true;
       }());
 
@@ -125,9 +113,7 @@ class SyncActionOneOf {
         questionId: mapValueOfType<String>(json, r'questionId')!,
         questionVersion: mapValueOfType<int>(json, r'questionVersion')!,
         chosenOptionIds: json[r'chosenOptionIds'] is Iterable
-            ? (json[r'chosenOptionIds'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'chosenOptionIds'] as Iterable).cast<String>().toList(growable: false)
             : const [],
         timeMs: mapValueOfType<int>(json, r'timeMs')!,
         mode: SyncActionOneOfModeEnum.fromJson(json[r'mode'])!,
@@ -136,10 +122,7 @@ class SyncActionOneOf {
     return null;
   }
 
-  static List<SyncActionOneOf> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SyncActionOneOf> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SyncActionOneOf>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -167,19 +150,13 @@ class SyncActionOneOf {
   }
 
   // maps a json object with a list of SyncActionOneOf-objects as value to a dart map
-  static Map<String, List<SyncActionOneOf>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SyncActionOneOf>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SyncActionOneOf>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SyncActionOneOf.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SyncActionOneOf.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -197,6 +174,7 @@ class SyncActionOneOf {
     'mode',
   };
 }
+
 
 class SyncActionOneOfKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -217,13 +195,9 @@ class SyncActionOneOfKindEnum {
     practiceAnswer,
   ];
 
-  static SyncActionOneOfKindEnum? fromJson(dynamic value) =>
-      SyncActionOneOfKindEnumTypeTransformer().decode(value);
+  static SyncActionOneOfKindEnum? fromJson(dynamic value) => SyncActionOneOfKindEnumTypeTransformer().decode(value);
 
-  static List<SyncActionOneOfKindEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SyncActionOneOfKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SyncActionOneOfKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -240,8 +214,7 @@ class SyncActionOneOfKindEnum {
 /// Transformation class that can [encode] an instance of [SyncActionOneOfKindEnum] to String,
 /// and [decode] dynamic data back to [SyncActionOneOfKindEnum].
 class SyncActionOneOfKindEnumTypeTransformer {
-  factory SyncActionOneOfKindEnumTypeTransformer() =>
-      _instance ??= const SyncActionOneOfKindEnumTypeTransformer._();
+  factory SyncActionOneOfKindEnumTypeTransformer() => _instance ??= const SyncActionOneOfKindEnumTypeTransformer._();
 
   const SyncActionOneOfKindEnumTypeTransformer._();
 
@@ -258,8 +231,7 @@ class SyncActionOneOfKindEnumTypeTransformer {
   SyncActionOneOfKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'practice_answer':
-          return SyncActionOneOfKindEnum.practiceAnswer;
+        case r'practice_answer': return SyncActionOneOfKindEnum.practiceAnswer;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -272,6 +244,8 @@ class SyncActionOneOfKindEnumTypeTransformer {
   /// Singleton [SyncActionOneOfKindEnumTypeTransformer] instance.
   static SyncActionOneOfKindEnumTypeTransformer? _instance;
 }
+
+
 
 class SyncActionOneOfModeEnum {
   /// Instantiate a new enum with the provided [value].
@@ -298,13 +272,9 @@ class SyncActionOneOfModeEnum {
     drill,
   ];
 
-  static SyncActionOneOfModeEnum? fromJson(dynamic value) =>
-      SyncActionOneOfModeEnumTypeTransformer().decode(value);
+  static SyncActionOneOfModeEnum? fromJson(dynamic value) => SyncActionOneOfModeEnumTypeTransformer().decode(value);
 
-  static List<SyncActionOneOfModeEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SyncActionOneOfModeEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SyncActionOneOfModeEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -321,8 +291,7 @@ class SyncActionOneOfModeEnum {
 /// Transformation class that can [encode] an instance of [SyncActionOneOfModeEnum] to String,
 /// and [decode] dynamic data back to [SyncActionOneOfModeEnum].
 class SyncActionOneOfModeEnumTypeTransformer {
-  factory SyncActionOneOfModeEnumTypeTransformer() =>
-      _instance ??= const SyncActionOneOfModeEnumTypeTransformer._();
+  factory SyncActionOneOfModeEnumTypeTransformer() => _instance ??= const SyncActionOneOfModeEnumTypeTransformer._();
 
   const SyncActionOneOfModeEnumTypeTransformer._();
 
@@ -339,14 +308,10 @@ class SyncActionOneOfModeEnumTypeTransformer {
   SyncActionOneOfModeEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'practice':
-          return SyncActionOneOfModeEnum.practice;
-        case r'pyq':
-          return SyncActionOneOfModeEnum.pyq;
-        case r'mistakes':
-          return SyncActionOneOfModeEnum.mistakes;
-        case r'drill':
-          return SyncActionOneOfModeEnum.drill;
+        case r'practice': return SyncActionOneOfModeEnum.practice;
+        case r'pyq': return SyncActionOneOfModeEnum.pyq;
+        case r'mistakes': return SyncActionOneOfModeEnum.mistakes;
+        case r'drill': return SyncActionOneOfModeEnum.drill;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -359,3 +324,5 @@ class SyncActionOneOfModeEnumTypeTransformer {
   /// Singleton [SyncActionOneOfModeEnumTypeTransformer] instance.
   static SyncActionOneOfModeEnumTypeTransformer? _instance;
 }
+
+

@@ -51,46 +51,43 @@ class QuestionDraft {
   QuestionDraftPyq? pyq;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is QuestionDraft &&
-          other.topicId == topicId &&
-          other.stem == stem &&
-          _deepEquality.equals(other.options, options) &&
-          _deepEquality.equals(other.correctOptionIds, correctOptionIds) &&
-          other.explanationMarkdown == explanationMarkdown &&
-          other.difficulty == difficulty &&
-          other.language == language &&
-          other.source_ == source_ &&
-          other.pyq == pyq;
+  bool operator ==(Object other) => identical(this, other) || other is QuestionDraft &&
+    other.topicId == topicId &&
+    other.stem == stem &&
+    _deepEquality.equals(other.options, options) &&
+    _deepEquality.equals(other.correctOptionIds, correctOptionIds) &&
+    other.explanationMarkdown == explanationMarkdown &&
+    other.difficulty == difficulty &&
+    other.language == language &&
+    other.source_ == source_ &&
+    other.pyq == pyq;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (topicId.hashCode) +
-      (stem.hashCode) +
-      (options.hashCode) +
-      (correctOptionIds.hashCode) +
-      (explanationMarkdown.hashCode) +
-      (difficulty.hashCode) +
-      (language.hashCode) +
-      (source_.hashCode) +
-      (pyq == null ? 0 : pyq!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (topicId.hashCode) +
+    (stem.hashCode) +
+    (options.hashCode) +
+    (correctOptionIds.hashCode) +
+    (explanationMarkdown.hashCode) +
+    (difficulty.hashCode) +
+    (language.hashCode) +
+    (source_.hashCode) +
+    (pyq == null ? 0 : pyq!.hashCode);
 
   @override
-  String toString() =>
-      'QuestionDraft[topicId=$topicId, stem=$stem, options=$options, correctOptionIds=$correctOptionIds, explanationMarkdown=$explanationMarkdown, difficulty=$difficulty, language=$language, source_=$source_, pyq=$pyq]';
+  String toString() => 'QuestionDraft[topicId=$topicId, stem=$stem, options=$options, correctOptionIds=$correctOptionIds, explanationMarkdown=$explanationMarkdown, difficulty=$difficulty, language=$language, source_=$source_, pyq=$pyq]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'topicId'] = this.topicId;
-    json[r'stem'] = this.stem;
-    json[r'options'] = this.options;
-    json[r'correctOptionIds'] = this.correctOptionIds;
-    json[r'explanationMarkdown'] = this.explanationMarkdown;
-    json[r'difficulty'] = this.difficulty;
-    json[r'language'] = this.language;
-    json[r'source'] = this.source_;
+      json[r'topicId'] = this.topicId;
+      json[r'stem'] = this.stem;
+      json[r'options'] = this.options;
+      json[r'correctOptionIds'] = this.correctOptionIds;
+      json[r'explanationMarkdown'] = this.explanationMarkdown;
+      json[r'difficulty'] = this.difficulty;
+      json[r'language'] = this.language;
+      json[r'source'] = this.source_;
     if (this.pyq != null) {
       json[r'pyq'] = this.pyq;
     } else {
@@ -112,25 +109,16 @@ class QuestionDraft {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "QuestionDraft[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "QuestionDraft[$key]" is missing from JSON.');
         });
-        assert(json[r'topicId'] != null,
-            'Required key "QuestionDraft[topicId]" has a null value in JSON.');
-        assert(json[r'stem'] != null,
-            'Required key "QuestionDraft[stem]" has a null value in JSON.');
-        assert(json[r'options'] != null,
-            'Required key "QuestionDraft[options]" has a null value in JSON.');
-        assert(json[r'correctOptionIds'] != null,
-            'Required key "QuestionDraft[correctOptionIds]" has a null value in JSON.');
-        assert(json[r'explanationMarkdown'] != null,
-            'Required key "QuestionDraft[explanationMarkdown]" has a null value in JSON.');
-        assert(json[r'difficulty'] != null,
-            'Required key "QuestionDraft[difficulty]" has a null value in JSON.');
-        assert(json[r'language'] != null,
-            'Required key "QuestionDraft[language]" has a null value in JSON.');
-        assert(json[r'source'] != null,
-            'Required key "QuestionDraft[source]" has a null value in JSON.');
+        assert(json[r'topicId'] != null, 'Required key "QuestionDraft[topicId]" has a null value in JSON.');
+        assert(json[r'stem'] != null, 'Required key "QuestionDraft[stem]" has a null value in JSON.');
+        assert(json[r'options'] != null, 'Required key "QuestionDraft[options]" has a null value in JSON.');
+        assert(json[r'correctOptionIds'] != null, 'Required key "QuestionDraft[correctOptionIds]" has a null value in JSON.');
+        assert(json[r'explanationMarkdown'] != null, 'Required key "QuestionDraft[explanationMarkdown]" has a null value in JSON.');
+        assert(json[r'difficulty'] != null, 'Required key "QuestionDraft[difficulty]" has a null value in JSON.');
+        assert(json[r'language'] != null, 'Required key "QuestionDraft[language]" has a null value in JSON.');
+        assert(json[r'source'] != null, 'Required key "QuestionDraft[source]" has a null value in JSON.');
         return true;
       }());
 
@@ -139,12 +127,9 @@ class QuestionDraft {
         stem: mapValueOfType<String>(json, r'stem')!,
         options: QuestionDraftOptionsInner.listFromJson(json[r'options']),
         correctOptionIds: json[r'correctOptionIds'] is Iterable
-            ? (json[r'correctOptionIds'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'correctOptionIds'] as Iterable).cast<String>().toList(growable: false)
             : const [],
-        explanationMarkdown:
-            mapValueOfType<String>(json, r'explanationMarkdown')!,
+        explanationMarkdown: mapValueOfType<String>(json, r'explanationMarkdown')!,
         difficulty: mapValueOfType<int>(json, r'difficulty')!,
         language: QuestionDraftLanguageEnum.fromJson(json[r'language'])!,
         source_: QuestionDraftSource.fromJson(json[r'source'])!,
@@ -154,10 +139,7 @@ class QuestionDraft {
     return null;
   }
 
-  static List<QuestionDraft> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<QuestionDraft> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <QuestionDraft>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -185,19 +167,13 @@ class QuestionDraft {
   }
 
   // maps a json object with a list of QuestionDraft-objects as value to a dart map
-  static Map<String, List<QuestionDraft>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<QuestionDraft>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<QuestionDraft>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = QuestionDraft.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = QuestionDraft.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -215,6 +191,7 @@ class QuestionDraft {
     'source',
   };
 }
+
 
 class QuestionDraftLanguageEnum {
   /// Instantiate a new enum with the provided [value].
@@ -237,13 +214,9 @@ class QuestionDraftLanguageEnum {
     ta,
   ];
 
-  static QuestionDraftLanguageEnum? fromJson(dynamic value) =>
-      QuestionDraftLanguageEnumTypeTransformer().decode(value);
+  static QuestionDraftLanguageEnum? fromJson(dynamic value) => QuestionDraftLanguageEnumTypeTransformer().decode(value);
 
-  static List<QuestionDraftLanguageEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<QuestionDraftLanguageEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <QuestionDraftLanguageEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -260,8 +233,7 @@ class QuestionDraftLanguageEnum {
 /// Transformation class that can [encode] an instance of [QuestionDraftLanguageEnum] to String,
 /// and [decode] dynamic data back to [QuestionDraftLanguageEnum].
 class QuestionDraftLanguageEnumTypeTransformer {
-  factory QuestionDraftLanguageEnumTypeTransformer() =>
-      _instance ??= const QuestionDraftLanguageEnumTypeTransformer._();
+  factory QuestionDraftLanguageEnumTypeTransformer() => _instance ??= const QuestionDraftLanguageEnumTypeTransformer._();
 
   const QuestionDraftLanguageEnumTypeTransformer._();
 
@@ -278,10 +250,8 @@ class QuestionDraftLanguageEnumTypeTransformer {
   QuestionDraftLanguageEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'en':
-          return QuestionDraftLanguageEnum.en;
-        case r'ta':
-          return QuestionDraftLanguageEnum.ta;
+        case r'en': return QuestionDraftLanguageEnum.en;
+        case r'ta': return QuestionDraftLanguageEnum.ta;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -294,3 +264,5 @@ class QuestionDraftLanguageEnumTypeTransformer {
   /// Singleton [QuestionDraftLanguageEnumTypeTransformer] instance.
   static QuestionDraftLanguageEnumTypeTransformer? _instance;
 }
+
+

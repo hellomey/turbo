@@ -22,6 +22,8 @@ export interface ReferralsApi {
   mine(userId: string): ReturnType<typeof svc.mine>;
   claim(userId: string, code: string): ReturnType<typeof svc.claim>;
   sweep(opts: { after?: string | null; limit: number }): ReturnType<typeof svc.sweep>;
+  /** Friends this person invited who have qualified. Read-only: no code is created and nobody is paid. */
+  qualifiedCount(userId: string): Promise<number>;
 }
 
 export function createReferralsModule(
@@ -41,5 +43,6 @@ export function createReferralsModule(
     mine: (u) => svc.mine(d, u),
     claim: (u, c) => svc.claim(d, u, c),
     sweep: (o) => svc.sweep(d, o),
+    qualifiedCount: async (u) => (await d.store.byReferrer(u)).filter((r) => r.qualifiedAt !== null).length,
   };
 }

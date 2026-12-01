@@ -19,21 +19,20 @@ class PostViewsBody {
   List<String> postIds;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PostViewsBody && _deepEquality.equals(other.postIds, postIds);
+  bool operator ==(Object other) => identical(this, other) || other is PostViewsBody &&
+    _deepEquality.equals(other.postIds, postIds);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (postIds.hashCode);
+    // ignore: unnecessary_parenthesis
+    (postIds.hashCode);
 
   @override
   String toString() => 'PostViewsBody[postIds=$postIds]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'postIds'] = this.postIds;
+      json[r'postIds'] = this.postIds;
     return json;
   }
 
@@ -50,29 +49,22 @@ class PostViewsBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PostViewsBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PostViewsBody[$key]" is missing from JSON.');
         });
-        assert(json[r'postIds'] != null,
-            'Required key "PostViewsBody[postIds]" has a null value in JSON.');
+        assert(json[r'postIds'] != null, 'Required key "PostViewsBody[postIds]" has a null value in JSON.');
         return true;
       }());
 
       return PostViewsBody(
         postIds: json[r'postIds'] is Iterable
-            ? (json[r'postIds'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'postIds'] as Iterable).cast<String>().toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<PostViewsBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PostViewsBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PostViewsBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -100,19 +92,13 @@ class PostViewsBody {
   }
 
   // maps a json object with a list of PostViewsBody-objects as value to a dart map
-  static Map<String, List<PostViewsBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PostViewsBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PostViewsBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PostViewsBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PostViewsBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -123,3 +109,4 @@ class PostViewsBody {
     'postIds',
   };
 }
+

@@ -100,11 +100,36 @@ export class MemFeedStore implements FeedStore {
   async comments() { return []; }
   async comment() { return null; }
   async hideComment() {}
-  async follow() { return true; }
-  async unfollow() { return true; }
-  async following() { return []; }
-  async isFollowing() { return false; }
-  async followCounts() { return { followers: 0, following: 0, posts: 0 }; }
+  follows: { followerId: string; followeeId: string; createdAt: Date }[] = [];
+  private tick = 0;
+  async follow(followerId: string, followeeId: string) {
+    if (this.follows.some((f) => f.followerId === followerId && f.followeeId === followeeId)) return false;
+    this.follows.push({ followerId, followeeId, createdAt: new Date(Date.UTC(2026, 11, 1, 7, 0, this.tick++)) });
+    return true;
+  }
+  async unfollow(followerId: string, followeeId: string) {
+    const n = this.follows.length;
+    this.follows = this.follows.filter((f) => !(f.followerId === followerId && f.followeeId === followeeId));
+    return this.follows.length < n;
+  }
+  async following(userId: string) { return this.follows.filter((f) => f.followerId === userId).map((f) => f.followeeId); }
+  async isFollowing(followerId: string, followeeId: string) { return this.follows.some((f) => f.followerId === followerId && f.followeeId === followeeId); }
+  async followingAmong(viewer: string, ids: string[]) { return new Set(ids.filter((i) => this.follows.some((f) => f.followerId === viewer && f.followeeId === i))); }
+  async followCounts(userId: string) {
+    return {
+      followers: this.follows.filter((f) => f.followeeId === userId).length,
+      following: this.follows.filter((f) => f.followerId === userId).length,
+      posts: this.posts.filter((x) => x.authorId === userId && !x.hiddenAt).length,
+    };
+  }
+  async followPage(kind: "followers" | "following", userId: string, before: { at: Date; id: string } | null, limit: number) {
+    return this.follows
+      .filter((f) => (kind === "followers" ? f.followeeId === userId : f.followerId === userId))
+      .map((f) => ({ otherId: kind === "followers" ? f.followerId : f.followeeId, createdAt: f.createdAt }))
+      .sort((x, y) => y.createdAt.getTime() - x.createdAt.getTime() || y.otherId.localeCompare(x.otherId))
+      .filter((r) => !before || r.createdAt < before.at || (r.createdAt.getTime() === before.at.getTime() && r.otherId < before.id))
+      .slice(0, limit);
+  }
 }
 
 /** Fake Supabase Storage: objects are whatever the test says landed. */

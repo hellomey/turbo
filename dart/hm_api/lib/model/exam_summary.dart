@@ -40,44 +40,41 @@ class ExamSummary {
   ExamSummaryAudienceEnum audience;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExamSummary &&
-          other.code == code &&
-          other.name == name &&
-          other.conductingBody == conductingBody &&
-          other.level == level &&
-          other.minQualification == minQualification &&
-          other.fullPrep == fullPrep &&
-          other.category == category &&
-          other.audience == audience;
+  bool operator ==(Object other) => identical(this, other) || other is ExamSummary &&
+    other.code == code &&
+    other.name == name &&
+    other.conductingBody == conductingBody &&
+    other.level == level &&
+    other.minQualification == minQualification &&
+    other.fullPrep == fullPrep &&
+    other.category == category &&
+    other.audience == audience;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (code.hashCode) +
-      (name.hashCode) +
-      (conductingBody.hashCode) +
-      (level.hashCode) +
-      (minQualification.hashCode) +
-      (fullPrep.hashCode) +
-      (category.hashCode) +
-      (audience.hashCode);
+    // ignore: unnecessary_parenthesis
+    (code.hashCode) +
+    (name.hashCode) +
+    (conductingBody.hashCode) +
+    (level.hashCode) +
+    (minQualification.hashCode) +
+    (fullPrep.hashCode) +
+    (category.hashCode) +
+    (audience.hashCode);
 
   @override
-  String toString() =>
-      'ExamSummary[code=$code, name=$name, conductingBody=$conductingBody, level=$level, minQualification=$minQualification, fullPrep=$fullPrep, category=$category, audience=$audience]';
+  String toString() => 'ExamSummary[code=$code, name=$name, conductingBody=$conductingBody, level=$level, minQualification=$minQualification, fullPrep=$fullPrep, category=$category, audience=$audience]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'code'] = this.code;
-    json[r'name'] = this.name;
-    json[r'conductingBody'] = this.conductingBody;
-    json[r'level'] = this.level;
-    json[r'minQualification'] = this.minQualification;
-    json[r'fullPrep'] = this.fullPrep;
-    json[r'category'] = this.category;
-    json[r'audience'] = this.audience;
+      json[r'code'] = this.code;
+      json[r'name'] = this.name;
+      json[r'conductingBody'] = this.conductingBody;
+      json[r'level'] = this.level;
+      json[r'minQualification'] = this.minQualification;
+      json[r'fullPrep'] = this.fullPrep;
+      json[r'category'] = this.category;
+      json[r'audience'] = this.audience;
     return json;
   }
 
@@ -94,25 +91,16 @@ class ExamSummary {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ExamSummary[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ExamSummary[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null,
-            'Required key "ExamSummary[code]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "ExamSummary[name]" has a null value in JSON.');
-        assert(json[r'conductingBody'] != null,
-            'Required key "ExamSummary[conductingBody]" has a null value in JSON.');
-        assert(json[r'level'] != null,
-            'Required key "ExamSummary[level]" has a null value in JSON.');
-        assert(json[r'minQualification'] != null,
-            'Required key "ExamSummary[minQualification]" has a null value in JSON.');
-        assert(json[r'fullPrep'] != null,
-            'Required key "ExamSummary[fullPrep]" has a null value in JSON.');
-        assert(json[r'category'] != null,
-            'Required key "ExamSummary[category]" has a null value in JSON.');
-        assert(json[r'audience'] != null,
-            'Required key "ExamSummary[audience]" has a null value in JSON.');
+        assert(json[r'code'] != null, 'Required key "ExamSummary[code]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "ExamSummary[name]" has a null value in JSON.');
+        assert(json[r'conductingBody'] != null, 'Required key "ExamSummary[conductingBody]" has a null value in JSON.');
+        assert(json[r'level'] != null, 'Required key "ExamSummary[level]" has a null value in JSON.');
+        assert(json[r'minQualification'] != null, 'Required key "ExamSummary[minQualification]" has a null value in JSON.');
+        assert(json[r'fullPrep'] != null, 'Required key "ExamSummary[fullPrep]" has a null value in JSON.');
+        assert(json[r'category'] != null, 'Required key "ExamSummary[category]" has a null value in JSON.');
+        assert(json[r'audience'] != null, 'Required key "ExamSummary[audience]" has a null value in JSON.');
         return true;
       }());
 
@@ -130,10 +118,7 @@ class ExamSummary {
     return null;
   }
 
-  static List<ExamSummary> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExamSummary> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExamSummary>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -161,19 +146,13 @@ class ExamSummary {
   }
 
   // maps a json object with a list of ExamSummary-objects as value to a dart map
-  static Map<String, List<ExamSummary>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ExamSummary>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ExamSummary>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExamSummary.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ExamSummary.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -191,6 +170,7 @@ class ExamSummary {
     'audience',
   };
 }
+
 
 class ExamSummaryLevelEnum {
   /// Instantiate a new enum with the provided [value].
@@ -213,13 +193,9 @@ class ExamSummaryLevelEnum {
     central,
   ];
 
-  static ExamSummaryLevelEnum? fromJson(dynamic value) =>
-      ExamSummaryLevelEnumTypeTransformer().decode(value);
+  static ExamSummaryLevelEnum? fromJson(dynamic value) => ExamSummaryLevelEnumTypeTransformer().decode(value);
 
-  static List<ExamSummaryLevelEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExamSummaryLevelEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExamSummaryLevelEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -236,8 +212,7 @@ class ExamSummaryLevelEnum {
 /// Transformation class that can [encode] an instance of [ExamSummaryLevelEnum] to String,
 /// and [decode] dynamic data back to [ExamSummaryLevelEnum].
 class ExamSummaryLevelEnumTypeTransformer {
-  factory ExamSummaryLevelEnumTypeTransformer() =>
-      _instance ??= const ExamSummaryLevelEnumTypeTransformer._();
+  factory ExamSummaryLevelEnumTypeTransformer() => _instance ??= const ExamSummaryLevelEnumTypeTransformer._();
 
   const ExamSummaryLevelEnumTypeTransformer._();
 
@@ -254,10 +229,8 @@ class ExamSummaryLevelEnumTypeTransformer {
   ExamSummaryLevelEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'state':
-          return ExamSummaryLevelEnum.state;
-        case r'central':
-          return ExamSummaryLevelEnum.central;
+        case r'state': return ExamSummaryLevelEnum.state;
+        case r'central': return ExamSummaryLevelEnum.central;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -270,6 +243,8 @@ class ExamSummaryLevelEnumTypeTransformer {
   /// Singleton [ExamSummaryLevelEnumTypeTransformer] instance.
   static ExamSummaryLevelEnumTypeTransformer? _instance;
 }
+
+
 
 class ExamSummaryCategoryEnum {
   /// Instantiate a new enum with the provided [value].
@@ -300,13 +275,9 @@ class ExamSummaryCategoryEnum {
     others,
   ];
 
-  static ExamSummaryCategoryEnum? fromJson(dynamic value) =>
-      ExamSummaryCategoryEnumTypeTransformer().decode(value);
+  static ExamSummaryCategoryEnum? fromJson(dynamic value) => ExamSummaryCategoryEnumTypeTransformer().decode(value);
 
-  static List<ExamSummaryCategoryEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExamSummaryCategoryEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExamSummaryCategoryEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -323,8 +294,7 @@ class ExamSummaryCategoryEnum {
 /// Transformation class that can [encode] an instance of [ExamSummaryCategoryEnum] to String,
 /// and [decode] dynamic data back to [ExamSummaryCategoryEnum].
 class ExamSummaryCategoryEnumTypeTransformer {
-  factory ExamSummaryCategoryEnumTypeTransformer() =>
-      _instance ??= const ExamSummaryCategoryEnumTypeTransformer._();
+  factory ExamSummaryCategoryEnumTypeTransformer() => _instance ??= const ExamSummaryCategoryEnumTypeTransformer._();
 
   const ExamSummaryCategoryEnumTypeTransformer._();
 
@@ -341,18 +311,12 @@ class ExamSummaryCategoryEnumTypeTransformer {
   ExamSummaryCategoryEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'school':
-          return ExamSummaryCategoryEnum.school;
-        case r'entrance':
-          return ExamSummaryCategoryEnum.entrance;
-        case r'university':
-          return ExamSummaryCategoryEnum.university;
-        case r'government':
-          return ExamSummaryCategoryEnum.government;
-        case r'professional':
-          return ExamSummaryCategoryEnum.professional;
-        case r'others':
-          return ExamSummaryCategoryEnum.others;
+        case r'school': return ExamSummaryCategoryEnum.school;
+        case r'entrance': return ExamSummaryCategoryEnum.entrance;
+        case r'university': return ExamSummaryCategoryEnum.university;
+        case r'government': return ExamSummaryCategoryEnum.government;
+        case r'professional': return ExamSummaryCategoryEnum.professional;
+        case r'others': return ExamSummaryCategoryEnum.others;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -365,6 +329,8 @@ class ExamSummaryCategoryEnumTypeTransformer {
   /// Singleton [ExamSummaryCategoryEnumTypeTransformer] instance.
   static ExamSummaryCategoryEnumTypeTransformer? _instance;
 }
+
+
 
 class ExamSummaryAudienceEnum {
   /// Instantiate a new enum with the provided [value].
@@ -387,13 +353,9 @@ class ExamSummaryAudienceEnum {
     minor,
   ];
 
-  static ExamSummaryAudienceEnum? fromJson(dynamic value) =>
-      ExamSummaryAudienceEnumTypeTransformer().decode(value);
+  static ExamSummaryAudienceEnum? fromJson(dynamic value) => ExamSummaryAudienceEnumTypeTransformer().decode(value);
 
-  static List<ExamSummaryAudienceEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExamSummaryAudienceEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExamSummaryAudienceEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -410,8 +372,7 @@ class ExamSummaryAudienceEnum {
 /// Transformation class that can [encode] an instance of [ExamSummaryAudienceEnum] to String,
 /// and [decode] dynamic data back to [ExamSummaryAudienceEnum].
 class ExamSummaryAudienceEnumTypeTransformer {
-  factory ExamSummaryAudienceEnumTypeTransformer() =>
-      _instance ??= const ExamSummaryAudienceEnumTypeTransformer._();
+  factory ExamSummaryAudienceEnumTypeTransformer() => _instance ??= const ExamSummaryAudienceEnumTypeTransformer._();
 
   const ExamSummaryAudienceEnumTypeTransformer._();
 
@@ -428,10 +389,8 @@ class ExamSummaryAudienceEnumTypeTransformer {
   ExamSummaryAudienceEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'adult':
-          return ExamSummaryAudienceEnum.adult;
-        case r'minor':
-          return ExamSummaryAudienceEnum.minor;
+        case r'adult': return ExamSummaryAudienceEnum.adult;
+        case r'minor': return ExamSummaryAudienceEnum.minor;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -444,3 +403,5 @@ class ExamSummaryAudienceEnumTypeTransformer {
   /// Singleton [ExamSummaryAudienceEnumTypeTransformer] instance.
   static ExamSummaryAudienceEnumTypeTransformer? _instance;
 }
+
+

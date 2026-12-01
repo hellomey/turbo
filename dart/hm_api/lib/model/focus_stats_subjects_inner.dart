@@ -22,25 +22,23 @@ class FocusStatsSubjectsInner {
   int focusSeconds;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is FocusStatsSubjectsInner &&
-          other.subject == subject &&
-          other.focusSeconds == focusSeconds;
+  bool operator ==(Object other) => identical(this, other) || other is FocusStatsSubjectsInner &&
+    other.subject == subject &&
+    other.focusSeconds == focusSeconds;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (subject.hashCode) + (focusSeconds.hashCode);
+    // ignore: unnecessary_parenthesis
+    (subject.hashCode) +
+    (focusSeconds.hashCode);
 
   @override
-  String toString() =>
-      'FocusStatsSubjectsInner[subject=$subject, focusSeconds=$focusSeconds]';
+  String toString() => 'FocusStatsSubjectsInner[subject=$subject, focusSeconds=$focusSeconds]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'subject'] = this.subject;
-    json[r'focusSeconds'] = this.focusSeconds;
+      json[r'subject'] = this.subject;
+      json[r'focusSeconds'] = this.focusSeconds;
     return json;
   }
 
@@ -57,13 +55,10 @@ class FocusStatsSubjectsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "FocusStatsSubjectsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "FocusStatsSubjectsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'subject'] != null,
-            'Required key "FocusStatsSubjectsInner[subject]" has a null value in JSON.');
-        assert(json[r'focusSeconds'] != null,
-            'Required key "FocusStatsSubjectsInner[focusSeconds]" has a null value in JSON.');
+        assert(json[r'subject'] != null, 'Required key "FocusStatsSubjectsInner[subject]" has a null value in JSON.');
+        assert(json[r'focusSeconds'] != null, 'Required key "FocusStatsSubjectsInner[focusSeconds]" has a null value in JSON.');
         return true;
       }());
 
@@ -75,10 +70,7 @@ class FocusStatsSubjectsInner {
     return null;
   }
 
-  static List<FocusStatsSubjectsInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<FocusStatsSubjectsInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <FocusStatsSubjectsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,19 +98,13 @@ class FocusStatsSubjectsInner {
   }
 
   // maps a json object with a list of FocusStatsSubjectsInner-objects as value to a dart map
-  static Map<String, List<FocusStatsSubjectsInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<FocusStatsSubjectsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<FocusStatsSubjectsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = FocusStatsSubjectsInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = FocusStatsSubjectsInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,3 +116,4 @@ class FocusStatsSubjectsInner {
     'focusSeconds',
   };
 }
+

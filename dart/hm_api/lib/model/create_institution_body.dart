@@ -31,34 +31,31 @@ class CreateInstitutionBody {
   String? contactPhone;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CreateInstitutionBody &&
-          other.name == name &&
-          other.type == type &&
-          other.contactName == contactName &&
-          other.contactEmail == contactEmail &&
-          other.contactPhone == contactPhone;
+  bool operator ==(Object other) => identical(this, other) || other is CreateInstitutionBody &&
+    other.name == name &&
+    other.type == type &&
+    other.contactName == contactName &&
+    other.contactEmail == contactEmail &&
+    other.contactPhone == contactPhone;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (name.hashCode) +
-      (type.hashCode) +
-      (contactName.hashCode) +
-      (contactEmail.hashCode) +
-      (contactPhone == null ? 0 : contactPhone!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (name.hashCode) +
+    (type.hashCode) +
+    (contactName.hashCode) +
+    (contactEmail.hashCode) +
+    (contactPhone == null ? 0 : contactPhone!.hashCode);
 
   @override
-  String toString() =>
-      'CreateInstitutionBody[name=$name, type=$type, contactName=$contactName, contactEmail=$contactEmail, contactPhone=$contactPhone]';
+  String toString() => 'CreateInstitutionBody[name=$name, type=$type, contactName=$contactName, contactEmail=$contactEmail, contactPhone=$contactPhone]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'name'] = this.name;
-    json[r'type'] = this.type;
-    json[r'contactName'] = this.contactName;
-    json[r'contactEmail'] = this.contactEmail;
+      json[r'name'] = this.name;
+      json[r'type'] = this.type;
+      json[r'contactName'] = this.contactName;
+      json[r'contactEmail'] = this.contactEmail;
     if (this.contactPhone != null) {
       json[r'contactPhone'] = this.contactPhone;
     } else {
@@ -80,17 +77,12 @@ class CreateInstitutionBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "CreateInstitutionBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "CreateInstitutionBody[$key]" is missing from JSON.');
         });
-        assert(json[r'name'] != null,
-            'Required key "CreateInstitutionBody[name]" has a null value in JSON.');
-        assert(json[r'type'] != null,
-            'Required key "CreateInstitutionBody[type]" has a null value in JSON.');
-        assert(json[r'contactName'] != null,
-            'Required key "CreateInstitutionBody[contactName]" has a null value in JSON.');
-        assert(json[r'contactEmail'] != null,
-            'Required key "CreateInstitutionBody[contactEmail]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "CreateInstitutionBody[name]" has a null value in JSON.');
+        assert(json[r'type'] != null, 'Required key "CreateInstitutionBody[type]" has a null value in JSON.');
+        assert(json[r'contactName'] != null, 'Required key "CreateInstitutionBody[contactName]" has a null value in JSON.');
+        assert(json[r'contactEmail'] != null, 'Required key "CreateInstitutionBody[contactEmail]" has a null value in JSON.');
         return true;
       }());
 
@@ -105,10 +97,7 @@ class CreateInstitutionBody {
     return null;
   }
 
-  static List<CreateInstitutionBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CreateInstitutionBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CreateInstitutionBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -136,19 +125,13 @@ class CreateInstitutionBody {
   }
 
   // maps a json object with a list of CreateInstitutionBody-objects as value to a dart map
-  static Map<String, List<CreateInstitutionBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<CreateInstitutionBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<CreateInstitutionBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CreateInstitutionBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = CreateInstitutionBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -162,3 +145,4 @@ class CreateInstitutionBody {
     'contactEmail',
   };
 }
+

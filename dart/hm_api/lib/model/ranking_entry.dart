@@ -34,34 +34,31 @@ class RankingEntry {
   bool isMe;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is RankingEntry &&
-          other.rank == rank &&
-          other.displayName == displayName &&
-          other.avatarId == avatarId &&
-          other.avatarKey == avatarKey &&
-          other.value == value &&
-          other.isMe == isMe;
+  bool operator ==(Object other) => identical(this, other) || other is RankingEntry &&
+    other.rank == rank &&
+    other.displayName == displayName &&
+    other.avatarId == avatarId &&
+    other.avatarKey == avatarKey &&
+    other.value == value &&
+    other.isMe == isMe;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (rank.hashCode) +
-      (displayName.hashCode) +
-      (avatarId == null ? 0 : avatarId!.hashCode) +
-      (avatarKey == null ? 0 : avatarKey!.hashCode) +
-      (value.hashCode) +
-      (isMe.hashCode);
+    // ignore: unnecessary_parenthesis
+    (rank.hashCode) +
+    (displayName.hashCode) +
+    (avatarId == null ? 0 : avatarId!.hashCode) +
+    (avatarKey == null ? 0 : avatarKey!.hashCode) +
+    (value.hashCode) +
+    (isMe.hashCode);
 
   @override
-  String toString() =>
-      'RankingEntry[rank=$rank, displayName=$displayName, avatarId=$avatarId, avatarKey=$avatarKey, value=$value, isMe=$isMe]';
+  String toString() => 'RankingEntry[rank=$rank, displayName=$displayName, avatarId=$avatarId, avatarKey=$avatarKey, value=$value, isMe=$isMe]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'rank'] = this.rank;
-    json[r'displayName'] = this.displayName;
+      json[r'rank'] = this.rank;
+      json[r'displayName'] = this.displayName;
     if (this.avatarId != null) {
       json[r'avatarId'] = this.avatarId;
     } else {
@@ -72,8 +69,8 @@ class RankingEntry {
     } else {
       json[r'avatarKey'] = null;
     }
-    json[r'value'] = this.value;
-    json[r'isMe'] = this.isMe;
+      json[r'value'] = this.value;
+      json[r'isMe'] = this.isMe;
     return json;
   }
 
@@ -90,17 +87,12 @@ class RankingEntry {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "RankingEntry[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "RankingEntry[$key]" is missing from JSON.');
         });
-        assert(json[r'rank'] != null,
-            'Required key "RankingEntry[rank]" has a null value in JSON.');
-        assert(json[r'displayName'] != null,
-            'Required key "RankingEntry[displayName]" has a null value in JSON.');
-        assert(json[r'value'] != null,
-            'Required key "RankingEntry[value]" has a null value in JSON.');
-        assert(json[r'isMe'] != null,
-            'Required key "RankingEntry[isMe]" has a null value in JSON.');
+        assert(json[r'rank'] != null, 'Required key "RankingEntry[rank]" has a null value in JSON.');
+        assert(json[r'displayName'] != null, 'Required key "RankingEntry[displayName]" has a null value in JSON.');
+        assert(json[r'value'] != null, 'Required key "RankingEntry[value]" has a null value in JSON.');
+        assert(json[r'isMe'] != null, 'Required key "RankingEntry[isMe]" has a null value in JSON.');
         return true;
       }());
 
@@ -116,10 +108,7 @@ class RankingEntry {
     return null;
   }
 
-  static List<RankingEntry> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RankingEntry> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RankingEntry>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -147,19 +136,13 @@ class RankingEntry {
   }
 
   // maps a json object with a list of RankingEntry-objects as value to a dart map
-  static Map<String, List<RankingEntry>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<RankingEntry>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<RankingEntry>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RankingEntry.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = RankingEntry.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -174,3 +157,4 @@ class RankingEntry {
     'isMe',
   };
 }
+

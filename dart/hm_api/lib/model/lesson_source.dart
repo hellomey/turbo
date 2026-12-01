@@ -22,21 +22,22 @@ class LessonSource {
   String? url;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is LessonSource && other.citation == citation && other.url == url;
+  bool operator ==(Object other) => identical(this, other) || other is LessonSource &&
+    other.citation == citation &&
+    other.url == url;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (citation.hashCode) + (url == null ? 0 : url!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (citation.hashCode) +
+    (url == null ? 0 : url!.hashCode);
 
   @override
   String toString() => 'LessonSource[citation=$citation, url=$url]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'citation'] = this.citation;
+      json[r'citation'] = this.citation;
     if (this.url != null) {
       json[r'url'] = this.url;
     } else {
@@ -58,11 +59,9 @@ class LessonSource {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "LessonSource[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "LessonSource[$key]" is missing from JSON.');
         });
-        assert(json[r'citation'] != null,
-            'Required key "LessonSource[citation]" has a null value in JSON.');
+        assert(json[r'citation'] != null, 'Required key "LessonSource[citation]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +73,7 @@ class LessonSource {
     return null;
   }
 
-  static List<LessonSource> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<LessonSource> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <LessonSource>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +101,13 @@ class LessonSource {
   }
 
   // maps a json object with a list of LessonSource-objects as value to a dart map
-  static Map<String, List<LessonSource>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<LessonSource>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<LessonSource>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = LessonSource.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = LessonSource.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +119,4 @@ class LessonSource {
     'url',
   };
 }
+

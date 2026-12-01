@@ -22,25 +22,23 @@ class SubscriptionVerifyResult {
   MySubscription subscription;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SubscriptionVerifyResult &&
-          other.status == status &&
-          other.subscription == subscription;
+  bool operator ==(Object other) => identical(this, other) || other is SubscriptionVerifyResult &&
+    other.status == status &&
+    other.subscription == subscription;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (status.hashCode) + (subscription.hashCode);
+    // ignore: unnecessary_parenthesis
+    (status.hashCode) +
+    (subscription.hashCode);
 
   @override
-  String toString() =>
-      'SubscriptionVerifyResult[status=$status, subscription=$subscription]';
+  String toString() => 'SubscriptionVerifyResult[status=$status, subscription=$subscription]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'status'] = this.status;
-    json[r'subscription'] = this.subscription;
+      json[r'status'] = this.status;
+      json[r'subscription'] = this.subscription;
     return json;
   }
 
@@ -57,13 +55,10 @@ class SubscriptionVerifyResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SubscriptionVerifyResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SubscriptionVerifyResult[$key]" is missing from JSON.');
         });
-        assert(json[r'status'] != null,
-            'Required key "SubscriptionVerifyResult[status]" has a null value in JSON.');
-        assert(json[r'subscription'] != null,
-            'Required key "SubscriptionVerifyResult[subscription]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "SubscriptionVerifyResult[status]" has a null value in JSON.');
+        assert(json[r'subscription'] != null, 'Required key "SubscriptionVerifyResult[subscription]" has a null value in JSON.');
         return true;
       }());
 
@@ -75,10 +70,7 @@ class SubscriptionVerifyResult {
     return null;
   }
 
-  static List<SubscriptionVerifyResult> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SubscriptionVerifyResult> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SubscriptionVerifyResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,19 +98,13 @@ class SubscriptionVerifyResult {
   }
 
   // maps a json object with a list of SubscriptionVerifyResult-objects as value to a dart map
-  static Map<String, List<SubscriptionVerifyResult>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SubscriptionVerifyResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SubscriptionVerifyResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SubscriptionVerifyResult.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SubscriptionVerifyResult.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,6 +116,7 @@ class SubscriptionVerifyResult {
     'subscription',
   };
 }
+
 
 class SubscriptionVerifyResultStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -152,13 +139,9 @@ class SubscriptionVerifyResultStatusEnum {
     processing,
   ];
 
-  static SubscriptionVerifyResultStatusEnum? fromJson(dynamic value) =>
-      SubscriptionVerifyResultStatusEnumTypeTransformer().decode(value);
+  static SubscriptionVerifyResultStatusEnum? fromJson(dynamic value) => SubscriptionVerifyResultStatusEnumTypeTransformer().decode(value);
 
-  static List<SubscriptionVerifyResultStatusEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SubscriptionVerifyResultStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SubscriptionVerifyResultStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -175,8 +158,7 @@ class SubscriptionVerifyResultStatusEnum {
 /// Transformation class that can [encode] an instance of [SubscriptionVerifyResultStatusEnum] to String,
 /// and [decode] dynamic data back to [SubscriptionVerifyResultStatusEnum].
 class SubscriptionVerifyResultStatusEnumTypeTransformer {
-  factory SubscriptionVerifyResultStatusEnumTypeTransformer() =>
-      _instance ??= const SubscriptionVerifyResultStatusEnumTypeTransformer._();
+  factory SubscriptionVerifyResultStatusEnumTypeTransformer() => _instance ??= const SubscriptionVerifyResultStatusEnumTypeTransformer._();
 
   const SubscriptionVerifyResultStatusEnumTypeTransformer._();
 
@@ -190,14 +172,11 @@ class SubscriptionVerifyResultStatusEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  SubscriptionVerifyResultStatusEnum? decode(dynamic data,
-      {bool allowNull = true}) {
+  SubscriptionVerifyResultStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'paid':
-          return SubscriptionVerifyResultStatusEnum.paid;
-        case r'processing':
-          return SubscriptionVerifyResultStatusEnum.processing;
+        case r'paid': return SubscriptionVerifyResultStatusEnum.paid;
+        case r'processing': return SubscriptionVerifyResultStatusEnum.processing;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -210,3 +189,5 @@ class SubscriptionVerifyResultStatusEnumTypeTransformer {
   /// Singleton [SubscriptionVerifyResultStatusEnumTypeTransformer] instance.
   static SubscriptionVerifyResultStatusEnumTypeTransformer? _instance;
 }
+
+

@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
+
 class MasteryApi {
-  MasteryApi([ApiClient? apiClient])
-      : apiClient = apiClient ?? defaultApiClient;
+  MasteryApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
   final ApiClient apiClient;
 
@@ -27,14 +27,10 @@ class MasteryApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [LessonCompleteBody] lessonCompleteBody:
-  Future<Response> completeLessonWithHttpInfo(
-    String topicId,
-    String idempotencyKey, {
-    LessonCompleteBody? lessonCompleteBody,
-  }) async {
+  Future<Response> completeLessonWithHttpInfo(String topicId, String idempotencyKey, { LessonCompleteBody? lessonCompleteBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/topics/{topicId}/lesson-complete'
-        .replaceAll('{topicId}', topicId);
+      .replaceAll('{topicId}', topicId);
 
     // ignore: prefer_final_locals
     Object? postBody = lessonCompleteBody;
@@ -46,6 +42,7 @@ class MasteryApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -67,28 +64,17 @@ class MasteryApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [LessonCompleteBody] lessonCompleteBody:
-  Future<TopicState?> completeLesson(
-    String topicId,
-    String idempotencyKey, {
-    LessonCompleteBody? lessonCompleteBody,
-  }) async {
-    final response = await completeLessonWithHttpInfo(
-      topicId,
-      idempotencyKey,
-      lessonCompleteBody: lessonCompleteBody,
-    );
+  Future<TopicState?> completeLesson(String topicId, String idempotencyKey, { LessonCompleteBody? lessonCompleteBody, }) async {
+    final response = await completeLessonWithHttpInfo(topicId, idempotencyKey,  lessonCompleteBody: lessonCompleteBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'TopicState',
-      ) as TopicState;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TopicState',) as TopicState;
+    
     }
     return null;
   }
@@ -108,6 +94,7 @@ class MasteryApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -129,12 +116,9 @@ class MasteryApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'MasterySummary',
-      ) as MasterySummary;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MasterySummary',) as MasterySummary;
+    
     }
     return null;
   }
@@ -154,6 +138,7 @@ class MasteryApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -175,12 +160,9 @@ class MasteryApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'RelightQueue',
-      ) as RelightQueue;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RelightQueue',) as RelightQueue;
+    
     }
     return null;
   }
@@ -198,12 +180,7 @@ class MasteryApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<Response> listMyTopicStatesWithHttpInfo(
-    String examCode, {
-    DateTime? since,
-    String? cursor,
-    int? limit,
-  }) async {
+  Future<Response> listMyTopicStatesWithHttpInfo(String examCode, { DateTime? since, String? cursor, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/topic-states';
 
@@ -214,7 +191,7 @@ class MasteryApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-    queryParams.addAll(_queryParams('', 'examCode', examCode));
+      queryParams.addAll(_queryParams('', 'examCode', examCode));
     if (since != null) {
       queryParams.addAll(_queryParams('', 'since', since));
     }
@@ -226,6 +203,7 @@ class MasteryApi {
     }
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -249,30 +227,17 @@ class MasteryApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<TopicStatePage?> listMyTopicStates(
-    String examCode, {
-    DateTime? since,
-    String? cursor,
-    int? limit,
-  }) async {
-    final response = await listMyTopicStatesWithHttpInfo(
-      examCode,
-      since: since,
-      cursor: cursor,
-      limit: limit,
-    );
+  Future<TopicStatePage?> listMyTopicStates(String examCode, { DateTime? since, String? cursor, int? limit, }) async {
+    final response = await listMyTopicStatesWithHttpInfo(examCode,  since: since, cursor: cursor, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'TopicStatePage',
-      ) as TopicStatePage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TopicStatePage',) as TopicStatePage;
+    
     }
     return null;
   }
@@ -288,14 +253,10 @@ class MasteryApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StartCheckBody] startCheckBody:
-  Future<Response> startTopicCheckWithHttpInfo(
-    String topicId,
-    String idempotencyKey, {
-    StartCheckBody? startCheckBody,
-  }) async {
+  Future<Response> startTopicCheckWithHttpInfo(String topicId, String idempotencyKey, { StartCheckBody? startCheckBody, }) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/topics/{topicId}/checks'.replaceAll('{topicId}', topicId);
+    final path = r'/v1/topics/{topicId}/checks'
+      .replaceAll('{topicId}', topicId);
 
     // ignore: prefer_final_locals
     Object? postBody = startCheckBody;
@@ -308,6 +269,7 @@ class MasteryApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -328,28 +290,17 @@ class MasteryApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StartCheckBody] startCheckBody:
-  Future<TopicCheck?> startTopicCheck(
-    String topicId,
-    String idempotencyKey, {
-    StartCheckBody? startCheckBody,
-  }) async {
-    final response = await startTopicCheckWithHttpInfo(
-      topicId,
-      idempotencyKey,
-      startCheckBody: startCheckBody,
-    );
+  Future<TopicCheck?> startTopicCheck(String topicId, String idempotencyKey, { StartCheckBody? startCheckBody, }) async {
+    final response = await startTopicCheckWithHttpInfo(topicId, idempotencyKey,  startCheckBody: startCheckBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'TopicCheck',
-      ) as TopicCheck;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TopicCheck',) as TopicCheck;
+    
     }
     return null;
   }
@@ -365,14 +316,10 @@ class MasteryApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SubmitCheckBody] submitCheckBody:
-  Future<Response> submitTopicCheckWithHttpInfo(
-    String checkId,
-    String idempotencyKey, {
-    SubmitCheckBody? submitCheckBody,
-  }) async {
+  Future<Response> submitTopicCheckWithHttpInfo(String checkId, String idempotencyKey, { SubmitCheckBody? submitCheckBody, }) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/checks/{checkId}/submit'.replaceAll('{checkId}', checkId);
+    final path = r'/v1/checks/{checkId}/submit'
+      .replaceAll('{checkId}', checkId);
 
     // ignore: prefer_final_locals
     Object? postBody = submitCheckBody;
@@ -384,6 +331,7 @@ class MasteryApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -405,28 +353,17 @@ class MasteryApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SubmitCheckBody] submitCheckBody:
-  Future<CheckResult?> submitTopicCheck(
-    String checkId,
-    String idempotencyKey, {
-    SubmitCheckBody? submitCheckBody,
-  }) async {
-    final response = await submitTopicCheckWithHttpInfo(
-      checkId,
-      idempotencyKey,
-      submitCheckBody: submitCheckBody,
-    );
+  Future<CheckResult?> submitTopicCheck(String checkId, String idempotencyKey, { SubmitCheckBody? submitCheckBody, }) async {
+    final response = await submitTopicCheckWithHttpInfo(checkId, idempotencyKey,  submitCheckBody: submitCheckBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'CheckResult',
-      ) as CheckResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CheckResult',) as CheckResult;
+    
     }
     return null;
   }
@@ -440,10 +377,7 @@ class MasteryApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SyncBatchBody] syncBatchBody:
-  Future<Response> syncStudyActionsWithHttpInfo(
-    String idempotencyKey, {
-    SyncBatchBody? syncBatchBody,
-  }) async {
+  Future<Response> syncStudyActionsWithHttpInfo(String idempotencyKey, { SyncBatchBody? syncBatchBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/sync/study-actions';
 
@@ -458,6 +392,7 @@ class MasteryApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -476,26 +411,17 @@ class MasteryApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SyncBatchBody] syncBatchBody:
-  Future<SyncBatchResult?> syncStudyActions(
-    String idempotencyKey, {
-    SyncBatchBody? syncBatchBody,
-  }) async {
-    final response = await syncStudyActionsWithHttpInfo(
-      idempotencyKey,
-      syncBatchBody: syncBatchBody,
-    );
+  Future<SyncBatchResult?> syncStudyActions(String idempotencyKey, { SyncBatchBody? syncBatchBody, }) async {
+    final response = await syncStudyActionsWithHttpInfo(idempotencyKey,  syncBatchBody: syncBatchBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SyncBatchResult',
-      ) as SyncBatchResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SyncBatchResult',) as SyncBatchResult;
+    
     }
     return null;
   }

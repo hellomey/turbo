@@ -28,32 +28,29 @@ class GuardianNotice {
   List<String> neverDoes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GuardianNotice &&
-          other.version == version &&
-          other.title == title &&
-          _deepEquality.equals(other.sections, sections) &&
-          _deepEquality.equals(other.neverDoes, neverDoes);
+  bool operator ==(Object other) => identical(this, other) || other is GuardianNotice &&
+    other.version == version &&
+    other.title == title &&
+    _deepEquality.equals(other.sections, sections) &&
+    _deepEquality.equals(other.neverDoes, neverDoes);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (version.hashCode) +
-      (title.hashCode) +
-      (sections.hashCode) +
-      (neverDoes.hashCode);
+    // ignore: unnecessary_parenthesis
+    (version.hashCode) +
+    (title.hashCode) +
+    (sections.hashCode) +
+    (neverDoes.hashCode);
 
   @override
-  String toString() =>
-      'GuardianNotice[version=$version, title=$title, sections=$sections, neverDoes=$neverDoes]';
+  String toString() => 'GuardianNotice[version=$version, title=$title, sections=$sections, neverDoes=$neverDoes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'version'] = this.version;
-    json[r'title'] = this.title;
-    json[r'sections'] = this.sections;
-    json[r'neverDoes'] = this.neverDoes;
+      json[r'version'] = this.version;
+      json[r'title'] = this.title;
+      json[r'sections'] = this.sections;
+      json[r'neverDoes'] = this.neverDoes;
     return json;
   }
 
@@ -70,17 +67,12 @@ class GuardianNotice {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GuardianNotice[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GuardianNotice[$key]" is missing from JSON.');
         });
-        assert(json[r'version'] != null,
-            'Required key "GuardianNotice[version]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "GuardianNotice[title]" has a null value in JSON.');
-        assert(json[r'sections'] != null,
-            'Required key "GuardianNotice[sections]" has a null value in JSON.');
-        assert(json[r'neverDoes'] != null,
-            'Required key "GuardianNotice[neverDoes]" has a null value in JSON.');
+        assert(json[r'version'] != null, 'Required key "GuardianNotice[version]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "GuardianNotice[title]" has a null value in JSON.');
+        assert(json[r'sections'] != null, 'Required key "GuardianNotice[sections]" has a null value in JSON.');
+        assert(json[r'neverDoes'] != null, 'Required key "GuardianNotice[neverDoes]" has a null value in JSON.');
         return true;
       }());
 
@@ -89,19 +81,14 @@ class GuardianNotice {
         title: mapValueOfType<String>(json, r'title')!,
         sections: GuardianNoticeSectionsInner.listFromJson(json[r'sections']),
         neverDoes: json[r'neverDoes'] is Iterable
-            ? (json[r'neverDoes'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'neverDoes'] as Iterable).cast<String>().toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<GuardianNotice> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GuardianNotice> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GuardianNotice>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -129,19 +116,13 @@ class GuardianNotice {
   }
 
   // maps a json object with a list of GuardianNotice-objects as value to a dart map
-  static Map<String, List<GuardianNotice>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GuardianNotice>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GuardianNotice>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GuardianNotice.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GuardianNotice.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -155,3 +136,4 @@ class GuardianNotice {
     'neverDoes',
   };
 }
+

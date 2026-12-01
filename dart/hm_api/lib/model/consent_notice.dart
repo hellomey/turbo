@@ -22,24 +22,23 @@ class ConsentNotice {
   List<ConsentNoticePurposesInner> purposes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ConsentNotice &&
-          other.version == version &&
-          _deepEquality.equals(other.purposes, purposes);
+  bool operator ==(Object other) => identical(this, other) || other is ConsentNotice &&
+    other.version == version &&
+    _deepEquality.equals(other.purposes, purposes);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (version.hashCode) + (purposes.hashCode);
+    // ignore: unnecessary_parenthesis
+    (version.hashCode) +
+    (purposes.hashCode);
 
   @override
   String toString() => 'ConsentNotice[version=$version, purposes=$purposes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'version'] = this.version;
-    json[r'purposes'] = this.purposes;
+      json[r'version'] = this.version;
+      json[r'purposes'] = this.purposes;
     return json;
   }
 
@@ -56,13 +55,10 @@ class ConsentNotice {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ConsentNotice[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ConsentNotice[$key]" is missing from JSON.');
         });
-        assert(json[r'version'] != null,
-            'Required key "ConsentNotice[version]" has a null value in JSON.');
-        assert(json[r'purposes'] != null,
-            'Required key "ConsentNotice[purposes]" has a null value in JSON.');
+        assert(json[r'version'] != null, 'Required key "ConsentNotice[version]" has a null value in JSON.');
+        assert(json[r'purposes'] != null, 'Required key "ConsentNotice[purposes]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class ConsentNotice {
     return null;
   }
 
-  static List<ConsentNotice> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ConsentNotice> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ConsentNotice>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class ConsentNotice {
   }
 
   // maps a json object with a list of ConsentNotice-objects as value to a dart map
-  static Map<String, List<ConsentNotice>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ConsentNotice>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ConsentNotice>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ConsentNotice.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ConsentNotice.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class ConsentNotice {
     'purposes',
   };
 }
+

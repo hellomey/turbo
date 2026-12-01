@@ -32,35 +32,32 @@ class CosmeticCatalogue {
   Map<String, String> equipped;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CosmeticCatalogue &&
-          _deepEquality.equals(other.items, items) &&
-          other.points == points &&
-          other.sparks == sparks &&
-          other.level == level &&
-          _deepEquality.equals(other.equipped, equipped);
+  bool operator ==(Object other) => identical(this, other) || other is CosmeticCatalogue &&
+    _deepEquality.equals(other.items, items) &&
+    other.points == points &&
+    other.sparks == sparks &&
+    other.level == level &&
+    _deepEquality.equals(other.equipped, equipped);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) +
-      (points.hashCode) +
-      (sparks.hashCode) +
-      (level.hashCode) +
-      (equipped.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (points.hashCode) +
+    (sparks.hashCode) +
+    (level.hashCode) +
+    (equipped.hashCode);
 
   @override
-  String toString() =>
-      'CosmeticCatalogue[items=$items, points=$points, sparks=$sparks, level=$level, equipped=$equipped]';
+  String toString() => 'CosmeticCatalogue[items=$items, points=$points, sparks=$sparks, level=$level, equipped=$equipped]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
-    json[r'points'] = this.points;
-    json[r'sparks'] = this.sparks;
-    json[r'level'] = this.level;
-    json[r'equipped'] = this.equipped;
+      json[r'items'] = this.items;
+      json[r'points'] = this.points;
+      json[r'sparks'] = this.sparks;
+      json[r'level'] = this.level;
+      json[r'equipped'] = this.equipped;
     return json;
   }
 
@@ -77,19 +74,13 @@ class CosmeticCatalogue {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "CosmeticCatalogue[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "CosmeticCatalogue[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "CosmeticCatalogue[items]" has a null value in JSON.');
-        assert(json[r'points'] != null,
-            'Required key "CosmeticCatalogue[points]" has a null value in JSON.');
-        assert(json[r'sparks'] != null,
-            'Required key "CosmeticCatalogue[sparks]" has a null value in JSON.');
-        assert(json[r'level'] != null,
-            'Required key "CosmeticCatalogue[level]" has a null value in JSON.');
-        assert(json[r'equipped'] != null,
-            'Required key "CosmeticCatalogue[equipped]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "CosmeticCatalogue[items]" has a null value in JSON.');
+        assert(json[r'points'] != null, 'Required key "CosmeticCatalogue[points]" has a null value in JSON.');
+        assert(json[r'sparks'] != null, 'Required key "CosmeticCatalogue[sparks]" has a null value in JSON.');
+        assert(json[r'level'] != null, 'Required key "CosmeticCatalogue[level]" has a null value in JSON.');
+        assert(json[r'equipped'] != null, 'Required key "CosmeticCatalogue[equipped]" has a null value in JSON.');
         return true;
       }());
 
@@ -104,10 +95,7 @@ class CosmeticCatalogue {
     return null;
   }
 
-  static List<CosmeticCatalogue> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CosmeticCatalogue> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CosmeticCatalogue>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -135,19 +123,13 @@ class CosmeticCatalogue {
   }
 
   // maps a json object with a list of CosmeticCatalogue-objects as value to a dart map
-  static Map<String, List<CosmeticCatalogue>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<CosmeticCatalogue>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<CosmeticCatalogue>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CosmeticCatalogue.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = CosmeticCatalogue.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -162,3 +144,4 @@ class CosmeticCatalogue {
     'equipped',
   };
 }
+

@@ -37,45 +37,42 @@ class DeskDistractingApp {
   DateTime updatedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskDistractingApp &&
-          other.packageName == packageName &&
-          other.name == name &&
-          other.category == category &&
-          other.defaultBlocked == defaultBlocked &&
-          other.active == active &&
-          other.updatedBy == updatedBy &&
-          other.updatedAt == updatedAt;
+  bool operator ==(Object other) => identical(this, other) || other is DeskDistractingApp &&
+    other.packageName == packageName &&
+    other.name == name &&
+    other.category == category &&
+    other.defaultBlocked == defaultBlocked &&
+    other.active == active &&
+    other.updatedBy == updatedBy &&
+    other.updatedAt == updatedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (packageName.hashCode) +
-      (name.hashCode) +
-      (category.hashCode) +
-      (defaultBlocked.hashCode) +
-      (active.hashCode) +
-      (updatedBy == null ? 0 : updatedBy!.hashCode) +
-      (updatedAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (packageName.hashCode) +
+    (name.hashCode) +
+    (category.hashCode) +
+    (defaultBlocked.hashCode) +
+    (active.hashCode) +
+    (updatedBy == null ? 0 : updatedBy!.hashCode) +
+    (updatedAt.hashCode);
 
   @override
-  String toString() =>
-      'DeskDistractingApp[packageName=$packageName, name=$name, category=$category, defaultBlocked=$defaultBlocked, active=$active, updatedBy=$updatedBy, updatedAt=$updatedAt]';
+  String toString() => 'DeskDistractingApp[packageName=$packageName, name=$name, category=$category, defaultBlocked=$defaultBlocked, active=$active, updatedBy=$updatedBy, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'packageName'] = this.packageName;
-    json[r'name'] = this.name;
-    json[r'category'] = this.category;
-    json[r'defaultBlocked'] = this.defaultBlocked;
-    json[r'active'] = this.active;
+      json[r'packageName'] = this.packageName;
+      json[r'name'] = this.name;
+      json[r'category'] = this.category;
+      json[r'defaultBlocked'] = this.defaultBlocked;
+      json[r'active'] = this.active;
     if (this.updatedBy != null) {
       json[r'updatedBy'] = this.updatedBy;
     } else {
       json[r'updatedBy'] = null;
     }
-    json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
+      json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -92,21 +89,14 @@ class DeskDistractingApp {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskDistractingApp[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskDistractingApp[$key]" is missing from JSON.');
         });
-        assert(json[r'packageName'] != null,
-            'Required key "DeskDistractingApp[packageName]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "DeskDistractingApp[name]" has a null value in JSON.');
-        assert(json[r'category'] != null,
-            'Required key "DeskDistractingApp[category]" has a null value in JSON.');
-        assert(json[r'defaultBlocked'] != null,
-            'Required key "DeskDistractingApp[defaultBlocked]" has a null value in JSON.');
-        assert(json[r'active'] != null,
-            'Required key "DeskDistractingApp[active]" has a null value in JSON.');
-        assert(json[r'updatedAt'] != null,
-            'Required key "DeskDistractingApp[updatedAt]" has a null value in JSON.');
+        assert(json[r'packageName'] != null, 'Required key "DeskDistractingApp[packageName]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "DeskDistractingApp[name]" has a null value in JSON.');
+        assert(json[r'category'] != null, 'Required key "DeskDistractingApp[category]" has a null value in JSON.');
+        assert(json[r'defaultBlocked'] != null, 'Required key "DeskDistractingApp[defaultBlocked]" has a null value in JSON.');
+        assert(json[r'active'] != null, 'Required key "DeskDistractingApp[active]" has a null value in JSON.');
+        assert(json[r'updatedAt'] != null, 'Required key "DeskDistractingApp[updatedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -123,10 +113,7 @@ class DeskDistractingApp {
     return null;
   }
 
-  static List<DeskDistractingApp> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskDistractingApp> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskDistractingApp>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -154,19 +141,13 @@ class DeskDistractingApp {
   }
 
   // maps a json object with a list of DeskDistractingApp-objects as value to a dart map
-  static Map<String, List<DeskDistractingApp>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskDistractingApp>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskDistractingApp>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskDistractingApp.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskDistractingApp.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -183,3 +164,4 @@ class DeskDistractingApp {
     'updatedAt',
   };
 }
+

@@ -22,25 +22,23 @@ class StaffMemberRolesInner {
   DateTime grantedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StaffMemberRolesInner &&
-          other.role == role &&
-          other.grantedAt == grantedAt;
+  bool operator ==(Object other) => identical(this, other) || other is StaffMemberRolesInner &&
+    other.role == role &&
+    other.grantedAt == grantedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (role.hashCode) + (grantedAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (role.hashCode) +
+    (grantedAt.hashCode);
 
   @override
-  String toString() =>
-      'StaffMemberRolesInner[role=$role, grantedAt=$grantedAt]';
+  String toString() => 'StaffMemberRolesInner[role=$role, grantedAt=$grantedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'role'] = this.role;
-    json[r'grantedAt'] = this.grantedAt.toUtc().toIso8601String();
+      json[r'role'] = this.role;
+      json[r'grantedAt'] = this.grantedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -57,13 +55,10 @@ class StaffMemberRolesInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "StaffMemberRolesInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "StaffMemberRolesInner[$key]" is missing from JSON.');
         });
-        assert(json[r'role'] != null,
-            'Required key "StaffMemberRolesInner[role]" has a null value in JSON.');
-        assert(json[r'grantedAt'] != null,
-            'Required key "StaffMemberRolesInner[grantedAt]" has a null value in JSON.');
+        assert(json[r'role'] != null, 'Required key "StaffMemberRolesInner[role]" has a null value in JSON.');
+        assert(json[r'grantedAt'] != null, 'Required key "StaffMemberRolesInner[grantedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -75,10 +70,7 @@ class StaffMemberRolesInner {
     return null;
   }
 
-  static List<StaffMemberRolesInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StaffMemberRolesInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StaffMemberRolesInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,19 +98,13 @@ class StaffMemberRolesInner {
   }
 
   // maps a json object with a list of StaffMemberRolesInner-objects as value to a dart map
-  static Map<String, List<StaffMemberRolesInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<StaffMemberRolesInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<StaffMemberRolesInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StaffMemberRolesInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = StaffMemberRolesInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,3 +116,4 @@ class StaffMemberRolesInner {
     'grantedAt',
   };
 }
+

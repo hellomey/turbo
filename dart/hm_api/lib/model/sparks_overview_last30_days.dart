@@ -22,24 +22,23 @@ class SparksOverviewLast30Days {
   int spent;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SparksOverviewLast30Days &&
-          other.sold == sold &&
-          other.spent == spent;
+  bool operator ==(Object other) => identical(this, other) || other is SparksOverviewLast30Days &&
+    other.sold == sold &&
+    other.spent == spent;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (sold.hashCode) + (spent.hashCode);
+    // ignore: unnecessary_parenthesis
+    (sold.hashCode) +
+    (spent.hashCode);
 
   @override
   String toString() => 'SparksOverviewLast30Days[sold=$sold, spent=$spent]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'sold'] = this.sold;
-    json[r'spent'] = this.spent;
+      json[r'sold'] = this.sold;
+      json[r'spent'] = this.spent;
     return json;
   }
 
@@ -56,13 +55,10 @@ class SparksOverviewLast30Days {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SparksOverviewLast30Days[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SparksOverviewLast30Days[$key]" is missing from JSON.');
         });
-        assert(json[r'sold'] != null,
-            'Required key "SparksOverviewLast30Days[sold]" has a null value in JSON.');
-        assert(json[r'spent'] != null,
-            'Required key "SparksOverviewLast30Days[spent]" has a null value in JSON.');
+        assert(json[r'sold'] != null, 'Required key "SparksOverviewLast30Days[sold]" has a null value in JSON.');
+        assert(json[r'spent'] != null, 'Required key "SparksOverviewLast30Days[spent]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class SparksOverviewLast30Days {
     return null;
   }
 
-  static List<SparksOverviewLast30Days> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SparksOverviewLast30Days> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SparksOverviewLast30Days>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class SparksOverviewLast30Days {
   }
 
   // maps a json object with a list of SparksOverviewLast30Days-objects as value to a dart map
-  static Map<String, List<SparksOverviewLast30Days>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SparksOverviewLast30Days>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SparksOverviewLast30Days>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SparksOverviewLast30Days.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SparksOverviewLast30Days.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class SparksOverviewLast30Days {
     'spent',
   };
 }
+

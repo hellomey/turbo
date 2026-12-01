@@ -72,58 +72,55 @@ class SaveCosmeticBody {
   bool active;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SaveCosmeticBody &&
-          other.key == key &&
-          other.kind == kind &&
-          other.name == name &&
-          other.description == description &&
-          other.rarity == rarity &&
-          other.unlockRule == unlockRule &&
-          other.pricePoints == pricePoints &&
-          other.priceSparks == priceSparks &&
-          other.minLevel == minLevel &&
-          other.trophyCode == trophyCode &&
-          other.seasonTag == seasonTag &&
-          other.collection == collection &&
-          other.artworkUrl == artworkUrl &&
-          _deepEquality.equals(other.palette, palette) &&
-          other.sortOrder == sortOrder &&
-          other.active == active;
+  bool operator ==(Object other) => identical(this, other) || other is SaveCosmeticBody &&
+    other.key == key &&
+    other.kind == kind &&
+    other.name == name &&
+    other.description == description &&
+    other.rarity == rarity &&
+    other.unlockRule == unlockRule &&
+    other.pricePoints == pricePoints &&
+    other.priceSparks == priceSparks &&
+    other.minLevel == minLevel &&
+    other.trophyCode == trophyCode &&
+    other.seasonTag == seasonTag &&
+    other.collection == collection &&
+    other.artworkUrl == artworkUrl &&
+    _deepEquality.equals(other.palette, palette) &&
+    other.sortOrder == sortOrder &&
+    other.active == active;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (key.hashCode) +
-      (kind.hashCode) +
-      (name.hashCode) +
-      (description.hashCode) +
-      (rarity.hashCode) +
-      (unlockRule.hashCode) +
-      (pricePoints == null ? 0 : pricePoints!.hashCode) +
-      (priceSparks == null ? 0 : priceSparks!.hashCode) +
-      (minLevel == null ? 0 : minLevel!.hashCode) +
-      (trophyCode == null ? 0 : trophyCode!.hashCode) +
-      (seasonTag == null ? 0 : seasonTag!.hashCode) +
-      (collection == null ? 0 : collection!.hashCode) +
-      (artworkUrl == null ? 0 : artworkUrl!.hashCode) +
-      (palette.hashCode) +
-      (sortOrder.hashCode) +
-      (active.hashCode);
+    // ignore: unnecessary_parenthesis
+    (key.hashCode) +
+    (kind.hashCode) +
+    (name.hashCode) +
+    (description.hashCode) +
+    (rarity.hashCode) +
+    (unlockRule.hashCode) +
+    (pricePoints == null ? 0 : pricePoints!.hashCode) +
+    (priceSparks == null ? 0 : priceSparks!.hashCode) +
+    (minLevel == null ? 0 : minLevel!.hashCode) +
+    (trophyCode == null ? 0 : trophyCode!.hashCode) +
+    (seasonTag == null ? 0 : seasonTag!.hashCode) +
+    (collection == null ? 0 : collection!.hashCode) +
+    (artworkUrl == null ? 0 : artworkUrl!.hashCode) +
+    (palette.hashCode) +
+    (sortOrder.hashCode) +
+    (active.hashCode);
 
   @override
-  String toString() =>
-      'SaveCosmeticBody[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, palette=$palette, sortOrder=$sortOrder, active=$active]';
+  String toString() => 'SaveCosmeticBody[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, palette=$palette, sortOrder=$sortOrder, active=$active]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'key'] = this.key;
-    json[r'kind'] = this.kind;
-    json[r'name'] = this.name;
-    json[r'description'] = this.description;
-    json[r'rarity'] = this.rarity;
-    json[r'unlockRule'] = this.unlockRule;
+      json[r'key'] = this.key;
+      json[r'kind'] = this.kind;
+      json[r'name'] = this.name;
+      json[r'description'] = this.description;
+      json[r'rarity'] = this.rarity;
+      json[r'unlockRule'] = this.unlockRule;
     if (this.pricePoints != null) {
       json[r'pricePoints'] = this.pricePoints;
     } else {
@@ -159,9 +156,9 @@ class SaveCosmeticBody {
     } else {
       json[r'artworkUrl'] = null;
     }
-    json[r'palette'] = this.palette;
-    json[r'sortOrder'] = this.sortOrder;
-    json[r'active'] = this.active;
+      json[r'palette'] = this.palette;
+      json[r'sortOrder'] = this.sortOrder;
+      json[r'active'] = this.active;
     return json;
   }
 
@@ -178,19 +175,13 @@ class SaveCosmeticBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SaveCosmeticBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SaveCosmeticBody[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null,
-            'Required key "SaveCosmeticBody[key]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "SaveCosmeticBody[kind]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "SaveCosmeticBody[name]" has a null value in JSON.');
-        assert(json[r'rarity'] != null,
-            'Required key "SaveCosmeticBody[rarity]" has a null value in JSON.');
-        assert(json[r'unlockRule'] != null,
-            'Required key "SaveCosmeticBody[unlockRule]" has a null value in JSON.');
+        assert(json[r'key'] != null, 'Required key "SaveCosmeticBody[key]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "SaveCosmeticBody[kind]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "SaveCosmeticBody[name]" has a null value in JSON.');
+        assert(json[r'rarity'] != null, 'Required key "SaveCosmeticBody[rarity]" has a null value in JSON.');
+        assert(json[r'unlockRule'] != null, 'Required key "SaveCosmeticBody[unlockRule]" has a null value in JSON.');
         return true;
       }());
 
@@ -209,9 +200,7 @@ class SaveCosmeticBody {
         collection: mapValueOfType<String>(json, r'collection'),
         artworkUrl: mapValueOfType<String>(json, r'artworkUrl'),
         palette: json[r'palette'] is Iterable
-            ? (json[r'palette'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'palette'] as Iterable).cast<String>().toList(growable: false)
             : const [],
         sortOrder: mapValueOfType<int>(json, r'sortOrder') ?? 0,
         active: mapValueOfType<bool>(json, r'active') ?? true,
@@ -220,10 +209,7 @@ class SaveCosmeticBody {
     return null;
   }
 
-  static List<SaveCosmeticBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SaveCosmeticBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SaveCosmeticBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -251,19 +237,13 @@ class SaveCosmeticBody {
   }
 
   // maps a json object with a list of SaveCosmeticBody-objects as value to a dart map
-  static Map<String, List<SaveCosmeticBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SaveCosmeticBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SaveCosmeticBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SaveCosmeticBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SaveCosmeticBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -278,3 +258,4 @@ class SaveCosmeticBody {
     'unlockRule',
   };
 }
+

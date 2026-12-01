@@ -54,34 +54,31 @@ class StartPracticeBody {
   int size;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StartPracticeBody &&
-          other.mode == mode &&
-          other.examCode == examCode &&
-          other.subjectCode == subjectCode &&
-          other.topicId == topicId &&
-          other.drillId == drillId &&
-          other.size == size;
+  bool operator ==(Object other) => identical(this, other) || other is StartPracticeBody &&
+    other.mode == mode &&
+    other.examCode == examCode &&
+    other.subjectCode == subjectCode &&
+    other.topicId == topicId &&
+    other.drillId == drillId &&
+    other.size == size;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (mode.hashCode) +
-      (examCode.hashCode) +
-      (subjectCode == null ? 0 : subjectCode!.hashCode) +
-      (topicId == null ? 0 : topicId!.hashCode) +
-      (drillId == null ? 0 : drillId!.hashCode) +
-      (size.hashCode);
+    // ignore: unnecessary_parenthesis
+    (mode.hashCode) +
+    (examCode.hashCode) +
+    (subjectCode == null ? 0 : subjectCode!.hashCode) +
+    (topicId == null ? 0 : topicId!.hashCode) +
+    (drillId == null ? 0 : drillId!.hashCode) +
+    (size.hashCode);
 
   @override
-  String toString() =>
-      'StartPracticeBody[mode=$mode, examCode=$examCode, subjectCode=$subjectCode, topicId=$topicId, drillId=$drillId, size=$size]';
+  String toString() => 'StartPracticeBody[mode=$mode, examCode=$examCode, subjectCode=$subjectCode, topicId=$topicId, drillId=$drillId, size=$size]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'mode'] = this.mode;
-    json[r'examCode'] = this.examCode;
+      json[r'mode'] = this.mode;
+      json[r'examCode'] = this.examCode;
     if (this.subjectCode != null) {
       json[r'subjectCode'] = this.subjectCode;
     } else {
@@ -97,7 +94,7 @@ class StartPracticeBody {
     } else {
       json[r'drillId'] = null;
     }
-    json[r'size'] = this.size;
+      json[r'size'] = this.size;
     return json;
   }
 
@@ -114,13 +111,10 @@ class StartPracticeBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "StartPracticeBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "StartPracticeBody[$key]" is missing from JSON.');
         });
-        assert(json[r'mode'] != null,
-            'Required key "StartPracticeBody[mode]" has a null value in JSON.');
-        assert(json[r'examCode'] != null,
-            'Required key "StartPracticeBody[examCode]" has a null value in JSON.');
+        assert(json[r'mode'] != null, 'Required key "StartPracticeBody[mode]" has a null value in JSON.');
+        assert(json[r'examCode'] != null, 'Required key "StartPracticeBody[examCode]" has a null value in JSON.');
         return true;
       }());
 
@@ -136,10 +130,7 @@ class StartPracticeBody {
     return null;
   }
 
-  static List<StartPracticeBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StartPracticeBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StartPracticeBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -167,19 +158,13 @@ class StartPracticeBody {
   }
 
   // maps a json object with a list of StartPracticeBody-objects as value to a dart map
-  static Map<String, List<StartPracticeBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<StartPracticeBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<StartPracticeBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StartPracticeBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = StartPracticeBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -191,3 +176,4 @@ class StartPracticeBody {
     'examCode',
   };
 }
+

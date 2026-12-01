@@ -36,37 +36,34 @@ class PracticeAnswerBody {
   PracticeAnswerBodyConfidenceEnum? confidence;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PracticeAnswerBody &&
-          other.clientActionId == clientActionId &&
-          other.questionId == questionId &&
-          other.questionVersion == questionVersion &&
-          _deepEquality.equals(other.chosenOptionIds, chosenOptionIds) &&
-          other.timeMs == timeMs &&
-          other.confidence == confidence;
+  bool operator ==(Object other) => identical(this, other) || other is PracticeAnswerBody &&
+    other.clientActionId == clientActionId &&
+    other.questionId == questionId &&
+    other.questionVersion == questionVersion &&
+    _deepEquality.equals(other.chosenOptionIds, chosenOptionIds) &&
+    other.timeMs == timeMs &&
+    other.confidence == confidence;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (clientActionId.hashCode) +
-      (questionId.hashCode) +
-      (questionVersion.hashCode) +
-      (chosenOptionIds.hashCode) +
-      (timeMs.hashCode) +
-      (confidence == null ? 0 : confidence!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (clientActionId.hashCode) +
+    (questionId.hashCode) +
+    (questionVersion.hashCode) +
+    (chosenOptionIds.hashCode) +
+    (timeMs.hashCode) +
+    (confidence == null ? 0 : confidence!.hashCode);
 
   @override
-  String toString() =>
-      'PracticeAnswerBody[clientActionId=$clientActionId, questionId=$questionId, questionVersion=$questionVersion, chosenOptionIds=$chosenOptionIds, timeMs=$timeMs, confidence=$confidence]';
+  String toString() => 'PracticeAnswerBody[clientActionId=$clientActionId, questionId=$questionId, questionVersion=$questionVersion, chosenOptionIds=$chosenOptionIds, timeMs=$timeMs, confidence=$confidence]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'clientActionId'] = this.clientActionId;
-    json[r'questionId'] = this.questionId;
-    json[r'questionVersion'] = this.questionVersion;
-    json[r'chosenOptionIds'] = this.chosenOptionIds;
-    json[r'timeMs'] = this.timeMs;
+      json[r'clientActionId'] = this.clientActionId;
+      json[r'questionId'] = this.questionId;
+      json[r'questionVersion'] = this.questionVersion;
+      json[r'chosenOptionIds'] = this.chosenOptionIds;
+      json[r'timeMs'] = this.timeMs;
     if (this.confidence != null) {
       json[r'confidence'] = this.confidence;
     } else {
@@ -88,19 +85,13 @@ class PracticeAnswerBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PracticeAnswerBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PracticeAnswerBody[$key]" is missing from JSON.');
         });
-        assert(json[r'clientActionId'] != null,
-            'Required key "PracticeAnswerBody[clientActionId]" has a null value in JSON.');
-        assert(json[r'questionId'] != null,
-            'Required key "PracticeAnswerBody[questionId]" has a null value in JSON.');
-        assert(json[r'questionVersion'] != null,
-            'Required key "PracticeAnswerBody[questionVersion]" has a null value in JSON.');
-        assert(json[r'chosenOptionIds'] != null,
-            'Required key "PracticeAnswerBody[chosenOptionIds]" has a null value in JSON.');
-        assert(json[r'timeMs'] != null,
-            'Required key "PracticeAnswerBody[timeMs]" has a null value in JSON.');
+        assert(json[r'clientActionId'] != null, 'Required key "PracticeAnswerBody[clientActionId]" has a null value in JSON.');
+        assert(json[r'questionId'] != null, 'Required key "PracticeAnswerBody[questionId]" has a null value in JSON.');
+        assert(json[r'questionVersion'] != null, 'Required key "PracticeAnswerBody[questionVersion]" has a null value in JSON.');
+        assert(json[r'chosenOptionIds'] != null, 'Required key "PracticeAnswerBody[chosenOptionIds]" has a null value in JSON.');
+        assert(json[r'timeMs'] != null, 'Required key "PracticeAnswerBody[timeMs]" has a null value in JSON.');
         return true;
       }());
 
@@ -109,22 +100,16 @@ class PracticeAnswerBody {
         questionId: mapValueOfType<String>(json, r'questionId')!,
         questionVersion: mapValueOfType<int>(json, r'questionVersion')!,
         chosenOptionIds: json[r'chosenOptionIds'] is Iterable
-            ? (json[r'chosenOptionIds'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'chosenOptionIds'] as Iterable).cast<String>().toList(growable: false)
             : const [],
         timeMs: mapValueOfType<int>(json, r'timeMs')!,
-        confidence:
-            PracticeAnswerBodyConfidenceEnum.fromJson(json[r'confidence']),
+        confidence: PracticeAnswerBodyConfidenceEnum.fromJson(json[r'confidence']),
       );
     }
     return null;
   }
 
-  static List<PracticeAnswerBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PracticeAnswerBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PracticeAnswerBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -152,19 +137,13 @@ class PracticeAnswerBody {
   }
 
   // maps a json object with a list of PracticeAnswerBody-objects as value to a dart map
-  static Map<String, List<PracticeAnswerBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PracticeAnswerBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PracticeAnswerBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PracticeAnswerBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PracticeAnswerBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -179,6 +158,7 @@ class PracticeAnswerBody {
     'timeMs',
   };
 }
+
 
 class PracticeAnswerBodyConfidenceEnum {
   /// Instantiate a new enum with the provided [value].
@@ -203,13 +183,9 @@ class PracticeAnswerBodyConfidenceEnum {
     guessing,
   ];
 
-  static PracticeAnswerBodyConfidenceEnum? fromJson(dynamic value) =>
-      PracticeAnswerBodyConfidenceEnumTypeTransformer().decode(value);
+  static PracticeAnswerBodyConfidenceEnum? fromJson(dynamic value) => PracticeAnswerBodyConfidenceEnumTypeTransformer().decode(value);
 
-  static List<PracticeAnswerBodyConfidenceEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PracticeAnswerBodyConfidenceEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PracticeAnswerBodyConfidenceEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -226,8 +202,7 @@ class PracticeAnswerBodyConfidenceEnum {
 /// Transformation class that can [encode] an instance of [PracticeAnswerBodyConfidenceEnum] to String,
 /// and [decode] dynamic data back to [PracticeAnswerBodyConfidenceEnum].
 class PracticeAnswerBodyConfidenceEnumTypeTransformer {
-  factory PracticeAnswerBodyConfidenceEnumTypeTransformer() =>
-      _instance ??= const PracticeAnswerBodyConfidenceEnumTypeTransformer._();
+  factory PracticeAnswerBodyConfidenceEnumTypeTransformer() => _instance ??= const PracticeAnswerBodyConfidenceEnumTypeTransformer._();
 
   const PracticeAnswerBodyConfidenceEnumTypeTransformer._();
 
@@ -241,16 +216,12 @@ class PracticeAnswerBodyConfidenceEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  PracticeAnswerBodyConfidenceEnum? decode(dynamic data,
-      {bool allowNull = true}) {
+  PracticeAnswerBodyConfidenceEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'sure':
-          return PracticeAnswerBodyConfidenceEnum.sure;
-        case r'think_so':
-          return PracticeAnswerBodyConfidenceEnum.thinkSo;
-        case r'guessing':
-          return PracticeAnswerBodyConfidenceEnum.guessing;
+        case r'sure': return PracticeAnswerBodyConfidenceEnum.sure;
+        case r'think_so': return PracticeAnswerBodyConfidenceEnum.thinkSo;
+        case r'guessing': return PracticeAnswerBodyConfidenceEnum.guessing;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -263,3 +234,5 @@ class PracticeAnswerBodyConfidenceEnumTypeTransformer {
   /// Singleton [PracticeAnswerBodyConfidenceEnumTypeTransformer] instance.
   static PracticeAnswerBodyConfidenceEnumTypeTransformer? _instance;
 }
+
+

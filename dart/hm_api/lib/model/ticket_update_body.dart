@@ -55,31 +55,28 @@ class TicketUpdateBody {
   TicketPriority? priority;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TicketUpdateBody &&
-          _deepEquality.equals(other.ids, ids) &&
-          other.status == status &&
-          other.assignToMe == assignToMe &&
-          other.unassign == unassign &&
-          other.priority == priority;
+  bool operator ==(Object other) => identical(this, other) || other is TicketUpdateBody &&
+    _deepEquality.equals(other.ids, ids) &&
+    other.status == status &&
+    other.assignToMe == assignToMe &&
+    other.unassign == unassign &&
+    other.priority == priority;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (ids.hashCode) +
-      (status == null ? 0 : status!.hashCode) +
-      (assignToMe == null ? 0 : assignToMe!.hashCode) +
-      (unassign == null ? 0 : unassign!.hashCode) +
-      (priority == null ? 0 : priority!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (ids.hashCode) +
+    (status == null ? 0 : status!.hashCode) +
+    (assignToMe == null ? 0 : assignToMe!.hashCode) +
+    (unassign == null ? 0 : unassign!.hashCode) +
+    (priority == null ? 0 : priority!.hashCode);
 
   @override
-  String toString() =>
-      'TicketUpdateBody[ids=$ids, status=$status, assignToMe=$assignToMe, unassign=$unassign, priority=$priority]';
+  String toString() => 'TicketUpdateBody[ids=$ids, status=$status, assignToMe=$assignToMe, unassign=$unassign, priority=$priority]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'ids'] = this.ids;
+      json[r'ids'] = this.ids;
     if (this.status != null) {
       json[r'status'] = this.status;
     } else {
@@ -116,11 +113,9 @@ class TicketUpdateBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "TicketUpdateBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "TicketUpdateBody[$key]" is missing from JSON.');
         });
-        assert(json[r'ids'] != null,
-            'Required key "TicketUpdateBody[ids]" has a null value in JSON.');
+        assert(json[r'ids'] != null, 'Required key "TicketUpdateBody[ids]" has a null value in JSON.');
         return true;
       }());
 
@@ -137,10 +132,7 @@ class TicketUpdateBody {
     return null;
   }
 
-  static List<TicketUpdateBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<TicketUpdateBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <TicketUpdateBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -168,19 +160,13 @@ class TicketUpdateBody {
   }
 
   // maps a json object with a list of TicketUpdateBody-objects as value to a dart map
-  static Map<String, List<TicketUpdateBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<TicketUpdateBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<TicketUpdateBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = TicketUpdateBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = TicketUpdateBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -191,3 +177,4 @@ class TicketUpdateBody {
     'ids',
   };
 }
+

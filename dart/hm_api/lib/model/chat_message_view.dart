@@ -37,45 +37,42 @@ class ChatMessageView {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ChatMessageView &&
-          other.id == id &&
-          other.userId == userId &&
-          other.displayName == displayName &&
-          other.body == body &&
-          other.hidden == hidden &&
-          other.mine == mine &&
-          other.createdAt == createdAt;
+  bool operator ==(Object other) => identical(this, other) || other is ChatMessageView &&
+    other.id == id &&
+    other.userId == userId &&
+    other.displayName == displayName &&
+    other.body == body &&
+    other.hidden == hidden &&
+    other.mine == mine &&
+    other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (userId.hashCode) +
-      (displayName.hashCode) +
-      (body == null ? 0 : body!.hashCode) +
-      (hidden.hashCode) +
-      (mine.hashCode) +
-      (createdAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (userId.hashCode) +
+    (displayName.hashCode) +
+    (body == null ? 0 : body!.hashCode) +
+    (hidden.hashCode) +
+    (mine.hashCode) +
+    (createdAt.hashCode);
 
   @override
-  String toString() =>
-      'ChatMessageView[id=$id, userId=$userId, displayName=$displayName, body=$body, hidden=$hidden, mine=$mine, createdAt=$createdAt]';
+  String toString() => 'ChatMessageView[id=$id, userId=$userId, displayName=$displayName, body=$body, hidden=$hidden, mine=$mine, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'userId'] = this.userId;
-    json[r'displayName'] = this.displayName;
+      json[r'id'] = this.id;
+      json[r'userId'] = this.userId;
+      json[r'displayName'] = this.displayName;
     if (this.body != null) {
       json[r'body'] = this.body;
     } else {
       json[r'body'] = null;
     }
-    json[r'hidden'] = this.hidden;
-    json[r'mine'] = this.mine;
-    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'hidden'] = this.hidden;
+      json[r'mine'] = this.mine;
+      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -92,21 +89,14 @@ class ChatMessageView {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ChatMessageView[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ChatMessageView[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "ChatMessageView[id]" has a null value in JSON.');
-        assert(json[r'userId'] != null,
-            'Required key "ChatMessageView[userId]" has a null value in JSON.');
-        assert(json[r'displayName'] != null,
-            'Required key "ChatMessageView[displayName]" has a null value in JSON.');
-        assert(json[r'hidden'] != null,
-            'Required key "ChatMessageView[hidden]" has a null value in JSON.');
-        assert(json[r'mine'] != null,
-            'Required key "ChatMessageView[mine]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null,
-            'Required key "ChatMessageView[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "ChatMessageView[id]" has a null value in JSON.');
+        assert(json[r'userId'] != null, 'Required key "ChatMessageView[userId]" has a null value in JSON.');
+        assert(json[r'displayName'] != null, 'Required key "ChatMessageView[displayName]" has a null value in JSON.');
+        assert(json[r'hidden'] != null, 'Required key "ChatMessageView[hidden]" has a null value in JSON.');
+        assert(json[r'mine'] != null, 'Required key "ChatMessageView[mine]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null, 'Required key "ChatMessageView[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -123,10 +113,7 @@ class ChatMessageView {
     return null;
   }
 
-  static List<ChatMessageView> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ChatMessageView> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ChatMessageView>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -154,19 +141,13 @@ class ChatMessageView {
   }
 
   // maps a json object with a list of ChatMessageView-objects as value to a dart map
-  static Map<String, List<ChatMessageView>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ChatMessageView>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ChatMessageView>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ChatMessageView.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ChatMessageView.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -183,3 +164,4 @@ class ChatMessageView {
     'createdAt',
   };
 }
+

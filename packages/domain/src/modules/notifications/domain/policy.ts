@@ -2,7 +2,7 @@ import { NOTIFICATIONS_CONFIG } from "./config.js";
 
 /** Pure send rules for alerts (blueprint §19.8 Q78, §6, §9.10, §17.1 step 11; D-2026-10-22-31). No I/O. */
 
-export type AlertCategory = "study" | "exam" | "offer" | "system";
+export type AlertCategory = "study" | "exam" | "offer" | "system" | "social";
 
 /**
  * SEC-P2-L1: may a push token registered to (owner.userId, owner.deviceId) be registered by the caller?
@@ -40,6 +40,8 @@ export interface AlertPrefs {
   studyReminders: boolean;
   examAlerts: boolean;
   offers: boolean;
+  /** New followers and other people-to-you pushes. On by default. */
+  socialAlerts: boolean;
   quietEnabled: boolean;
   quietStartMinute: number;
   quietEndMinute: number;
@@ -53,6 +55,7 @@ export function defaultPrefs(): AlertPrefs {
     studyReminders: true,
     examAlerts: true,
     offers: false,
+    socialAlerts: true,
     quietEnabled: q.enabled,
     quietStartMinute: q.startMinute,
     quietEndMinute: q.endMinute,
@@ -97,6 +100,7 @@ export function decideSend(i: SendInput): SendStatus {
   if (i.hasActiveExamHallAttempt) return "dropped_exam_hall";
   if (i.category === "study" && !i.prefs.studyReminders) return "dropped_opted_out";
   if (i.category === "exam" && !i.prefs.examAlerts) return "dropped_opted_out";
+  if (i.category === "social" && !i.prefs.socialAlerts) return "dropped_opted_out";
   if (i.category === "offer" && (!i.prefs.offers || !i.offersConsent)) return "dropped_no_consent";
   if (inQuietHours(istMinuteOfDay(i.at), i.prefs)) {
     if (i.category === "exam") return NOTIFICATIONS_CONFIG.examAlertsDuringQuietHours === "hold" ? "held_quiet" : "queued";

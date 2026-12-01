@@ -53,51 +53,48 @@ class PaperQuestionIngestItem {
   List<String> imageUrls;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PaperQuestionIngestItem &&
-          other.examCode == examCode &&
-          other.year == year &&
-          other.questionNo == questionNo &&
-          other.stem == stem &&
-          _deepEquality.equals(other.options, options) &&
-          other.correctOptionId == correctOptionId &&
-          other.answerKeySource == answerKeySource &&
-          other.sourceUrl == sourceUrl &&
-          other.sourceTitle == sourceTitle &&
-          other.retrievedAt == retrievedAt &&
-          _deepEquality.equals(other.imageUrls, imageUrls);
+  bool operator ==(Object other) => identical(this, other) || other is PaperQuestionIngestItem &&
+    other.examCode == examCode &&
+    other.year == year &&
+    other.questionNo == questionNo &&
+    other.stem == stem &&
+    _deepEquality.equals(other.options, options) &&
+    other.correctOptionId == correctOptionId &&
+    other.answerKeySource == answerKeySource &&
+    other.sourceUrl == sourceUrl &&
+    other.sourceTitle == sourceTitle &&
+    other.retrievedAt == retrievedAt &&
+    _deepEquality.equals(other.imageUrls, imageUrls);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (examCode.hashCode) +
-      (year == null ? 0 : year!.hashCode) +
-      (questionNo.hashCode) +
-      (stem.hashCode) +
-      (options.hashCode) +
-      (correctOptionId == null ? 0 : correctOptionId!.hashCode) +
-      (answerKeySource == null ? 0 : answerKeySource!.hashCode) +
-      (sourceUrl.hashCode) +
-      (sourceTitle.hashCode) +
-      (retrievedAt.hashCode) +
-      (imageUrls.hashCode);
+    // ignore: unnecessary_parenthesis
+    (examCode.hashCode) +
+    (year == null ? 0 : year!.hashCode) +
+    (questionNo.hashCode) +
+    (stem.hashCode) +
+    (options.hashCode) +
+    (correctOptionId == null ? 0 : correctOptionId!.hashCode) +
+    (answerKeySource == null ? 0 : answerKeySource!.hashCode) +
+    (sourceUrl.hashCode) +
+    (sourceTitle.hashCode) +
+    (retrievedAt.hashCode) +
+    (imageUrls.hashCode);
 
   @override
-  String toString() =>
-      'PaperQuestionIngestItem[examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, answerKeySource=$answerKeySource, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle, retrievedAt=$retrievedAt, imageUrls=$imageUrls]';
+  String toString() => 'PaperQuestionIngestItem[examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, answerKeySource=$answerKeySource, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle, retrievedAt=$retrievedAt, imageUrls=$imageUrls]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'examCode'] = this.examCode;
+      json[r'examCode'] = this.examCode;
     if (this.year != null) {
       json[r'year'] = this.year;
     } else {
       json[r'year'] = null;
     }
-    json[r'questionNo'] = this.questionNo;
-    json[r'stem'] = this.stem;
-    json[r'options'] = this.options;
+      json[r'questionNo'] = this.questionNo;
+      json[r'stem'] = this.stem;
+      json[r'options'] = this.options;
     if (this.correctOptionId != null) {
       json[r'correctOptionId'] = this.correctOptionId;
     } else {
@@ -108,10 +105,10 @@ class PaperQuestionIngestItem {
     } else {
       json[r'answerKeySource'] = null;
     }
-    json[r'sourceUrl'] = this.sourceUrl;
-    json[r'sourceTitle'] = this.sourceTitle;
-    json[r'retrievedAt'] = this.retrievedAt.toUtc().toIso8601String();
-    json[r'imageUrls'] = this.imageUrls;
+      json[r'sourceUrl'] = this.sourceUrl;
+      json[r'sourceTitle'] = this.sourceTitle;
+      json[r'retrievedAt'] = this.retrievedAt.toUtc().toIso8601String();
+      json[r'imageUrls'] = this.imageUrls;
     return json;
   }
 
@@ -128,25 +125,16 @@ class PaperQuestionIngestItem {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PaperQuestionIngestItem[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PaperQuestionIngestItem[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null,
-            'Required key "PaperQuestionIngestItem[examCode]" has a null value in JSON.');
-        assert(json[r'questionNo'] != null,
-            'Required key "PaperQuestionIngestItem[questionNo]" has a null value in JSON.');
-        assert(json[r'stem'] != null,
-            'Required key "PaperQuestionIngestItem[stem]" has a null value in JSON.');
-        assert(json[r'options'] != null,
-            'Required key "PaperQuestionIngestItem[options]" has a null value in JSON.');
-        assert(json[r'sourceUrl'] != null,
-            'Required key "PaperQuestionIngestItem[sourceUrl]" has a null value in JSON.');
-        assert(json[r'sourceTitle'] != null,
-            'Required key "PaperQuestionIngestItem[sourceTitle]" has a null value in JSON.');
-        assert(json[r'retrievedAt'] != null,
-            'Required key "PaperQuestionIngestItem[retrievedAt]" has a null value in JSON.');
-        assert(json[r'imageUrls'] != null,
-            'Required key "PaperQuestionIngestItem[imageUrls]" has a null value in JSON.');
+        assert(json[r'examCode'] != null, 'Required key "PaperQuestionIngestItem[examCode]" has a null value in JSON.');
+        assert(json[r'questionNo'] != null, 'Required key "PaperQuestionIngestItem[questionNo]" has a null value in JSON.');
+        assert(json[r'stem'] != null, 'Required key "PaperQuestionIngestItem[stem]" has a null value in JSON.');
+        assert(json[r'options'] != null, 'Required key "PaperQuestionIngestItem[options]" has a null value in JSON.');
+        assert(json[r'sourceUrl'] != null, 'Required key "PaperQuestionIngestItem[sourceUrl]" has a null value in JSON.');
+        assert(json[r'sourceTitle'] != null, 'Required key "PaperQuestionIngestItem[sourceTitle]" has a null value in JSON.');
+        assert(json[r'retrievedAt'] != null, 'Required key "PaperQuestionIngestItem[retrievedAt]" has a null value in JSON.');
+        assert(json[r'imageUrls'] != null, 'Required key "PaperQuestionIngestItem[imageUrls]" has a null value in JSON.');
         return true;
       }());
 
@@ -155,28 +143,21 @@ class PaperQuestionIngestItem {
         year: mapValueOfType<int>(json, r'year'),
         questionNo: mapValueOfType<int>(json, r'questionNo')!,
         stem: mapValueOfType<String>(json, r'stem')!,
-        options:
-            PaperQuestionIngestItemOptionsInner.listFromJson(json[r'options']),
-        correctOptionId: PaperQuestionIngestItemCorrectOptionIdEnum.fromJson(
-            json[r'correctOptionId']),
+        options: PaperQuestionIngestItemOptionsInner.listFromJson(json[r'options']),
+        correctOptionId: PaperQuestionIngestItemCorrectOptionIdEnum.fromJson(json[r'correctOptionId']),
         answerKeySource: mapValueOfType<String>(json, r'answerKeySource'),
         sourceUrl: mapValueOfType<String>(json, r'sourceUrl')!,
         sourceTitle: mapValueOfType<String>(json, r'sourceTitle')!,
         retrievedAt: mapDateTime(json, r'retrievedAt', r'')!,
         imageUrls: json[r'imageUrls'] is Iterable
-            ? (json[r'imageUrls'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'imageUrls'] as Iterable).cast<String>().toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<PaperQuestionIngestItem> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PaperQuestionIngestItem> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PaperQuestionIngestItem>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -204,19 +185,13 @@ class PaperQuestionIngestItem {
   }
 
   // maps a json object with a list of PaperQuestionIngestItem-objects as value to a dart map
-  static Map<String, List<PaperQuestionIngestItem>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PaperQuestionIngestItem>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PaperQuestionIngestItem>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PaperQuestionIngestItem.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PaperQuestionIngestItem.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -237,6 +212,7 @@ class PaperQuestionIngestItem {
     'imageUrls',
   };
 }
+
 
 class PaperQuestionIngestItemCorrectOptionIdEnum {
   /// Instantiate a new enum with the provided [value].
@@ -263,13 +239,9 @@ class PaperQuestionIngestItemCorrectOptionIdEnum {
     D,
   ];
 
-  static PaperQuestionIngestItemCorrectOptionIdEnum? fromJson(dynamic value) =>
-      PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer().decode(value);
+  static PaperQuestionIngestItemCorrectOptionIdEnum? fromJson(dynamic value) => PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer().decode(value);
 
-  static List<PaperQuestionIngestItemCorrectOptionIdEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PaperQuestionIngestItemCorrectOptionIdEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PaperQuestionIngestItemCorrectOptionIdEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -286,9 +258,7 @@ class PaperQuestionIngestItemCorrectOptionIdEnum {
 /// Transformation class that can [encode] an instance of [PaperQuestionIngestItemCorrectOptionIdEnum] to String,
 /// and [decode] dynamic data back to [PaperQuestionIngestItemCorrectOptionIdEnum].
 class PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer {
-  factory PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer() =>
-      _instance ??=
-          const PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer._();
+  factory PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer() => _instance ??= const PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer._();
 
   const PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer._();
 
@@ -302,18 +272,13 @@ class PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  PaperQuestionIngestItemCorrectOptionIdEnum? decode(dynamic data,
-      {bool allowNull = true}) {
+  PaperQuestionIngestItemCorrectOptionIdEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'A':
-          return PaperQuestionIngestItemCorrectOptionIdEnum.A;
-        case r'B':
-          return PaperQuestionIngestItemCorrectOptionIdEnum.B;
-        case r'C':
-          return PaperQuestionIngestItemCorrectOptionIdEnum.C;
-        case r'D':
-          return PaperQuestionIngestItemCorrectOptionIdEnum.D;
+        case r'A': return PaperQuestionIngestItemCorrectOptionIdEnum.A;
+        case r'B': return PaperQuestionIngestItemCorrectOptionIdEnum.B;
+        case r'C': return PaperQuestionIngestItemCorrectOptionIdEnum.C;
+        case r'D': return PaperQuestionIngestItemCorrectOptionIdEnum.D;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -326,3 +291,5 @@ class PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer {
   /// Singleton [PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer] instance.
   static PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer? _instance;
 }
+
+

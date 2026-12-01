@@ -50,58 +50,55 @@ class PaperIngestItem {
   String sha256;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PaperIngestItem &&
-          other.examCode == examCode &&
-          other.title == title &&
-          other.year == year &&
-          other.kind == kind &&
-          other.language == language &&
-          other.sourceUrl == sourceUrl &&
-          other.sourcePage == sourcePage &&
-          other.fileUrl == fileUrl &&
-          other.bytes == bytes &&
-          other.sha256 == sha256;
+  bool operator ==(Object other) => identical(this, other) || other is PaperIngestItem &&
+    other.examCode == examCode &&
+    other.title == title &&
+    other.year == year &&
+    other.kind == kind &&
+    other.language == language &&
+    other.sourceUrl == sourceUrl &&
+    other.sourcePage == sourcePage &&
+    other.fileUrl == fileUrl &&
+    other.bytes == bytes &&
+    other.sha256 == sha256;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (examCode.hashCode) +
-      (title.hashCode) +
-      (year == null ? 0 : year!.hashCode) +
-      (kind.hashCode) +
-      (language == null ? 0 : language!.hashCode) +
-      (sourceUrl.hashCode) +
-      (sourcePage.hashCode) +
-      (fileUrl.hashCode) +
-      (bytes.hashCode) +
-      (sha256.hashCode);
+    // ignore: unnecessary_parenthesis
+    (examCode.hashCode) +
+    (title.hashCode) +
+    (year == null ? 0 : year!.hashCode) +
+    (kind.hashCode) +
+    (language == null ? 0 : language!.hashCode) +
+    (sourceUrl.hashCode) +
+    (sourcePage.hashCode) +
+    (fileUrl.hashCode) +
+    (bytes.hashCode) +
+    (sha256.hashCode);
 
   @override
-  String toString() =>
-      'PaperIngestItem[examCode=$examCode, title=$title, year=$year, kind=$kind, language=$language, sourceUrl=$sourceUrl, sourcePage=$sourcePage, fileUrl=$fileUrl, bytes=$bytes, sha256=$sha256]';
+  String toString() => 'PaperIngestItem[examCode=$examCode, title=$title, year=$year, kind=$kind, language=$language, sourceUrl=$sourceUrl, sourcePage=$sourcePage, fileUrl=$fileUrl, bytes=$bytes, sha256=$sha256]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'examCode'] = this.examCode;
-    json[r'title'] = this.title;
+      json[r'examCode'] = this.examCode;
+      json[r'title'] = this.title;
     if (this.year != null) {
       json[r'year'] = this.year;
     } else {
       json[r'year'] = null;
     }
-    json[r'kind'] = this.kind;
+      json[r'kind'] = this.kind;
     if (this.language != null) {
       json[r'language'] = this.language;
     } else {
       json[r'language'] = null;
     }
-    json[r'sourceUrl'] = this.sourceUrl;
-    json[r'sourcePage'] = this.sourcePage;
-    json[r'fileUrl'] = this.fileUrl;
-    json[r'bytes'] = this.bytes;
-    json[r'sha256'] = this.sha256;
+      json[r'sourceUrl'] = this.sourceUrl;
+      json[r'sourcePage'] = this.sourcePage;
+      json[r'fileUrl'] = this.fileUrl;
+      json[r'bytes'] = this.bytes;
+      json[r'sha256'] = this.sha256;
     return json;
   }
 
@@ -118,25 +115,16 @@ class PaperIngestItem {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PaperIngestItem[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PaperIngestItem[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null,
-            'Required key "PaperIngestItem[examCode]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "PaperIngestItem[title]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "PaperIngestItem[kind]" has a null value in JSON.');
-        assert(json[r'sourceUrl'] != null,
-            'Required key "PaperIngestItem[sourceUrl]" has a null value in JSON.');
-        assert(json[r'sourcePage'] != null,
-            'Required key "PaperIngestItem[sourcePage]" has a null value in JSON.');
-        assert(json[r'fileUrl'] != null,
-            'Required key "PaperIngestItem[fileUrl]" has a null value in JSON.');
-        assert(json[r'bytes'] != null,
-            'Required key "PaperIngestItem[bytes]" has a null value in JSON.');
-        assert(json[r'sha256'] != null,
-            'Required key "PaperIngestItem[sha256]" has a null value in JSON.');
+        assert(json[r'examCode'] != null, 'Required key "PaperIngestItem[examCode]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "PaperIngestItem[title]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "PaperIngestItem[kind]" has a null value in JSON.');
+        assert(json[r'sourceUrl'] != null, 'Required key "PaperIngestItem[sourceUrl]" has a null value in JSON.');
+        assert(json[r'sourcePage'] != null, 'Required key "PaperIngestItem[sourcePage]" has a null value in JSON.');
+        assert(json[r'fileUrl'] != null, 'Required key "PaperIngestItem[fileUrl]" has a null value in JSON.');
+        assert(json[r'bytes'] != null, 'Required key "PaperIngestItem[bytes]" has a null value in JSON.');
+        assert(json[r'sha256'] != null, 'Required key "PaperIngestItem[sha256]" has a null value in JSON.');
         return true;
       }());
 
@@ -156,10 +144,7 @@ class PaperIngestItem {
     return null;
   }
 
-  static List<PaperIngestItem> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PaperIngestItem> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PaperIngestItem>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -187,19 +172,13 @@ class PaperIngestItem {
   }
 
   // maps a json object with a list of PaperIngestItem-objects as value to a dart map
-  static Map<String, List<PaperIngestItem>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PaperIngestItem>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PaperIngestItem>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PaperIngestItem.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PaperIngestItem.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -219,6 +198,7 @@ class PaperIngestItem {
     'sha256',
   };
 }
+
 
 class PaperIngestItemKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -243,13 +223,9 @@ class PaperIngestItemKindEnum {
     finalKey,
   ];
 
-  static PaperIngestItemKindEnum? fromJson(dynamic value) =>
-      PaperIngestItemKindEnumTypeTransformer().decode(value);
+  static PaperIngestItemKindEnum? fromJson(dynamic value) => PaperIngestItemKindEnumTypeTransformer().decode(value);
 
-  static List<PaperIngestItemKindEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PaperIngestItemKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PaperIngestItemKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -266,8 +242,7 @@ class PaperIngestItemKindEnum {
 /// Transformation class that can [encode] an instance of [PaperIngestItemKindEnum] to String,
 /// and [decode] dynamic data back to [PaperIngestItemKindEnum].
 class PaperIngestItemKindEnumTypeTransformer {
-  factory PaperIngestItemKindEnumTypeTransformer() =>
-      _instance ??= const PaperIngestItemKindEnumTypeTransformer._();
+  factory PaperIngestItemKindEnumTypeTransformer() => _instance ??= const PaperIngestItemKindEnumTypeTransformer._();
 
   const PaperIngestItemKindEnumTypeTransformer._();
 
@@ -284,12 +259,9 @@ class PaperIngestItemKindEnumTypeTransformer {
   PaperIngestItemKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'question_paper':
-          return PaperIngestItemKindEnum.questionPaper;
-        case r'answer_key':
-          return PaperIngestItemKindEnum.answerKey;
-        case r'final_key':
-          return PaperIngestItemKindEnum.finalKey;
+        case r'question_paper': return PaperIngestItemKindEnum.questionPaper;
+        case r'answer_key': return PaperIngestItemKindEnum.answerKey;
+        case r'final_key': return PaperIngestItemKindEnum.finalKey;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -302,6 +274,8 @@ class PaperIngestItemKindEnumTypeTransformer {
   /// Singleton [PaperIngestItemKindEnumTypeTransformer] instance.
   static PaperIngestItemKindEnumTypeTransformer? _instance;
 }
+
+
 
 class PaperIngestItemLanguageEnum {
   /// Instantiate a new enum with the provided [value].
@@ -326,13 +300,9 @@ class PaperIngestItemLanguageEnum {
     both,
   ];
 
-  static PaperIngestItemLanguageEnum? fromJson(dynamic value) =>
-      PaperIngestItemLanguageEnumTypeTransformer().decode(value);
+  static PaperIngestItemLanguageEnum? fromJson(dynamic value) => PaperIngestItemLanguageEnumTypeTransformer().decode(value);
 
-  static List<PaperIngestItemLanguageEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PaperIngestItemLanguageEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PaperIngestItemLanguageEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -349,8 +319,7 @@ class PaperIngestItemLanguageEnum {
 /// Transformation class that can [encode] an instance of [PaperIngestItemLanguageEnum] to String,
 /// and [decode] dynamic data back to [PaperIngestItemLanguageEnum].
 class PaperIngestItemLanguageEnumTypeTransformer {
-  factory PaperIngestItemLanguageEnumTypeTransformer() =>
-      _instance ??= const PaperIngestItemLanguageEnumTypeTransformer._();
+  factory PaperIngestItemLanguageEnumTypeTransformer() => _instance ??= const PaperIngestItemLanguageEnumTypeTransformer._();
 
   const PaperIngestItemLanguageEnumTypeTransformer._();
 
@@ -367,12 +336,9 @@ class PaperIngestItemLanguageEnumTypeTransformer {
   PaperIngestItemLanguageEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'en':
-          return PaperIngestItemLanguageEnum.en;
-        case r'ta':
-          return PaperIngestItemLanguageEnum.ta;
-        case r'both':
-          return PaperIngestItemLanguageEnum.both;
+        case r'en': return PaperIngestItemLanguageEnum.en;
+        case r'ta': return PaperIngestItemLanguageEnum.ta;
+        case r'both': return PaperIngestItemLanguageEnum.both;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -385,3 +351,5 @@ class PaperIngestItemLanguageEnumTypeTransformer {
   /// Singleton [PaperIngestItemLanguageEnumTypeTransformer] instance.
   static PaperIngestItemLanguageEnumTypeTransformer? _instance;
 }
+
+

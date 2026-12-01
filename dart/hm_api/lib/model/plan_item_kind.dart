@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class PlanItemKind {
   /// Instantiate a new enum with the provided [value].
   const PlanItemKind._(this.value);
@@ -45,13 +46,9 @@ class PlanItemKind {
     checklist,
   ];
 
-  static PlanItemKind? fromJson(dynamic value) =>
-      PlanItemKindTypeTransformer().decode(value);
+  static PlanItemKind? fromJson(dynamic value) => PlanItemKindTypeTransformer().decode(value);
 
-  static List<PlanItemKind> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PlanItemKind> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PlanItemKind>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -68,8 +65,7 @@ class PlanItemKind {
 /// Transformation class that can [encode] an instance of [PlanItemKind] to String,
 /// and [decode] dynamic data back to [PlanItemKind].
 class PlanItemKindTypeTransformer {
-  factory PlanItemKindTypeTransformer() =>
-      _instance ??= const PlanItemKindTypeTransformer._();
+  factory PlanItemKindTypeTransformer() => _instance ??= const PlanItemKindTypeTransformer._();
 
   const PlanItemKindTypeTransformer._();
 
@@ -86,24 +82,15 @@ class PlanItemKindTypeTransformer {
   PlanItemKind? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'lesson':
-          return PlanItemKind.lesson;
-        case r'lit_check':
-          return PlanItemKind.litCheck;
-        case r'relight':
-          return PlanItemKind.relight;
-        case r'practice':
-          return PlanItemKind.practice;
-        case r'pyq':
-          return PlanItemKind.pyq;
-        case r'gold':
-          return PlanItemKind.gold;
-        case r'mock':
-          return PlanItemKind.mock;
-        case r'mistake_review':
-          return PlanItemKind.mistakeReview;
-        case r'checklist':
-          return PlanItemKind.checklist;
+        case r'lesson': return PlanItemKind.lesson;
+        case r'lit_check': return PlanItemKind.litCheck;
+        case r'relight': return PlanItemKind.relight;
+        case r'practice': return PlanItemKind.practice;
+        case r'pyq': return PlanItemKind.pyq;
+        case r'gold': return PlanItemKind.gold;
+        case r'mock': return PlanItemKind.mock;
+        case r'mistake_review': return PlanItemKind.mistakeReview;
+        case r'checklist': return PlanItemKind.checklist;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -116,3 +103,4 @@ class PlanItemKindTypeTransformer {
   /// Singleton [PlanItemKindTypeTransformer] instance.
   static PlanItemKindTypeTransformer? _instance;
 }
+

@@ -19,21 +19,20 @@ class ExamList {
   List<ExamSummary> items;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExamList && _deepEquality.equals(other.items, items);
+  bool operator ==(Object other) => identical(this, other) || other is ExamList &&
+    _deepEquality.equals(other.items, items);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode);
 
   @override
   String toString() => 'ExamList[items=$items]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
+      json[r'items'] = this.items;
     return json;
   }
 
@@ -50,11 +49,9 @@ class ExamList {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ExamList[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ExamList[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "ExamList[items]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "ExamList[items]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class ExamList {
     return null;
   }
 
-  static List<ExamList> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExamList> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExamList>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class ExamList {
   }
 
   // maps a json object with a list of ExamList-objects as value to a dart map
-  static Map<String, List<ExamList>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ExamList>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ExamList>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExamList.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ExamList.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class ExamList {
     'items',
   };
 }
+

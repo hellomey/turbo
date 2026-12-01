@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class DeskApi {
   DeskApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
@@ -26,14 +27,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [AddInstitutionAdminBody] addInstitutionAdminBody:
-  Future<Response> addDeskInstitutionAdminWithHttpInfo(
-    String institutionId,
-    String idempotencyKey, {
-    AddInstitutionAdminBody? addInstitutionAdminBody,
-  }) async {
+  Future<Response> addDeskInstitutionAdminWithHttpInfo(String institutionId, String idempotencyKey, { AddInstitutionAdminBody? addInstitutionAdminBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/institutions/{institutionId}/admins'
-        .replaceAll('{institutionId}', institutionId);
+      .replaceAll('{institutionId}', institutionId);
 
     // ignore: prefer_final_locals
     Object? postBody = addInstitutionAdminBody;
@@ -45,6 +42,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -66,28 +64,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [AddInstitutionAdminBody] addInstitutionAdminBody:
-  Future<InstitutionOk?> addDeskInstitutionAdmin(
-    String institutionId,
-    String idempotencyKey, {
-    AddInstitutionAdminBody? addInstitutionAdminBody,
-  }) async {
-    final response = await addDeskInstitutionAdminWithHttpInfo(
-      institutionId,
-      idempotencyKey,
-      addInstitutionAdminBody: addInstitutionAdminBody,
-    );
+  Future<InstitutionOk?> addDeskInstitutionAdmin(String institutionId, String idempotencyKey, { AddInstitutionAdminBody? addInstitutionAdminBody, }) async {
+    final response = await addDeskInstitutionAdminWithHttpInfo(institutionId, idempotencyKey,  addInstitutionAdminBody: addInstitutionAdminBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InstitutionOk',
-      ) as InstitutionOk;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionOk',) as InstitutionOk;
+    
     }
     return null;
   }
@@ -99,9 +86,7 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] status:
-  Future<Response> alertDraftsWithHttpInfo({
-    String? status,
-  }) async {
+  Future<Response> alertDraftsWithHttpInfo({ String? status, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/ops/alert-drafts';
 
@@ -117,6 +102,7 @@ class DeskApi {
     }
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -134,24 +120,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] status:
-  Future<AlertDrafts?> alertDrafts({
-    String? status,
-  }) async {
-    final response = await alertDraftsWithHttpInfo(
-      status: status,
-    );
+  Future<AlertDrafts?> alertDrafts({ String? status, }) async {
+    final response = await alertDraftsWithHttpInfo( status: status, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'AlertDrafts',
-      ) as AlertDrafts;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AlertDrafts',) as AlertDrafts;
+    
     }
     return null;
   }
@@ -165,13 +144,10 @@ class DeskApi {
   /// * [String] draftId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> approveAlertDraftWithHttpInfo(
-    String draftId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> approveAlertDraftWithHttpInfo(String draftId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/ops/alert-drafts/{draftId}/approve'
-        .replaceAll('{draftId}', draftId);
+      .replaceAll('{draftId}', draftId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -183,6 +159,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -202,26 +179,17 @@ class DeskApi {
   /// * [String] draftId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<AlertDraftDecided?> approveAlertDraft(
-    String draftId,
-    String idempotencyKey,
-  ) async {
-    final response = await approveAlertDraftWithHttpInfo(
-      draftId,
-      idempotencyKey,
-    );
+  Future<AlertDraftDecided?> approveAlertDraft(String draftId, String idempotencyKey,) async {
+    final response = await approveAlertDraftWithHttpInfo(draftId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'AlertDraftDecided',
-      ) as AlertDraftDecided;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AlertDraftDecided',) as AlertDraftDecided;
+    
     }
     return null;
   }
@@ -237,14 +205,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ApproveExamChangeBody] approveExamChangeBody:
-  Future<Response> approveExamChangeWithHttpInfo(
-    String changeId,
-    String idempotencyKey, {
-    ApproveExamChangeBody? approveExamChangeBody,
-  }) async {
+  Future<Response> approveExamChangeWithHttpInfo(String changeId, String idempotencyKey, { ApproveExamChangeBody? approveExamChangeBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/exam-changes/{changeId}/approve'
-        .replaceAll('{changeId}', changeId);
+      .replaceAll('{changeId}', changeId);
 
     // ignore: prefer_final_locals
     Object? postBody = approveExamChangeBody;
@@ -257,6 +221,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -277,28 +242,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ApproveExamChangeBody] approveExamChangeBody:
-  Future<ExamChange?> approveExamChange(
-    String changeId,
-    String idempotencyKey, {
-    ApproveExamChangeBody? approveExamChangeBody,
-  }) async {
-    final response = await approveExamChangeWithHttpInfo(
-      changeId,
-      idempotencyKey,
-      approveExamChangeBody: approveExamChangeBody,
-    );
+  Future<ExamChange?> approveExamChange(String changeId, String idempotencyKey, { ApproveExamChangeBody? approveExamChangeBody, }) async {
+    final response = await approveExamChangeWithHttpInfo(changeId, idempotencyKey,  approveExamChangeBody: approveExamChangeBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ExamChange',
-      ) as ExamChange;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExamChange',) as ExamChange;
+    
     }
     return null;
   }
@@ -314,16 +268,11 @@ class DeskApi {
   /// * [String] planId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> cancelDeskSeatPlanWithHttpInfo(
-    String institutionId,
-    String planId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> cancelDeskSeatPlanWithHttpInfo(String institutionId, String planId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel'
-            .replaceAll('{institutionId}', institutionId)
-            .replaceAll('{planId}', planId);
+    final path = r'/v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel'
+      .replaceAll('{institutionId}', institutionId)
+      .replaceAll('{planId}', planId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -335,6 +284,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -356,28 +306,17 @@ class DeskApi {
   /// * [String] planId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<InstitutionOk?> cancelDeskSeatPlan(
-    String institutionId,
-    String planId,
-    String idempotencyKey,
-  ) async {
-    final response = await cancelDeskSeatPlanWithHttpInfo(
-      institutionId,
-      planId,
-      idempotencyKey,
-    );
+  Future<InstitutionOk?> cancelDeskSeatPlan(String institutionId, String planId, String idempotencyKey,) async {
+    final response = await cancelDeskSeatPlanWithHttpInfo(institutionId, planId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InstitutionOk',
-      ) as InstitutionOk;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionOk',) as InstitutionOk;
+    
     }
     return null;
   }
@@ -391,10 +330,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ArtworkTicketBody] artworkTicketBody:
-  Future<Response> cosmeticArtworkTicketWithHttpInfo(
-    String idempotencyKey, {
-    ArtworkTicketBody? artworkTicketBody,
-  }) async {
+  Future<Response> cosmeticArtworkTicketWithHttpInfo(String idempotencyKey, { ArtworkTicketBody? artworkTicketBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/cosmetics/artwork-ticket';
 
@@ -409,6 +345,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -427,26 +364,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ArtworkTicketBody] artworkTicketBody:
-  Future<ArtworkTicket?> cosmeticArtworkTicket(
-    String idempotencyKey, {
-    ArtworkTicketBody? artworkTicketBody,
-  }) async {
-    final response = await cosmeticArtworkTicketWithHttpInfo(
-      idempotencyKey,
-      artworkTicketBody: artworkTicketBody,
-    );
+  Future<ArtworkTicket?> cosmeticArtworkTicket(String idempotencyKey, { ArtworkTicketBody? artworkTicketBody, }) async {
+    final response = await cosmeticArtworkTicketWithHttpInfo(idempotencyKey,  artworkTicketBody: artworkTicketBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ArtworkTicket',
-      ) as ArtworkTicket;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ArtworkTicket',) as ArtworkTicket;
+    
     }
     return null;
   }
@@ -460,10 +388,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [AlertDraftBody] alertDraftBody:
-  Future<Response> createAlertDraftWithHttpInfo(
-    String idempotencyKey, {
-    AlertDraftBody? alertDraftBody,
-  }) async {
+  Future<Response> createAlertDraftWithHttpInfo(String idempotencyKey, { AlertDraftBody? alertDraftBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/ops/alert-drafts';
 
@@ -478,6 +403,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -496,26 +422,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [AlertDraftBody] alertDraftBody:
-  Future<AlertDraft?> createAlertDraft(
-    String idempotencyKey, {
-    AlertDraftBody? alertDraftBody,
-  }) async {
-    final response = await createAlertDraftWithHttpInfo(
-      idempotencyKey,
-      alertDraftBody: alertDraftBody,
-    );
+  Future<AlertDraft?> createAlertDraft(String idempotencyKey, { AlertDraftBody? alertDraftBody, }) async {
+    final response = await createAlertDraftWithHttpInfo(idempotencyKey,  alertDraftBody: alertDraftBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'AlertDraft',
-      ) as AlertDraft;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AlertDraft',) as AlertDraft;
+    
     }
     return null;
   }
@@ -531,14 +448,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateBatchBody] createBatchBody:
-  Future<Response> createDeskBatchWithHttpInfo(
-    String institutionId,
-    String idempotencyKey, {
-    CreateBatchBody? createBatchBody,
-  }) async {
+  Future<Response> createDeskBatchWithHttpInfo(String institutionId, String idempotencyKey, { CreateBatchBody? createBatchBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/institutions/{institutionId}/batches'
-        .replaceAll('{institutionId}', institutionId);
+      .replaceAll('{institutionId}', institutionId);
 
     // ignore: prefer_final_locals
     Object? postBody = createBatchBody;
@@ -550,6 +463,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -571,28 +485,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateBatchBody] createBatchBody:
-  Future<InstituteBatch?> createDeskBatch(
-    String institutionId,
-    String idempotencyKey, {
-    CreateBatchBody? createBatchBody,
-  }) async {
-    final response = await createDeskBatchWithHttpInfo(
-      institutionId,
-      idempotencyKey,
-      createBatchBody: createBatchBody,
-    );
+  Future<InstituteBatch?> createDeskBatch(String institutionId, String idempotencyKey, { CreateBatchBody? createBatchBody, }) async {
+    final response = await createDeskBatchWithHttpInfo(institutionId, idempotencyKey,  createBatchBody: createBatchBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InstituteBatch',
-      ) as InstituteBatch;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstituteBatch',) as InstituteBatch;
+    
     }
     return null;
   }
@@ -606,10 +509,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateInstitutionBody] createInstitutionBody:
-  Future<Response> createDeskInstitutionWithHttpInfo(
-    String idempotencyKey, {
-    CreateInstitutionBody? createInstitutionBody,
-  }) async {
+  Future<Response> createDeskInstitutionWithHttpInfo(String idempotencyKey, { CreateInstitutionBody? createInstitutionBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/institutions';
 
@@ -624,6 +524,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -642,26 +543,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateInstitutionBody] createInstitutionBody:
-  Future<InstitutionDetail?> createDeskInstitution(
-    String idempotencyKey, {
-    CreateInstitutionBody? createInstitutionBody,
-  }) async {
-    final response = await createDeskInstitutionWithHttpInfo(
-      idempotencyKey,
-      createInstitutionBody: createInstitutionBody,
-    );
+  Future<InstitutionDetail?> createDeskInstitution(String idempotencyKey, { CreateInstitutionBody? createInstitutionBody, }) async {
+    final response = await createDeskInstitutionWithHttpInfo(idempotencyKey,  createInstitutionBody: createInstitutionBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InstitutionDetail',
-      ) as InstitutionDetail;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionDetail',) as InstitutionDetail;
+    
     }
     return null;
   }
@@ -677,14 +569,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateSeatPlanBody] createSeatPlanBody:
-  Future<Response> createDeskSeatPlanWithHttpInfo(
-    String institutionId,
-    String idempotencyKey, {
-    CreateSeatPlanBody? createSeatPlanBody,
-  }) async {
+  Future<Response> createDeskSeatPlanWithHttpInfo(String institutionId, String idempotencyKey, { CreateSeatPlanBody? createSeatPlanBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/institutions/{institutionId}/seat-plans'
-        .replaceAll('{institutionId}', institutionId);
+      .replaceAll('{institutionId}', institutionId);
 
     // ignore: prefer_final_locals
     Object? postBody = createSeatPlanBody;
@@ -696,6 +584,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -717,28 +606,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateSeatPlanBody] createSeatPlanBody:
-  Future<SeatPlanRow?> createDeskSeatPlan(
-    String institutionId,
-    String idempotencyKey, {
-    CreateSeatPlanBody? createSeatPlanBody,
-  }) async {
-    final response = await createDeskSeatPlanWithHttpInfo(
-      institutionId,
-      idempotencyKey,
-      createSeatPlanBody: createSeatPlanBody,
-    );
+  Future<SeatPlanRow?> createDeskSeatPlan(String institutionId, String idempotencyKey, { CreateSeatPlanBody? createSeatPlanBody, }) async {
+    final response = await createDeskSeatPlanWithHttpInfo(institutionId, idempotencyKey,  createSeatPlanBody: createSeatPlanBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SeatPlanRow',
-      ) as SeatPlanRow;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeatPlanRow',) as SeatPlanRow;
+    
     }
     return null;
   }
@@ -752,10 +630,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskSubjectCreate] deskSubjectCreate:
-  Future<Response> createDeskSubjectWithHttpInfo(
-    String idempotencyKey, {
-    DeskSubjectCreate? deskSubjectCreate,
-  }) async {
+  Future<Response> createDeskSubjectWithHttpInfo(String idempotencyKey, { DeskSubjectCreate? deskSubjectCreate, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/syllabus/subjects';
 
@@ -770,6 +645,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -788,26 +664,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskSubjectCreate] deskSubjectCreate:
-  Future<DeskSubject?> createDeskSubject(
-    String idempotencyKey, {
-    DeskSubjectCreate? deskSubjectCreate,
-  }) async {
-    final response = await createDeskSubjectWithHttpInfo(
-      idempotencyKey,
-      deskSubjectCreate: deskSubjectCreate,
-    );
+  Future<DeskSubject?> createDeskSubject(String idempotencyKey, { DeskSubjectCreate? deskSubjectCreate, }) async {
+    final response = await createDeskSubjectWithHttpInfo(idempotencyKey,  deskSubjectCreate: deskSubjectCreate, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskSubject',
-      ) as DeskSubject;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskSubject',) as DeskSubject;
+    
     }
     return null;
   }
@@ -821,10 +688,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTopicCreate] deskTopicCreate:
-  Future<Response> createDeskTopicWithHttpInfo(
-    String idempotencyKey, {
-    DeskTopicCreate? deskTopicCreate,
-  }) async {
+  Future<Response> createDeskTopicWithHttpInfo(String idempotencyKey, { DeskTopicCreate? deskTopicCreate, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/syllabus/topics';
 
@@ -839,6 +703,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -857,26 +722,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTopicCreate] deskTopicCreate:
-  Future<DeskSyllabusTopic?> createDeskTopic(
-    String idempotencyKey, {
-    DeskTopicCreate? deskTopicCreate,
-  }) async {
-    final response = await createDeskTopicWithHttpInfo(
-      idempotencyKey,
-      deskTopicCreate: deskTopicCreate,
-    );
+  Future<DeskSyllabusTopic?> createDeskTopic(String idempotencyKey, { DeskTopicCreate? deskTopicCreate, }) async {
+    final response = await createDeskTopicWithHttpInfo(idempotencyKey,  deskTopicCreate: deskTopicCreate, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskSyllabusTopic',
-      ) as DeskSyllabusTopic;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskSyllabusTopic',) as DeskSyllabusTopic;
+    
     }
     return null;
   }
@@ -892,14 +748,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskPaperQuestionDecision] deskPaperQuestionDecision:
-  Future<Response> decideDeskPaperQuestionWithHttpInfo(
-    String id,
-    String idempotencyKey, {
-    DeskPaperQuestionDecision? deskPaperQuestionDecision,
-  }) async {
+  Future<Response> decideDeskPaperQuestionWithHttpInfo(String id, String idempotencyKey, { DeskPaperQuestionDecision? deskPaperQuestionDecision, }) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/paper-questions/{id}/decision'.replaceAll('{id}', id);
+    final path = r'/v1/desk/paper-questions/{id}/decision'
+      .replaceAll('{id}', id);
 
     // ignore: prefer_final_locals
     Object? postBody = deskPaperQuestionDecision;
@@ -912,6 +764,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -932,28 +785,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskPaperQuestionDecision] deskPaperQuestionDecision:
-  Future<DeskPaperQuestion?> decideDeskPaperQuestion(
-    String id,
-    String idempotencyKey, {
-    DeskPaperQuestionDecision? deskPaperQuestionDecision,
-  }) async {
-    final response = await decideDeskPaperQuestionWithHttpInfo(
-      id,
-      idempotencyKey,
-      deskPaperQuestionDecision: deskPaperQuestionDecision,
-    );
+  Future<DeskPaperQuestion?> decideDeskPaperQuestion(String id, String idempotencyKey, { DeskPaperQuestionDecision? deskPaperQuestionDecision, }) async {
+    final response = await decideDeskPaperQuestionWithHttpInfo(id, idempotencyKey,  deskPaperQuestionDecision: deskPaperQuestionDecision, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskPaperQuestion',
-      ) as DeskPaperQuestion;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperQuestion',) as DeskPaperQuestion;
+    
     }
     return null;
   }
@@ -967,13 +809,10 @@ class DeskApi {
   /// * [String] replyId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> deleteSavedReplyWithHttpInfo(
-    String replyId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> deleteSavedReplyWithHttpInfo(String replyId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/support/saved-replies/{replyId}/delete'
-        .replaceAll('{replyId}', replyId);
+      .replaceAll('{replyId}', replyId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -985,6 +824,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1004,26 +844,17 @@ class DeskApi {
   /// * [String] replyId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<ReplyDeleted?> deleteSavedReply(
-    String replyId,
-    String idempotencyKey,
-  ) async {
-    final response = await deleteSavedReplyWithHttpInfo(
-      replyId,
-      idempotencyKey,
-    );
+  Future<ReplyDeleted?> deleteSavedReply(String replyId, String idempotencyKey,) async {
+    final response = await deleteSavedReplyWithHttpInfo(replyId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ReplyDeleted',
-      ) as ReplyDeleted;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReplyDeleted',) as ReplyDeleted;
+    
     }
     return null;
   }
@@ -1037,13 +868,10 @@ class DeskApi {
   /// * [String] roomId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> deskCloseRoomWithHttpInfo(
-    String roomId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> deskCloseRoomWithHttpInfo(String roomId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/rooms/{roomId}/close'.replaceAll('{roomId}', roomId);
+    final path = r'/v1/desk/rooms/{roomId}/close'
+      .replaceAll('{roomId}', roomId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -1055,6 +883,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1074,26 +903,17 @@ class DeskApi {
   /// * [String] roomId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<RoomDone?> deskCloseRoom(
-    String roomId,
-    String idempotencyKey,
-  ) async {
-    final response = await deskCloseRoomWithHttpInfo(
-      roomId,
-      idempotencyKey,
-    );
+  Future<RoomDone?> deskCloseRoom(String roomId, String idempotencyKey,) async {
+    final response = await deskCloseRoomWithHttpInfo(roomId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'RoomDone',
-      ) as RoomDone;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomDone',) as RoomDone;
+    
     }
     return null;
   }
@@ -1115,14 +935,7 @@ class DeskApi {
   /// * [int] page:
   ///
   /// * [int] pageSize:
-  Future<Response> deskCosmeticsWithHttpInfo({
-    CosmeticKind? kind,
-    CosmeticUnlockRule? rule,
-    String? active,
-    String? q,
-    int? page,
-    int? pageSize,
-  }) async {
+  Future<Response> deskCosmeticsWithHttpInfo({ CosmeticKind? kind, CosmeticUnlockRule? rule, String? active, String? q, int? page, int? pageSize, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/cosmetics';
 
@@ -1154,6 +967,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -1180,34 +994,17 @@ class DeskApi {
   /// * [int] page:
   ///
   /// * [int] pageSize:
-  Future<DeskCosmeticPage?> deskCosmetics({
-    CosmeticKind? kind,
-    CosmeticUnlockRule? rule,
-    String? active,
-    String? q,
-    int? page,
-    int? pageSize,
-  }) async {
-    final response = await deskCosmeticsWithHttpInfo(
-      kind: kind,
-      rule: rule,
-      active: active,
-      q: q,
-      page: page,
-      pageSize: pageSize,
-    );
+  Future<DeskCosmeticPage?> deskCosmetics({ CosmeticKind? kind, CosmeticUnlockRule? rule, String? active, String? q, int? page, int? pageSize, }) async {
+    final response = await deskCosmeticsWithHttpInfo( kind: kind, rule: rule, active: active, q: q, page: page, pageSize: pageSize, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskCosmeticPage',
-      ) as DeskCosmeticPage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskCosmeticPage',) as DeskCosmeticPage;
+    
     }
     return null;
   }
@@ -1227,6 +1024,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1248,12 +1046,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskDistractingAppList',
-      ) as DeskDistractingAppList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskDistractingAppList',) as DeskDistractingAppList;
+    
     }
     return null;
   }
@@ -1265,12 +1060,10 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] childId (required):
-  Future<Response> deskGuardianLinkWithHttpInfo(
-    String childId,
-  ) async {
+  Future<Response> deskGuardianLinkWithHttpInfo(String childId,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/guardian/{childId}'.replaceAll('{childId}', childId);
+    final path = r'/v1/desk/guardian/{childId}'
+      .replaceAll('{childId}', childId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -1280,6 +1073,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1297,24 +1091,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] childId (required):
-  Future<DeskGuardianLink?> deskGuardianLink(
-    String childId,
-  ) async {
-    final response = await deskGuardianLinkWithHttpInfo(
-      childId,
-    );
+  Future<DeskGuardianLink?> deskGuardianLink(String childId,) async {
+    final response = await deskGuardianLinkWithHttpInfo(childId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskGuardianLink',
-      ) as DeskGuardianLink;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskGuardianLink',) as DeskGuardianLink;
+    
     }
     return null;
   }
@@ -1330,14 +1117,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskGuardianRevokeBody] deskGuardianRevokeBody:
-  Future<Response> deskGuardianRevokeWithHttpInfo(
-    String childId,
-    String idempotencyKey, {
-    DeskGuardianRevokeBody? deskGuardianRevokeBody,
-  }) async {
+  Future<Response> deskGuardianRevokeWithHttpInfo(String childId, String idempotencyKey, { DeskGuardianRevokeBody? deskGuardianRevokeBody, }) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/guardian/{childId}/revoke'.replaceAll('{childId}', childId);
+    final path = r'/v1/desk/guardian/{childId}/revoke'
+      .replaceAll('{childId}', childId);
 
     // ignore: prefer_final_locals
     Object? postBody = deskGuardianRevokeBody;
@@ -1349,6 +1132,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1370,28 +1154,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskGuardianRevokeBody] deskGuardianRevokeBody:
-  Future<DeskGuardianLink?> deskGuardianRevoke(
-    String childId,
-    String idempotencyKey, {
-    DeskGuardianRevokeBody? deskGuardianRevokeBody,
-  }) async {
-    final response = await deskGuardianRevokeWithHttpInfo(
-      childId,
-      idempotencyKey,
-      deskGuardianRevokeBody: deskGuardianRevokeBody,
-    );
+  Future<DeskGuardianLink?> deskGuardianRevoke(String childId, String idempotencyKey, { DeskGuardianRevokeBody? deskGuardianRevokeBody, }) async {
+    final response = await deskGuardianRevokeWithHttpInfo(childId, idempotencyKey,  deskGuardianRevokeBody: deskGuardianRevokeBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskGuardianLink',
-      ) as DeskGuardianLink;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskGuardianLink',) as DeskGuardianLink;
+    
     }
     return null;
   }
@@ -1403,9 +1176,7 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] status:
-  Future<Response> deskPapersWithHttpInfo({
-    String? status,
-  }) async {
+  Future<Response> deskPapersWithHttpInfo({ String? status, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/papers';
 
@@ -1421,6 +1192,7 @@ class DeskApi {
     }
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1438,24 +1210,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] status:
-  Future<DeskPaperList?> deskPapers({
-    String? status,
-  }) async {
-    final response = await deskPapersWithHttpInfo(
-      status: status,
-    );
+  Future<DeskPaperList?> deskPapers({ String? status, }) async {
+    final response = await deskPapersWithHttpInfo( status: status, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskPaperList',
-      ) as DeskPaperList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperList',) as DeskPaperList;
+    
     }
     return null;
   }
@@ -1471,11 +1236,7 @@ class DeskApi {
   /// * [String] email:
   ///
   /// * [int] limit:
-  Future<Response> deskSparksLedgerWithHttpInfo({
-    String? userId,
-    String? email,
-    int? limit,
-  }) async {
+  Future<Response> deskSparksLedgerWithHttpInfo({ String? userId, String? email, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/sparks/ledger';
 
@@ -1498,6 +1259,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -1518,28 +1280,17 @@ class DeskApi {
   /// * [String] email:
   ///
   /// * [int] limit:
-  Future<SparksLedger?> deskSparksLedger({
-    String? userId,
-    String? email,
-    int? limit,
-  }) async {
-    final response = await deskSparksLedgerWithHttpInfo(
-      userId: userId,
-      email: email,
-      limit: limit,
-    );
+  Future<SparksLedger?> deskSparksLedger({ String? userId, String? email, int? limit, }) async {
+    final response = await deskSparksLedgerWithHttpInfo( userId: userId, email: email, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SparksLedger',
-      ) as SparksLedger;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SparksLedger',) as SparksLedger;
+    
     }
     return null;
   }
@@ -1559,6 +1310,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1580,12 +1332,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SparksOverview',
-      ) as SparksOverview;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SparksOverview',) as SparksOverview;
+    
     }
     return null;
   }
@@ -1599,13 +1348,10 @@ class DeskApi {
   /// * [String] draftId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> discardAlertDraftWithHttpInfo(
-    String draftId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> discardAlertDraftWithHttpInfo(String draftId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/ops/alert-drafts/{draftId}/discard'
-        .replaceAll('{draftId}', draftId);
+      .replaceAll('{draftId}', draftId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -1617,6 +1363,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1636,26 +1383,17 @@ class DeskApi {
   /// * [String] draftId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<AlertDraftDecided?> discardAlertDraft(
-    String draftId,
-    String idempotencyKey,
-  ) async {
-    final response = await discardAlertDraftWithHttpInfo(
-      draftId,
-      idempotencyKey,
-    );
+  Future<AlertDraftDecided?> discardAlertDraft(String draftId, String idempotencyKey,) async {
+    final response = await discardAlertDraftWithHttpInfo(draftId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'AlertDraftDecided',
-      ) as AlertDraftDecided;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AlertDraftDecided',) as AlertDraftDecided;
+    
     }
     return null;
   }
@@ -1669,13 +1407,10 @@ class DeskApi {
   /// * [String] topicId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> draftDeskLessonWithHttpInfo(
-    String topicId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> draftDeskLessonWithHttpInfo(String topicId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/syllabus/topics/{topicId}/lesson-draft'
-        .replaceAll('{topicId}', topicId);
+      .replaceAll('{topicId}', topicId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -1687,6 +1422,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1706,26 +1442,17 @@ class DeskApi {
   /// * [String] topicId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<DeskLessonDraft?> draftDeskLesson(
-    String topicId,
-    String idempotencyKey,
-  ) async {
-    final response = await draftDeskLessonWithHttpInfo(
-      topicId,
-      idempotencyKey,
-    );
+  Future<DeskLessonDraft?> draftDeskLesson(String topicId, String idempotencyKey,) async {
+    final response = await draftDeskLessonWithHttpInfo(topicId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskLessonDraft',
-      ) as DeskLessonDraft;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskLessonDraft',) as DeskLessonDraft;
+    
     }
     return null;
   }
@@ -1739,10 +1466,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTotpEnrollBody] deskTotpEnrollBody:
-  Future<Response> enrollDeskTotpWithHttpInfo(
-    String idempotencyKey, {
-    DeskTotpEnrollBody? deskTotpEnrollBody,
-  }) async {
+  Future<Response> enrollDeskTotpWithHttpInfo(String idempotencyKey, { DeskTotpEnrollBody? deskTotpEnrollBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/auth/desk/totp/enroll';
 
@@ -1757,6 +1481,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -1775,26 +1500,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTotpEnrollBody] deskTotpEnrollBody:
-  Future<DeskTotpEnrollResponse?> enrollDeskTotp(
-    String idempotencyKey, {
-    DeskTotpEnrollBody? deskTotpEnrollBody,
-  }) async {
-    final response = await enrollDeskTotpWithHttpInfo(
-      idempotencyKey,
-      deskTotpEnrollBody: deskTotpEnrollBody,
-    );
+  Future<DeskTotpEnrollResponse?> enrollDeskTotp(String idempotencyKey, { DeskTotpEnrollBody? deskTotpEnrollBody, }) async {
+    final response = await enrollDeskTotpWithHttpInfo(idempotencyKey,  deskTotpEnrollBody: deskTotpEnrollBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskTotpEnrollResponse',
-      ) as DeskTotpEnrollResponse;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskTotpEnrollResponse',) as DeskTotpEnrollResponse;
+    
     }
     return null;
   }
@@ -1808,15 +1524,11 @@ class DeskApi {
   /// * [String] institutionId (required):
   ///
   /// * [String] batchId (required):
-  Future<Response> exportDeskBatchProgressWithHttpInfo(
-    String institutionId,
-    String batchId,
-  ) async {
+  Future<Response> exportDeskBatchProgressWithHttpInfo(String institutionId, String batchId,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/institutions/{institutionId}/batches/{batchId}/export'
-            .replaceAll('{institutionId}', institutionId)
-            .replaceAll('{batchId}', batchId);
+    final path = r'/v1/desk/institutions/{institutionId}/batches/{batchId}/export'
+      .replaceAll('{institutionId}', institutionId)
+      .replaceAll('{batchId}', batchId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -1826,6 +1538,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1845,26 +1558,17 @@ class DeskApi {
   /// * [String] institutionId (required):
   ///
   /// * [String] batchId (required):
-  Future<BatchProgressExport?> exportDeskBatchProgress(
-    String institutionId,
-    String batchId,
-  ) async {
-    final response = await exportDeskBatchProgressWithHttpInfo(
-      institutionId,
-      batchId,
-    );
+  Future<BatchProgressExport?> exportDeskBatchProgress(String institutionId, String batchId,) async {
+    final response = await exportDeskBatchProgressWithHttpInfo(institutionId, batchId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'BatchProgressExport',
-      ) as BatchProgressExport;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'BatchProgressExport',) as BatchProgressExport;
+    
     }
     return null;
   }
@@ -1878,15 +1582,11 @@ class DeskApi {
   /// * [String] institutionId (required):
   ///
   /// * [String] batchId (required):
-  Future<Response> getDeskBatchProgressWithHttpInfo(
-    String institutionId,
-    String batchId,
-  ) async {
+  Future<Response> getDeskBatchProgressWithHttpInfo(String institutionId, String batchId,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/institutions/{institutionId}/batches/{batchId}/progress'
-            .replaceAll('{institutionId}', institutionId)
-            .replaceAll('{batchId}', batchId);
+    final path = r'/v1/desk/institutions/{institutionId}/batches/{batchId}/progress'
+      .replaceAll('{institutionId}', institutionId)
+      .replaceAll('{batchId}', batchId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -1896,6 +1596,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1915,26 +1616,17 @@ class DeskApi {
   /// * [String] institutionId (required):
   ///
   /// * [String] batchId (required):
-  Future<BatchProgress?> getDeskBatchProgress(
-    String institutionId,
-    String batchId,
-  ) async {
-    final response = await getDeskBatchProgressWithHttpInfo(
-      institutionId,
-      batchId,
-    );
+  Future<BatchProgress?> getDeskBatchProgress(String institutionId, String batchId,) async {
+    final response = await getDeskBatchProgressWithHttpInfo(institutionId, batchId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'BatchProgress',
-      ) as BatchProgress;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'BatchProgress',) as BatchProgress;
+    
     }
     return null;
   }
@@ -1954,6 +1646,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -1975,12 +1668,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskGrowth',
-      ) as DeskGrowth;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskGrowth',) as DeskGrowth;
+    
     }
     return null;
   }
@@ -1992,12 +1682,10 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] institutionId (required):
-  Future<Response> getDeskInstitutionWithHttpInfo(
-    String institutionId,
-  ) async {
+  Future<Response> getDeskInstitutionWithHttpInfo(String institutionId,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/institutions/{institutionId}'
-        .replaceAll('{institutionId}', institutionId);
+      .replaceAll('{institutionId}', institutionId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -2007,6 +1695,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2024,24 +1713,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] institutionId (required):
-  Future<InstitutionDetail?> getDeskInstitution(
-    String institutionId,
-  ) async {
-    final response = await getDeskInstitutionWithHttpInfo(
-      institutionId,
-    );
+  Future<InstitutionDetail?> getDeskInstitution(String institutionId,) async {
+    final response = await getDeskInstitutionWithHttpInfo(institutionId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InstitutionDetail',
-      ) as InstitutionDetail;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionDetail',) as InstitutionDetail;
+    
     }
     return null;
   }
@@ -2053,12 +1735,10 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<Response> getDeskSyllabusWithHttpInfo(
-    String examCode,
-  ) async {
+  Future<Response> getDeskSyllabusWithHttpInfo(String examCode,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/syllabus/{examCode}'.replaceAll('{examCode}', examCode);
+    final path = r'/v1/desk/syllabus/{examCode}'
+      .replaceAll('{examCode}', examCode);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -2068,6 +1748,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2085,24 +1766,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<DeskSyllabus?> getDeskSyllabus(
-    String examCode,
-  ) async {
-    final response = await getDeskSyllabusWithHttpInfo(
-      examCode,
-    );
+  Future<DeskSyllabus?> getDeskSyllabus(String examCode,) async {
+    final response = await getDeskSyllabusWithHttpInfo(examCode,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskSyllabus',
-      ) as DeskSyllabus;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskSyllabus',) as DeskSyllabus;
+    
     }
     return null;
   }
@@ -2122,6 +1796,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2143,12 +1818,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StallStats',
-      ) as StallStats;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StallStats',) as StallStats;
+    
     }
     return null;
   }
@@ -2162,10 +1834,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GrantStaffRoleBody] grantStaffRoleBody:
-  Future<Response> grantStaffRoleWithHttpInfo(
-    String idempotencyKey, {
-    GrantStaffRoleBody? grantStaffRoleBody,
-  }) async {
+  Future<Response> grantStaffRoleWithHttpInfo(String idempotencyKey, { GrantStaffRoleBody? grantStaffRoleBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/admin/staff/grant';
 
@@ -2180,6 +1849,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -2198,26 +1868,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GrantStaffRoleBody] grantStaffRoleBody:
-  Future<StaffRoleChanged?> grantStaffRole(
-    String idempotencyKey, {
-    GrantStaffRoleBody? grantStaffRoleBody,
-  }) async {
-    final response = await grantStaffRoleWithHttpInfo(
-      idempotencyKey,
-      grantStaffRoleBody: grantStaffRoleBody,
-    );
+  Future<StaffRoleChanged?> grantStaffRole(String idempotencyKey, { GrantStaffRoleBody? grantStaffRoleBody, }) async {
+    final response = await grantStaffRoleWithHttpInfo(idempotencyKey,  grantStaffRoleBody: grantStaffRoleBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StaffRoleChanged',
-      ) as StaffRoleChanged;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffRoleChanged',) as StaffRoleChanged;
+    
     }
     return null;
   }
@@ -2231,10 +1892,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskFeedHideBody] deskFeedHideBody:
-  Future<Response> hideDeskFeedItemWithHttpInfo(
-    String idempotencyKey, {
-    DeskFeedHideBody? deskFeedHideBody,
-  }) async {
+  Future<Response> hideDeskFeedItemWithHttpInfo(String idempotencyKey, { DeskFeedHideBody? deskFeedHideBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/feed/hide';
 
@@ -2248,6 +1906,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2267,26 +1926,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskFeedHideBody] deskFeedHideBody:
-  Future<DeskFeedHidden?> hideDeskFeedItem(
-    String idempotencyKey, {
-    DeskFeedHideBody? deskFeedHideBody,
-  }) async {
-    final response = await hideDeskFeedItemWithHttpInfo(
-      idempotencyKey,
-      deskFeedHideBody: deskFeedHideBody,
-    );
+  Future<DeskFeedHidden?> hideDeskFeedItem(String idempotencyKey, { DeskFeedHideBody? deskFeedHideBody, }) async {
+    final response = await hideDeskFeedItemWithHttpInfo(idempotencyKey,  deskFeedHideBody: deskFeedHideBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskFeedHidden',
-      ) as DeskFeedHidden;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskFeedHidden',) as DeskFeedHidden;
+    
     }
     return null;
   }
@@ -2298,12 +1948,10 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] lessonId (required):
-  Future<Response> lessonForReviewWithHttpInfo(
-    String lessonId,
-  ) async {
+  Future<Response> lessonForReviewWithHttpInfo(String lessonId,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/review/lessons/{lessonId}'
-        .replaceAll('{lessonId}', lessonId);
+      .replaceAll('{lessonId}', lessonId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -2313,6 +1961,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2330,24 +1979,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] lessonId (required):
-  Future<LessonForReview?> lessonForReview(
-    String lessonId,
-  ) async {
-    final response = await lessonForReviewWithHttpInfo(
-      lessonId,
-    );
+  Future<LessonForReview?> lessonForReview(String lessonId,) async {
+    final response = await lessonForReviewWithHttpInfo(lessonId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'LessonForReview',
-      ) as LessonForReview;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'LessonForReview',) as LessonForReview;
+    
     }
     return null;
   }
@@ -2361,10 +2003,7 @@ class DeskApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<Response> listDeskFeedWithHttpInfo({
-    String? cursor,
-    int? limit,
-  }) async {
+  Future<Response> listDeskFeedWithHttpInfo({ String? cursor, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/feed';
 
@@ -2384,6 +2023,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -2402,26 +2042,17 @@ class DeskApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<DeskFeedPage?> listDeskFeed({
-    String? cursor,
-    int? limit,
-  }) async {
-    final response = await listDeskFeedWithHttpInfo(
-      cursor: cursor,
-      limit: limit,
-    );
+  Future<DeskFeedPage?> listDeskFeed({ String? cursor, int? limit, }) async {
+    final response = await listDeskFeedWithHttpInfo( cursor: cursor, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskFeedPage',
-      ) as DeskFeedPage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskFeedPage',) as DeskFeedPage;
+    
     }
     return null;
   }
@@ -2441,6 +2072,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2462,12 +2094,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InstitutionList',
-      ) as InstitutionList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionList',) as InstitutionList;
+    
     }
     return null;
   }
@@ -2485,12 +2114,7 @@ class DeskApi {
   /// * [int] limit:
   ///
   /// * [String] cursor:
-  Future<Response> listDeskPaperQuestionsWithHttpInfo({
-    PaperQuestionStatus? status,
-    String? examCode,
-    int? limit,
-    String? cursor,
-  }) async {
+  Future<Response> listDeskPaperQuestionsWithHttpInfo({ PaperQuestionStatus? status, String? examCode, int? limit, String? cursor, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/paper-questions';
 
@@ -2516,6 +2140,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -2538,30 +2163,17 @@ class DeskApi {
   /// * [int] limit:
   ///
   /// * [String] cursor:
-  Future<DeskPaperQuestionList?> listDeskPaperQuestions({
-    PaperQuestionStatus? status,
-    String? examCode,
-    int? limit,
-    String? cursor,
-  }) async {
-    final response = await listDeskPaperQuestionsWithHttpInfo(
-      status: status,
-      examCode: examCode,
-      limit: limit,
-      cursor: cursor,
-    );
+  Future<DeskPaperQuestionList?> listDeskPaperQuestions({ PaperQuestionStatus? status, String? examCode, int? limit, String? cursor, }) async {
+    final response = await listDeskPaperQuestionsWithHttpInfo( status: status, examCode: examCode, limit: limit, cursor: cursor, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskPaperQuestionList',
-      ) as DeskPaperQuestionList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperQuestionList',) as DeskPaperQuestionList;
+    
     }
     return null;
   }
@@ -2581,6 +2193,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2602,12 +2215,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskPaymentList',
-      ) as DeskPaymentList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaymentList',) as DeskPaymentList;
+    
     }
     return null;
   }
@@ -2627,6 +2237,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2648,12 +2259,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskProductList',
-      ) as DeskProductList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskProductList',) as DeskProductList;
+    
     }
     return null;
   }
@@ -2673,6 +2281,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2694,12 +2303,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskTrackList',
-      ) as DeskTrackList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskTrackList',) as DeskTrackList;
+    
     }
     return null;
   }
@@ -2715,11 +2321,7 @@ class DeskApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<Response> listExamChangesWithHttpInfo({
-    ExamChangeStatus? status,
-    String? cursor,
-    int? limit,
-  }) async {
+  Future<Response> listExamChangesWithHttpInfo({ ExamChangeStatus? status, String? cursor, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/exam-changes';
 
@@ -2742,6 +2344,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -2762,28 +2365,17 @@ class DeskApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<ExamChangePage?> listExamChanges({
-    ExamChangeStatus? status,
-    String? cursor,
-    int? limit,
-  }) async {
-    final response = await listExamChangesWithHttpInfo(
-      status: status,
-      cursor: cursor,
-      limit: limit,
-    );
+  Future<ExamChangePage?> listExamChanges({ ExamChangeStatus? status, String? cursor, int? limit, }) async {
+    final response = await listExamChangesWithHttpInfo( status: status, cursor: cursor, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ExamChangePage',
-      ) as ExamChangePage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExamChangePage',) as ExamChangePage;
+    
     }
     return null;
   }
@@ -2795,9 +2387,7 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] setName:
-  Future<Response> listExpoQuestionsWithHttpInfo({
-    String? setName,
-  }) async {
+  Future<Response> listExpoQuestionsWithHttpInfo({ String? setName, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/expo/questions';
 
@@ -2813,6 +2403,7 @@ class DeskApi {
     }
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2830,24 +2421,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] setName:
-  Future<ExpoQuestionList?> listExpoQuestions({
-    String? setName,
-  }) async {
-    final response = await listExpoQuestionsWithHttpInfo(
-      setName: setName,
-    );
+  Future<ExpoQuestionList?> listExpoQuestions({ String? setName, }) async {
+    final response = await listExpoQuestionsWithHttpInfo( setName: setName, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ExpoQuestionList',
-      ) as ExpoQuestionList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoQuestionList',) as ExpoQuestionList;
+    
     }
     return null;
   }
@@ -2867,6 +2451,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2888,12 +2473,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'FlagsView',
-      ) as FlagsView;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FlagsView',) as FlagsView;
+    
     }
     return null;
   }
@@ -2913,6 +2495,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2934,12 +2517,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SettingsList',
-      ) as SettingsList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SettingsList',) as SettingsList;
+    
     }
     return null;
   }
@@ -2959,6 +2539,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -2980,12 +2561,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StaffList',
-      ) as StaffList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffList',) as StaffList;
+    
     }
     return null;
   }
@@ -2997,11 +2575,10 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] code (required):
-  Future<Response> lookupStickerCodeWithHttpInfo(
-    String code,
-  ) async {
+  Future<Response> lookupStickerCodeWithHttpInfo(String code,) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/desk/sticker-codes/{code}'.replaceAll('{code}', code);
+    final path = r'/v1/desk/sticker-codes/{code}'
+      .replaceAll('{code}', code);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -3011,6 +2588,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -3028,24 +2606,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] code (required):
-  Future<StickerCodeLookup?> lookupStickerCode(
-    String code,
-  ) async {
-    final response = await lookupStickerCodeWithHttpInfo(
-      code,
-    );
+  Future<StickerCodeLookup?> lookupStickerCode(String code,) async {
+    final response = await lookupStickerCodeWithHttpInfo(code,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StickerCodeLookup',
-      ) as StickerCodeLookup;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StickerCodeLookup',) as StickerCodeLookup;
+    
     }
     return null;
   }
@@ -3061,11 +2632,7 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<Response> moderationAppealsWithHttpInfo({
-    String? status,
-    int? offset,
-    int? limit,
-  }) async {
+  Future<Response> moderationAppealsWithHttpInfo({ String? status, int? offset, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/appeals';
 
@@ -3088,6 +2655,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -3108,28 +2676,17 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<ModAppealPage?> moderationAppeals({
-    String? status,
-    int? offset,
-    int? limit,
-  }) async {
-    final response = await moderationAppealsWithHttpInfo(
-      status: status,
-      offset: offset,
-      limit: limit,
-    );
+  Future<ModAppealPage?> moderationAppeals({ String? status, int? offset, int? limit, }) async {
+    final response = await moderationAppealsWithHttpInfo( status: status, offset: offset, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModAppealPage',
-      ) as ModAppealPage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModAppealPage',) as ModAppealPage;
+    
     }
     return null;
   }
@@ -3141,12 +2698,10 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] caseId (required):
-  Future<Response> moderationCaseWithHttpInfo(
-    String caseId,
-  ) async {
+  Future<Response> moderationCaseWithHttpInfo(String caseId,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/moderation/cases/{caseId}'.replaceAll('{caseId}', caseId);
+    final path = r'/v1/desk/moderation/cases/{caseId}'
+      .replaceAll('{caseId}', caseId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -3156,6 +2711,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -3173,24 +2729,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] caseId (required):
-  Future<ModCaseDetail?> moderationCase(
-    String caseId,
-  ) async {
-    final response = await moderationCaseWithHttpInfo(
-      caseId,
-    );
+  Future<ModCaseDetail?> moderationCase(String caseId,) async {
+    final response = await moderationCaseWithHttpInfo(caseId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModCaseDetail',
-      ) as ModCaseDetail;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModCaseDetail',) as ModCaseDetail;
+    
     }
     return null;
   }
@@ -3208,12 +2757,7 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<Response> moderationCasesWithHttpInfo({
-    String? tab,
-    String? scope,
-    int? offset,
-    int? limit,
-  }) async {
+  Future<Response> moderationCasesWithHttpInfo({ String? tab, String? scope, int? offset, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/cases';
 
@@ -3239,6 +2783,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -3261,30 +2806,17 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<ModCasePage?> moderationCases({
-    String? tab,
-    String? scope,
-    int? offset,
-    int? limit,
-  }) async {
-    final response = await moderationCasesWithHttpInfo(
-      tab: tab,
-      scope: scope,
-      offset: offset,
-      limit: limit,
-    );
+  Future<ModCasePage?> moderationCases({ String? tab, String? scope, int? offset, int? limit, }) async {
+    final response = await moderationCasesWithHttpInfo( tab: tab, scope: scope, offset: offset, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModCasePage',
-      ) as ModCasePage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModCasePage',) as ModCasePage;
+    
     }
     return null;
   }
@@ -3300,14 +2832,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModDecideBody] modDecideBody:
-  Future<Response> moderationDecideWithHttpInfo(
-    String caseId,
-    String idempotencyKey, {
-    ModDecideBody? modDecideBody,
-  }) async {
+  Future<Response> moderationDecideWithHttpInfo(String caseId, String idempotencyKey, { ModDecideBody? modDecideBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/cases/{caseId}/decide'
-        .replaceAll('{caseId}', caseId);
+      .replaceAll('{caseId}', caseId);
 
     // ignore: prefer_final_locals
     Object? postBody = modDecideBody;
@@ -3320,6 +2848,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -3340,28 +2869,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModDecideBody] modDecideBody:
-  Future<ModDecided?> moderationDecide(
-    String caseId,
-    String idempotencyKey, {
-    ModDecideBody? modDecideBody,
-  }) async {
-    final response = await moderationDecideWithHttpInfo(
-      caseId,
-      idempotencyKey,
-      modDecideBody: modDecideBody,
-    );
+  Future<ModDecided?> moderationDecide(String caseId, String idempotencyKey, { ModDecideBody? modDecideBody, }) async {
+    final response = await moderationDecideWithHttpInfo(caseId, idempotencyKey,  modDecideBody: modDecideBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModDecided',
-      ) as ModDecided;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModDecided',) as ModDecided;
+    
     }
     return null;
   }
@@ -3377,14 +2895,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModAppealDecideBody] modAppealDecideBody:
-  Future<Response> moderationDecideAppealWithHttpInfo(
-    String appealId,
-    String idempotencyKey, {
-    ModAppealDecideBody? modAppealDecideBody,
-  }) async {
+  Future<Response> moderationDecideAppealWithHttpInfo(String appealId, String idempotencyKey, { ModAppealDecideBody? modAppealDecideBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/appeals/{appealId}/decide'
-        .replaceAll('{appealId}', appealId);
+      .replaceAll('{appealId}', appealId);
 
     // ignore: prefer_final_locals
     Object? postBody = modAppealDecideBody;
@@ -3397,6 +2911,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -3417,28 +2932,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModAppealDecideBody] modAppealDecideBody:
-  Future<ModAppealDecided?> moderationDecideAppeal(
-    String appealId,
-    String idempotencyKey, {
-    ModAppealDecideBody? modAppealDecideBody,
-  }) async {
-    final response = await moderationDecideAppealWithHttpInfo(
-      appealId,
-      idempotencyKey,
-      modAppealDecideBody: modAppealDecideBody,
-    );
+  Future<ModAppealDecided?> moderationDecideAppeal(String appealId, String idempotencyKey, { ModAppealDecideBody? modAppealDecideBody, }) async {
+    final response = await moderationDecideAppealWithHttpInfo(appealId, idempotencyKey,  modAppealDecideBody: modAppealDecideBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModAppealDecided',
-      ) as ModAppealDecided;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModAppealDecided',) as ModAppealDecided;
+    
     }
     return null;
   }
@@ -3454,14 +2958,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModLiftBody] modLiftBody:
-  Future<Response> moderationLiftWithHttpInfo(
-    String sanctionId,
-    String idempotencyKey, {
-    ModLiftBody? modLiftBody,
-  }) async {
+  Future<Response> moderationLiftWithHttpInfo(String sanctionId, String idempotencyKey, { ModLiftBody? modLiftBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/sanctions/{sanctionId}/lift'
-        .replaceAll('{sanctionId}', sanctionId);
+      .replaceAll('{sanctionId}', sanctionId);
 
     // ignore: prefer_final_locals
     Object? postBody = modLiftBody;
@@ -3473,6 +2973,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -3494,28 +2995,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModLiftBody] modLiftBody:
-  Future<ModLifted?> moderationLift(
-    String sanctionId,
-    String idempotencyKey, {
-    ModLiftBody? modLiftBody,
-  }) async {
-    final response = await moderationLiftWithHttpInfo(
-      sanctionId,
-      idempotencyKey,
-      modLiftBody: modLiftBody,
-    );
+  Future<ModLifted?> moderationLift(String sanctionId, String idempotencyKey, { ModLiftBody? modLiftBody, }) async {
+    final response = await moderationLiftWithHttpInfo(sanctionId, idempotencyKey,  modLiftBody: modLiftBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModLifted',
-      ) as ModLifted;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModLifted',) as ModLifted;
+    
     }
     return null;
   }
@@ -3529,10 +3019,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModLookupBody] modLookupBody:
-  Future<Response> moderationLookupWithHttpInfo(
-    String idempotencyKey, {
-    ModLookupBody? modLookupBody,
-  }) async {
+  Future<Response> moderationLookupWithHttpInfo(String idempotencyKey, { ModLookupBody? modLookupBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/lookup';
 
@@ -3547,6 +3034,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -3565,26 +3053,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModLookupBody] modLookupBody:
-  Future<ModLookup?> moderationLookup(
-    String idempotencyKey, {
-    ModLookupBody? modLookupBody,
-  }) async {
-    final response = await moderationLookupWithHttpInfo(
-      idempotencyKey,
-      modLookupBody: modLookupBody,
-    );
+  Future<ModLookup?> moderationLookup(String idempotencyKey, { ModLookupBody? modLookupBody, }) async {
+    final response = await moderationLookupWithHttpInfo(idempotencyKey,  modLookupBody: modLookupBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModLookup',
-      ) as ModLookup;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModLookup',) as ModLookup;
+    
     }
     return null;
   }
@@ -3604,6 +3083,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -3625,12 +3105,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModSummary',
-      ) as ModSummary;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModSummary',) as ModSummary;
+    
     }
     return null;
   }
@@ -3642,12 +3119,10 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] userId (required):
-  Future<Response> moderationUserRecordWithHttpInfo(
-    String userId,
-  ) async {
+  Future<Response> moderationUserRecordWithHttpInfo(String userId,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/moderation/users/{userId}'.replaceAll('{userId}', userId);
+    final path = r'/v1/desk/moderation/users/{userId}'
+      .replaceAll('{userId}', userId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -3657,6 +3132,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -3674,24 +3150,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] userId (required):
-  Future<ModUserRecord?> moderationUserRecord(
-    String userId,
-  ) async {
-    final response = await moderationUserRecordWithHttpInfo(
-      userId,
-    );
+  Future<ModUserRecord?> moderationUserRecord(String userId,) async {
+    final response = await moderationUserRecordWithHttpInfo(userId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModUserRecord',
-      ) as ModUserRecord;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModUserRecord',) as ModUserRecord;
+    
     }
     return null;
   }
@@ -3711,6 +3180,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -3732,12 +3202,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'OpsSummary',
-      ) as OpsSummary;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'OpsSummary',) as OpsSummary;
+    
     }
     return null;
   }
@@ -3757,6 +3224,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -3778,12 +3246,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'PapersServiceStatus',
-      ) as PapersServiceStatus;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PapersServiceStatus',) as PapersServiceStatus;
+    
     }
     return null;
   }
@@ -3795,12 +3260,10 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] questionId (required):
-  Future<Response> questionForReviewWithHttpInfo(
-    String questionId,
-  ) async {
+  Future<Response> questionForReviewWithHttpInfo(String questionId,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/review/questions/{questionId}'
-        .replaceAll('{questionId}', questionId);
+      .replaceAll('{questionId}', questionId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -3810,6 +3273,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -3827,24 +3291,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] questionId (required):
-  Future<QuestionForReview?> questionForReview(
-    String questionId,
-  ) async {
-    final response = await questionForReviewWithHttpInfo(
-      questionId,
-    );
+  Future<QuestionForReview?> questionForReview(String questionId,) async {
+    final response = await questionForReviewWithHttpInfo(questionId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'QuestionForReview',
-      ) as QuestionForReview;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'QuestionForReview',) as QuestionForReview;
+    
     }
     return null;
   }
@@ -3858,10 +3315,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RedeemStickerCodeBody] redeemStickerCodeBody:
-  Future<Response> redeemStickerCodeWithHttpInfo(
-    String idempotencyKey, {
-    RedeemStickerCodeBody? redeemStickerCodeBody,
-  }) async {
+  Future<Response> redeemStickerCodeWithHttpInfo(String idempotencyKey, { RedeemStickerCodeBody? redeemStickerCodeBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/sticker-codes/redeem';
 
@@ -3876,6 +3330,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -3894,26 +3349,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RedeemStickerCodeBody] redeemStickerCodeBody:
-  Future<StickerCodeRedeemed?> redeemStickerCode(
-    String idempotencyKey, {
-    RedeemStickerCodeBody? redeemStickerCodeBody,
-  }) async {
-    final response = await redeemStickerCodeWithHttpInfo(
-      idempotencyKey,
-      redeemStickerCodeBody: redeemStickerCodeBody,
-    );
+  Future<StickerCodeRedeemed?> redeemStickerCode(String idempotencyKey, { RedeemStickerCodeBody? redeemStickerCodeBody, }) async {
+    final response = await redeemStickerCodeWithHttpInfo(idempotencyKey,  redeemStickerCodeBody: redeemStickerCodeBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StickerCodeRedeemed',
-      ) as StickerCodeRedeemed;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StickerCodeRedeemed',) as StickerCodeRedeemed;
+    
     }
     return null;
   }
@@ -3926,14 +3372,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RejectExamChangeBody] rejectExamChangeBody:
-  Future<Response> rejectExamChangeWithHttpInfo(
-    String changeId,
-    String idempotencyKey, {
-    RejectExamChangeBody? rejectExamChangeBody,
-  }) async {
+  Future<Response> rejectExamChangeWithHttpInfo(String changeId, String idempotencyKey, { RejectExamChangeBody? rejectExamChangeBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/exam-changes/{changeId}/reject'
-        .replaceAll('{changeId}', changeId);
+      .replaceAll('{changeId}', changeId);
 
     // ignore: prefer_final_locals
     Object? postBody = rejectExamChangeBody;
@@ -3945,6 +3387,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -3964,28 +3407,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RejectExamChangeBody] rejectExamChangeBody:
-  Future<ExamChange?> rejectExamChange(
-    String changeId,
-    String idempotencyKey, {
-    RejectExamChangeBody? rejectExamChangeBody,
-  }) async {
-    final response = await rejectExamChangeWithHttpInfo(
-      changeId,
-      idempotencyKey,
-      rejectExamChangeBody: rejectExamChangeBody,
-    );
+  Future<ExamChange?> rejectExamChange(String changeId, String idempotencyKey, { RejectExamChangeBody? rejectExamChangeBody, }) async {
+    final response = await rejectExamChangeWithHttpInfo(changeId, idempotencyKey,  rejectExamChangeBody: rejectExamChangeBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ExamChange',
-      ) as ExamChange;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExamChange',) as ExamChange;
+    
     }
     return null;
   }
@@ -4001,15 +3433,11 @@ class DeskApi {
   /// * [String] userId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> removeDeskInstitutionAdminWithHttpInfo(
-    String institutionId,
-    String userId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> removeDeskInstitutionAdminWithHttpInfo(String institutionId, String userId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/institutions/{institutionId}/admins/{userId}/remove'
-        .replaceAll('{institutionId}', institutionId)
-        .replaceAll('{userId}', userId);
+      .replaceAll('{institutionId}', institutionId)
+      .replaceAll('{userId}', userId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -4021,6 +3449,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -4042,28 +3471,17 @@ class DeskApi {
   /// * [String] userId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<InstitutionOk?> removeDeskInstitutionAdmin(
-    String institutionId,
-    String userId,
-    String idempotencyKey,
-  ) async {
-    final response = await removeDeskInstitutionAdminWithHttpInfo(
-      institutionId,
-      userId,
-      idempotencyKey,
-    );
+  Future<InstitutionOk?> removeDeskInstitutionAdmin(String institutionId, String userId, String idempotencyKey,) async {
+    final response = await removeDeskInstitutionAdminWithHttpInfo(institutionId, userId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InstitutionOk',
-      ) as InstitutionOk;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionOk',) as InstitutionOk;
+    
     }
     return null;
   }
@@ -4079,15 +3497,11 @@ class DeskApi {
   /// * [String] seatId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> removeDeskSeatWithHttpInfo(
-    String institutionId,
-    String seatId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> removeDeskSeatWithHttpInfo(String institutionId, String seatId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/institutions/{institutionId}/seats/{seatId}/remove'
-        .replaceAll('{institutionId}', institutionId)
-        .replaceAll('{seatId}', seatId);
+      .replaceAll('{institutionId}', institutionId)
+      .replaceAll('{seatId}', seatId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -4099,6 +3513,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -4120,28 +3535,17 @@ class DeskApi {
   /// * [String] seatId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<InstitutionOk?> removeDeskSeat(
-    String institutionId,
-    String seatId,
-    String idempotencyKey,
-  ) async {
-    final response = await removeDeskSeatWithHttpInfo(
-      institutionId,
-      seatId,
-      idempotencyKey,
-    );
+  Future<InstitutionOk?> removeDeskSeat(String institutionId, String seatId, String idempotencyKey,) async {
+    final response = await removeDeskSeatWithHttpInfo(institutionId, seatId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InstitutionOk',
-      ) as InstitutionOk;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionOk',) as InstitutionOk;
+    
     }
     return null;
   }
@@ -4155,10 +3559,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RemoveDistractingAppBody] removeDistractingAppBody:
-  Future<Response> removeDistractingAppWithHttpInfo(
-    String idempotencyKey, {
-    RemoveDistractingAppBody? removeDistractingAppBody,
-  }) async {
+  Future<Response> removeDistractingAppWithHttpInfo(String idempotencyKey, { RemoveDistractingAppBody? removeDistractingAppBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/ops/distracting-apps/remove';
 
@@ -4173,6 +3574,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -4191,26 +3593,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RemoveDistractingAppBody] removeDistractingAppBody:
-  Future<DistractingAppRemoved?> removeDistractingApp(
-    String idempotencyKey, {
-    RemoveDistractingAppBody? removeDistractingAppBody,
-  }) async {
-    final response = await removeDistractingAppWithHttpInfo(
-      idempotencyKey,
-      removeDistractingAppBody: removeDistractingAppBody,
-    );
+  Future<DistractingAppRemoved?> removeDistractingApp(String idempotencyKey, { RemoveDistractingAppBody? removeDistractingAppBody, }) async {
+    final response = await removeDistractingAppWithHttpInfo(idempotencyKey,  removeDistractingAppBody: removeDistractingAppBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DistractingAppRemoved',
-      ) as DistractingAppRemoved;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DistractingAppRemoved',) as DistractingAppRemoved;
+    
     }
     return null;
   }
@@ -4224,10 +3617,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ResetStaffTotpBody] resetStaffTotpBody:
-  Future<Response> resetStaffAuthenticatorWithHttpInfo(
-    String idempotencyKey, {
-    ResetStaffTotpBody? resetStaffTotpBody,
-  }) async {
+  Future<Response> resetStaffAuthenticatorWithHttpInfo(String idempotencyKey, { ResetStaffTotpBody? resetStaffTotpBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/admin/staff/reset-authenticator';
 
@@ -4242,6 +3632,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -4260,26 +3651,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ResetStaffTotpBody] resetStaffTotpBody:
-  Future<StaffTotpReset?> resetStaffAuthenticator(
-    String idempotencyKey, {
-    ResetStaffTotpBody? resetStaffTotpBody,
-  }) async {
-    final response = await resetStaffAuthenticatorWithHttpInfo(
-      idempotencyKey,
-      resetStaffTotpBody: resetStaffTotpBody,
-    );
+  Future<StaffTotpReset?> resetStaffAuthenticator(String idempotencyKey, { ResetStaffTotpBody? resetStaffTotpBody, }) async {
+    final response = await resetStaffAuthenticatorWithHttpInfo(idempotencyKey,  resetStaffTotpBody: resetStaffTotpBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StaffTotpReset',
-      ) as StaffTotpReset;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffTotpReset',) as StaffTotpReset;
+    
     }
     return null;
   }
@@ -4293,10 +3675,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ReviewDecisionBody] reviewDecisionBody:
-  Future<Response> reviewDecideWithHttpInfo(
-    String idempotencyKey, {
-    ReviewDecisionBody? reviewDecisionBody,
-  }) async {
+  Future<Response> reviewDecideWithHttpInfo(String idempotencyKey, { ReviewDecisionBody? reviewDecisionBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/review/decisions';
 
@@ -4310,6 +3689,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -4329,26 +3709,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ReviewDecisionBody] reviewDecisionBody:
-  Future<ReviewDecisionResult?> reviewDecide(
-    String idempotencyKey, {
-    ReviewDecisionBody? reviewDecisionBody,
-  }) async {
-    final response = await reviewDecideWithHttpInfo(
-      idempotencyKey,
-      reviewDecisionBody: reviewDecisionBody,
-    );
+  Future<ReviewDecisionResult?> reviewDecide(String idempotencyKey, { ReviewDecisionBody? reviewDecisionBody, }) async {
+    final response = await reviewDecideWithHttpInfo(idempotencyKey,  reviewDecisionBody: reviewDecisionBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ReviewDecisionResult',
-      ) as ReviewDecisionResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReviewDecisionResult',) as ReviewDecisionResult;
+    
     }
     return null;
   }
@@ -4368,13 +3739,7 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<Response> reviewQueueWithHttpInfo({
-    ReviewKind? kind,
-    String? status,
-    String? q,
-    int? offset,
-    int? limit,
-  }) async {
+  Future<Response> reviewQueueWithHttpInfo({ ReviewKind? kind, String? status, String? q, int? offset, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/review/queue';
 
@@ -4403,6 +3768,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -4427,32 +3793,17 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<ReviewQueuePage?> reviewQueue({
-    ReviewKind? kind,
-    String? status,
-    String? q,
-    int? offset,
-    int? limit,
-  }) async {
-    final response = await reviewQueueWithHttpInfo(
-      kind: kind,
-      status: status,
-      q: q,
-      offset: offset,
-      limit: limit,
-    );
+  Future<ReviewQueuePage?> reviewQueue({ ReviewKind? kind, String? status, String? q, int? offset, int? limit, }) async {
+    final response = await reviewQueueWithHttpInfo( kind: kind, status: status, q: q, offset: offset, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ReviewQueuePage',
-      ) as ReviewQueuePage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReviewQueuePage',) as ReviewQueuePage;
+    
     }
     return null;
   }
@@ -4468,11 +3819,7 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<Response> reviewReportsWithHttpInfo({
-    ReportStatus? status,
-    int? offset,
-    int? limit,
-  }) async {
+  Future<Response> reviewReportsWithHttpInfo({ ReportStatus? status, int? offset, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/review/reports';
 
@@ -4495,6 +3842,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -4515,28 +3863,17 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<ReviewReportPage?> reviewReports({
-    ReportStatus? status,
-    int? offset,
-    int? limit,
-  }) async {
-    final response = await reviewReportsWithHttpInfo(
-      status: status,
-      offset: offset,
-      limit: limit,
-    );
+  Future<ReviewReportPage?> reviewReports({ ReportStatus? status, int? offset, int? limit, }) async {
+    final response = await reviewReportsWithHttpInfo( status: status, offset: offset, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ReviewReportPage',
-      ) as ReviewReportPage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReviewReportPage',) as ReviewReportPage;
+    
     }
     return null;
   }
@@ -4556,6 +3893,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -4577,12 +3915,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ReviewSummary',
-      ) as ReviewSummary;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReviewSummary',) as ReviewSummary;
+    
     }
     return null;
   }
@@ -4596,10 +3931,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RevokeStaffRoleBody] revokeStaffRoleBody:
-  Future<Response> revokeStaffRoleWithHttpInfo(
-    String idempotencyKey, {
-    RevokeStaffRoleBody? revokeStaffRoleBody,
-  }) async {
+  Future<Response> revokeStaffRoleWithHttpInfo(String idempotencyKey, { RevokeStaffRoleBody? revokeStaffRoleBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/admin/staff/revoke';
 
@@ -4614,6 +3946,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -4632,26 +3965,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RevokeStaffRoleBody] revokeStaffRoleBody:
-  Future<StaffRoleChanged?> revokeStaffRole(
-    String idempotencyKey, {
-    RevokeStaffRoleBody? revokeStaffRoleBody,
-  }) async {
-    final response = await revokeStaffRoleWithHttpInfo(
-      idempotencyKey,
-      revokeStaffRoleBody: revokeStaffRoleBody,
-    );
+  Future<StaffRoleChanged?> revokeStaffRole(String idempotencyKey, { RevokeStaffRoleBody? revokeStaffRoleBody, }) async {
+    final response = await revokeStaffRoleWithHttpInfo(idempotencyKey,  revokeStaffRoleBody: revokeStaffRoleBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StaffRoleChanged',
-      ) as StaffRoleChanged;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffRoleChanged',) as StaffRoleChanged;
+    
     }
     return null;
   }
@@ -4669,17 +3993,11 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RotateInviteBody] rotateInviteBody:
-  Future<Response> rotateDeskBatchInviteWithHttpInfo(
-    String institutionId,
-    String batchId,
-    String idempotencyKey, {
-    RotateInviteBody? rotateInviteBody,
-  }) async {
+  Future<Response> rotateDeskBatchInviteWithHttpInfo(String institutionId, String batchId, String idempotencyKey, { RotateInviteBody? rotateInviteBody, }) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/institutions/{institutionId}/batches/{batchId}/invite'
-            .replaceAll('{institutionId}', institutionId)
-            .replaceAll('{batchId}', batchId);
+    final path = r'/v1/desk/institutions/{institutionId}/batches/{batchId}/invite'
+      .replaceAll('{institutionId}', institutionId)
+      .replaceAll('{batchId}', batchId);
 
     // ignore: prefer_final_locals
     Object? postBody = rotateInviteBody;
@@ -4691,6 +4009,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -4714,30 +4033,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RotateInviteBody] rotateInviteBody:
-  Future<InstituteBatch?> rotateDeskBatchInvite(
-    String institutionId,
-    String batchId,
-    String idempotencyKey, {
-    RotateInviteBody? rotateInviteBody,
-  }) async {
-    final response = await rotateDeskBatchInviteWithHttpInfo(
-      institutionId,
-      batchId,
-      idempotencyKey,
-      rotateInviteBody: rotateInviteBody,
-    );
+  Future<InstituteBatch?> rotateDeskBatchInvite(String institutionId, String batchId, String idempotencyKey, { RotateInviteBody? rotateInviteBody, }) async {
+    final response = await rotateDeskBatchInviteWithHttpInfo(institutionId, batchId, idempotencyKey,  rotateInviteBody: rotateInviteBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InstituteBatch',
-      ) as InstituteBatch;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstituteBatch',) as InstituteBatch;
+    
     }
     return null;
   }
@@ -4749,9 +4055,7 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> runPapersServiceWithHttpInfo(
-    String idempotencyKey,
-  ) async {
+  Future<Response> runPapersServiceWithHttpInfo(String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/papers/run';
 
@@ -4766,6 +4070,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -4782,24 +4087,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<PapersRunResult?> runPapersService(
-    String idempotencyKey,
-  ) async {
-    final response = await runPapersServiceWithHttpInfo(
-      idempotencyKey,
-    );
+  Future<PapersRunResult?> runPapersService(String idempotencyKey,) async {
+    final response = await runPapersServiceWithHttpInfo(idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'PapersRunResult',
-      ) as PapersRunResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PapersRunResult',) as PapersRunResult;
+    
     }
     return null;
   }
@@ -4813,10 +4111,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveCosmeticBody] saveCosmeticBody:
-  Future<Response> saveCosmeticWithHttpInfo(
-    String idempotencyKey, {
-    SaveCosmeticBody? saveCosmeticBody,
-  }) async {
+  Future<Response> saveCosmeticWithHttpInfo(String idempotencyKey, { SaveCosmeticBody? saveCosmeticBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/cosmetics';
 
@@ -4831,6 +4126,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -4849,26 +4145,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveCosmeticBody] saveCosmeticBody:
-  Future<DeskCosmeticItem?> saveCosmetic(
-    String idempotencyKey, {
-    SaveCosmeticBody? saveCosmeticBody,
-  }) async {
-    final response = await saveCosmeticWithHttpInfo(
-      idempotencyKey,
-      saveCosmeticBody: saveCosmeticBody,
-    );
+  Future<DeskCosmeticItem?> saveCosmetic(String idempotencyKey, { SaveCosmeticBody? saveCosmeticBody, }) async {
+    final response = await saveCosmeticWithHttpInfo(idempotencyKey,  saveCosmeticBody: saveCosmeticBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskCosmeticItem',
-      ) as DeskCosmeticItem;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskCosmeticItem',) as DeskCosmeticItem;
+    
     }
     return null;
   }
@@ -4882,10 +4169,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveDistractingAppBody] saveDistractingAppBody:
-  Future<Response> saveDistractingAppWithHttpInfo(
-    String idempotencyKey, {
-    SaveDistractingAppBody? saveDistractingAppBody,
-  }) async {
+  Future<Response> saveDistractingAppWithHttpInfo(String idempotencyKey, { SaveDistractingAppBody? saveDistractingAppBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/ops/distracting-apps';
 
@@ -4900,6 +4184,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -4918,26 +4203,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveDistractingAppBody] saveDistractingAppBody:
-  Future<DeskDistractingApp?> saveDistractingApp(
-    String idempotencyKey, {
-    SaveDistractingAppBody? saveDistractingAppBody,
-  }) async {
-    final response = await saveDistractingAppWithHttpInfo(
-      idempotencyKey,
-      saveDistractingAppBody: saveDistractingAppBody,
-    );
+  Future<DeskDistractingApp?> saveDistractingApp(String idempotencyKey, { SaveDistractingAppBody? saveDistractingAppBody, }) async {
+    final response = await saveDistractingAppWithHttpInfo(idempotencyKey,  saveDistractingAppBody: saveDistractingAppBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskDistractingApp',
-      ) as DeskDistractingApp;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskDistractingApp',) as DeskDistractingApp;
+    
     }
     return null;
   }
@@ -4951,10 +4227,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ExpoQuestionInput] expoQuestionInput:
-  Future<Response> saveExpoQuestionWithHttpInfo(
-    String idempotencyKey, {
-    ExpoQuestionInput? expoQuestionInput,
-  }) async {
+  Future<Response> saveExpoQuestionWithHttpInfo(String idempotencyKey, { ExpoQuestionInput? expoQuestionInput, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/expo/questions';
 
@@ -4969,6 +4242,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -4987,26 +4261,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ExpoQuestionInput] expoQuestionInput:
-  Future<ExpoQuestion?> saveExpoQuestion(
-    String idempotencyKey, {
-    ExpoQuestionInput? expoQuestionInput,
-  }) async {
-    final response = await saveExpoQuestionWithHttpInfo(
-      idempotencyKey,
-      expoQuestionInput: expoQuestionInput,
-    );
+  Future<ExpoQuestion?> saveExpoQuestion(String idempotencyKey, { ExpoQuestionInput? expoQuestionInput, }) async {
+    final response = await saveExpoQuestionWithHttpInfo(idempotencyKey,  expoQuestionInput: expoQuestionInput, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ExpoQuestion',
-      ) as ExpoQuestion;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoQuestion',) as ExpoQuestion;
+    
     }
     return null;
   }
@@ -5020,10 +4285,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveReplyBody] saveReplyBody:
-  Future<Response> saveSavedReplyWithHttpInfo(
-    String idempotencyKey, {
-    SaveReplyBody? saveReplyBody,
-  }) async {
+  Future<Response> saveSavedReplyWithHttpInfo(String idempotencyKey, { SaveReplyBody? saveReplyBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/support/saved-replies';
 
@@ -5037,6 +4299,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -5056,26 +4319,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveReplyBody] saveReplyBody:
-  Future<SavedReply?> saveSavedReply(
-    String idempotencyKey, {
-    SaveReplyBody? saveReplyBody,
-  }) async {
-    final response = await saveSavedReplyWithHttpInfo(
-      idempotencyKey,
-      saveReplyBody: saveReplyBody,
-    );
+  Future<SavedReply?> saveSavedReply(String idempotencyKey, { SaveReplyBody? saveReplyBody, }) async {
+    final response = await saveSavedReplyWithHttpInfo(idempotencyKey,  saveReplyBody: saveReplyBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SavedReply',
-      ) as SavedReply;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SavedReply',) as SavedReply;
+    
     }
     return null;
   }
@@ -5095,6 +4349,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -5116,12 +4371,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SavedReplies',
-      ) as SavedReplies;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SavedReplies',) as SavedReplies;
+    
     }
     return null;
   }
@@ -5145,15 +4397,7 @@ class DeskApi {
   /// * [String] before:
   ///
   /// * [int] limit:
-  Future<Response> searchAuditWithHttpInfo({
-    String? action,
-    String? actorId,
-    String? target,
-    DateTime? from,
-    DateTime? to,
-    String? before,
-    int? limit,
-  }) async {
+  Future<Response> searchAuditWithHttpInfo({ String? action, String? actorId, String? target, DateTime? from, DateTime? to, String? before, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/admin/audit';
 
@@ -5188,6 +4432,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -5216,36 +4461,17 @@ class DeskApi {
   /// * [String] before:
   ///
   /// * [int] limit:
-  Future<AuditPage?> searchAudit({
-    String? action,
-    String? actorId,
-    String? target,
-    DateTime? from,
-    DateTime? to,
-    String? before,
-    int? limit,
-  }) async {
-    final response = await searchAuditWithHttpInfo(
-      action: action,
-      actorId: actorId,
-      target: target,
-      from: from,
-      to: to,
-      before: before,
-      limit: limit,
-    );
+  Future<AuditPage?> searchAudit({ String? action, String? actorId, String? target, DateTime? from, DateTime? to, String? before, int? limit, }) async {
+    final response = await searchAuditWithHttpInfo( action: action, actorId: actorId, target: target, from: from, to: to, before: before, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'AuditPage',
-      ) as AuditPage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AuditPage',) as AuditPage;
+    
     }
     return null;
   }
@@ -5257,9 +4483,7 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [DateTime] before:
-  Future<Response> sentAlertsWithHttpInfo({
-    DateTime? before,
-  }) async {
+  Future<Response> sentAlertsWithHttpInfo({ DateTime? before, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/ops/alerts';
 
@@ -5275,6 +4499,7 @@ class DeskApi {
     }
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -5292,24 +4517,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [DateTime] before:
-  Future<SentAlerts?> sentAlerts({
-    DateTime? before,
-  }) async {
-    final response = await sentAlertsWithHttpInfo(
-      before: before,
-    );
+  Future<SentAlerts?> sentAlerts({ DateTime? before, }) async {
+    final response = await sentAlertsWithHttpInfo( before: before, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SentAlerts',
-      ) as SentAlerts;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SentAlerts',) as SentAlerts;
+    
     }
     return null;
   }
@@ -5323,10 +4541,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SetFlagBody] setFlagBody:
-  Future<Response> setFlagWithHttpInfo(
-    String idempotencyKey, {
-    SetFlagBody? setFlagBody,
-  }) async {
+  Future<Response> setFlagWithHttpInfo(String idempotencyKey, { SetFlagBody? setFlagBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/ops/flags';
 
@@ -5341,6 +4556,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -5359,26 +4575,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SetFlagBody] setFlagBody:
-  Future<FlagSet?> setFlag(
-    String idempotencyKey, {
-    SetFlagBody? setFlagBody,
-  }) async {
-    final response = await setFlagWithHttpInfo(
-      idempotencyKey,
-      setFlagBody: setFlagBody,
-    );
+  Future<FlagSet?> setFlag(String idempotencyKey, { SetFlagBody? setFlagBody, }) async {
+    final response = await setFlagWithHttpInfo(idempotencyKey,  setFlagBody: setFlagBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'FlagSet',
-      ) as FlagSet;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FlagSet',) as FlagSet;
+    
     }
     return null;
   }
@@ -5394,14 +4601,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [PaperStatusBody] paperStatusBody:
-  Future<Response> setPaperStatusWithHttpInfo(
-    String paperId,
-    String idempotencyKey, {
-    PaperStatusBody? paperStatusBody,
-  }) async {
+  Future<Response> setPaperStatusWithHttpInfo(String paperId, String idempotencyKey, { PaperStatusBody? paperStatusBody, }) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/papers/{paperId}/status'.replaceAll('{paperId}', paperId);
+    final path = r'/v1/desk/papers/{paperId}/status'
+      .replaceAll('{paperId}', paperId);
 
     // ignore: prefer_final_locals
     Object? postBody = paperStatusBody;
@@ -5414,6 +4617,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -5434,28 +4638,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [PaperStatusBody] paperStatusBody:
-  Future<PaperStatusResult?> setPaperStatus(
-    String paperId,
-    String idempotencyKey, {
-    PaperStatusBody? paperStatusBody,
-  }) async {
-    final response = await setPaperStatusWithHttpInfo(
-      paperId,
-      idempotencyKey,
-      paperStatusBody: paperStatusBody,
-    );
+  Future<PaperStatusResult?> setPaperStatus(String paperId, String idempotencyKey, { PaperStatusBody? paperStatusBody, }) async {
+    final response = await setPaperStatusWithHttpInfo(paperId, idempotencyKey,  paperStatusBody: paperStatusBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'PaperStatusResult',
-      ) as PaperStatusResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PaperStatusResult',) as PaperStatusResult;
+    
     }
     return null;
   }
@@ -5471,14 +4664,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ReportStatusBody] reportStatusBody:
-  Future<Response> setReportStatusWithHttpInfo(
-    String reportId,
-    String idempotencyKey, {
-    ReportStatusBody? reportStatusBody,
-  }) async {
+  Future<Response> setReportStatusWithHttpInfo(String reportId, String idempotencyKey, { ReportStatusBody? reportStatusBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/review/reports/{reportId}/status'
-        .replaceAll('{reportId}', reportId);
+      .replaceAll('{reportId}', reportId);
 
     // ignore: prefer_final_locals
     Object? postBody = reportStatusBody;
@@ -5490,6 +4679,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -5511,28 +4701,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ReportStatusBody] reportStatusBody:
-  Future<ReportStatusResult?> setReportStatus(
-    String reportId,
-    String idempotencyKey, {
-    ReportStatusBody? reportStatusBody,
-  }) async {
-    final response = await setReportStatusWithHttpInfo(
-      reportId,
-      idempotencyKey,
-      reportStatusBody: reportStatusBody,
-    );
+  Future<ReportStatusResult?> setReportStatus(String reportId, String idempotencyKey, { ReportStatusBody? reportStatusBody, }) async {
+    final response = await setReportStatusWithHttpInfo(reportId, idempotencyKey,  reportStatusBody: reportStatusBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ReportStatusResult',
-      ) as ReportStatusResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReportStatusResult',) as ReportStatusResult;
+    
     }
     return null;
   }
@@ -5546,10 +4725,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SetSettingBody] setSettingBody:
-  Future<Response> setSettingWithHttpInfo(
-    String idempotencyKey, {
-    SetSettingBody? setSettingBody,
-  }) async {
+  Future<Response> setSettingWithHttpInfo(String idempotencyKey, { SetSettingBody? setSettingBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/ops/settings';
 
@@ -5564,6 +4740,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -5582,26 +4759,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SetSettingBody] setSettingBody:
-  Future<SettingSet?> setSetting(
-    String idempotencyKey, {
-    SetSettingBody? setSettingBody,
-  }) async {
-    final response = await setSettingWithHttpInfo(
-      idempotencyKey,
-      setSettingBody: setSettingBody,
-    );
+  Future<SettingSet?> setSetting(String idempotencyKey, { SetSettingBody? setSettingBody, }) async {
+    final response = await setSettingWithHttpInfo(idempotencyKey,  setSettingBody: setSettingBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SettingSet',
-      ) as SettingSet;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SettingSet',) as SettingSet;
+    
     }
     return null;
   }
@@ -5615,10 +4783,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SetSwitchBody] setSwitchBody:
-  Future<Response> setSwitchWithHttpInfo(
-    String idempotencyKey, {
-    SetSwitchBody? setSwitchBody,
-  }) async {
+  Future<Response> setSwitchWithHttpInfo(String idempotencyKey, { SetSwitchBody? setSwitchBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/ops/switches';
 
@@ -5633,6 +4798,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -5651,26 +4817,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SetSwitchBody] setSwitchBody:
-  Future<SwitchSet?> setSwitch(
-    String idempotencyKey, {
-    SetSwitchBody? setSwitchBody,
-  }) async {
-    final response = await setSwitchWithHttpInfo(
-      idempotencyKey,
-      setSwitchBody: setSwitchBody,
-    );
+  Future<SwitchSet?> setSwitch(String idempotencyKey, { SetSwitchBody? setSwitchBody, }) async {
+    final response = await setSwitchWithHttpInfo(idempotencyKey,  setSwitchBody: setSwitchBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SwitchSet',
-      ) as SwitchSet;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SwitchSet',) as SwitchSet;
+    
     }
     return null;
   }
@@ -5684,10 +4841,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StudioImportBody] studioImportBody:
-  Future<Response> studioImportWithHttpInfo(
-    String idempotencyKey, {
-    StudioImportBody? studioImportBody,
-  }) async {
+  Future<Response> studioImportWithHttpInfo(String idempotencyKey, { StudioImportBody? studioImportBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/studio/import';
 
@@ -5701,6 +4855,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -5720,26 +4875,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StudioImportBody] studioImportBody:
-  Future<StudioImportResult?> studioImport(
-    String idempotencyKey, {
-    StudioImportBody? studioImportBody,
-  }) async {
-    final response = await studioImportWithHttpInfo(
-      idempotencyKey,
-      studioImportBody: studioImportBody,
-    );
+  Future<StudioImportResult?> studioImport(String idempotencyKey, { StudioImportBody? studioImportBody, }) async {
+    final response = await studioImportWithHttpInfo(idempotencyKey,  studioImportBody: studioImportBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StudioImportResult',
-      ) as StudioImportResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudioImportResult',) as StudioImportResult;
+    
     }
     return null;
   }
@@ -5755,11 +4901,7 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<Response> studioItemsWithHttpInfo({
-    String? status,
-    int? offset,
-    int? limit,
-  }) async {
+  Future<Response> studioItemsWithHttpInfo({ String? status, int? offset, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/studio/items';
 
@@ -5782,6 +4924,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -5802,28 +4945,17 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<StudioPage?> studioItems({
-    String? status,
-    int? offset,
-    int? limit,
-  }) async {
-    final response = await studioItemsWithHttpInfo(
-      status: status,
-      offset: offset,
-      limit: limit,
-    );
+  Future<StudioPage?> studioItems({ String? status, int? offset, int? limit, }) async {
+    final response = await studioItemsWithHttpInfo( status: status, offset: offset, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StudioPage',
-      ) as StudioPage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudioPage',) as StudioPage;
+    
     }
     return null;
   }
@@ -5835,12 +4967,10 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] lessonId (required):
-  Future<Response> studioLessonWithHttpInfo(
-    String lessonId,
-  ) async {
+  Future<Response> studioLessonWithHttpInfo(String lessonId,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/studio/lessons/{lessonId}'
-        .replaceAll('{lessonId}', lessonId);
+      .replaceAll('{lessonId}', lessonId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -5850,6 +4980,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -5867,24 +4998,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] lessonId (required):
-  Future<LessonForReview?> studioLesson(
-    String lessonId,
-  ) async {
-    final response = await studioLessonWithHttpInfo(
-      lessonId,
-    );
+  Future<LessonForReview?> studioLesson(String lessonId,) async {
+    final response = await studioLessonWithHttpInfo(lessonId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'LessonForReview',
-      ) as LessonForReview;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'LessonForReview',) as LessonForReview;
+    
     }
     return null;
   }
@@ -5896,12 +5020,10 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] questionId (required):
-  Future<Response> studioQuestionWithHttpInfo(
-    String questionId,
-  ) async {
+  Future<Response> studioQuestionWithHttpInfo(String questionId,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/studio/questions/{questionId}'
-        .replaceAll('{questionId}', questionId);
+      .replaceAll('{questionId}', questionId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -5911,6 +5033,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -5928,24 +5051,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] questionId (required):
-  Future<QuestionForReview?> studioQuestion(
-    String questionId,
-  ) async {
-    final response = await studioQuestionWithHttpInfo(
-      questionId,
-    );
+  Future<QuestionForReview?> studioQuestion(String questionId,) async {
+    final response = await studioQuestionWithHttpInfo(questionId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'QuestionForReview',
-      ) as QuestionForReview;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'QuestionForReview',) as QuestionForReview;
+    
     }
     return null;
   }
@@ -5959,10 +5075,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveLessonBody] saveLessonBody:
-  Future<Response> studioSaveLessonWithHttpInfo(
-    String idempotencyKey, {
-    SaveLessonBody? saveLessonBody,
-  }) async {
+  Future<Response> studioSaveLessonWithHttpInfo(String idempotencyKey, { SaveLessonBody? saveLessonBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/studio/lessons';
 
@@ -5977,6 +5090,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -5995,26 +5109,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveLessonBody] saveLessonBody:
-  Future<StudioSaved?> studioSaveLesson(
-    String idempotencyKey, {
-    SaveLessonBody? saveLessonBody,
-  }) async {
-    final response = await studioSaveLessonWithHttpInfo(
-      idempotencyKey,
-      saveLessonBody: saveLessonBody,
-    );
+  Future<StudioSaved?> studioSaveLesson(String idempotencyKey, { SaveLessonBody? saveLessonBody, }) async {
+    final response = await studioSaveLessonWithHttpInfo(idempotencyKey,  saveLessonBody: saveLessonBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StudioSaved',
-      ) as StudioSaved;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudioSaved',) as StudioSaved;
+    
     }
     return null;
   }
@@ -6028,10 +5133,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveQuestionBody] saveQuestionBody:
-  Future<Response> studioSaveQuestionWithHttpInfo(
-    String idempotencyKey, {
-    SaveQuestionBody? saveQuestionBody,
-  }) async {
+  Future<Response> studioSaveQuestionWithHttpInfo(String idempotencyKey, { SaveQuestionBody? saveQuestionBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/studio/questions';
 
@@ -6046,6 +5148,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -6064,26 +5167,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveQuestionBody] saveQuestionBody:
-  Future<StudioSaved?> studioSaveQuestion(
-    String idempotencyKey, {
-    SaveQuestionBody? saveQuestionBody,
-  }) async {
-    final response = await studioSaveQuestionWithHttpInfo(
-      idempotencyKey,
-      saveQuestionBody: saveQuestionBody,
-    );
+  Future<StudioSaved?> studioSaveQuestion(String idempotencyKey, { SaveQuestionBody? saveQuestionBody, }) async {
+    final response = await studioSaveQuestionWithHttpInfo(idempotencyKey,  saveQuestionBody: saveQuestionBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StudioSaved',
-      ) as StudioSaved;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudioSaved',) as StudioSaved;
+    
     }
     return null;
   }
@@ -6097,10 +5191,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StudioSubmitBody] studioSubmitBody:
-  Future<Response> studioSubmitWithHttpInfo(
-    String idempotencyKey, {
-    StudioSubmitBody? studioSubmitBody,
-  }) async {
+  Future<Response> studioSubmitWithHttpInfo(String idempotencyKey, { StudioSubmitBody? studioSubmitBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/studio/submit';
 
@@ -6114,6 +5205,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -6133,26 +5225,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StudioSubmitBody] studioSubmitBody:
-  Future<StudioSaved?> studioSubmit(
-    String idempotencyKey, {
-    StudioSubmitBody? studioSubmitBody,
-  }) async {
-    final response = await studioSubmitWithHttpInfo(
-      idempotencyKey,
-      studioSubmitBody: studioSubmitBody,
-    );
+  Future<StudioSaved?> studioSubmit(String idempotencyKey, { StudioSubmitBody? studioSubmitBody, }) async {
+    final response = await studioSubmitWithHttpInfo(idempotencyKey,  studioSubmitBody: studioSubmitBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StudioSaved',
-      ) as StudioSaved;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudioSaved',) as StudioSaved;
+    
     }
     return null;
   }
@@ -6172,6 +5255,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -6193,12 +5277,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StudioCounts',
-      ) as StudioCounts;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudioCounts',) as StudioCounts;
+    
     }
     return null;
   }
@@ -6210,9 +5291,7 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<Response> studioTopicsWithHttpInfo(
-    String examCode,
-  ) async {
+  Future<Response> studioTopicsWithHttpInfo(String examCode,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/studio/topics';
 
@@ -6223,9 +5302,10 @@ class DeskApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-    queryParams.addAll(_queryParams('', 'examCode', examCode));
+      queryParams.addAll(_queryParams('', 'examCode', examCode));
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -6243,24 +5323,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<StudioTopics?> studioTopics(
-    String examCode,
-  ) async {
-    final response = await studioTopicsWithHttpInfo(
-      examCode,
-    );
+  Future<StudioTopics?> studioTopics(String examCode,) async {
+    final response = await studioTopicsWithHttpInfo(examCode,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StudioTopics',
-      ) as StudioTopics;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudioTopics',) as StudioTopics;
+    
     }
     return null;
   }
@@ -6278,12 +5351,7 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<Response> supportInboxWithHttpInfo({
-    String? view,
-    TicketCategory? category,
-    int? offset,
-    int? limit,
-  }) async {
+  Future<Response> supportInboxWithHttpInfo({ String? view, TicketCategory? category, int? offset, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/support/tickets';
 
@@ -6309,6 +5377,7 @@ class DeskApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -6331,30 +5400,17 @@ class DeskApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<SupportInbox?> supportInbox({
-    String? view,
-    TicketCategory? category,
-    int? offset,
-    int? limit,
-  }) async {
-    final response = await supportInboxWithHttpInfo(
-      view: view,
-      category: category,
-      offset: offset,
-      limit: limit,
-    );
+  Future<SupportInbox?> supportInbox({ String? view, TicketCategory? category, int? offset, int? limit, }) async {
+    final response = await supportInboxWithHttpInfo( view: view, category: category, offset: offset, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SupportInbox',
-      ) as SupportInbox;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SupportInbox',) as SupportInbox;
+    
     }
     return null;
   }
@@ -6370,14 +5426,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskReplyBody] deskReplyBody:
-  Future<Response> supportReplyWithHttpInfo(
-    String ticketId,
-    String idempotencyKey, {
-    DeskReplyBody? deskReplyBody,
-  }) async {
+  Future<Response> supportReplyWithHttpInfo(String ticketId, String idempotencyKey, { DeskReplyBody? deskReplyBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/support/tickets/{ticketId}/replies'
-        .replaceAll('{ticketId}', ticketId);
+      .replaceAll('{ticketId}', ticketId);
 
     // ignore: prefer_final_locals
     Object? postBody = deskReplyBody;
@@ -6390,6 +5442,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -6410,28 +5463,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskReplyBody] deskReplyBody:
-  Future<DeskTicket?> supportReply(
-    String ticketId,
-    String idempotencyKey, {
-    DeskReplyBody? deskReplyBody,
-  }) async {
-    final response = await supportReplyWithHttpInfo(
-      ticketId,
-      idempotencyKey,
-      deskReplyBody: deskReplyBody,
-    );
+  Future<DeskTicket?> supportReply(String ticketId, String idempotencyKey, { DeskReplyBody? deskReplyBody, }) async {
+    final response = await supportReplyWithHttpInfo(ticketId, idempotencyKey,  deskReplyBody: deskReplyBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskTicket',
-      ) as DeskTicket;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskTicket',) as DeskTicket;
+    
     }
     return null;
   }
@@ -6445,13 +5487,10 @@ class DeskApi {
   /// * [String] ticketId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> supportRevealEmailWithHttpInfo(
-    String ticketId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> supportRevealEmailWithHttpInfo(String ticketId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/support/tickets/{ticketId}/reveal-email'
-        .replaceAll('{ticketId}', ticketId);
+      .replaceAll('{ticketId}', ticketId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -6463,6 +5502,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -6482,26 +5522,17 @@ class DeskApi {
   /// * [String] ticketId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<RevealedEmail?> supportRevealEmail(
-    String ticketId,
-    String idempotencyKey,
-  ) async {
-    final response = await supportRevealEmailWithHttpInfo(
-      ticketId,
-      idempotencyKey,
-    );
+  Future<RevealedEmail?> supportRevealEmail(String ticketId, String idempotencyKey,) async {
+    final response = await supportRevealEmailWithHttpInfo(ticketId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'RevealedEmail',
-      ) as RevealedEmail;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RevealedEmail',) as RevealedEmail;
+    
     }
     return null;
   }
@@ -6521,6 +5552,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -6542,12 +5574,9 @@ class DeskApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SupportSummary',
-      ) as SupportSummary;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SupportSummary',) as SupportSummary;
+    
     }
     return null;
   }
@@ -6559,12 +5588,10 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] ticketId (required):
-  Future<Response> supportTicketWithHttpInfo(
-    String ticketId,
-  ) async {
+  Future<Response> supportTicketWithHttpInfo(String ticketId,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/support/tickets/{ticketId}'
-        .replaceAll('{ticketId}', ticketId);
+      .replaceAll('{ticketId}', ticketId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -6574,6 +5601,7 @@ class DeskApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -6591,24 +5619,17 @@ class DeskApi {
   /// Parameters:
   ///
   /// * [String] ticketId (required):
-  Future<DeskTicket?> supportTicket(
-    String ticketId,
-  ) async {
-    final response = await supportTicketWithHttpInfo(
-      ticketId,
-    );
+  Future<DeskTicket?> supportTicket(String ticketId,) async {
+    final response = await supportTicketWithHttpInfo(ticketId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskTicket',
-      ) as DeskTicket;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskTicket',) as DeskTicket;
+    
     }
     return null;
   }
@@ -6622,10 +5643,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [TicketUpdateBody] ticketUpdateBody:
-  Future<Response> supportUpdateWithHttpInfo(
-    String idempotencyKey, {
-    TicketUpdateBody? ticketUpdateBody,
-  }) async {
+  Future<Response> supportUpdateWithHttpInfo(String idempotencyKey, { TicketUpdateBody? ticketUpdateBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/support/tickets/update';
 
@@ -6640,6 +5658,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -6658,26 +5677,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [TicketUpdateBody] ticketUpdateBody:
-  Future<TicketUpdated?> supportUpdate(
-    String idempotencyKey, {
-    TicketUpdateBody? ticketUpdateBody,
-  }) async {
-    final response = await supportUpdateWithHttpInfo(
-      idempotencyKey,
-      ticketUpdateBody: ticketUpdateBody,
-    );
+  Future<TicketUpdated?> supportUpdate(String idempotencyKey, { TicketUpdateBody? ticketUpdateBody, }) async {
+    final response = await supportUpdateWithHttpInfo(idempotencyKey,  ticketUpdateBody: ticketUpdateBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'TicketUpdated',
-      ) as TicketUpdated;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TicketUpdated',) as TicketUpdated;
+    
     }
     return null;
   }
@@ -6695,16 +5705,11 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateBatchBody] updateBatchBody:
-  Future<Response> updateDeskBatchWithHttpInfo(
-    String institutionId,
-    String batchId,
-    String idempotencyKey, {
-    UpdateBatchBody? updateBatchBody,
-  }) async {
+  Future<Response> updateDeskBatchWithHttpInfo(String institutionId, String batchId, String idempotencyKey, { UpdateBatchBody? updateBatchBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/institutions/{institutionId}/batches/{batchId}'
-        .replaceAll('{institutionId}', institutionId)
-        .replaceAll('{batchId}', batchId);
+      .replaceAll('{institutionId}', institutionId)
+      .replaceAll('{batchId}', batchId);
 
     // ignore: prefer_final_locals
     Object? postBody = updateBatchBody;
@@ -6717,6 +5722,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -6739,30 +5745,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateBatchBody] updateBatchBody:
-  Future<InstituteBatch?> updateDeskBatch(
-    String institutionId,
-    String batchId,
-    String idempotencyKey, {
-    UpdateBatchBody? updateBatchBody,
-  }) async {
-    final response = await updateDeskBatchWithHttpInfo(
-      institutionId,
-      batchId,
-      idempotencyKey,
-      updateBatchBody: updateBatchBody,
-    );
+  Future<InstituteBatch?> updateDeskBatch(String institutionId, String batchId, String idempotencyKey, { UpdateBatchBody? updateBatchBody, }) async {
+    final response = await updateDeskBatchWithHttpInfo(institutionId, batchId, idempotencyKey,  updateBatchBody: updateBatchBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InstituteBatch',
-      ) as InstituteBatch;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstituteBatch',) as InstituteBatch;
+    
     }
     return null;
   }
@@ -6778,14 +5771,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateInstitutionBody] updateInstitutionBody:
-  Future<Response> updateDeskInstitutionWithHttpInfo(
-    String institutionId,
-    String idempotencyKey, {
-    UpdateInstitutionBody? updateInstitutionBody,
-  }) async {
+  Future<Response> updateDeskInstitutionWithHttpInfo(String institutionId, String idempotencyKey, { UpdateInstitutionBody? updateInstitutionBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/institutions/{institutionId}'
-        .replaceAll('{institutionId}', institutionId);
+      .replaceAll('{institutionId}', institutionId);
 
     // ignore: prefer_final_locals
     Object? postBody = updateInstitutionBody;
@@ -6798,6 +5787,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -6818,28 +5808,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateInstitutionBody] updateInstitutionBody:
-  Future<InstitutionDetail?> updateDeskInstitution(
-    String institutionId,
-    String idempotencyKey, {
-    UpdateInstitutionBody? updateInstitutionBody,
-  }) async {
-    final response = await updateDeskInstitutionWithHttpInfo(
-      institutionId,
-      idempotencyKey,
-      updateInstitutionBody: updateInstitutionBody,
-    );
+  Future<InstitutionDetail?> updateDeskInstitution(String institutionId, String idempotencyKey, { UpdateInstitutionBody? updateInstitutionBody, }) async {
+    final response = await updateDeskInstitutionWithHttpInfo(institutionId, idempotencyKey,  updateInstitutionBody: updateInstitutionBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InstitutionDetail',
-      ) as InstitutionDetail;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionDetail',) as InstitutionDetail;
+    
     }
     return null;
   }
@@ -6855,13 +5834,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskPaperQuestionPatch] deskPaperQuestionPatch:
-  Future<Response> updateDeskPaperQuestionWithHttpInfo(
-    String id,
-    String idempotencyKey, {
-    DeskPaperQuestionPatch? deskPaperQuestionPatch,
-  }) async {
+  Future<Response> updateDeskPaperQuestionWithHttpInfo(String id, String idempotencyKey, { DeskPaperQuestionPatch? deskPaperQuestionPatch, }) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/desk/paper-questions/{id}'.replaceAll('{id}', id);
+    final path = r'/v1/desk/paper-questions/{id}'
+      .replaceAll('{id}', id);
 
     // ignore: prefer_final_locals
     Object? postBody = deskPaperQuestionPatch;
@@ -6873,6 +5849,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -6894,28 +5871,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskPaperQuestionPatch] deskPaperQuestionPatch:
-  Future<DeskPaperQuestion?> updateDeskPaperQuestion(
-    String id,
-    String idempotencyKey, {
-    DeskPaperQuestionPatch? deskPaperQuestionPatch,
-  }) async {
-    final response = await updateDeskPaperQuestionWithHttpInfo(
-      id,
-      idempotencyKey,
-      deskPaperQuestionPatch: deskPaperQuestionPatch,
-    );
+  Future<DeskPaperQuestion?> updateDeskPaperQuestion(String id, String idempotencyKey, { DeskPaperQuestionPatch? deskPaperQuestionPatch, }) async {
+    final response = await updateDeskPaperQuestionWithHttpInfo(id, idempotencyKey,  deskPaperQuestionPatch: deskPaperQuestionPatch, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskPaperQuestion',
-      ) as DeskPaperQuestion;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperQuestion',) as DeskPaperQuestion;
+    
     }
     return null;
   }
@@ -6931,14 +5897,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateProductBody] updateProductBody:
-  Future<Response> updateDeskProductWithHttpInfo(
-    String productId,
-    String idempotencyKey, {
-    UpdateProductBody? updateProductBody,
-  }) async {
+  Future<Response> updateDeskProductWithHttpInfo(String productId, String idempotencyKey, { UpdateProductBody? updateProductBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/billing/products/{productId}'
-        .replaceAll('{productId}', productId);
+      .replaceAll('{productId}', productId);
 
     // ignore: prefer_final_locals
     Object? postBody = updateProductBody;
@@ -6950,6 +5912,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -6971,28 +5934,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateProductBody] updateProductBody:
-  Future<DeskProduct?> updateDeskProduct(
-    String productId,
-    String idempotencyKey, {
-    UpdateProductBody? updateProductBody,
-  }) async {
-    final response = await updateDeskProductWithHttpInfo(
-      productId,
-      idempotencyKey,
-      updateProductBody: updateProductBody,
-    );
+  Future<DeskProduct?> updateDeskProduct(String productId, String idempotencyKey, { UpdateProductBody? updateProductBody, }) async {
+    final response = await updateDeskProductWithHttpInfo(productId, idempotencyKey,  updateProductBody: updateProductBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskProduct',
-      ) as DeskProduct;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskProduct',) as DeskProduct;
+    
     }
     return null;
   }
@@ -7008,14 +5960,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskSubjectPatch] deskSubjectPatch:
-  Future<Response> updateDeskSubjectWithHttpInfo(
-    String code,
-    String idempotencyKey, {
-    DeskSubjectPatch? deskSubjectPatch,
-  }) async {
+  Future<Response> updateDeskSubjectWithHttpInfo(String code, String idempotencyKey, { DeskSubjectPatch? deskSubjectPatch, }) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/syllabus/subjects/{code}'.replaceAll('{code}', code);
+    final path = r'/v1/desk/syllabus/subjects/{code}'
+      .replaceAll('{code}', code);
 
     // ignore: prefer_final_locals
     Object? postBody = deskSubjectPatch;
@@ -7028,6 +5976,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'PATCH',
@@ -7048,28 +5997,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskSubjectPatch] deskSubjectPatch:
-  Future<DeskSubject?> updateDeskSubject(
-    String code,
-    String idempotencyKey, {
-    DeskSubjectPatch? deskSubjectPatch,
-  }) async {
-    final response = await updateDeskSubjectWithHttpInfo(
-      code,
-      idempotencyKey,
-      deskSubjectPatch: deskSubjectPatch,
-    );
+  Future<DeskSubject?> updateDeskSubject(String code, String idempotencyKey, { DeskSubjectPatch? deskSubjectPatch, }) async {
+    final response = await updateDeskSubjectWithHttpInfo(code, idempotencyKey,  deskSubjectPatch: deskSubjectPatch, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskSubject',
-      ) as DeskSubject;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskSubject',) as DeskSubject;
+    
     }
     return null;
   }
@@ -7085,14 +6023,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTopicPatch] deskTopicPatch:
-  Future<Response> updateDeskTopicWithHttpInfo(
-    String topicId,
-    String idempotencyKey, {
-    DeskTopicPatch? deskTopicPatch,
-  }) async {
+  Future<Response> updateDeskTopicWithHttpInfo(String topicId, String idempotencyKey, { DeskTopicPatch? deskTopicPatch, }) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/syllabus/topics/{topicId}'.replaceAll('{topicId}', topicId);
+    final path = r'/v1/desk/syllabus/topics/{topicId}'
+      .replaceAll('{topicId}', topicId);
 
     // ignore: prefer_final_locals
     Object? postBody = deskTopicPatch;
@@ -7105,6 +6039,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'PATCH',
@@ -7125,28 +6060,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTopicPatch] deskTopicPatch:
-  Future<DeskSyllabusTopic?> updateDeskTopic(
-    String topicId,
-    String idempotencyKey, {
-    DeskTopicPatch? deskTopicPatch,
-  }) async {
-    final response = await updateDeskTopicWithHttpInfo(
-      topicId,
-      idempotencyKey,
-      deskTopicPatch: deskTopicPatch,
-    );
+  Future<DeskSyllabusTopic?> updateDeskTopic(String topicId, String idempotencyKey, { DeskTopicPatch? deskTopicPatch, }) async {
+    final response = await updateDeskTopicWithHttpInfo(topicId, idempotencyKey,  deskTopicPatch: deskTopicPatch, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskSyllabusTopic',
-      ) as DeskSyllabusTopic;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskSyllabusTopic',) as DeskSyllabusTopic;
+    
     }
     return null;
   }
@@ -7162,13 +6086,10 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTrackPatch] deskTrackPatch:
-  Future<Response> updateDeskTrackWithHttpInfo(
-    String code,
-    String idempotencyKey, {
-    DeskTrackPatch? deskTrackPatch,
-  }) async {
+  Future<Response> updateDeskTrackWithHttpInfo(String code, String idempotencyKey, { DeskTrackPatch? deskTrackPatch, }) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/desk/tracks/{code}'.replaceAll('{code}', code);
+    final path = r'/v1/desk/tracks/{code}'
+      .replaceAll('{code}', code);
 
     // ignore: prefer_final_locals
     Object? postBody = deskTrackPatch;
@@ -7180,6 +6101,7 @@ class DeskApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -7201,28 +6123,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTrackPatch] deskTrackPatch:
-  Future<DeskTrack?> updateDeskTrack(
-    String code,
-    String idempotencyKey, {
-    DeskTrackPatch? deskTrackPatch,
-  }) async {
-    final response = await updateDeskTrackWithHttpInfo(
-      code,
-      idempotencyKey,
-      deskTrackPatch: deskTrackPatch,
-    );
+  Future<DeskTrack?> updateDeskTrack(String code, String idempotencyKey, { DeskTrackPatch? deskTrackPatch, }) async {
+    final response = await updateDeskTrackWithHttpInfo(code, idempotencyKey,  deskTrackPatch: deskTrackPatch, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskTrack',
-      ) as DeskTrack;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskTrack',) as DeskTrack;
+    
     }
     return null;
   }
@@ -7236,10 +6147,7 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTotpVerifyBody] deskTotpVerifyBody:
-  Future<Response> verifyDeskTotpWithHttpInfo(
-    String idempotencyKey, {
-    DeskTotpVerifyBody? deskTotpVerifyBody,
-  }) async {
+  Future<Response> verifyDeskTotpWithHttpInfo(String idempotencyKey, { DeskTotpVerifyBody? deskTotpVerifyBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/auth/desk/totp/verify';
 
@@ -7254,6 +6162,7 @@ class DeskApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -7272,26 +6181,17 @@ class DeskApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTotpVerifyBody] deskTotpVerifyBody:
-  Future<SessionGranted?> verifyDeskTotp(
-    String idempotencyKey, {
-    DeskTotpVerifyBody? deskTotpVerifyBody,
-  }) async {
-    final response = await verifyDeskTotpWithHttpInfo(
-      idempotencyKey,
-      deskTotpVerifyBody: deskTotpVerifyBody,
-    );
+  Future<SessionGranted?> verifyDeskTotp(String idempotencyKey, { DeskTotpVerifyBody? deskTotpVerifyBody, }) async {
+    final response = await verifyDeskTotpWithHttpInfo(idempotencyKey,  deskTotpVerifyBody: deskTotpVerifyBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SessionGranted',
-      ) as SessionGranted;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SessionGranted',) as SessionGranted;
+    
     }
     return null;
   }

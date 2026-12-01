@@ -163,6 +163,23 @@ export const PublicProfile = z
   })
   .openapi("PublicProfile");
 
+/** One person in a followers or following list. Display name and avatar only. */
+export const PersonRow = z
+  .object({
+    id: z.uuid(),
+    displayName: z.string(),
+    avatarId: z.int().nullable(),
+    avatarSeed: z.string().nullable().optional(),
+    avatarStyle: z.string().nullable().optional(),
+    /** Their exam, when they have chosen one. */
+    trackCode: z.string().nullable(),
+    followedByMe: z.boolean(),
+    isMe: z.boolean(),
+  })
+  .openapi("PersonRow");
+
+export const PersonPage = z.object({ items: z.array(PersonRow), nextCursor: z.string().nullable() }).openapi("PersonPage");
+
 export const SearchQuery = z.object({
   q: z.string().max(60),
   /** people: learners by display name; posts: posts by words or exam; all: both. */

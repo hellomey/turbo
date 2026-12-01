@@ -31,35 +31,32 @@ class PostComment {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PostComment &&
-          other.id == id &&
-          other.body == body &&
-          other.author == author &&
-          other.isMine == isMine &&
-          other.createdAt == createdAt;
+  bool operator ==(Object other) => identical(this, other) || other is PostComment &&
+    other.id == id &&
+    other.body == body &&
+    other.author == author &&
+    other.isMine == isMine &&
+    other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (body.hashCode) +
-      (author.hashCode) +
-      (isMine.hashCode) +
-      (createdAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (body.hashCode) +
+    (author.hashCode) +
+    (isMine.hashCode) +
+    (createdAt.hashCode);
 
   @override
-  String toString() =>
-      'PostComment[id=$id, body=$body, author=$author, isMine=$isMine, createdAt=$createdAt]';
+  String toString() => 'PostComment[id=$id, body=$body, author=$author, isMine=$isMine, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'body'] = this.body;
-    json[r'author'] = this.author;
-    json[r'isMine'] = this.isMine;
-    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'id'] = this.id;
+      json[r'body'] = this.body;
+      json[r'author'] = this.author;
+      json[r'isMine'] = this.isMine;
+      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -76,19 +73,13 @@ class PostComment {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PostComment[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PostComment[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "PostComment[id]" has a null value in JSON.');
-        assert(json[r'body'] != null,
-            'Required key "PostComment[body]" has a null value in JSON.');
-        assert(json[r'author'] != null,
-            'Required key "PostComment[author]" has a null value in JSON.');
-        assert(json[r'isMine'] != null,
-            'Required key "PostComment[isMine]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null,
-            'Required key "PostComment[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "PostComment[id]" has a null value in JSON.');
+        assert(json[r'body'] != null, 'Required key "PostComment[body]" has a null value in JSON.');
+        assert(json[r'author'] != null, 'Required key "PostComment[author]" has a null value in JSON.');
+        assert(json[r'isMine'] != null, 'Required key "PostComment[isMine]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null, 'Required key "PostComment[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -103,10 +94,7 @@ class PostComment {
     return null;
   }
 
-  static List<PostComment> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PostComment> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PostComment>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -134,19 +122,13 @@ class PostComment {
   }
 
   // maps a json object with a list of PostComment-objects as value to a dart map
-  static Map<String, List<PostComment>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PostComment>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PostComment>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PostComment.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PostComment.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -161,3 +143,4 @@ class PostComment {
     'createdAt',
   };
 }
+

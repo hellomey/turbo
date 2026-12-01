@@ -18,6 +18,7 @@ model AlertPreference {
   studyReminders     Boolean  @default(true)
   examAlerts         Boolean  @default(true)
   offers             Boolean  @default(false) // opt-in only
+  socialAlerts       Boolean  @default(true) // new followers
   quietEnabled       Boolean  @default(true)
   quietStartMinute   Int // IST minutes after midnight; defaults come from config
   quietEndMinute     Int
@@ -49,4 +50,21 @@ model BadgeSeen {
   seenAt DateTime
 
   @@id([userId, kind])
+}
+
+/// The in-app inbox (release 2.2): one row per thing worth telling a learner, such as a new follower.
+/// dedupeKey makes each event land once (e.g. new_follower:<follower>:<followee>), however often it is replayed.
+model UserNotice {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  kind      String // new_follower
+  actorId   String?   @db.Uuid
+  title     String
+  body      String
+  dedupeKey String    @unique
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  @@index([userId, createdAt])
+  @@index([actorId])
 }

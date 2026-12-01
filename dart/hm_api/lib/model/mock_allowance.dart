@@ -33,39 +33,36 @@ class MockAllowance {
   bool pro;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MockAllowance &&
-          other.weekStart == weekStart &&
-          other.resetsAt == resetsAt &&
-          other.freeFullMocksUsed == freeFullMocksUsed &&
-          other.freeFullMocksLimit == freeFullMocksLimit &&
-          other.pro == pro;
+  bool operator ==(Object other) => identical(this, other) || other is MockAllowance &&
+    other.weekStart == weekStart &&
+    other.resetsAt == resetsAt &&
+    other.freeFullMocksUsed == freeFullMocksUsed &&
+    other.freeFullMocksLimit == freeFullMocksLimit &&
+    other.pro == pro;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (weekStart.hashCode) +
-      (resetsAt.hashCode) +
-      (freeFullMocksUsed.hashCode) +
-      (freeFullMocksLimit == null ? 0 : freeFullMocksLimit!.hashCode) +
-      (pro.hashCode);
+    // ignore: unnecessary_parenthesis
+    (weekStart.hashCode) +
+    (resetsAt.hashCode) +
+    (freeFullMocksUsed.hashCode) +
+    (freeFullMocksLimit == null ? 0 : freeFullMocksLimit!.hashCode) +
+    (pro.hashCode);
 
   @override
-  String toString() =>
-      'MockAllowance[weekStart=$weekStart, resetsAt=$resetsAt, freeFullMocksUsed=$freeFullMocksUsed, freeFullMocksLimit=$freeFullMocksLimit, pro=$pro]';
+  String toString() => 'MockAllowance[weekStart=$weekStart, resetsAt=$resetsAt, freeFullMocksUsed=$freeFullMocksUsed, freeFullMocksLimit=$freeFullMocksLimit, pro=$pro]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'weekStart'] = _dateFormatter.format(this.weekStart.toUtc());
-    json[r'resetsAt'] = this.resetsAt.toUtc().toIso8601String();
-    json[r'freeFullMocksUsed'] = this.freeFullMocksUsed;
+      json[r'weekStart'] = _dateFormatter.format(this.weekStart.toUtc());
+      json[r'resetsAt'] = this.resetsAt.toUtc().toIso8601String();
+      json[r'freeFullMocksUsed'] = this.freeFullMocksUsed;
     if (this.freeFullMocksLimit != null) {
       json[r'freeFullMocksLimit'] = this.freeFullMocksLimit;
     } else {
       json[r'freeFullMocksLimit'] = null;
     }
-    json[r'pro'] = this.pro;
+      json[r'pro'] = this.pro;
     return json;
   }
 
@@ -82,17 +79,12 @@ class MockAllowance {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "MockAllowance[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "MockAllowance[$key]" is missing from JSON.');
         });
-        assert(json[r'weekStart'] != null,
-            'Required key "MockAllowance[weekStart]" has a null value in JSON.');
-        assert(json[r'resetsAt'] != null,
-            'Required key "MockAllowance[resetsAt]" has a null value in JSON.');
-        assert(json[r'freeFullMocksUsed'] != null,
-            'Required key "MockAllowance[freeFullMocksUsed]" has a null value in JSON.');
-        assert(json[r'pro'] != null,
-            'Required key "MockAllowance[pro]" has a null value in JSON.');
+        assert(json[r'weekStart'] != null, 'Required key "MockAllowance[weekStart]" has a null value in JSON.');
+        assert(json[r'resetsAt'] != null, 'Required key "MockAllowance[resetsAt]" has a null value in JSON.');
+        assert(json[r'freeFullMocksUsed'] != null, 'Required key "MockAllowance[freeFullMocksUsed]" has a null value in JSON.');
+        assert(json[r'pro'] != null, 'Required key "MockAllowance[pro]" has a null value in JSON.');
         return true;
       }());
 
@@ -107,10 +99,7 @@ class MockAllowance {
     return null;
   }
 
-  static List<MockAllowance> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MockAllowance> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MockAllowance>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -138,19 +127,13 @@ class MockAllowance {
   }
 
   // maps a json object with a list of MockAllowance-objects as value to a dart map
-  static Map<String, List<MockAllowance>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<MockAllowance>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<MockAllowance>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MockAllowance.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = MockAllowance.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -165,3 +148,4 @@ class MockAllowance {
     'pro',
   };
 }
+

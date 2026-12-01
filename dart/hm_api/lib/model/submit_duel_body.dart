@@ -19,21 +19,20 @@ class SubmitDuelBody {
   List<SubmitDuelBodyAnswersInner> answers;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SubmitDuelBody && _deepEquality.equals(other.answers, answers);
+  bool operator ==(Object other) => identical(this, other) || other is SubmitDuelBody &&
+    _deepEquality.equals(other.answers, answers);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (answers.hashCode);
+    // ignore: unnecessary_parenthesis
+    (answers.hashCode);
 
   @override
   String toString() => 'SubmitDuelBody[answers=$answers]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'answers'] = this.answers;
+      json[r'answers'] = this.answers;
     return json;
   }
 
@@ -50,11 +49,9 @@ class SubmitDuelBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SubmitDuelBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SubmitDuelBody[$key]" is missing from JSON.');
         });
-        assert(json[r'answers'] != null,
-            'Required key "SubmitDuelBody[answers]" has a null value in JSON.');
+        assert(json[r'answers'] != null, 'Required key "SubmitDuelBody[answers]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class SubmitDuelBody {
     return null;
   }
 
-  static List<SubmitDuelBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SubmitDuelBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SubmitDuelBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class SubmitDuelBody {
   }
 
   // maps a json object with a list of SubmitDuelBody-objects as value to a dart map
-  static Map<String, List<SubmitDuelBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SubmitDuelBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SubmitDuelBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SubmitDuelBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SubmitDuelBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class SubmitDuelBody {
     'answers',
   };
 }
+

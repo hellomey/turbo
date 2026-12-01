@@ -319,6 +319,9 @@ doc/MyStickerCode.md
 doc/MySubscription.md
 doc/MyTicketThread.md
 doc/MyTickets.md
+doc/Notice.md
+doc/NoticePage.md
+doc/NoticesRead.md
 doc/NotificationsApi.md
 doc/NudgeBody.md
 doc/NudgeList.md
@@ -354,6 +357,8 @@ doc/PaperType.md
 doc/PapersRunResult.md
 doc/PapersServiceStatus.md
 doc/PastPaper.md
+doc/PersonPage.md
+doc/PersonRow.md
 doc/Plan.md
 doc/PlanApi.md
 doc/PlanDays.md
@@ -596,7 +601,11 @@ doc/TopicCheck.md
 doc/TopicLevel.md
 doc/TopicState.md
 doc/TopicStatePage.md
-doc/TrophyCode.md
+doc/TrophiesSeen.md
+doc/TrophyItem.md
+doc/TrophyItemProgress.md
+doc/TrophyList.md
+doc/TrophyTier.md
 doc/UpdateBatchBody.md
 doc/UpdateInstitutionBody.md
 doc/UpdateMeBody.md
@@ -953,6 +962,9 @@ lib/model/my_sticker_code.dart
 lib/model/my_subscription.dart
 lib/model/my_ticket_thread.dart
 lib/model/my_tickets.dart
+lib/model/notice.dart
+lib/model/notice_page.dart
+lib/model/notices_read.dart
 lib/model/nudge_body.dart
 lib/model/nudge_list.dart
 lib/model/nudge_list_items_inner.dart
@@ -986,6 +998,8 @@ lib/model/paper_type.dart
 lib/model/papers_run_result.dart
 lib/model/papers_service_status.dart
 lib/model/past_paper.dart
+lib/model/person_page.dart
+lib/model/person_row.dart
 lib/model/plan.dart
 lib/model/plan_days.dart
 lib/model/plan_days_days_inner.dart
@@ -1216,7 +1230,11 @@ lib/model/topic_check.dart
 lib/model/topic_level.dart
 lib/model/topic_state.dart
 lib/model/topic_state_page.dart
-lib/model/trophy_code.dart
+lib/model/trophies_seen.dart
+lib/model/trophy_item.dart
+lib/model/trophy_item_progress.dart
+lib/model/trophy_list.dart
+lib/model/trophy_tier.dart
 lib/model/update_batch_body.dart
 lib/model/update_institution_body.dart
 lib/model/update_me_body.dart
@@ -1546,6 +1564,9 @@ test/my_sticker_code_test.dart
 test/my_subscription_test.dart
 test/my_ticket_thread_test.dart
 test/my_tickets_test.dart
+test/notice_page_test.dart
+test/notice_test.dart
+test/notices_read_test.dart
 test/notifications_api_test.dart
 test/nudge_body_test.dart
 test/nudge_list_items_inner_test.dart
@@ -1581,6 +1602,8 @@ test/paper_type_test.dart
 test/papers_run_result_test.dart
 test/papers_service_status_test.dart
 test/past_paper_test.dart
+test/person_page_test.dart
+test/person_row_test.dart
 test/plan_api_test.dart
 test/plan_days_days_inner_test.dart
 test/plan_days_test.dart
@@ -1823,7 +1846,11 @@ test/topic_check_test.dart
 test/topic_level_test.dart
 test/topic_state_page_test.dart
 test/topic_state_test.dart
-test/trophy_code_test.dart
+test/trophies_seen_test.dart
+test/trophy_item_progress_test.dart
+test/trophy_item_test.dart
+test/trophy_list_test.dart
+test/trophy_tier_test.dart
 test/update_batch_body_test.dart
 test/update_institution_body_test.dart
 test/update_me_body_test.dart

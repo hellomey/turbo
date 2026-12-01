@@ -22,25 +22,23 @@ class ConsentChoicesBodyChoicesInner {
   bool granted;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ConsentChoicesBodyChoicesInner &&
-          other.purpose == purpose &&
-          other.granted == granted;
+  bool operator ==(Object other) => identical(this, other) || other is ConsentChoicesBodyChoicesInner &&
+    other.purpose == purpose &&
+    other.granted == granted;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (purpose.hashCode) + (granted.hashCode);
+    // ignore: unnecessary_parenthesis
+    (purpose.hashCode) +
+    (granted.hashCode);
 
   @override
-  String toString() =>
-      'ConsentChoicesBodyChoicesInner[purpose=$purpose, granted=$granted]';
+  String toString() => 'ConsentChoicesBodyChoicesInner[purpose=$purpose, granted=$granted]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'purpose'] = this.purpose;
-    json[r'granted'] = this.granted;
+      json[r'purpose'] = this.purpose;
+      json[r'granted'] = this.granted;
     return json;
   }
 
@@ -57,13 +55,10 @@ class ConsentChoicesBodyChoicesInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ConsentChoicesBodyChoicesInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ConsentChoicesBodyChoicesInner[$key]" is missing from JSON.');
         });
-        assert(json[r'purpose'] != null,
-            'Required key "ConsentChoicesBodyChoicesInner[purpose]" has a null value in JSON.');
-        assert(json[r'granted'] != null,
-            'Required key "ConsentChoicesBodyChoicesInner[granted]" has a null value in JSON.');
+        assert(json[r'purpose'] != null, 'Required key "ConsentChoicesBodyChoicesInner[purpose]" has a null value in JSON.');
+        assert(json[r'granted'] != null, 'Required key "ConsentChoicesBodyChoicesInner[granted]" has a null value in JSON.');
         return true;
       }());
 
@@ -75,10 +70,7 @@ class ConsentChoicesBodyChoicesInner {
     return null;
   }
 
-  static List<ConsentChoicesBodyChoicesInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ConsentChoicesBodyChoicesInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ConsentChoicesBodyChoicesInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,19 +98,13 @@ class ConsentChoicesBodyChoicesInner {
   }
 
   // maps a json object with a list of ConsentChoicesBodyChoicesInner-objects as value to a dart map
-  static Map<String, List<ConsentChoicesBodyChoicesInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ConsentChoicesBodyChoicesInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ConsentChoicesBodyChoicesInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ConsentChoicesBodyChoicesInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ConsentChoicesBodyChoicesInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,3 +116,4 @@ class ConsentChoicesBodyChoicesInner {
     'granted',
   };
 }
+

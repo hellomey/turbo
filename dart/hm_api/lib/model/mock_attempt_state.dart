@@ -49,53 +49,50 @@ class MockAttemptState {
   bool ranked;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MockAttemptState &&
-          other.attemptId == attemptId &&
-          other.mock == mock &&
-          other.mode == mode &&
-          other.status == status &&
-          other.startedAt == startedAt &&
-          other.deadlineAt == deadlineAt &&
-          other.serverNow == serverNow &&
-          _deepEquality.equals(other.sections, sections) &&
-          _deepEquality.equals(other.questions, questions) &&
-          _deepEquality.equals(other.answers, answers) &&
-          other.ranked == ranked;
+  bool operator ==(Object other) => identical(this, other) || other is MockAttemptState &&
+    other.attemptId == attemptId &&
+    other.mock == mock &&
+    other.mode == mode &&
+    other.status == status &&
+    other.startedAt == startedAt &&
+    other.deadlineAt == deadlineAt &&
+    other.serverNow == serverNow &&
+    _deepEquality.equals(other.sections, sections) &&
+    _deepEquality.equals(other.questions, questions) &&
+    _deepEquality.equals(other.answers, answers) &&
+    other.ranked == ranked;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (attemptId.hashCode) +
-      (mock.hashCode) +
-      (mode.hashCode) +
-      (status.hashCode) +
-      (startedAt.hashCode) +
-      (deadlineAt.hashCode) +
-      (serverNow.hashCode) +
-      (sections.hashCode) +
-      (questions.hashCode) +
-      (answers.hashCode) +
-      (ranked.hashCode);
+    // ignore: unnecessary_parenthesis
+    (attemptId.hashCode) +
+    (mock.hashCode) +
+    (mode.hashCode) +
+    (status.hashCode) +
+    (startedAt.hashCode) +
+    (deadlineAt.hashCode) +
+    (serverNow.hashCode) +
+    (sections.hashCode) +
+    (questions.hashCode) +
+    (answers.hashCode) +
+    (ranked.hashCode);
 
   @override
-  String toString() =>
-      'MockAttemptState[attemptId=$attemptId, mock=$mock, mode=$mode, status=$status, startedAt=$startedAt, deadlineAt=$deadlineAt, serverNow=$serverNow, sections=$sections, questions=$questions, answers=$answers, ranked=$ranked]';
+  String toString() => 'MockAttemptState[attemptId=$attemptId, mock=$mock, mode=$mode, status=$status, startedAt=$startedAt, deadlineAt=$deadlineAt, serverNow=$serverNow, sections=$sections, questions=$questions, answers=$answers, ranked=$ranked]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'attemptId'] = this.attemptId;
-    json[r'mock'] = this.mock;
-    json[r'mode'] = this.mode;
-    json[r'status'] = this.status;
-    json[r'startedAt'] = this.startedAt.toUtc().toIso8601String();
-    json[r'deadlineAt'] = this.deadlineAt.toUtc().toIso8601String();
-    json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
-    json[r'sections'] = this.sections;
-    json[r'questions'] = this.questions;
-    json[r'answers'] = this.answers;
-    json[r'ranked'] = this.ranked;
+      json[r'attemptId'] = this.attemptId;
+      json[r'mock'] = this.mock;
+      json[r'mode'] = this.mode;
+      json[r'status'] = this.status;
+      json[r'startedAt'] = this.startedAt.toUtc().toIso8601String();
+      json[r'deadlineAt'] = this.deadlineAt.toUtc().toIso8601String();
+      json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
+      json[r'sections'] = this.sections;
+      json[r'questions'] = this.questions;
+      json[r'answers'] = this.answers;
+      json[r'ranked'] = this.ranked;
     return json;
   }
 
@@ -112,31 +109,19 @@ class MockAttemptState {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "MockAttemptState[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "MockAttemptState[$key]" is missing from JSON.');
         });
-        assert(json[r'attemptId'] != null,
-            'Required key "MockAttemptState[attemptId]" has a null value in JSON.');
-        assert(json[r'mock'] != null,
-            'Required key "MockAttemptState[mock]" has a null value in JSON.');
-        assert(json[r'mode'] != null,
-            'Required key "MockAttemptState[mode]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "MockAttemptState[status]" has a null value in JSON.');
-        assert(json[r'startedAt'] != null,
-            'Required key "MockAttemptState[startedAt]" has a null value in JSON.');
-        assert(json[r'deadlineAt'] != null,
-            'Required key "MockAttemptState[deadlineAt]" has a null value in JSON.');
-        assert(json[r'serverNow'] != null,
-            'Required key "MockAttemptState[serverNow]" has a null value in JSON.');
-        assert(json[r'sections'] != null,
-            'Required key "MockAttemptState[sections]" has a null value in JSON.');
-        assert(json[r'questions'] != null,
-            'Required key "MockAttemptState[questions]" has a null value in JSON.');
-        assert(json[r'answers'] != null,
-            'Required key "MockAttemptState[answers]" has a null value in JSON.');
-        assert(json[r'ranked'] != null,
-            'Required key "MockAttemptState[ranked]" has a null value in JSON.');
+        assert(json[r'attemptId'] != null, 'Required key "MockAttemptState[attemptId]" has a null value in JSON.');
+        assert(json[r'mock'] != null, 'Required key "MockAttemptState[mock]" has a null value in JSON.');
+        assert(json[r'mode'] != null, 'Required key "MockAttemptState[mode]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "MockAttemptState[status]" has a null value in JSON.');
+        assert(json[r'startedAt'] != null, 'Required key "MockAttemptState[startedAt]" has a null value in JSON.');
+        assert(json[r'deadlineAt'] != null, 'Required key "MockAttemptState[deadlineAt]" has a null value in JSON.');
+        assert(json[r'serverNow'] != null, 'Required key "MockAttemptState[serverNow]" has a null value in JSON.');
+        assert(json[r'sections'] != null, 'Required key "MockAttemptState[sections]" has a null value in JSON.');
+        assert(json[r'questions'] != null, 'Required key "MockAttemptState[questions]" has a null value in JSON.');
+        assert(json[r'answers'] != null, 'Required key "MockAttemptState[answers]" has a null value in JSON.');
+        assert(json[r'ranked'] != null, 'Required key "MockAttemptState[ranked]" has a null value in JSON.');
         return true;
       }());
 
@@ -157,10 +142,7 @@ class MockAttemptState {
     return null;
   }
 
-  static List<MockAttemptState> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MockAttemptState> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MockAttemptState>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -188,19 +170,13 @@ class MockAttemptState {
   }
 
   // maps a json object with a list of MockAttemptState-objects as value to a dart map
-  static Map<String, List<MockAttemptState>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<MockAttemptState>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<MockAttemptState>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MockAttemptState.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = MockAttemptState.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -221,6 +197,7 @@ class MockAttemptState {
     'ranked',
   };
 }
+
 
 class MockAttemptStateStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -245,13 +222,9 @@ class MockAttemptStateStatusEnum {
     expired,
   ];
 
-  static MockAttemptStateStatusEnum? fromJson(dynamic value) =>
-      MockAttemptStateStatusEnumTypeTransformer().decode(value);
+  static MockAttemptStateStatusEnum? fromJson(dynamic value) => MockAttemptStateStatusEnumTypeTransformer().decode(value);
 
-  static List<MockAttemptStateStatusEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MockAttemptStateStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MockAttemptStateStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -268,8 +241,7 @@ class MockAttemptStateStatusEnum {
 /// Transformation class that can [encode] an instance of [MockAttemptStateStatusEnum] to String,
 /// and [decode] dynamic data back to [MockAttemptStateStatusEnum].
 class MockAttemptStateStatusEnumTypeTransformer {
-  factory MockAttemptStateStatusEnumTypeTransformer() =>
-      _instance ??= const MockAttemptStateStatusEnumTypeTransformer._();
+  factory MockAttemptStateStatusEnumTypeTransformer() => _instance ??= const MockAttemptStateStatusEnumTypeTransformer._();
 
   const MockAttemptStateStatusEnumTypeTransformer._();
 
@@ -286,12 +258,9 @@ class MockAttemptStateStatusEnumTypeTransformer {
   MockAttemptStateStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'in_progress':
-          return MockAttemptStateStatusEnum.inProgress;
-        case r'submitted':
-          return MockAttemptStateStatusEnum.submitted;
-        case r'expired':
-          return MockAttemptStateStatusEnum.expired;
+        case r'in_progress': return MockAttemptStateStatusEnum.inProgress;
+        case r'submitted': return MockAttemptStateStatusEnum.submitted;
+        case r'expired': return MockAttemptStateStatusEnum.expired;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -304,3 +273,5 @@ class MockAttemptStateStatusEnumTypeTransformer {
   /// Singleton [MockAttemptStateStatusEnumTypeTransformer] instance.
   static MockAttemptStateStatusEnumTypeTransformer? _instance;
 }
+
+

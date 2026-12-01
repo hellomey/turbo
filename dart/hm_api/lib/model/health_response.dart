@@ -28,32 +28,29 @@ class HealthResponse {
   Map<String, String> checks;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is HealthResponse &&
-          other.status == status &&
-          other.service == service &&
-          other.version == version &&
-          _deepEquality.equals(other.checks, checks);
+  bool operator ==(Object other) => identical(this, other) || other is HealthResponse &&
+    other.status == status &&
+    other.service == service &&
+    other.version == version &&
+    _deepEquality.equals(other.checks, checks);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (status.hashCode) +
-      (service.hashCode) +
-      (version.hashCode) +
-      (checks.hashCode);
+    // ignore: unnecessary_parenthesis
+    (status.hashCode) +
+    (service.hashCode) +
+    (version.hashCode) +
+    (checks.hashCode);
 
   @override
-  String toString() =>
-      'HealthResponse[status=$status, service=$service, version=$version, checks=$checks]';
+  String toString() => 'HealthResponse[status=$status, service=$service, version=$version, checks=$checks]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'status'] = this.status;
-    json[r'service'] = this.service;
-    json[r'version'] = this.version;
-    json[r'checks'] = this.checks;
+      json[r'status'] = this.status;
+      json[r'service'] = this.service;
+      json[r'version'] = this.version;
+      json[r'checks'] = this.checks;
     return json;
   }
 
@@ -70,17 +67,12 @@ class HealthResponse {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "HealthResponse[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "HealthResponse[$key]" is missing from JSON.');
         });
-        assert(json[r'status'] != null,
-            'Required key "HealthResponse[status]" has a null value in JSON.');
-        assert(json[r'service'] != null,
-            'Required key "HealthResponse[service]" has a null value in JSON.');
-        assert(json[r'version'] != null,
-            'Required key "HealthResponse[version]" has a null value in JSON.');
-        assert(json[r'checks'] != null,
-            'Required key "HealthResponse[checks]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "HealthResponse[status]" has a null value in JSON.');
+        assert(json[r'service'] != null, 'Required key "HealthResponse[service]" has a null value in JSON.');
+        assert(json[r'version'] != null, 'Required key "HealthResponse[version]" has a null value in JSON.');
+        assert(json[r'checks'] != null, 'Required key "HealthResponse[checks]" has a null value in JSON.');
         return true;
       }());
 
@@ -94,10 +86,7 @@ class HealthResponse {
     return null;
   }
 
-  static List<HealthResponse> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<HealthResponse> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <HealthResponse>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -125,19 +114,13 @@ class HealthResponse {
   }
 
   // maps a json object with a list of HealthResponse-objects as value to a dart map
-  static Map<String, List<HealthResponse>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<HealthResponse>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<HealthResponse>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = HealthResponse.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = HealthResponse.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -151,6 +134,7 @@ class HealthResponse {
     'checks',
   };
 }
+
 
 class HealthResponseStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -173,13 +157,9 @@ class HealthResponseStatusEnum {
     degraded,
   ];
 
-  static HealthResponseStatusEnum? fromJson(dynamic value) =>
-      HealthResponseStatusEnumTypeTransformer().decode(value);
+  static HealthResponseStatusEnum? fromJson(dynamic value) => HealthResponseStatusEnumTypeTransformer().decode(value);
 
-  static List<HealthResponseStatusEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<HealthResponseStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <HealthResponseStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -196,8 +176,7 @@ class HealthResponseStatusEnum {
 /// Transformation class that can [encode] an instance of [HealthResponseStatusEnum] to String,
 /// and [decode] dynamic data back to [HealthResponseStatusEnum].
 class HealthResponseStatusEnumTypeTransformer {
-  factory HealthResponseStatusEnumTypeTransformer() =>
-      _instance ??= const HealthResponseStatusEnumTypeTransformer._();
+  factory HealthResponseStatusEnumTypeTransformer() => _instance ??= const HealthResponseStatusEnumTypeTransformer._();
 
   const HealthResponseStatusEnumTypeTransformer._();
 
@@ -214,10 +193,8 @@ class HealthResponseStatusEnumTypeTransformer {
   HealthResponseStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'ok':
-          return HealthResponseStatusEnum.ok;
-        case r'degraded':
-          return HealthResponseStatusEnum.degraded;
+        case r'ok': return HealthResponseStatusEnum.ok;
+        case r'degraded': return HealthResponseStatusEnum.degraded;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -230,3 +207,5 @@ class HealthResponseStatusEnumTypeTransformer {
   /// Singleton [HealthResponseStatusEnumTypeTransformer] instance.
   static HealthResponseStatusEnumTypeTransformer? _instance;
 }
+
+

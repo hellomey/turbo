@@ -34,38 +34,35 @@ class ReactionCounts {
   int sad;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ReactionCounts &&
-          other.like == like &&
-          other.support == support &&
-          other.love == love &&
-          other.insightful == insightful &&
-          other.funny == funny &&
-          other.sad == sad;
+  bool operator ==(Object other) => identical(this, other) || other is ReactionCounts &&
+    other.like == like &&
+    other.support == support &&
+    other.love == love &&
+    other.insightful == insightful &&
+    other.funny == funny &&
+    other.sad == sad;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (like.hashCode) +
-      (support.hashCode) +
-      (love.hashCode) +
-      (insightful.hashCode) +
-      (funny.hashCode) +
-      (sad.hashCode);
+    // ignore: unnecessary_parenthesis
+    (like.hashCode) +
+    (support.hashCode) +
+    (love.hashCode) +
+    (insightful.hashCode) +
+    (funny.hashCode) +
+    (sad.hashCode);
 
   @override
-  String toString() =>
-      'ReactionCounts[like=$like, support=$support, love=$love, insightful=$insightful, funny=$funny, sad=$sad]';
+  String toString() => 'ReactionCounts[like=$like, support=$support, love=$love, insightful=$insightful, funny=$funny, sad=$sad]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'like'] = this.like;
-    json[r'support'] = this.support;
-    json[r'love'] = this.love;
-    json[r'insightful'] = this.insightful;
-    json[r'funny'] = this.funny;
-    json[r'sad'] = this.sad;
+      json[r'like'] = this.like;
+      json[r'support'] = this.support;
+      json[r'love'] = this.love;
+      json[r'insightful'] = this.insightful;
+      json[r'funny'] = this.funny;
+      json[r'sad'] = this.sad;
     return json;
   }
 
@@ -82,21 +79,14 @@ class ReactionCounts {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ReactionCounts[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ReactionCounts[$key]" is missing from JSON.');
         });
-        assert(json[r'like'] != null,
-            'Required key "ReactionCounts[like]" has a null value in JSON.');
-        assert(json[r'support'] != null,
-            'Required key "ReactionCounts[support]" has a null value in JSON.');
-        assert(json[r'love'] != null,
-            'Required key "ReactionCounts[love]" has a null value in JSON.');
-        assert(json[r'insightful'] != null,
-            'Required key "ReactionCounts[insightful]" has a null value in JSON.');
-        assert(json[r'funny'] != null,
-            'Required key "ReactionCounts[funny]" has a null value in JSON.');
-        assert(json[r'sad'] != null,
-            'Required key "ReactionCounts[sad]" has a null value in JSON.');
+        assert(json[r'like'] != null, 'Required key "ReactionCounts[like]" has a null value in JSON.');
+        assert(json[r'support'] != null, 'Required key "ReactionCounts[support]" has a null value in JSON.');
+        assert(json[r'love'] != null, 'Required key "ReactionCounts[love]" has a null value in JSON.');
+        assert(json[r'insightful'] != null, 'Required key "ReactionCounts[insightful]" has a null value in JSON.');
+        assert(json[r'funny'] != null, 'Required key "ReactionCounts[funny]" has a null value in JSON.');
+        assert(json[r'sad'] != null, 'Required key "ReactionCounts[sad]" has a null value in JSON.');
         return true;
       }());
 
@@ -112,10 +102,7 @@ class ReactionCounts {
     return null;
   }
 
-  static List<ReactionCounts> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ReactionCounts> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ReactionCounts>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -143,19 +130,13 @@ class ReactionCounts {
   }
 
   // maps a json object with a list of ReactionCounts-objects as value to a dart map
-  static Map<String, List<ReactionCounts>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ReactionCounts>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ReactionCounts>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ReactionCounts.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ReactionCounts.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -171,3 +152,4 @@ class ReactionCounts {
     'sad',
   };
 }
+

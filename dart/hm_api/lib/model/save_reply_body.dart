@@ -28,25 +28,22 @@ class SaveReplyBody {
   String body;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SaveReplyBody &&
-          other.id == id &&
-          other.title == title &&
-          other.category == category &&
-          other.body == body;
+  bool operator ==(Object other) => identical(this, other) || other is SaveReplyBody &&
+    other.id == id &&
+    other.title == title &&
+    other.category == category &&
+    other.body == body;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id == null ? 0 : id!.hashCode) +
-      (title.hashCode) +
-      (category.hashCode) +
-      (body.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id == null ? 0 : id!.hashCode) +
+    (title.hashCode) +
+    (category.hashCode) +
+    (body.hashCode);
 
   @override
-  String toString() =>
-      'SaveReplyBody[id=$id, title=$title, category=$category, body=$body]';
+  String toString() => 'SaveReplyBody[id=$id, title=$title, category=$category, body=$body]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -55,9 +52,9 @@ class SaveReplyBody {
     } else {
       json[r'id'] = null;
     }
-    json[r'title'] = this.title;
-    json[r'category'] = this.category;
-    json[r'body'] = this.body;
+      json[r'title'] = this.title;
+      json[r'category'] = this.category;
+      json[r'body'] = this.body;
     return json;
   }
 
@@ -74,15 +71,11 @@ class SaveReplyBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SaveReplyBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SaveReplyBody[$key]" is missing from JSON.');
         });
-        assert(json[r'title'] != null,
-            'Required key "SaveReplyBody[title]" has a null value in JSON.');
-        assert(json[r'category'] != null,
-            'Required key "SaveReplyBody[category]" has a null value in JSON.');
-        assert(json[r'body'] != null,
-            'Required key "SaveReplyBody[body]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "SaveReplyBody[title]" has a null value in JSON.');
+        assert(json[r'category'] != null, 'Required key "SaveReplyBody[category]" has a null value in JSON.');
+        assert(json[r'body'] != null, 'Required key "SaveReplyBody[body]" has a null value in JSON.');
         return true;
       }());
 
@@ -96,10 +89,7 @@ class SaveReplyBody {
     return null;
   }
 
-  static List<SaveReplyBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SaveReplyBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SaveReplyBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -127,19 +117,13 @@ class SaveReplyBody {
   }
 
   // maps a json object with a list of SaveReplyBody-objects as value to a dart map
-  static Map<String, List<SaveReplyBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SaveReplyBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SaveReplyBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SaveReplyBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SaveReplyBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -152,3 +136,4 @@ class SaveReplyBody {
     'body',
   };
 }
+

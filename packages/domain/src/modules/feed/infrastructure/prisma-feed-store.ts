@@ -295,4 +295,26 @@ export class PrismaFeedStore implements FeedStore {
     ]);
     return { followers, following, posts };
   }
+
+  async followingAmong(viewer: string, ids: string[]) {
+    if (!ids.length) return new Set<string>();
+    const r = await this.prisma.follow.findMany({ where: { followerId: viewer, followeeId: { in: ids } }, select: { followeeId: true } });
+    return new Set(r.map((x) => x.followeeId));
+  }
+
+  async followPage(kind: "followers" | "following", userId: string, before: Cursor | null, limit: number) {
+    const followers = kind === "followers";
+    // Keyset on (createdAt, other person's id), newest first, so a page never repeats or skips someone.
+    const keyset = before
+      ? followers
+        ? { OR: [{ createdAt: { lt: before.at } }, { createdAt: before.at, followerId: { lt: before.id } }] }
+        : { OR: [{ createdAt: { lt: before.at } }, { createdAt: before.at, followeeId: { lt: before.id } }] }
+      : {};
+    const rows = await this.prisma.follow.findMany({
+      where: { ...(followers ? { followeeId: userId } : { followerId: userId }), ...keyset },
+      orderBy: followers ? [{ createdAt: "desc" }, { followerId: "desc" }] : [{ createdAt: "desc" }, { followeeId: "desc" }],
+      take: limit,
+    });
+    return rows.map((r) => ({ otherId: followers ? r.followerId : r.followeeId, createdAt: r.createdAt }));
+  }
 }

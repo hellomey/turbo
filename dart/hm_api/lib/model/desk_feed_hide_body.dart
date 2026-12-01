@@ -28,31 +28,28 @@ class DeskFeedHideBody {
   String? internalNote;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskFeedHideBody &&
-          other.targetKind == targetKind &&
-          other.targetId == targetId &&
-          other.reasonShown == reasonShown &&
-          other.internalNote == internalNote;
+  bool operator ==(Object other) => identical(this, other) || other is DeskFeedHideBody &&
+    other.targetKind == targetKind &&
+    other.targetId == targetId &&
+    other.reasonShown == reasonShown &&
+    other.internalNote == internalNote;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (targetKind.hashCode) +
-      (targetId.hashCode) +
-      (reasonShown.hashCode) +
-      (internalNote == null ? 0 : internalNote!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (targetKind.hashCode) +
+    (targetId.hashCode) +
+    (reasonShown.hashCode) +
+    (internalNote == null ? 0 : internalNote!.hashCode);
 
   @override
-  String toString() =>
-      'DeskFeedHideBody[targetKind=$targetKind, targetId=$targetId, reasonShown=$reasonShown, internalNote=$internalNote]';
+  String toString() => 'DeskFeedHideBody[targetKind=$targetKind, targetId=$targetId, reasonShown=$reasonShown, internalNote=$internalNote]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'targetKind'] = this.targetKind;
-    json[r'targetId'] = this.targetId;
-    json[r'reasonShown'] = this.reasonShown;
+      json[r'targetKind'] = this.targetKind;
+      json[r'targetId'] = this.targetId;
+      json[r'reasonShown'] = this.reasonShown;
     if (this.internalNote != null) {
       json[r'internalNote'] = this.internalNote;
     } else {
@@ -74,21 +71,16 @@ class DeskFeedHideBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskFeedHideBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskFeedHideBody[$key]" is missing from JSON.');
         });
-        assert(json[r'targetKind'] != null,
-            'Required key "DeskFeedHideBody[targetKind]" has a null value in JSON.');
-        assert(json[r'targetId'] != null,
-            'Required key "DeskFeedHideBody[targetId]" has a null value in JSON.');
-        assert(json[r'reasonShown'] != null,
-            'Required key "DeskFeedHideBody[reasonShown]" has a null value in JSON.');
+        assert(json[r'targetKind'] != null, 'Required key "DeskFeedHideBody[targetKind]" has a null value in JSON.');
+        assert(json[r'targetId'] != null, 'Required key "DeskFeedHideBody[targetId]" has a null value in JSON.');
+        assert(json[r'reasonShown'] != null, 'Required key "DeskFeedHideBody[reasonShown]" has a null value in JSON.');
         return true;
       }());
 
       return DeskFeedHideBody(
-        targetKind:
-            DeskFeedHideBodyTargetKindEnum.fromJson(json[r'targetKind'])!,
+        targetKind: DeskFeedHideBodyTargetKindEnum.fromJson(json[r'targetKind'])!,
         targetId: mapValueOfType<String>(json, r'targetId')!,
         reasonShown: mapValueOfType<String>(json, r'reasonShown')!,
         internalNote: mapValueOfType<String>(json, r'internalNote'),
@@ -97,10 +89,7 @@ class DeskFeedHideBody {
     return null;
   }
 
-  static List<DeskFeedHideBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskFeedHideBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskFeedHideBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -128,19 +117,13 @@ class DeskFeedHideBody {
   }
 
   // maps a json object with a list of DeskFeedHideBody-objects as value to a dart map
-  static Map<String, List<DeskFeedHideBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskFeedHideBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskFeedHideBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskFeedHideBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskFeedHideBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -153,6 +136,7 @@ class DeskFeedHideBody {
     'reasonShown',
   };
 }
+
 
 class DeskFeedHideBodyTargetKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -175,13 +159,9 @@ class DeskFeedHideBodyTargetKindEnum {
     postComment,
   ];
 
-  static DeskFeedHideBodyTargetKindEnum? fromJson(dynamic value) =>
-      DeskFeedHideBodyTargetKindEnumTypeTransformer().decode(value);
+  static DeskFeedHideBodyTargetKindEnum? fromJson(dynamic value) => DeskFeedHideBodyTargetKindEnumTypeTransformer().decode(value);
 
-  static List<DeskFeedHideBodyTargetKindEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskFeedHideBodyTargetKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskFeedHideBodyTargetKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -198,8 +178,7 @@ class DeskFeedHideBodyTargetKindEnum {
 /// Transformation class that can [encode] an instance of [DeskFeedHideBodyTargetKindEnum] to String,
 /// and [decode] dynamic data back to [DeskFeedHideBodyTargetKindEnum].
 class DeskFeedHideBodyTargetKindEnumTypeTransformer {
-  factory DeskFeedHideBodyTargetKindEnumTypeTransformer() =>
-      _instance ??= const DeskFeedHideBodyTargetKindEnumTypeTransformer._();
+  factory DeskFeedHideBodyTargetKindEnumTypeTransformer() => _instance ??= const DeskFeedHideBodyTargetKindEnumTypeTransformer._();
 
   const DeskFeedHideBodyTargetKindEnumTypeTransformer._();
 
@@ -213,14 +192,11 @@ class DeskFeedHideBodyTargetKindEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  DeskFeedHideBodyTargetKindEnum? decode(dynamic data,
-      {bool allowNull = true}) {
+  DeskFeedHideBodyTargetKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'post':
-          return DeskFeedHideBodyTargetKindEnum.post;
-        case r'post_comment':
-          return DeskFeedHideBodyTargetKindEnum.postComment;
+        case r'post': return DeskFeedHideBodyTargetKindEnum.post;
+        case r'post_comment': return DeskFeedHideBodyTargetKindEnum.postComment;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -233,3 +209,5 @@ class DeskFeedHideBodyTargetKindEnumTypeTransformer {
   /// Singleton [DeskFeedHideBodyTargetKindEnumTypeTransformer] instance.
   static DeskFeedHideBodyTargetKindEnumTypeTransformer? _instance;
 }
+
+

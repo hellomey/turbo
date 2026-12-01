@@ -32,29 +32,29 @@ class RankChange {
   String note;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is RankChange &&
-          other.from == from &&
-          other.to == to &&
-          other.title == title &&
-          other.note == note;
+  bool operator ==(Object other) => identical(this, other) || other is RankChange &&
+    other.from == from &&
+    other.to == to &&
+    other.title == title &&
+    other.note == note;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (from.hashCode) + (to.hashCode) + (title.hashCode) + (note.hashCode);
+    // ignore: unnecessary_parenthesis
+    (from.hashCode) +
+    (to.hashCode) +
+    (title.hashCode) +
+    (note.hashCode);
 
   @override
-  String toString() =>
-      'RankChange[from=$from, to=$to, title=$title, note=$note]';
+  String toString() => 'RankChange[from=$from, to=$to, title=$title, note=$note]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'from'] = this.from;
-    json[r'to'] = this.to;
-    json[r'title'] = this.title;
-    json[r'note'] = this.note;
+      json[r'from'] = this.from;
+      json[r'to'] = this.to;
+      json[r'title'] = this.title;
+      json[r'note'] = this.note;
     return json;
   }
 
@@ -71,17 +71,12 @@ class RankChange {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "RankChange[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "RankChange[$key]" is missing from JSON.');
         });
-        assert(json[r'from'] != null,
-            'Required key "RankChange[from]" has a null value in JSON.');
-        assert(json[r'to'] != null,
-            'Required key "RankChange[to]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "RankChange[title]" has a null value in JSON.');
-        assert(json[r'note'] != null,
-            'Required key "RankChange[note]" has a null value in JSON.');
+        assert(json[r'from'] != null, 'Required key "RankChange[from]" has a null value in JSON.');
+        assert(json[r'to'] != null, 'Required key "RankChange[to]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "RankChange[title]" has a null value in JSON.');
+        assert(json[r'note'] != null, 'Required key "RankChange[note]" has a null value in JSON.');
         return true;
       }());
 
@@ -95,10 +90,7 @@ class RankChange {
     return null;
   }
 
-  static List<RankChange> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RankChange> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RankChange>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -126,19 +118,13 @@ class RankChange {
   }
 
   // maps a json object with a list of RankChange-objects as value to a dart map
-  static Map<String, List<RankChange>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<RankChange>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<RankChange>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RankChange.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = RankChange.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -152,3 +138,4 @@ class RankChange {
     'note',
   };
 }
+

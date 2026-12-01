@@ -30,36 +30,33 @@ class ReadinessBar {
   String evidence;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ReadinessBar &&
-          other.key == key &&
-          other.value == value &&
-          other.locked == locked &&
-          other.evidence == evidence;
+  bool operator ==(Object other) => identical(this, other) || other is ReadinessBar &&
+    other.key == key &&
+    other.value == value &&
+    other.locked == locked &&
+    other.evidence == evidence;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (key.hashCode) +
-      (value == null ? 0 : value!.hashCode) +
-      (locked.hashCode) +
-      (evidence.hashCode);
+    // ignore: unnecessary_parenthesis
+    (key.hashCode) +
+    (value == null ? 0 : value!.hashCode) +
+    (locked.hashCode) +
+    (evidence.hashCode);
 
   @override
-  String toString() =>
-      'ReadinessBar[key=$key, value=$value, locked=$locked, evidence=$evidence]';
+  String toString() => 'ReadinessBar[key=$key, value=$value, locked=$locked, evidence=$evidence]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'key'] = this.key;
+      json[r'key'] = this.key;
     if (this.value != null) {
       json[r'value'] = this.value;
     } else {
       json[r'value'] = null;
     }
-    json[r'locked'] = this.locked;
-    json[r'evidence'] = this.evidence;
+      json[r'locked'] = this.locked;
+      json[r'evidence'] = this.evidence;
     return json;
   }
 
@@ -76,15 +73,11 @@ class ReadinessBar {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ReadinessBar[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ReadinessBar[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null,
-            'Required key "ReadinessBar[key]" has a null value in JSON.');
-        assert(json[r'locked'] != null,
-            'Required key "ReadinessBar[locked]" has a null value in JSON.');
-        assert(json[r'evidence'] != null,
-            'Required key "ReadinessBar[evidence]" has a null value in JSON.');
+        assert(json[r'key'] != null, 'Required key "ReadinessBar[key]" has a null value in JSON.');
+        assert(json[r'locked'] != null, 'Required key "ReadinessBar[locked]" has a null value in JSON.');
+        assert(json[r'evidence'] != null, 'Required key "ReadinessBar[evidence]" has a null value in JSON.');
         return true;
       }());
 
@@ -98,10 +91,7 @@ class ReadinessBar {
     return null;
   }
 
-  static List<ReadinessBar> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ReadinessBar> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ReadinessBar>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -129,19 +119,13 @@ class ReadinessBar {
   }
 
   // maps a json object with a list of ReadinessBar-objects as value to a dart map
-  static Map<String, List<ReadinessBar>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ReadinessBar>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ReadinessBar>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ReadinessBar.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ReadinessBar.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -155,6 +139,7 @@ class ReadinessBar {
     'evidence',
   };
 }
+
 
 class ReadinessBarKeyEnum {
   /// Instantiate a new enum with the provided [value].
@@ -181,13 +166,9 @@ class ReadinessBarKeyEnum {
     speed,
   ];
 
-  static ReadinessBarKeyEnum? fromJson(dynamic value) =>
-      ReadinessBarKeyEnumTypeTransformer().decode(value);
+  static ReadinessBarKeyEnum? fromJson(dynamic value) => ReadinessBarKeyEnumTypeTransformer().decode(value);
 
-  static List<ReadinessBarKeyEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ReadinessBarKeyEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ReadinessBarKeyEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -204,8 +185,7 @@ class ReadinessBarKeyEnum {
 /// Transformation class that can [encode] an instance of [ReadinessBarKeyEnum] to String,
 /// and [decode] dynamic data back to [ReadinessBarKeyEnum].
 class ReadinessBarKeyEnumTypeTransformer {
-  factory ReadinessBarKeyEnumTypeTransformer() =>
-      _instance ??= const ReadinessBarKeyEnumTypeTransformer._();
+  factory ReadinessBarKeyEnumTypeTransformer() => _instance ??= const ReadinessBarKeyEnumTypeTransformer._();
 
   const ReadinessBarKeyEnumTypeTransformer._();
 
@@ -222,14 +202,10 @@ class ReadinessBarKeyEnumTypeTransformer {
   ReadinessBarKeyEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'coverage':
-          return ReadinessBarKeyEnum.coverage;
-        case r'memory':
-          return ReadinessBarKeyEnum.memory;
-        case r'exam_performance':
-          return ReadinessBarKeyEnum.examPerformance;
-        case r'speed':
-          return ReadinessBarKeyEnum.speed;
+        case r'coverage': return ReadinessBarKeyEnum.coverage;
+        case r'memory': return ReadinessBarKeyEnum.memory;
+        case r'exam_performance': return ReadinessBarKeyEnum.examPerformance;
+        case r'speed': return ReadinessBarKeyEnum.speed;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -242,3 +218,5 @@ class ReadinessBarKeyEnumTypeTransformer {
   /// Singleton [ReadinessBarKeyEnumTypeTransformer] instance.
   static ReadinessBarKeyEnumTypeTransformer? _instance;
 }
+
+

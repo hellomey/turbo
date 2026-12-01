@@ -23,24 +23,23 @@ class RelightQueue {
   int totalMinutes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is RelightQueue &&
-          _deepEquality.equals(other.items, items) &&
-          other.totalMinutes == totalMinutes;
+  bool operator ==(Object other) => identical(this, other) || other is RelightQueue &&
+    _deepEquality.equals(other.items, items) &&
+    other.totalMinutes == totalMinutes;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) + (totalMinutes.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (totalMinutes.hashCode);
 
   @override
   String toString() => 'RelightQueue[items=$items, totalMinutes=$totalMinutes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
-    json[r'totalMinutes'] = this.totalMinutes;
+      json[r'items'] = this.items;
+      json[r'totalMinutes'] = this.totalMinutes;
     return json;
   }
 
@@ -57,13 +56,10 @@ class RelightQueue {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "RelightQueue[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "RelightQueue[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "RelightQueue[items]" has a null value in JSON.');
-        assert(json[r'totalMinutes'] != null,
-            'Required key "RelightQueue[totalMinutes]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "RelightQueue[items]" has a null value in JSON.');
+        assert(json[r'totalMinutes'] != null, 'Required key "RelightQueue[totalMinutes]" has a null value in JSON.');
         return true;
       }());
 
@@ -75,10 +71,7 @@ class RelightQueue {
     return null;
   }
 
-  static List<RelightQueue> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RelightQueue> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RelightQueue>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,19 +99,13 @@ class RelightQueue {
   }
 
   // maps a json object with a list of RelightQueue-objects as value to a dart map
-  static Map<String, List<RelightQueue>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<RelightQueue>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<RelightQueue>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RelightQueue.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = RelightQueue.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,3 +117,4 @@ class RelightQueue {
     'totalMinutes',
   };
 }
+

@@ -19,20 +19,20 @@ class SignalSent {
   String id;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other is SignalSent && other.id == id;
+  bool operator ==(Object other) => identical(this, other) || other is SignalSent &&
+    other.id == id;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode);
 
   @override
   String toString() => 'SignalSent[id=$id]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
+      json[r'id'] = this.id;
     return json;
   }
 
@@ -49,11 +49,9 @@ class SignalSent {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SignalSent[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SignalSent[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "SignalSent[id]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "SignalSent[id]" has a null value in JSON.');
         return true;
       }());
 
@@ -64,10 +62,7 @@ class SignalSent {
     return null;
   }
 
-  static List<SignalSent> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SignalSent> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SignalSent>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -95,19 +90,13 @@ class SignalSent {
   }
 
   // maps a json object with a list of SignalSent-objects as value to a dart map
-  static Map<String, List<SignalSent>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SignalSent>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SignalSent>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SignalSent.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SignalSent.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -118,3 +107,4 @@ class SignalSent {
     'id',
   };
 }
+

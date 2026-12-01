@@ -27,30 +27,26 @@ class TokenPair {
   DateTime accessTokenExpiresAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TokenPair &&
-          other.accessToken == accessToken &&
-          other.refreshToken == refreshToken &&
-          other.accessTokenExpiresAt == accessTokenExpiresAt;
+  bool operator ==(Object other) => identical(this, other) || other is TokenPair &&
+    other.accessToken == accessToken &&
+    other.refreshToken == refreshToken &&
+    other.accessTokenExpiresAt == accessTokenExpiresAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (accessToken.hashCode) +
-      (refreshToken.hashCode) +
-      (accessTokenExpiresAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (accessToken.hashCode) +
+    (refreshToken.hashCode) +
+    (accessTokenExpiresAt.hashCode);
 
   @override
-  String toString() =>
-      'TokenPair[accessToken=$accessToken, refreshToken=$refreshToken, accessTokenExpiresAt=$accessTokenExpiresAt]';
+  String toString() => 'TokenPair[accessToken=$accessToken, refreshToken=$refreshToken, accessTokenExpiresAt=$accessTokenExpiresAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'accessToken'] = this.accessToken;
-    json[r'refreshToken'] = this.refreshToken;
-    json[r'accessTokenExpiresAt'] =
-        this.accessTokenExpiresAt.toUtc().toIso8601String();
+      json[r'accessToken'] = this.accessToken;
+      json[r'refreshToken'] = this.refreshToken;
+      json[r'accessTokenExpiresAt'] = this.accessTokenExpiresAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -67,15 +63,11 @@ class TokenPair {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "TokenPair[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "TokenPair[$key]" is missing from JSON.');
         });
-        assert(json[r'accessToken'] != null,
-            'Required key "TokenPair[accessToken]" has a null value in JSON.');
-        assert(json[r'refreshToken'] != null,
-            'Required key "TokenPair[refreshToken]" has a null value in JSON.');
-        assert(json[r'accessTokenExpiresAt'] != null,
-            'Required key "TokenPair[accessTokenExpiresAt]" has a null value in JSON.');
+        assert(json[r'accessToken'] != null, 'Required key "TokenPair[accessToken]" has a null value in JSON.');
+        assert(json[r'refreshToken'] != null, 'Required key "TokenPair[refreshToken]" has a null value in JSON.');
+        assert(json[r'accessTokenExpiresAt'] != null, 'Required key "TokenPair[accessTokenExpiresAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -88,10 +80,7 @@ class TokenPair {
     return null;
   }
 
-  static List<TokenPair> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<TokenPair> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <TokenPair>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -119,19 +108,13 @@ class TokenPair {
   }
 
   // maps a json object with a list of TokenPair-objects as value to a dart map
-  static Map<String, List<TokenPair>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<TokenPair>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<TokenPair>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = TokenPair.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = TokenPair.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -144,3 +127,4 @@ class TokenPair {
     'accessTokenExpiresAt',
   };
 }
+

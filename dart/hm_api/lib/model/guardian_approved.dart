@@ -19,21 +19,20 @@ class GuardianApproved {
   bool approved;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GuardianApproved && other.approved == approved;
+  bool operator ==(Object other) => identical(this, other) || other is GuardianApproved &&
+    other.approved == approved;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (approved.hashCode);
+    // ignore: unnecessary_parenthesis
+    (approved.hashCode);
 
   @override
   String toString() => 'GuardianApproved[approved=$approved]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'approved'] = this.approved;
+      json[r'approved'] = this.approved;
     return json;
   }
 
@@ -50,11 +49,9 @@ class GuardianApproved {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GuardianApproved[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GuardianApproved[$key]" is missing from JSON.');
         });
-        assert(json[r'approved'] != null,
-            'Required key "GuardianApproved[approved]" has a null value in JSON.');
+        assert(json[r'approved'] != null, 'Required key "GuardianApproved[approved]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class GuardianApproved {
     return null;
   }
 
-  static List<GuardianApproved> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GuardianApproved> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GuardianApproved>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class GuardianApproved {
   }
 
   // maps a json object with a list of GuardianApproved-objects as value to a dart map
-  static Map<String, List<GuardianApproved>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GuardianApproved>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GuardianApproved>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GuardianApproved.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GuardianApproved.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class GuardianApproved {
     'approved',
   };
 }
+

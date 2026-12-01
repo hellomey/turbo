@@ -28,29 +28,29 @@ class StudyMapSubjectsInner {
   List<StudyMapTopic> topics;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StudyMapSubjectsInner &&
-          other.code == code &&
-          other.name == name &&
-          other.order == order &&
-          _deepEquality.equals(other.topics, topics);
+  bool operator ==(Object other) => identical(this, other) || other is StudyMapSubjectsInner &&
+    other.code == code &&
+    other.name == name &&
+    other.order == order &&
+    _deepEquality.equals(other.topics, topics);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (code.hashCode) + (name.hashCode) + (order.hashCode) + (topics.hashCode);
+    // ignore: unnecessary_parenthesis
+    (code.hashCode) +
+    (name.hashCode) +
+    (order.hashCode) +
+    (topics.hashCode);
 
   @override
-  String toString() =>
-      'StudyMapSubjectsInner[code=$code, name=$name, order=$order, topics=$topics]';
+  String toString() => 'StudyMapSubjectsInner[code=$code, name=$name, order=$order, topics=$topics]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'code'] = this.code;
-    json[r'name'] = this.name;
-    json[r'order'] = this.order;
-    json[r'topics'] = this.topics;
+      json[r'code'] = this.code;
+      json[r'name'] = this.name;
+      json[r'order'] = this.order;
+      json[r'topics'] = this.topics;
     return json;
   }
 
@@ -67,17 +67,12 @@ class StudyMapSubjectsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "StudyMapSubjectsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "StudyMapSubjectsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null,
-            'Required key "StudyMapSubjectsInner[code]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "StudyMapSubjectsInner[name]" has a null value in JSON.');
-        assert(json[r'order'] != null,
-            'Required key "StudyMapSubjectsInner[order]" has a null value in JSON.');
-        assert(json[r'topics'] != null,
-            'Required key "StudyMapSubjectsInner[topics]" has a null value in JSON.');
+        assert(json[r'code'] != null, 'Required key "StudyMapSubjectsInner[code]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "StudyMapSubjectsInner[name]" has a null value in JSON.');
+        assert(json[r'order'] != null, 'Required key "StudyMapSubjectsInner[order]" has a null value in JSON.');
+        assert(json[r'topics'] != null, 'Required key "StudyMapSubjectsInner[topics]" has a null value in JSON.');
         return true;
       }());
 
@@ -91,10 +86,7 @@ class StudyMapSubjectsInner {
     return null;
   }
 
-  static List<StudyMapSubjectsInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StudyMapSubjectsInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StudyMapSubjectsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -122,19 +114,13 @@ class StudyMapSubjectsInner {
   }
 
   // maps a json object with a list of StudyMapSubjectsInner-objects as value to a dart map
-  static Map<String, List<StudyMapSubjectsInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<StudyMapSubjectsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<StudyMapSubjectsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StudyMapSubjectsInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = StudyMapSubjectsInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -148,3 +134,4 @@ class StudyMapSubjectsInner {
     'topics',
   };
 }
+

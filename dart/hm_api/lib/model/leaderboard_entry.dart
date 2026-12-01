@@ -30,32 +30,29 @@ class LeaderboardEntry {
   bool isMe;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is LeaderboardEntry &&
-          other.rank == rank &&
-          other.displayName == displayName &&
-          other.xp == xp &&
-          other.isMe == isMe;
+  bool operator ==(Object other) => identical(this, other) || other is LeaderboardEntry &&
+    other.rank == rank &&
+    other.displayName == displayName &&
+    other.xp == xp &&
+    other.isMe == isMe;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (rank.hashCode) +
-      (displayName.hashCode) +
-      (xp.hashCode) +
-      (isMe.hashCode);
+    // ignore: unnecessary_parenthesis
+    (rank.hashCode) +
+    (displayName.hashCode) +
+    (xp.hashCode) +
+    (isMe.hashCode);
 
   @override
-  String toString() =>
-      'LeaderboardEntry[rank=$rank, displayName=$displayName, xp=$xp, isMe=$isMe]';
+  String toString() => 'LeaderboardEntry[rank=$rank, displayName=$displayName, xp=$xp, isMe=$isMe]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'rank'] = this.rank;
-    json[r'displayName'] = this.displayName;
-    json[r'xp'] = this.xp;
-    json[r'isMe'] = this.isMe;
+      json[r'rank'] = this.rank;
+      json[r'displayName'] = this.displayName;
+      json[r'xp'] = this.xp;
+      json[r'isMe'] = this.isMe;
     return json;
   }
 
@@ -72,17 +69,12 @@ class LeaderboardEntry {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "LeaderboardEntry[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "LeaderboardEntry[$key]" is missing from JSON.');
         });
-        assert(json[r'rank'] != null,
-            'Required key "LeaderboardEntry[rank]" has a null value in JSON.');
-        assert(json[r'displayName'] != null,
-            'Required key "LeaderboardEntry[displayName]" has a null value in JSON.');
-        assert(json[r'xp'] != null,
-            'Required key "LeaderboardEntry[xp]" has a null value in JSON.');
-        assert(json[r'isMe'] != null,
-            'Required key "LeaderboardEntry[isMe]" has a null value in JSON.');
+        assert(json[r'rank'] != null, 'Required key "LeaderboardEntry[rank]" has a null value in JSON.');
+        assert(json[r'displayName'] != null, 'Required key "LeaderboardEntry[displayName]" has a null value in JSON.');
+        assert(json[r'xp'] != null, 'Required key "LeaderboardEntry[xp]" has a null value in JSON.');
+        assert(json[r'isMe'] != null, 'Required key "LeaderboardEntry[isMe]" has a null value in JSON.');
         return true;
       }());
 
@@ -96,10 +88,7 @@ class LeaderboardEntry {
     return null;
   }
 
-  static List<LeaderboardEntry> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<LeaderboardEntry> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <LeaderboardEntry>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -127,19 +116,13 @@ class LeaderboardEntry {
   }
 
   // maps a json object with a list of LeaderboardEntry-objects as value to a dart map
-  static Map<String, List<LeaderboardEntry>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<LeaderboardEntry>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<LeaderboardEntry>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = LeaderboardEntry.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = LeaderboardEntry.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -153,3 +136,4 @@ class LeaderboardEntry {
     'isMe',
   };
 }
+

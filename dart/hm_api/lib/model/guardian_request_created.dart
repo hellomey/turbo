@@ -28,32 +28,29 @@ class GuardianRequestCreated {
   int resendAfterSeconds;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GuardianRequestCreated &&
-          other.requestId == requestId &&
-          other.pairingSecret == pairingSecret &&
-          other.expiresAt == expiresAt &&
-          other.resendAfterSeconds == resendAfterSeconds;
+  bool operator ==(Object other) => identical(this, other) || other is GuardianRequestCreated &&
+    other.requestId == requestId &&
+    other.pairingSecret == pairingSecret &&
+    other.expiresAt == expiresAt &&
+    other.resendAfterSeconds == resendAfterSeconds;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (requestId.hashCode) +
-      (pairingSecret.hashCode) +
-      (expiresAt.hashCode) +
-      (resendAfterSeconds.hashCode);
+    // ignore: unnecessary_parenthesis
+    (requestId.hashCode) +
+    (pairingSecret.hashCode) +
+    (expiresAt.hashCode) +
+    (resendAfterSeconds.hashCode);
 
   @override
-  String toString() =>
-      'GuardianRequestCreated[requestId=$requestId, pairingSecret=$pairingSecret, expiresAt=$expiresAt, resendAfterSeconds=$resendAfterSeconds]';
+  String toString() => 'GuardianRequestCreated[requestId=$requestId, pairingSecret=$pairingSecret, expiresAt=$expiresAt, resendAfterSeconds=$resendAfterSeconds]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'requestId'] = this.requestId;
-    json[r'pairingSecret'] = this.pairingSecret;
-    json[r'expiresAt'] = this.expiresAt.toUtc().toIso8601String();
-    json[r'resendAfterSeconds'] = this.resendAfterSeconds;
+      json[r'requestId'] = this.requestId;
+      json[r'pairingSecret'] = this.pairingSecret;
+      json[r'expiresAt'] = this.expiresAt.toUtc().toIso8601String();
+      json[r'resendAfterSeconds'] = this.resendAfterSeconds;
     return json;
   }
 
@@ -70,17 +67,12 @@ class GuardianRequestCreated {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GuardianRequestCreated[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GuardianRequestCreated[$key]" is missing from JSON.');
         });
-        assert(json[r'requestId'] != null,
-            'Required key "GuardianRequestCreated[requestId]" has a null value in JSON.');
-        assert(json[r'pairingSecret'] != null,
-            'Required key "GuardianRequestCreated[pairingSecret]" has a null value in JSON.');
-        assert(json[r'expiresAt'] != null,
-            'Required key "GuardianRequestCreated[expiresAt]" has a null value in JSON.');
-        assert(json[r'resendAfterSeconds'] != null,
-            'Required key "GuardianRequestCreated[resendAfterSeconds]" has a null value in JSON.');
+        assert(json[r'requestId'] != null, 'Required key "GuardianRequestCreated[requestId]" has a null value in JSON.');
+        assert(json[r'pairingSecret'] != null, 'Required key "GuardianRequestCreated[pairingSecret]" has a null value in JSON.');
+        assert(json[r'expiresAt'] != null, 'Required key "GuardianRequestCreated[expiresAt]" has a null value in JSON.');
+        assert(json[r'resendAfterSeconds'] != null, 'Required key "GuardianRequestCreated[resendAfterSeconds]" has a null value in JSON.');
         return true;
       }());
 
@@ -94,10 +86,7 @@ class GuardianRequestCreated {
     return null;
   }
 
-  static List<GuardianRequestCreated> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GuardianRequestCreated> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GuardianRequestCreated>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -125,19 +114,13 @@ class GuardianRequestCreated {
   }
 
   // maps a json object with a list of GuardianRequestCreated-objects as value to a dart map
-  static Map<String, List<GuardianRequestCreated>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GuardianRequestCreated>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GuardianRequestCreated>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GuardianRequestCreated.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GuardianRequestCreated.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -151,3 +134,4 @@ class GuardianRequestCreated {
     'resendAfterSeconds',
   };
 }
+

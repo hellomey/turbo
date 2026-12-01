@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
+
 class GuardianApi {
-  GuardianApi([ApiClient? apiClient])
-      : apiClient = apiClient ?? defaultApiClient;
+  GuardianApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
   final ApiClient apiClient;
 
@@ -25,10 +25,7 @@ class GuardianApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GuardianApproveBody] guardianApproveBody:
-  Future<Response> approveGuardianRequestWithHttpInfo(
-    String idempotencyKey, {
-    GuardianApproveBody? guardianApproveBody,
-  }) async {
+  Future<Response> approveGuardianRequestWithHttpInfo(String idempotencyKey, { GuardianApproveBody? guardianApproveBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/guardian/approve';
 
@@ -43,6 +40,7 @@ class GuardianApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -61,26 +59,17 @@ class GuardianApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GuardianApproveBody] guardianApproveBody:
-  Future<GuardianApproved?> approveGuardianRequest(
-    String idempotencyKey, {
-    GuardianApproveBody? guardianApproveBody,
-  }) async {
-    final response = await approveGuardianRequestWithHttpInfo(
-      idempotencyKey,
-      guardianApproveBody: guardianApproveBody,
-    );
+  Future<GuardianApproved?> approveGuardianRequest(String idempotencyKey, { GuardianApproveBody? guardianApproveBody, }) async {
+    final response = await approveGuardianRequestWithHttpInfo(idempotencyKey,  guardianApproveBody: guardianApproveBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'GuardianApproved',
-      ) as GuardianApproved;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'GuardianApproved',) as GuardianApproved;
+    
     }
     return null;
   }
@@ -94,10 +83,7 @@ class GuardianApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateGuardianRequestBody] createGuardianRequestBody:
-  Future<Response> createGuardianRequestWithHttpInfo(
-    String idempotencyKey, {
-    CreateGuardianRequestBody? createGuardianRequestBody,
-  }) async {
+  Future<Response> createGuardianRequestWithHttpInfo(String idempotencyKey, { CreateGuardianRequestBody? createGuardianRequestBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/guardian/requests';
 
@@ -112,6 +98,7 @@ class GuardianApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -130,26 +117,17 @@ class GuardianApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateGuardianRequestBody] createGuardianRequestBody:
-  Future<GuardianRequestCreated?> createGuardianRequest(
-    String idempotencyKey, {
-    CreateGuardianRequestBody? createGuardianRequestBody,
-  }) async {
-    final response = await createGuardianRequestWithHttpInfo(
-      idempotencyKey,
-      createGuardianRequestBody: createGuardianRequestBody,
-    );
+  Future<GuardianRequestCreated?> createGuardianRequest(String idempotencyKey, { CreateGuardianRequestBody? createGuardianRequestBody, }) async {
+    final response = await createGuardianRequestWithHttpInfo(idempotencyKey,  createGuardianRequestBody: createGuardianRequestBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'GuardianRequestCreated',
-      ) as GuardianRequestCreated;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'GuardianRequestCreated',) as GuardianRequestCreated;
+    
     }
     return null;
   }
@@ -163,10 +141,7 @@ class GuardianApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GuardianDeclineBody] guardianDeclineBody:
-  Future<Response> declineGuardianRequestWithHttpInfo(
-    String idempotencyKey, {
-    GuardianDeclineBody? guardianDeclineBody,
-  }) async {
+  Future<Response> declineGuardianRequestWithHttpInfo(String idempotencyKey, { GuardianDeclineBody? guardianDeclineBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/guardian/decline';
 
@@ -181,6 +156,7 @@ class GuardianApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -199,26 +175,17 @@ class GuardianApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GuardianDeclineBody] guardianDeclineBody:
-  Future<DeclineGuardianRequest200Response?> declineGuardianRequest(
-    String idempotencyKey, {
-    GuardianDeclineBody? guardianDeclineBody,
-  }) async {
-    final response = await declineGuardianRequestWithHttpInfo(
-      idempotencyKey,
-      guardianDeclineBody: guardianDeclineBody,
-    );
+  Future<DeclineGuardianRequest200Response?> declineGuardianRequest(String idempotencyKey, { GuardianDeclineBody? guardianDeclineBody, }) async {
+    final response = await declineGuardianRequestWithHttpInfo(idempotencyKey,  guardianDeclineBody: guardianDeclineBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeclineGuardianRequest200Response',
-      ) as DeclineGuardianRequest200Response;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeclineGuardianRequest200Response',) as DeclineGuardianRequest200Response;
+    
     }
     return null;
   }
@@ -234,14 +201,10 @@ class GuardianApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GuardianDeleteChildBody] guardianDeleteChildBody:
-  Future<Response> deleteGuardianChildWithHttpInfo(
-    String childId,
-    String idempotencyKey, {
-    GuardianDeleteChildBody? guardianDeleteChildBody,
-  }) async {
+  Future<Response> deleteGuardianChildWithHttpInfo(String childId, String idempotencyKey, { GuardianDeleteChildBody? guardianDeleteChildBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/guardian/children/{childId}/delete'
-        .replaceAll('{childId}', childId);
+      .replaceAll('{childId}', childId);
 
     // ignore: prefer_final_locals
     Object? postBody = guardianDeleteChildBody;
@@ -254,6 +217,7 @@ class GuardianApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -274,28 +238,17 @@ class GuardianApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GuardianDeleteChildBody] guardianDeleteChildBody:
-  Future<GuardianDeleteChildResult?> deleteGuardianChild(
-    String childId,
-    String idempotencyKey, {
-    GuardianDeleteChildBody? guardianDeleteChildBody,
-  }) async {
-    final response = await deleteGuardianChildWithHttpInfo(
-      childId,
-      idempotencyKey,
-      guardianDeleteChildBody: guardianDeleteChildBody,
-    );
+  Future<GuardianDeleteChildResult?> deleteGuardianChild(String childId, String idempotencyKey, { GuardianDeleteChildBody? guardianDeleteChildBody, }) async {
+    final response = await deleteGuardianChildWithHttpInfo(childId, idempotencyKey,  guardianDeleteChildBody: guardianDeleteChildBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'GuardianDeleteChildResult',
-      ) as GuardianDeleteChildResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'GuardianDeleteChildResult',) as GuardianDeleteChildResult;
+    
     }
     return null;
   }
@@ -307,12 +260,10 @@ class GuardianApi {
   /// Parameters:
   ///
   /// * [String] childId (required):
-  Future<Response> deskGuardianLinkWithHttpInfo(
-    String childId,
-  ) async {
+  Future<Response> deskGuardianLinkWithHttpInfo(String childId,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/guardian/{childId}'.replaceAll('{childId}', childId);
+    final path = r'/v1/desk/guardian/{childId}'
+      .replaceAll('{childId}', childId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -322,6 +273,7 @@ class GuardianApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -339,24 +291,17 @@ class GuardianApi {
   /// Parameters:
   ///
   /// * [String] childId (required):
-  Future<DeskGuardianLink?> deskGuardianLink(
-    String childId,
-  ) async {
-    final response = await deskGuardianLinkWithHttpInfo(
-      childId,
-    );
+  Future<DeskGuardianLink?> deskGuardianLink(String childId,) async {
+    final response = await deskGuardianLinkWithHttpInfo(childId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskGuardianLink',
-      ) as DeskGuardianLink;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskGuardianLink',) as DeskGuardianLink;
+    
     }
     return null;
   }
@@ -372,14 +317,10 @@ class GuardianApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskGuardianRevokeBody] deskGuardianRevokeBody:
-  Future<Response> deskGuardianRevokeWithHttpInfo(
-    String childId,
-    String idempotencyKey, {
-    DeskGuardianRevokeBody? deskGuardianRevokeBody,
-  }) async {
+  Future<Response> deskGuardianRevokeWithHttpInfo(String childId, String idempotencyKey, { DeskGuardianRevokeBody? deskGuardianRevokeBody, }) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/guardian/{childId}/revoke'.replaceAll('{childId}', childId);
+    final path = r'/v1/desk/guardian/{childId}/revoke'
+      .replaceAll('{childId}', childId);
 
     // ignore: prefer_final_locals
     Object? postBody = deskGuardianRevokeBody;
@@ -391,6 +332,7 @@ class GuardianApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -412,28 +354,17 @@ class GuardianApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskGuardianRevokeBody] deskGuardianRevokeBody:
-  Future<DeskGuardianLink?> deskGuardianRevoke(
-    String childId,
-    String idempotencyKey, {
-    DeskGuardianRevokeBody? deskGuardianRevokeBody,
-  }) async {
-    final response = await deskGuardianRevokeWithHttpInfo(
-      childId,
-      idempotencyKey,
-      deskGuardianRevokeBody: deskGuardianRevokeBody,
-    );
+  Future<DeskGuardianLink?> deskGuardianRevoke(String childId, String idempotencyKey, { DeskGuardianRevokeBody? deskGuardianRevokeBody, }) async {
+    final response = await deskGuardianRevokeWithHttpInfo(childId, idempotencyKey,  deskGuardianRevokeBody: deskGuardianRevokeBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskGuardianLink',
-      ) as DeskGuardianLink;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskGuardianLink',) as DeskGuardianLink;
+    
     }
     return null;
   }
@@ -445,12 +376,10 @@ class GuardianApi {
   /// Parameters:
   ///
   /// * [String] childId (required):
-  Future<Response> getGuardianChildSummaryWithHttpInfo(
-    String childId,
-  ) async {
+  Future<Response> getGuardianChildSummaryWithHttpInfo(String childId,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/guardian/children/{childId}/summary'
-        .replaceAll('{childId}', childId);
+      .replaceAll('{childId}', childId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -460,6 +389,7 @@ class GuardianApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -477,24 +407,17 @@ class GuardianApi {
   /// Parameters:
   ///
   /// * [String] childId (required):
-  Future<GuardianChildSummary?> getGuardianChildSummary(
-    String childId,
-  ) async {
-    final response = await getGuardianChildSummaryWithHttpInfo(
-      childId,
-    );
+  Future<GuardianChildSummary?> getGuardianChildSummary(String childId,) async {
+    final response = await getGuardianChildSummaryWithHttpInfo(childId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'GuardianChildSummary',
-      ) as GuardianChildSummary;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'GuardianChildSummary',) as GuardianChildSummary;
+    
     }
     return null;
   }
@@ -514,6 +437,7 @@ class GuardianApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -535,12 +459,9 @@ class GuardianApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'GuardianNotice',
-      ) as GuardianNotice;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'GuardianNotice',) as GuardianNotice;
+    
     }
     return null;
   }
@@ -552,9 +473,7 @@ class GuardianApi {
   /// Parameters:
   ///
   /// * [String] xGuardianPairing (required):
-  Future<Response> getGuardianRequestStatusWithHttpInfo(
-    String xGuardianPairing,
-  ) async {
+  Future<Response> getGuardianRequestStatusWithHttpInfo(String xGuardianPairing,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/guardian/requests/status';
 
@@ -568,6 +487,7 @@ class GuardianApi {
     headerParams[r'x-guardian-pairing'] = parameterToString(xGuardianPairing);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -585,24 +505,17 @@ class GuardianApi {
   /// Parameters:
   ///
   /// * [String] xGuardianPairing (required):
-  Future<GuardianRequestStatus?> getGuardianRequestStatus(
-    String xGuardianPairing,
-  ) async {
-    final response = await getGuardianRequestStatusWithHttpInfo(
-      xGuardianPairing,
-    );
+  Future<GuardianRequestStatus?> getGuardianRequestStatus(String xGuardianPairing,) async {
+    final response = await getGuardianRequestStatusWithHttpInfo(xGuardianPairing,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'GuardianRequestStatus',
-      ) as GuardianRequestStatus;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'GuardianRequestStatus',) as GuardianRequestStatus;
+    
     }
     return null;
   }
@@ -622,6 +535,7 @@ class GuardianApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -643,12 +557,9 @@ class GuardianApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'MyGuardian',
-      ) as MyGuardian;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MyGuardian',) as MyGuardian;
+    
     }
     return null;
   }
@@ -668,6 +579,7 @@ class GuardianApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -689,12 +601,9 @@ class GuardianApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'GuardianChildList',
-      ) as GuardianChildList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'GuardianChildList',) as GuardianChildList;
+    
     }
     return null;
   }
@@ -708,13 +617,10 @@ class GuardianApi {
   /// * [String] childId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> pauseGuardianChildWithHttpInfo(
-    String childId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> pauseGuardianChildWithHttpInfo(String childId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/guardian/children/{childId}/pause'
-        .replaceAll('{childId}', childId);
+      .replaceAll('{childId}', childId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -726,6 +632,7 @@ class GuardianApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -745,26 +652,17 @@ class GuardianApi {
   /// * [String] childId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<GuardianChild?> pauseGuardianChild(
-    String childId,
-    String idempotencyKey,
-  ) async {
-    final response = await pauseGuardianChildWithHttpInfo(
-      childId,
-      idempotencyKey,
-    );
+  Future<GuardianChild?> pauseGuardianChild(String childId, String idempotencyKey,) async {
+    final response = await pauseGuardianChildWithHttpInfo(childId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'GuardianChild',
-      ) as GuardianChild;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'GuardianChild',) as GuardianChild;
+    
     }
     return null;
   }
@@ -778,13 +676,10 @@ class GuardianApi {
   /// * [String] childId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> resumeGuardianChildWithHttpInfo(
-    String childId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> resumeGuardianChildWithHttpInfo(String childId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/guardian/children/{childId}/resume'
-        .replaceAll('{childId}', childId);
+      .replaceAll('{childId}', childId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -796,6 +691,7 @@ class GuardianApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -815,26 +711,17 @@ class GuardianApi {
   /// * [String] childId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<GuardianChild?> resumeGuardianChild(
-    String childId,
-    String idempotencyKey,
-  ) async {
-    final response = await resumeGuardianChildWithHttpInfo(
-      childId,
-      idempotencyKey,
-    );
+  Future<GuardianChild?> resumeGuardianChild(String childId, String idempotencyKey,) async {
+    final response = await resumeGuardianChildWithHttpInfo(childId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'GuardianChild',
-      ) as GuardianChild;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'GuardianChild',) as GuardianChild;
+    
     }
     return null;
   }

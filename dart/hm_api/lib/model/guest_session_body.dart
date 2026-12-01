@@ -25,27 +25,26 @@ class GuestSessionBody {
   bool ageConfirmed18;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GuestSessionBody &&
-          other.deviceId == deviceId &&
-          other.platform == platform &&
-          other.ageConfirmed18 == ageConfirmed18;
+  bool operator ==(Object other) => identical(this, other) || other is GuestSessionBody &&
+    other.deviceId == deviceId &&
+    other.platform == platform &&
+    other.ageConfirmed18 == ageConfirmed18;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (deviceId.hashCode) + (platform.hashCode) + (ageConfirmed18.hashCode);
+    // ignore: unnecessary_parenthesis
+    (deviceId.hashCode) +
+    (platform.hashCode) +
+    (ageConfirmed18.hashCode);
 
   @override
-  String toString() =>
-      'GuestSessionBody[deviceId=$deviceId, platform=$platform, ageConfirmed18=$ageConfirmed18]';
+  String toString() => 'GuestSessionBody[deviceId=$deviceId, platform=$platform, ageConfirmed18=$ageConfirmed18]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'deviceId'] = this.deviceId;
-    json[r'platform'] = this.platform;
-    json[r'ageConfirmed18'] = this.ageConfirmed18;
+      json[r'deviceId'] = this.deviceId;
+      json[r'platform'] = this.platform;
+      json[r'ageConfirmed18'] = this.ageConfirmed18;
     return json;
   }
 
@@ -62,15 +61,11 @@ class GuestSessionBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GuestSessionBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GuestSessionBody[$key]" is missing from JSON.');
         });
-        assert(json[r'deviceId'] != null,
-            'Required key "GuestSessionBody[deviceId]" has a null value in JSON.');
-        assert(json[r'platform'] != null,
-            'Required key "GuestSessionBody[platform]" has a null value in JSON.');
-        assert(json[r'ageConfirmed18'] != null,
-            'Required key "GuestSessionBody[ageConfirmed18]" has a null value in JSON.');
+        assert(json[r'deviceId'] != null, 'Required key "GuestSessionBody[deviceId]" has a null value in JSON.');
+        assert(json[r'platform'] != null, 'Required key "GuestSessionBody[platform]" has a null value in JSON.');
+        assert(json[r'ageConfirmed18'] != null, 'Required key "GuestSessionBody[ageConfirmed18]" has a null value in JSON.');
         return true;
       }());
 
@@ -83,10 +78,7 @@ class GuestSessionBody {
     return null;
   }
 
-  static List<GuestSessionBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GuestSessionBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GuestSessionBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,19 +106,13 @@ class GuestSessionBody {
   }
 
   // maps a json object with a list of GuestSessionBody-objects as value to a dart map
-  static Map<String, List<GuestSessionBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GuestSessionBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GuestSessionBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GuestSessionBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GuestSessionBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -139,6 +125,7 @@ class GuestSessionBody {
     'ageConfirmed18',
   };
 }
+
 
 class GuestSessionBodyPlatformEnum {
   /// Instantiate a new enum with the provided [value].
@@ -163,13 +150,9 @@ class GuestSessionBodyPlatformEnum {
     web,
   ];
 
-  static GuestSessionBodyPlatformEnum? fromJson(dynamic value) =>
-      GuestSessionBodyPlatformEnumTypeTransformer().decode(value);
+  static GuestSessionBodyPlatformEnum? fromJson(dynamic value) => GuestSessionBodyPlatformEnumTypeTransformer().decode(value);
 
-  static List<GuestSessionBodyPlatformEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GuestSessionBodyPlatformEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GuestSessionBodyPlatformEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -186,8 +169,7 @@ class GuestSessionBodyPlatformEnum {
 /// Transformation class that can [encode] an instance of [GuestSessionBodyPlatformEnum] to String,
 /// and [decode] dynamic data back to [GuestSessionBodyPlatformEnum].
 class GuestSessionBodyPlatformEnumTypeTransformer {
-  factory GuestSessionBodyPlatformEnumTypeTransformer() =>
-      _instance ??= const GuestSessionBodyPlatformEnumTypeTransformer._();
+  factory GuestSessionBodyPlatformEnumTypeTransformer() => _instance ??= const GuestSessionBodyPlatformEnumTypeTransformer._();
 
   const GuestSessionBodyPlatformEnumTypeTransformer._();
 
@@ -204,12 +186,9 @@ class GuestSessionBodyPlatformEnumTypeTransformer {
   GuestSessionBodyPlatformEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'android':
-          return GuestSessionBodyPlatformEnum.android;
-        case r'ios':
-          return GuestSessionBodyPlatformEnum.ios;
-        case r'web':
-          return GuestSessionBodyPlatformEnum.web;
+        case r'android': return GuestSessionBodyPlatformEnum.android;
+        case r'ios': return GuestSessionBodyPlatformEnum.ios;
+        case r'web': return GuestSessionBodyPlatformEnum.web;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -222,3 +201,5 @@ class GuestSessionBodyPlatformEnumTypeTransformer {
   /// Singleton [GuestSessionBodyPlatformEnumTypeTransformer] instance.
   static GuestSessionBodyPlatformEnumTypeTransformer? _instance;
 }
+
+

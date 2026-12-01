@@ -22,24 +22,23 @@ class CalendarFeedLink {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CalendarFeedLink &&
-          other.path == path &&
-          other.createdAt == createdAt;
+  bool operator ==(Object other) => identical(this, other) || other is CalendarFeedLink &&
+    other.path == path &&
+    other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (path.hashCode) + (createdAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (path.hashCode) +
+    (createdAt.hashCode);
 
   @override
   String toString() => 'CalendarFeedLink[path=$path, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'path'] = this.path;
-    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'path'] = this.path;
+      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -56,13 +55,10 @@ class CalendarFeedLink {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "CalendarFeedLink[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "CalendarFeedLink[$key]" is missing from JSON.');
         });
-        assert(json[r'path'] != null,
-            'Required key "CalendarFeedLink[path]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null,
-            'Required key "CalendarFeedLink[createdAt]" has a null value in JSON.');
+        assert(json[r'path'] != null, 'Required key "CalendarFeedLink[path]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null, 'Required key "CalendarFeedLink[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class CalendarFeedLink {
     return null;
   }
 
-  static List<CalendarFeedLink> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CalendarFeedLink> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CalendarFeedLink>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class CalendarFeedLink {
   }
 
   // maps a json object with a list of CalendarFeedLink-objects as value to a dart map
-  static Map<String, List<CalendarFeedLink>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<CalendarFeedLink>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<CalendarFeedLink>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CalendarFeedLink.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = CalendarFeedLink.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class CalendarFeedLink {
     'createdAt',
   };
 }
+

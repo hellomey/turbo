@@ -7,6 +7,8 @@ import '../../common/feedback.dart';
 import '../../common/ports.dart';
 import '../application/feed_controller.dart';
 import '../domain/feed_models.dart';
+import '../../social/domain/social_models.dart' show FollowKind;
+import '../../social/presentation/follow_counts.dart';
 import 'post_card.dart';
 
 /// The endless list for one tab, as slivers so it scrolls together with the Today header.
@@ -317,8 +319,22 @@ class PublicProfileScreen extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _Count(label: 'Posts', value: pr.posts),
-                _Count(label: 'Followers', value: pr.followers),
-                _Count(label: 'Following', value: pr.following),
+                FollowCounts(
+                  followers: pr.followers,
+                  following: pr.following,
+                  onOpenFollowers: () => openFollowList(
+                    context,
+                    userId: userId,
+                    kind: FollowKind.followers,
+                    ownerName: pr.isMe ? null : pr.person.name,
+                  ),
+                  onOpenFollowing: () => openFollowList(
+                    context,
+                    userId: userId,
+                    kind: FollowKind.following,
+                    ownerName: pr.isMe ? null : pr.person.name,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: HmSpace.md),

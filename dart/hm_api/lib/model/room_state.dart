@@ -31,35 +31,32 @@ class RoomState {
   int pollMs;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is RoomState &&
-          other.room == room &&
-          _deepEquality.equals(other.peers, peers) &&
-          other.serverNow == serverNow &&
-          _deepEquality.equals(other.iceServers, iceServers) &&
-          other.pollMs == pollMs;
+  bool operator ==(Object other) => identical(this, other) || other is RoomState &&
+    other.room == room &&
+    _deepEquality.equals(other.peers, peers) &&
+    other.serverNow == serverNow &&
+    _deepEquality.equals(other.iceServers, iceServers) &&
+    other.pollMs == pollMs;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (room.hashCode) +
-      (peers.hashCode) +
-      (serverNow.hashCode) +
-      (iceServers.hashCode) +
-      (pollMs.hashCode);
+    // ignore: unnecessary_parenthesis
+    (room.hashCode) +
+    (peers.hashCode) +
+    (serverNow.hashCode) +
+    (iceServers.hashCode) +
+    (pollMs.hashCode);
 
   @override
-  String toString() =>
-      'RoomState[room=$room, peers=$peers, serverNow=$serverNow, iceServers=$iceServers, pollMs=$pollMs]';
+  String toString() => 'RoomState[room=$room, peers=$peers, serverNow=$serverNow, iceServers=$iceServers, pollMs=$pollMs]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'room'] = this.room;
-    json[r'peers'] = this.peers;
-    json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
-    json[r'iceServers'] = this.iceServers;
-    json[r'pollMs'] = this.pollMs;
+      json[r'room'] = this.room;
+      json[r'peers'] = this.peers;
+      json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
+      json[r'iceServers'] = this.iceServers;
+      json[r'pollMs'] = this.pollMs;
     return json;
   }
 
@@ -76,19 +73,13 @@ class RoomState {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "RoomState[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "RoomState[$key]" is missing from JSON.');
         });
-        assert(json[r'room'] != null,
-            'Required key "RoomState[room]" has a null value in JSON.');
-        assert(json[r'peers'] != null,
-            'Required key "RoomState[peers]" has a null value in JSON.');
-        assert(json[r'serverNow'] != null,
-            'Required key "RoomState[serverNow]" has a null value in JSON.');
-        assert(json[r'iceServers'] != null,
-            'Required key "RoomState[iceServers]" has a null value in JSON.');
-        assert(json[r'pollMs'] != null,
-            'Required key "RoomState[pollMs]" has a null value in JSON.');
+        assert(json[r'room'] != null, 'Required key "RoomState[room]" has a null value in JSON.');
+        assert(json[r'peers'] != null, 'Required key "RoomState[peers]" has a null value in JSON.');
+        assert(json[r'serverNow'] != null, 'Required key "RoomState[serverNow]" has a null value in JSON.');
+        assert(json[r'iceServers'] != null, 'Required key "RoomState[iceServers]" has a null value in JSON.');
+        assert(json[r'pollMs'] != null, 'Required key "RoomState[pollMs]" has a null value in JSON.');
         return true;
       }());
 
@@ -103,10 +94,7 @@ class RoomState {
     return null;
   }
 
-  static List<RoomState> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RoomState> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RoomState>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -134,19 +122,13 @@ class RoomState {
   }
 
   // maps a json object with a list of RoomState-objects as value to a dart map
-  static Map<String, List<RoomState>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<RoomState>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<RoomState>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RoomState.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = RoomState.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -161,3 +143,4 @@ class RoomState {
     'pollMs',
   };
 }
+

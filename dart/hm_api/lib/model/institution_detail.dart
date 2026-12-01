@@ -28,32 +28,29 @@ class InstitutionDetail {
   List<InstitutionAdminRow> admins;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is InstitutionDetail &&
-          other.institution == institution &&
-          _deepEquality.equals(other.batches, batches) &&
-          _deepEquality.equals(other.seatPlans, seatPlans) &&
-          _deepEquality.equals(other.admins, admins);
+  bool operator ==(Object other) => identical(this, other) || other is InstitutionDetail &&
+    other.institution == institution &&
+    _deepEquality.equals(other.batches, batches) &&
+    _deepEquality.equals(other.seatPlans, seatPlans) &&
+    _deepEquality.equals(other.admins, admins);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (institution.hashCode) +
-      (batches.hashCode) +
-      (seatPlans.hashCode) +
-      (admins.hashCode);
+    // ignore: unnecessary_parenthesis
+    (institution.hashCode) +
+    (batches.hashCode) +
+    (seatPlans.hashCode) +
+    (admins.hashCode);
 
   @override
-  String toString() =>
-      'InstitutionDetail[institution=$institution, batches=$batches, seatPlans=$seatPlans, admins=$admins]';
+  String toString() => 'InstitutionDetail[institution=$institution, batches=$batches, seatPlans=$seatPlans, admins=$admins]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'institution'] = this.institution;
-    json[r'batches'] = this.batches;
-    json[r'seatPlans'] = this.seatPlans;
-    json[r'admins'] = this.admins;
+      json[r'institution'] = this.institution;
+      json[r'batches'] = this.batches;
+      json[r'seatPlans'] = this.seatPlans;
+      json[r'admins'] = this.admins;
     return json;
   }
 
@@ -70,23 +67,17 @@ class InstitutionDetail {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "InstitutionDetail[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "InstitutionDetail[$key]" is missing from JSON.');
         });
-        assert(json[r'institution'] != null,
-            'Required key "InstitutionDetail[institution]" has a null value in JSON.');
-        assert(json[r'batches'] != null,
-            'Required key "InstitutionDetail[batches]" has a null value in JSON.');
-        assert(json[r'seatPlans'] != null,
-            'Required key "InstitutionDetail[seatPlans]" has a null value in JSON.');
-        assert(json[r'admins'] != null,
-            'Required key "InstitutionDetail[admins]" has a null value in JSON.');
+        assert(json[r'institution'] != null, 'Required key "InstitutionDetail[institution]" has a null value in JSON.');
+        assert(json[r'batches'] != null, 'Required key "InstitutionDetail[batches]" has a null value in JSON.');
+        assert(json[r'seatPlans'] != null, 'Required key "InstitutionDetail[seatPlans]" has a null value in JSON.');
+        assert(json[r'admins'] != null, 'Required key "InstitutionDetail[admins]" has a null value in JSON.');
         return true;
       }());
 
       return InstitutionDetail(
-        institution:
-            InstitutionDetailInstitution.fromJson(json[r'institution'])!,
+        institution: InstitutionDetailInstitution.fromJson(json[r'institution'])!,
         batches: InstituteBatch.listFromJson(json[r'batches']),
         seatPlans: SeatPlanRow.listFromJson(json[r'seatPlans']),
         admins: InstitutionAdminRow.listFromJson(json[r'admins']),
@@ -95,10 +86,7 @@ class InstitutionDetail {
     return null;
   }
 
-  static List<InstitutionDetail> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<InstitutionDetail> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <InstitutionDetail>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -126,19 +114,13 @@ class InstitutionDetail {
   }
 
   // maps a json object with a list of InstitutionDetail-objects as value to a dart map
-  static Map<String, List<InstitutionDetail>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<InstitutionDetail>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<InstitutionDetail>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InstitutionDetail.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = InstitutionDetail.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -152,3 +134,4 @@ class InstitutionDetail {
     'admins',
   };
 }
+

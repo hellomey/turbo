@@ -28,32 +28,29 @@ class PaperQuestionIngestResult {
   List<String> refused;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PaperQuestionIngestResult &&
-          other.created == created &&
-          other.updated == updated &&
-          other.unchanged == unchanged &&
-          _deepEquality.equals(other.refused, refused);
+  bool operator ==(Object other) => identical(this, other) || other is PaperQuestionIngestResult &&
+    other.created == created &&
+    other.updated == updated &&
+    other.unchanged == unchanged &&
+    _deepEquality.equals(other.refused, refused);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (created.hashCode) +
-      (updated.hashCode) +
-      (unchanged.hashCode) +
-      (refused.hashCode);
+    // ignore: unnecessary_parenthesis
+    (created.hashCode) +
+    (updated.hashCode) +
+    (unchanged.hashCode) +
+    (refused.hashCode);
 
   @override
-  String toString() =>
-      'PaperQuestionIngestResult[created=$created, updated=$updated, unchanged=$unchanged, refused=$refused]';
+  String toString() => 'PaperQuestionIngestResult[created=$created, updated=$updated, unchanged=$unchanged, refused=$refused]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'created'] = this.created;
-    json[r'updated'] = this.updated;
-    json[r'unchanged'] = this.unchanged;
-    json[r'refused'] = this.refused;
+      json[r'created'] = this.created;
+      json[r'updated'] = this.updated;
+      json[r'unchanged'] = this.unchanged;
+      json[r'refused'] = this.refused;
     return json;
   }
 
@@ -70,17 +67,12 @@ class PaperQuestionIngestResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PaperQuestionIngestResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PaperQuestionIngestResult[$key]" is missing from JSON.');
         });
-        assert(json[r'created'] != null,
-            'Required key "PaperQuestionIngestResult[created]" has a null value in JSON.');
-        assert(json[r'updated'] != null,
-            'Required key "PaperQuestionIngestResult[updated]" has a null value in JSON.');
-        assert(json[r'unchanged'] != null,
-            'Required key "PaperQuestionIngestResult[unchanged]" has a null value in JSON.');
-        assert(json[r'refused'] != null,
-            'Required key "PaperQuestionIngestResult[refused]" has a null value in JSON.');
+        assert(json[r'created'] != null, 'Required key "PaperQuestionIngestResult[created]" has a null value in JSON.');
+        assert(json[r'updated'] != null, 'Required key "PaperQuestionIngestResult[updated]" has a null value in JSON.');
+        assert(json[r'unchanged'] != null, 'Required key "PaperQuestionIngestResult[unchanged]" has a null value in JSON.');
+        assert(json[r'refused'] != null, 'Required key "PaperQuestionIngestResult[refused]" has a null value in JSON.');
         return true;
       }());
 
@@ -89,19 +81,14 @@ class PaperQuestionIngestResult {
         updated: mapValueOfType<int>(json, r'updated')!,
         unchanged: mapValueOfType<int>(json, r'unchanged')!,
         refused: json[r'refused'] is Iterable
-            ? (json[r'refused'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'refused'] as Iterable).cast<String>().toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<PaperQuestionIngestResult> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PaperQuestionIngestResult> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PaperQuestionIngestResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -129,19 +116,13 @@ class PaperQuestionIngestResult {
   }
 
   // maps a json object with a list of PaperQuestionIngestResult-objects as value to a dart map
-  static Map<String, List<PaperQuestionIngestResult>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PaperQuestionIngestResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PaperQuestionIngestResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PaperQuestionIngestResult.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PaperQuestionIngestResult.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -155,3 +136,4 @@ class PaperQuestionIngestResult {
     'refused',
   };
 }
+

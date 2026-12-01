@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class ReviewKind {
   /// Instantiate a new enum with the provided [value].
   const ReviewKind._(this.value);
@@ -31,13 +32,9 @@ class ReviewKind {
     lesson,
   ];
 
-  static ReviewKind? fromJson(dynamic value) =>
-      ReviewKindTypeTransformer().decode(value);
+  static ReviewKind? fromJson(dynamic value) => ReviewKindTypeTransformer().decode(value);
 
-  static List<ReviewKind> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ReviewKind> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ReviewKind>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -54,8 +51,7 @@ class ReviewKind {
 /// Transformation class that can [encode] an instance of [ReviewKind] to String,
 /// and [decode] dynamic data back to [ReviewKind].
 class ReviewKindTypeTransformer {
-  factory ReviewKindTypeTransformer() =>
-      _instance ??= const ReviewKindTypeTransformer._();
+  factory ReviewKindTypeTransformer() => _instance ??= const ReviewKindTypeTransformer._();
 
   const ReviewKindTypeTransformer._();
 
@@ -72,10 +68,8 @@ class ReviewKindTypeTransformer {
   ReviewKind? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'question':
-          return ReviewKind.question;
-        case r'lesson':
-          return ReviewKind.lesson;
+        case r'question': return ReviewKind.question;
+        case r'lesson': return ReviewKind.lesson;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -88,3 +82,4 @@ class ReviewKindTypeTransformer {
   /// Singleton [ReviewKindTypeTransformer] instance.
   static ReviewKindTypeTransformer? _instance;
 }
+

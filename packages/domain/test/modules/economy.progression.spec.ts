@@ -1,6 +1,6 @@
 // BOLT-0113: XP table, level curve and trophy catalogue (pure rules).
 import { describe, expect, it } from "vitest";
-import { CHECK_IN_REWARD, TROPHIES, XP_RULES, istWeekRange, levelFor } from "../../src/modules/economy/index.js";
+import { CHECK_IN_REWARD, XP_RULES, istWeekRange, levelFor } from "../../src/modules/economy/index.js";
 
 describe("level curve: each level needs 100 XP more than the one before", () => {
   it.each([
@@ -26,10 +26,6 @@ describe("XP table", () => {
     expect(CHECK_IN_REWARD).toEqual({ xp: 5, points: 10 });
   });
 
-  it("every trophy has a title", () => {
-    expect(TROPHIES.map((t) => t.code)).toEqual(["first_lamp", "first_gold", "subject_lit", "first_mock", "five_study_days", "expo_challenge", "first_referral"]);
-    for (const t of TROPHIES) expect(t.title.length).toBeGreaterThan(0);
-  });
 });
 
 describe("IST week", () => {

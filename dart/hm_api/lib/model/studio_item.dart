@@ -37,45 +37,42 @@ class StudioItem {
   DateTime updatedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StudioItem &&
-          other.id == id &&
-          other.kind == kind &&
-          other.title == title &&
-          other.topicId == topicId &&
-          other.status == status &&
-          other.reviewNote == reviewNote &&
-          other.updatedAt == updatedAt;
+  bool operator ==(Object other) => identical(this, other) || other is StudioItem &&
+    other.id == id &&
+    other.kind == kind &&
+    other.title == title &&
+    other.topicId == topicId &&
+    other.status == status &&
+    other.reviewNote == reviewNote &&
+    other.updatedAt == updatedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (kind.hashCode) +
-      (title.hashCode) +
-      (topicId.hashCode) +
-      (status.hashCode) +
-      (reviewNote == null ? 0 : reviewNote!.hashCode) +
-      (updatedAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (kind.hashCode) +
+    (title.hashCode) +
+    (topicId.hashCode) +
+    (status.hashCode) +
+    (reviewNote == null ? 0 : reviewNote!.hashCode) +
+    (updatedAt.hashCode);
 
   @override
-  String toString() =>
-      'StudioItem[id=$id, kind=$kind, title=$title, topicId=$topicId, status=$status, reviewNote=$reviewNote, updatedAt=$updatedAt]';
+  String toString() => 'StudioItem[id=$id, kind=$kind, title=$title, topicId=$topicId, status=$status, reviewNote=$reviewNote, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'kind'] = this.kind;
-    json[r'title'] = this.title;
-    json[r'topicId'] = this.topicId;
-    json[r'status'] = this.status;
+      json[r'id'] = this.id;
+      json[r'kind'] = this.kind;
+      json[r'title'] = this.title;
+      json[r'topicId'] = this.topicId;
+      json[r'status'] = this.status;
     if (this.reviewNote != null) {
       json[r'reviewNote'] = this.reviewNote;
     } else {
       json[r'reviewNote'] = null;
     }
-    json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
+      json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -92,21 +89,14 @@ class StudioItem {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "StudioItem[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "StudioItem[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "StudioItem[id]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "StudioItem[kind]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "StudioItem[title]" has a null value in JSON.');
-        assert(json[r'topicId'] != null,
-            'Required key "StudioItem[topicId]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "StudioItem[status]" has a null value in JSON.');
-        assert(json[r'updatedAt'] != null,
-            'Required key "StudioItem[updatedAt]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "StudioItem[id]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "StudioItem[kind]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "StudioItem[title]" has a null value in JSON.');
+        assert(json[r'topicId'] != null, 'Required key "StudioItem[topicId]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "StudioItem[status]" has a null value in JSON.');
+        assert(json[r'updatedAt'] != null, 'Required key "StudioItem[updatedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -123,10 +113,7 @@ class StudioItem {
     return null;
   }
 
-  static List<StudioItem> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StudioItem> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StudioItem>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -154,19 +141,13 @@ class StudioItem {
   }
 
   // maps a json object with a list of StudioItem-objects as value to a dart map
-  static Map<String, List<StudioItem>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<StudioItem>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<StudioItem>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StudioItem.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = StudioItem.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -183,3 +164,4 @@ class StudioItem {
     'updatedAt',
   };
 }
+

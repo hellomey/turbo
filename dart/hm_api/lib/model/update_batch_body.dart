@@ -37,23 +37,20 @@ class UpdateBatchBody {
   bool? archived;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is UpdateBatchBody &&
-          other.name == name &&
-          other.examDate == examDate &&
-          other.archived == archived;
+  bool operator ==(Object other) => identical(this, other) || other is UpdateBatchBody &&
+    other.name == name &&
+    other.examDate == examDate &&
+    other.archived == archived;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (name == null ? 0 : name!.hashCode) +
-      (examDate == null ? 0 : examDate!.hashCode) +
-      (archived == null ? 0 : archived!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (name == null ? 0 : name!.hashCode) +
+    (examDate == null ? 0 : examDate!.hashCode) +
+    (archived == null ? 0 : archived!.hashCode);
 
   @override
-  String toString() =>
-      'UpdateBatchBody[name=$name, examDate=$examDate, archived=$archived]';
+  String toString() => 'UpdateBatchBody[name=$name, examDate=$examDate, archived=$archived]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -88,8 +85,7 @@ class UpdateBatchBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "UpdateBatchBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "UpdateBatchBody[$key]" is missing from JSON.');
         });
         return true;
       }());
@@ -103,10 +99,7 @@ class UpdateBatchBody {
     return null;
   }
 
-  static List<UpdateBatchBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<UpdateBatchBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <UpdateBatchBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -134,24 +127,20 @@ class UpdateBatchBody {
   }
 
   // maps a json object with a list of UpdateBatchBody-objects as value to a dart map
-  static Map<String, List<UpdateBatchBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<UpdateBatchBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<UpdateBatchBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = UpdateBatchBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = UpdateBatchBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
   }
 
   /// The list of required keys that must be present in a JSON.
-  static const requiredKeys = <String>{};
+  static const requiredKeys = <String>{
+  };
 }
+

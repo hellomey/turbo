@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
+
 class BillingApi {
-  BillingApi([ApiClient? apiClient])
-      : apiClient = apiClient ?? defaultApiClient;
+  BillingApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
   final ApiClient apiClient;
 
@@ -25,13 +25,10 @@ class BillingApi {
   /// * [String] id (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> cancelSubscriptionWithHttpInfo(
-    String id,
-    String idempotencyKey,
-  ) async {
+  Future<Response> cancelSubscriptionWithHttpInfo(String id, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/billing/subscriptions/{id}/cancel'.replaceAll('{id}', id);
+    final path = r'/v1/billing/subscriptions/{id}/cancel'
+      .replaceAll('{id}', id);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -43,6 +40,7 @@ class BillingApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -62,26 +60,17 @@ class BillingApi {
   /// * [String] id (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<MySubscription?> cancelSubscription(
-    String id,
-    String idempotencyKey,
-  ) async {
-    final response = await cancelSubscriptionWithHttpInfo(
-      id,
-      idempotencyKey,
-    );
+  Future<MySubscription?> cancelSubscription(String id, String idempotencyKey,) async {
+    final response = await cancelSubscriptionWithHttpInfo(id, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'MySubscription',
-      ) as MySubscription;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MySubscription',) as MySubscription;
+    
     }
     return null;
   }
@@ -97,14 +86,10 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SeatPlanCheckoutBody] seatPlanCheckoutBody:
-  Future<Response> checkoutSeatPlanWithHttpInfo(
-    String institutionId,
-    String idempotencyKey, {
-    SeatPlanCheckoutBody? seatPlanCheckoutBody,
-  }) async {
+  Future<Response> checkoutSeatPlanWithHttpInfo(String institutionId, String idempotencyKey, { SeatPlanCheckoutBody? seatPlanCheckoutBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/institutes/{institutionId}/seat-plans/checkout'
-        .replaceAll('{institutionId}', institutionId);
+      .replaceAll('{institutionId}', institutionId);
 
     // ignore: prefer_final_locals
     Object? postBody = seatPlanCheckoutBody;
@@ -117,6 +102,7 @@ class BillingApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -137,28 +123,17 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SeatPlanCheckoutBody] seatPlanCheckoutBody:
-  Future<SeatPlanCheckout?> checkoutSeatPlan(
-    String institutionId,
-    String idempotencyKey, {
-    SeatPlanCheckoutBody? seatPlanCheckoutBody,
-  }) async {
-    final response = await checkoutSeatPlanWithHttpInfo(
-      institutionId,
-      idempotencyKey,
-      seatPlanCheckoutBody: seatPlanCheckoutBody,
-    );
+  Future<SeatPlanCheckout?> checkoutSeatPlan(String institutionId, String idempotencyKey, { SeatPlanCheckoutBody? seatPlanCheckoutBody, }) async {
+    final response = await checkoutSeatPlanWithHttpInfo(institutionId, idempotencyKey,  seatPlanCheckoutBody: seatPlanCheckoutBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SeatPlanCheckout',
-      ) as SeatPlanCheckout;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeatPlanCheckout',) as SeatPlanCheckout;
+    
     }
     return null;
   }
@@ -172,12 +147,10 @@ class BillingApi {
   /// * [String] id (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> createInvoiceLinkWithHttpInfo(
-    String id,
-    String idempotencyKey,
-  ) async {
+  Future<Response> createInvoiceLinkWithHttpInfo(String id, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/me/invoices/{id}/link'.replaceAll('{id}', id);
+    final path = r'/v1/me/invoices/{id}/link'
+      .replaceAll('{id}', id);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -189,6 +162,7 @@ class BillingApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -208,26 +182,17 @@ class BillingApi {
   /// * [String] id (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<InvoiceLink?> createInvoiceLink(
-    String id,
-    String idempotencyKey,
-  ) async {
-    final response = await createInvoiceLinkWithHttpInfo(
-      id,
-      idempotencyKey,
-    );
+  Future<InvoiceLink?> createInvoiceLink(String id, String idempotencyKey,) async {
+    final response = await createInvoiceLinkWithHttpInfo(id, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InvoiceLink',
-      ) as InvoiceLink;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InvoiceLink',) as InvoiceLink;
+    
     }
     return null;
   }
@@ -241,10 +206,7 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateOrderBody] createOrderBody:
-  Future<Response> createOrderWithHttpInfo(
-    String idempotencyKey, {
-    CreateOrderBody? createOrderBody,
-  }) async {
+  Future<Response> createOrderWithHttpInfo(String idempotencyKey, { CreateOrderBody? createOrderBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/billing/orders';
 
@@ -259,6 +221,7 @@ class BillingApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -277,26 +240,17 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateOrderBody] createOrderBody:
-  Future<CheckoutOrder?> createOrder(
-    String idempotencyKey, {
-    CreateOrderBody? createOrderBody,
-  }) async {
-    final response = await createOrderWithHttpInfo(
-      idempotencyKey,
-      createOrderBody: createOrderBody,
-    );
+  Future<CheckoutOrder?> createOrder(String idempotencyKey, { CreateOrderBody? createOrderBody, }) async {
+    final response = await createOrderWithHttpInfo(idempotencyKey,  createOrderBody: createOrderBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'CheckoutOrder',
-      ) as CheckoutOrder;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CheckoutOrder',) as CheckoutOrder;
+    
     }
     return null;
   }
@@ -310,10 +264,7 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateSubscriptionBody] createSubscriptionBody:
-  Future<Response> createSubscriptionWithHttpInfo(
-    String idempotencyKey, {
-    CreateSubscriptionBody? createSubscriptionBody,
-  }) async {
+  Future<Response> createSubscriptionWithHttpInfo(String idempotencyKey, { CreateSubscriptionBody? createSubscriptionBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/billing/subscriptions';
 
@@ -327,6 +278,7 @@ class BillingApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -346,26 +298,17 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CreateSubscriptionBody] createSubscriptionBody:
-  Future<SubscriptionCheckout?> createSubscription(
-    String idempotencyKey, {
-    CreateSubscriptionBody? createSubscriptionBody,
-  }) async {
-    final response = await createSubscriptionWithHttpInfo(
-      idempotencyKey,
-      createSubscriptionBody: createSubscriptionBody,
-    );
+  Future<SubscriptionCheckout?> createSubscription(String idempotencyKey, { CreateSubscriptionBody? createSubscriptionBody, }) async {
+    final response = await createSubscriptionWithHttpInfo(idempotencyKey,  createSubscriptionBody: createSubscriptionBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SubscriptionCheckout',
-      ) as SubscriptionCheckout;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SubscriptionCheckout',) as SubscriptionCheckout;
+    
     }
     return null;
   }
@@ -377,11 +320,10 @@ class BillingApi {
   /// Parameters:
   ///
   /// * [String] id (required):
-  Future<Response> getMyInvoiceWithHttpInfo(
-    String id,
-  ) async {
+  Future<Response> getMyInvoiceWithHttpInfo(String id,) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/me/invoices/{id}'.replaceAll('{id}', id);
+    final path = r'/v1/me/invoices/{id}'
+      .replaceAll('{id}', id);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -391,6 +333,7 @@ class BillingApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -408,24 +351,17 @@ class BillingApi {
   /// Parameters:
   ///
   /// * [String] id (required):
-  Future<InvoiceView?> getMyInvoice(
-    String id,
-  ) async {
-    final response = await getMyInvoiceWithHttpInfo(
-      id,
-    );
+  Future<InvoiceView?> getMyInvoice(String id,) async {
+    final response = await getMyInvoiceWithHttpInfo(id,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InvoiceView',
-      ) as InvoiceView;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InvoiceView',) as InvoiceView;
+    
     }
     return null;
   }
@@ -445,6 +381,7 @@ class BillingApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -466,12 +403,9 @@ class BillingApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'MySubscription',
-      ) as MySubscription;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MySubscription',) as MySubscription;
+    
     }
     return null;
   }
@@ -491,6 +425,7 @@ class BillingApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -512,12 +447,9 @@ class BillingApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskPaymentList',
-      ) as DeskPaymentList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaymentList',) as DeskPaymentList;
+    
     }
     return null;
   }
@@ -537,6 +469,7 @@ class BillingApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -558,12 +491,9 @@ class BillingApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskProductList',
-      ) as DeskProductList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskProductList',) as DeskProductList;
+    
     }
     return null;
   }
@@ -583,6 +513,7 @@ class BillingApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -604,12 +535,9 @@ class BillingApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'InvoiceList',
-      ) as InvoiceList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InvoiceList',) as InvoiceList;
+    
     }
     return null;
   }
@@ -629,6 +557,7 @@ class BillingApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -650,12 +579,9 @@ class BillingApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ProductList',
-      ) as ProductList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ProductList',) as ProductList;
+    
     }
     return null;
   }
@@ -669,10 +595,7 @@ class BillingApi {
   /// * [String] xRazorpaySignature (required):
   ///
   /// * [Map<String, Object>] requestBody:
-  Future<Response> razorpayWebhookWithHttpInfo(
-    String xRazorpaySignature, {
-    Map<String, Object>? requestBody,
-  }) async {
+  Future<Response> razorpayWebhookWithHttpInfo(String xRazorpaySignature, { Map<String, Object>? requestBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/webhooks/razorpay';
 
@@ -683,10 +606,10 @@ class BillingApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-    headerParams[r'x-razorpay-signature'] =
-        parameterToString(xRazorpaySignature);
+    headerParams[r'x-razorpay-signature'] = parameterToString(xRazorpaySignature);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -706,26 +629,17 @@ class BillingApi {
   /// * [String] xRazorpaySignature (required):
   ///
   /// * [Map<String, Object>] requestBody:
-  Future<RazorpayWebhookAck?> razorpayWebhook(
-    String xRazorpaySignature, {
-    Map<String, Object>? requestBody,
-  }) async {
-    final response = await razorpayWebhookWithHttpInfo(
-      xRazorpaySignature,
-      requestBody: requestBody,
-    );
+  Future<RazorpayWebhookAck?> razorpayWebhook(String xRazorpaySignature, { Map<String, Object>? requestBody, }) async {
+    final response = await razorpayWebhookWithHttpInfo(xRazorpaySignature,  requestBody: requestBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'RazorpayWebhookAck',
-      ) as RazorpayWebhookAck;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RazorpayWebhookAck',) as RazorpayWebhookAck;
+    
     }
     return null;
   }
@@ -741,14 +655,10 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateProductBody] updateProductBody:
-  Future<Response> updateDeskProductWithHttpInfo(
-    String productId,
-    String idempotencyKey, {
-    UpdateProductBody? updateProductBody,
-  }) async {
+  Future<Response> updateDeskProductWithHttpInfo(String productId, String idempotencyKey, { UpdateProductBody? updateProductBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/billing/products/{productId}'
-        .replaceAll('{productId}', productId);
+      .replaceAll('{productId}', productId);
 
     // ignore: prefer_final_locals
     Object? postBody = updateProductBody;
@@ -761,6 +671,7 @@ class BillingApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -781,28 +692,17 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateProductBody] updateProductBody:
-  Future<DeskProduct?> updateDeskProduct(
-    String productId,
-    String idempotencyKey, {
-    UpdateProductBody? updateProductBody,
-  }) async {
-    final response = await updateDeskProductWithHttpInfo(
-      productId,
-      idempotencyKey,
-      updateProductBody: updateProductBody,
-    );
+  Future<DeskProduct?> updateDeskProduct(String productId, String idempotencyKey, { UpdateProductBody? updateProductBody, }) async {
+    final response = await updateDeskProductWithHttpInfo(productId, idempotencyKey,  updateProductBody: updateProductBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskProduct',
-      ) as DeskProduct;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskProduct',) as DeskProduct;
+    
     }
     return null;
   }
@@ -818,14 +718,10 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [VerifyPaymentBody] verifyPaymentBody:
-  Future<Response> verifyPaymentWithHttpInfo(
-    String orderId,
-    String idempotencyKey, {
-    VerifyPaymentBody? verifyPaymentBody,
-  }) async {
+  Future<Response> verifyPaymentWithHttpInfo(String orderId, String idempotencyKey, { VerifyPaymentBody? verifyPaymentBody, }) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/billing/orders/{orderId}/verify'.replaceAll('{orderId}', orderId);
+    final path = r'/v1/billing/orders/{orderId}/verify'
+      .replaceAll('{orderId}', orderId);
 
     // ignore: prefer_final_locals
     Object? postBody = verifyPaymentBody;
@@ -837,6 +733,7 @@ class BillingApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -858,28 +755,17 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [VerifyPaymentBody] verifyPaymentBody:
-  Future<VerifyResult?> verifyPayment(
-    String orderId,
-    String idempotencyKey, {
-    VerifyPaymentBody? verifyPaymentBody,
-  }) async {
-    final response = await verifyPaymentWithHttpInfo(
-      orderId,
-      idempotencyKey,
-      verifyPaymentBody: verifyPaymentBody,
-    );
+  Future<VerifyResult?> verifyPayment(String orderId, String idempotencyKey, { VerifyPaymentBody? verifyPaymentBody, }) async {
+    final response = await verifyPaymentWithHttpInfo(orderId, idempotencyKey,  verifyPaymentBody: verifyPaymentBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'VerifyResult',
-      ) as VerifyResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'VerifyResult',) as VerifyResult;
+    
     }
     return null;
   }
@@ -895,14 +781,10 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [VerifyPaymentBody] verifyPaymentBody:
-  Future<Response> verifySubscriptionWithHttpInfo(
-    String id,
-    String idempotencyKey, {
-    VerifyPaymentBody? verifyPaymentBody,
-  }) async {
+  Future<Response> verifySubscriptionWithHttpInfo(String id, String idempotencyKey, { VerifyPaymentBody? verifyPaymentBody, }) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/billing/subscriptions/{id}/verify'.replaceAll('{id}', id);
+    final path = r'/v1/billing/subscriptions/{id}/verify'
+      .replaceAll('{id}', id);
 
     // ignore: prefer_final_locals
     Object? postBody = verifyPaymentBody;
@@ -914,6 +796,7 @@ class BillingApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -935,28 +818,17 @@ class BillingApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [VerifyPaymentBody] verifyPaymentBody:
-  Future<SubscriptionVerifyResult?> verifySubscription(
-    String id,
-    String idempotencyKey, {
-    VerifyPaymentBody? verifyPaymentBody,
-  }) async {
-    final response = await verifySubscriptionWithHttpInfo(
-      id,
-      idempotencyKey,
-      verifyPaymentBody: verifyPaymentBody,
-    );
+  Future<SubscriptionVerifyResult?> verifySubscription(String id, String idempotencyKey, { VerifyPaymentBody? verifyPaymentBody, }) async {
+    final response = await verifySubscriptionWithHttpInfo(id, idempotencyKey,  verifyPaymentBody: verifyPaymentBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SubscriptionVerifyResult',
-      ) as SubscriptionVerifyResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SubscriptionVerifyResult',) as SubscriptionVerifyResult;
+    
     }
     return null;
   }
@@ -968,11 +840,10 @@ class BillingApi {
   /// Parameters:
   ///
   /// * [String] token (required):
-  Future<Response> viewInvoiceDocumentWithHttpInfo(
-    String token,
-  ) async {
+  Future<Response> viewInvoiceDocumentWithHttpInfo(String token,) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/invoices/doc/{token}'.replaceAll('{token}', token);
+    final path = r'/v1/invoices/doc/{token}'
+      .replaceAll('{token}', token);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -982,6 +853,7 @@ class BillingApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -999,24 +871,17 @@ class BillingApi {
   /// Parameters:
   ///
   /// * [String] token (required):
-  Future<String?> viewInvoiceDocument(
-    String token,
-  ) async {
-    final response = await viewInvoiceDocumentWithHttpInfo(
-      token,
-    );
+  Future<String?> viewInvoiceDocument(String token,) async {
+    final response = await viewInvoiceDocumentWithHttpInfo(token,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'String',
-      ) as String;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'String',) as String;
+    
     }
     return null;
   }

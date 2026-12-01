@@ -46,49 +46,46 @@ class InstitutionDetailInstitution {
   String? contactPhone;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is InstitutionDetailInstitution &&
-          other.id == id &&
-          other.name == name &&
-          other.type == type &&
-          other.status == status &&
-          other.contactName == contactName &&
-          other.contactEmail == contactEmail &&
-          other.batches == batches &&
-          other.seatsTotal == seatsTotal &&
-          other.seatsUsed == seatsUsed &&
-          other.contactPhone == contactPhone;
+  bool operator ==(Object other) => identical(this, other) || other is InstitutionDetailInstitution &&
+    other.id == id &&
+    other.name == name &&
+    other.type == type &&
+    other.status == status &&
+    other.contactName == contactName &&
+    other.contactEmail == contactEmail &&
+    other.batches == batches &&
+    other.seatsTotal == seatsTotal &&
+    other.seatsUsed == seatsUsed &&
+    other.contactPhone == contactPhone;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (name.hashCode) +
-      (type.hashCode) +
-      (status.hashCode) +
-      (contactName.hashCode) +
-      (contactEmail.hashCode) +
-      (batches.hashCode) +
-      (seatsTotal.hashCode) +
-      (seatsUsed.hashCode) +
-      (contactPhone == null ? 0 : contactPhone!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (name.hashCode) +
+    (type.hashCode) +
+    (status.hashCode) +
+    (contactName.hashCode) +
+    (contactEmail.hashCode) +
+    (batches.hashCode) +
+    (seatsTotal.hashCode) +
+    (seatsUsed.hashCode) +
+    (contactPhone == null ? 0 : contactPhone!.hashCode);
 
   @override
-  String toString() =>
-      'InstitutionDetailInstitution[id=$id, name=$name, type=$type, status=$status, contactName=$contactName, contactEmail=$contactEmail, batches=$batches, seatsTotal=$seatsTotal, seatsUsed=$seatsUsed, contactPhone=$contactPhone]';
+  String toString() => 'InstitutionDetailInstitution[id=$id, name=$name, type=$type, status=$status, contactName=$contactName, contactEmail=$contactEmail, batches=$batches, seatsTotal=$seatsTotal, seatsUsed=$seatsUsed, contactPhone=$contactPhone]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'name'] = this.name;
-    json[r'type'] = this.type;
-    json[r'status'] = this.status;
-    json[r'contactName'] = this.contactName;
-    json[r'contactEmail'] = this.contactEmail;
-    json[r'batches'] = this.batches;
-    json[r'seatsTotal'] = this.seatsTotal;
-    json[r'seatsUsed'] = this.seatsUsed;
+      json[r'id'] = this.id;
+      json[r'name'] = this.name;
+      json[r'type'] = this.type;
+      json[r'status'] = this.status;
+      json[r'contactName'] = this.contactName;
+      json[r'contactEmail'] = this.contactEmail;
+      json[r'batches'] = this.batches;
+      json[r'seatsTotal'] = this.seatsTotal;
+      json[r'seatsUsed'] = this.seatsUsed;
     if (this.contactPhone != null) {
       json[r'contactPhone'] = this.contactPhone;
     } else {
@@ -110,27 +107,17 @@ class InstitutionDetailInstitution {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "InstitutionDetailInstitution[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "InstitutionDetailInstitution[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "InstitutionDetailInstitution[id]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "InstitutionDetailInstitution[name]" has a null value in JSON.');
-        assert(json[r'type'] != null,
-            'Required key "InstitutionDetailInstitution[type]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "InstitutionDetailInstitution[status]" has a null value in JSON.');
-        assert(json[r'contactName'] != null,
-            'Required key "InstitutionDetailInstitution[contactName]" has a null value in JSON.');
-        assert(json[r'contactEmail'] != null,
-            'Required key "InstitutionDetailInstitution[contactEmail]" has a null value in JSON.');
-        assert(json[r'batches'] != null,
-            'Required key "InstitutionDetailInstitution[batches]" has a null value in JSON.');
-        assert(json[r'seatsTotal'] != null,
-            'Required key "InstitutionDetailInstitution[seatsTotal]" has a null value in JSON.');
-        assert(json[r'seatsUsed'] != null,
-            'Required key "InstitutionDetailInstitution[seatsUsed]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "InstitutionDetailInstitution[id]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "InstitutionDetailInstitution[name]" has a null value in JSON.');
+        assert(json[r'type'] != null, 'Required key "InstitutionDetailInstitution[type]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "InstitutionDetailInstitution[status]" has a null value in JSON.');
+        assert(json[r'contactName'] != null, 'Required key "InstitutionDetailInstitution[contactName]" has a null value in JSON.');
+        assert(json[r'contactEmail'] != null, 'Required key "InstitutionDetailInstitution[contactEmail]" has a null value in JSON.');
+        assert(json[r'batches'] != null, 'Required key "InstitutionDetailInstitution[batches]" has a null value in JSON.');
+        assert(json[r'seatsTotal'] != null, 'Required key "InstitutionDetailInstitution[seatsTotal]" has a null value in JSON.');
+        assert(json[r'seatsUsed'] != null, 'Required key "InstitutionDetailInstitution[seatsUsed]" has a null value in JSON.');
         return true;
       }());
 
@@ -150,10 +137,7 @@ class InstitutionDetailInstitution {
     return null;
   }
 
-  static List<InstitutionDetailInstitution> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<InstitutionDetailInstitution> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <InstitutionDetailInstitution>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -181,19 +165,13 @@ class InstitutionDetailInstitution {
   }
 
   // maps a json object with a list of InstitutionDetailInstitution-objects as value to a dart map
-  static Map<String, List<InstitutionDetailInstitution>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<InstitutionDetailInstitution>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<InstitutionDetailInstitution>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InstitutionDetailInstitution.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = InstitutionDetailInstitution.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -213,3 +191,4 @@ class InstitutionDetailInstitution {
     'contactPhone',
   };
 }
+

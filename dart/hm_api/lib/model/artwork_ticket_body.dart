@@ -19,20 +19,20 @@ class ArtworkTicketBody {
   String key;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other is ArtworkTicketBody && other.key == key;
+  bool operator ==(Object other) => identical(this, other) || other is ArtworkTicketBody &&
+    other.key == key;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (key.hashCode);
+    // ignore: unnecessary_parenthesis
+    (key.hashCode);
 
   @override
   String toString() => 'ArtworkTicketBody[key=$key]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'key'] = this.key;
+      json[r'key'] = this.key;
     return json;
   }
 
@@ -49,11 +49,9 @@ class ArtworkTicketBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ArtworkTicketBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ArtworkTicketBody[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null,
-            'Required key "ArtworkTicketBody[key]" has a null value in JSON.');
+        assert(json[r'key'] != null, 'Required key "ArtworkTicketBody[key]" has a null value in JSON.');
         return true;
       }());
 
@@ -64,10 +62,7 @@ class ArtworkTicketBody {
     return null;
   }
 
-  static List<ArtworkTicketBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ArtworkTicketBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ArtworkTicketBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -95,19 +90,13 @@ class ArtworkTicketBody {
   }
 
   // maps a json object with a list of ArtworkTicketBody-objects as value to a dart map
-  static Map<String, List<ArtworkTicketBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ArtworkTicketBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ArtworkTicketBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ArtworkTicketBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ArtworkTicketBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -118,3 +107,4 @@ class ArtworkTicketBody {
     'key',
   };
 }
+

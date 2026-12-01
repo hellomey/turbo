@@ -25,27 +25,26 @@ class StickerCodeLookupPost {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StickerCodeLookupPost &&
-          other.displayName == displayName &&
-          other.body == body &&
-          other.createdAt == createdAt;
+  bool operator ==(Object other) => identical(this, other) || other is StickerCodeLookupPost &&
+    other.displayName == displayName &&
+    other.body == body &&
+    other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (displayName.hashCode) + (body.hashCode) + (createdAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (displayName.hashCode) +
+    (body.hashCode) +
+    (createdAt.hashCode);
 
   @override
-  String toString() =>
-      'StickerCodeLookupPost[displayName=$displayName, body=$body, createdAt=$createdAt]';
+  String toString() => 'StickerCodeLookupPost[displayName=$displayName, body=$body, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'displayName'] = this.displayName;
-    json[r'body'] = this.body;
-    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'displayName'] = this.displayName;
+      json[r'body'] = this.body;
+      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -62,15 +61,11 @@ class StickerCodeLookupPost {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "StickerCodeLookupPost[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "StickerCodeLookupPost[$key]" is missing from JSON.');
         });
-        assert(json[r'displayName'] != null,
-            'Required key "StickerCodeLookupPost[displayName]" has a null value in JSON.');
-        assert(json[r'body'] != null,
-            'Required key "StickerCodeLookupPost[body]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null,
-            'Required key "StickerCodeLookupPost[createdAt]" has a null value in JSON.');
+        assert(json[r'displayName'] != null, 'Required key "StickerCodeLookupPost[displayName]" has a null value in JSON.');
+        assert(json[r'body'] != null, 'Required key "StickerCodeLookupPost[body]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null, 'Required key "StickerCodeLookupPost[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -83,10 +78,7 @@ class StickerCodeLookupPost {
     return null;
   }
 
-  static List<StickerCodeLookupPost> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StickerCodeLookupPost> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StickerCodeLookupPost>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,19 +106,13 @@ class StickerCodeLookupPost {
   }
 
   // maps a json object with a list of StickerCodeLookupPost-objects as value to a dart map
-  static Map<String, List<StickerCodeLookupPost>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<StickerCodeLookupPost>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<StickerCodeLookupPost>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StickerCodeLookupPost.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = StickerCodeLookupPost.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -139,3 +125,4 @@ class StickerCodeLookupPost {
     'createdAt',
   };
 }
+

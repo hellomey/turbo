@@ -1088,6 +1088,22 @@ class HmApi {
   Future<Map<String, dynamic>> publicProfile(String userId) async =>
       _map(await _get('/v1/people/${Uri.encodeComponent(userId)}'));
 
+  /// `GET /v1/people/{userId}/followers` (contract `PersonPage`): newest first, 20 at a time.
+  Future<Map<String, dynamic>> listFollowers(String userId, {String? cursor}) async =>
+      _map(
+        await _get(
+          '/v1/people/${Uri.encodeComponent(userId)}/followers${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+        ),
+      );
+
+  /// `GET /v1/people/{userId}/following` (contract `PersonPage`).
+  Future<Map<String, dynamic>> listFollowing(String userId, {String? cursor}) async =>
+      _map(
+        await _get(
+          '/v1/people/${Uri.encodeComponent(userId)}/following${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+        ),
+      );
+
   /// `GET /v1/search` (contract `SearchResult`). [type]: all | people | posts.
   Future<Map<String, dynamic>> search(
     String q, {
@@ -1527,6 +1543,17 @@ class HmApi {
     ),
   );
 
+  /// `GET /v1/me/notices` (contract `NoticePage` JSON): the in-app inbox, newest first.
+  Future<Map<String, dynamic>> listMyNotices({String? cursor}) async => _map(
+    await _get(
+      '/v1/me/notices${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+    ),
+  );
+
+  /// `POST /v1/me/notices/read` (contract `NoticesRead` JSON).
+  Future<Map<String, dynamic>> markNoticesRead() async =>
+      _map(await _write('POST', '/v1/me/notices/read', null));
+
   /// `GET /v1/me/alert-settings` (contract `AlertSettings` JSON).
   Future<Map<String, dynamic>> getAlertSettings() async =>
       _map(await _get('/v1/me/alert-settings'));
@@ -1561,6 +1588,14 @@ class HmApi {
   /// `GET /v1/me/progress` (contract `MyProgress` JSON).
   Future<Map<String, dynamic>> getMyProgress() async =>
       _map(await _get('/v1/me/progress'));
+
+  /// `GET /v1/me/trophies` (contract `TrophyList` JSON): the catalogue with my real progress.
+  Future<Map<String, dynamic>> listMyTrophies() async =>
+      _map(await _get('/v1/me/trophies'));
+
+  /// `POST /v1/me/trophies/seen` (contract `TrophiesSeen` JSON): the unlock celebration was shown.
+  Future<Map<String, dynamic>> markTrophiesSeen() async =>
+      _map(await _write('POST', '/v1/me/trophies/seen', null));
 
   /// `POST /v1/me/check-in` (contract `CheckInResult` JSON). Once per IST day.
   Future<Map<String, dynamic>> checkIn() async =>

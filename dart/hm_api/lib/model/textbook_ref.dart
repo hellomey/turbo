@@ -31,31 +31,28 @@ class TextbookRef {
   String? url;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TextbookRef &&
-          other.book == book &&
-          other.classLevel == classLevel &&
-          other.chapter == chapter &&
-          other.pages == pages &&
-          other.url == url;
+  bool operator ==(Object other) => identical(this, other) || other is TextbookRef &&
+    other.book == book &&
+    other.classLevel == classLevel &&
+    other.chapter == chapter &&
+    other.pages == pages &&
+    other.url == url;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (book.hashCode) +
-      (classLevel == null ? 0 : classLevel!.hashCode) +
-      (chapter == null ? 0 : chapter!.hashCode) +
-      (pages == null ? 0 : pages!.hashCode) +
-      (url == null ? 0 : url!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (book.hashCode) +
+    (classLevel == null ? 0 : classLevel!.hashCode) +
+    (chapter == null ? 0 : chapter!.hashCode) +
+    (pages == null ? 0 : pages!.hashCode) +
+    (url == null ? 0 : url!.hashCode);
 
   @override
-  String toString() =>
-      'TextbookRef[book=$book, classLevel=$classLevel, chapter=$chapter, pages=$pages, url=$url]';
+  String toString() => 'TextbookRef[book=$book, classLevel=$classLevel, chapter=$chapter, pages=$pages, url=$url]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'book'] = this.book;
+      json[r'book'] = this.book;
     if (this.classLevel != null) {
       json[r'classLevel'] = this.classLevel;
     } else {
@@ -92,11 +89,9 @@ class TextbookRef {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "TextbookRef[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "TextbookRef[$key]" is missing from JSON.');
         });
-        assert(json[r'book'] != null,
-            'Required key "TextbookRef[book]" has a null value in JSON.');
+        assert(json[r'book'] != null, 'Required key "TextbookRef[book]" has a null value in JSON.');
         return true;
       }());
 
@@ -111,10 +106,7 @@ class TextbookRef {
     return null;
   }
 
-  static List<TextbookRef> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<TextbookRef> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <TextbookRef>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -142,19 +134,13 @@ class TextbookRef {
   }
 
   // maps a json object with a list of TextbookRef-objects as value to a dart map
-  static Map<String, List<TextbookRef>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<TextbookRef>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<TextbookRef>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = TextbookRef.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = TextbookRef.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -169,3 +155,4 @@ class TextbookRef {
     'url',
   };
 }
+

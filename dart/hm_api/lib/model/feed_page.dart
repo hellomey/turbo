@@ -25,33 +25,30 @@ class FeedPage {
   bool imageUploads;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is FeedPage &&
-          _deepEquality.equals(other.items, items) &&
-          other.nextCursor == nextCursor &&
-          other.imageUploads == imageUploads;
+  bool operator ==(Object other) => identical(this, other) || other is FeedPage &&
+    _deepEquality.equals(other.items, items) &&
+    other.nextCursor == nextCursor &&
+    other.imageUploads == imageUploads;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) +
-      (nextCursor == null ? 0 : nextCursor!.hashCode) +
-      (imageUploads.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (nextCursor == null ? 0 : nextCursor!.hashCode) +
+    (imageUploads.hashCode);
 
   @override
-  String toString() =>
-      'FeedPage[items=$items, nextCursor=$nextCursor, imageUploads=$imageUploads]';
+  String toString() => 'FeedPage[items=$items, nextCursor=$nextCursor, imageUploads=$imageUploads]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
+      json[r'items'] = this.items;
     if (this.nextCursor != null) {
       json[r'nextCursor'] = this.nextCursor;
     } else {
       json[r'nextCursor'] = null;
     }
-    json[r'imageUploads'] = this.imageUploads;
+      json[r'imageUploads'] = this.imageUploads;
     return json;
   }
 
@@ -68,13 +65,10 @@ class FeedPage {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "FeedPage[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "FeedPage[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "FeedPage[items]" has a null value in JSON.');
-        assert(json[r'imageUploads'] != null,
-            'Required key "FeedPage[imageUploads]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "FeedPage[items]" has a null value in JSON.');
+        assert(json[r'imageUploads'] != null, 'Required key "FeedPage[imageUploads]" has a null value in JSON.');
         return true;
       }());
 
@@ -87,10 +81,7 @@ class FeedPage {
     return null;
   }
 
-  static List<FeedPage> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<FeedPage> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <FeedPage>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -118,19 +109,13 @@ class FeedPage {
   }
 
   // maps a json object with a list of FeedPage-objects as value to a dart map
-  static Map<String, List<FeedPage>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<FeedPage>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<FeedPage>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = FeedPage.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = FeedPage.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -143,3 +128,4 @@ class FeedPage {
     'imageUploads',
   };
 }
+

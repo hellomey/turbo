@@ -22,22 +22,23 @@ class CosmeticEquipBody {
   String? key;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CosmeticEquipBody && other.kind == kind && other.key == key;
+  bool operator ==(Object other) => identical(this, other) || other is CosmeticEquipBody &&
+    other.kind == kind &&
+    other.key == key;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (kind.hashCode) + (key.hashCode);
+    // ignore: unnecessary_parenthesis
+    (kind.hashCode) +
+    (key.hashCode);
 
   @override
   String toString() => 'CosmeticEquipBody[kind=$kind, key=$key]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'kind'] = this.kind;
-    json[r'key'] = this.key;
+      json[r'kind'] = this.kind;
+      json[r'key'] = this.key;
     return json;
   }
 
@@ -54,11 +55,9 @@ class CosmeticEquipBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "CosmeticEquipBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "CosmeticEquipBody[$key]" is missing from JSON.');
         });
-        assert(json[r'kind'] != null,
-            'Required key "CosmeticEquipBody[kind]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "CosmeticEquipBody[kind]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,10 +69,7 @@ class CosmeticEquipBody {
     return null;
   }
 
-  static List<CosmeticEquipBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CosmeticEquipBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CosmeticEquipBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -101,19 +97,13 @@ class CosmeticEquipBody {
   }
 
   // maps a json object with a list of CosmeticEquipBody-objects as value to a dart map
-  static Map<String, List<CosmeticEquipBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<CosmeticEquipBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<CosmeticEquipBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CosmeticEquipBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = CosmeticEquipBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -125,6 +115,7 @@ class CosmeticEquipBody {
     'key',
   };
 }
+
 
 class CosmeticEquipBodyKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -151,13 +142,9 @@ class CosmeticEquipBodyKindEnum {
     mapSkin,
   ];
 
-  static CosmeticEquipBodyKindEnum? fromJson(dynamic value) =>
-      CosmeticEquipBodyKindEnumTypeTransformer().decode(value);
+  static CosmeticEquipBodyKindEnum? fromJson(dynamic value) => CosmeticEquipBodyKindEnumTypeTransformer().decode(value);
 
-  static List<CosmeticEquipBodyKindEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CosmeticEquipBodyKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CosmeticEquipBodyKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -174,8 +161,7 @@ class CosmeticEquipBodyKindEnum {
 /// Transformation class that can [encode] an instance of [CosmeticEquipBodyKindEnum] to String,
 /// and [decode] dynamic data back to [CosmeticEquipBodyKindEnum].
 class CosmeticEquipBodyKindEnumTypeTransformer {
-  factory CosmeticEquipBodyKindEnumTypeTransformer() =>
-      _instance ??= const CosmeticEquipBodyKindEnumTypeTransformer._();
+  factory CosmeticEquipBodyKindEnumTypeTransformer() => _instance ??= const CosmeticEquipBodyKindEnumTypeTransformer._();
 
   const CosmeticEquipBodyKindEnumTypeTransformer._();
 
@@ -192,14 +178,10 @@ class CosmeticEquipBodyKindEnumTypeTransformer {
   CosmeticEquipBodyKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'frame':
-          return CosmeticEquipBodyKindEnum.frame;
-        case r'skin':
-          return CosmeticEquipBodyKindEnum.skin;
-        case r'theme':
-          return CosmeticEquipBodyKindEnum.theme;
-        case r'map_skin':
-          return CosmeticEquipBodyKindEnum.mapSkin;
+        case r'frame': return CosmeticEquipBodyKindEnum.frame;
+        case r'skin': return CosmeticEquipBodyKindEnum.skin;
+        case r'theme': return CosmeticEquipBodyKindEnum.theme;
+        case r'map_skin': return CosmeticEquipBodyKindEnum.mapSkin;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -212,3 +194,5 @@ class CosmeticEquipBodyKindEnumTypeTransformer {
   /// Singleton [CosmeticEquipBodyKindEnumTypeTransformer] instance.
   static CosmeticEquipBodyKindEnumTypeTransformer? _instance;
 }
+
+

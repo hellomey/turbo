@@ -32,25 +32,22 @@ class QuestionDraftPyq {
   int? number;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is QuestionDraftPyq &&
-          other.examCode == examCode &&
-          other.paperCode == paperCode &&
-          other.year == year &&
-          other.number == number;
+  bool operator ==(Object other) => identical(this, other) || other is QuestionDraftPyq &&
+    other.examCode == examCode &&
+    other.paperCode == paperCode &&
+    other.year == year &&
+    other.number == number;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (examCode == null ? 0 : examCode!.hashCode) +
-      (paperCode == null ? 0 : paperCode!.hashCode) +
-      (year == null ? 0 : year!.hashCode) +
-      (number == null ? 0 : number!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (examCode == null ? 0 : examCode!.hashCode) +
+    (paperCode == null ? 0 : paperCode!.hashCode) +
+    (year == null ? 0 : year!.hashCode) +
+    (number == null ? 0 : number!.hashCode);
 
   @override
-  String toString() =>
-      'QuestionDraftPyq[examCode=$examCode, paperCode=$paperCode, year=$year, number=$number]';
+  String toString() => 'QuestionDraftPyq[examCode=$examCode, paperCode=$paperCode, year=$year, number=$number]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -90,8 +87,7 @@ class QuestionDraftPyq {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "QuestionDraftPyq[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "QuestionDraftPyq[$key]" is missing from JSON.');
         });
         return true;
       }());
@@ -106,10 +102,7 @@ class QuestionDraftPyq {
     return null;
   }
 
-  static List<QuestionDraftPyq> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<QuestionDraftPyq> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <QuestionDraftPyq>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -137,24 +130,20 @@ class QuestionDraftPyq {
   }
 
   // maps a json object with a list of QuestionDraftPyq-objects as value to a dart map
-  static Map<String, List<QuestionDraftPyq>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<QuestionDraftPyq>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<QuestionDraftPyq>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = QuestionDraftPyq.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = QuestionDraftPyq.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
   }
 
   /// The list of required keys that must be present in a JSON.
-  static const requiredKeys = <String>{};
+  static const requiredKeys = <String>{
+  };
 }
+

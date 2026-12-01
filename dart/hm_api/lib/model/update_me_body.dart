@@ -69,31 +69,28 @@ class UpdateMeBody {
   bool? hideFromLeaderboards;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is UpdateMeBody &&
-          other.nickname == nickname &&
-          other.avatarId == avatarId &&
-          other.avatarKey == avatarKey &&
-          other.district == district &&
-          other.calmMode == calmMode &&
-          other.liteMode == liteMode &&
-          other.hideFromLeaderboards == hideFromLeaderboards;
+  bool operator ==(Object other) => identical(this, other) || other is UpdateMeBody &&
+    other.nickname == nickname &&
+    other.avatarId == avatarId &&
+    other.avatarKey == avatarKey &&
+    other.district == district &&
+    other.calmMode == calmMode &&
+    other.liteMode == liteMode &&
+    other.hideFromLeaderboards == hideFromLeaderboards;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (nickname == null ? 0 : nickname!.hashCode) +
-      (avatarId == null ? 0 : avatarId!.hashCode) +
-      (avatarKey == null ? 0 : avatarKey!.hashCode) +
-      (district == null ? 0 : district!.hashCode) +
-      (calmMode == null ? 0 : calmMode!.hashCode) +
-      (liteMode == null ? 0 : liteMode!.hashCode) +
-      (hideFromLeaderboards == null ? 0 : hideFromLeaderboards!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (nickname == null ? 0 : nickname!.hashCode) +
+    (avatarId == null ? 0 : avatarId!.hashCode) +
+    (avatarKey == null ? 0 : avatarKey!.hashCode) +
+    (district == null ? 0 : district!.hashCode) +
+    (calmMode == null ? 0 : calmMode!.hashCode) +
+    (liteMode == null ? 0 : liteMode!.hashCode) +
+    (hideFromLeaderboards == null ? 0 : hideFromLeaderboards!.hashCode);
 
   @override
-  String toString() =>
-      'UpdateMeBody[nickname=$nickname, avatarId=$avatarId, avatarKey=$avatarKey, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards]';
+  String toString() => 'UpdateMeBody[nickname=$nickname, avatarId=$avatarId, avatarKey=$avatarKey, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -148,8 +145,7 @@ class UpdateMeBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "UpdateMeBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "UpdateMeBody[$key]" is missing from JSON.');
         });
         return true;
       }());
@@ -161,17 +157,13 @@ class UpdateMeBody {
         district: District.fromJson(json[r'district']),
         calmMode: mapValueOfType<bool>(json, r'calmMode'),
         liteMode: mapValueOfType<bool>(json, r'liteMode'),
-        hideFromLeaderboards:
-            mapValueOfType<bool>(json, r'hideFromLeaderboards'),
+        hideFromLeaderboards: mapValueOfType<bool>(json, r'hideFromLeaderboards'),
       );
     }
     return null;
   }
 
-  static List<UpdateMeBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<UpdateMeBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <UpdateMeBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -199,24 +191,20 @@ class UpdateMeBody {
   }
 
   // maps a json object with a list of UpdateMeBody-objects as value to a dart map
-  static Map<String, List<UpdateMeBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<UpdateMeBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<UpdateMeBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = UpdateMeBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = UpdateMeBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
   }
 
   /// The list of required keys that must be present in a JSON.
-  static const requiredKeys = <String>{};
+  static const requiredKeys = <String>{
+  };
 }
+

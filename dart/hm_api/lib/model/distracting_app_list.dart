@@ -22,23 +22,22 @@ class DistractingAppList {
   DateTime? updatedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DistractingAppList &&
-          _deepEquality.equals(other.items, items) &&
-          other.updatedAt == updatedAt;
+  bool operator ==(Object other) => identical(this, other) || other is DistractingAppList &&
+    _deepEquality.equals(other.items, items) &&
+    other.updatedAt == updatedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) + (updatedAt == null ? 0 : updatedAt!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (updatedAt == null ? 0 : updatedAt!.hashCode);
 
   @override
   String toString() => 'DistractingAppList[items=$items, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
+      json[r'items'] = this.items;
     if (this.updatedAt != null) {
       json[r'updatedAt'] = this.updatedAt!.toUtc().toIso8601String();
     } else {
@@ -60,11 +59,9 @@ class DistractingAppList {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DistractingAppList[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DistractingAppList[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "DistractingAppList[items]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "DistractingAppList[items]" has a null value in JSON.');
         return true;
       }());
 
@@ -76,10 +73,7 @@ class DistractingAppList {
     return null;
   }
 
-  static List<DistractingAppList> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DistractingAppList> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DistractingAppList>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -107,19 +101,13 @@ class DistractingAppList {
   }
 
   // maps a json object with a list of DistractingAppList-objects as value to a dart map
-  static Map<String, List<DistractingAppList>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DistractingAppList>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DistractingAppList>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DistractingAppList.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DistractingAppList.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -131,3 +119,4 @@ class DistractingAppList {
     'updatedAt',
   };
 }
+

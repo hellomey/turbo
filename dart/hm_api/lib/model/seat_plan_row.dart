@@ -43,46 +43,43 @@ class SeatPlanRow {
   String? paymentRef;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SeatPlanRow &&
-          other.id == id &&
-          other.seats == seats &&
-          other.seatsUsed == seatsUsed &&
-          other.startsAt == startsAt &&
-          other.endsAt == endsAt &&
-          other.pricePaise == pricePaise &&
-          other.status == status &&
-          other.paidVia == paidVia &&
-          other.paymentRef == paymentRef;
+  bool operator ==(Object other) => identical(this, other) || other is SeatPlanRow &&
+    other.id == id &&
+    other.seats == seats &&
+    other.seatsUsed == seatsUsed &&
+    other.startsAt == startsAt &&
+    other.endsAt == endsAt &&
+    other.pricePaise == pricePaise &&
+    other.status == status &&
+    other.paidVia == paidVia &&
+    other.paymentRef == paymentRef;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (seats.hashCode) +
-      (seatsUsed.hashCode) +
-      (startsAt.hashCode) +
-      (endsAt.hashCode) +
-      (pricePaise.hashCode) +
-      (status.hashCode) +
-      (paidVia.hashCode) +
-      (paymentRef == null ? 0 : paymentRef!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (seats.hashCode) +
+    (seatsUsed.hashCode) +
+    (startsAt.hashCode) +
+    (endsAt.hashCode) +
+    (pricePaise.hashCode) +
+    (status.hashCode) +
+    (paidVia.hashCode) +
+    (paymentRef == null ? 0 : paymentRef!.hashCode);
 
   @override
-  String toString() =>
-      'SeatPlanRow[id=$id, seats=$seats, seatsUsed=$seatsUsed, startsAt=$startsAt, endsAt=$endsAt, pricePaise=$pricePaise, status=$status, paidVia=$paidVia, paymentRef=$paymentRef]';
+  String toString() => 'SeatPlanRow[id=$id, seats=$seats, seatsUsed=$seatsUsed, startsAt=$startsAt, endsAt=$endsAt, pricePaise=$pricePaise, status=$status, paidVia=$paidVia, paymentRef=$paymentRef]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'seats'] = this.seats;
-    json[r'seatsUsed'] = this.seatsUsed;
-    json[r'startsAt'] = this.startsAt.toUtc().toIso8601String();
-    json[r'endsAt'] = this.endsAt.toUtc().toIso8601String();
-    json[r'pricePaise'] = this.pricePaise;
-    json[r'status'] = this.status;
-    json[r'paidVia'] = this.paidVia;
+      json[r'id'] = this.id;
+      json[r'seats'] = this.seats;
+      json[r'seatsUsed'] = this.seatsUsed;
+      json[r'startsAt'] = this.startsAt.toUtc().toIso8601String();
+      json[r'endsAt'] = this.endsAt.toUtc().toIso8601String();
+      json[r'pricePaise'] = this.pricePaise;
+      json[r'status'] = this.status;
+      json[r'paidVia'] = this.paidVia;
     if (this.paymentRef != null) {
       json[r'paymentRef'] = this.paymentRef;
     } else {
@@ -104,25 +101,16 @@ class SeatPlanRow {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SeatPlanRow[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SeatPlanRow[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "SeatPlanRow[id]" has a null value in JSON.');
-        assert(json[r'seats'] != null,
-            'Required key "SeatPlanRow[seats]" has a null value in JSON.');
-        assert(json[r'seatsUsed'] != null,
-            'Required key "SeatPlanRow[seatsUsed]" has a null value in JSON.');
-        assert(json[r'startsAt'] != null,
-            'Required key "SeatPlanRow[startsAt]" has a null value in JSON.');
-        assert(json[r'endsAt'] != null,
-            'Required key "SeatPlanRow[endsAt]" has a null value in JSON.');
-        assert(json[r'pricePaise'] != null,
-            'Required key "SeatPlanRow[pricePaise]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "SeatPlanRow[status]" has a null value in JSON.');
-        assert(json[r'paidVia'] != null,
-            'Required key "SeatPlanRow[paidVia]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "SeatPlanRow[id]" has a null value in JSON.');
+        assert(json[r'seats'] != null, 'Required key "SeatPlanRow[seats]" has a null value in JSON.');
+        assert(json[r'seatsUsed'] != null, 'Required key "SeatPlanRow[seatsUsed]" has a null value in JSON.');
+        assert(json[r'startsAt'] != null, 'Required key "SeatPlanRow[startsAt]" has a null value in JSON.');
+        assert(json[r'endsAt'] != null, 'Required key "SeatPlanRow[endsAt]" has a null value in JSON.');
+        assert(json[r'pricePaise'] != null, 'Required key "SeatPlanRow[pricePaise]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "SeatPlanRow[status]" has a null value in JSON.');
+        assert(json[r'paidVia'] != null, 'Required key "SeatPlanRow[paidVia]" has a null value in JSON.');
         return true;
       }());
 
@@ -141,10 +129,7 @@ class SeatPlanRow {
     return null;
   }
 
-  static List<SeatPlanRow> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SeatPlanRow> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SeatPlanRow>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -172,19 +157,13 @@ class SeatPlanRow {
   }
 
   // maps a json object with a list of SeatPlanRow-objects as value to a dart map
-  static Map<String, List<SeatPlanRow>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SeatPlanRow>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SeatPlanRow>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SeatPlanRow.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SeatPlanRow.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -203,3 +182,4 @@ class SeatPlanRow {
     'paymentRef',
   };
 }
+

@@ -43,41 +43,38 @@ class ExamChange {
   String? alertId;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExamChange &&
-          other.id == id &&
-          other.watchUrl == watchUrl &&
-          other.examCode == examCode &&
-          other.title == title &&
-          other.diffSummary == diffSummary &&
-          other.receivedAt == receivedAt &&
-          other.status == status &&
-          other.reviewedAt == reviewedAt &&
-          other.alertId == alertId;
+  bool operator ==(Object other) => identical(this, other) || other is ExamChange &&
+    other.id == id &&
+    other.watchUrl == watchUrl &&
+    other.examCode == examCode &&
+    other.title == title &&
+    other.diffSummary == diffSummary &&
+    other.receivedAt == receivedAt &&
+    other.status == status &&
+    other.reviewedAt == reviewedAt &&
+    other.alertId == alertId;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (watchUrl.hashCode) +
-      (examCode.hashCode) +
-      (title == null ? 0 : title!.hashCode) +
-      (diffSummary == null ? 0 : diffSummary!.hashCode) +
-      (receivedAt.hashCode) +
-      (status.hashCode) +
-      (reviewedAt == null ? 0 : reviewedAt!.hashCode) +
-      (alertId == null ? 0 : alertId!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (watchUrl.hashCode) +
+    (examCode.hashCode) +
+    (title == null ? 0 : title!.hashCode) +
+    (diffSummary == null ? 0 : diffSummary!.hashCode) +
+    (receivedAt.hashCode) +
+    (status.hashCode) +
+    (reviewedAt == null ? 0 : reviewedAt!.hashCode) +
+    (alertId == null ? 0 : alertId!.hashCode);
 
   @override
-  String toString() =>
-      'ExamChange[id=$id, watchUrl=$watchUrl, examCode=$examCode, title=$title, diffSummary=$diffSummary, receivedAt=$receivedAt, status=$status, reviewedAt=$reviewedAt, alertId=$alertId]';
+  String toString() => 'ExamChange[id=$id, watchUrl=$watchUrl, examCode=$examCode, title=$title, diffSummary=$diffSummary, receivedAt=$receivedAt, status=$status, reviewedAt=$reviewedAt, alertId=$alertId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'watchUrl'] = this.watchUrl;
-    json[r'examCode'] = this.examCode;
+      json[r'id'] = this.id;
+      json[r'watchUrl'] = this.watchUrl;
+      json[r'examCode'] = this.examCode;
     if (this.title != null) {
       json[r'title'] = this.title;
     } else {
@@ -88,8 +85,8 @@ class ExamChange {
     } else {
       json[r'diffSummary'] = null;
     }
-    json[r'receivedAt'] = this.receivedAt.toUtc().toIso8601String();
-    json[r'status'] = this.status;
+      json[r'receivedAt'] = this.receivedAt.toUtc().toIso8601String();
+      json[r'status'] = this.status;
     if (this.reviewedAt != null) {
       json[r'reviewedAt'] = this.reviewedAt!.toUtc().toIso8601String();
     } else {
@@ -116,17 +113,12 @@ class ExamChange {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ExamChange[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ExamChange[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "ExamChange[id]" has a null value in JSON.');
-        assert(json[r'watchUrl'] != null,
-            'Required key "ExamChange[watchUrl]" has a null value in JSON.');
-        assert(json[r'receivedAt'] != null,
-            'Required key "ExamChange[receivedAt]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "ExamChange[status]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "ExamChange[id]" has a null value in JSON.');
+        assert(json[r'watchUrl'] != null, 'Required key "ExamChange[watchUrl]" has a null value in JSON.');
+        assert(json[r'receivedAt'] != null, 'Required key "ExamChange[receivedAt]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "ExamChange[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -145,10 +137,7 @@ class ExamChange {
     return null;
   }
 
-  static List<ExamChange> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExamChange> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExamChange>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -176,19 +165,13 @@ class ExamChange {
   }
 
   // maps a json object with a list of ExamChange-objects as value to a dart map
-  static Map<String, List<ExamChange>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ExamChange>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ExamChange>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExamChange.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ExamChange.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -207,3 +190,4 @@ class ExamChange {
     'alertId',
   };
 }
+

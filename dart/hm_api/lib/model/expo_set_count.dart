@@ -23,24 +23,23 @@ class ExpoSetCount {
   int active;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExpoSetCount &&
-          other.setName == setName &&
-          other.active == active;
+  bool operator ==(Object other) => identical(this, other) || other is ExpoSetCount &&
+    other.setName == setName &&
+    other.active == active;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (setName.hashCode) + (active.hashCode);
+    // ignore: unnecessary_parenthesis
+    (setName.hashCode) +
+    (active.hashCode);
 
   @override
   String toString() => 'ExpoSetCount[setName=$setName, active=$active]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'setName'] = this.setName;
-    json[r'active'] = this.active;
+      json[r'setName'] = this.setName;
+      json[r'active'] = this.active;
     return json;
   }
 
@@ -57,13 +56,10 @@ class ExpoSetCount {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ExpoSetCount[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ExpoSetCount[$key]" is missing from JSON.');
         });
-        assert(json[r'setName'] != null,
-            'Required key "ExpoSetCount[setName]" has a null value in JSON.');
-        assert(json[r'active'] != null,
-            'Required key "ExpoSetCount[active]" has a null value in JSON.');
+        assert(json[r'setName'] != null, 'Required key "ExpoSetCount[setName]" has a null value in JSON.');
+        assert(json[r'active'] != null, 'Required key "ExpoSetCount[active]" has a null value in JSON.');
         return true;
       }());
 
@@ -75,10 +71,7 @@ class ExpoSetCount {
     return null;
   }
 
-  static List<ExpoSetCount> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExpoSetCount> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExpoSetCount>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,19 +99,13 @@ class ExpoSetCount {
   }
 
   // maps a json object with a list of ExpoSetCount-objects as value to a dart map
-  static Map<String, List<ExpoSetCount>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ExpoSetCount>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ExpoSetCount>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExpoSetCount.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ExpoSetCount.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,3 +117,4 @@ class ExpoSetCount {
     'active',
   };
 }
+

@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class District {
   /// Instantiate a new enum with the provided [value].
   const District._(this.value);
@@ -103,13 +104,9 @@ class District {
     virudhunagar,
   ];
 
-  static District? fromJson(dynamic value) =>
-      DistrictTypeTransformer().decode(value);
+  static District? fromJson(dynamic value) => DistrictTypeTransformer().decode(value);
 
-  static List<District> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<District> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <District>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -126,8 +123,7 @@ class District {
 /// Transformation class that can [encode] an instance of [District] to String,
 /// and [decode] dynamic data back to [District].
 class DistrictTypeTransformer {
-  factory DistrictTypeTransformer() =>
-      _instance ??= const DistrictTypeTransformer._();
+  factory DistrictTypeTransformer() => _instance ??= const DistrictTypeTransformer._();
 
   const DistrictTypeTransformer._();
 
@@ -144,82 +140,44 @@ class DistrictTypeTransformer {
   District? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'Ariyalur':
-          return District.ariyalur;
-        case r'Chengalpattu':
-          return District.chengalpattu;
-        case r'Chennai':
-          return District.chennai;
-        case r'Coimbatore':
-          return District.coimbatore;
-        case r'Cuddalore':
-          return District.cuddalore;
-        case r'Dharmapuri':
-          return District.dharmapuri;
-        case r'Dindigul':
-          return District.dindigul;
-        case r'Erode':
-          return District.erode;
-        case r'Kallakurichi':
-          return District.kallakurichi;
-        case r'Kancheepuram':
-          return District.kancheepuram;
-        case r'Kanyakumari':
-          return District.kanyakumari;
-        case r'Karur':
-          return District.karur;
-        case r'Krishnagiri':
-          return District.krishnagiri;
-        case r'Madurai':
-          return District.madurai;
-        case r'Mayiladuthurai':
-          return District.mayiladuthurai;
-        case r'Nagapattinam':
-          return District.nagapattinam;
-        case r'Namakkal':
-          return District.namakkal;
-        case r'Nilgiris':
-          return District.nilgiris;
-        case r'Perambalur':
-          return District.perambalur;
-        case r'Pudukkottai':
-          return District.pudukkottai;
-        case r'Ramanathapuram':
-          return District.ramanathapuram;
-        case r'Ranipet':
-          return District.ranipet;
-        case r'Salem':
-          return District.salem;
-        case r'Sivaganga':
-          return District.sivaganga;
-        case r'Tenkasi':
-          return District.tenkasi;
-        case r'Thanjavur':
-          return District.thanjavur;
-        case r'Theni':
-          return District.theni;
-        case r'Thoothukudi':
-          return District.thoothukudi;
-        case r'Tiruchirappalli':
-          return District.tiruchirappalli;
-        case r'Tirunelveli':
-          return District.tirunelveli;
-        case r'Tirupathur':
-          return District.tirupathur;
-        case r'Tiruppur':
-          return District.tiruppur;
-        case r'Tiruvallur':
-          return District.tiruvallur;
-        case r'Tiruvannamalai':
-          return District.tiruvannamalai;
-        case r'Tiruvarur':
-          return District.tiruvarur;
-        case r'Vellore':
-          return District.vellore;
-        case r'Viluppuram':
-          return District.viluppuram;
-        case r'Virudhunagar':
-          return District.virudhunagar;
+        case r'Ariyalur': return District.ariyalur;
+        case r'Chengalpattu': return District.chengalpattu;
+        case r'Chennai': return District.chennai;
+        case r'Coimbatore': return District.coimbatore;
+        case r'Cuddalore': return District.cuddalore;
+        case r'Dharmapuri': return District.dharmapuri;
+        case r'Dindigul': return District.dindigul;
+        case r'Erode': return District.erode;
+        case r'Kallakurichi': return District.kallakurichi;
+        case r'Kancheepuram': return District.kancheepuram;
+        case r'Kanyakumari': return District.kanyakumari;
+        case r'Karur': return District.karur;
+        case r'Krishnagiri': return District.krishnagiri;
+        case r'Madurai': return District.madurai;
+        case r'Mayiladuthurai': return District.mayiladuthurai;
+        case r'Nagapattinam': return District.nagapattinam;
+        case r'Namakkal': return District.namakkal;
+        case r'Nilgiris': return District.nilgiris;
+        case r'Perambalur': return District.perambalur;
+        case r'Pudukkottai': return District.pudukkottai;
+        case r'Ramanathapuram': return District.ramanathapuram;
+        case r'Ranipet': return District.ranipet;
+        case r'Salem': return District.salem;
+        case r'Sivaganga': return District.sivaganga;
+        case r'Tenkasi': return District.tenkasi;
+        case r'Thanjavur': return District.thanjavur;
+        case r'Theni': return District.theni;
+        case r'Thoothukudi': return District.thoothukudi;
+        case r'Tiruchirappalli': return District.tiruchirappalli;
+        case r'Tirunelveli': return District.tirunelveli;
+        case r'Tirupathur': return District.tirupathur;
+        case r'Tiruppur': return District.tiruppur;
+        case r'Tiruvallur': return District.tiruvallur;
+        case r'Tiruvannamalai': return District.tiruvannamalai;
+        case r'Tiruvarur': return District.tiruvarur;
+        case r'Vellore': return District.vellore;
+        case r'Viluppuram': return District.viluppuram;
+        case r'Virudhunagar': return District.virudhunagar;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -232,3 +190,4 @@ class DistrictTypeTransformer {
   /// Singleton [DistrictTypeTransformer] instance.
   static DistrictTypeTransformer? _instance;
 }
+

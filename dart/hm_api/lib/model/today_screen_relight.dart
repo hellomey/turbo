@@ -24,24 +24,23 @@ class TodayScreenRelight {
   int minutes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TodayScreenRelight &&
-          other.count == count &&
-          other.minutes == minutes;
+  bool operator ==(Object other) => identical(this, other) || other is TodayScreenRelight &&
+    other.count == count &&
+    other.minutes == minutes;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (count.hashCode) + (minutes.hashCode);
+    // ignore: unnecessary_parenthesis
+    (count.hashCode) +
+    (minutes.hashCode);
 
   @override
   String toString() => 'TodayScreenRelight[count=$count, minutes=$minutes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'count'] = this.count;
-    json[r'minutes'] = this.minutes;
+      json[r'count'] = this.count;
+      json[r'minutes'] = this.minutes;
     return json;
   }
 
@@ -58,13 +57,10 @@ class TodayScreenRelight {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "TodayScreenRelight[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "TodayScreenRelight[$key]" is missing from JSON.');
         });
-        assert(json[r'count'] != null,
-            'Required key "TodayScreenRelight[count]" has a null value in JSON.');
-        assert(json[r'minutes'] != null,
-            'Required key "TodayScreenRelight[minutes]" has a null value in JSON.');
+        assert(json[r'count'] != null, 'Required key "TodayScreenRelight[count]" has a null value in JSON.');
+        assert(json[r'minutes'] != null, 'Required key "TodayScreenRelight[minutes]" has a null value in JSON.');
         return true;
       }());
 
@@ -76,10 +72,7 @@ class TodayScreenRelight {
     return null;
   }
 
-  static List<TodayScreenRelight> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<TodayScreenRelight> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <TodayScreenRelight>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -107,19 +100,13 @@ class TodayScreenRelight {
   }
 
   // maps a json object with a list of TodayScreenRelight-objects as value to a dart map
-  static Map<String, List<TodayScreenRelight>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<TodayScreenRelight>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<TodayScreenRelight>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = TodayScreenRelight.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = TodayScreenRelight.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -131,3 +118,4 @@ class TodayScreenRelight {
     'minutes',
   };
 }
+

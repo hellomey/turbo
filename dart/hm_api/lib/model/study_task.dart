@@ -37,37 +37,34 @@ class StudyTask {
   DateTime? doneAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StudyTask &&
-          other.id == id &&
-          other.day == day &&
-          other.title == title &&
-          other.subject == subject &&
-          other.plannedMinutes == plannedMinutes &&
-          other.done == done &&
-          other.doneAt == doneAt;
+  bool operator ==(Object other) => identical(this, other) || other is StudyTask &&
+    other.id == id &&
+    other.day == day &&
+    other.title == title &&
+    other.subject == subject &&
+    other.plannedMinutes == plannedMinutes &&
+    other.done == done &&
+    other.doneAt == doneAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (day.hashCode) +
-      (title.hashCode) +
-      (subject == null ? 0 : subject!.hashCode) +
-      (plannedMinutes == null ? 0 : plannedMinutes!.hashCode) +
-      (done.hashCode) +
-      (doneAt == null ? 0 : doneAt!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (day.hashCode) +
+    (title.hashCode) +
+    (subject == null ? 0 : subject!.hashCode) +
+    (plannedMinutes == null ? 0 : plannedMinutes!.hashCode) +
+    (done.hashCode) +
+    (doneAt == null ? 0 : doneAt!.hashCode);
 
   @override
-  String toString() =>
-      'StudyTask[id=$id, day=$day, title=$title, subject=$subject, plannedMinutes=$plannedMinutes, done=$done, doneAt=$doneAt]';
+  String toString() => 'StudyTask[id=$id, day=$day, title=$title, subject=$subject, plannedMinutes=$plannedMinutes, done=$done, doneAt=$doneAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'day'] = this.day;
-    json[r'title'] = this.title;
+      json[r'id'] = this.id;
+      json[r'day'] = this.day;
+      json[r'title'] = this.title;
     if (this.subject != null) {
       json[r'subject'] = this.subject;
     } else {
@@ -78,7 +75,7 @@ class StudyTask {
     } else {
       json[r'plannedMinutes'] = null;
     }
-    json[r'done'] = this.done;
+      json[r'done'] = this.done;
     if (this.doneAt != null) {
       json[r'doneAt'] = this.doneAt!.toUtc().toIso8601String();
     } else {
@@ -100,17 +97,12 @@ class StudyTask {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "StudyTask[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "StudyTask[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "StudyTask[id]" has a null value in JSON.');
-        assert(json[r'day'] != null,
-            'Required key "StudyTask[day]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "StudyTask[title]" has a null value in JSON.');
-        assert(json[r'done'] != null,
-            'Required key "StudyTask[done]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "StudyTask[id]" has a null value in JSON.');
+        assert(json[r'day'] != null, 'Required key "StudyTask[day]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "StudyTask[title]" has a null value in JSON.');
+        assert(json[r'done'] != null, 'Required key "StudyTask[done]" has a null value in JSON.');
         return true;
       }());
 
@@ -127,10 +119,7 @@ class StudyTask {
     return null;
   }
 
-  static List<StudyTask> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StudyTask> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StudyTask>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -158,19 +147,13 @@ class StudyTask {
   }
 
   // maps a json object with a list of StudyTask-objects as value to a dart map
-  static Map<String, List<StudyTask>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<StudyTask>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<StudyTask>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StudyTask.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = StudyTask.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -187,3 +170,4 @@ class StudyTask {
     'doneAt',
   };
 }
+

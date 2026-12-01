@@ -25,27 +25,26 @@ class OpenTicketBody {
   String body;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is OpenTicketBody &&
-          other.subject == subject &&
-          other.category == category &&
-          other.body == body;
+  bool operator ==(Object other) => identical(this, other) || other is OpenTicketBody &&
+    other.subject == subject &&
+    other.category == category &&
+    other.body == body;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (subject.hashCode) + (category.hashCode) + (body.hashCode);
+    // ignore: unnecessary_parenthesis
+    (subject.hashCode) +
+    (category.hashCode) +
+    (body.hashCode);
 
   @override
-  String toString() =>
-      'OpenTicketBody[subject=$subject, category=$category, body=$body]';
+  String toString() => 'OpenTicketBody[subject=$subject, category=$category, body=$body]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'subject'] = this.subject;
-    json[r'category'] = this.category;
-    json[r'body'] = this.body;
+      json[r'subject'] = this.subject;
+      json[r'category'] = this.category;
+      json[r'body'] = this.body;
     return json;
   }
 
@@ -62,15 +61,11 @@ class OpenTicketBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "OpenTicketBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "OpenTicketBody[$key]" is missing from JSON.');
         });
-        assert(json[r'subject'] != null,
-            'Required key "OpenTicketBody[subject]" has a null value in JSON.');
-        assert(json[r'category'] != null,
-            'Required key "OpenTicketBody[category]" has a null value in JSON.');
-        assert(json[r'body'] != null,
-            'Required key "OpenTicketBody[body]" has a null value in JSON.');
+        assert(json[r'subject'] != null, 'Required key "OpenTicketBody[subject]" has a null value in JSON.');
+        assert(json[r'category'] != null, 'Required key "OpenTicketBody[category]" has a null value in JSON.');
+        assert(json[r'body'] != null, 'Required key "OpenTicketBody[body]" has a null value in JSON.');
         return true;
       }());
 
@@ -83,10 +78,7 @@ class OpenTicketBody {
     return null;
   }
 
-  static List<OpenTicketBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<OpenTicketBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <OpenTicketBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,19 +106,13 @@ class OpenTicketBody {
   }
 
   // maps a json object with a list of OpenTicketBody-objects as value to a dart map
-  static Map<String, List<OpenTicketBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<OpenTicketBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<OpenTicketBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = OpenTicketBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = OpenTicketBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -139,3 +125,4 @@ class OpenTicketBody {
     'body',
   };
 }
+

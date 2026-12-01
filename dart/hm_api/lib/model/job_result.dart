@@ -28,29 +28,29 @@ class JobResult {
   int tookMs;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is JobResult &&
-          other.job == job &&
-          other.done == done &&
-          _deepEquality.equals(other.counts, counts) &&
-          other.tookMs == tookMs;
+  bool operator ==(Object other) => identical(this, other) || other is JobResult &&
+    other.job == job &&
+    other.done == done &&
+    _deepEquality.equals(other.counts, counts) &&
+    other.tookMs == tookMs;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (job.hashCode) + (done.hashCode) + (counts.hashCode) + (tookMs.hashCode);
+    // ignore: unnecessary_parenthesis
+    (job.hashCode) +
+    (done.hashCode) +
+    (counts.hashCode) +
+    (tookMs.hashCode);
 
   @override
-  String toString() =>
-      'JobResult[job=$job, done=$done, counts=$counts, tookMs=$tookMs]';
+  String toString() => 'JobResult[job=$job, done=$done, counts=$counts, tookMs=$tookMs]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'job'] = this.job;
-    json[r'done'] = this.done;
-    json[r'counts'] = this.counts;
-    json[r'tookMs'] = this.tookMs;
+      json[r'job'] = this.job;
+      json[r'done'] = this.done;
+      json[r'counts'] = this.counts;
+      json[r'tookMs'] = this.tookMs;
     return json;
   }
 
@@ -67,17 +67,12 @@ class JobResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "JobResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "JobResult[$key]" is missing from JSON.');
         });
-        assert(json[r'job'] != null,
-            'Required key "JobResult[job]" has a null value in JSON.');
-        assert(json[r'done'] != null,
-            'Required key "JobResult[done]" has a null value in JSON.');
-        assert(json[r'counts'] != null,
-            'Required key "JobResult[counts]" has a null value in JSON.');
-        assert(json[r'tookMs'] != null,
-            'Required key "JobResult[tookMs]" has a null value in JSON.');
+        assert(json[r'job'] != null, 'Required key "JobResult[job]" has a null value in JSON.');
+        assert(json[r'done'] != null, 'Required key "JobResult[done]" has a null value in JSON.');
+        assert(json[r'counts'] != null, 'Required key "JobResult[counts]" has a null value in JSON.');
+        assert(json[r'tookMs'] != null, 'Required key "JobResult[tookMs]" has a null value in JSON.');
         return true;
       }());
 
@@ -91,10 +86,7 @@ class JobResult {
     return null;
   }
 
-  static List<JobResult> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<JobResult> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <JobResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -122,19 +114,13 @@ class JobResult {
   }
 
   // maps a json object with a list of JobResult-objects as value to a dart map
-  static Map<String, List<JobResult>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<JobResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<JobResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = JobResult.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = JobResult.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -148,6 +134,7 @@ class JobResult {
     'tookMs',
   };
 }
+
 
 class JobResultJobEnum {
   /// Instantiate a new enum with the provided [value].
@@ -184,13 +171,9 @@ class JobResultJobEnum {
     institutionsSweep,
   ];
 
-  static JobResultJobEnum? fromJson(dynamic value) =>
-      JobResultJobEnumTypeTransformer().decode(value);
+  static JobResultJobEnum? fromJson(dynamic value) => JobResultJobEnumTypeTransformer().decode(value);
 
-  static List<JobResultJobEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<JobResultJobEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <JobResultJobEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -207,8 +190,7 @@ class JobResultJobEnum {
 /// Transformation class that can [encode] an instance of [JobResultJobEnum] to String,
 /// and [decode] dynamic data back to [JobResultJobEnum].
 class JobResultJobEnumTypeTransformer {
-  factory JobResultJobEnumTypeTransformer() =>
-      _instance ??= const JobResultJobEnumTypeTransformer._();
+  factory JobResultJobEnumTypeTransformer() => _instance ??= const JobResultJobEnumTypeTransformer._();
 
   const JobResultJobEnumTypeTransformer._();
 
@@ -225,24 +207,15 @@ class JobResultJobEnumTypeTransformer {
   JobResultJobEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'sunday-reports':
-          return JobResultJobEnum.sundayReports;
-        case r'cleanup':
-          return JobResultJobEnum.cleanup;
-        case r'referral-qualify':
-          return JobResultJobEnum.referralQualify;
-        case r'readiness-snapshot':
-          return JobResultJobEnum.readinessSnapshot;
-        case r'exam-alert-fanout':
-          return JobResultJobEnum.examAlertFanout;
-        case r'study-reminders':
-          return JobResultJobEnum.studyReminders;
-        case r'payments-reconcile':
-          return JobResultJobEnum.paymentsReconcile;
-        case r'deletion-sweep':
-          return JobResultJobEnum.deletionSweep;
-        case r'institutions-sweep':
-          return JobResultJobEnum.institutionsSweep;
+        case r'sunday-reports': return JobResultJobEnum.sundayReports;
+        case r'cleanup': return JobResultJobEnum.cleanup;
+        case r'referral-qualify': return JobResultJobEnum.referralQualify;
+        case r'readiness-snapshot': return JobResultJobEnum.readinessSnapshot;
+        case r'exam-alert-fanout': return JobResultJobEnum.examAlertFanout;
+        case r'study-reminders': return JobResultJobEnum.studyReminders;
+        case r'payments-reconcile': return JobResultJobEnum.paymentsReconcile;
+        case r'deletion-sweep': return JobResultJobEnum.deletionSweep;
+        case r'institutions-sweep': return JobResultJobEnum.institutionsSweep;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -255,3 +228,5 @@ class JobResultJobEnumTypeTransformer {
   /// Singleton [JobResultJobEnumTypeTransformer] instance.
   static JobResultJobEnumTypeTransformer? _instance;
 }
+
+

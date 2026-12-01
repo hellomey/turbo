@@ -34,35 +34,32 @@ class CreateSquadBody {
   bool isOpen;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CreateSquadBody &&
-          other.name == name &&
-          other.description == description &&
-          other.examCode == examCode &&
-          other.district == district &&
-          other.language == language &&
-          other.isOpen == isOpen;
+  bool operator ==(Object other) => identical(this, other) || other is CreateSquadBody &&
+    other.name == name &&
+    other.description == description &&
+    other.examCode == examCode &&
+    other.district == district &&
+    other.language == language &&
+    other.isOpen == isOpen;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (name.hashCode) +
-      (description.hashCode) +
-      (examCode.hashCode) +
-      (district == null ? 0 : district!.hashCode) +
-      (language == null ? 0 : language!.hashCode) +
-      (isOpen.hashCode);
+    // ignore: unnecessary_parenthesis
+    (name.hashCode) +
+    (description.hashCode) +
+    (examCode.hashCode) +
+    (district == null ? 0 : district!.hashCode) +
+    (language == null ? 0 : language!.hashCode) +
+    (isOpen.hashCode);
 
   @override
-  String toString() =>
-      'CreateSquadBody[name=$name, description=$description, examCode=$examCode, district=$district, language=$language, isOpen=$isOpen]';
+  String toString() => 'CreateSquadBody[name=$name, description=$description, examCode=$examCode, district=$district, language=$language, isOpen=$isOpen]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'name'] = this.name;
-    json[r'description'] = this.description;
-    json[r'examCode'] = this.examCode;
+      json[r'name'] = this.name;
+      json[r'description'] = this.description;
+      json[r'examCode'] = this.examCode;
     if (this.district != null) {
       json[r'district'] = this.district;
     } else {
@@ -73,7 +70,7 @@ class CreateSquadBody {
     } else {
       json[r'language'] = null;
     }
-    json[r'isOpen'] = this.isOpen;
+      json[r'isOpen'] = this.isOpen;
     return json;
   }
 
@@ -90,13 +87,10 @@ class CreateSquadBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "CreateSquadBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "CreateSquadBody[$key]" is missing from JSON.');
         });
-        assert(json[r'name'] != null,
-            'Required key "CreateSquadBody[name]" has a null value in JSON.');
-        assert(json[r'examCode'] != null,
-            'Required key "CreateSquadBody[examCode]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "CreateSquadBody[name]" has a null value in JSON.');
+        assert(json[r'examCode'] != null, 'Required key "CreateSquadBody[examCode]" has a null value in JSON.');
         return true;
       }());
 
@@ -112,10 +106,7 @@ class CreateSquadBody {
     return null;
   }
 
-  static List<CreateSquadBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CreateSquadBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CreateSquadBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -143,19 +134,13 @@ class CreateSquadBody {
   }
 
   // maps a json object with a list of CreateSquadBody-objects as value to a dart map
-  static Map<String, List<CreateSquadBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<CreateSquadBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<CreateSquadBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CreateSquadBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = CreateSquadBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -167,6 +152,7 @@ class CreateSquadBody {
     'examCode',
   };
 }
+
 
 class CreateSquadBodyLanguageEnum {
   /// Instantiate a new enum with the provided [value].
@@ -189,13 +175,9 @@ class CreateSquadBodyLanguageEnum {
     ta,
   ];
 
-  static CreateSquadBodyLanguageEnum? fromJson(dynamic value) =>
-      CreateSquadBodyLanguageEnumTypeTransformer().decode(value);
+  static CreateSquadBodyLanguageEnum? fromJson(dynamic value) => CreateSquadBodyLanguageEnumTypeTransformer().decode(value);
 
-  static List<CreateSquadBodyLanguageEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CreateSquadBodyLanguageEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CreateSquadBodyLanguageEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -212,8 +194,7 @@ class CreateSquadBodyLanguageEnum {
 /// Transformation class that can [encode] an instance of [CreateSquadBodyLanguageEnum] to String,
 /// and [decode] dynamic data back to [CreateSquadBodyLanguageEnum].
 class CreateSquadBodyLanguageEnumTypeTransformer {
-  factory CreateSquadBodyLanguageEnumTypeTransformer() =>
-      _instance ??= const CreateSquadBodyLanguageEnumTypeTransformer._();
+  factory CreateSquadBodyLanguageEnumTypeTransformer() => _instance ??= const CreateSquadBodyLanguageEnumTypeTransformer._();
 
   const CreateSquadBodyLanguageEnumTypeTransformer._();
 
@@ -230,10 +211,8 @@ class CreateSquadBodyLanguageEnumTypeTransformer {
   CreateSquadBodyLanguageEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'en':
-          return CreateSquadBodyLanguageEnum.en;
-        case r'ta':
-          return CreateSquadBodyLanguageEnum.ta;
+        case r'en': return CreateSquadBodyLanguageEnum.en;
+        case r'ta': return CreateSquadBodyLanguageEnum.ta;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -246,3 +225,5 @@ class CreateSquadBodyLanguageEnumTypeTransformer {
   /// Singleton [CreateSquadBodyLanguageEnumTypeTransformer] instance.
   static CreateSquadBodyLanguageEnumTypeTransformer? _instance;
 }
+
+

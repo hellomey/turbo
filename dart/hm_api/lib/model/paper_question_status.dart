@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class PaperQuestionStatus {
   /// Instantiate a new enum with the provided [value].
   const PaperQuestionStatus._(this.value);
@@ -33,13 +34,9 @@ class PaperQuestionStatus {
     rejected,
   ];
 
-  static PaperQuestionStatus? fromJson(dynamic value) =>
-      PaperQuestionStatusTypeTransformer().decode(value);
+  static PaperQuestionStatus? fromJson(dynamic value) => PaperQuestionStatusTypeTransformer().decode(value);
 
-  static List<PaperQuestionStatus> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PaperQuestionStatus> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PaperQuestionStatus>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -56,8 +53,7 @@ class PaperQuestionStatus {
 /// Transformation class that can [encode] an instance of [PaperQuestionStatus] to String,
 /// and [decode] dynamic data back to [PaperQuestionStatus].
 class PaperQuestionStatusTypeTransformer {
-  factory PaperQuestionStatusTypeTransformer() =>
-      _instance ??= const PaperQuestionStatusTypeTransformer._();
+  factory PaperQuestionStatusTypeTransformer() => _instance ??= const PaperQuestionStatusTypeTransformer._();
 
   const PaperQuestionStatusTypeTransformer._();
 
@@ -74,12 +70,9 @@ class PaperQuestionStatusTypeTransformer {
   PaperQuestionStatus? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'pending':
-          return PaperQuestionStatus.pending;
-        case r'approved':
-          return PaperQuestionStatus.approved;
-        case r'rejected':
-          return PaperQuestionStatus.rejected;
+        case r'pending': return PaperQuestionStatus.pending;
+        case r'approved': return PaperQuestionStatus.approved;
+        case r'rejected': return PaperQuestionStatus.rejected;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -92,3 +85,4 @@ class PaperQuestionStatusTypeTransformer {
   /// Singleton [PaperQuestionStatusTypeTransformer] instance.
   static PaperQuestionStatusTypeTransformer? _instance;
 }
+

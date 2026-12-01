@@ -37,45 +37,42 @@ class ReadinessMeter {
   DateTime computedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ReadinessMeter &&
-          other.examCode == examCode &&
-          other.label == label &&
-          _deepEquality.equals(other.bars, bars) &&
-          other.coverage == coverage &&
-          other.readyForFullMocks == readyForFullMocks &&
-          other.suggestion == suggestion &&
-          other.computedAt == computedAt;
+  bool operator ==(Object other) => identical(this, other) || other is ReadinessMeter &&
+    other.examCode == examCode &&
+    other.label == label &&
+    _deepEquality.equals(other.bars, bars) &&
+    other.coverage == coverage &&
+    other.readyForFullMocks == readyForFullMocks &&
+    other.suggestion == suggestion &&
+    other.computedAt == computedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (examCode.hashCode) +
-      (label.hashCode) +
-      (bars.hashCode) +
-      (coverage.hashCode) +
-      (readyForFullMocks.hashCode) +
-      (suggestion == null ? 0 : suggestion!.hashCode) +
-      (computedAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (examCode.hashCode) +
+    (label.hashCode) +
+    (bars.hashCode) +
+    (coverage.hashCode) +
+    (readyForFullMocks.hashCode) +
+    (suggestion == null ? 0 : suggestion!.hashCode) +
+    (computedAt.hashCode);
 
   @override
-  String toString() =>
-      'ReadinessMeter[examCode=$examCode, label=$label, bars=$bars, coverage=$coverage, readyForFullMocks=$readyForFullMocks, suggestion=$suggestion, computedAt=$computedAt]';
+  String toString() => 'ReadinessMeter[examCode=$examCode, label=$label, bars=$bars, coverage=$coverage, readyForFullMocks=$readyForFullMocks, suggestion=$suggestion, computedAt=$computedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'examCode'] = this.examCode;
-    json[r'label'] = this.label;
-    json[r'bars'] = this.bars;
-    json[r'coverage'] = this.coverage;
-    json[r'readyForFullMocks'] = this.readyForFullMocks;
+      json[r'examCode'] = this.examCode;
+      json[r'label'] = this.label;
+      json[r'bars'] = this.bars;
+      json[r'coverage'] = this.coverage;
+      json[r'readyForFullMocks'] = this.readyForFullMocks;
     if (this.suggestion != null) {
       json[r'suggestion'] = this.suggestion;
     } else {
       json[r'suggestion'] = null;
     }
-    json[r'computedAt'] = this.computedAt.toUtc().toIso8601String();
+      json[r'computedAt'] = this.computedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -92,21 +89,14 @@ class ReadinessMeter {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ReadinessMeter[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ReadinessMeter[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null,
-            'Required key "ReadinessMeter[examCode]" has a null value in JSON.');
-        assert(json[r'label'] != null,
-            'Required key "ReadinessMeter[label]" has a null value in JSON.');
-        assert(json[r'bars'] != null,
-            'Required key "ReadinessMeter[bars]" has a null value in JSON.');
-        assert(json[r'coverage'] != null,
-            'Required key "ReadinessMeter[coverage]" has a null value in JSON.');
-        assert(json[r'readyForFullMocks'] != null,
-            'Required key "ReadinessMeter[readyForFullMocks]" has a null value in JSON.');
-        assert(json[r'computedAt'] != null,
-            'Required key "ReadinessMeter[computedAt]" has a null value in JSON.');
+        assert(json[r'examCode'] != null, 'Required key "ReadinessMeter[examCode]" has a null value in JSON.');
+        assert(json[r'label'] != null, 'Required key "ReadinessMeter[label]" has a null value in JSON.');
+        assert(json[r'bars'] != null, 'Required key "ReadinessMeter[bars]" has a null value in JSON.');
+        assert(json[r'coverage'] != null, 'Required key "ReadinessMeter[coverage]" has a null value in JSON.');
+        assert(json[r'readyForFullMocks'] != null, 'Required key "ReadinessMeter[readyForFullMocks]" has a null value in JSON.');
+        assert(json[r'computedAt'] != null, 'Required key "ReadinessMeter[computedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -123,10 +113,7 @@ class ReadinessMeter {
     return null;
   }
 
-  static List<ReadinessMeter> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ReadinessMeter> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ReadinessMeter>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -154,19 +141,13 @@ class ReadinessMeter {
   }
 
   // maps a json object with a list of ReadinessMeter-objects as value to a dart map
-  static Map<String, List<ReadinessMeter>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ReadinessMeter>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ReadinessMeter>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ReadinessMeter.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ReadinessMeter.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -183,3 +164,4 @@ class ReadinessMeter {
     'computedAt',
   };
 }
+

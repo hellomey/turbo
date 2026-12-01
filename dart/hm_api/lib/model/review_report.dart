@@ -40,47 +40,44 @@ class ReviewReport {
   String? stem;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ReviewReport &&
-          other.id == id &&
-          other.questionId == questionId &&
-          other.questionVersion == questionVersion &&
-          other.reason == reason &&
-          other.note == note &&
-          other.status == status &&
-          other.createdAt == createdAt &&
-          other.stem == stem;
+  bool operator ==(Object other) => identical(this, other) || other is ReviewReport &&
+    other.id == id &&
+    other.questionId == questionId &&
+    other.questionVersion == questionVersion &&
+    other.reason == reason &&
+    other.note == note &&
+    other.status == status &&
+    other.createdAt == createdAt &&
+    other.stem == stem;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (questionId.hashCode) +
-      (questionVersion.hashCode) +
-      (reason.hashCode) +
-      (note == null ? 0 : note!.hashCode) +
-      (status.hashCode) +
-      (createdAt.hashCode) +
-      (stem == null ? 0 : stem!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (questionId.hashCode) +
+    (questionVersion.hashCode) +
+    (reason.hashCode) +
+    (note == null ? 0 : note!.hashCode) +
+    (status.hashCode) +
+    (createdAt.hashCode) +
+    (stem == null ? 0 : stem!.hashCode);
 
   @override
-  String toString() =>
-      'ReviewReport[id=$id, questionId=$questionId, questionVersion=$questionVersion, reason=$reason, note=$note, status=$status, createdAt=$createdAt, stem=$stem]';
+  String toString() => 'ReviewReport[id=$id, questionId=$questionId, questionVersion=$questionVersion, reason=$reason, note=$note, status=$status, createdAt=$createdAt, stem=$stem]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'questionId'] = this.questionId;
-    json[r'questionVersion'] = this.questionVersion;
-    json[r'reason'] = this.reason;
+      json[r'id'] = this.id;
+      json[r'questionId'] = this.questionId;
+      json[r'questionVersion'] = this.questionVersion;
+      json[r'reason'] = this.reason;
     if (this.note != null) {
       json[r'note'] = this.note;
     } else {
       json[r'note'] = null;
     }
-    json[r'status'] = this.status;
-    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'status'] = this.status;
+      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     if (this.stem != null) {
       json[r'stem'] = this.stem;
     } else {
@@ -102,21 +99,14 @@ class ReviewReport {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ReviewReport[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ReviewReport[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "ReviewReport[id]" has a null value in JSON.');
-        assert(json[r'questionId'] != null,
-            'Required key "ReviewReport[questionId]" has a null value in JSON.');
-        assert(json[r'questionVersion'] != null,
-            'Required key "ReviewReport[questionVersion]" has a null value in JSON.');
-        assert(json[r'reason'] != null,
-            'Required key "ReviewReport[reason]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "ReviewReport[status]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null,
-            'Required key "ReviewReport[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "ReviewReport[id]" has a null value in JSON.');
+        assert(json[r'questionId'] != null, 'Required key "ReviewReport[questionId]" has a null value in JSON.');
+        assert(json[r'questionVersion'] != null, 'Required key "ReviewReport[questionVersion]" has a null value in JSON.');
+        assert(json[r'reason'] != null, 'Required key "ReviewReport[reason]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "ReviewReport[status]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null, 'Required key "ReviewReport[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -134,10 +124,7 @@ class ReviewReport {
     return null;
   }
 
-  static List<ReviewReport> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ReviewReport> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ReviewReport>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -165,19 +152,13 @@ class ReviewReport {
   }
 
   // maps a json object with a list of ReviewReport-objects as value to a dart map
-  static Map<String, List<ReviewReport>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ReviewReport>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ReviewReport>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ReviewReport.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ReviewReport.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -195,3 +176,4 @@ class ReviewReport {
     'stem',
   };
 }
+

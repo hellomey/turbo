@@ -133,6 +133,10 @@ export interface FeedStore {
   following(userId: string): Promise<string[]>;
   isFollowing(followerId: string, followeeId: string): Promise<boolean>;
   followCounts(userId: string): Promise<{ followers: number; following: number; posts: number }>;
+  /** Which of these people does the viewer follow? */
+  followingAmong(viewer: string, ids: string[]): Promise<Set<string>>;
+  /** Followers (people who follow userId) or following (people userId follows), newest follow first. otherId is the other person. */
+  followPage(kind: "followers" | "following", userId: string, before: Cursor | null, limit: number): Promise<{ otherId: string; createdAt: Date }[]>;
 }
 
 export interface Person {
@@ -148,6 +152,13 @@ export interface FeedDeps {
     people(ids: string[]): Promise<Map<string, Person>>;
     search(q: string, limit: number): Promise<Person[]>;
     trackOf(userId: string): Promise<string | null>;
+    /** True for an approved under-18 account. Such people are never followable or listed (CLAUDE.md rule 3). */
+    isMinor?(userId: string): Promise<boolean>;
+  };
+  /** Side effects other modules care about. They must not throw; a failure here never fails the learner's action. */
+  hooks?: {
+    onFollowed?(followerId: string, followeeId: string): Promise<void>;
+    onPosted?(userId: string): Promise<void>;
   };
   moderation: {
     activeRestrictions(userId: string): Promise<{ kind: string }[]>;
@@ -371,6 +382,7 @@ export async function createPost(
     },
     images,
   );
+  await notify(() => d.hooks?.onPosted?.(userId));
   return (await present(d, userId, [row]))[0];
 }
 
@@ -395,6 +407,7 @@ export async function shareActivity(
     repostOfId: null,
     createdAt: d.now(),
   });
+  await notify(() => d.hooks?.onPosted?.(userId));
   return (await present(d, userId, [row]))[0];
 }
 
@@ -577,14 +590,64 @@ export async function report(
   return { reported: true, caseId: r.caseId };
 }
 
+/** A hook may fail (push down, notices table slow); the learner's action has already happened and must not fail. */
+async function notify(f: () => Promise<void> | undefined): Promise<void> {
+  try {
+    await f();
+  } catch {
+    // shortcut: a lost side effect is not retried; the trophy list re-checks real counts when opened.
+  }
+}
+
+const isMinor = async (d: FeedDeps, userId: string) => (d.people.isMinor ? d.people.isMinor(userId) : false);
+
 export async function setFollow(d: FeedDeps, userId: string, targetId: string, on: boolean) {
   if (targetId === userId) throw new DomainError("VALIDATION_FAILED", { field: "userId" });
   const people = await d.people.people([targetId]);
   if (!people.has(targetId)) throw new DomainError("USER_NOT_FOUND");
+  // Under-18 accounts have no public presence: to everyone else they simply do not exist.
+  if (on && (await isMinor(d, targetId))) throw new DomainError("USER_NOT_FOUND");
   if (on) await assertNotSuspended(d, userId);
-  if (on) await d.store.follow(userId, targetId);
-  else await d.store.unfollow(userId, targetId);
+  if (on) {
+    if (await d.store.follow(userId, targetId)) await notify(() => d.hooks?.onFollowed?.(userId, targetId));
+  } else await d.store.unfollow(userId, targetId);
   return profile(d, userId, targetId);
+}
+
+/** Real counts for trophies: posts (not reposts), followers, following. */
+export const counts = (d: FeedDeps, userId: string) => d.store.followCounts(userId);
+
+/** Followers or following of a person, newest first. Display names only; deleted and under-18 accounts are left out. */
+export async function listFollow(
+  d: FeedDeps,
+  viewer: string,
+  userId: string,
+  kind: "followers" | "following",
+  q: { cursor?: string | null | undefined; limit: number },
+) {
+  const cursor = decodeCursor(q.cursor);
+  if (!(await d.people.people([userId])).has(userId)) throw new DomainError("USER_NOT_FOUND");
+  const rows = await d.store.followPage(kind, userId, cursor, q.limit + 1);
+  const page = rows.slice(0, q.limit);
+  const ids = page.map((r) => r.otherId);
+  const [people, mineSet] = await Promise.all([d.people.people(ids), d.store.followingAmong(viewer, ids)]);
+  const items = [];
+  for (const r of page) {
+    const p = people.get(r.otherId);
+    if (!p || (await isMinor(d, r.otherId))) continue;
+    items.push({
+      id: p.id,
+      displayName: p.displayName,
+      avatarId: p.avatarId,
+      avatarSeed: p.avatarSeed ?? null,
+      avatarStyle: p.avatarStyle ?? null,
+      trackCode: await d.people.trackOf(p.id),
+      followedByMe: mineSet.has(p.id),
+      isMe: p.id === viewer,
+    });
+  }
+  const last = page.at(-1);
+  return { items, nextCursor: rows.length > q.limit && last ? encodeCursor({ at: last.createdAt, id: last.otherId }) : null };
 }
 
 export async function profile(d: FeedDeps, viewer: string, userId: string) {

@@ -38,13 +38,9 @@ class StretchPhase {
     d7,
   ];
 
-  static StretchPhase? fromJson(dynamic value) =>
-      StretchPhaseTypeTransformer().decode(value);
+  static StretchPhase? fromJson(dynamic value) => StretchPhaseTypeTransformer().decode(value);
 
-  static List<StretchPhase> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StretchPhase> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StretchPhase>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -61,8 +57,7 @@ class StretchPhase {
 /// Transformation class that can [encode] an instance of [StretchPhase] to String,
 /// and [decode] dynamic data back to [StretchPhase].
 class StretchPhaseTypeTransformer {
-  factory StretchPhaseTypeTransformer() =>
-      _instance ??= const StretchPhaseTypeTransformer._();
+  factory StretchPhaseTypeTransformer() => _instance ??= const StretchPhaseTypeTransformer._();
 
   const StretchPhaseTypeTransformer._();
 
@@ -79,16 +74,11 @@ class StretchPhaseTypeTransformer {
   StretchPhase? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'normal':
-          return StretchPhase.normal;
-        case r'd90':
-          return StretchPhase.d90;
-        case r'd60':
-          return StretchPhase.d60;
-        case r'd30':
-          return StretchPhase.d30;
-        case r'd7':
-          return StretchPhase.d7;
+        case r'normal': return StretchPhase.normal;
+        case r'd90': return StretchPhase.d90;
+        case r'd60': return StretchPhase.d60;
+        case r'd30': return StretchPhase.d30;
+        case r'd7': return StretchPhase.d7;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -101,3 +91,4 @@ class StretchPhaseTypeTransformer {
   /// Singleton [StretchPhaseTypeTransformer] instance.
   static StretchPhaseTypeTransformer? _instance;
 }
+

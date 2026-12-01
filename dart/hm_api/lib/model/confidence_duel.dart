@@ -35,38 +35,35 @@ class ConfidenceDuel {
   int pointsToday;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ConfidenceDuel &&
-          other.duelId == duelId &&
-          other.examCode == examCode &&
-          other.startedAt == startedAt &&
-          _deepEquality.equals(other.questions, questions) &&
-          other.rules == rules &&
-          other.pointsToday == pointsToday;
+  bool operator ==(Object other) => identical(this, other) || other is ConfidenceDuel &&
+    other.duelId == duelId &&
+    other.examCode == examCode &&
+    other.startedAt == startedAt &&
+    _deepEquality.equals(other.questions, questions) &&
+    other.rules == rules &&
+    other.pointsToday == pointsToday;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (duelId.hashCode) +
-      (examCode.hashCode) +
-      (startedAt.hashCode) +
-      (questions.hashCode) +
-      (rules.hashCode) +
-      (pointsToday.hashCode);
+    // ignore: unnecessary_parenthesis
+    (duelId.hashCode) +
+    (examCode.hashCode) +
+    (startedAt.hashCode) +
+    (questions.hashCode) +
+    (rules.hashCode) +
+    (pointsToday.hashCode);
 
   @override
-  String toString() =>
-      'ConfidenceDuel[duelId=$duelId, examCode=$examCode, startedAt=$startedAt, questions=$questions, rules=$rules, pointsToday=$pointsToday]';
+  String toString() => 'ConfidenceDuel[duelId=$duelId, examCode=$examCode, startedAt=$startedAt, questions=$questions, rules=$rules, pointsToday=$pointsToday]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'duelId'] = this.duelId;
-    json[r'examCode'] = this.examCode;
-    json[r'startedAt'] = this.startedAt.toUtc().toIso8601String();
-    json[r'questions'] = this.questions;
-    json[r'rules'] = this.rules;
-    json[r'pointsToday'] = this.pointsToday;
+      json[r'duelId'] = this.duelId;
+      json[r'examCode'] = this.examCode;
+      json[r'startedAt'] = this.startedAt.toUtc().toIso8601String();
+      json[r'questions'] = this.questions;
+      json[r'rules'] = this.rules;
+      json[r'pointsToday'] = this.pointsToday;
     return json;
   }
 
@@ -83,21 +80,14 @@ class ConfidenceDuel {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ConfidenceDuel[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ConfidenceDuel[$key]" is missing from JSON.');
         });
-        assert(json[r'duelId'] != null,
-            'Required key "ConfidenceDuel[duelId]" has a null value in JSON.');
-        assert(json[r'examCode'] != null,
-            'Required key "ConfidenceDuel[examCode]" has a null value in JSON.');
-        assert(json[r'startedAt'] != null,
-            'Required key "ConfidenceDuel[startedAt]" has a null value in JSON.');
-        assert(json[r'questions'] != null,
-            'Required key "ConfidenceDuel[questions]" has a null value in JSON.');
-        assert(json[r'rules'] != null,
-            'Required key "ConfidenceDuel[rules]" has a null value in JSON.');
-        assert(json[r'pointsToday'] != null,
-            'Required key "ConfidenceDuel[pointsToday]" has a null value in JSON.');
+        assert(json[r'duelId'] != null, 'Required key "ConfidenceDuel[duelId]" has a null value in JSON.');
+        assert(json[r'examCode'] != null, 'Required key "ConfidenceDuel[examCode]" has a null value in JSON.');
+        assert(json[r'startedAt'] != null, 'Required key "ConfidenceDuel[startedAt]" has a null value in JSON.');
+        assert(json[r'questions'] != null, 'Required key "ConfidenceDuel[questions]" has a null value in JSON.');
+        assert(json[r'rules'] != null, 'Required key "ConfidenceDuel[rules]" has a null value in JSON.');
+        assert(json[r'pointsToday'] != null, 'Required key "ConfidenceDuel[pointsToday]" has a null value in JSON.');
         return true;
       }());
 
@@ -113,10 +103,7 @@ class ConfidenceDuel {
     return null;
   }
 
-  static List<ConfidenceDuel> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ConfidenceDuel> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ConfidenceDuel>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -144,19 +131,13 @@ class ConfidenceDuel {
   }
 
   // maps a json object with a list of ConfidenceDuel-objects as value to a dart map
-  static Map<String, List<ConfidenceDuel>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ConfidenceDuel>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ConfidenceDuel>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ConfidenceDuel.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ConfidenceDuel.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -172,3 +153,4 @@ class ConfidenceDuel {
     'pointsToday',
   };
 }
+

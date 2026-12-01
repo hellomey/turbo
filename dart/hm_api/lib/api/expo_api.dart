@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class ExpoApi {
   ExpoApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
@@ -31,6 +32,7 @@ class ExpoApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -51,12 +53,9 @@ class ExpoApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ExpoChecklist',
-      ) as ExpoChecklist;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoChecklist',) as ExpoChecklist;
+    
     }
     return null;
   }
@@ -76,6 +75,7 @@ class ExpoApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -97,12 +97,9 @@ class ExpoApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'MyStickerCode',
-      ) as MyStickerCode;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MyStickerCode',) as MyStickerCode;
+    
     }
     return null;
   }
@@ -122,6 +119,7 @@ class ExpoApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -143,12 +141,9 @@ class ExpoApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StallStats',
-      ) as StallStats;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StallStats',) as StallStats;
+    
     }
     return null;
   }
@@ -160,9 +155,7 @@ class ExpoApi {
   /// Parameters:
   ///
   /// * [String] setName:
-  Future<Response> listExpoQuestionsWithHttpInfo({
-    String? setName,
-  }) async {
+  Future<Response> listExpoQuestionsWithHttpInfo({ String? setName, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/expo/questions';
 
@@ -179,6 +172,7 @@ class ExpoApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -195,24 +189,17 @@ class ExpoApi {
   /// Parameters:
   ///
   /// * [String] setName:
-  Future<ExpoQuestionList?> listExpoQuestions({
-    String? setName,
-  }) async {
-    final response = await listExpoQuestionsWithHttpInfo(
-      setName: setName,
-    );
+  Future<ExpoQuestionList?> listExpoQuestions({ String? setName, }) async {
+    final response = await listExpoQuestionsWithHttpInfo( setName: setName, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ExpoQuestionList',
-      ) as ExpoQuestionList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoQuestionList',) as ExpoQuestionList;
+    
     }
     return null;
   }
@@ -224,11 +211,10 @@ class ExpoApi {
   /// Parameters:
   ///
   /// * [String] code (required):
-  Future<Response> lookupStickerCodeWithHttpInfo(
-    String code,
-  ) async {
+  Future<Response> lookupStickerCodeWithHttpInfo(String code,) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/desk/sticker-codes/{code}'.replaceAll('{code}', code);
+    final path = r'/v1/desk/sticker-codes/{code}'
+      .replaceAll('{code}', code);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -238,6 +224,7 @@ class ExpoApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -255,24 +242,17 @@ class ExpoApi {
   /// Parameters:
   ///
   /// * [String] code (required):
-  Future<StickerCodeLookup?> lookupStickerCode(
-    String code,
-  ) async {
-    final response = await lookupStickerCodeWithHttpInfo(
-      code,
-    );
+  Future<StickerCodeLookup?> lookupStickerCode(String code,) async {
+    final response = await lookupStickerCodeWithHttpInfo(code,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StickerCodeLookup',
-      ) as StickerCodeLookup;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StickerCodeLookup',) as StickerCodeLookup;
+    
     }
     return null;
   }
@@ -286,10 +266,7 @@ class ExpoApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RedeemStickerCodeBody] redeemStickerCodeBody:
-  Future<Response> redeemStickerCodeWithHttpInfo(
-    String idempotencyKey, {
-    RedeemStickerCodeBody? redeemStickerCodeBody,
-  }) async {
+  Future<Response> redeemStickerCodeWithHttpInfo(String idempotencyKey, { RedeemStickerCodeBody? redeemStickerCodeBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/sticker-codes/redeem';
 
@@ -304,6 +281,7 @@ class ExpoApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -322,26 +300,17 @@ class ExpoApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RedeemStickerCodeBody] redeemStickerCodeBody:
-  Future<StickerCodeRedeemed?> redeemStickerCode(
-    String idempotencyKey, {
-    RedeemStickerCodeBody? redeemStickerCodeBody,
-  }) async {
-    final response = await redeemStickerCodeWithHttpInfo(
-      idempotencyKey,
-      redeemStickerCodeBody: redeemStickerCodeBody,
-    );
+  Future<StickerCodeRedeemed?> redeemStickerCode(String idempotencyKey, { RedeemStickerCodeBody? redeemStickerCodeBody, }) async {
+    final response = await redeemStickerCodeWithHttpInfo(idempotencyKey,  redeemStickerCodeBody: redeemStickerCodeBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StickerCodeRedeemed',
-      ) as StickerCodeRedeemed;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StickerCodeRedeemed',) as StickerCodeRedeemed;
+    
     }
     return null;
   }
@@ -355,10 +324,7 @@ class ExpoApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ExpoQuestionInput] expoQuestionInput:
-  Future<Response> saveExpoQuestionWithHttpInfo(
-    String idempotencyKey, {
-    ExpoQuestionInput? expoQuestionInput,
-  }) async {
+  Future<Response> saveExpoQuestionWithHttpInfo(String idempotencyKey, { ExpoQuestionInput? expoQuestionInput, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/expo/questions';
 
@@ -373,6 +339,7 @@ class ExpoApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -391,26 +358,17 @@ class ExpoApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ExpoQuestionInput] expoQuestionInput:
-  Future<ExpoQuestion?> saveExpoQuestion(
-    String idempotencyKey, {
-    ExpoQuestionInput? expoQuestionInput,
-  }) async {
-    final response = await saveExpoQuestionWithHttpInfo(
-      idempotencyKey,
-      expoQuestionInput: expoQuestionInput,
-    );
+  Future<ExpoQuestion?> saveExpoQuestion(String idempotencyKey, { ExpoQuestionInput? expoQuestionInput, }) async {
+    final response = await saveExpoQuestionWithHttpInfo(idempotencyKey,  expoQuestionInput: expoQuestionInput, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ExpoQuestion',
-      ) as ExpoQuestion;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoQuestion',) as ExpoQuestion;
+    
     }
     return null;
   }
@@ -424,10 +382,7 @@ class ExpoApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ShareExpoResultBody] shareExpoResultBody:
-  Future<Response> shareExpoResultWithHttpInfo(
-    String idempotencyKey, {
-    ShareExpoResultBody? shareExpoResultBody,
-  }) async {
+  Future<Response> shareExpoResultWithHttpInfo(String idempotencyKey, { ShareExpoResultBody? shareExpoResultBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/expo/share-result';
 
@@ -441,6 +396,7 @@ class ExpoApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -460,26 +416,17 @@ class ExpoApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ShareExpoResultBody] shareExpoResultBody:
-  Future<ExpoChecklist?> shareExpoResult(
-    String idempotencyKey, {
-    ShareExpoResultBody? shareExpoResultBody,
-  }) async {
-    final response = await shareExpoResultWithHttpInfo(
-      idempotencyKey,
-      shareExpoResultBody: shareExpoResultBody,
-    );
+  Future<ExpoChecklist?> shareExpoResult(String idempotencyKey, { ShareExpoResultBody? shareExpoResultBody, }) async {
+    final response = await shareExpoResultWithHttpInfo(idempotencyKey,  shareExpoResultBody: shareExpoResultBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ExpoChecklist',
-      ) as ExpoChecklist;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoChecklist',) as ExpoChecklist;
+    
     }
     return null;
   }
@@ -499,6 +446,7 @@ class ExpoApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -520,12 +468,9 @@ class ExpoApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ExpoChallenge',
-      ) as ExpoChallenge;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoChallenge',) as ExpoChallenge;
+    
     }
     return null;
   }
@@ -541,14 +486,10 @@ class ExpoApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SubmitExpoChallengeBody] submitExpoChallengeBody:
-  Future<Response> submitExpoChallengeWithHttpInfo(
-    String challengeId,
-    String idempotencyKey, {
-    SubmitExpoChallengeBody? submitExpoChallengeBody,
-  }) async {
+  Future<Response> submitExpoChallengeWithHttpInfo(String challengeId, String idempotencyKey, { SubmitExpoChallengeBody? submitExpoChallengeBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/expo/challenge/{challengeId}/submit'
-        .replaceAll('{challengeId}', challengeId);
+      .replaceAll('{challengeId}', challengeId);
 
     // ignore: prefer_final_locals
     Object? postBody = submitExpoChallengeBody;
@@ -560,6 +501,7 @@ class ExpoApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -581,28 +523,17 @@ class ExpoApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SubmitExpoChallengeBody] submitExpoChallengeBody:
-  Future<ExpoChallengeResult?> submitExpoChallenge(
-    String challengeId,
-    String idempotencyKey, {
-    SubmitExpoChallengeBody? submitExpoChallengeBody,
-  }) async {
-    final response = await submitExpoChallengeWithHttpInfo(
-      challengeId,
-      idempotencyKey,
-      submitExpoChallengeBody: submitExpoChallengeBody,
-    );
+  Future<ExpoChallengeResult?> submitExpoChallenge(String challengeId, String idempotencyKey, { SubmitExpoChallengeBody? submitExpoChallengeBody, }) async {
+    final response = await submitExpoChallengeWithHttpInfo(challengeId, idempotencyKey,  submitExpoChallengeBody: submitExpoChallengeBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ExpoChallengeResult',
-      ) as ExpoChallengeResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoChallengeResult',) as ExpoChallengeResult;
+    
     }
     return null;
   }

@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class ConsentPurpose {
   /// Instantiate a new enum with the provided [value].
   const ConsentPurpose._(this.value);
@@ -26,8 +27,7 @@ class ConsentPurpose {
   static const offersEmail = ConsentPurpose._(r'offers_email');
   static const productResearch = ConsentPurpose._(r'product_research');
   static const shareWithSupporters = ConsentPurpose._(r'share_with_supporters');
-  static const shareWithInstitution =
-      ConsentPurpose._(r'share_with_institution');
+  static const shareWithInstitution = ConsentPurpose._(r'share_with_institution');
 
   /// List of all possible values in this [enum][ConsentPurpose].
   static const values = <ConsentPurpose>[
@@ -38,13 +38,9 @@ class ConsentPurpose {
     shareWithInstitution,
   ];
 
-  static ConsentPurpose? fromJson(dynamic value) =>
-      ConsentPurposeTypeTransformer().decode(value);
+  static ConsentPurpose? fromJson(dynamic value) => ConsentPurposeTypeTransformer().decode(value);
 
-  static List<ConsentPurpose> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ConsentPurpose> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ConsentPurpose>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -61,8 +57,7 @@ class ConsentPurpose {
 /// Transformation class that can [encode] an instance of [ConsentPurpose] to String,
 /// and [decode] dynamic data back to [ConsentPurpose].
 class ConsentPurposeTypeTransformer {
-  factory ConsentPurposeTypeTransformer() =>
-      _instance ??= const ConsentPurposeTypeTransformer._();
+  factory ConsentPurposeTypeTransformer() => _instance ??= const ConsentPurposeTypeTransformer._();
 
   const ConsentPurposeTypeTransformer._();
 
@@ -79,16 +74,11 @@ class ConsentPurposeTypeTransformer {
   ConsentPurpose? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'core_service':
-          return ConsentPurpose.coreService;
-        case r'offers_email':
-          return ConsentPurpose.offersEmail;
-        case r'product_research':
-          return ConsentPurpose.productResearch;
-        case r'share_with_supporters':
-          return ConsentPurpose.shareWithSupporters;
-        case r'share_with_institution':
-          return ConsentPurpose.shareWithInstitution;
+        case r'core_service': return ConsentPurpose.coreService;
+        case r'offers_email': return ConsentPurpose.offersEmail;
+        case r'product_research': return ConsentPurpose.productResearch;
+        case r'share_with_supporters': return ConsentPurpose.shareWithSupporters;
+        case r'share_with_institution': return ConsentPurpose.shareWithInstitution;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -101,3 +91,4 @@ class ConsentPurposeTypeTransformer {
   /// Singleton [ConsentPurposeTypeTransformer] instance.
   static ConsentPurposeTypeTransformer? _instance;
 }
+

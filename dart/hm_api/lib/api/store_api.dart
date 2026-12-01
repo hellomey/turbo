@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class StoreApi {
   StoreApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
@@ -24,12 +25,10 @@ class StoreApi {
   /// * [String] key (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> buyCosmeticWithHttpInfo(
-    String key,
-    String idempotencyKey,
-  ) async {
+  Future<Response> buyCosmeticWithHttpInfo(String key, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/cosmetics/{key}/buy'.replaceAll('{key}', key);
+    final path = r'/v1/cosmetics/{key}/buy'
+      .replaceAll('{key}', key);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -41,6 +40,7 @@ class StoreApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -60,26 +60,17 @@ class StoreApi {
   /// * [String] key (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<CosmeticBuyResult?> buyCosmetic(
-    String key,
-    String idempotencyKey,
-  ) async {
-    final response = await buyCosmeticWithHttpInfo(
-      key,
-      idempotencyKey,
-    );
+  Future<CosmeticBuyResult?> buyCosmetic(String key, String idempotencyKey,) async {
+    final response = await buyCosmeticWithHttpInfo(key, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'CosmeticBuyResult',
-      ) as CosmeticBuyResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CosmeticBuyResult',) as CosmeticBuyResult;
+    
     }
     return null;
   }
@@ -93,10 +84,7 @@ class StoreApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ArtworkTicketBody] artworkTicketBody:
-  Future<Response> cosmeticArtworkTicketWithHttpInfo(
-    String idempotencyKey, {
-    ArtworkTicketBody? artworkTicketBody,
-  }) async {
+  Future<Response> cosmeticArtworkTicketWithHttpInfo(String idempotencyKey, { ArtworkTicketBody? artworkTicketBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/cosmetics/artwork-ticket';
 
@@ -110,6 +98,7 @@ class StoreApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -129,26 +118,17 @@ class StoreApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ArtworkTicketBody] artworkTicketBody:
-  Future<ArtworkTicket?> cosmeticArtworkTicket(
-    String idempotencyKey, {
-    ArtworkTicketBody? artworkTicketBody,
-  }) async {
-    final response = await cosmeticArtworkTicketWithHttpInfo(
-      idempotencyKey,
-      artworkTicketBody: artworkTicketBody,
-    );
+  Future<ArtworkTicket?> cosmeticArtworkTicket(String idempotencyKey, { ArtworkTicketBody? artworkTicketBody, }) async {
+    final response = await cosmeticArtworkTicketWithHttpInfo(idempotencyKey,  artworkTicketBody: artworkTicketBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ArtworkTicket',
-      ) as ArtworkTicket;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ArtworkTicket',) as ArtworkTicket;
+    
     }
     return null;
   }
@@ -170,14 +150,7 @@ class StoreApi {
   /// * [int] page:
   ///
   /// * [int] pageSize:
-  Future<Response> deskCosmeticsWithHttpInfo({
-    CosmeticKind? kind,
-    CosmeticUnlockRule? rule,
-    String? active,
-    String? q,
-    int? page,
-    int? pageSize,
-  }) async {
+  Future<Response> deskCosmeticsWithHttpInfo({ CosmeticKind? kind, CosmeticUnlockRule? rule, String? active, String? q, int? page, int? pageSize, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/cosmetics';
 
@@ -209,6 +182,7 @@ class StoreApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -235,34 +209,17 @@ class StoreApi {
   /// * [int] page:
   ///
   /// * [int] pageSize:
-  Future<DeskCosmeticPage?> deskCosmetics({
-    CosmeticKind? kind,
-    CosmeticUnlockRule? rule,
-    String? active,
-    String? q,
-    int? page,
-    int? pageSize,
-  }) async {
-    final response = await deskCosmeticsWithHttpInfo(
-      kind: kind,
-      rule: rule,
-      active: active,
-      q: q,
-      page: page,
-      pageSize: pageSize,
-    );
+  Future<DeskCosmeticPage?> deskCosmetics({ CosmeticKind? kind, CosmeticUnlockRule? rule, String? active, String? q, int? page, int? pageSize, }) async {
+    final response = await deskCosmeticsWithHttpInfo( kind: kind, rule: rule, active: active, q: q, page: page, pageSize: pageSize, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskCosmeticPage',
-      ) as DeskCosmeticPage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskCosmeticPage',) as DeskCosmeticPage;
+    
     }
     return null;
   }
@@ -278,11 +235,7 @@ class StoreApi {
   /// * [String] email:
   ///
   /// * [int] limit:
-  Future<Response> deskSparksLedgerWithHttpInfo({
-    String? userId,
-    String? email,
-    int? limit,
-  }) async {
+  Future<Response> deskSparksLedgerWithHttpInfo({ String? userId, String? email, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/sparks/ledger';
 
@@ -305,6 +258,7 @@ class StoreApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -325,28 +279,17 @@ class StoreApi {
   /// * [String] email:
   ///
   /// * [int] limit:
-  Future<SparksLedger?> deskSparksLedger({
-    String? userId,
-    String? email,
-    int? limit,
-  }) async {
-    final response = await deskSparksLedgerWithHttpInfo(
-      userId: userId,
-      email: email,
-      limit: limit,
-    );
+  Future<SparksLedger?> deskSparksLedger({ String? userId, String? email, int? limit, }) async {
+    final response = await deskSparksLedgerWithHttpInfo( userId: userId, email: email, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SparksLedger',
-      ) as SparksLedger;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SparksLedger',) as SparksLedger;
+    
     }
     return null;
   }
@@ -366,6 +309,7 @@ class StoreApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -387,12 +331,9 @@ class StoreApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SparksOverview',
-      ) as SparksOverview;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SparksOverview',) as SparksOverview;
+    
     }
     return null;
   }
@@ -406,10 +347,7 @@ class StoreApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CosmeticEquipBody] cosmeticEquipBody:
-  Future<Response> equipCosmeticWithHttpInfo(
-    String idempotencyKey, {
-    CosmeticEquipBody? cosmeticEquipBody,
-  }) async {
+  Future<Response> equipCosmeticWithHttpInfo(String idempotencyKey, { CosmeticEquipBody? cosmeticEquipBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/cosmetics/equip';
 
@@ -423,6 +361,7 @@ class StoreApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -442,26 +381,17 @@ class StoreApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [CosmeticEquipBody] cosmeticEquipBody:
-  Future<CosmeticEquipResult?> equipCosmetic(
-    String idempotencyKey, {
-    CosmeticEquipBody? cosmeticEquipBody,
-  }) async {
-    final response = await equipCosmeticWithHttpInfo(
-      idempotencyKey,
-      cosmeticEquipBody: cosmeticEquipBody,
-    );
+  Future<CosmeticEquipResult?> equipCosmetic(String idempotencyKey, { CosmeticEquipBody? cosmeticEquipBody, }) async {
+    final response = await equipCosmeticWithHttpInfo(idempotencyKey,  cosmeticEquipBody: cosmeticEquipBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'CosmeticEquipResult',
-      ) as CosmeticEquipResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CosmeticEquipResult',) as CosmeticEquipResult;
+    
     }
     return null;
   }
@@ -481,6 +411,7 @@ class StoreApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -502,12 +433,9 @@ class StoreApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'CosmeticCatalogue',
-      ) as CosmeticCatalogue;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CosmeticCatalogue',) as CosmeticCatalogue;
+    
     }
     return null;
   }
@@ -521,10 +449,7 @@ class StoreApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveCosmeticBody] saveCosmeticBody:
-  Future<Response> saveCosmeticWithHttpInfo(
-    String idempotencyKey, {
-    SaveCosmeticBody? saveCosmeticBody,
-  }) async {
+  Future<Response> saveCosmeticWithHttpInfo(String idempotencyKey, { SaveCosmeticBody? saveCosmeticBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/cosmetics';
 
@@ -538,6 +463,7 @@ class StoreApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -557,26 +483,17 @@ class StoreApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveCosmeticBody] saveCosmeticBody:
-  Future<DeskCosmeticItem?> saveCosmetic(
-    String idempotencyKey, {
-    SaveCosmeticBody? saveCosmeticBody,
-  }) async {
-    final response = await saveCosmeticWithHttpInfo(
-      idempotencyKey,
-      saveCosmeticBody: saveCosmeticBody,
-    );
+  Future<DeskCosmeticItem?> saveCosmetic(String idempotencyKey, { SaveCosmeticBody? saveCosmeticBody, }) async {
+    final response = await saveCosmeticWithHttpInfo(idempotencyKey,  saveCosmeticBody: saveCosmeticBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskCosmeticItem',
-      ) as DeskCosmeticItem;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskCosmeticItem',) as DeskCosmeticItem;
+    
     }
     return null;
   }

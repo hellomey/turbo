@@ -63,68 +63,65 @@ class SundayReport {
   List<String>? nextWeek;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SundayReport &&
-          other.id == id &&
-          other.weekStart == weekStart &&
-          other.tier == tier &&
-          other.createdAt == createdAt &&
-          other.lampsLit == lampsLit &&
-          other.steadyEarned == steadyEarned &&
-          other.goldEarned == goldEarned &&
-          other.relit == relit &&
-          other.dimmedNow == dimmedNow &&
-          other.questionsAnswered == questionsAnswered &&
-          other.accuracyPct == accuracyPct &&
-          other.mocksTaken == mocksTaken &&
-          other.studyMinutes == studyMinutes &&
-          _deepEquality.equals(other.lines, lines) &&
-          _deepEquality.equals(other.nextWeek, nextWeek);
+  bool operator ==(Object other) => identical(this, other) || other is SundayReport &&
+    other.id == id &&
+    other.weekStart == weekStart &&
+    other.tier == tier &&
+    other.createdAt == createdAt &&
+    other.lampsLit == lampsLit &&
+    other.steadyEarned == steadyEarned &&
+    other.goldEarned == goldEarned &&
+    other.relit == relit &&
+    other.dimmedNow == dimmedNow &&
+    other.questionsAnswered == questionsAnswered &&
+    other.accuracyPct == accuracyPct &&
+    other.mocksTaken == mocksTaken &&
+    other.studyMinutes == studyMinutes &&
+    _deepEquality.equals(other.lines, lines) &&
+    _deepEquality.equals(other.nextWeek, nextWeek);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (weekStart.hashCode) +
-      (tier.hashCode) +
-      (createdAt.hashCode) +
-      (lampsLit.hashCode) +
-      (steadyEarned.hashCode) +
-      (goldEarned.hashCode) +
-      (relit.hashCode) +
-      (dimmedNow.hashCode) +
-      (questionsAnswered.hashCode) +
-      (accuracyPct == null ? 0 : accuracyPct!.hashCode) +
-      (mocksTaken.hashCode) +
-      (studyMinutes.hashCode) +
-      (lines.hashCode) +
-      (nextWeek == null ? 0 : nextWeek!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (weekStart.hashCode) +
+    (tier.hashCode) +
+    (createdAt.hashCode) +
+    (lampsLit.hashCode) +
+    (steadyEarned.hashCode) +
+    (goldEarned.hashCode) +
+    (relit.hashCode) +
+    (dimmedNow.hashCode) +
+    (questionsAnswered.hashCode) +
+    (accuracyPct == null ? 0 : accuracyPct!.hashCode) +
+    (mocksTaken.hashCode) +
+    (studyMinutes.hashCode) +
+    (lines.hashCode) +
+    (nextWeek == null ? 0 : nextWeek!.hashCode);
 
   @override
-  String toString() =>
-      'SundayReport[id=$id, weekStart=$weekStart, tier=$tier, createdAt=$createdAt, lampsLit=$lampsLit, steadyEarned=$steadyEarned, goldEarned=$goldEarned, relit=$relit, dimmedNow=$dimmedNow, questionsAnswered=$questionsAnswered, accuracyPct=$accuracyPct, mocksTaken=$mocksTaken, studyMinutes=$studyMinutes, lines=$lines, nextWeek=$nextWeek]';
+  String toString() => 'SundayReport[id=$id, weekStart=$weekStart, tier=$tier, createdAt=$createdAt, lampsLit=$lampsLit, steadyEarned=$steadyEarned, goldEarned=$goldEarned, relit=$relit, dimmedNow=$dimmedNow, questionsAnswered=$questionsAnswered, accuracyPct=$accuracyPct, mocksTaken=$mocksTaken, studyMinutes=$studyMinutes, lines=$lines, nextWeek=$nextWeek]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'weekStart'] = _dateFormatter.format(this.weekStart.toUtc());
-    json[r'tier'] = this.tier;
-    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
-    json[r'lampsLit'] = this.lampsLit;
-    json[r'steadyEarned'] = this.steadyEarned;
-    json[r'goldEarned'] = this.goldEarned;
-    json[r'relit'] = this.relit;
-    json[r'dimmedNow'] = this.dimmedNow;
-    json[r'questionsAnswered'] = this.questionsAnswered;
+      json[r'id'] = this.id;
+      json[r'weekStart'] = _dateFormatter.format(this.weekStart.toUtc());
+      json[r'tier'] = this.tier;
+      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'lampsLit'] = this.lampsLit;
+      json[r'steadyEarned'] = this.steadyEarned;
+      json[r'goldEarned'] = this.goldEarned;
+      json[r'relit'] = this.relit;
+      json[r'dimmedNow'] = this.dimmedNow;
+      json[r'questionsAnswered'] = this.questionsAnswered;
     if (this.accuracyPct != null) {
       json[r'accuracyPct'] = this.accuracyPct;
     } else {
       json[r'accuracyPct'] = null;
     }
-    json[r'mocksTaken'] = this.mocksTaken;
-    json[r'studyMinutes'] = this.studyMinutes;
-    json[r'lines'] = this.lines;
+      json[r'mocksTaken'] = this.mocksTaken;
+      json[r'studyMinutes'] = this.studyMinutes;
+      json[r'lines'] = this.lines;
     if (this.nextWeek != null) {
       json[r'nextWeek'] = this.nextWeek;
     } else {
@@ -146,35 +143,21 @@ class SundayReport {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SundayReport[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SundayReport[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "SundayReport[id]" has a null value in JSON.');
-        assert(json[r'weekStart'] != null,
-            'Required key "SundayReport[weekStart]" has a null value in JSON.');
-        assert(json[r'tier'] != null,
-            'Required key "SundayReport[tier]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null,
-            'Required key "SundayReport[createdAt]" has a null value in JSON.');
-        assert(json[r'lampsLit'] != null,
-            'Required key "SundayReport[lampsLit]" has a null value in JSON.');
-        assert(json[r'steadyEarned'] != null,
-            'Required key "SundayReport[steadyEarned]" has a null value in JSON.');
-        assert(json[r'goldEarned'] != null,
-            'Required key "SundayReport[goldEarned]" has a null value in JSON.');
-        assert(json[r'relit'] != null,
-            'Required key "SundayReport[relit]" has a null value in JSON.');
-        assert(json[r'dimmedNow'] != null,
-            'Required key "SundayReport[dimmedNow]" has a null value in JSON.');
-        assert(json[r'questionsAnswered'] != null,
-            'Required key "SundayReport[questionsAnswered]" has a null value in JSON.');
-        assert(json[r'mocksTaken'] != null,
-            'Required key "SundayReport[mocksTaken]" has a null value in JSON.');
-        assert(json[r'studyMinutes'] != null,
-            'Required key "SundayReport[studyMinutes]" has a null value in JSON.');
-        assert(json[r'lines'] != null,
-            'Required key "SundayReport[lines]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "SundayReport[id]" has a null value in JSON.');
+        assert(json[r'weekStart'] != null, 'Required key "SundayReport[weekStart]" has a null value in JSON.');
+        assert(json[r'tier'] != null, 'Required key "SundayReport[tier]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null, 'Required key "SundayReport[createdAt]" has a null value in JSON.');
+        assert(json[r'lampsLit'] != null, 'Required key "SundayReport[lampsLit]" has a null value in JSON.');
+        assert(json[r'steadyEarned'] != null, 'Required key "SundayReport[steadyEarned]" has a null value in JSON.');
+        assert(json[r'goldEarned'] != null, 'Required key "SundayReport[goldEarned]" has a null value in JSON.');
+        assert(json[r'relit'] != null, 'Required key "SundayReport[relit]" has a null value in JSON.');
+        assert(json[r'dimmedNow'] != null, 'Required key "SundayReport[dimmedNow]" has a null value in JSON.');
+        assert(json[r'questionsAnswered'] != null, 'Required key "SundayReport[questionsAnswered]" has a null value in JSON.');
+        assert(json[r'mocksTaken'] != null, 'Required key "SundayReport[mocksTaken]" has a null value in JSON.');
+        assert(json[r'studyMinutes'] != null, 'Required key "SundayReport[studyMinutes]" has a null value in JSON.');
+        assert(json[r'lines'] != null, 'Required key "SundayReport[lines]" has a null value in JSON.');
         return true;
       }());
 
@@ -193,24 +176,17 @@ class SundayReport {
         mocksTaken: mapValueOfType<int>(json, r'mocksTaken')!,
         studyMinutes: mapValueOfType<int>(json, r'studyMinutes')!,
         lines: json[r'lines'] is Iterable
-            ? (json[r'lines'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'lines'] as Iterable).cast<String>().toList(growable: false)
             : const [],
         nextWeek: json[r'nextWeek'] is Iterable
-            ? (json[r'nextWeek'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'nextWeek'] as Iterable).cast<String>().toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<SundayReport> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SundayReport> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SundayReport>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -238,19 +214,13 @@ class SundayReport {
   }
 
   // maps a json object with a list of SundayReport-objects as value to a dart map
-  static Map<String, List<SundayReport>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SundayReport>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SundayReport>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SundayReport.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SundayReport.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -276,6 +246,7 @@ class SundayReport {
   };
 }
 
+
 class SundayReportTierEnum {
   /// Instantiate a new enum with the provided [value].
   const SundayReportTierEnum._(this.value);
@@ -297,13 +268,9 @@ class SundayReportTierEnum {
     full,
   ];
 
-  static SundayReportTierEnum? fromJson(dynamic value) =>
-      SundayReportTierEnumTypeTransformer().decode(value);
+  static SundayReportTierEnum? fromJson(dynamic value) => SundayReportTierEnumTypeTransformer().decode(value);
 
-  static List<SundayReportTierEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SundayReportTierEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SundayReportTierEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -320,8 +287,7 @@ class SundayReportTierEnum {
 /// Transformation class that can [encode] an instance of [SundayReportTierEnum] to String,
 /// and [decode] dynamic data back to [SundayReportTierEnum].
 class SundayReportTierEnumTypeTransformer {
-  factory SundayReportTierEnumTypeTransformer() =>
-      _instance ??= const SundayReportTierEnumTypeTransformer._();
+  factory SundayReportTierEnumTypeTransformer() => _instance ??= const SundayReportTierEnumTypeTransformer._();
 
   const SundayReportTierEnumTypeTransformer._();
 
@@ -338,10 +304,8 @@ class SundayReportTierEnumTypeTransformer {
   SundayReportTierEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'short':
-          return SundayReportTierEnum.short;
-        case r'full':
-          return SundayReportTierEnum.full;
+        case r'short': return SundayReportTierEnum.short;
+        case r'full': return SundayReportTierEnum.full;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -354,3 +318,5 @@ class SundayReportTierEnumTypeTransformer {
   /// Singleton [SundayReportTierEnumTypeTransformer] instance.
   static SundayReportTierEnumTypeTransformer? _instance;
 }
+
+

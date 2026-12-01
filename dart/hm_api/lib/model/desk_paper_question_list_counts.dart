@@ -25,27 +25,26 @@ class DeskPaperQuestionListCounts {
   int rejected;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskPaperQuestionListCounts &&
-          other.pending == pending &&
-          other.approved == approved &&
-          other.rejected == rejected;
+  bool operator ==(Object other) => identical(this, other) || other is DeskPaperQuestionListCounts &&
+    other.pending == pending &&
+    other.approved == approved &&
+    other.rejected == rejected;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (pending.hashCode) + (approved.hashCode) + (rejected.hashCode);
+    // ignore: unnecessary_parenthesis
+    (pending.hashCode) +
+    (approved.hashCode) +
+    (rejected.hashCode);
 
   @override
-  String toString() =>
-      'DeskPaperQuestionListCounts[pending=$pending, approved=$approved, rejected=$rejected]';
+  String toString() => 'DeskPaperQuestionListCounts[pending=$pending, approved=$approved, rejected=$rejected]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'pending'] = this.pending;
-    json[r'approved'] = this.approved;
-    json[r'rejected'] = this.rejected;
+      json[r'pending'] = this.pending;
+      json[r'approved'] = this.approved;
+      json[r'rejected'] = this.rejected;
     return json;
   }
 
@@ -62,15 +61,11 @@ class DeskPaperQuestionListCounts {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskPaperQuestionListCounts[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskPaperQuestionListCounts[$key]" is missing from JSON.');
         });
-        assert(json[r'pending'] != null,
-            'Required key "DeskPaperQuestionListCounts[pending]" has a null value in JSON.');
-        assert(json[r'approved'] != null,
-            'Required key "DeskPaperQuestionListCounts[approved]" has a null value in JSON.');
-        assert(json[r'rejected'] != null,
-            'Required key "DeskPaperQuestionListCounts[rejected]" has a null value in JSON.');
+        assert(json[r'pending'] != null, 'Required key "DeskPaperQuestionListCounts[pending]" has a null value in JSON.');
+        assert(json[r'approved'] != null, 'Required key "DeskPaperQuestionListCounts[approved]" has a null value in JSON.');
+        assert(json[r'rejected'] != null, 'Required key "DeskPaperQuestionListCounts[rejected]" has a null value in JSON.');
         return true;
       }());
 
@@ -83,10 +78,7 @@ class DeskPaperQuestionListCounts {
     return null;
   }
 
-  static List<DeskPaperQuestionListCounts> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskPaperQuestionListCounts> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskPaperQuestionListCounts>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,19 +106,13 @@ class DeskPaperQuestionListCounts {
   }
 
   // maps a json object with a list of DeskPaperQuestionListCounts-objects as value to a dart map
-  static Map<String, List<DeskPaperQuestionListCounts>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskPaperQuestionListCounts>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskPaperQuestionListCounts>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskPaperQuestionListCounts.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskPaperQuestionListCounts.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -139,3 +125,4 @@ class DeskPaperQuestionListCounts {
     'rejected',
   };
 }
+

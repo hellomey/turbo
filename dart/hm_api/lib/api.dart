@@ -361,6 +361,9 @@ part 'model/my_sticker_code.dart';
 part 'model/my_subscription.dart';
 part 'model/my_ticket_thread.dart';
 part 'model/my_tickets.dart';
+part 'model/notice.dart';
+part 'model/notice_page.dart';
+part 'model/notices_read.dart';
 part 'model/nudge_body.dart';
 part 'model/nudge_list.dart';
 part 'model/nudge_list_items_inner.dart';
@@ -394,6 +397,8 @@ part 'model/paper_type.dart';
 part 'model/papers_run_result.dart';
 part 'model/papers_service_status.dart';
 part 'model/past_paper.dart';
+part 'model/person_page.dart';
+part 'model/person_row.dart';
 part 'model/plan.dart';
 part 'model/plan_days.dart';
 part 'model/plan_days_days_inner.dart';
@@ -624,7 +629,11 @@ part 'model/topic_check.dart';
 part 'model/topic_level.dart';
 part 'model/topic_state.dart';
 part 'model/topic_state_page.dart';
-part 'model/trophy_code.dart';
+part 'model/trophies_seen.dart';
+part 'model/trophy_item.dart';
+part 'model/trophy_item_progress.dart';
+part 'model/trophy_list.dart';
+part 'model/trophy_tier.dart';
 part 'model/update_batch_body.dart';
 part 'model/update_institution_body.dart';
 part 'model/update_me_body.dart';
@@ -638,6 +647,7 @@ part 'model/verify_payment_body.dart';
 part 'model/verify_result.dart';
 part 'model/weekly_leaderboard.dart';
 
+
 /// An [ApiClient] instance that uses the default values obtained from
 /// the OpenAPI specification file.
 var defaultApiClient = ApiClient();
@@ -650,5 +660,4 @@ final _regList = RegExp(r'^List<(.*)>$');
 final _regSet = RegExp(r'^Set<(.*)>$');
 final _regMap = RegExp(r'^Map<String,(.*)>$');
 
-bool _isEpochMarker(String? pattern) =>
-    pattern == _dateEpochMarker || pattern == '/$_dateEpochMarker/';
+bool _isEpochMarker(String? pattern) => pattern == _dateEpochMarker || pattern == '/$_dateEpochMarker/';

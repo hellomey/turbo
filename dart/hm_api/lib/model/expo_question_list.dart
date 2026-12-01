@@ -22,24 +22,23 @@ class ExpoQuestionList {
   List<ExpoSetCount> sets;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExpoQuestionList &&
-          _deepEquality.equals(other.items, items) &&
-          _deepEquality.equals(other.sets, sets);
+  bool operator ==(Object other) => identical(this, other) || other is ExpoQuestionList &&
+    _deepEquality.equals(other.items, items) &&
+    _deepEquality.equals(other.sets, sets);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) + (sets.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (sets.hashCode);
 
   @override
   String toString() => 'ExpoQuestionList[items=$items, sets=$sets]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
-    json[r'sets'] = this.sets;
+      json[r'items'] = this.items;
+      json[r'sets'] = this.sets;
     return json;
   }
 
@@ -56,13 +55,10 @@ class ExpoQuestionList {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ExpoQuestionList[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ExpoQuestionList[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "ExpoQuestionList[items]" has a null value in JSON.');
-        assert(json[r'sets'] != null,
-            'Required key "ExpoQuestionList[sets]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "ExpoQuestionList[items]" has a null value in JSON.');
+        assert(json[r'sets'] != null, 'Required key "ExpoQuestionList[sets]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class ExpoQuestionList {
     return null;
   }
 
-  static List<ExpoQuestionList> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExpoQuestionList> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExpoQuestionList>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class ExpoQuestionList {
   }
 
   // maps a json object with a list of ExpoQuestionList-objects as value to a dart map
-  static Map<String, List<ExpoQuestionList>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ExpoQuestionList>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ExpoQuestionList>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExpoQuestionList.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ExpoQuestionList.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class ExpoQuestionList {
     'sets',
   };
 }
+

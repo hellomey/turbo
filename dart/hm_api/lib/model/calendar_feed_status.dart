@@ -22,24 +22,22 @@ class CalendarFeedStatus {
   DateTime? createdAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CalendarFeedStatus &&
-          other.active == active &&
-          other.createdAt == createdAt;
+  bool operator ==(Object other) => identical(this, other) || other is CalendarFeedStatus &&
+    other.active == active &&
+    other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (active.hashCode) + (createdAt == null ? 0 : createdAt!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (active.hashCode) +
+    (createdAt == null ? 0 : createdAt!.hashCode);
 
   @override
-  String toString() =>
-      'CalendarFeedStatus[active=$active, createdAt=$createdAt]';
+  String toString() => 'CalendarFeedStatus[active=$active, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'active'] = this.active;
+      json[r'active'] = this.active;
     if (this.createdAt != null) {
       json[r'createdAt'] = this.createdAt!.toUtc().toIso8601String();
     } else {
@@ -61,11 +59,9 @@ class CalendarFeedStatus {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "CalendarFeedStatus[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "CalendarFeedStatus[$key]" is missing from JSON.');
         });
-        assert(json[r'active'] != null,
-            'Required key "CalendarFeedStatus[active]" has a null value in JSON.');
+        assert(json[r'active'] != null, 'Required key "CalendarFeedStatus[active]" has a null value in JSON.');
         return true;
       }());
 
@@ -77,10 +73,7 @@ class CalendarFeedStatus {
     return null;
   }
 
-  static List<CalendarFeedStatus> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CalendarFeedStatus> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CalendarFeedStatus>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -108,19 +101,13 @@ class CalendarFeedStatus {
   }
 
   // maps a json object with a list of CalendarFeedStatus-objects as value to a dart map
-  static Map<String, List<CalendarFeedStatus>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<CalendarFeedStatus>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<CalendarFeedStatus>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CalendarFeedStatus.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = CalendarFeedStatus.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -132,3 +119,4 @@ class CalendarFeedStatus {
     'createdAt',
   };
 }
+

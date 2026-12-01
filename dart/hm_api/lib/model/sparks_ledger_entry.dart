@@ -31,35 +31,32 @@ class SparksLedgerEntry {
   DateTime at;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SparksLedgerEntry &&
-          other.id == id &&
-          other.delta == delta &&
-          other.source_ == source_ &&
-          other.reference == reference &&
-          other.at == at;
+  bool operator ==(Object other) => identical(this, other) || other is SparksLedgerEntry &&
+    other.id == id &&
+    other.delta == delta &&
+    other.source_ == source_ &&
+    other.reference == reference &&
+    other.at == at;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (delta.hashCode) +
-      (source_.hashCode) +
-      (reference.hashCode) +
-      (at.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (delta.hashCode) +
+    (source_.hashCode) +
+    (reference.hashCode) +
+    (at.hashCode);
 
   @override
-  String toString() =>
-      'SparksLedgerEntry[id=$id, delta=$delta, source_=$source_, reference=$reference, at=$at]';
+  String toString() => 'SparksLedgerEntry[id=$id, delta=$delta, source_=$source_, reference=$reference, at=$at]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'delta'] = this.delta;
-    json[r'source'] = this.source_;
-    json[r'reference'] = this.reference;
-    json[r'at'] = this.at.toUtc().toIso8601String();
+      json[r'id'] = this.id;
+      json[r'delta'] = this.delta;
+      json[r'source'] = this.source_;
+      json[r'reference'] = this.reference;
+      json[r'at'] = this.at.toUtc().toIso8601String();
     return json;
   }
 
@@ -76,19 +73,13 @@ class SparksLedgerEntry {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SparksLedgerEntry[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SparksLedgerEntry[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "SparksLedgerEntry[id]" has a null value in JSON.');
-        assert(json[r'delta'] != null,
-            'Required key "SparksLedgerEntry[delta]" has a null value in JSON.');
-        assert(json[r'source'] != null,
-            'Required key "SparksLedgerEntry[source]" has a null value in JSON.');
-        assert(json[r'reference'] != null,
-            'Required key "SparksLedgerEntry[reference]" has a null value in JSON.');
-        assert(json[r'at'] != null,
-            'Required key "SparksLedgerEntry[at]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "SparksLedgerEntry[id]" has a null value in JSON.');
+        assert(json[r'delta'] != null, 'Required key "SparksLedgerEntry[delta]" has a null value in JSON.');
+        assert(json[r'source'] != null, 'Required key "SparksLedgerEntry[source]" has a null value in JSON.');
+        assert(json[r'reference'] != null, 'Required key "SparksLedgerEntry[reference]" has a null value in JSON.');
+        assert(json[r'at'] != null, 'Required key "SparksLedgerEntry[at]" has a null value in JSON.');
         return true;
       }());
 
@@ -103,10 +94,7 @@ class SparksLedgerEntry {
     return null;
   }
 
-  static List<SparksLedgerEntry> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SparksLedgerEntry> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SparksLedgerEntry>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -134,19 +122,13 @@ class SparksLedgerEntry {
   }
 
   // maps a json object with a list of SparksLedgerEntry-objects as value to a dart map
-  static Map<String, List<SparksLedgerEntry>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SparksLedgerEntry>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SparksLedgerEntry>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SparksLedgerEntry.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SparksLedgerEntry.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -161,6 +143,7 @@ class SparksLedgerEntry {
     'at',
   };
 }
+
 
 class SparksLedgerEntrySource_Enum {
   /// Instantiate a new enum with the provided [value].
@@ -187,13 +170,9 @@ class SparksLedgerEntrySource_Enum {
     reversal,
   ];
 
-  static SparksLedgerEntrySource_Enum? fromJson(dynamic value) =>
-      SparksLedgerEntrySource_EnumTypeTransformer().decode(value);
+  static SparksLedgerEntrySource_Enum? fromJson(dynamic value) => SparksLedgerEntrySource_EnumTypeTransformer().decode(value);
 
-  static List<SparksLedgerEntrySource_Enum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SparksLedgerEntrySource_Enum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SparksLedgerEntrySource_Enum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -210,8 +189,7 @@ class SparksLedgerEntrySource_Enum {
 /// Transformation class that can [encode] an instance of [SparksLedgerEntrySource_Enum] to String,
 /// and [decode] dynamic data back to [SparksLedgerEntrySource_Enum].
 class SparksLedgerEntrySource_EnumTypeTransformer {
-  factory SparksLedgerEntrySource_EnumTypeTransformer() =>
-      _instance ??= const SparksLedgerEntrySource_EnumTypeTransformer._();
+  factory SparksLedgerEntrySource_EnumTypeTransformer() => _instance ??= const SparksLedgerEntrySource_EnumTypeTransformer._();
 
   const SparksLedgerEntrySource_EnumTypeTransformer._();
 
@@ -228,14 +206,10 @@ class SparksLedgerEntrySource_EnumTypeTransformer {
   SparksLedgerEntrySource_Enum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'purchase':
-          return SparksLedgerEntrySource_Enum.purchase;
-        case r'milestone':
-          return SparksLedgerEntrySource_Enum.milestone;
-        case r'spend':
-          return SparksLedgerEntrySource_Enum.spend;
-        case r'reversal':
-          return SparksLedgerEntrySource_Enum.reversal;
+        case r'purchase': return SparksLedgerEntrySource_Enum.purchase;
+        case r'milestone': return SparksLedgerEntrySource_Enum.milestone;
+        case r'spend': return SparksLedgerEntrySource_Enum.spend;
+        case r'reversal': return SparksLedgerEntrySource_Enum.reversal;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -248,3 +222,5 @@ class SparksLedgerEntrySource_EnumTypeTransformer {
   /// Singleton [SparksLedgerEntrySource_EnumTypeTransformer] instance.
   static SparksLedgerEntrySource_EnumTypeTransformer? _instance;
 }
+
+

@@ -50,47 +50,44 @@ class StallStats {
   List<StallStatsLeaderboardInner> leaderboard;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StallStats &&
-          other.challengesStarted == challengesStarted &&
-          other.challengesSubmitted == challengesSubmitted &&
-          other.challengesPassed == challengesPassed &&
-          other.codesIssued == codesIssued &&
-          other.checklistChallengeDone == checklistChallengeDone &&
-          other.checklistPostDone == checklistPostDone &&
-          other.codesRedeemed == codesRedeemed &&
-          _deepEquality.equals(other.recentRedemptions, recentRedemptions) &&
-          _deepEquality.equals(other.leaderboard, leaderboard);
+  bool operator ==(Object other) => identical(this, other) || other is StallStats &&
+    other.challengesStarted == challengesStarted &&
+    other.challengesSubmitted == challengesSubmitted &&
+    other.challengesPassed == challengesPassed &&
+    other.codesIssued == codesIssued &&
+    other.checklistChallengeDone == checklistChallengeDone &&
+    other.checklistPostDone == checklistPostDone &&
+    other.codesRedeemed == codesRedeemed &&
+    _deepEquality.equals(other.recentRedemptions, recentRedemptions) &&
+    _deepEquality.equals(other.leaderboard, leaderboard);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (challengesStarted.hashCode) +
-      (challengesSubmitted.hashCode) +
-      (challengesPassed.hashCode) +
-      (codesIssued.hashCode) +
-      (checklistChallengeDone.hashCode) +
-      (checklistPostDone.hashCode) +
-      (codesRedeemed.hashCode) +
-      (recentRedemptions.hashCode) +
-      (leaderboard.hashCode);
+    // ignore: unnecessary_parenthesis
+    (challengesStarted.hashCode) +
+    (challengesSubmitted.hashCode) +
+    (challengesPassed.hashCode) +
+    (codesIssued.hashCode) +
+    (checklistChallengeDone.hashCode) +
+    (checklistPostDone.hashCode) +
+    (codesRedeemed.hashCode) +
+    (recentRedemptions.hashCode) +
+    (leaderboard.hashCode);
 
   @override
-  String toString() =>
-      'StallStats[challengesStarted=$challengesStarted, challengesSubmitted=$challengesSubmitted, challengesPassed=$challengesPassed, codesIssued=$codesIssued, checklistChallengeDone=$checklistChallengeDone, checklistPostDone=$checklistPostDone, codesRedeemed=$codesRedeemed, recentRedemptions=$recentRedemptions, leaderboard=$leaderboard]';
+  String toString() => 'StallStats[challengesStarted=$challengesStarted, challengesSubmitted=$challengesSubmitted, challengesPassed=$challengesPassed, codesIssued=$codesIssued, checklistChallengeDone=$checklistChallengeDone, checklistPostDone=$checklistPostDone, codesRedeemed=$codesRedeemed, recentRedemptions=$recentRedemptions, leaderboard=$leaderboard]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'challengesStarted'] = this.challengesStarted;
-    json[r'challengesSubmitted'] = this.challengesSubmitted;
-    json[r'challengesPassed'] = this.challengesPassed;
-    json[r'codesIssued'] = this.codesIssued;
-    json[r'checklistChallengeDone'] = this.checklistChallengeDone;
-    json[r'checklistPostDone'] = this.checklistPostDone;
-    json[r'codesRedeemed'] = this.codesRedeemed;
-    json[r'recentRedemptions'] = this.recentRedemptions;
-    json[r'leaderboard'] = this.leaderboard;
+      json[r'challengesStarted'] = this.challengesStarted;
+      json[r'challengesSubmitted'] = this.challengesSubmitted;
+      json[r'challengesPassed'] = this.challengesPassed;
+      json[r'codesIssued'] = this.codesIssued;
+      json[r'checklistChallengeDone'] = this.checklistChallengeDone;
+      json[r'checklistPostDone'] = this.checklistPostDone;
+      json[r'codesRedeemed'] = this.codesRedeemed;
+      json[r'recentRedemptions'] = this.recentRedemptions;
+      json[r'leaderboard'] = this.leaderboard;
     return json;
   }
 
@@ -107,27 +104,17 @@ class StallStats {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "StallStats[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "StallStats[$key]" is missing from JSON.');
         });
-        assert(json[r'challengesStarted'] != null,
-            'Required key "StallStats[challengesStarted]" has a null value in JSON.');
-        assert(json[r'challengesSubmitted'] != null,
-            'Required key "StallStats[challengesSubmitted]" has a null value in JSON.');
-        assert(json[r'challengesPassed'] != null,
-            'Required key "StallStats[challengesPassed]" has a null value in JSON.');
-        assert(json[r'codesIssued'] != null,
-            'Required key "StallStats[codesIssued]" has a null value in JSON.');
-        assert(json[r'checklistChallengeDone'] != null,
-            'Required key "StallStats[checklistChallengeDone]" has a null value in JSON.');
-        assert(json[r'checklistPostDone'] != null,
-            'Required key "StallStats[checklistPostDone]" has a null value in JSON.');
-        assert(json[r'codesRedeemed'] != null,
-            'Required key "StallStats[codesRedeemed]" has a null value in JSON.');
-        assert(json[r'recentRedemptions'] != null,
-            'Required key "StallStats[recentRedemptions]" has a null value in JSON.');
-        assert(json[r'leaderboard'] != null,
-            'Required key "StallStats[leaderboard]" has a null value in JSON.');
+        assert(json[r'challengesStarted'] != null, 'Required key "StallStats[challengesStarted]" has a null value in JSON.');
+        assert(json[r'challengesSubmitted'] != null, 'Required key "StallStats[challengesSubmitted]" has a null value in JSON.');
+        assert(json[r'challengesPassed'] != null, 'Required key "StallStats[challengesPassed]" has a null value in JSON.');
+        assert(json[r'codesIssued'] != null, 'Required key "StallStats[codesIssued]" has a null value in JSON.');
+        assert(json[r'checklistChallengeDone'] != null, 'Required key "StallStats[checklistChallengeDone]" has a null value in JSON.');
+        assert(json[r'checklistPostDone'] != null, 'Required key "StallStats[checklistPostDone]" has a null value in JSON.');
+        assert(json[r'codesRedeemed'] != null, 'Required key "StallStats[codesRedeemed]" has a null value in JSON.');
+        assert(json[r'recentRedemptions'] != null, 'Required key "StallStats[recentRedemptions]" has a null value in JSON.');
+        assert(json[r'leaderboard'] != null, 'Required key "StallStats[leaderboard]" has a null value in JSON.');
         return true;
       }());
 
@@ -136,23 +123,17 @@ class StallStats {
         challengesSubmitted: mapValueOfType<int>(json, r'challengesSubmitted')!,
         challengesPassed: mapValueOfType<int>(json, r'challengesPassed')!,
         codesIssued: mapValueOfType<int>(json, r'codesIssued')!,
-        checklistChallengeDone:
-            mapValueOfType<int>(json, r'checklistChallengeDone')!,
+        checklistChallengeDone: mapValueOfType<int>(json, r'checklistChallengeDone')!,
         checklistPostDone: mapValueOfType<int>(json, r'checklistPostDone')!,
         codesRedeemed: mapValueOfType<int>(json, r'codesRedeemed')!,
-        recentRedemptions: StallStatsRecentRedemptionsInner.listFromJson(
-            json[r'recentRedemptions']),
-        leaderboard:
-            StallStatsLeaderboardInner.listFromJson(json[r'leaderboard']),
+        recentRedemptions: StallStatsRecentRedemptionsInner.listFromJson(json[r'recentRedemptions']),
+        leaderboard: StallStatsLeaderboardInner.listFromJson(json[r'leaderboard']),
       );
     }
     return null;
   }
 
-  static List<StallStats> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StallStats> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StallStats>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -180,19 +161,13 @@ class StallStats {
   }
 
   // maps a json object with a list of StallStats-objects as value to a dart map
-  static Map<String, List<StallStats>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<StallStats>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<StallStats>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StallStats.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = StallStats.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -211,3 +186,4 @@ class StallStats {
     'leaderboard',
   };
 }
+

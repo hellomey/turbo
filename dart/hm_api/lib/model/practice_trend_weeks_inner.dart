@@ -32,31 +32,28 @@ class PracticeTrendWeeksInner {
   int? accuracyPct;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PracticeTrendWeeksInner &&
-          other.weekStart == weekStart &&
-          other.answered == answered &&
-          other.correct == correct &&
-          other.accuracyPct == accuracyPct;
+  bool operator ==(Object other) => identical(this, other) || other is PracticeTrendWeeksInner &&
+    other.weekStart == weekStart &&
+    other.answered == answered &&
+    other.correct == correct &&
+    other.accuracyPct == accuracyPct;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (weekStart.hashCode) +
-      (answered.hashCode) +
-      (correct.hashCode) +
-      (accuracyPct == null ? 0 : accuracyPct!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (weekStart.hashCode) +
+    (answered.hashCode) +
+    (correct.hashCode) +
+    (accuracyPct == null ? 0 : accuracyPct!.hashCode);
 
   @override
-  String toString() =>
-      'PracticeTrendWeeksInner[weekStart=$weekStart, answered=$answered, correct=$correct, accuracyPct=$accuracyPct]';
+  String toString() => 'PracticeTrendWeeksInner[weekStart=$weekStart, answered=$answered, correct=$correct, accuracyPct=$accuracyPct]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'weekStart'] = _dateFormatter.format(this.weekStart.toUtc());
-    json[r'answered'] = this.answered;
-    json[r'correct'] = this.correct;
+      json[r'weekStart'] = _dateFormatter.format(this.weekStart.toUtc());
+      json[r'answered'] = this.answered;
+      json[r'correct'] = this.correct;
     if (this.accuracyPct != null) {
       json[r'accuracyPct'] = this.accuracyPct;
     } else {
@@ -78,15 +75,11 @@ class PracticeTrendWeeksInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PracticeTrendWeeksInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PracticeTrendWeeksInner[$key]" is missing from JSON.');
         });
-        assert(json[r'weekStart'] != null,
-            'Required key "PracticeTrendWeeksInner[weekStart]" has a null value in JSON.');
-        assert(json[r'answered'] != null,
-            'Required key "PracticeTrendWeeksInner[answered]" has a null value in JSON.');
-        assert(json[r'correct'] != null,
-            'Required key "PracticeTrendWeeksInner[correct]" has a null value in JSON.');
+        assert(json[r'weekStart'] != null, 'Required key "PracticeTrendWeeksInner[weekStart]" has a null value in JSON.');
+        assert(json[r'answered'] != null, 'Required key "PracticeTrendWeeksInner[answered]" has a null value in JSON.');
+        assert(json[r'correct'] != null, 'Required key "PracticeTrendWeeksInner[correct]" has a null value in JSON.');
         return true;
       }());
 
@@ -100,10 +93,7 @@ class PracticeTrendWeeksInner {
     return null;
   }
 
-  static List<PracticeTrendWeeksInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PracticeTrendWeeksInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PracticeTrendWeeksInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -131,19 +121,13 @@ class PracticeTrendWeeksInner {
   }
 
   // maps a json object with a list of PracticeTrendWeeksInner-objects as value to a dart map
-  static Map<String, List<PracticeTrendWeeksInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PracticeTrendWeeksInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PracticeTrendWeeksInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PracticeTrendWeeksInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PracticeTrendWeeksInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -157,3 +141,4 @@ class PracticeTrendWeeksInner {
     'accuracyPct',
   };
 }
+

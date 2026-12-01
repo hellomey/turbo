@@ -85,68 +85,65 @@ class CosmeticView {
   String? lockedReason;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CosmeticView &&
-          other.key == key &&
-          other.kind == kind &&
-          other.name == name &&
-          other.description == description &&
-          other.rarity == rarity &&
-          other.unlockRule == unlockRule &&
-          other.pricePoints == pricePoints &&
-          other.priceSparks == priceSparks &&
-          other.minLevel == minLevel &&
-          other.trophyCode == trophyCode &&
-          other.seasonTag == seasonTag &&
-          other.collection == collection &&
-          other.artworkUrl == artworkUrl &&
-          other.bundledAsset == bundledAsset &&
-          _deepEquality.equals(other.palette, palette) &&
-          other.sortOrder == sortOrder &&
-          other.trophyTitle == trophyTitle &&
-          other.owned == owned &&
-          other.equipped == equipped &&
-          other.canBuy == canBuy &&
-          other.lockedReason == lockedReason;
+  bool operator ==(Object other) => identical(this, other) || other is CosmeticView &&
+    other.key == key &&
+    other.kind == kind &&
+    other.name == name &&
+    other.description == description &&
+    other.rarity == rarity &&
+    other.unlockRule == unlockRule &&
+    other.pricePoints == pricePoints &&
+    other.priceSparks == priceSparks &&
+    other.minLevel == minLevel &&
+    other.trophyCode == trophyCode &&
+    other.seasonTag == seasonTag &&
+    other.collection == collection &&
+    other.artworkUrl == artworkUrl &&
+    other.bundledAsset == bundledAsset &&
+    _deepEquality.equals(other.palette, palette) &&
+    other.sortOrder == sortOrder &&
+    other.trophyTitle == trophyTitle &&
+    other.owned == owned &&
+    other.equipped == equipped &&
+    other.canBuy == canBuy &&
+    other.lockedReason == lockedReason;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (key.hashCode) +
-      (kind.hashCode) +
-      (name.hashCode) +
-      (description.hashCode) +
-      (rarity.hashCode) +
-      (unlockRule.hashCode) +
-      (pricePoints == null ? 0 : pricePoints!.hashCode) +
-      (priceSparks == null ? 0 : priceSparks!.hashCode) +
-      (minLevel == null ? 0 : minLevel!.hashCode) +
-      (trophyCode == null ? 0 : trophyCode!.hashCode) +
-      (seasonTag == null ? 0 : seasonTag!.hashCode) +
-      (collection == null ? 0 : collection!.hashCode) +
-      (artworkUrl == null ? 0 : artworkUrl!.hashCode) +
-      (bundledAsset == null ? 0 : bundledAsset!.hashCode) +
-      (palette.hashCode) +
-      (sortOrder.hashCode) +
-      (trophyTitle == null ? 0 : trophyTitle!.hashCode) +
-      (owned.hashCode) +
-      (equipped.hashCode) +
-      (canBuy.hashCode) +
-      (lockedReason == null ? 0 : lockedReason!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (key.hashCode) +
+    (kind.hashCode) +
+    (name.hashCode) +
+    (description.hashCode) +
+    (rarity.hashCode) +
+    (unlockRule.hashCode) +
+    (pricePoints == null ? 0 : pricePoints!.hashCode) +
+    (priceSparks == null ? 0 : priceSparks!.hashCode) +
+    (minLevel == null ? 0 : minLevel!.hashCode) +
+    (trophyCode == null ? 0 : trophyCode!.hashCode) +
+    (seasonTag == null ? 0 : seasonTag!.hashCode) +
+    (collection == null ? 0 : collection!.hashCode) +
+    (artworkUrl == null ? 0 : artworkUrl!.hashCode) +
+    (bundledAsset == null ? 0 : bundledAsset!.hashCode) +
+    (palette.hashCode) +
+    (sortOrder.hashCode) +
+    (trophyTitle == null ? 0 : trophyTitle!.hashCode) +
+    (owned.hashCode) +
+    (equipped.hashCode) +
+    (canBuy.hashCode) +
+    (lockedReason == null ? 0 : lockedReason!.hashCode);
 
   @override
-  String toString() =>
-      'CosmeticView[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, bundledAsset=$bundledAsset, palette=$palette, sortOrder=$sortOrder, trophyTitle=$trophyTitle, owned=$owned, equipped=$equipped, canBuy=$canBuy, lockedReason=$lockedReason]';
+  String toString() => 'CosmeticView[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, bundledAsset=$bundledAsset, palette=$palette, sortOrder=$sortOrder, trophyTitle=$trophyTitle, owned=$owned, equipped=$equipped, canBuy=$canBuy, lockedReason=$lockedReason]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'key'] = this.key;
-    json[r'kind'] = this.kind;
-    json[r'name'] = this.name;
-    json[r'description'] = this.description;
-    json[r'rarity'] = this.rarity;
-    json[r'unlockRule'] = this.unlockRule;
+      json[r'key'] = this.key;
+      json[r'kind'] = this.kind;
+      json[r'name'] = this.name;
+      json[r'description'] = this.description;
+      json[r'rarity'] = this.rarity;
+      json[r'unlockRule'] = this.unlockRule;
     if (this.pricePoints != null) {
       json[r'pricePoints'] = this.pricePoints;
     } else {
@@ -187,16 +184,16 @@ class CosmeticView {
     } else {
       json[r'bundledAsset'] = null;
     }
-    json[r'palette'] = this.palette;
-    json[r'sortOrder'] = this.sortOrder;
+      json[r'palette'] = this.palette;
+      json[r'sortOrder'] = this.sortOrder;
     if (this.trophyTitle != null) {
       json[r'trophyTitle'] = this.trophyTitle;
     } else {
       json[r'trophyTitle'] = null;
     }
-    json[r'owned'] = this.owned;
-    json[r'equipped'] = this.equipped;
-    json[r'canBuy'] = this.canBuy;
+      json[r'owned'] = this.owned;
+      json[r'equipped'] = this.equipped;
+      json[r'canBuy'] = this.canBuy;
     if (this.lockedReason != null) {
       json[r'lockedReason'] = this.lockedReason;
     } else {
@@ -218,31 +215,19 @@ class CosmeticView {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "CosmeticView[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "CosmeticView[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null,
-            'Required key "CosmeticView[key]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "CosmeticView[kind]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "CosmeticView[name]" has a null value in JSON.');
-        assert(json[r'description'] != null,
-            'Required key "CosmeticView[description]" has a null value in JSON.');
-        assert(json[r'rarity'] != null,
-            'Required key "CosmeticView[rarity]" has a null value in JSON.');
-        assert(json[r'unlockRule'] != null,
-            'Required key "CosmeticView[unlockRule]" has a null value in JSON.');
-        assert(json[r'palette'] != null,
-            'Required key "CosmeticView[palette]" has a null value in JSON.');
-        assert(json[r'sortOrder'] != null,
-            'Required key "CosmeticView[sortOrder]" has a null value in JSON.');
-        assert(json[r'owned'] != null,
-            'Required key "CosmeticView[owned]" has a null value in JSON.');
-        assert(json[r'equipped'] != null,
-            'Required key "CosmeticView[equipped]" has a null value in JSON.');
-        assert(json[r'canBuy'] != null,
-            'Required key "CosmeticView[canBuy]" has a null value in JSON.');
+        assert(json[r'key'] != null, 'Required key "CosmeticView[key]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "CosmeticView[kind]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "CosmeticView[name]" has a null value in JSON.');
+        assert(json[r'description'] != null, 'Required key "CosmeticView[description]" has a null value in JSON.');
+        assert(json[r'rarity'] != null, 'Required key "CosmeticView[rarity]" has a null value in JSON.');
+        assert(json[r'unlockRule'] != null, 'Required key "CosmeticView[unlockRule]" has a null value in JSON.');
+        assert(json[r'palette'] != null, 'Required key "CosmeticView[palette]" has a null value in JSON.');
+        assert(json[r'sortOrder'] != null, 'Required key "CosmeticView[sortOrder]" has a null value in JSON.');
+        assert(json[r'owned'] != null, 'Required key "CosmeticView[owned]" has a null value in JSON.');
+        assert(json[r'equipped'] != null, 'Required key "CosmeticView[equipped]" has a null value in JSON.');
+        assert(json[r'canBuy'] != null, 'Required key "CosmeticView[canBuy]" has a null value in JSON.');
         return true;
       }());
 
@@ -262,9 +247,7 @@ class CosmeticView {
         artworkUrl: mapValueOfType<String>(json, r'artworkUrl'),
         bundledAsset: mapValueOfType<String>(json, r'bundledAsset'),
         palette: json[r'palette'] is Iterable
-            ? (json[r'palette'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'palette'] as Iterable).cast<String>().toList(growable: false)
             : const [],
         sortOrder: mapValueOfType<int>(json, r'sortOrder')!,
         trophyTitle: mapValueOfType<String>(json, r'trophyTitle'),
@@ -277,10 +260,7 @@ class CosmeticView {
     return null;
   }
 
-  static List<CosmeticView> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CosmeticView> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CosmeticView>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -308,19 +288,13 @@ class CosmeticView {
   }
 
   // maps a json object with a list of CosmeticView-objects as value to a dart map
-  static Map<String, List<CosmeticView>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<CosmeticView>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<CosmeticView>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CosmeticView.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = CosmeticView.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -351,3 +325,4 @@ class CosmeticView {
     'lockedReason',
   };
 }
+

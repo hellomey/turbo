@@ -22,25 +22,23 @@ class MockAnalysis {
   List<AccuracyPoint> accuracyTrend;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MockAnalysis &&
-          _deepEquality.equals(other.timePerQuestion, timePerQuestion) &&
-          _deepEquality.equals(other.accuracyTrend, accuracyTrend);
+  bool operator ==(Object other) => identical(this, other) || other is MockAnalysis &&
+    _deepEquality.equals(other.timePerQuestion, timePerQuestion) &&
+    _deepEquality.equals(other.accuracyTrend, accuracyTrend);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (timePerQuestion.hashCode) + (accuracyTrend.hashCode);
+    // ignore: unnecessary_parenthesis
+    (timePerQuestion.hashCode) +
+    (accuracyTrend.hashCode);
 
   @override
-  String toString() =>
-      'MockAnalysis[timePerQuestion=$timePerQuestion, accuracyTrend=$accuracyTrend]';
+  String toString() => 'MockAnalysis[timePerQuestion=$timePerQuestion, accuracyTrend=$accuracyTrend]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'timePerQuestion'] = this.timePerQuestion;
-    json[r'accuracyTrend'] = this.accuracyTrend;
+      json[r'timePerQuestion'] = this.timePerQuestion;
+      json[r'accuracyTrend'] = this.accuracyTrend;
     return json;
   }
 
@@ -57,13 +55,10 @@ class MockAnalysis {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "MockAnalysis[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "MockAnalysis[$key]" is missing from JSON.');
         });
-        assert(json[r'timePerQuestion'] != null,
-            'Required key "MockAnalysis[timePerQuestion]" has a null value in JSON.');
-        assert(json[r'accuracyTrend'] != null,
-            'Required key "MockAnalysis[accuracyTrend]" has a null value in JSON.');
+        assert(json[r'timePerQuestion'] != null, 'Required key "MockAnalysis[timePerQuestion]" has a null value in JSON.');
+        assert(json[r'accuracyTrend'] != null, 'Required key "MockAnalysis[accuracyTrend]" has a null value in JSON.');
         return true;
       }());
 
@@ -75,10 +70,7 @@ class MockAnalysis {
     return null;
   }
 
-  static List<MockAnalysis> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MockAnalysis> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MockAnalysis>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,19 +98,13 @@ class MockAnalysis {
   }
 
   // maps a json object with a list of MockAnalysis-objects as value to a dart map
-  static Map<String, List<MockAnalysis>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<MockAnalysis>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<MockAnalysis>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MockAnalysis.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = MockAnalysis.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,3 +116,4 @@ class MockAnalysis {
     'accuracyTrend',
   };
 }
+

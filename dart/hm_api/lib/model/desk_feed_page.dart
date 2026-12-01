@@ -25,33 +25,30 @@ class DeskFeedPage {
   List<String> guidelines;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskFeedPage &&
-          _deepEquality.equals(other.items, items) &&
-          other.nextCursor == nextCursor &&
-          _deepEquality.equals(other.guidelines, guidelines);
+  bool operator ==(Object other) => identical(this, other) || other is DeskFeedPage &&
+    _deepEquality.equals(other.items, items) &&
+    other.nextCursor == nextCursor &&
+    _deepEquality.equals(other.guidelines, guidelines);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) +
-      (nextCursor == null ? 0 : nextCursor!.hashCode) +
-      (guidelines.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (nextCursor == null ? 0 : nextCursor!.hashCode) +
+    (guidelines.hashCode);
 
   @override
-  String toString() =>
-      'DeskFeedPage[items=$items, nextCursor=$nextCursor, guidelines=$guidelines]';
+  String toString() => 'DeskFeedPage[items=$items, nextCursor=$nextCursor, guidelines=$guidelines]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
+      json[r'items'] = this.items;
     if (this.nextCursor != null) {
       json[r'nextCursor'] = this.nextCursor;
     } else {
       json[r'nextCursor'] = null;
     }
-    json[r'guidelines'] = this.guidelines;
+      json[r'guidelines'] = this.guidelines;
     return json;
   }
 
@@ -68,13 +65,10 @@ class DeskFeedPage {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskFeedPage[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskFeedPage[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "DeskFeedPage[items]" has a null value in JSON.');
-        assert(json[r'guidelines'] != null,
-            'Required key "DeskFeedPage[guidelines]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "DeskFeedPage[items]" has a null value in JSON.');
+        assert(json[r'guidelines'] != null, 'Required key "DeskFeedPage[guidelines]" has a null value in JSON.');
         return true;
       }());
 
@@ -82,19 +76,14 @@ class DeskFeedPage {
         items: DeskFeedPost.listFromJson(json[r'items']),
         nextCursor: mapValueOfType<String>(json, r'nextCursor'),
         guidelines: json[r'guidelines'] is Iterable
-            ? (json[r'guidelines'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'guidelines'] as Iterable).cast<String>().toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<DeskFeedPage> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskFeedPage> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskFeedPage>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -122,19 +111,13 @@ class DeskFeedPage {
   }
 
   // maps a json object with a list of DeskFeedPage-objects as value to a dart map
-  static Map<String, List<DeskFeedPage>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskFeedPage>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskFeedPage>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskFeedPage.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskFeedPage.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -147,3 +130,4 @@ class DeskFeedPage {
     'guidelines',
   };
 }
+

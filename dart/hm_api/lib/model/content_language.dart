@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class ContentLanguage {
   /// Instantiate a new enum with the provided [value].
   const ContentLanguage._(this.value);
@@ -33,13 +34,9 @@ class ContentLanguage {
     hi,
   ];
 
-  static ContentLanguage? fromJson(dynamic value) =>
-      ContentLanguageTypeTransformer().decode(value);
+  static ContentLanguage? fromJson(dynamic value) => ContentLanguageTypeTransformer().decode(value);
 
-  static List<ContentLanguage> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ContentLanguage> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ContentLanguage>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -56,8 +53,7 @@ class ContentLanguage {
 /// Transformation class that can [encode] an instance of [ContentLanguage] to String,
 /// and [decode] dynamic data back to [ContentLanguage].
 class ContentLanguageTypeTransformer {
-  factory ContentLanguageTypeTransformer() =>
-      _instance ??= const ContentLanguageTypeTransformer._();
+  factory ContentLanguageTypeTransformer() => _instance ??= const ContentLanguageTypeTransformer._();
 
   const ContentLanguageTypeTransformer._();
 
@@ -74,12 +70,9 @@ class ContentLanguageTypeTransformer {
   ContentLanguage? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'en':
-          return ContentLanguage.en;
-        case r'ta':
-          return ContentLanguage.ta;
-        case r'hi':
-          return ContentLanguage.hi;
+        case r'en': return ContentLanguage.en;
+        case r'ta': return ContentLanguage.ta;
+        case r'hi': return ContentLanguage.hi;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -92,3 +85,4 @@ class ContentLanguageTypeTransformer {
   /// Singleton [ContentLanguageTypeTransformer] instance.
   static ContentLanguageTypeTransformer? _instance;
 }
+

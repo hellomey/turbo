@@ -22,23 +22,22 @@ class ModAppealDecideBody {
   String? note;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ModAppealDecideBody &&
-          other.decision == decision &&
-          other.note == note;
+  bool operator ==(Object other) => identical(this, other) || other is ModAppealDecideBody &&
+    other.decision == decision &&
+    other.note == note;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (decision.hashCode) + (note == null ? 0 : note!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (decision.hashCode) +
+    (note == null ? 0 : note!.hashCode);
 
   @override
   String toString() => 'ModAppealDecideBody[decision=$decision, note=$note]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'decision'] = this.decision;
+      json[r'decision'] = this.decision;
     if (this.note != null) {
       json[r'note'] = this.note;
     } else {
@@ -60,11 +59,9 @@ class ModAppealDecideBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ModAppealDecideBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ModAppealDecideBody[$key]" is missing from JSON.');
         });
-        assert(json[r'decision'] != null,
-            'Required key "ModAppealDecideBody[decision]" has a null value in JSON.');
+        assert(json[r'decision'] != null, 'Required key "ModAppealDecideBody[decision]" has a null value in JSON.');
         return true;
       }());
 
@@ -76,10 +73,7 @@ class ModAppealDecideBody {
     return null;
   }
 
-  static List<ModAppealDecideBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ModAppealDecideBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ModAppealDecideBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -107,19 +101,13 @@ class ModAppealDecideBody {
   }
 
   // maps a json object with a list of ModAppealDecideBody-objects as value to a dart map
-  static Map<String, List<ModAppealDecideBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ModAppealDecideBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ModAppealDecideBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModAppealDecideBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ModAppealDecideBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,6 +118,7 @@ class ModAppealDecideBody {
     'decision',
   };
 }
+
 
 class ModAppealDecideBodyDecisionEnum {
   /// Instantiate a new enum with the provided [value].
@@ -152,13 +141,9 @@ class ModAppealDecideBodyDecisionEnum {
     overturn,
   ];
 
-  static ModAppealDecideBodyDecisionEnum? fromJson(dynamic value) =>
-      ModAppealDecideBodyDecisionEnumTypeTransformer().decode(value);
+  static ModAppealDecideBodyDecisionEnum? fromJson(dynamic value) => ModAppealDecideBodyDecisionEnumTypeTransformer().decode(value);
 
-  static List<ModAppealDecideBodyDecisionEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ModAppealDecideBodyDecisionEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ModAppealDecideBodyDecisionEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -175,8 +160,7 @@ class ModAppealDecideBodyDecisionEnum {
 /// Transformation class that can [encode] an instance of [ModAppealDecideBodyDecisionEnum] to String,
 /// and [decode] dynamic data back to [ModAppealDecideBodyDecisionEnum].
 class ModAppealDecideBodyDecisionEnumTypeTransformer {
-  factory ModAppealDecideBodyDecisionEnumTypeTransformer() =>
-      _instance ??= const ModAppealDecideBodyDecisionEnumTypeTransformer._();
+  factory ModAppealDecideBodyDecisionEnumTypeTransformer() => _instance ??= const ModAppealDecideBodyDecisionEnumTypeTransformer._();
 
   const ModAppealDecideBodyDecisionEnumTypeTransformer._();
 
@@ -190,14 +174,11 @@ class ModAppealDecideBodyDecisionEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  ModAppealDecideBodyDecisionEnum? decode(dynamic data,
-      {bool allowNull = true}) {
+  ModAppealDecideBodyDecisionEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'uphold':
-          return ModAppealDecideBodyDecisionEnum.uphold;
-        case r'overturn':
-          return ModAppealDecideBodyDecisionEnum.overturn;
+        case r'uphold': return ModAppealDecideBodyDecisionEnum.uphold;
+        case r'overturn': return ModAppealDecideBodyDecisionEnum.overturn;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -210,3 +191,5 @@ class ModAppealDecideBodyDecisionEnumTypeTransformer {
   /// Singleton [ModAppealDecideBodyDecisionEnumTypeTransformer] instance.
   static ModAppealDecideBodyDecisionEnumTypeTransformer? _instance;
 }
+
+

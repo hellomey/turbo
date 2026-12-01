@@ -19,21 +19,20 @@ class KnownPapers {
   List<String> urls;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is KnownPapers && _deepEquality.equals(other.urls, urls);
+  bool operator ==(Object other) => identical(this, other) || other is KnownPapers &&
+    _deepEquality.equals(other.urls, urls);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (urls.hashCode);
+    // ignore: unnecessary_parenthesis
+    (urls.hashCode);
 
   @override
   String toString() => 'KnownPapers[urls=$urls]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'urls'] = this.urls;
+      json[r'urls'] = this.urls;
     return json;
   }
 
@@ -50,11 +49,9 @@ class KnownPapers {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "KnownPapers[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "KnownPapers[$key]" is missing from JSON.');
         });
-        assert(json[r'urls'] != null,
-            'Required key "KnownPapers[urls]" has a null value in JSON.');
+        assert(json[r'urls'] != null, 'Required key "KnownPapers[urls]" has a null value in JSON.');
         return true;
       }());
 
@@ -67,10 +64,7 @@ class KnownPapers {
     return null;
   }
 
-  static List<KnownPapers> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<KnownPapers> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <KnownPapers>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,19 +92,13 @@ class KnownPapers {
   }
 
   // maps a json object with a list of KnownPapers-objects as value to a dart map
-  static Map<String, List<KnownPapers>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<KnownPapers>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<KnownPapers>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = KnownPapers.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = KnownPapers.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -121,3 +109,4 @@ class KnownPapers {
     'urls',
   };
 }
+

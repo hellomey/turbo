@@ -43,47 +43,44 @@ class Lesson {
   DateTime updatedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Lesson &&
-          other.id == id &&
-          other.topicId == topicId &&
-          other.title == title &&
-          other.bodyMarkdown == bodyMarkdown &&
-          other.readingMinutes == readingMinutes &&
-          _deepEquality.equals(other.textbookRefs, textbookRefs) &&
-          other.source_ == source_ &&
-          other.version == version &&
-          other.updatedAt == updatedAt;
+  bool operator ==(Object other) => identical(this, other) || other is Lesson &&
+    other.id == id &&
+    other.topicId == topicId &&
+    other.title == title &&
+    other.bodyMarkdown == bodyMarkdown &&
+    other.readingMinutes == readingMinutes &&
+    _deepEquality.equals(other.textbookRefs, textbookRefs) &&
+    other.source_ == source_ &&
+    other.version == version &&
+    other.updatedAt == updatedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (topicId.hashCode) +
-      (title.hashCode) +
-      (bodyMarkdown.hashCode) +
-      (readingMinutes.hashCode) +
-      (textbookRefs.hashCode) +
-      (source_.hashCode) +
-      (version.hashCode) +
-      (updatedAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (topicId.hashCode) +
+    (title.hashCode) +
+    (bodyMarkdown.hashCode) +
+    (readingMinutes.hashCode) +
+    (textbookRefs.hashCode) +
+    (source_.hashCode) +
+    (version.hashCode) +
+    (updatedAt.hashCode);
 
   @override
-  String toString() =>
-      'Lesson[id=$id, topicId=$topicId, title=$title, bodyMarkdown=$bodyMarkdown, readingMinutes=$readingMinutes, textbookRefs=$textbookRefs, source_=$source_, version=$version, updatedAt=$updatedAt]';
+  String toString() => 'Lesson[id=$id, topicId=$topicId, title=$title, bodyMarkdown=$bodyMarkdown, readingMinutes=$readingMinutes, textbookRefs=$textbookRefs, source_=$source_, version=$version, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'topicId'] = this.topicId;
-    json[r'title'] = this.title;
-    json[r'bodyMarkdown'] = this.bodyMarkdown;
-    json[r'readingMinutes'] = this.readingMinutes;
-    json[r'textbookRefs'] = this.textbookRefs;
-    json[r'source'] = this.source_;
-    json[r'version'] = this.version;
-    json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
+      json[r'id'] = this.id;
+      json[r'topicId'] = this.topicId;
+      json[r'title'] = this.title;
+      json[r'bodyMarkdown'] = this.bodyMarkdown;
+      json[r'readingMinutes'] = this.readingMinutes;
+      json[r'textbookRefs'] = this.textbookRefs;
+      json[r'source'] = this.source_;
+      json[r'version'] = this.version;
+      json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -100,27 +97,17 @@ class Lesson {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "Lesson[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "Lesson[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "Lesson[id]" has a null value in JSON.');
-        assert(json[r'topicId'] != null,
-            'Required key "Lesson[topicId]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "Lesson[title]" has a null value in JSON.');
-        assert(json[r'bodyMarkdown'] != null,
-            'Required key "Lesson[bodyMarkdown]" has a null value in JSON.');
-        assert(json[r'readingMinutes'] != null,
-            'Required key "Lesson[readingMinutes]" has a null value in JSON.');
-        assert(json[r'textbookRefs'] != null,
-            'Required key "Lesson[textbookRefs]" has a null value in JSON.');
-        assert(json[r'source'] != null,
-            'Required key "Lesson[source]" has a null value in JSON.');
-        assert(json[r'version'] != null,
-            'Required key "Lesson[version]" has a null value in JSON.');
-        assert(json[r'updatedAt'] != null,
-            'Required key "Lesson[updatedAt]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "Lesson[id]" has a null value in JSON.');
+        assert(json[r'topicId'] != null, 'Required key "Lesson[topicId]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "Lesson[title]" has a null value in JSON.');
+        assert(json[r'bodyMarkdown'] != null, 'Required key "Lesson[bodyMarkdown]" has a null value in JSON.');
+        assert(json[r'readingMinutes'] != null, 'Required key "Lesson[readingMinutes]" has a null value in JSON.');
+        assert(json[r'textbookRefs'] != null, 'Required key "Lesson[textbookRefs]" has a null value in JSON.');
+        assert(json[r'source'] != null, 'Required key "Lesson[source]" has a null value in JSON.');
+        assert(json[r'version'] != null, 'Required key "Lesson[version]" has a null value in JSON.');
+        assert(json[r'updatedAt'] != null, 'Required key "Lesson[updatedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -139,10 +126,7 @@ class Lesson {
     return null;
   }
 
-  static List<Lesson> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<Lesson> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <Lesson>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -170,19 +154,13 @@ class Lesson {
   }
 
   // maps a json object with a list of Lesson-objects as value to a dart map
-  static Map<String, List<Lesson>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<Lesson>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<Lesson>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = Lesson.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = Lesson.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -201,3 +179,4 @@ class Lesson {
     'updatedAt',
   };
 }
+

@@ -37,35 +37,32 @@ class ExpoChallengeResult {
   int passMark;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExpoChallengeResult &&
-          other.score == score &&
-          other.total == total &&
-          _deepEquality.equals(other.results, results) &&
-          other.stickerCode == stickerCode &&
-          other.stickerWithheld == stickerWithheld &&
-          other.passMark == passMark;
+  bool operator ==(Object other) => identical(this, other) || other is ExpoChallengeResult &&
+    other.score == score &&
+    other.total == total &&
+    _deepEquality.equals(other.results, results) &&
+    other.stickerCode == stickerCode &&
+    other.stickerWithheld == stickerWithheld &&
+    other.passMark == passMark;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (score.hashCode) +
-      (total.hashCode) +
-      (results.hashCode) +
-      (stickerCode == null ? 0 : stickerCode!.hashCode) +
-      (stickerWithheld == null ? 0 : stickerWithheld!.hashCode) +
-      (passMark.hashCode);
+    // ignore: unnecessary_parenthesis
+    (score.hashCode) +
+    (total.hashCode) +
+    (results.hashCode) +
+    (stickerCode == null ? 0 : stickerCode!.hashCode) +
+    (stickerWithheld == null ? 0 : stickerWithheld!.hashCode) +
+    (passMark.hashCode);
 
   @override
-  String toString() =>
-      'ExpoChallengeResult[score=$score, total=$total, results=$results, stickerCode=$stickerCode, stickerWithheld=$stickerWithheld, passMark=$passMark]';
+  String toString() => 'ExpoChallengeResult[score=$score, total=$total, results=$results, stickerCode=$stickerCode, stickerWithheld=$stickerWithheld, passMark=$passMark]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'score'] = this.score;
-    json[r'total'] = this.total;
-    json[r'results'] = this.results;
+      json[r'score'] = this.score;
+      json[r'total'] = this.total;
+      json[r'results'] = this.results;
     if (this.stickerCode != null) {
       json[r'stickerCode'] = this.stickerCode;
     } else {
@@ -76,7 +73,7 @@ class ExpoChallengeResult {
     } else {
       json[r'stickerWithheld'] = null;
     }
-    json[r'passMark'] = this.passMark;
+      json[r'passMark'] = this.passMark;
     return json;
   }
 
@@ -93,17 +90,12 @@ class ExpoChallengeResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ExpoChallengeResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ExpoChallengeResult[$key]" is missing from JSON.');
         });
-        assert(json[r'score'] != null,
-            'Required key "ExpoChallengeResult[score]" has a null value in JSON.');
-        assert(json[r'total'] != null,
-            'Required key "ExpoChallengeResult[total]" has a null value in JSON.');
-        assert(json[r'results'] != null,
-            'Required key "ExpoChallengeResult[results]" has a null value in JSON.');
-        assert(json[r'passMark'] != null,
-            'Required key "ExpoChallengeResult[passMark]" has a null value in JSON.');
+        assert(json[r'score'] != null, 'Required key "ExpoChallengeResult[score]" has a null value in JSON.');
+        assert(json[r'total'] != null, 'Required key "ExpoChallengeResult[total]" has a null value in JSON.');
+        assert(json[r'results'] != null, 'Required key "ExpoChallengeResult[results]" has a null value in JSON.');
+        assert(json[r'passMark'] != null, 'Required key "ExpoChallengeResult[passMark]" has a null value in JSON.');
         return true;
       }());
 
@@ -112,18 +104,14 @@ class ExpoChallengeResult {
         total: mapValueOfType<int>(json, r'total')!,
         results: ExpoChallengeResultResultsInner.listFromJson(json[r'results']),
         stickerCode: mapValueOfType<String>(json, r'stickerCode'),
-        stickerWithheld: ExpoChallengeResultStickerWithheldEnum.fromJson(
-            json[r'stickerWithheld']),
+        stickerWithheld: ExpoChallengeResultStickerWithheldEnum.fromJson(json[r'stickerWithheld']),
         passMark: mapValueOfType<int>(json, r'passMark')!,
       );
     }
     return null;
   }
 
-  static List<ExpoChallengeResult> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExpoChallengeResult> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExpoChallengeResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -151,19 +139,13 @@ class ExpoChallengeResult {
   }
 
   // maps a json object with a list of ExpoChallengeResult-objects as value to a dart map
-  static Map<String, List<ExpoChallengeResult>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ExpoChallengeResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ExpoChallengeResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExpoChallengeResult.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ExpoChallengeResult.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -180,6 +162,7 @@ class ExpoChallengeResult {
   };
 }
 
+
 class ExpoChallengeResultStickerWithheldEnum {
   /// Instantiate a new enum with the provided [value].
   const ExpoChallengeResultStickerWithheldEnum._(this.value);
@@ -192,13 +175,10 @@ class ExpoChallengeResultStickerWithheldEnum {
 
   String toJson() => value;
 
-  static const lowScore =
-      ExpoChallengeResultStickerWithheldEnum._(r'low_score');
+  static const lowScore = ExpoChallengeResultStickerWithheldEnum._(r'low_score');
   static const leftApp = ExpoChallengeResultStickerWithheldEnum._(r'left_app');
-  static const screenCapture =
-      ExpoChallengeResultStickerWithheldEnum._(r'screen_capture');
-  static const needsPost =
-      ExpoChallengeResultStickerWithheldEnum._(r'needs_post');
+  static const screenCapture = ExpoChallengeResultStickerWithheldEnum._(r'screen_capture');
+  static const needsPost = ExpoChallengeResultStickerWithheldEnum._(r'needs_post');
 
   /// List of all possible values in this [enum][ExpoChallengeResultStickerWithheldEnum].
   static const values = <ExpoChallengeResultStickerWithheldEnum>[
@@ -208,13 +188,9 @@ class ExpoChallengeResultStickerWithheldEnum {
     needsPost,
   ];
 
-  static ExpoChallengeResultStickerWithheldEnum? fromJson(dynamic value) =>
-      ExpoChallengeResultStickerWithheldEnumTypeTransformer().decode(value);
+  static ExpoChallengeResultStickerWithheldEnum? fromJson(dynamic value) => ExpoChallengeResultStickerWithheldEnumTypeTransformer().decode(value);
 
-  static List<ExpoChallengeResultStickerWithheldEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExpoChallengeResultStickerWithheldEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExpoChallengeResultStickerWithheldEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -231,9 +207,7 @@ class ExpoChallengeResultStickerWithheldEnum {
 /// Transformation class that can [encode] an instance of [ExpoChallengeResultStickerWithheldEnum] to String,
 /// and [decode] dynamic data back to [ExpoChallengeResultStickerWithheldEnum].
 class ExpoChallengeResultStickerWithheldEnumTypeTransformer {
-  factory ExpoChallengeResultStickerWithheldEnumTypeTransformer() =>
-      _instance ??=
-          const ExpoChallengeResultStickerWithheldEnumTypeTransformer._();
+  factory ExpoChallengeResultStickerWithheldEnumTypeTransformer() => _instance ??= const ExpoChallengeResultStickerWithheldEnumTypeTransformer._();
 
   const ExpoChallengeResultStickerWithheldEnumTypeTransformer._();
 
@@ -247,18 +221,13 @@ class ExpoChallengeResultStickerWithheldEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  ExpoChallengeResultStickerWithheldEnum? decode(dynamic data,
-      {bool allowNull = true}) {
+  ExpoChallengeResultStickerWithheldEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'low_score':
-          return ExpoChallengeResultStickerWithheldEnum.lowScore;
-        case r'left_app':
-          return ExpoChallengeResultStickerWithheldEnum.leftApp;
-        case r'screen_capture':
-          return ExpoChallengeResultStickerWithheldEnum.screenCapture;
-        case r'needs_post':
-          return ExpoChallengeResultStickerWithheldEnum.needsPost;
+        case r'low_score': return ExpoChallengeResultStickerWithheldEnum.lowScore;
+        case r'left_app': return ExpoChallengeResultStickerWithheldEnum.leftApp;
+        case r'screen_capture': return ExpoChallengeResultStickerWithheldEnum.screenCapture;
+        case r'needs_post': return ExpoChallengeResultStickerWithheldEnum.needsPost;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -271,3 +240,5 @@ class ExpoChallengeResultStickerWithheldEnumTypeTransformer {
   /// Singleton [ExpoChallengeResultStickerWithheldEnumTypeTransformer] instance.
   static ExpoChallengeResultStickerWithheldEnumTypeTransformer? _instance;
 }
+
+

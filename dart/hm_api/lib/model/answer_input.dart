@@ -22,25 +22,23 @@ class AnswerInput {
   List<String> chosenOptionIds;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is AnswerInput &&
-          other.questionId == questionId &&
-          _deepEquality.equals(other.chosenOptionIds, chosenOptionIds);
+  bool operator ==(Object other) => identical(this, other) || other is AnswerInput &&
+    other.questionId == questionId &&
+    _deepEquality.equals(other.chosenOptionIds, chosenOptionIds);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (questionId.hashCode) + (chosenOptionIds.hashCode);
+    // ignore: unnecessary_parenthesis
+    (questionId.hashCode) +
+    (chosenOptionIds.hashCode);
 
   @override
-  String toString() =>
-      'AnswerInput[questionId=$questionId, chosenOptionIds=$chosenOptionIds]';
+  String toString() => 'AnswerInput[questionId=$questionId, chosenOptionIds=$chosenOptionIds]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'questionId'] = this.questionId;
-    json[r'chosenOptionIds'] = this.chosenOptionIds;
+      json[r'questionId'] = this.questionId;
+      json[r'chosenOptionIds'] = this.chosenOptionIds;
     return json;
   }
 
@@ -57,32 +55,24 @@ class AnswerInput {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "AnswerInput[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "AnswerInput[$key]" is missing from JSON.');
         });
-        assert(json[r'questionId'] != null,
-            'Required key "AnswerInput[questionId]" has a null value in JSON.');
-        assert(json[r'chosenOptionIds'] != null,
-            'Required key "AnswerInput[chosenOptionIds]" has a null value in JSON.');
+        assert(json[r'questionId'] != null, 'Required key "AnswerInput[questionId]" has a null value in JSON.');
+        assert(json[r'chosenOptionIds'] != null, 'Required key "AnswerInput[chosenOptionIds]" has a null value in JSON.');
         return true;
       }());
 
       return AnswerInput(
         questionId: mapValueOfType<String>(json, r'questionId')!,
         chosenOptionIds: json[r'chosenOptionIds'] is Iterable
-            ? (json[r'chosenOptionIds'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'chosenOptionIds'] as Iterable).cast<String>().toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<AnswerInput> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<AnswerInput> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <AnswerInput>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -110,19 +100,13 @@ class AnswerInput {
   }
 
   // maps a json object with a list of AnswerInput-objects as value to a dart map
-  static Map<String, List<AnswerInput>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<AnswerInput>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<AnswerInput>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = AnswerInput.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = AnswerInput.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -134,3 +118,4 @@ class AnswerInput {
     'chosenOptionIds',
   };
 }
+

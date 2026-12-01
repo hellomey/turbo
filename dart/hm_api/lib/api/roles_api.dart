@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class RolesApi {
   RolesApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
@@ -24,10 +25,7 @@ class RolesApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GrantStaffRoleBody] grantStaffRoleBody:
-  Future<Response> grantStaffRoleWithHttpInfo(
-    String idempotencyKey, {
-    GrantStaffRoleBody? grantStaffRoleBody,
-  }) async {
+  Future<Response> grantStaffRoleWithHttpInfo(String idempotencyKey, { GrantStaffRoleBody? grantStaffRoleBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/admin/staff/grant';
 
@@ -41,6 +39,7 @@ class RolesApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -60,26 +59,17 @@ class RolesApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GrantStaffRoleBody] grantStaffRoleBody:
-  Future<StaffRoleChanged?> grantStaffRole(
-    String idempotencyKey, {
-    GrantStaffRoleBody? grantStaffRoleBody,
-  }) async {
-    final response = await grantStaffRoleWithHttpInfo(
-      idempotencyKey,
-      grantStaffRoleBody: grantStaffRoleBody,
-    );
+  Future<StaffRoleChanged?> grantStaffRole(String idempotencyKey, { GrantStaffRoleBody? grantStaffRoleBody, }) async {
+    final response = await grantStaffRoleWithHttpInfo(idempotencyKey,  grantStaffRoleBody: grantStaffRoleBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StaffRoleChanged',
-      ) as StaffRoleChanged;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffRoleChanged',) as StaffRoleChanged;
+    
     }
     return null;
   }
@@ -99,6 +89,7 @@ class RolesApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -120,12 +111,9 @@ class RolesApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StaffList',
-      ) as StaffList;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffList',) as StaffList;
+    
     }
     return null;
   }
@@ -139,10 +127,7 @@ class RolesApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ResetStaffTotpBody] resetStaffTotpBody:
-  Future<Response> resetStaffAuthenticatorWithHttpInfo(
-    String idempotencyKey, {
-    ResetStaffTotpBody? resetStaffTotpBody,
-  }) async {
+  Future<Response> resetStaffAuthenticatorWithHttpInfo(String idempotencyKey, { ResetStaffTotpBody? resetStaffTotpBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/admin/staff/reset-authenticator';
 
@@ -157,6 +142,7 @@ class RolesApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -175,26 +161,17 @@ class RolesApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ResetStaffTotpBody] resetStaffTotpBody:
-  Future<StaffTotpReset?> resetStaffAuthenticator(
-    String idempotencyKey, {
-    ResetStaffTotpBody? resetStaffTotpBody,
-  }) async {
-    final response = await resetStaffAuthenticatorWithHttpInfo(
-      idempotencyKey,
-      resetStaffTotpBody: resetStaffTotpBody,
-    );
+  Future<StaffTotpReset?> resetStaffAuthenticator(String idempotencyKey, { ResetStaffTotpBody? resetStaffTotpBody, }) async {
+    final response = await resetStaffAuthenticatorWithHttpInfo(idempotencyKey,  resetStaffTotpBody: resetStaffTotpBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StaffTotpReset',
-      ) as StaffTotpReset;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffTotpReset',) as StaffTotpReset;
+    
     }
     return null;
   }
@@ -208,10 +185,7 @@ class RolesApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RevokeStaffRoleBody] revokeStaffRoleBody:
-  Future<Response> revokeStaffRoleWithHttpInfo(
-    String idempotencyKey, {
-    RevokeStaffRoleBody? revokeStaffRoleBody,
-  }) async {
+  Future<Response> revokeStaffRoleWithHttpInfo(String idempotencyKey, { RevokeStaffRoleBody? revokeStaffRoleBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/admin/staff/revoke';
 
@@ -225,6 +199,7 @@ class RolesApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -244,26 +219,17 @@ class RolesApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RevokeStaffRoleBody] revokeStaffRoleBody:
-  Future<StaffRoleChanged?> revokeStaffRole(
-    String idempotencyKey, {
-    RevokeStaffRoleBody? revokeStaffRoleBody,
-  }) async {
-    final response = await revokeStaffRoleWithHttpInfo(
-      idempotencyKey,
-      revokeStaffRoleBody: revokeStaffRoleBody,
-    );
+  Future<StaffRoleChanged?> revokeStaffRole(String idempotencyKey, { RevokeStaffRoleBody? revokeStaffRoleBody, }) async {
+    final response = await revokeStaffRoleWithHttpInfo(idempotencyKey,  revokeStaffRoleBody: revokeStaffRoleBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'StaffRoleChanged',
-      ) as StaffRoleChanged;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffRoleChanged',) as StaffRoleChanged;
+    
     }
     return null;
   }

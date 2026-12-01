@@ -22,24 +22,23 @@ class SupportInbox {
   int total;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SupportInbox &&
-          _deepEquality.equals(other.items, items) &&
-          other.total == total;
+  bool operator ==(Object other) => identical(this, other) || other is SupportInbox &&
+    _deepEquality.equals(other.items, items) &&
+    other.total == total;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) + (total.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (total.hashCode);
 
   @override
   String toString() => 'SupportInbox[items=$items, total=$total]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
-    json[r'total'] = this.total;
+      json[r'items'] = this.items;
+      json[r'total'] = this.total;
     return json;
   }
 
@@ -56,13 +55,10 @@ class SupportInbox {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SupportInbox[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SupportInbox[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "SupportInbox[items]" has a null value in JSON.');
-        assert(json[r'total'] != null,
-            'Required key "SupportInbox[total]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "SupportInbox[items]" has a null value in JSON.');
+        assert(json[r'total'] != null, 'Required key "SupportInbox[total]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class SupportInbox {
     return null;
   }
 
-  static List<SupportInbox> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SupportInbox> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SupportInbox>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class SupportInbox {
   }
 
   // maps a json object with a list of SupportInbox-objects as value to a dart map
-  static Map<String, List<SupportInbox>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SupportInbox>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SupportInbox>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SupportInbox.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SupportInbox.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class SupportInbox {
     'total',
   };
 }
+

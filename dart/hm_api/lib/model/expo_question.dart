@@ -58,43 +58,40 @@ class ExpoQuestion {
   DateTime updatedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExpoQuestion &&
-          other.id == id &&
-          other.setName == setName &&
-          other.stem == stem &&
-          other.imageUrl == imageUrl &&
-          other.imageAlt == imageAlt &&
-          _deepEquality.equals(other.options, options) &&
-          other.correctOptionId == correctOptionId &&
-          other.explanation == explanation &&
-          other.active == active &&
-          other.updatedAt == updatedAt;
+  bool operator ==(Object other) => identical(this, other) || other is ExpoQuestion &&
+    other.id == id &&
+    other.setName == setName &&
+    other.stem == stem &&
+    other.imageUrl == imageUrl &&
+    other.imageAlt == imageAlt &&
+    _deepEquality.equals(other.options, options) &&
+    other.correctOptionId == correctOptionId &&
+    other.explanation == explanation &&
+    other.active == active &&
+    other.updatedAt == updatedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (setName.hashCode) +
-      (stem.hashCode) +
-      (imageUrl == null ? 0 : imageUrl!.hashCode) +
-      (imageAlt == null ? 0 : imageAlt!.hashCode) +
-      (options.hashCode) +
-      (correctOptionId.hashCode) +
-      (explanation.hashCode) +
-      (active.hashCode) +
-      (updatedAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (setName.hashCode) +
+    (stem.hashCode) +
+    (imageUrl == null ? 0 : imageUrl!.hashCode) +
+    (imageAlt == null ? 0 : imageAlt!.hashCode) +
+    (options.hashCode) +
+    (correctOptionId.hashCode) +
+    (explanation.hashCode) +
+    (active.hashCode) +
+    (updatedAt.hashCode);
 
   @override
-  String toString() =>
-      'ExpoQuestion[id=$id, setName=$setName, stem=$stem, imageUrl=$imageUrl, imageAlt=$imageAlt, options=$options, correctOptionId=$correctOptionId, explanation=$explanation, active=$active, updatedAt=$updatedAt]';
+  String toString() => 'ExpoQuestion[id=$id, setName=$setName, stem=$stem, imageUrl=$imageUrl, imageAlt=$imageAlt, options=$options, correctOptionId=$correctOptionId, explanation=$explanation, active=$active, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'setName'] = this.setName;
-    json[r'stem'] = this.stem;
+      json[r'id'] = this.id;
+      json[r'setName'] = this.setName;
+      json[r'stem'] = this.stem;
     if (this.imageUrl != null) {
       json[r'imageUrl'] = this.imageUrl;
     } else {
@@ -105,11 +102,11 @@ class ExpoQuestion {
     } else {
       json[r'imageAlt'] = null;
     }
-    json[r'options'] = this.options;
-    json[r'correctOptionId'] = this.correctOptionId;
-    json[r'explanation'] = this.explanation;
-    json[r'active'] = this.active;
-    json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
+      json[r'options'] = this.options;
+      json[r'correctOptionId'] = this.correctOptionId;
+      json[r'explanation'] = this.explanation;
+      json[r'active'] = this.active;
+      json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -126,25 +123,16 @@ class ExpoQuestion {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ExpoQuestion[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ExpoQuestion[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "ExpoQuestion[id]" has a null value in JSON.');
-        assert(json[r'setName'] != null,
-            'Required key "ExpoQuestion[setName]" has a null value in JSON.');
-        assert(json[r'stem'] != null,
-            'Required key "ExpoQuestion[stem]" has a null value in JSON.');
-        assert(json[r'options'] != null,
-            'Required key "ExpoQuestion[options]" has a null value in JSON.');
-        assert(json[r'correctOptionId'] != null,
-            'Required key "ExpoQuestion[correctOptionId]" has a null value in JSON.');
-        assert(json[r'explanation'] != null,
-            'Required key "ExpoQuestion[explanation]" has a null value in JSON.');
-        assert(json[r'active'] != null,
-            'Required key "ExpoQuestion[active]" has a null value in JSON.');
-        assert(json[r'updatedAt'] != null,
-            'Required key "ExpoQuestion[updatedAt]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "ExpoQuestion[id]" has a null value in JSON.');
+        assert(json[r'setName'] != null, 'Required key "ExpoQuestion[setName]" has a null value in JSON.');
+        assert(json[r'stem'] != null, 'Required key "ExpoQuestion[stem]" has a null value in JSON.');
+        assert(json[r'options'] != null, 'Required key "ExpoQuestion[options]" has a null value in JSON.');
+        assert(json[r'correctOptionId'] != null, 'Required key "ExpoQuestion[correctOptionId]" has a null value in JSON.');
+        assert(json[r'explanation'] != null, 'Required key "ExpoQuestion[explanation]" has a null value in JSON.');
+        assert(json[r'active'] != null, 'Required key "ExpoQuestion[active]" has a null value in JSON.');
+        assert(json[r'updatedAt'] != null, 'Required key "ExpoQuestion[updatedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -164,10 +152,7 @@ class ExpoQuestion {
     return null;
   }
 
-  static List<ExpoQuestion> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExpoQuestion> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExpoQuestion>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -195,19 +180,13 @@ class ExpoQuestion {
   }
 
   // maps a json object with a list of ExpoQuestion-objects as value to a dart map
-  static Map<String, List<ExpoQuestion>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ExpoQuestion>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ExpoQuestion>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExpoQuestion.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ExpoQuestion.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -225,3 +204,4 @@ class ExpoQuestion {
     'updatedAt',
   };
 }
+

@@ -19,24 +19,20 @@ class GuardianDeleteChildResult {
   DateTime deletionScheduledFor;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GuardianDeleteChildResult &&
-          other.deletionScheduledFor == deletionScheduledFor;
+  bool operator ==(Object other) => identical(this, other) || other is GuardianDeleteChildResult &&
+    other.deletionScheduledFor == deletionScheduledFor;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (deletionScheduledFor.hashCode);
+    // ignore: unnecessary_parenthesis
+    (deletionScheduledFor.hashCode);
 
   @override
-  String toString() =>
-      'GuardianDeleteChildResult[deletionScheduledFor=$deletionScheduledFor]';
+  String toString() => 'GuardianDeleteChildResult[deletionScheduledFor=$deletionScheduledFor]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'deletionScheduledFor'] =
-        this.deletionScheduledFor.toUtc().toIso8601String();
+      json[r'deletionScheduledFor'] = this.deletionScheduledFor.toUtc().toIso8601String();
     return json;
   }
 
@@ -53,11 +49,9 @@ class GuardianDeleteChildResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GuardianDeleteChildResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GuardianDeleteChildResult[$key]" is missing from JSON.');
         });
-        assert(json[r'deletionScheduledFor'] != null,
-            'Required key "GuardianDeleteChildResult[deletionScheduledFor]" has a null value in JSON.');
+        assert(json[r'deletionScheduledFor'] != null, 'Required key "GuardianDeleteChildResult[deletionScheduledFor]" has a null value in JSON.');
         return true;
       }());
 
@@ -68,10 +62,7 @@ class GuardianDeleteChildResult {
     return null;
   }
 
-  static List<GuardianDeleteChildResult> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GuardianDeleteChildResult> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GuardianDeleteChildResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -99,19 +90,13 @@ class GuardianDeleteChildResult {
   }
 
   // maps a json object with a list of GuardianDeleteChildResult-objects as value to a dart map
-  static Map<String, List<GuardianDeleteChildResult>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GuardianDeleteChildResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GuardianDeleteChildResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GuardianDeleteChildResult.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GuardianDeleteChildResult.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -122,3 +107,4 @@ class GuardianDeleteChildResult {
     'deletionScheduledFor',
   };
 }
+

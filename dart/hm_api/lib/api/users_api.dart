@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class UsersApi {
   UsersApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
@@ -31,6 +32,7 @@ class UsersApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -51,12 +53,9 @@ class UsersApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ConsentNotice',
-      ) as ConsentNotice;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ConsentNotice',) as ConsentNotice;
+    
     }
     return null;
   }
@@ -74,6 +73,7 @@ class UsersApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -94,12 +94,9 @@ class UsersApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'Me',
-      ) as Me;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Me',) as Me;
+    
     }
     return null;
   }
@@ -117,6 +114,7 @@ class UsersApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -137,12 +135,9 @@ class UsersApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ConsentState',
-      ) as ConsentState;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ConsentState',) as ConsentState;
+    
     }
     return null;
   }
@@ -156,10 +151,7 @@ class UsersApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ProfileAnswers] profileAnswers:
-  Future<Response> putProfileWithHttpInfo(
-    String idempotencyKey, {
-    ProfileAnswers? profileAnswers,
-  }) async {
+  Future<Response> putProfileWithHttpInfo(String idempotencyKey, { ProfileAnswers? profileAnswers, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/profile';
 
@@ -173,6 +165,7 @@ class UsersApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -192,26 +185,17 @@ class UsersApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ProfileAnswers] profileAnswers:
-  Future<Me?> putProfile(
-    String idempotencyKey, {
-    ProfileAnswers? profileAnswers,
-  }) async {
-    final response = await putProfileWithHttpInfo(
-      idempotencyKey,
-      profileAnswers: profileAnswers,
-    );
+  Future<Me?> putProfile(String idempotencyKey, { ProfileAnswers? profileAnswers, }) async {
+    final response = await putProfileWithHttpInfo(idempotencyKey,  profileAnswers: profileAnswers, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'Me',
-      ) as Me;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Me',) as Me;
+    
     }
     return null;
   }
@@ -222,10 +206,7 @@ class UsersApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ConsentChoicesBody] consentChoicesBody:
-  Future<Response> recordConsentsWithHttpInfo(
-    String idempotencyKey, {
-    ConsentChoicesBody? consentChoicesBody,
-  }) async {
+  Future<Response> recordConsentsWithHttpInfo(String idempotencyKey, { ConsentChoicesBody? consentChoicesBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/consents';
 
@@ -239,6 +220,7 @@ class UsersApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -256,26 +238,17 @@ class UsersApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ConsentChoicesBody] consentChoicesBody:
-  Future<ConsentState?> recordConsents(
-    String idempotencyKey, {
-    ConsentChoicesBody? consentChoicesBody,
-  }) async {
-    final response = await recordConsentsWithHttpInfo(
-      idempotencyKey,
-      consentChoicesBody: consentChoicesBody,
-    );
+  Future<ConsentState?> recordConsents(String idempotencyKey, { ConsentChoicesBody? consentChoicesBody, }) async {
+    final response = await recordConsentsWithHttpInfo(idempotencyKey,  consentChoicesBody: consentChoicesBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ConsentState',
-      ) as ConsentState;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ConsentState',) as ConsentState;
+    
     }
     return null;
   }
@@ -286,10 +259,7 @@ class UsersApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateMeBody] updateMeBody:
-  Future<Response> updateMeWithHttpInfo(
-    String idempotencyKey, {
-    UpdateMeBody? updateMeBody,
-  }) async {
+  Future<Response> updateMeWithHttpInfo(String idempotencyKey, { UpdateMeBody? updateMeBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me';
 
@@ -303,6 +273,7 @@ class UsersApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -320,26 +291,17 @@ class UsersApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateMeBody] updateMeBody:
-  Future<Me?> updateMe(
-    String idempotencyKey, {
-    UpdateMeBody? updateMeBody,
-  }) async {
-    final response = await updateMeWithHttpInfo(
-      idempotencyKey,
-      updateMeBody: updateMeBody,
-    );
+  Future<Me?> updateMe(String idempotencyKey, { UpdateMeBody? updateMeBody, }) async {
+    final response = await updateMeWithHttpInfo(idempotencyKey,  updateMeBody: updateMeBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'Me',
-      ) as Me;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Me',) as Me;
+    
     }
     return null;
   }

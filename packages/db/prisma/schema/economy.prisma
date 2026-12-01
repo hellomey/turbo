@@ -64,9 +64,11 @@ model XpAward {
 
 /// Badges (first lamp, first Gold, ...). Not the seasonal TROPHIES currency in TrophyLedger. One row per code.
 model UserTrophy {
-  userId   String   @db.Uuid
-  code     String
-  earnedAt DateTime
+  userId       String    @db.Uuid
+  code         String
+  earnedAt     DateTime
+  /// Set once the app has shown the unlock celebration. null = not shown yet.
+  celebratedAt DateTime?
 
   @@id([userId, code])
 }
@@ -76,4 +78,32 @@ model LeaderboardOptIn {
   userId    String   @id @db.Uuid
   optIn     Boolean
   updatedAt DateTime
+}
+
+/// The trophy catalogue (release 2.2). Staff-editable data, not code. A trophy unlocks when the server sees real
+/// activity reach `threshold` for its `criteria` (see economy/domain/trophies.ts for the criteria names).
+/// The reward is Points only (rewardPoints, 0 = badge only): never Sparks, XP or anything worth money.
+model TrophyDef {
+  code         String   @id
+  title        String
+  description  String
+  /// Shown while the trophy is locked: what to do next, in plain words.
+  hint         String
+  tier         String // bronze | silver | gold
+  criteria     String
+  threshold    Int
+  rewardPoints Int      @default(0)
+  sortOrder    Int      @default(0)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+/// Best value reached for a measure the server cannot recount later (e.g. best_mock_percent). One row per user and key.
+model UserMetric {
+  userId    String   @db.Uuid
+  key       String
+  value     Int
+  updatedAt DateTime
+
+  @@id([userId, key])
 }

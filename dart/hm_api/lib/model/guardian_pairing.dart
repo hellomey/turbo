@@ -22,24 +22,23 @@ class GuardianPairing {
   String secret;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GuardianPairing &&
-          other.requestId == requestId &&
-          other.secret == secret;
+  bool operator ==(Object other) => identical(this, other) || other is GuardianPairing &&
+    other.requestId == requestId &&
+    other.secret == secret;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (requestId.hashCode) + (secret.hashCode);
+    // ignore: unnecessary_parenthesis
+    (requestId.hashCode) +
+    (secret.hashCode);
 
   @override
   String toString() => 'GuardianPairing[requestId=$requestId, secret=$secret]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'requestId'] = this.requestId;
-    json[r'secret'] = this.secret;
+      json[r'requestId'] = this.requestId;
+      json[r'secret'] = this.secret;
     return json;
   }
 
@@ -56,13 +55,10 @@ class GuardianPairing {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GuardianPairing[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GuardianPairing[$key]" is missing from JSON.');
         });
-        assert(json[r'requestId'] != null,
-            'Required key "GuardianPairing[requestId]" has a null value in JSON.');
-        assert(json[r'secret'] != null,
-            'Required key "GuardianPairing[secret]" has a null value in JSON.');
+        assert(json[r'requestId'] != null, 'Required key "GuardianPairing[requestId]" has a null value in JSON.');
+        assert(json[r'secret'] != null, 'Required key "GuardianPairing[secret]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class GuardianPairing {
     return null;
   }
 
-  static List<GuardianPairing> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GuardianPairing> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GuardianPairing>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class GuardianPairing {
   }
 
   // maps a json object with a list of GuardianPairing-objects as value to a dart map
-  static Map<String, List<GuardianPairing>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GuardianPairing>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GuardianPairing>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GuardianPairing.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GuardianPairing.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class GuardianPairing {
     'secret',
   };
 }
+

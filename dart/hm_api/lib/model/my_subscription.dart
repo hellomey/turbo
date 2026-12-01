@@ -37,35 +37,32 @@ class MySubscription {
   String preDebitNotice;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MySubscription &&
-          other.plan == plan &&
-          other.proUntil == proUntil &&
-          other.addonUntil == addonUntil &&
-          other.sparks == sparks &&
-          _deepEquality.equals(other.purchases, purchases) &&
-          _deepEquality.equals(other.autopay, autopay) &&
-          other.preDebitNotice == preDebitNotice;
+  bool operator ==(Object other) => identical(this, other) || other is MySubscription &&
+    other.plan == plan &&
+    other.proUntil == proUntil &&
+    other.addonUntil == addonUntil &&
+    other.sparks == sparks &&
+    _deepEquality.equals(other.purchases, purchases) &&
+    _deepEquality.equals(other.autopay, autopay) &&
+    other.preDebitNotice == preDebitNotice;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (plan.hashCode) +
-      (proUntil == null ? 0 : proUntil!.hashCode) +
-      (addonUntil == null ? 0 : addonUntil!.hashCode) +
-      (sparks.hashCode) +
-      (purchases.hashCode) +
-      (autopay.hashCode) +
-      (preDebitNotice.hashCode);
+    // ignore: unnecessary_parenthesis
+    (plan.hashCode) +
+    (proUntil == null ? 0 : proUntil!.hashCode) +
+    (addonUntil == null ? 0 : addonUntil!.hashCode) +
+    (sparks.hashCode) +
+    (purchases.hashCode) +
+    (autopay.hashCode) +
+    (preDebitNotice.hashCode);
 
   @override
-  String toString() =>
-      'MySubscription[plan=$plan, proUntil=$proUntil, addonUntil=$addonUntil, sparks=$sparks, purchases=$purchases, autopay=$autopay, preDebitNotice=$preDebitNotice]';
+  String toString() => 'MySubscription[plan=$plan, proUntil=$proUntil, addonUntil=$addonUntil, sparks=$sparks, purchases=$purchases, autopay=$autopay, preDebitNotice=$preDebitNotice]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'plan'] = this.plan;
+      json[r'plan'] = this.plan;
     if (this.proUntil != null) {
       json[r'proUntil'] = this.proUntil!.toUtc().toIso8601String();
     } else {
@@ -76,10 +73,10 @@ class MySubscription {
     } else {
       json[r'addonUntil'] = null;
     }
-    json[r'sparks'] = this.sparks;
-    json[r'purchases'] = this.purchases;
-    json[r'autopay'] = this.autopay;
-    json[r'preDebitNotice'] = this.preDebitNotice;
+      json[r'sparks'] = this.sparks;
+      json[r'purchases'] = this.purchases;
+      json[r'autopay'] = this.autopay;
+      json[r'preDebitNotice'] = this.preDebitNotice;
     return json;
   }
 
@@ -96,19 +93,13 @@ class MySubscription {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "MySubscription[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "MySubscription[$key]" is missing from JSON.');
         });
-        assert(json[r'plan'] != null,
-            'Required key "MySubscription[plan]" has a null value in JSON.');
-        assert(json[r'sparks'] != null,
-            'Required key "MySubscription[sparks]" has a null value in JSON.');
-        assert(json[r'purchases'] != null,
-            'Required key "MySubscription[purchases]" has a null value in JSON.');
-        assert(json[r'autopay'] != null,
-            'Required key "MySubscription[autopay]" has a null value in JSON.');
-        assert(json[r'preDebitNotice'] != null,
-            'Required key "MySubscription[preDebitNotice]" has a null value in JSON.');
+        assert(json[r'plan'] != null, 'Required key "MySubscription[plan]" has a null value in JSON.');
+        assert(json[r'sparks'] != null, 'Required key "MySubscription[sparks]" has a null value in JSON.');
+        assert(json[r'purchases'] != null, 'Required key "MySubscription[purchases]" has a null value in JSON.');
+        assert(json[r'autopay'] != null, 'Required key "MySubscription[autopay]" has a null value in JSON.');
+        assert(json[r'preDebitNotice'] != null, 'Required key "MySubscription[preDebitNotice]" has a null value in JSON.');
         return true;
       }());
 
@@ -125,10 +116,7 @@ class MySubscription {
     return null;
   }
 
-  static List<MySubscription> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MySubscription> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MySubscription>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -156,19 +144,13 @@ class MySubscription {
   }
 
   // maps a json object with a list of MySubscription-objects as value to a dart map
-  static Map<String, List<MySubscription>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<MySubscription>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<MySubscription>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MySubscription.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = MySubscription.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -185,6 +167,7 @@ class MySubscription {
     'preDebitNotice',
   };
 }
+
 
 class MySubscriptionPlanEnum {
   /// Instantiate a new enum with the provided [value].
@@ -207,13 +190,9 @@ class MySubscriptionPlanEnum {
     pro,
   ];
 
-  static MySubscriptionPlanEnum? fromJson(dynamic value) =>
-      MySubscriptionPlanEnumTypeTransformer().decode(value);
+  static MySubscriptionPlanEnum? fromJson(dynamic value) => MySubscriptionPlanEnumTypeTransformer().decode(value);
 
-  static List<MySubscriptionPlanEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MySubscriptionPlanEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MySubscriptionPlanEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -230,8 +209,7 @@ class MySubscriptionPlanEnum {
 /// Transformation class that can [encode] an instance of [MySubscriptionPlanEnum] to String,
 /// and [decode] dynamic data back to [MySubscriptionPlanEnum].
 class MySubscriptionPlanEnumTypeTransformer {
-  factory MySubscriptionPlanEnumTypeTransformer() =>
-      _instance ??= const MySubscriptionPlanEnumTypeTransformer._();
+  factory MySubscriptionPlanEnumTypeTransformer() => _instance ??= const MySubscriptionPlanEnumTypeTransformer._();
 
   const MySubscriptionPlanEnumTypeTransformer._();
 
@@ -248,10 +226,8 @@ class MySubscriptionPlanEnumTypeTransformer {
   MySubscriptionPlanEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'free':
-          return MySubscriptionPlanEnum.free;
-        case r'pro':
-          return MySubscriptionPlanEnum.pro;
+        case r'free': return MySubscriptionPlanEnum.free;
+        case r'pro': return MySubscriptionPlanEnum.pro;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -264,3 +240,5 @@ class MySubscriptionPlanEnumTypeTransformer {
   /// Singleton [MySubscriptionPlanEnumTypeTransformer] instance.
   static MySubscriptionPlanEnumTypeTransformer? _instance;
 }
+
+

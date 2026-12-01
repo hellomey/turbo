@@ -22,25 +22,23 @@ class CheckInResult {
   bool alreadyCheckedIn;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CheckInResult &&
-          other.awarded == awarded &&
-          other.alreadyCheckedIn == alreadyCheckedIn;
+  bool operator ==(Object other) => identical(this, other) || other is CheckInResult &&
+    other.awarded == awarded &&
+    other.alreadyCheckedIn == alreadyCheckedIn;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (awarded.hashCode) + (alreadyCheckedIn.hashCode);
+    // ignore: unnecessary_parenthesis
+    (awarded.hashCode) +
+    (alreadyCheckedIn.hashCode);
 
   @override
-  String toString() =>
-      'CheckInResult[awarded=$awarded, alreadyCheckedIn=$alreadyCheckedIn]';
+  String toString() => 'CheckInResult[awarded=$awarded, alreadyCheckedIn=$alreadyCheckedIn]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'awarded'] = this.awarded;
-    json[r'alreadyCheckedIn'] = this.alreadyCheckedIn;
+      json[r'awarded'] = this.awarded;
+      json[r'alreadyCheckedIn'] = this.alreadyCheckedIn;
     return json;
   }
 
@@ -57,13 +55,10 @@ class CheckInResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "CheckInResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "CheckInResult[$key]" is missing from JSON.');
         });
-        assert(json[r'awarded'] != null,
-            'Required key "CheckInResult[awarded]" has a null value in JSON.');
-        assert(json[r'alreadyCheckedIn'] != null,
-            'Required key "CheckInResult[alreadyCheckedIn]" has a null value in JSON.');
+        assert(json[r'awarded'] != null, 'Required key "CheckInResult[awarded]" has a null value in JSON.');
+        assert(json[r'alreadyCheckedIn'] != null, 'Required key "CheckInResult[alreadyCheckedIn]" has a null value in JSON.');
         return true;
       }());
 
@@ -75,10 +70,7 @@ class CheckInResult {
     return null;
   }
 
-  static List<CheckInResult> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CheckInResult> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CheckInResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,19 +98,13 @@ class CheckInResult {
   }
 
   // maps a json object with a list of CheckInResult-objects as value to a dart map
-  static Map<String, List<CheckInResult>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<CheckInResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<CheckInResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CheckInResult.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = CheckInResult.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,3 +116,4 @@ class CheckInResult {
     'alreadyCheckedIn',
   };
 }
+

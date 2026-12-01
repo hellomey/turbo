@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class MockKind {
   /// Instantiate a new enum with the provided [value].
   const MockKind._(this.value);
@@ -33,13 +34,9 @@ class MockKind {
     stateMockSunday,
   ];
 
-  static MockKind? fromJson(dynamic value) =>
-      MockKindTypeTransformer().decode(value);
+  static MockKind? fromJson(dynamic value) => MockKindTypeTransformer().decode(value);
 
-  static List<MockKind> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MockKind> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MockKind>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -56,8 +53,7 @@ class MockKind {
 /// Transformation class that can [encode] an instance of [MockKind] to String,
 /// and [decode] dynamic data back to [MockKind].
 class MockKindTypeTransformer {
-  factory MockKindTypeTransformer() =>
-      _instance ??= const MockKindTypeTransformer._();
+  factory MockKindTypeTransformer() => _instance ??= const MockKindTypeTransformer._();
 
   const MockKindTypeTransformer._();
 
@@ -74,12 +70,9 @@ class MockKindTypeTransformer {
   MockKind? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'full':
-          return MockKind.full;
-        case r'sectional':
-          return MockKind.sectional;
-        case r'state_mock_sunday':
-          return MockKind.stateMockSunday;
+        case r'full': return MockKind.full;
+        case r'sectional': return MockKind.sectional;
+        case r'state_mock_sunday': return MockKind.stateMockSunday;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -92,3 +85,4 @@ class MockKindTypeTransformer {
   /// Singleton [MockKindTypeTransformer] instance.
   static MockKindTypeTransformer? _instance;
 }
+

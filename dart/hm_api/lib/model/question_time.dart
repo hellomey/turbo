@@ -26,27 +26,26 @@ class QuestionTime {
   QuestionTimeOutcomeEnum outcome;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is QuestionTime &&
-          other.questionId == questionId &&
-          other.seconds == seconds &&
-          other.outcome == outcome;
+  bool operator ==(Object other) => identical(this, other) || other is QuestionTime &&
+    other.questionId == questionId &&
+    other.seconds == seconds &&
+    other.outcome == outcome;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (questionId.hashCode) + (seconds.hashCode) + (outcome.hashCode);
+    // ignore: unnecessary_parenthesis
+    (questionId.hashCode) +
+    (seconds.hashCode) +
+    (outcome.hashCode);
 
   @override
-  String toString() =>
-      'QuestionTime[questionId=$questionId, seconds=$seconds, outcome=$outcome]';
+  String toString() => 'QuestionTime[questionId=$questionId, seconds=$seconds, outcome=$outcome]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'questionId'] = this.questionId;
-    json[r'seconds'] = this.seconds;
-    json[r'outcome'] = this.outcome;
+      json[r'questionId'] = this.questionId;
+      json[r'seconds'] = this.seconds;
+      json[r'outcome'] = this.outcome;
     return json;
   }
 
@@ -63,15 +62,11 @@ class QuestionTime {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "QuestionTime[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "QuestionTime[$key]" is missing from JSON.');
         });
-        assert(json[r'questionId'] != null,
-            'Required key "QuestionTime[questionId]" has a null value in JSON.');
-        assert(json[r'seconds'] != null,
-            'Required key "QuestionTime[seconds]" has a null value in JSON.');
-        assert(json[r'outcome'] != null,
-            'Required key "QuestionTime[outcome]" has a null value in JSON.');
+        assert(json[r'questionId'] != null, 'Required key "QuestionTime[questionId]" has a null value in JSON.');
+        assert(json[r'seconds'] != null, 'Required key "QuestionTime[seconds]" has a null value in JSON.');
+        assert(json[r'outcome'] != null, 'Required key "QuestionTime[outcome]" has a null value in JSON.');
         return true;
       }());
 
@@ -84,10 +79,7 @@ class QuestionTime {
     return null;
   }
 
-  static List<QuestionTime> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<QuestionTime> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <QuestionTime>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -115,19 +107,13 @@ class QuestionTime {
   }
 
   // maps a json object with a list of QuestionTime-objects as value to a dart map
-  static Map<String, List<QuestionTime>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<QuestionTime>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<QuestionTime>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = QuestionTime.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = QuestionTime.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -140,6 +126,7 @@ class QuestionTime {
     'outcome',
   };
 }
+
 
 class QuestionTimeOutcomeEnum {
   /// Instantiate a new enum with the provided [value].
@@ -164,13 +151,9 @@ class QuestionTimeOutcomeEnum {
     unanswered,
   ];
 
-  static QuestionTimeOutcomeEnum? fromJson(dynamic value) =>
-      QuestionTimeOutcomeEnumTypeTransformer().decode(value);
+  static QuestionTimeOutcomeEnum? fromJson(dynamic value) => QuestionTimeOutcomeEnumTypeTransformer().decode(value);
 
-  static List<QuestionTimeOutcomeEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<QuestionTimeOutcomeEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <QuestionTimeOutcomeEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -187,8 +170,7 @@ class QuestionTimeOutcomeEnum {
 /// Transformation class that can [encode] an instance of [QuestionTimeOutcomeEnum] to String,
 /// and [decode] dynamic data back to [QuestionTimeOutcomeEnum].
 class QuestionTimeOutcomeEnumTypeTransformer {
-  factory QuestionTimeOutcomeEnumTypeTransformer() =>
-      _instance ??= const QuestionTimeOutcomeEnumTypeTransformer._();
+  factory QuestionTimeOutcomeEnumTypeTransformer() => _instance ??= const QuestionTimeOutcomeEnumTypeTransformer._();
 
   const QuestionTimeOutcomeEnumTypeTransformer._();
 
@@ -205,12 +187,9 @@ class QuestionTimeOutcomeEnumTypeTransformer {
   QuestionTimeOutcomeEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'correct':
-          return QuestionTimeOutcomeEnum.correct;
-        case r'wrong':
-          return QuestionTimeOutcomeEnum.wrong;
-        case r'unanswered':
-          return QuestionTimeOutcomeEnum.unanswered;
+        case r'correct': return QuestionTimeOutcomeEnum.correct;
+        case r'wrong': return QuestionTimeOutcomeEnum.wrong;
+        case r'unanswered': return QuestionTimeOutcomeEnum.unanswered;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -223,3 +202,5 @@ class QuestionTimeOutcomeEnumTypeTransformer {
   /// Singleton [QuestionTimeOutcomeEnumTypeTransformer] instance.
   static QuestionTimeOutcomeEnumTypeTransformer? _instance;
 }
+
+

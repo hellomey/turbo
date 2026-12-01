@@ -25,27 +25,26 @@ class GameRulesDailySpin {
   List<SpinPrize> prizes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GameRulesDailySpin &&
-          other.oddsVersion == oddsVersion &&
-          other.spinsPerDay == spinsPerDay &&
-          _deepEquality.equals(other.prizes, prizes);
+  bool operator ==(Object other) => identical(this, other) || other is GameRulesDailySpin &&
+    other.oddsVersion == oddsVersion &&
+    other.spinsPerDay == spinsPerDay &&
+    _deepEquality.equals(other.prizes, prizes);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (oddsVersion.hashCode) + (spinsPerDay.hashCode) + (prizes.hashCode);
+    // ignore: unnecessary_parenthesis
+    (oddsVersion.hashCode) +
+    (spinsPerDay.hashCode) +
+    (prizes.hashCode);
 
   @override
-  String toString() =>
-      'GameRulesDailySpin[oddsVersion=$oddsVersion, spinsPerDay=$spinsPerDay, prizes=$prizes]';
+  String toString() => 'GameRulesDailySpin[oddsVersion=$oddsVersion, spinsPerDay=$spinsPerDay, prizes=$prizes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'oddsVersion'] = this.oddsVersion;
-    json[r'spinsPerDay'] = this.spinsPerDay;
-    json[r'prizes'] = this.prizes;
+      json[r'oddsVersion'] = this.oddsVersion;
+      json[r'spinsPerDay'] = this.spinsPerDay;
+      json[r'prizes'] = this.prizes;
     return json;
   }
 
@@ -62,15 +61,11 @@ class GameRulesDailySpin {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GameRulesDailySpin[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GameRulesDailySpin[$key]" is missing from JSON.');
         });
-        assert(json[r'oddsVersion'] != null,
-            'Required key "GameRulesDailySpin[oddsVersion]" has a null value in JSON.');
-        assert(json[r'spinsPerDay'] != null,
-            'Required key "GameRulesDailySpin[spinsPerDay]" has a null value in JSON.');
-        assert(json[r'prizes'] != null,
-            'Required key "GameRulesDailySpin[prizes]" has a null value in JSON.');
+        assert(json[r'oddsVersion'] != null, 'Required key "GameRulesDailySpin[oddsVersion]" has a null value in JSON.');
+        assert(json[r'spinsPerDay'] != null, 'Required key "GameRulesDailySpin[spinsPerDay]" has a null value in JSON.');
+        assert(json[r'prizes'] != null, 'Required key "GameRulesDailySpin[prizes]" has a null value in JSON.');
         return true;
       }());
 
@@ -83,10 +78,7 @@ class GameRulesDailySpin {
     return null;
   }
 
-  static List<GameRulesDailySpin> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GameRulesDailySpin> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GameRulesDailySpin>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,19 +106,13 @@ class GameRulesDailySpin {
   }
 
   // maps a json object with a list of GameRulesDailySpin-objects as value to a dart map
-  static Map<String, List<GameRulesDailySpin>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GameRulesDailySpin>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GameRulesDailySpin>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GameRulesDailySpin.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GameRulesDailySpin.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -139,3 +125,4 @@ class GameRulesDailySpin {
     'prizes',
   };
 }
+

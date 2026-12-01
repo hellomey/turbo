@@ -25,29 +25,26 @@ class UserExamsBody {
   List<String> otherExamCodes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is UserExamsBody &&
-          other.mainExamCode == mainExamCode &&
-          _deepEquality.equals(other.attemptCycles, attemptCycles) &&
-          _deepEquality.equals(other.otherExamCodes, otherExamCodes);
+  bool operator ==(Object other) => identical(this, other) || other is UserExamsBody &&
+    other.mainExamCode == mainExamCode &&
+    _deepEquality.equals(other.attemptCycles, attemptCycles) &&
+    _deepEquality.equals(other.otherExamCodes, otherExamCodes);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (mainExamCode.hashCode) +
-      (attemptCycles.hashCode) +
-      (otherExamCodes.hashCode);
+    // ignore: unnecessary_parenthesis
+    (mainExamCode.hashCode) +
+    (attemptCycles.hashCode) +
+    (otherExamCodes.hashCode);
 
   @override
-  String toString() =>
-      'UserExamsBody[mainExamCode=$mainExamCode, attemptCycles=$attemptCycles, otherExamCodes=$otherExamCodes]';
+  String toString() => 'UserExamsBody[mainExamCode=$mainExamCode, attemptCycles=$attemptCycles, otherExamCodes=$otherExamCodes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'mainExamCode'] = this.mainExamCode;
-    json[r'attemptCycles'] = this.attemptCycles;
-    json[r'otherExamCodes'] = this.otherExamCodes;
+      json[r'mainExamCode'] = this.mainExamCode;
+      json[r'attemptCycles'] = this.attemptCycles;
+      json[r'otherExamCodes'] = this.otherExamCodes;
     return json;
   }
 
@@ -64,32 +61,24 @@ class UserExamsBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "UserExamsBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "UserExamsBody[$key]" is missing from JSON.');
         });
-        assert(json[r'mainExamCode'] != null,
-            'Required key "UserExamsBody[mainExamCode]" has a null value in JSON.');
+        assert(json[r'mainExamCode'] != null, 'Required key "UserExamsBody[mainExamCode]" has a null value in JSON.');
         return true;
       }());
 
       return UserExamsBody(
         mainExamCode: mapValueOfType<String>(json, r'mainExamCode')!,
-        attemptCycles:
-            mapCastOfType<String, String>(json, r'attemptCycles') ?? const {},
+        attemptCycles: mapCastOfType<String, String>(json, r'attemptCycles') ?? const {},
         otherExamCodes: json[r'otherExamCodes'] is Iterable
-            ? (json[r'otherExamCodes'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'otherExamCodes'] as Iterable).cast<String>().toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<UserExamsBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<UserExamsBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <UserExamsBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -117,19 +106,13 @@ class UserExamsBody {
   }
 
   // maps a json object with a list of UserExamsBody-objects as value to a dart map
-  static Map<String, List<UserExamsBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<UserExamsBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<UserExamsBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = UserExamsBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = UserExamsBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -140,3 +123,4 @@ class UserExamsBody {
     'mainExamCode',
   };
 }
+

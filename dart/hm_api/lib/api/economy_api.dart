@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
+
 class EconomyApi {
-  EconomyApi([ApiClient? apiClient])
-      : apiClient = apiClient ?? defaultApiClient;
+  EconomyApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
   final ApiClient apiClient;
 
@@ -23,9 +23,7 @@ class EconomyApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> checkInWithHttpInfo(
-    String idempotencyKey,
-  ) async {
+  Future<Response> checkInWithHttpInfo(String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/check-in';
 
@@ -39,6 +37,7 @@ class EconomyApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -56,24 +55,17 @@ class EconomyApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<CheckInResult?> checkIn(
-    String idempotencyKey,
-  ) async {
-    final response = await checkInWithHttpInfo(
-      idempotencyKey,
-    );
+  Future<CheckInResult?> checkIn(String idempotencyKey,) async {
+    final response = await checkInWithHttpInfo(idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'CheckInResult',
-      ) as CheckInResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CheckInResult',) as CheckInResult;
+    
     }
     return null;
   }
@@ -93,6 +85,7 @@ class EconomyApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -114,12 +107,9 @@ class EconomyApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ChestState',
-      ) as ChestState;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ChestState',) as ChestState;
+    
     }
     return null;
   }
@@ -139,6 +129,7 @@ class EconomyApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -160,12 +151,9 @@ class EconomyApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'MyProgress',
-      ) as MyProgress;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MyProgress',) as MyProgress;
+    
     }
     return null;
   }
@@ -185,6 +173,7 @@ class EconomyApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -206,12 +195,107 @@ class EconomyApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'WeeklyLeaderboard',
-      ) as WeeklyLeaderboard;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'WeeklyLeaderboard',) as WeeklyLeaderboard;
+    
+    }
+    return null;
+  }
+
+  /// The trophy catalogue with my real progress: locked (hint and progress) and unlocked. Rewards are Points only.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> listMyTrophiesWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/trophies';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// The trophy catalogue with my real progress: locked (hint and progress) and unlocked. Rewards are Points only.
+  Future<TrophyList?> listMyTrophies() async {
+    final response = await listMyTrophiesWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TrophyList',) as TrophyList;
+    
+    }
+    return null;
+  }
+
+  /// The app has shown the unlock celebration for everything unlocked so far. Safe to repeat.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> markTrophiesSeenWithHttpInfo(String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/trophies/seen';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// The app has shown the unlock celebration for everything unlocked so far. Safe to repeat.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<TrophiesSeen?> markTrophiesSeen(String idempotencyKey,) async {
+    final response = await markTrophiesSeenWithHttpInfo(idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TrophiesSeen',) as TrophiesSeen;
+    
     }
     return null;
   }
@@ -223,9 +307,7 @@ class EconomyApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> openChestWithHttpInfo(
-    String idempotencyKey,
-  ) async {
+  Future<Response> openChestWithHttpInfo(String idempotencyKey,) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/chest/open';
 
@@ -239,6 +321,7 @@ class EconomyApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -256,24 +339,17 @@ class EconomyApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<ChestState?> openChest(
-    String idempotencyKey,
-  ) async {
-    final response = await openChestWithHttpInfo(
-      idempotencyKey,
-    );
+  Future<ChestState?> openChest(String idempotencyKey,) async {
+    final response = await openChestWithHttpInfo(idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ChestState',
-      ) as ChestState;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ChestState',) as ChestState;
+    
     }
     return null;
   }
@@ -287,10 +363,7 @@ class EconomyApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [LeaderboardOptInBody] leaderboardOptInBody:
-  Future<Response> putLeaderboardOptInWithHttpInfo(
-    String idempotencyKey, {
-    LeaderboardOptInBody? leaderboardOptInBody,
-  }) async {
+  Future<Response> putLeaderboardOptInWithHttpInfo(String idempotencyKey, { LeaderboardOptInBody? leaderboardOptInBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/leaderboard-opt-in';
 
@@ -304,6 +377,7 @@ class EconomyApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -323,26 +397,17 @@ class EconomyApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [LeaderboardOptInBody] leaderboardOptInBody:
-  Future<LeaderboardOptIn?> putLeaderboardOptIn(
-    String idempotencyKey, {
-    LeaderboardOptInBody? leaderboardOptInBody,
-  }) async {
-    final response = await putLeaderboardOptInWithHttpInfo(
-      idempotencyKey,
-      leaderboardOptInBody: leaderboardOptInBody,
-    );
+  Future<LeaderboardOptIn?> putLeaderboardOptIn(String idempotencyKey, { LeaderboardOptInBody? leaderboardOptInBody, }) async {
+    final response = await putLeaderboardOptInWithHttpInfo(idempotencyKey,  leaderboardOptInBody: leaderboardOptInBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'LeaderboardOptIn',
-      ) as LeaderboardOptIn;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'LeaderboardOptIn',) as LeaderboardOptIn;
+    
     }
     return null;
   }

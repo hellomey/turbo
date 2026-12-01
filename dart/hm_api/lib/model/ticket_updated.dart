@@ -19,21 +19,20 @@ class TicketUpdated {
   int updated;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TicketUpdated && other.updated == updated;
+  bool operator ==(Object other) => identical(this, other) || other is TicketUpdated &&
+    other.updated == updated;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (updated.hashCode);
+    // ignore: unnecessary_parenthesis
+    (updated.hashCode);
 
   @override
   String toString() => 'TicketUpdated[updated=$updated]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'updated'] = this.updated;
+      json[r'updated'] = this.updated;
     return json;
   }
 
@@ -50,11 +49,9 @@ class TicketUpdated {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "TicketUpdated[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "TicketUpdated[$key]" is missing from JSON.');
         });
-        assert(json[r'updated'] != null,
-            'Required key "TicketUpdated[updated]" has a null value in JSON.');
+        assert(json[r'updated'] != null, 'Required key "TicketUpdated[updated]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class TicketUpdated {
     return null;
   }
 
-  static List<TicketUpdated> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<TicketUpdated> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <TicketUpdated>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class TicketUpdated {
   }
 
   // maps a json object with a list of TicketUpdated-objects as value to a dart map
-  static Map<String, List<TicketUpdated>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<TicketUpdated>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<TicketUpdated>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = TicketUpdated.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = TicketUpdated.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class TicketUpdated {
     'updated',
   };
 }
+

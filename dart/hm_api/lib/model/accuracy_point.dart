@@ -27,29 +27,26 @@ class AccuracyPoint {
   int accuracyPercent;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is AccuracyPoint &&
-          other.attemptId == attemptId &&
-          other.submittedAt == submittedAt &&
-          other.accuracyPercent == accuracyPercent;
+  bool operator ==(Object other) => identical(this, other) || other is AccuracyPoint &&
+    other.attemptId == attemptId &&
+    other.submittedAt == submittedAt &&
+    other.accuracyPercent == accuracyPercent;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (attemptId.hashCode) +
-      (submittedAt.hashCode) +
-      (accuracyPercent.hashCode);
+    // ignore: unnecessary_parenthesis
+    (attemptId.hashCode) +
+    (submittedAt.hashCode) +
+    (accuracyPercent.hashCode);
 
   @override
-  String toString() =>
-      'AccuracyPoint[attemptId=$attemptId, submittedAt=$submittedAt, accuracyPercent=$accuracyPercent]';
+  String toString() => 'AccuracyPoint[attemptId=$attemptId, submittedAt=$submittedAt, accuracyPercent=$accuracyPercent]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'attemptId'] = this.attemptId;
-    json[r'submittedAt'] = this.submittedAt.toUtc().toIso8601String();
-    json[r'accuracyPercent'] = this.accuracyPercent;
+      json[r'attemptId'] = this.attemptId;
+      json[r'submittedAt'] = this.submittedAt.toUtc().toIso8601String();
+      json[r'accuracyPercent'] = this.accuracyPercent;
     return json;
   }
 
@@ -66,15 +63,11 @@ class AccuracyPoint {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "AccuracyPoint[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "AccuracyPoint[$key]" is missing from JSON.');
         });
-        assert(json[r'attemptId'] != null,
-            'Required key "AccuracyPoint[attemptId]" has a null value in JSON.');
-        assert(json[r'submittedAt'] != null,
-            'Required key "AccuracyPoint[submittedAt]" has a null value in JSON.');
-        assert(json[r'accuracyPercent'] != null,
-            'Required key "AccuracyPoint[accuracyPercent]" has a null value in JSON.');
+        assert(json[r'attemptId'] != null, 'Required key "AccuracyPoint[attemptId]" has a null value in JSON.');
+        assert(json[r'submittedAt'] != null, 'Required key "AccuracyPoint[submittedAt]" has a null value in JSON.');
+        assert(json[r'accuracyPercent'] != null, 'Required key "AccuracyPoint[accuracyPercent]" has a null value in JSON.');
         return true;
       }());
 
@@ -87,10 +80,7 @@ class AccuracyPoint {
     return null;
   }
 
-  static List<AccuracyPoint> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<AccuracyPoint> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <AccuracyPoint>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -118,19 +108,13 @@ class AccuracyPoint {
   }
 
   // maps a json object with a list of AccuracyPoint-objects as value to a dart map
-  static Map<String, List<AccuracyPoint>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<AccuracyPoint>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<AccuracyPoint>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = AccuracyPoint.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = AccuracyPoint.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -143,3 +127,4 @@ class AccuracyPoint {
     'accuracyPercent',
   };
 }
+

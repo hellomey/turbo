@@ -22,24 +22,23 @@ class GlossaryListItemsInner {
   String meaning;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GlossaryListItemsInner &&
-          other.term == term &&
-          other.meaning == meaning;
+  bool operator ==(Object other) => identical(this, other) || other is GlossaryListItemsInner &&
+    other.term == term &&
+    other.meaning == meaning;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (term.hashCode) + (meaning.hashCode);
+    // ignore: unnecessary_parenthesis
+    (term.hashCode) +
+    (meaning.hashCode);
 
   @override
   String toString() => 'GlossaryListItemsInner[term=$term, meaning=$meaning]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'term'] = this.term;
-    json[r'meaning'] = this.meaning;
+      json[r'term'] = this.term;
+      json[r'meaning'] = this.meaning;
     return json;
   }
 
@@ -56,13 +55,10 @@ class GlossaryListItemsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GlossaryListItemsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GlossaryListItemsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'term'] != null,
-            'Required key "GlossaryListItemsInner[term]" has a null value in JSON.');
-        assert(json[r'meaning'] != null,
-            'Required key "GlossaryListItemsInner[meaning]" has a null value in JSON.');
+        assert(json[r'term'] != null, 'Required key "GlossaryListItemsInner[term]" has a null value in JSON.');
+        assert(json[r'meaning'] != null, 'Required key "GlossaryListItemsInner[meaning]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class GlossaryListItemsInner {
     return null;
   }
 
-  static List<GlossaryListItemsInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GlossaryListItemsInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GlossaryListItemsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class GlossaryListItemsInner {
   }
 
   // maps a json object with a list of GlossaryListItemsInner-objects as value to a dart map
-  static Map<String, List<GlossaryListItemsInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GlossaryListItemsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GlossaryListItemsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GlossaryListItemsInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GlossaryListItemsInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class GlossaryListItemsInner {
     'meaning',
   };
 }
+

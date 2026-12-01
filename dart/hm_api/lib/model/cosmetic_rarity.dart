@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class CosmeticRarity {
   /// Instantiate a new enum with the provided [value].
   const CosmeticRarity._(this.value);
@@ -35,13 +36,9 @@ class CosmeticRarity {
     legendary,
   ];
 
-  static CosmeticRarity? fromJson(dynamic value) =>
-      CosmeticRarityTypeTransformer().decode(value);
+  static CosmeticRarity? fromJson(dynamic value) => CosmeticRarityTypeTransformer().decode(value);
 
-  static List<CosmeticRarity> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CosmeticRarity> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CosmeticRarity>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -58,8 +55,7 @@ class CosmeticRarity {
 /// Transformation class that can [encode] an instance of [CosmeticRarity] to String,
 /// and [decode] dynamic data back to [CosmeticRarity].
 class CosmeticRarityTypeTransformer {
-  factory CosmeticRarityTypeTransformer() =>
-      _instance ??= const CosmeticRarityTypeTransformer._();
+  factory CosmeticRarityTypeTransformer() => _instance ??= const CosmeticRarityTypeTransformer._();
 
   const CosmeticRarityTypeTransformer._();
 
@@ -76,14 +72,10 @@ class CosmeticRarityTypeTransformer {
   CosmeticRarity? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'common':
-          return CosmeticRarity.common;
-        case r'rare':
-          return CosmeticRarity.rare;
-        case r'epic':
-          return CosmeticRarity.epic;
-        case r'legendary':
-          return CosmeticRarity.legendary;
+        case r'common': return CosmeticRarity.common;
+        case r'rare': return CosmeticRarity.rare;
+        case r'epic': return CosmeticRarity.epic;
+        case r'legendary': return CosmeticRarity.legendary;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -96,3 +88,4 @@ class CosmeticRarityTypeTransformer {
   /// Singleton [CosmeticRarityTypeTransformer] instance.
   static CosmeticRarityTypeTransformer? _instance;
 }
+

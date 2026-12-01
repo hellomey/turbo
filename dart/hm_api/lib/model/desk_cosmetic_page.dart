@@ -28,32 +28,29 @@ class DeskCosmeticPage {
   int pageSize;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskCosmeticPage &&
-          _deepEquality.equals(other.items, items) &&
-          other.total == total &&
-          other.page == page &&
-          other.pageSize == pageSize;
+  bool operator ==(Object other) => identical(this, other) || other is DeskCosmeticPage &&
+    _deepEquality.equals(other.items, items) &&
+    other.total == total &&
+    other.page == page &&
+    other.pageSize == pageSize;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) +
-      (total.hashCode) +
-      (page.hashCode) +
-      (pageSize.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (total.hashCode) +
+    (page.hashCode) +
+    (pageSize.hashCode);
 
   @override
-  String toString() =>
-      'DeskCosmeticPage[items=$items, total=$total, page=$page, pageSize=$pageSize]';
+  String toString() => 'DeskCosmeticPage[items=$items, total=$total, page=$page, pageSize=$pageSize]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
-    json[r'total'] = this.total;
-    json[r'page'] = this.page;
-    json[r'pageSize'] = this.pageSize;
+      json[r'items'] = this.items;
+      json[r'total'] = this.total;
+      json[r'page'] = this.page;
+      json[r'pageSize'] = this.pageSize;
     return json;
   }
 
@@ -70,17 +67,12 @@ class DeskCosmeticPage {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskCosmeticPage[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskCosmeticPage[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "DeskCosmeticPage[items]" has a null value in JSON.');
-        assert(json[r'total'] != null,
-            'Required key "DeskCosmeticPage[total]" has a null value in JSON.');
-        assert(json[r'page'] != null,
-            'Required key "DeskCosmeticPage[page]" has a null value in JSON.');
-        assert(json[r'pageSize'] != null,
-            'Required key "DeskCosmeticPage[pageSize]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "DeskCosmeticPage[items]" has a null value in JSON.');
+        assert(json[r'total'] != null, 'Required key "DeskCosmeticPage[total]" has a null value in JSON.');
+        assert(json[r'page'] != null, 'Required key "DeskCosmeticPage[page]" has a null value in JSON.');
+        assert(json[r'pageSize'] != null, 'Required key "DeskCosmeticPage[pageSize]" has a null value in JSON.');
         return true;
       }());
 
@@ -94,10 +86,7 @@ class DeskCosmeticPage {
     return null;
   }
 
-  static List<DeskCosmeticPage> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskCosmeticPage> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskCosmeticPage>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -125,19 +114,13 @@ class DeskCosmeticPage {
   }
 
   // maps a json object with a list of DeskCosmeticPage-objects as value to a dart map
-  static Map<String, List<DeskCosmeticPage>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskCosmeticPage>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskCosmeticPage>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskCosmeticPage.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskCosmeticPage.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -151,3 +134,4 @@ class DeskCosmeticPage {
     'pageSize',
   };
 }
+

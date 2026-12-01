@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class CosmeticUnlockRule {
   /// Instantiate a new enum with the provided [value].
   const CosmeticUnlockRule._(this.value);
@@ -39,13 +40,9 @@ class CosmeticUnlockRule {
     sparks,
   ];
 
-  static CosmeticUnlockRule? fromJson(dynamic value) =>
-      CosmeticUnlockRuleTypeTransformer().decode(value);
+  static CosmeticUnlockRule? fromJson(dynamic value) => CosmeticUnlockRuleTypeTransformer().decode(value);
 
-  static List<CosmeticUnlockRule> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CosmeticUnlockRule> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CosmeticUnlockRule>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -62,8 +59,7 @@ class CosmeticUnlockRule {
 /// Transformation class that can [encode] an instance of [CosmeticUnlockRule] to String,
 /// and [decode] dynamic data back to [CosmeticUnlockRule].
 class CosmeticUnlockRuleTypeTransformer {
-  factory CosmeticUnlockRuleTypeTransformer() =>
-      _instance ??= const CosmeticUnlockRuleTypeTransformer._();
+  factory CosmeticUnlockRuleTypeTransformer() => _instance ??= const CosmeticUnlockRuleTypeTransformer._();
 
   const CosmeticUnlockRuleTypeTransformer._();
 
@@ -80,18 +76,12 @@ class CosmeticUnlockRuleTypeTransformer {
   CosmeticUnlockRule? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'free':
-          return CosmeticUnlockRule.free;
-        case r'points':
-          return CosmeticUnlockRule.points;
-        case r'xp_level':
-          return CosmeticUnlockRule.xpLevel;
-        case r'trophy':
-          return CosmeticUnlockRule.trophy;
-        case r'season_pass':
-          return CosmeticUnlockRule.seasonPass;
-        case r'sparks':
-          return CosmeticUnlockRule.sparks;
+        case r'free': return CosmeticUnlockRule.free;
+        case r'points': return CosmeticUnlockRule.points;
+        case r'xp_level': return CosmeticUnlockRule.xpLevel;
+        case r'trophy': return CosmeticUnlockRule.trophy;
+        case r'season_pass': return CosmeticUnlockRule.seasonPass;
+        case r'sparks': return CosmeticUnlockRule.sparks;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -104,3 +94,4 @@ class CosmeticUnlockRuleTypeTransformer {
   /// Singleton [CosmeticUnlockRuleTypeTransformer] instance.
   static CosmeticUnlockRuleTypeTransformer? _instance;
 }
+

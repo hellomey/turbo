@@ -28,32 +28,29 @@ class EligibilityResult {
   String disclaimer;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is EligibilityResult &&
-          other.eligibleCount == eligibleCount &&
-          _deepEquality.equals(other.eligible, eligible) &&
-          _deepEquality.equals(other.notEligible, notEligible) &&
-          other.disclaimer == disclaimer;
+  bool operator ==(Object other) => identical(this, other) || other is EligibilityResult &&
+    other.eligibleCount == eligibleCount &&
+    _deepEquality.equals(other.eligible, eligible) &&
+    _deepEquality.equals(other.notEligible, notEligible) &&
+    other.disclaimer == disclaimer;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (eligibleCount.hashCode) +
-      (eligible.hashCode) +
-      (notEligible.hashCode) +
-      (disclaimer.hashCode);
+    // ignore: unnecessary_parenthesis
+    (eligibleCount.hashCode) +
+    (eligible.hashCode) +
+    (notEligible.hashCode) +
+    (disclaimer.hashCode);
 
   @override
-  String toString() =>
-      'EligibilityResult[eligibleCount=$eligibleCount, eligible=$eligible, notEligible=$notEligible, disclaimer=$disclaimer]';
+  String toString() => 'EligibilityResult[eligibleCount=$eligibleCount, eligible=$eligible, notEligible=$notEligible, disclaimer=$disclaimer]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'eligibleCount'] = this.eligibleCount;
-    json[r'eligible'] = this.eligible;
-    json[r'notEligible'] = this.notEligible;
-    json[r'disclaimer'] = this.disclaimer;
+      json[r'eligibleCount'] = this.eligibleCount;
+      json[r'eligible'] = this.eligible;
+      json[r'notEligible'] = this.notEligible;
+      json[r'disclaimer'] = this.disclaimer;
     return json;
   }
 
@@ -70,17 +67,12 @@ class EligibilityResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "EligibilityResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "EligibilityResult[$key]" is missing from JSON.');
         });
-        assert(json[r'eligibleCount'] != null,
-            'Required key "EligibilityResult[eligibleCount]" has a null value in JSON.');
-        assert(json[r'eligible'] != null,
-            'Required key "EligibilityResult[eligible]" has a null value in JSON.');
-        assert(json[r'notEligible'] != null,
-            'Required key "EligibilityResult[notEligible]" has a null value in JSON.');
-        assert(json[r'disclaimer'] != null,
-            'Required key "EligibilityResult[disclaimer]" has a null value in JSON.');
+        assert(json[r'eligibleCount'] != null, 'Required key "EligibilityResult[eligibleCount]" has a null value in JSON.');
+        assert(json[r'eligible'] != null, 'Required key "EligibilityResult[eligible]" has a null value in JSON.');
+        assert(json[r'notEligible'] != null, 'Required key "EligibilityResult[notEligible]" has a null value in JSON.');
+        assert(json[r'disclaimer'] != null, 'Required key "EligibilityResult[disclaimer]" has a null value in JSON.');
         return true;
       }());
 
@@ -94,10 +86,7 @@ class EligibilityResult {
     return null;
   }
 
-  static List<EligibilityResult> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<EligibilityResult> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <EligibilityResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -125,19 +114,13 @@ class EligibilityResult {
   }
 
   // maps a json object with a list of EligibilityResult-objects as value to a dart map
-  static Map<String, List<EligibilityResult>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<EligibilityResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<EligibilityResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = EligibilityResult.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = EligibilityResult.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -151,3 +134,4 @@ class EligibilityResult {
     'disclaimer',
   };
 }
+

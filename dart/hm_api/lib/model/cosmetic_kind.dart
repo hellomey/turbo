@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class CosmeticKind {
   /// Instantiate a new enum with the provided [value].
   const CosmeticKind._(this.value);
@@ -37,13 +38,9 @@ class CosmeticKind {
     mapSkin,
   ];
 
-  static CosmeticKind? fromJson(dynamic value) =>
-      CosmeticKindTypeTransformer().decode(value);
+  static CosmeticKind? fromJson(dynamic value) => CosmeticKindTypeTransformer().decode(value);
 
-  static List<CosmeticKind> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CosmeticKind> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CosmeticKind>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -60,8 +57,7 @@ class CosmeticKind {
 /// Transformation class that can [encode] an instance of [CosmeticKind] to String,
 /// and [decode] dynamic data back to [CosmeticKind].
 class CosmeticKindTypeTransformer {
-  factory CosmeticKindTypeTransformer() =>
-      _instance ??= const CosmeticKindTypeTransformer._();
+  factory CosmeticKindTypeTransformer() => _instance ??= const CosmeticKindTypeTransformer._();
 
   const CosmeticKindTypeTransformer._();
 
@@ -78,16 +74,11 @@ class CosmeticKindTypeTransformer {
   CosmeticKind? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'avatar':
-          return CosmeticKind.avatar;
-        case r'frame':
-          return CosmeticKind.frame;
-        case r'skin':
-          return CosmeticKind.skin;
-        case r'theme':
-          return CosmeticKind.theme;
-        case r'map_skin':
-          return CosmeticKind.mapSkin;
+        case r'avatar': return CosmeticKind.avatar;
+        case r'frame': return CosmeticKind.frame;
+        case r'skin': return CosmeticKind.skin;
+        case r'theme': return CosmeticKind.theme;
+        case r'map_skin': return CosmeticKind.mapSkin;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -100,3 +91,4 @@ class CosmeticKindTypeTransformer {
   /// Singleton [CosmeticKindTypeTransformer] instance.
   static CosmeticKindTypeTransformer? _instance;
 }
+

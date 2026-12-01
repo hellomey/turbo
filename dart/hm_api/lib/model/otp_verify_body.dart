@@ -46,36 +46,33 @@ class OtpVerifyBody {
   GuardianPairing? guardianPairing;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is OtpVerifyBody &&
-          other.email == email &&
-          other.code == code &&
-          other.deviceId == deviceId &&
-          other.platform == platform &&
-          other.client == client &&
-          other.guardianPairing == guardianPairing;
+  bool operator ==(Object other) => identical(this, other) || other is OtpVerifyBody &&
+    other.email == email &&
+    other.code == code &&
+    other.deviceId == deviceId &&
+    other.platform == platform &&
+    other.client == client &&
+    other.guardianPairing == guardianPairing;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (email.hashCode) +
-      (code.hashCode) +
-      (deviceId.hashCode) +
-      (platform.hashCode) +
-      (client == null ? 0 : client!.hashCode) +
-      (guardianPairing == null ? 0 : guardianPairing!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (email.hashCode) +
+    (code.hashCode) +
+    (deviceId.hashCode) +
+    (platform.hashCode) +
+    (client == null ? 0 : client!.hashCode) +
+    (guardianPairing == null ? 0 : guardianPairing!.hashCode);
 
   @override
-  String toString() =>
-      'OtpVerifyBody[email=$email, code=$code, deviceId=$deviceId, platform=$platform, client=$client, guardianPairing=$guardianPairing]';
+  String toString() => 'OtpVerifyBody[email=$email, code=$code, deviceId=$deviceId, platform=$platform, client=$client, guardianPairing=$guardianPairing]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'email'] = this.email;
-    json[r'code'] = this.code;
-    json[r'deviceId'] = this.deviceId;
-    json[r'platform'] = this.platform;
+      json[r'email'] = this.email;
+      json[r'code'] = this.code;
+      json[r'deviceId'] = this.deviceId;
+      json[r'platform'] = this.platform;
     if (this.client != null) {
       json[r'client'] = this.client;
     } else {
@@ -102,17 +99,12 @@ class OtpVerifyBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "OtpVerifyBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "OtpVerifyBody[$key]" is missing from JSON.');
         });
-        assert(json[r'email'] != null,
-            'Required key "OtpVerifyBody[email]" has a null value in JSON.');
-        assert(json[r'code'] != null,
-            'Required key "OtpVerifyBody[code]" has a null value in JSON.');
-        assert(json[r'deviceId'] != null,
-            'Required key "OtpVerifyBody[deviceId]" has a null value in JSON.');
-        assert(json[r'platform'] != null,
-            'Required key "OtpVerifyBody[platform]" has a null value in JSON.');
+        assert(json[r'email'] != null, 'Required key "OtpVerifyBody[email]" has a null value in JSON.');
+        assert(json[r'code'] != null, 'Required key "OtpVerifyBody[code]" has a null value in JSON.');
+        assert(json[r'deviceId'] != null, 'Required key "OtpVerifyBody[deviceId]" has a null value in JSON.');
+        assert(json[r'platform'] != null, 'Required key "OtpVerifyBody[platform]" has a null value in JSON.');
         return true;
       }());
 
@@ -128,10 +120,7 @@ class OtpVerifyBody {
     return null;
   }
 
-  static List<OtpVerifyBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<OtpVerifyBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <OtpVerifyBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -159,19 +148,13 @@ class OtpVerifyBody {
   }
 
   // maps a json object with a list of OtpVerifyBody-objects as value to a dart map
-  static Map<String, List<OtpVerifyBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<OtpVerifyBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<OtpVerifyBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = OtpVerifyBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = OtpVerifyBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -185,6 +168,7 @@ class OtpVerifyBody {
     'platform',
   };
 }
+
 
 class OtpVerifyBodyPlatformEnum {
   /// Instantiate a new enum with the provided [value].
@@ -209,13 +193,9 @@ class OtpVerifyBodyPlatformEnum {
     web,
   ];
 
-  static OtpVerifyBodyPlatformEnum? fromJson(dynamic value) =>
-      OtpVerifyBodyPlatformEnumTypeTransformer().decode(value);
+  static OtpVerifyBodyPlatformEnum? fromJson(dynamic value) => OtpVerifyBodyPlatformEnumTypeTransformer().decode(value);
 
-  static List<OtpVerifyBodyPlatformEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<OtpVerifyBodyPlatformEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <OtpVerifyBodyPlatformEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -232,8 +212,7 @@ class OtpVerifyBodyPlatformEnum {
 /// Transformation class that can [encode] an instance of [OtpVerifyBodyPlatformEnum] to String,
 /// and [decode] dynamic data back to [OtpVerifyBodyPlatformEnum].
 class OtpVerifyBodyPlatformEnumTypeTransformer {
-  factory OtpVerifyBodyPlatformEnumTypeTransformer() =>
-      _instance ??= const OtpVerifyBodyPlatformEnumTypeTransformer._();
+  factory OtpVerifyBodyPlatformEnumTypeTransformer() => _instance ??= const OtpVerifyBodyPlatformEnumTypeTransformer._();
 
   const OtpVerifyBodyPlatformEnumTypeTransformer._();
 
@@ -250,12 +229,9 @@ class OtpVerifyBodyPlatformEnumTypeTransformer {
   OtpVerifyBodyPlatformEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'android':
-          return OtpVerifyBodyPlatformEnum.android;
-        case r'ios':
-          return OtpVerifyBodyPlatformEnum.ios;
-        case r'web':
-          return OtpVerifyBodyPlatformEnum.web;
+        case r'android': return OtpVerifyBodyPlatformEnum.android;
+        case r'ios': return OtpVerifyBodyPlatformEnum.ios;
+        case r'web': return OtpVerifyBodyPlatformEnum.web;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -268,3 +244,5 @@ class OtpVerifyBodyPlatformEnumTypeTransformer {
   /// Singleton [OtpVerifyBodyPlatformEnumTypeTransformer] instance.
   static OtpVerifyBodyPlatformEnumTypeTransformer? _instance;
 }
+
+

@@ -31,35 +31,32 @@ class SyncActionOneOf3 {
   SyncActionOneOf3StatusEnum status;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SyncActionOneOf3 &&
-          other.clientActionId == clientActionId &&
-          other.clientAt == clientAt &&
-          other.kind == kind &&
-          other.itemId == itemId &&
-          other.status == status;
+  bool operator ==(Object other) => identical(this, other) || other is SyncActionOneOf3 &&
+    other.clientActionId == clientActionId &&
+    other.clientAt == clientAt &&
+    other.kind == kind &&
+    other.itemId == itemId &&
+    other.status == status;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (clientActionId.hashCode) +
-      (clientAt.hashCode) +
-      (kind.hashCode) +
-      (itemId.hashCode) +
-      (status.hashCode);
+    // ignore: unnecessary_parenthesis
+    (clientActionId.hashCode) +
+    (clientAt.hashCode) +
+    (kind.hashCode) +
+    (itemId.hashCode) +
+    (status.hashCode);
 
   @override
-  String toString() =>
-      'SyncActionOneOf3[clientActionId=$clientActionId, clientAt=$clientAt, kind=$kind, itemId=$itemId, status=$status]';
+  String toString() => 'SyncActionOneOf3[clientActionId=$clientActionId, clientAt=$clientAt, kind=$kind, itemId=$itemId, status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'clientActionId'] = this.clientActionId;
-    json[r'clientAt'] = this.clientAt.toUtc().toIso8601String();
-    json[r'kind'] = this.kind;
-    json[r'itemId'] = this.itemId;
-    json[r'status'] = this.status;
+      json[r'clientActionId'] = this.clientActionId;
+      json[r'clientAt'] = this.clientAt.toUtc().toIso8601String();
+      json[r'kind'] = this.kind;
+      json[r'itemId'] = this.itemId;
+      json[r'status'] = this.status;
     return json;
   }
 
@@ -76,19 +73,13 @@ class SyncActionOneOf3 {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SyncActionOneOf3[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SyncActionOneOf3[$key]" is missing from JSON.');
         });
-        assert(json[r'clientActionId'] != null,
-            'Required key "SyncActionOneOf3[clientActionId]" has a null value in JSON.');
-        assert(json[r'clientAt'] != null,
-            'Required key "SyncActionOneOf3[clientAt]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "SyncActionOneOf3[kind]" has a null value in JSON.');
-        assert(json[r'itemId'] != null,
-            'Required key "SyncActionOneOf3[itemId]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "SyncActionOneOf3[status]" has a null value in JSON.');
+        assert(json[r'clientActionId'] != null, 'Required key "SyncActionOneOf3[clientActionId]" has a null value in JSON.');
+        assert(json[r'clientAt'] != null, 'Required key "SyncActionOneOf3[clientAt]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "SyncActionOneOf3[kind]" has a null value in JSON.');
+        assert(json[r'itemId'] != null, 'Required key "SyncActionOneOf3[itemId]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "SyncActionOneOf3[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -103,10 +94,7 @@ class SyncActionOneOf3 {
     return null;
   }
 
-  static List<SyncActionOneOf3> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SyncActionOneOf3> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SyncActionOneOf3>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -134,19 +122,13 @@ class SyncActionOneOf3 {
   }
 
   // maps a json object with a list of SyncActionOneOf3-objects as value to a dart map
-  static Map<String, List<SyncActionOneOf3>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SyncActionOneOf3>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SyncActionOneOf3>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SyncActionOneOf3.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SyncActionOneOf3.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -161,6 +143,7 @@ class SyncActionOneOf3 {
     'status',
   };
 }
+
 
 class SyncActionOneOf3KindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -181,13 +164,9 @@ class SyncActionOneOf3KindEnum {
     planItemStatus,
   ];
 
-  static SyncActionOneOf3KindEnum? fromJson(dynamic value) =>
-      SyncActionOneOf3KindEnumTypeTransformer().decode(value);
+  static SyncActionOneOf3KindEnum? fromJson(dynamic value) => SyncActionOneOf3KindEnumTypeTransformer().decode(value);
 
-  static List<SyncActionOneOf3KindEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SyncActionOneOf3KindEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SyncActionOneOf3KindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -204,8 +183,7 @@ class SyncActionOneOf3KindEnum {
 /// Transformation class that can [encode] an instance of [SyncActionOneOf3KindEnum] to String,
 /// and [decode] dynamic data back to [SyncActionOneOf3KindEnum].
 class SyncActionOneOf3KindEnumTypeTransformer {
-  factory SyncActionOneOf3KindEnumTypeTransformer() =>
-      _instance ??= const SyncActionOneOf3KindEnumTypeTransformer._();
+  factory SyncActionOneOf3KindEnumTypeTransformer() => _instance ??= const SyncActionOneOf3KindEnumTypeTransformer._();
 
   const SyncActionOneOf3KindEnumTypeTransformer._();
 
@@ -222,8 +200,7 @@ class SyncActionOneOf3KindEnumTypeTransformer {
   SyncActionOneOf3KindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'plan_item_status':
-          return SyncActionOneOf3KindEnum.planItemStatus;
+        case r'plan_item_status': return SyncActionOneOf3KindEnum.planItemStatus;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -236,6 +213,8 @@ class SyncActionOneOf3KindEnumTypeTransformer {
   /// Singleton [SyncActionOneOf3KindEnumTypeTransformer] instance.
   static SyncActionOneOf3KindEnumTypeTransformer? _instance;
 }
+
+
 
 class SyncActionOneOf3StatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -258,13 +237,9 @@ class SyncActionOneOf3StatusEnum {
     skipped,
   ];
 
-  static SyncActionOneOf3StatusEnum? fromJson(dynamic value) =>
-      SyncActionOneOf3StatusEnumTypeTransformer().decode(value);
+  static SyncActionOneOf3StatusEnum? fromJson(dynamic value) => SyncActionOneOf3StatusEnumTypeTransformer().decode(value);
 
-  static List<SyncActionOneOf3StatusEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SyncActionOneOf3StatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SyncActionOneOf3StatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -281,8 +256,7 @@ class SyncActionOneOf3StatusEnum {
 /// Transformation class that can [encode] an instance of [SyncActionOneOf3StatusEnum] to String,
 /// and [decode] dynamic data back to [SyncActionOneOf3StatusEnum].
 class SyncActionOneOf3StatusEnumTypeTransformer {
-  factory SyncActionOneOf3StatusEnumTypeTransformer() =>
-      _instance ??= const SyncActionOneOf3StatusEnumTypeTransformer._();
+  factory SyncActionOneOf3StatusEnumTypeTransformer() => _instance ??= const SyncActionOneOf3StatusEnumTypeTransformer._();
 
   const SyncActionOneOf3StatusEnumTypeTransformer._();
 
@@ -299,10 +273,8 @@ class SyncActionOneOf3StatusEnumTypeTransformer {
   SyncActionOneOf3StatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'done':
-          return SyncActionOneOf3StatusEnum.done;
-        case r'skipped':
-          return SyncActionOneOf3StatusEnum.skipped;
+        case r'done': return SyncActionOneOf3StatusEnum.done;
+        case r'skipped': return SyncActionOneOf3StatusEnum.skipped;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -315,3 +287,5 @@ class SyncActionOneOf3StatusEnumTypeTransformer {
   /// Singleton [SyncActionOneOf3StatusEnumTypeTransformer] instance.
   static SyncActionOneOf3StatusEnumTypeTransformer? _instance;
 }
+
+

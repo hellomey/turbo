@@ -19,21 +19,20 @@ class ContentPackList {
   List<ContentPack> items;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ContentPackList && _deepEquality.equals(other.items, items);
+  bool operator ==(Object other) => identical(this, other) || other is ContentPackList &&
+    _deepEquality.equals(other.items, items);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode);
 
   @override
   String toString() => 'ContentPackList[items=$items]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
+      json[r'items'] = this.items;
     return json;
   }
 
@@ -50,11 +49,9 @@ class ContentPackList {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ContentPackList[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ContentPackList[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "ContentPackList[items]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "ContentPackList[items]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class ContentPackList {
     return null;
   }
 
-  static List<ContentPackList> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ContentPackList> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ContentPackList>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class ContentPackList {
   }
 
   // maps a json object with a list of ContentPackList-objects as value to a dart map
-  static Map<String, List<ContentPackList>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ContentPackList>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ContentPackList>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ContentPackList.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ContentPackList.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class ContentPackList {
     'items',
   };
 }
+

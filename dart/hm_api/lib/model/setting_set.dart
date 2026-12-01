@@ -22,21 +22,22 @@ class SettingSet {
   Object? value;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SettingSet && other.key == key && other.value == value;
+  bool operator ==(Object other) => identical(this, other) || other is SettingSet &&
+    other.key == key &&
+    other.value == value;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (key.hashCode) + (value == null ? 0 : value!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (key.hashCode) +
+    (value == null ? 0 : value!.hashCode);
 
   @override
   String toString() => 'SettingSet[key=$key, value=$value]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'key'] = this.key;
+      json[r'key'] = this.key;
     if (this.value != null) {
       json[r'value'] = this.value;
     } else {
@@ -58,11 +59,9 @@ class SettingSet {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SettingSet[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SettingSet[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null,
-            'Required key "SettingSet[key]" has a null value in JSON.');
+        assert(json[r'key'] != null, 'Required key "SettingSet[key]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +73,7 @@ class SettingSet {
     return null;
   }
 
-  static List<SettingSet> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SettingSet> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SettingSet>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +101,13 @@ class SettingSet {
   }
 
   // maps a json object with a list of SettingSet-objects as value to a dart map
-  static Map<String, List<SettingSet>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SettingSet>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SettingSet>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SettingSet.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SettingSet.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -128,3 +118,4 @@ class SettingSet {
     'key',
   };
 }
+

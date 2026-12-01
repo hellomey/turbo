@@ -34,46 +34,43 @@ class PaperNoticeItem {
   List<String> dates;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PaperNoticeItem &&
-          other.kind == kind &&
-          other.examCode == examCode &&
-          other.title == title &&
-          other.sourcePage == sourcePage &&
-          other.pdfUrl == pdfUrl &&
-          _deepEquality.equals(other.dates, dates);
+  bool operator ==(Object other) => identical(this, other) || other is PaperNoticeItem &&
+    other.kind == kind &&
+    other.examCode == examCode &&
+    other.title == title &&
+    other.sourcePage == sourcePage &&
+    other.pdfUrl == pdfUrl &&
+    _deepEquality.equals(other.dates, dates);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (kind.hashCode) +
-      (examCode == null ? 0 : examCode!.hashCode) +
-      (title.hashCode) +
-      (sourcePage.hashCode) +
-      (pdfUrl == null ? 0 : pdfUrl!.hashCode) +
-      (dates.hashCode);
+    // ignore: unnecessary_parenthesis
+    (kind.hashCode) +
+    (examCode == null ? 0 : examCode!.hashCode) +
+    (title.hashCode) +
+    (sourcePage.hashCode) +
+    (pdfUrl == null ? 0 : pdfUrl!.hashCode) +
+    (dates.hashCode);
 
   @override
-  String toString() =>
-      'PaperNoticeItem[kind=$kind, examCode=$examCode, title=$title, sourcePage=$sourcePage, pdfUrl=$pdfUrl, dates=$dates]';
+  String toString() => 'PaperNoticeItem[kind=$kind, examCode=$examCode, title=$title, sourcePage=$sourcePage, pdfUrl=$pdfUrl, dates=$dates]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'kind'] = this.kind;
+      json[r'kind'] = this.kind;
     if (this.examCode != null) {
       json[r'examCode'] = this.examCode;
     } else {
       json[r'examCode'] = null;
     }
-    json[r'title'] = this.title;
-    json[r'sourcePage'] = this.sourcePage;
+      json[r'title'] = this.title;
+      json[r'sourcePage'] = this.sourcePage;
     if (this.pdfUrl != null) {
       json[r'pdfUrl'] = this.pdfUrl;
     } else {
       json[r'pdfUrl'] = null;
     }
-    json[r'dates'] = this.dates;
+      json[r'dates'] = this.dates;
     return json;
   }
 
@@ -90,17 +87,12 @@ class PaperNoticeItem {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PaperNoticeItem[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PaperNoticeItem[$key]" is missing from JSON.');
         });
-        assert(json[r'kind'] != null,
-            'Required key "PaperNoticeItem[kind]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "PaperNoticeItem[title]" has a null value in JSON.');
-        assert(json[r'sourcePage'] != null,
-            'Required key "PaperNoticeItem[sourcePage]" has a null value in JSON.');
-        assert(json[r'dates'] != null,
-            'Required key "PaperNoticeItem[dates]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "PaperNoticeItem[kind]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "PaperNoticeItem[title]" has a null value in JSON.');
+        assert(json[r'sourcePage'] != null, 'Required key "PaperNoticeItem[sourcePage]" has a null value in JSON.');
+        assert(json[r'dates'] != null, 'Required key "PaperNoticeItem[dates]" has a null value in JSON.');
         return true;
       }());
 
@@ -111,19 +103,14 @@ class PaperNoticeItem {
         sourcePage: mapValueOfType<String>(json, r'sourcePage')!,
         pdfUrl: mapValueOfType<String>(json, r'pdfUrl'),
         dates: json[r'dates'] is Iterable
-            ? (json[r'dates'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'dates'] as Iterable).cast<String>().toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<PaperNoticeItem> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PaperNoticeItem> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PaperNoticeItem>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -151,19 +138,13 @@ class PaperNoticeItem {
   }
 
   // maps a json object with a list of PaperNoticeItem-objects as value to a dart map
-  static Map<String, List<PaperNoticeItem>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PaperNoticeItem>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PaperNoticeItem>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PaperNoticeItem.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PaperNoticeItem.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -179,6 +160,7 @@ class PaperNoticeItem {
     'dates',
   };
 }
+
 
 class PaperNoticeItemKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -203,13 +185,9 @@ class PaperNoticeItemKindEnum {
     syllabus,
   ];
 
-  static PaperNoticeItemKindEnum? fromJson(dynamic value) =>
-      PaperNoticeItemKindEnumTypeTransformer().decode(value);
+  static PaperNoticeItemKindEnum? fromJson(dynamic value) => PaperNoticeItemKindEnumTypeTransformer().decode(value);
 
-  static List<PaperNoticeItemKindEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PaperNoticeItemKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PaperNoticeItemKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -226,8 +204,7 @@ class PaperNoticeItemKindEnum {
 /// Transformation class that can [encode] an instance of [PaperNoticeItemKindEnum] to String,
 /// and [decode] dynamic data back to [PaperNoticeItemKindEnum].
 class PaperNoticeItemKindEnumTypeTransformer {
-  factory PaperNoticeItemKindEnumTypeTransformer() =>
-      _instance ??= const PaperNoticeItemKindEnumTypeTransformer._();
+  factory PaperNoticeItemKindEnumTypeTransformer() => _instance ??= const PaperNoticeItemKindEnumTypeTransformer._();
 
   const PaperNoticeItemKindEnumTypeTransformer._();
 
@@ -244,12 +221,9 @@ class PaperNoticeItemKindEnumTypeTransformer {
   PaperNoticeItemKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'notification':
-          return PaperNoticeItemKindEnum.notification;
-        case r'exam_date':
-          return PaperNoticeItemKindEnum.examDate;
-        case r'syllabus':
-          return PaperNoticeItemKindEnum.syllabus;
+        case r'notification': return PaperNoticeItemKindEnum.notification;
+        case r'exam_date': return PaperNoticeItemKindEnum.examDate;
+        case r'syllabus': return PaperNoticeItemKindEnum.syllabus;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -262,3 +236,5 @@ class PaperNoticeItemKindEnumTypeTransformer {
   /// Singleton [PaperNoticeItemKindEnumTypeTransformer] instance.
   static PaperNoticeItemKindEnumTypeTransformer? _instance;
 }
+
+

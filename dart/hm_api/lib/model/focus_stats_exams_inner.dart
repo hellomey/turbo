@@ -28,29 +28,26 @@ class FocusStatsExamsInner {
   bool isMain;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is FocusStatsExamsInner &&
-          other.examCode == examCode &&
-          other.examDate == examDate &&
-          other.daysLeft == daysLeft &&
-          other.isMain == isMain;
+  bool operator ==(Object other) => identical(this, other) || other is FocusStatsExamsInner &&
+    other.examCode == examCode &&
+    other.examDate == examDate &&
+    other.daysLeft == daysLeft &&
+    other.isMain == isMain;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (examCode.hashCode) +
-      (examDate == null ? 0 : examDate!.hashCode) +
-      (daysLeft == null ? 0 : daysLeft!.hashCode) +
-      (isMain.hashCode);
+    // ignore: unnecessary_parenthesis
+    (examCode.hashCode) +
+    (examDate == null ? 0 : examDate!.hashCode) +
+    (daysLeft == null ? 0 : daysLeft!.hashCode) +
+    (isMain.hashCode);
 
   @override
-  String toString() =>
-      'FocusStatsExamsInner[examCode=$examCode, examDate=$examDate, daysLeft=$daysLeft, isMain=$isMain]';
+  String toString() => 'FocusStatsExamsInner[examCode=$examCode, examDate=$examDate, daysLeft=$daysLeft, isMain=$isMain]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'examCode'] = this.examCode;
+      json[r'examCode'] = this.examCode;
     if (this.examDate != null) {
       json[r'examDate'] = this.examDate;
     } else {
@@ -61,7 +58,7 @@ class FocusStatsExamsInner {
     } else {
       json[r'daysLeft'] = null;
     }
-    json[r'isMain'] = this.isMain;
+      json[r'isMain'] = this.isMain;
     return json;
   }
 
@@ -78,13 +75,10 @@ class FocusStatsExamsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "FocusStatsExamsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "FocusStatsExamsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null,
-            'Required key "FocusStatsExamsInner[examCode]" has a null value in JSON.');
-        assert(json[r'isMain'] != null,
-            'Required key "FocusStatsExamsInner[isMain]" has a null value in JSON.');
+        assert(json[r'examCode'] != null, 'Required key "FocusStatsExamsInner[examCode]" has a null value in JSON.');
+        assert(json[r'isMain'] != null, 'Required key "FocusStatsExamsInner[isMain]" has a null value in JSON.');
         return true;
       }());
 
@@ -98,10 +92,7 @@ class FocusStatsExamsInner {
     return null;
   }
 
-  static List<FocusStatsExamsInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<FocusStatsExamsInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <FocusStatsExamsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -129,19 +120,13 @@ class FocusStatsExamsInner {
   }
 
   // maps a json object with a list of FocusStatsExamsInner-objects as value to a dart map
-  static Map<String, List<FocusStatsExamsInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<FocusStatsExamsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<FocusStatsExamsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = FocusStatsExamsInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = FocusStatsExamsInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -155,3 +140,4 @@ class FocusStatsExamsInner {
     'isMain',
   };
 }
+

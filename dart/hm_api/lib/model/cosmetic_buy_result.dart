@@ -28,32 +28,29 @@ class CosmeticBuyResult {
   bool alreadyOwned;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CosmeticBuyResult &&
-          other.item == item &&
-          other.points == points &&
-          other.sparks == sparks &&
-          other.alreadyOwned == alreadyOwned;
+  bool operator ==(Object other) => identical(this, other) || other is CosmeticBuyResult &&
+    other.item == item &&
+    other.points == points &&
+    other.sparks == sparks &&
+    other.alreadyOwned == alreadyOwned;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (item.hashCode) +
-      (points.hashCode) +
-      (sparks.hashCode) +
-      (alreadyOwned.hashCode);
+    // ignore: unnecessary_parenthesis
+    (item.hashCode) +
+    (points.hashCode) +
+    (sparks.hashCode) +
+    (alreadyOwned.hashCode);
 
   @override
-  String toString() =>
-      'CosmeticBuyResult[item=$item, points=$points, sparks=$sparks, alreadyOwned=$alreadyOwned]';
+  String toString() => 'CosmeticBuyResult[item=$item, points=$points, sparks=$sparks, alreadyOwned=$alreadyOwned]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'item'] = this.item;
-    json[r'points'] = this.points;
-    json[r'sparks'] = this.sparks;
-    json[r'alreadyOwned'] = this.alreadyOwned;
+      json[r'item'] = this.item;
+      json[r'points'] = this.points;
+      json[r'sparks'] = this.sparks;
+      json[r'alreadyOwned'] = this.alreadyOwned;
     return json;
   }
 
@@ -70,17 +67,12 @@ class CosmeticBuyResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "CosmeticBuyResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "CosmeticBuyResult[$key]" is missing from JSON.');
         });
-        assert(json[r'item'] != null,
-            'Required key "CosmeticBuyResult[item]" has a null value in JSON.');
-        assert(json[r'points'] != null,
-            'Required key "CosmeticBuyResult[points]" has a null value in JSON.');
-        assert(json[r'sparks'] != null,
-            'Required key "CosmeticBuyResult[sparks]" has a null value in JSON.');
-        assert(json[r'alreadyOwned'] != null,
-            'Required key "CosmeticBuyResult[alreadyOwned]" has a null value in JSON.');
+        assert(json[r'item'] != null, 'Required key "CosmeticBuyResult[item]" has a null value in JSON.');
+        assert(json[r'points'] != null, 'Required key "CosmeticBuyResult[points]" has a null value in JSON.');
+        assert(json[r'sparks'] != null, 'Required key "CosmeticBuyResult[sparks]" has a null value in JSON.');
+        assert(json[r'alreadyOwned'] != null, 'Required key "CosmeticBuyResult[alreadyOwned]" has a null value in JSON.');
         return true;
       }());
 
@@ -94,10 +86,7 @@ class CosmeticBuyResult {
     return null;
   }
 
-  static List<CosmeticBuyResult> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CosmeticBuyResult> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CosmeticBuyResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -125,19 +114,13 @@ class CosmeticBuyResult {
   }
 
   // maps a json object with a list of CosmeticBuyResult-objects as value to a dart map
-  static Map<String, List<CosmeticBuyResult>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<CosmeticBuyResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<CosmeticBuyResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CosmeticBuyResult.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = CosmeticBuyResult.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -151,3 +134,4 @@ class CosmeticBuyResult {
     'alreadyOwned',
   };
 }
+

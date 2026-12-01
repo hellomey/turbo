@@ -22,24 +22,23 @@ class QuestionReportAck {
   QuestionReportAckStatusEnum status;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is QuestionReportAck &&
-          other.reportId == reportId &&
-          other.status == status;
+  bool operator ==(Object other) => identical(this, other) || other is QuestionReportAck &&
+    other.reportId == reportId &&
+    other.status == status;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (reportId.hashCode) + (status.hashCode);
+    // ignore: unnecessary_parenthesis
+    (reportId.hashCode) +
+    (status.hashCode);
 
   @override
   String toString() => 'QuestionReportAck[reportId=$reportId, status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'reportId'] = this.reportId;
-    json[r'status'] = this.status;
+      json[r'reportId'] = this.reportId;
+      json[r'status'] = this.status;
     return json;
   }
 
@@ -56,13 +55,10 @@ class QuestionReportAck {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "QuestionReportAck[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "QuestionReportAck[$key]" is missing from JSON.');
         });
-        assert(json[r'reportId'] != null,
-            'Required key "QuestionReportAck[reportId]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "QuestionReportAck[status]" has a null value in JSON.');
+        assert(json[r'reportId'] != null, 'Required key "QuestionReportAck[reportId]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "QuestionReportAck[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class QuestionReportAck {
     return null;
   }
 
-  static List<QuestionReportAck> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<QuestionReportAck> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <QuestionReportAck>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class QuestionReportAck {
   }
 
   // maps a json object with a list of QuestionReportAck-objects as value to a dart map
-  static Map<String, List<QuestionReportAck>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<QuestionReportAck>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<QuestionReportAck>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = QuestionReportAck.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = QuestionReportAck.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,6 +116,7 @@ class QuestionReportAck {
     'status',
   };
 }
+
 
 class QuestionReportAckStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -149,13 +137,9 @@ class QuestionReportAckStatusEnum {
     received,
   ];
 
-  static QuestionReportAckStatusEnum? fromJson(dynamic value) =>
-      QuestionReportAckStatusEnumTypeTransformer().decode(value);
+  static QuestionReportAckStatusEnum? fromJson(dynamic value) => QuestionReportAckStatusEnumTypeTransformer().decode(value);
 
-  static List<QuestionReportAckStatusEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<QuestionReportAckStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <QuestionReportAckStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -172,8 +156,7 @@ class QuestionReportAckStatusEnum {
 /// Transformation class that can [encode] an instance of [QuestionReportAckStatusEnum] to String,
 /// and [decode] dynamic data back to [QuestionReportAckStatusEnum].
 class QuestionReportAckStatusEnumTypeTransformer {
-  factory QuestionReportAckStatusEnumTypeTransformer() =>
-      _instance ??= const QuestionReportAckStatusEnumTypeTransformer._();
+  factory QuestionReportAckStatusEnumTypeTransformer() => _instance ??= const QuestionReportAckStatusEnumTypeTransformer._();
 
   const QuestionReportAckStatusEnumTypeTransformer._();
 
@@ -190,8 +173,7 @@ class QuestionReportAckStatusEnumTypeTransformer {
   QuestionReportAckStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'received':
-          return QuestionReportAckStatusEnum.received;
+        case r'received': return QuestionReportAckStatusEnum.received;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -204,3 +186,5 @@ class QuestionReportAckStatusEnumTypeTransformer {
   /// Singleton [QuestionReportAckStatusEnumTypeTransformer] instance.
   static QuestionReportAckStatusEnumTypeTransformer? _instance;
 }
+
+
