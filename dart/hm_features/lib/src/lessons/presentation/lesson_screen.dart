@@ -145,12 +145,9 @@ class LessonBody extends ConsumerWidget {
                   : () async {
                       final ok = await opener.open(ref.url!);
                       if (!ok && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Could not open the link: ${ref.url}',
-                            ),
-                          ),
+                        HmToast.of(context).show(
+                          'Could not open the link: ${ref.url}',
+                          kind: HmToastKind.error,
                         );
                       }
                     },

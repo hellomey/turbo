@@ -204,6 +204,8 @@ class ApiClient {
           return AlertSettingsQuietHours.fromJson(value);
         case 'AnswerInput':
           return AnswerInput.fromJson(value);
+        case 'AppVersion':
+          return AppVersion.fromJson(value);
         case 'AppealBody':
           return AppealBody.fromJson(value);
         case 'ApproveExamChangeBody':
@@ -324,6 +326,10 @@ class ApiClient {
           return Deleted.fromJson(value);
         case 'DeskChallenge':
           return DeskChallenge.fromJson(value);
+        case 'DeskDistractingApp':
+          return DeskDistractingApp.fromJson(value);
+        case 'DeskDistractingAppList':
+          return DeskDistractingAppList.fromJson(value);
         case 'DeskFeedHidden':
           return DeskFeedHidden.fromJson(value);
         case 'DeskFeedHideBody':
@@ -340,6 +346,8 @@ class ApiClient {
           return DeskGuardianLink.fromJson(value);
         case 'DeskGuardianRevokeBody':
           return DeskGuardianRevokeBody.fromJson(value);
+        case 'DeskLessonDraft':
+          return DeskLessonDraft.fromJson(value);
         case 'DeskPaperList':
           return DeskPaperList.fromJson(value);
         case 'DeskPaperListCounts':
@@ -356,10 +364,26 @@ class ApiClient {
           return DeskProductList.fromJson(value);
         case 'DeskReplyBody':
           return DeskReplyBody.fromJson(value);
+        case 'DeskSubject':
+          return DeskSubject.fromJson(value);
+        case 'DeskSubjectCreate':
+          return DeskSubjectCreate.fromJson(value);
+        case 'DeskSubjectPatch':
+          return DeskSubjectPatch.fromJson(value);
+        case 'DeskSyllabus':
+          return DeskSyllabus.fromJson(value);
+        case 'DeskSyllabusSubject':
+          return DeskSyllabusSubject.fromJson(value);
+        case 'DeskSyllabusTopic':
+          return DeskSyllabusTopic.fromJson(value);
         case 'DeskTicket':
           return DeskTicket.fromJson(value);
         case 'DeskTicketUser':
           return DeskTicketUser.fromJson(value);
+        case 'DeskTopicCreate':
+          return DeskTopicCreate.fromJson(value);
+        case 'DeskTopicPatch':
+          return DeskTopicPatch.fromJson(value);
         case 'DeskTotpEnrollBody':
           return DeskTotpEnrollBody.fromJson(value);
         case 'DeskTotpEnrollResponse':
@@ -374,6 +398,14 @@ class ApiClient {
           return DeskTrackListCounts.fromJson(value);
         case 'DeskTrackPatch':
           return DeskTrackPatch.fromJson(value);
+        case 'DistractingApp':
+          return DistractingApp.fromJson(value);
+        case 'DistractingAppList':
+          return DistractingAppList.fromJson(value);
+        case 'DistractingAppRemoved':
+          return DistractingAppRemoved.fromJson(value);
+        case 'DistractingCategory':
+          return DistractingCategoryTypeTransformer().decode(value);
         case 'District':
           return DistrictTypeTransformer().decode(value);
         case 'DuelAnswerResult':
@@ -884,6 +916,8 @@ class ApiClient {
           return RelightItem.fromJson(value);
         case 'RelightQueue':
           return RelightQueue.fromJson(value);
+        case 'RemoveDistractingAppBody':
+          return RemoveDistractingAppBody.fromJson(value);
         case 'RemovePeerBody':
           return RemovePeerBody.fromJson(value);
         case 'ReplyDeleted':
@@ -952,6 +986,8 @@ class ApiClient {
           return RoomState.fromJson(value);
         case 'RotateInviteBody':
           return RotateInviteBody.fromJson(value);
+        case 'SaveDistractingAppBody':
+          return SaveDistractingAppBody.fromJson(value);
         case 'SaveLessonBody':
           return SaveLessonBody.fromJson(value);
         case 'SaveMockAnswersBody':
@@ -1174,6 +1210,8 @@ class ApiClient {
           return TokenPair.fromJson(value);
         case 'TopicCheck':
           return TopicCheck.fromJson(value);
+        case 'TopicLevel':
+          return TopicLevelTypeTransformer().decode(value);
         case 'TopicState':
           return TopicState.fromJson(value);
         case 'TopicStatePage':

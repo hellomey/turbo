@@ -2,16 +2,26 @@ import 'package:flutter/foundation.dart';
 
 @immutable
 class PersonView {
-  const PersonView({required this.id, required this.name, this.avatarId});
+  const PersonView({
+    required this.id,
+    required this.name,
+    this.avatarId,
+    this.avatarSeed,
+    this.avatarStyle,
+  });
 
   final String id;
   final String name;
   final int? avatarId;
+  final String? avatarSeed;
+  final String? avatarStyle;
 
   static PersonView fromJson(Map<String, dynamic> j) => PersonView(
     id: '${j['id']}',
     name: '${j['displayName'] ?? 'Learner'}',
     avatarId: (j['avatarId'] as num?)?.toInt(),
+    avatarSeed: j['avatarSeed'] as String?,
+    avatarStyle: j['avatarStyle'] as String?,
   );
 }
 

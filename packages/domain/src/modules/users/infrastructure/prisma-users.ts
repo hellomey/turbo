@@ -16,6 +16,8 @@ type UserRow = {
   isGuest: boolean;
   nickname: string | null;
   avatarId: number | null;
+  avatarSeed?: string | null;
+  avatarStyle?: string | null;
   district: string | null;
   calmMode: boolean;
   liteMode: boolean | null;
@@ -38,6 +40,8 @@ const toRecord = (u: UserRow): UserRecord => ({
   isGuest: u.isGuest,
   nickname: u.nickname,
   avatarId: u.avatarId,
+  avatarSeed: u.avatarSeed ?? null,
+  avatarStyle: u.avatarStyle ?? null,
   district: u.district as District | null,
   calmMode: u.calmMode,
   liteMode: u.liteMode,
@@ -173,7 +177,7 @@ export class PrismaUserRepository implements UserRepository {
     return this.prisma.$transaction(async (tx) => {
       const res = await tx.user.updateMany({
         where: { id, deletedAt: null, deletionRequestedAt: { lte: cutoff } },
-        data: { email: erasedEmail, nickname: null, avatarId: null, district: null, deletedAt: at },
+        data: { email: erasedEmail, nickname: null, avatarId: null, avatarSeed: null, avatarStyle: null, district: null, deletedAt: at },
       });
       if (res.count !== 1) return false;
       await tx.userProfile.deleteMany({ where: { userId: id } });

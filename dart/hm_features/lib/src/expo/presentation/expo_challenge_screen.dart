@@ -78,17 +78,12 @@ class _ExpoChallengeScreenState extends ConsumerState<ExpoChallengeScreen> {
     _hides = n;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              n <= 1
-                  ? 'You left the challenge. Stay in the app: leaving again means no sticker.'
-                  : 'You left the challenge again. This attempt will not earn a sticker.',
-            ),
-          ),
-        );
+      HmToast.of(context).show(
+        n <= 1
+            ? 'You left the challenge. Stay in the app: leaving again means no sticker.'
+            : 'You left the challenge again. This attempt will not earn a sticker.',
+        kind: HmToastKind.warning,
+      );
     });
   }
 

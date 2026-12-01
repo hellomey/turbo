@@ -122,9 +122,7 @@ class PostCard extends ConsumerWidget {
   }
 }
 
-void _snack(BuildContext context, String msg) => ScaffoldMessenger.of(context)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(msg)));
+void _snack(BuildContext context, String msg) => HmToast.of(context).show(msg);
 
 Future<void> _menu(BuildContext context, WidgetRef ref, PostView post) async {
   final actions = ref.read(postActionsProvider);
@@ -223,6 +221,8 @@ class _Header extends StatelessWidget {
           ),
           child: HmAvatar(
             id: post.author.avatarId,
+            seed: post.author.avatarSeed,
+            style: post.author.avatarStyle,
             name: post.author.name,
             size: 40,
             ring: false,

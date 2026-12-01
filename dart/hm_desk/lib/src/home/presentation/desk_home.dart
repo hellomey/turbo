@@ -5,6 +5,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
+import '../../desk_ops/presentation/focus_apps_screen.dart';
 import '../../desk_ops/presentation/ops_screens.dart';
 import '../../desk_finance/presentation/finance_screen.dart';
 import '../../desk_growth/presentation/growth_screen.dart';
@@ -85,6 +86,10 @@ enum DeskSection {
     'OPS',
     'ADMIN',
   }),
+  focusApps('Operations', 'Distracting apps', Icons.app_blocking_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
   flags('Operations', 'Flags and switches', Icons.toggle_on_outlined, {
     'OPS',
     'ADMIN',
@@ -124,6 +129,7 @@ enum DeskSection {
     DeskSection.growth => const GrowthScreen(),
     DeskSection.tracks => const TracksScreen(),
     DeskSection.papers => const PapersDeskScreen(),
+    DeskSection.focusApps => const FocusAppsDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.finance => FinanceScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.institutions => InstitutionsScreen(

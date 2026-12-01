@@ -98,3 +98,18 @@ model CalendarFeed {
   tokenHash String   @unique
   createdAt DateTime @default(now())
 }
+
+/// Known distracting Android apps, kept by staff in Desk (CLAUDE.md 10a item 10). The app sorts installed apps into
+/// categories from this list and preselects the ones marked defaultBlocked. Public data: package names only.
+model DistractingApp {
+  packageName    String   @id
+  name           String
+  /// social | games | video | shopping | chat
+  category       String
+  defaultBlocked Boolean  @default(true)
+  active         Boolean  @default(true)
+  updatedBy      String?
+  updatedAt      DateTime @default(now()) @updatedAt
+
+  @@index([active])
+}

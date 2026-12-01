@@ -130,7 +130,7 @@ export const RankingsQuery = z.object({
 });
 
 export const RankingEntry = z
-  .object({ rank: z.int(), displayName: z.string(), avatarId: z.int().nullable(), value: z.int(), isMe: z.boolean() })
+  .object({ rank: z.int(), displayName: z.string(), avatarId: z.int().nullable(), avatarSeed: z.string().nullable().optional(), avatarStyle: z.string().nullable().optional(), value: z.int(), isMe: z.boolean() })
   .openapi("RankingEntry");
 
 /**

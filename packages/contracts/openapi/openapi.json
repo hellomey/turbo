@@ -216,8 +216,13 @@
                   "ROOM_REMOVED",
                   "ROOM_SIGNAL_TOO_LARGE",
                   "ROOM_SIGNAL_RATE",
+                  "ESSENTIAL_APP",
                   "CALENDAR_FEED_NOT_FOUND",
-                  "SUBSCRIPTION_EXISTS"
+                  "SUBSCRIPTION_EXISTS",
+                  "SUBJECT_NOT_FOUND",
+                  "SUBJECT_CODE_TAKEN",
+                  "TOPIC_CODE_TAKEN",
+                  "AI_DRAFTS_OFF"
                 ]
               },
               "message": {
@@ -539,6 +544,39 @@
           "code"
         ]
       },
+      "AppVersion": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "web"
+            ]
+          },
+          "latestVersion": {
+            "type": "string"
+          },
+          "minVersion": {
+            "type": "string"
+          },
+          "releaseNotes": {
+            "type": "string"
+          },
+          "downloadUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "platform",
+          "latestVersion",
+          "minVersion",
+          "releaseNotes",
+          "downloadUrl"
+        ]
+      },
       "Me": {
         "type": "object",
         "properties": {
@@ -571,6 +609,20 @@
             "minimum": 1,
             "maximum": 12,
             "description": "Built-in avatar 1-12; null = initial"
+          },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "DiceBear seed; the app draws the avatar on the device. null = use avatarId or the initial"
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Avatar colour set, e.g. thumbs or thumbs-sunrise"
           },
           "district": {
             "$ref": "#/components/schemas/District"
@@ -618,6 +670,8 @@
           "isGuest",
           "nickname",
           "avatarId",
+          "avatarSeed",
+          "avatarStyle",
           "district",
           "calmMode",
           "liteMode",
@@ -786,6 +840,14 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 12
+          },
+          "avatarSeed": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{4,40}$"
+          },
+          "avatarStyle": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,23}$"
           },
           "district": {
             "$ref": "#/components/schemas/District"
@@ -1351,6 +1413,9 @@
           "order": {
             "type": "integer"
           },
+          "level": {
+            "$ref": "#/components/schemas/TopicLevel"
+          },
           "examCodes": {
             "type": "array",
             "items": {
@@ -1369,9 +1434,19 @@
           "code",
           "name",
           "order",
+          "level",
           "examCodes",
           "hasLesson",
           "ring"
+        ]
+      },
+      "TopicLevel": {
+        "type": "string",
+        "enum": [
+          "basics",
+          "core",
+          "advanced",
+          "practice"
         ]
       },
       "LampRing": {
@@ -9007,6 +9082,18 @@
               "null"
             ]
           },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "value": {
             "type": "integer"
           },
@@ -11469,6 +11556,18 @@
               "integer",
               "null"
             ]
+          },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -11676,6 +11775,18 @@
           "avatarId": {
             "type": [
               "integer",
+              "null"
+            ]
+          },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
               "null"
             ]
           },
@@ -13850,6 +13961,393 @@
           "path",
           "createdAt"
         ]
+      },
+      "DistractingAppList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DistractingApp"
+            }
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "items",
+          "updatedAt"
+        ]
+      },
+      "DistractingApp": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "$ref": "#/components/schemas/AndroidPackage"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/DistractingCategory"
+          },
+          "defaultBlocked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "packageName",
+          "name",
+          "category",
+          "defaultBlocked"
+        ]
+      },
+      "AndroidPackage": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 150,
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$"
+      },
+      "DistractingCategory": {
+        "type": "string",
+        "enum": [
+          "social",
+          "games",
+          "video",
+          "shopping",
+          "chat"
+        ]
+      },
+      "DeskDistractingAppList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskDistractingApp"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "DeskDistractingApp": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DistractingApp"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "active": {
+                "type": "boolean"
+              },
+              "updatedBy": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "active",
+              "updatedBy",
+              "updatedAt"
+            ]
+          }
+        ]
+      },
+      "SaveDistractingAppBody": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "$ref": "#/components/schemas/AndroidPackage"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "category": {
+            "$ref": "#/components/schemas/DistractingCategory"
+          },
+          "defaultBlocked": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "packageName",
+          "name",
+          "category",
+          "defaultBlocked"
+        ]
+      },
+      "DistractingAppRemoved": {
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "removed"
+        ]
+      },
+      "RemoveDistractingAppBody": {
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "$ref": "#/components/schemas/AndroidPackage"
+          }
+        },
+        "required": [
+          "packageName"
+        ]
+      },
+      "DeskSyllabus": {
+        "type": "object",
+        "properties": {
+          "examCode": {
+            "$ref": "#/components/schemas/ExamCode"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskSyllabusSubject"
+            }
+          }
+        },
+        "required": [
+          "examCode",
+          "subjects"
+        ]
+      },
+      "DeskSyllabusSubject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskSyllabusTopic"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "order",
+          "topics"
+        ]
+      },
+      "DeskSyllabusTopic": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/TopicLevel"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "retired": {
+            "type": "boolean"
+          },
+          "examCodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamCode"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "level",
+          "order",
+          "retired",
+          "examCodes"
+        ]
+      },
+      "DeskSubject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "order"
+        ]
+      },
+      "DeskSubjectCreate": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{2,40}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "DeskSubjectPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeskTopicCreate": {
+        "type": "object",
+        "properties": {
+          "subjectCode": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{2,40}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "level": {
+            "$ref": "#/components/schemas/TopicLevel"
+          },
+          "examCodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamCode"
+            },
+            "minItems": 1,
+            "maxItems": 60
+          }
+        },
+        "required": [
+          "subjectCode",
+          "name",
+          "level",
+          "examCodes"
+        ],
+        "additionalProperties": false
+      },
+      "DeskTopicPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "level": {
+            "$ref": "#/components/schemas/TopicLevel"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "retired": {
+            "type": "boolean"
+          },
+          "examCodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamCode"
+            },
+            "minItems": 1,
+            "maxItems": 60
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeskLessonDraft": {
+        "type": "object",
+        "properties": {
+          "topicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lessonId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft"
+            ]
+          },
+          "model": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "topicId",
+          "lessonId",
+          "status",
+          "model"
+        ]
       }
     },
     "parameters": {}
@@ -14637,6 +15135,72 @@
           },
           "403": {
             "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/app/version": {
+      "get": {
+        "tags": [
+          "platform"
+        ],
+        "operationId": "getAppVersion",
+        "summary": "Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.",
+        "x-heymey-auth": "public",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "ip",
+            "limit": 120,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "android",
+                "ios",
+                "web"
+              ],
+              "default": "android"
+            },
+            "required": false,
+            "name": "platform",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Version info",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -38692,6 +39256,1033 @@
           },
           "429": {
             "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/focus/distracting-apps": {
+      "get": {
+        "tags": [
+          "focus"
+        ],
+        "operationId": "distractingApps",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Known distracting Android apps with their category and whether they are blocked by default. Cacheable for an hour.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DistractingAppList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/ops/distracting-apps": {
+      "get": {
+        "tags": [
+          "ops",
+          "desk"
+        ],
+        "operationId": "deskDistractingApps",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskDistractingAppList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ops",
+          "desk"
+        ],
+        "operationId": "saveDistractingApp",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add or edit one entry. Essential apps (phone, messages, maps, banking, HeyMey) are refused. Role OPS or ADMIN. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDistractingAppBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskDistractingApp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ESSENTIAL_APP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/ops/distracting-apps/remove": {
+      "post": {
+        "tags": [
+          "ops",
+          "desk"
+        ],
+        "operationId": "removeDistractingApp",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Remove one entry. Role OPS or ADMIN. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveDistractingAppBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DistractingAppRemoved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/{examCode}": {
+      "get": {
+        "tags": [
+          "syllabus",
+          "desk"
+        ],
+        "operationId": "getDeskSyllabus",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One exam's syllabus by subject and level, retired topics included.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{2,40}$"
+            },
+            "required": true,
+            "name": "examCode",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Syllabus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskSyllabus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "EXAM_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/subjects": {
+      "post": {
+        "tags": [
+          "syllabus",
+          "desk"
+        ],
+        "operationId": "createDeskSubject",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add a subject. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskSubjectCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskSubject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SUBJECT_CODE_TAKEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/subjects/{code}": {
+      "patch": {
+        "tags": [
+          "syllabus",
+          "desk"
+        ],
+        "operationId": "updateDeskSubject",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rename or reorder a subject. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{2,40}$"
+            },
+            "required": true,
+            "name": "code",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskSubjectPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskSubject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SUBJECT_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/topics": {
+      "post": {
+        "tags": [
+          "syllabus",
+          "desk"
+        ],
+        "operationId": "createDeskTopic",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add a topic to a subject at a level, tagged to one or more exams. It goes to the end of its level. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskTopicCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskSyllabusTopic"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SUBJECT_NOT_FOUND or EXAM_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TOPIC_CODE_TAKEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/topics/{topicId}": {
+      "patch": {
+        "tags": [
+          "syllabus",
+          "desk"
+        ],
+        "operationId": "updateDeskTopic",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rename, move to another level, reorder, retire or restore a topic, or change its exams. The id never changes. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "topicId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskTopicPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskSyllabusTopic"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TOPIC_NOT_FOUND or EXAM_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/topics/{topicId}/lesson-draft": {
+      "post": {
+        "tags": [
+          "syllabus",
+          "desk",
+          "ai"
+        ],
+        "operationId": "draftDeskLesson",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 20,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "topicId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Draft saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskLessonDraft"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TOPIC_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI_DRAFTS_OFF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI_BUSY",
             "content": {
               "application/json": {
                 "schema": {

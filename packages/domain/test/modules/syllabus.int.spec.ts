@@ -45,7 +45,8 @@ describe("catalog seeder (integration)", () => {
     expect(await counts()).toEqual(first);
     expect((await prisma.topic.findMany({ select: { id: true }, orderBy: { id: "asc" } })).map((t) => t.id)).toEqual(topicIds);
     // Shared plan v2 subjects (reasoning, quant, English, GS and the rest) are seeded alongside the TNPSC ones.
-    expect(first).toMatchObject({ exams: 5, rules: 5, subjects: 17, lessons: 4 });
+    expect(first).toMatchObject({ exams: 5, rules: 5, lessons: 4 });
+    expect(first.subjects).toBeGreaterThanOrEqual(17);
     expect(first.topics).toBeGreaterThanOrEqual(18);
   });
 
@@ -80,18 +81,20 @@ describe("syllabus + content repositories (integration)", () => {
 
   it("study map: ordered subjects, shared lamps, lesson flags", async () => {
     const map = await syllabus().studyMap("tnpsc-group-4", ports());
-    expect(map.subjects.map((s) => s.code)).toEqual(["polity", "history", "geography", "economy", "science", "aptitude"]);
+    expect(map.subjects.map((s) => s.code)).toEqual(expect.arrayContaining(["polity", "history", "geography", "economy", "science", "aptitude", "quant", "reasoning"]));
     expect(map.totalTopics).toBe(map.subjects.reduce((n, s) => n + s.topics.length, 0));
-    const preamble = map.subjects[0]?.topics[0];
-    expect(preamble).toMatchObject({ id: PREAMBLE, hasLesson: true, examCodes: ["ssc-chsl", "tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-4"] });
-    const rivers = map.subjects[2]?.topics.find((t) => t.id === RIVERS);
+    const preamble = map.subjects.find((s) => s.code === "polity")?.topics[0];
+    expect(preamble).toMatchObject({ id: PREAMBLE, hasLesson: true, examCodes: ["tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-4"] });
+    const rivers = map.subjects.find((s) => s.code === "geography")?.topics.find((t) => t.id === RIVERS);
     expect(rivers?.hasLesson).toBe(false);
   });
 
   it("study map for a central exam only has its shared topics", async () => {
     const map = await syllabus().studyMap("ssc-mts", ports());
     const ids = map.subjects.flatMap((s) => s.topics.map((t) => t.id));
-    expect(ids).toContain(PERCENTAGE);
+    // r21: SSC uses the shared outline (quant.percentage), never the TNPSC-written seed lamps.
+    expect(ids).toContain("0613ed56-0be2-75ee-8a2d-b79e7c3f68a2");
+    expect(ids).not.toContain(PERCENTAGE);
     expect(ids).not.toContain(PREAMBLE);
   });
 

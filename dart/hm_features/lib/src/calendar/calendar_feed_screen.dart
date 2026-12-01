@@ -1,13 +1,12 @@
 // Calendar subscription (ADR 0016): a private link that Google Calendar, Apple Calendar, Outlook or any calendar app
 // subscribes to. It keeps exam dates and the next 14 days of planned study blocks up to date. No Google sign-in.
 import 'package:flutter/services.dart';
+import '../common/feedback.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import '../common/ports.dart';
 
 /// `https://api.../v1/calendar/<token>.ics` as `webcal://...`, which calendar apps open as a subscription.
 String webcalOf(String httpsUrl) =>
@@ -38,29 +37,25 @@ class _CalendarFeedScreenState extends ConsumerState<CalendarFeedScreen> {
 
   Future<void> _make() async {
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final link = await ref.read(hmApiProvider).createCalendarFeed();
       if (mounted) setState(() => (_link = link, _active = true));
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+      messenger.failure(e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _revoke() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref.read(hmApiProvider).revokeCalendarFeed();
       if (mounted) setState(() => (_link = null, _active = false));
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Link turned off. Subscribed calendars stop updating.'),
-        ),
-      );
+      messenger.success('Link turned off. Subscribed calendars stop updating.');
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+      messenger.failure(e);
     }
   }
 
@@ -70,10 +65,9 @@ class _CalendarFeedScreenState extends ConsumerState<CalendarFeedScreen> {
       mode: LaunchMode.externalApplication,
     );
     if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not open it. Copy the link instead.'),
-        ),
+      HmToast.of(context).show(
+        'Could not open it. Copy the link instead.',
+        kind: HmToastKind.error,
       );
     }
   }
@@ -167,9 +161,7 @@ class _CalendarFeedScreenState extends ConsumerState<CalendarFeedScreen> {
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: link));
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Link copied.')),
-                      );
+                      HmToast.of(context).success('Link copied.');
                     }
                   },
                   icon: const Icon(Icons.copy_rounded),
