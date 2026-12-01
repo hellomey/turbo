@@ -174,6 +174,10 @@ export const ERROR_CODES = {
   AI_DRAFTS_OFF: "AI lesson drafts are switched off. Write the lesson in Studio instead.",
   // r21 bolt D: questions read from official papers.
   PAPER_QUESTION_DECIDED: "This question was already approved or rejected.",
+  // r22 Desk content tools.
+  PAPER_NOT_READY: "This paper cannot go live yet. Check its source, file and year first.",
+  PAPER_REVIEW_NOT_CONFIRMED: "Confirm that you checked these papers before publishing them.",
+  MEDIA_UPLOADS_DISABLED: "Picture uploads are not set up on this server yet. Ask an Admin to add the Cloudinary settings.",
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

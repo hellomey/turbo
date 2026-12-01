@@ -11,6 +11,9 @@ Name | Type | Description | Notes
 **key** | **String** |  | 
 **kind** | **String** |  | 
 **description** | **String** |  | 
+**group** | **String** |  | 
+**effect** | **String** |  | 
+**updatedBy** | **String** |  | 
 **value** | [**Object**](.md) |  | [optional] 
 **default_** | [**Object**](.md) |  | [optional] 
 **min** | **int** |  | [optional] 

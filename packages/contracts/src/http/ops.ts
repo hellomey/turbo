@@ -72,8 +72,16 @@ export const FlagsView = z
       z.object({
         key: z.string(),
         description: z.string(),
+        /** What flipping it does, in plain words. */
+        effect: z.string(),
+        group: z.string(),
         enabled: z.boolean(),
+        /** The value used while nobody has set it. */
+        default: z.boolean(),
         locked: z.boolean(),
+        /** False when no server code reads it yet; Desk says so instead of pretending. */
+        enforced: z.boolean(),
+        updatedBy: z.string().nullable(),
         updatedAt: z.iso.datetime().nullable(),
       }),
     ),
@@ -81,8 +89,12 @@ export const FlagsView = z
       z.object({
         key: z.string(),
         description: z.string(),
+        effect: z.string(),
+        group: z.string(),
         on: z.boolean(),
+        enforced: z.boolean(),
         reason: z.string().nullable(),
+        updatedBy: z.string().nullable(),
         updatedAt: z.iso.datetime().nullable(),
       }),
     ),
@@ -131,6 +143,10 @@ export const SettingView = z
     key: z.string(),
     kind: z.enum(["int", "text"]),
     description: z.string(),
+    group: z.string(),
+    /** Why it exists and what changes when it moves. */
+    effect: z.string(),
+    updatedBy: z.string().nullable(),
     value: z.unknown().openapi({ description: "Integer or text, per kind" }),
     default: z.unknown().openapi({ description: "Integer or text, per kind" }),
     min: z.int().optional(),

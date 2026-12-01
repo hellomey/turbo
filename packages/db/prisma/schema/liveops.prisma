@@ -26,3 +26,40 @@ model Setting {
   updatedBy String?   @db.Uuid
   updatedAt DateTime? @default(now())
 }
+
+/// One row per Desk notice (release 2.2). Notices come from the live queue counts a role can see (dedupeKey names the
+/// queue and the IST day, so the count updates in place) and from work Desk itself finishes. roles empty = every role.
+model DeskNotification {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  dedupeKey String   @unique
+  type      String // support | moderation | review | ops | content | system
+  title     String
+  body      String
+  section   String // the Desk section the notice opens
+  count     Int      @default(0)
+  roles     String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([type, createdAt])
+}
+
+/// Which staff member has read which notice. Removed when the notice changes, so a new count shows as unread again.
+model DeskNotificationRead {
+  userId         String   @db.Uuid
+  notificationId String   @db.Uuid
+  readAt         DateTime @default(now())
+
+  @@id([userId, notificationId])
+  @@index([userId])
+}
+
+/// Guided tours a staff member has seen (key = tour id, e.g. "flags" or "home.reviewer"). Seen once per person.
+model DeskTourSeen {
+  userId String   @db.Uuid
+  tour   String
+  seenAt DateTime @default(now())
+
+  @@id([userId, tour])
+}

@@ -47,3 +47,7 @@ No secrets. `API_BASE_URL` is a build variable only.
 ## Back up offline (password manager)
 
 The Android release keystore file and its password (losing them means no one can update the app), the Supabase database password, the JWT private key.
+
+## Desk question pictures (r22)
+
+The API signs Cloudinary uploads for Desk, so the API needs `CLOUDINARY_URL` (`cloudinary://KEY:SECRET@CLOUD`) in Vercel staging and production. The secret stays on the server; the browser only receives a short-lived signature. Without it, picture upload answers MEDIA_UPLOADS_DISABLED and Desk says so.

@@ -14,6 +14,7 @@ import '../../desk_ops/presentation/papers_desk_screen.dart';
 import '../../desk_review/presentation/paper_questions_screen.dart';
 import '../../desk_ops/presentation/tracks_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
+import '../../desk_review/presentation/question_bank_screen.dart';
 import '../../desk_moderation/presentation/feed_screen.dart';
 import '../../desk_moderation/presentation/moderation_screens.dart';
 import '../../desk_studio/presentation/studio_screens.dart';
@@ -24,6 +25,7 @@ import '../../desk_ops/presentation/sticker_codes_screen.dart';
 import '../../sign_in/application/desk_sign_in_controller.dart';
 import 'desk_dashboard.dart';
 import 'desk_global.dart';
+import 'desk_notifications.dart';
 import 'desk_ui.dart';
 
 /// Plain-English role names (§16).
@@ -41,6 +43,12 @@ const deskRoleLabels = {
 /// A Desk section in the sidebar. [roles] empty means every Desk role. The server checks the role again on every call.
 enum DeskSection {
   home('Overview', 'Home', Icons.home_outlined, {}),
+  notifications(
+    'Overview',
+    'Notifications',
+    Icons.notifications_none_rounded,
+    {},
+  ),
   stall('Stall', 'Stall', Icons.storefront_outlined, {
     'OPS',
     'ADMIN',
@@ -62,6 +70,12 @@ enum DeskSection {
   }),
   feed('People', 'Feed', Icons.dynamic_feed_outlined, {'MODERATOR', 'ADMIN'}),
   review('Content', 'Review', Icons.fact_check_outlined, {'REVIEWER', 'ADMIN'}),
+  questionBank('Content', 'Questions', Icons.table_rows_outlined, {
+    'CREATOR',
+    'REVIEWER',
+    'OPS',
+    'ADMIN',
+  }),
   corrections(
     'Content',
     'Correction log',
@@ -120,6 +134,8 @@ enum DeskSection {
 
   Widget build(List<String> held) => switch (this) {
     DeskSection.home => const DeskDashboard(),
+    DeskSection.notifications => const DeskNotificationsScreen(),
+    DeskSection.questionBank => const QuestionBankScreen(),
     DeskSection.stall => const StallScreen(),
     DeskSection.stickers => const StickerCodesScreen(),
     DeskSection.expoBank => const ExpoBankScreen(),

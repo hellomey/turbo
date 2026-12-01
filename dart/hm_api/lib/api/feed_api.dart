@@ -74,6 +74,64 @@ class FeedApi {
     return null;
   }
 
+  /// Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskFeedBulkBody] deskFeedBulkBody:
+  Future<Response> bulkDeskFeedWithHttpInfo(String idempotencyKey, { DeskFeedBulkBody? deskFeedBulkBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/feed/bulk';
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskFeedBulkBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskFeedBulkBody] deskFeedBulkBody:
+  Future<DeskFeedBulkResult?> bulkDeskFeed(String idempotencyKey, { DeskFeedBulkBody? deskFeedBulkBody, }) async {
+    final response = await bulkDeskFeedWithHttpInfo(idempotencyKey,  deskFeedBulkBody: deskFeedBulkBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskFeedBulkResult',) as DeskFeedBulkResult;
+    
+    }
+    return null;
+  }
+
   /// Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -674,7 +732,23 @@ class FeedApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<Response> listDeskFeedWithHttpInfo({ String? cursor, int? limit, }) async {
+  ///
+  /// * [int] offset:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  ///
+  /// * [String] kind:
+  ///
+  /// * [String] trackCode:
+  ///
+  /// * [String] status:
+  ///
+  /// * [String] author:
+  ///
+  /// * [String] q:
+  Future<Response> listDeskFeedWithHttpInfo({ String? cursor, int? limit, int? offset, DateTime? from, DateTime? to, String? kind, String? trackCode, String? status, String? author, String? q, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/feed';
 
@@ -690,6 +764,30 @@ class FeedApi {
     }
     if (limit != null) {
       queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+    if (offset != null) {
+      queryParams.addAll(_queryParams('', 'offset', offset));
+    }
+    if (from != null) {
+      queryParams.addAll(_queryParams('', 'from', from));
+    }
+    if (to != null) {
+      queryParams.addAll(_queryParams('', 'to', to));
+    }
+    if (kind != null) {
+      queryParams.addAll(_queryParams('', 'kind', kind));
+    }
+    if (trackCode != null) {
+      queryParams.addAll(_queryParams('', 'trackCode', trackCode));
+    }
+    if (status != null) {
+      queryParams.addAll(_queryParams('', 'status', status));
+    }
+    if (author != null) {
+      queryParams.addAll(_queryParams('', 'author', author));
+    }
+    if (q != null) {
+      queryParams.addAll(_queryParams('', 'q', q));
     }
 
     const contentTypes = <String>[];
@@ -713,8 +811,24 @@ class FeedApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<DeskFeedPage?> listDeskFeed({ String? cursor, int? limit, }) async {
-    final response = await listDeskFeedWithHttpInfo( cursor: cursor, limit: limit, );
+  ///
+  /// * [int] offset:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  ///
+  /// * [String] kind:
+  ///
+  /// * [String] trackCode:
+  ///
+  /// * [String] status:
+  ///
+  /// * [String] author:
+  ///
+  /// * [String] q:
+  Future<DeskFeedPage?> listDeskFeed({ String? cursor, int? limit, int? offset, DateTime? from, DateTime? to, String? kind, String? trackCode, String? status, String? author, String? q, }) async {
+    final response = await listDeskFeedWithHttpInfo( cursor: cursor, limit: limit, offset: offset, from: from, to: to, kind: kind, trackCode: trackCode, status: status, author: author, q: q, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

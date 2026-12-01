@@ -18,3 +18,8 @@ export 'src/sign_in/application/desk_sign_in_controller.dart';
 export 'src/sign_in/data/desk_auth_repository.dart';
 export 'src/sign_in/presentation/desk_sign_in_flow.dart';
 export 'src/common/desk_exams.dart';
+export 'src/common/desk_kit.dart';
+export 'src/home/presentation/desk_notifications.dart';
+export 'src/home/presentation/desk_role_tours.dart';
+export 'src/desk_review/presentation/question_bank_screen.dart';
+export 'src/desk_ops/presentation/flags_parts.dart';

@@ -24,6 +24,7 @@ class PastPaper {
     required this.bytes,
     required this.status,
     required this.fetchedAt,
+    this.reviewedAt,
   });
 
   String id;
@@ -48,6 +49,8 @@ class PastPaper {
 
   DateTime fetchedAt;
 
+  DateTime? reviewedAt;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is PastPaper &&
     other.id == id &&
@@ -60,7 +63,8 @@ class PastPaper {
     other.fileUrl == fileUrl &&
     other.bytes == bytes &&
     other.status == status &&
-    other.fetchedAt == fetchedAt;
+    other.fetchedAt == fetchedAt &&
+    other.reviewedAt == reviewedAt;
 
   @override
   int get hashCode =>
@@ -75,10 +79,11 @@ class PastPaper {
     (fileUrl.hashCode) +
     (bytes.hashCode) +
     (status.hashCode) +
-    (fetchedAt.hashCode);
+    (fetchedAt.hashCode) +
+    (reviewedAt == null ? 0 : reviewedAt!.hashCode);
 
   @override
-  String toString() => 'PastPaper[id=$id, examCode=$examCode, title=$title, year=$year, kind=$kind, language=$language, sourceUrl=$sourceUrl, fileUrl=$fileUrl, bytes=$bytes, status=$status, fetchedAt=$fetchedAt]';
+  String toString() => 'PastPaper[id=$id, examCode=$examCode, title=$title, year=$year, kind=$kind, language=$language, sourceUrl=$sourceUrl, fileUrl=$fileUrl, bytes=$bytes, status=$status, fetchedAt=$fetchedAt, reviewedAt=$reviewedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -101,6 +106,11 @@ class PastPaper {
       json[r'bytes'] = this.bytes;
       json[r'status'] = this.status;
       json[r'fetchedAt'] = this.fetchedAt.toUtc().toIso8601String();
+    if (this.reviewedAt != null) {
+      json[r'reviewedAt'] = this.reviewedAt!.toUtc().toIso8601String();
+    } else {
+      json[r'reviewedAt'] = null;
+    }
     return json;
   }
 
@@ -143,6 +153,7 @@ class PastPaper {
         bytes: mapValueOfType<int>(json, r'bytes')!,
         status: mapValueOfType<String>(json, r'status')!,
         fetchedAt: mapDateTime(json, r'fetchedAt', r'')!,
+        reviewedAt: mapDateTime(json, r'reviewedAt', r''),
       );
     }
     return null;

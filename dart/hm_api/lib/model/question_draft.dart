@@ -15,6 +15,8 @@ class QuestionDraft {
   QuestionDraft({
     required this.topicId,
     required this.stem,
+    this.imageUrl,
+    this.imageAlt,
     this.options = const [],
     this.correctOptionIds = const [],
     required this.explanationMarkdown,
@@ -27,6 +29,10 @@ class QuestionDraft {
   String topicId;
 
   String stem;
+
+  String? imageUrl;
+
+  String? imageAlt;
 
   List<QuestionDraftOptionsInner> options;
 
@@ -54,6 +60,8 @@ class QuestionDraft {
   bool operator ==(Object other) => identical(this, other) || other is QuestionDraft &&
     other.topicId == topicId &&
     other.stem == stem &&
+    other.imageUrl == imageUrl &&
+    other.imageAlt == imageAlt &&
     _deepEquality.equals(other.options, options) &&
     _deepEquality.equals(other.correctOptionIds, correctOptionIds) &&
     other.explanationMarkdown == explanationMarkdown &&
@@ -67,6 +75,8 @@ class QuestionDraft {
     // ignore: unnecessary_parenthesis
     (topicId.hashCode) +
     (stem.hashCode) +
+    (imageUrl == null ? 0 : imageUrl!.hashCode) +
+    (imageAlt == null ? 0 : imageAlt!.hashCode) +
     (options.hashCode) +
     (correctOptionIds.hashCode) +
     (explanationMarkdown.hashCode) +
@@ -76,12 +86,22 @@ class QuestionDraft {
     (pyq == null ? 0 : pyq!.hashCode);
 
   @override
-  String toString() => 'QuestionDraft[topicId=$topicId, stem=$stem, options=$options, correctOptionIds=$correctOptionIds, explanationMarkdown=$explanationMarkdown, difficulty=$difficulty, language=$language, source_=$source_, pyq=$pyq]';
+  String toString() => 'QuestionDraft[topicId=$topicId, stem=$stem, imageUrl=$imageUrl, imageAlt=$imageAlt, options=$options, correctOptionIds=$correctOptionIds, explanationMarkdown=$explanationMarkdown, difficulty=$difficulty, language=$language, source_=$source_, pyq=$pyq]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'topicId'] = this.topicId;
       json[r'stem'] = this.stem;
+    if (this.imageUrl != null) {
+      json[r'imageUrl'] = this.imageUrl;
+    } else {
+      json[r'imageUrl'] = null;
+    }
+    if (this.imageAlt != null) {
+      json[r'imageAlt'] = this.imageAlt;
+    } else {
+      json[r'imageAlt'] = null;
+    }
       json[r'options'] = this.options;
       json[r'correctOptionIds'] = this.correctOptionIds;
       json[r'explanationMarkdown'] = this.explanationMarkdown;
@@ -125,6 +145,8 @@ class QuestionDraft {
       return QuestionDraft(
         topicId: mapValueOfType<String>(json, r'topicId')!,
         stem: mapValueOfType<String>(json, r'stem')!,
+        imageUrl: mapValueOfType<String>(json, r'imageUrl'),
+        imageAlt: mapValueOfType<String>(json, r'imageAlt'),
         options: QuestionDraftOptionsInner.listFromJson(json[r'options']),
         correctOptionIds: json[r'correctOptionIds'] is Iterable
             ? (json[r'correctOptionIds'] as Iterable).cast<String>().toList(growable: false)

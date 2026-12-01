@@ -1,5 +1,7 @@
 // Ops Desk (BOLT-0130, designs 25, 27, 28): Ops home, Exam Alerts (drafts with a second approver, sent list),
 // feature flags and emergency switches. Admin: audit log (design 36).
+import '../../common/desk_kit.dart';
+import 'flags_parts.dart';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -638,13 +640,14 @@ class FlagsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final f = ref.watch(flagsProvider);
+    final q = ref.watch(flagsSearchProvider);
     final flags = [
-      for (final x in (f.value?['flags'] as List? ?? const []))
-        if (x is Map) x,
+      for (final x in deskItemsOf(f.value?['flags']))
+        if (matchesSearch(q, [x['key'], x['description'], x['effect'], x['group']])) x,
     ];
     final switches = [
-      for (final x in (f.value?['switches'] as List? ?? const []))
-        if (x is Map) x,
+      for (final x in deskItemsOf(f.value?['switches']))
+        if (matchesSearch(q, [x['key'], x['description'], x['effect'], x['group']])) x,
     ];
     return DeskPage(
       title: 'Flags and switches',
@@ -652,7 +655,20 @@ class FlagsScreen extends ConsumerWidget {
           'Turn features on or off. Emergency switches pause games or the store at once.',
       pic: HmPic.meyThink,
       onRefresh: () async => ref.invalidate(flagsProvider),
+      actions: const [DeskTourButton(tour: flagsTour)],
       children: [
+        DeskTourGate(
+          tour: flagsTour,
+          child: DeskCard(
+            child: DeskSearchField(
+              key: const Key('flags-search'),
+              label: 'Search flags, switches and settings',
+              width: 420,
+              initial: q,
+              onChanged: (v) => ref.read(flagsSearchProvider.notifier).set(v),
+            ),
+          ),
+        ),
         f.when(
           loading: () => const DeskLoading(),
           error: (e, _) => DeskState.error(
@@ -671,10 +687,19 @@ class FlagsScreen extends ConsumerWidget {
                         value: s['on'] == true,
                         activeThumbColor: DeskColors.danger,
                         title: Text('${s['description']}'),
-                        subtitle: Text(
-                          s['on'] == true
-                              ? 'On: ${s['reason'] ?? ''}'
-                              : '${s['key']}',
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(s['on'] == true ? 'On: ${s['reason'] ?? ''}' : '${s['key']}'),
+                            Text('${s['effect']}'),
+                            Text(changedLine(s), style: const TextStyle(fontSize: 12)),
+                            enforcedBadge(s),
+                            TextButton(
+                              key: Key('history-switch-${s['key']}'),
+                              onPressed: () => showChangesDialog(context, ref, 'switch', '${s['key']}'),
+                              child: const Text('History'),
+                            ),
+                          ],
                         ),
                         onChanged: (v) =>
                             _switch(context, ref, '${s['key']}', v),
@@ -689,15 +714,27 @@ class FlagsScreen extends ConsumerWidget {
                     : 'Only Admins change flags.',
                 child: Column(
                   children: [
-                    for (final x in flags)
+                    if (flags.isEmpty) const Text('No flag matches your search.'),
+                    for (final g in groupItems(flags).entries) ...[
+                    GroupHeading(g.key),
+                    for (final x in g.value)
                       SwitchListTile(
                         key: Key('flag-${x['key']}'),
                         value: x['enabled'] == true,
                         title: Text('${x['key']}'),
-                        subtitle: Text(
-                          x['locked'] == true
-                              ? '${x['description']} (Founder approval required)'
-                              : '${x['description']}',
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(x['locked'] == true ? '${x['description']} (Founder approval required)' : '${x['description']}'),
+                            Text('${x['effect']}'),
+                            Text(changedLine(x), style: const TextStyle(fontSize: 12)),
+                            enforcedBadge(x),
+                            TextButton(
+                              key: Key('history-flag-${x['key']}'),
+                              onPressed: () => showChangesDialog(context, ref, 'flag', '${x['key']}'),
+                              child: const Text('History'),
+                            ),
+                          ],
                         ),
                         secondary: x['locked'] == true
                             ? const Icon(Icons.lock_outline_rounded)
@@ -706,6 +743,7 @@ class FlagsScreen extends ConsumerWidget {
                             ? (v) => _flag(context, ref, '${x['key']}', v)
                             : null,
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -1005,3 +1043,8 @@ class _AuditRow extends StatelessWidget {
     );
   }
 }
+
+List<Map<String, dynamic>> deskItemsOf(Object? v) => [
+  for (final i in (v as List? ?? const []))
+    if (i is Map) i.cast<String, dynamic>(),
+];

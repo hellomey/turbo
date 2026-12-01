@@ -16,6 +16,9 @@ class SettingView {
     required this.key,
     required this.kind,
     required this.description,
+    required this.group,
+    required this.effect,
+    required this.updatedBy,
     this.value,
     this.default_,
     this.min,
@@ -29,6 +32,12 @@ class SettingView {
   SettingViewKindEnum kind;
 
   String description;
+
+  String group;
+
+  String effect;
+
+  String? updatedBy;
 
   Object? value;
 
@@ -65,6 +74,9 @@ class SettingView {
     other.key == key &&
     other.kind == kind &&
     other.description == description &&
+    other.group == group &&
+    other.effect == effect &&
+    other.updatedBy == updatedBy &&
     other.value == value &&
     other.default_ == default_ &&
     other.min == min &&
@@ -78,6 +90,9 @@ class SettingView {
     (key.hashCode) +
     (kind.hashCode) +
     (description.hashCode) +
+    (group.hashCode) +
+    (effect.hashCode) +
+    (updatedBy == null ? 0 : updatedBy!.hashCode) +
     (value == null ? 0 : value!.hashCode) +
     (default_ == null ? 0 : default_!.hashCode) +
     (min == null ? 0 : min!.hashCode) +
@@ -86,13 +101,20 @@ class SettingView {
     (updatedAt == null ? 0 : updatedAt!.hashCode);
 
   @override
-  String toString() => 'SettingView[key=$key, kind=$kind, description=$description, value=$value, default_=$default_, min=$min, max=$max, maxLength=$maxLength, updatedAt=$updatedAt]';
+  String toString() => 'SettingView[key=$key, kind=$kind, description=$description, group=$group, effect=$effect, updatedBy=$updatedBy, value=$value, default_=$default_, min=$min, max=$max, maxLength=$maxLength, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'key'] = this.key;
       json[r'kind'] = this.kind;
       json[r'description'] = this.description;
+      json[r'group'] = this.group;
+      json[r'effect'] = this.effect;
+    if (this.updatedBy != null) {
+      json[r'updatedBy'] = this.updatedBy;
+    } else {
+      json[r'updatedBy'] = null;
+    }
     if (this.value != null) {
       json[r'value'] = this.value;
     } else {
@@ -144,6 +166,8 @@ class SettingView {
         assert(json[r'key'] != null, 'Required key "SettingView[key]" has a null value in JSON.');
         assert(json[r'kind'] != null, 'Required key "SettingView[kind]" has a null value in JSON.');
         assert(json[r'description'] != null, 'Required key "SettingView[description]" has a null value in JSON.');
+        assert(json[r'group'] != null, 'Required key "SettingView[group]" has a null value in JSON.');
+        assert(json[r'effect'] != null, 'Required key "SettingView[effect]" has a null value in JSON.');
         return true;
       }());
 
@@ -151,6 +175,9 @@ class SettingView {
         key: mapValueOfType<String>(json, r'key')!,
         kind: SettingViewKindEnum.fromJson(json[r'kind'])!,
         description: mapValueOfType<String>(json, r'description')!,
+        group: mapValueOfType<String>(json, r'group')!,
+        effect: mapValueOfType<String>(json, r'effect')!,
+        updatedBy: mapValueOfType<String>(json, r'updatedBy'),
         value: mapValueOfType<Object>(json, r'value'),
         default_: mapValueOfType<Object>(json, r'default'),
         min: mapValueOfType<int>(json, r'min'),
@@ -207,6 +234,9 @@ class SettingView {
     'key',
     'kind',
     'description',
+    'group',
+    'effect',
+    'updatedBy',
     'updatedAt',
   };
 }

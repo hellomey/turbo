@@ -226,6 +226,12 @@ class ApiClient {
           return BatchProgressExport.fromJson(value);
         case 'BatchProgressRow':
           return BatchProgressRow.fromJson(value);
+        case 'BulkQuestionAction':
+          return BulkQuestionActionTypeTransformer().decode(value);
+        case 'BulkResult':
+          return BulkResult.fromJson(value);
+        case 'BulkResultSkippedInner':
+          return BulkResultSkippedInner.fromJson(value);
         case 'CalendarFeedLink':
           return CalendarFeedLink.fromJson(value);
         case 'CalendarFeedStatus':
@@ -328,10 +334,18 @@ class ApiClient {
           return Deleted.fromJson(value);
         case 'DeskChallenge':
           return DeskChallenge.fromJson(value);
+        case 'DeskChanges':
+          return DeskChanges.fromJson(value);
+        case 'DeskChangesItemsInner':
+          return DeskChangesItemsInner.fromJson(value);
         case 'DeskDistractingApp':
           return DeskDistractingApp.fromJson(value);
         case 'DeskDistractingAppList':
           return DeskDistractingAppList.fromJson(value);
+        case 'DeskFeedBulkBody':
+          return DeskFeedBulkBody.fromJson(value);
+        case 'DeskFeedBulkResult':
+          return DeskFeedBulkResult.fromJson(value);
         case 'DeskFeedHidden':
           return DeskFeedHidden.fromJson(value);
         case 'DeskFeedHideBody':
@@ -350,10 +364,26 @@ class ApiClient {
           return DeskGuardianRevokeBody.fromJson(value);
         case 'DeskLessonDraft':
           return DeskLessonDraft.fromJson(value);
+        case 'DeskNotice':
+          return DeskNotice.fromJson(value);
+        case 'DeskNoticePage':
+          return DeskNoticePage.fromJson(value);
+        case 'DeskNoticeRead':
+          return DeskNoticeRead.fromJson(value);
+        case 'DeskNoticeReadBody':
+          return DeskNoticeReadBody.fromJson(value);
+        case 'DeskPaperBulkBody':
+          return DeskPaperBulkBody.fromJson(value);
+        case 'DeskPaperBulkBodyFilter':
+          return DeskPaperBulkBodyFilter.fromJson(value);
         case 'DeskPaperList':
           return DeskPaperList.fromJson(value);
         case 'DeskPaperListCounts':
           return DeskPaperListCounts.fromJson(value);
+        case 'DeskPaperListFacets':
+          return DeskPaperListFacets.fromJson(value);
+        case 'DeskPaperListFacetsExamCodesInner':
+          return DeskPaperListFacetsExamCodesInner.fromJson(value);
         case 'DeskPaperQuestion':
           return DeskPaperQuestion.fromJson(value);
         case 'DeskPaperQuestionDecision':
@@ -374,6 +404,16 @@ class ApiClient {
           return DeskProduct.fromJson(value);
         case 'DeskProductList':
           return DeskProductList.fromJson(value);
+        case 'DeskQuestionBulkBody':
+          return DeskQuestionBulkBody.fromJson(value);
+        case 'DeskQuestionBulkBodyFilter':
+          return DeskQuestionBulkBodyFilter.fromJson(value);
+        case 'DeskQuestionPage':
+          return DeskQuestionPage.fromJson(value);
+        case 'DeskQuestionRow':
+          return DeskQuestionRow.fromJson(value);
+        case 'DeskQuestionStatus':
+          return DeskQuestionStatusTypeTransformer().decode(value);
         case 'DeskReplyBody':
           return DeskReplyBody.fromJson(value);
         case 'DeskSubject':
@@ -402,6 +442,10 @@ class ApiClient {
           return DeskTotpEnrollResponse.fromJson(value);
         case 'DeskTotpVerifyBody':
           return DeskTotpVerifyBody.fromJson(value);
+        case 'DeskTourSeenBody':
+          return DeskTourSeenBody.fromJson(value);
+        case 'DeskToursSeen':
+          return DeskToursSeen.fromJson(value);
         case 'DeskTrack':
           return DeskTrack.fromJson(value);
         case 'DeskTrackList':
@@ -410,6 +454,8 @@ class ApiClient {
           return DeskTrackListCounts.fromJson(value);
         case 'DeskTrackPatch':
           return DeskTrackPatch.fromJson(value);
+        case 'DeskUnread':
+          return DeskUnread.fromJson(value);
         case 'DistractingApp':
           return DistractingApp.fromJson(value);
         case 'DistractingAppList':
@@ -658,6 +704,10 @@ class ApiClient {
           return Me.fromJson(value);
         case 'MeBadges':
           return MeBadges.fromJson(value);
+        case 'MediaSignBody':
+          return MediaSignBody.fromJson(value);
+        case 'MediaSignature':
+          return MediaSignature.fromJson(value);
         case 'Mistake':
           return Mistake.fromJson(value);
         case 'MistakePage':

@@ -15,30 +15,50 @@ class QuestionForReviewOptionsInner {
   QuestionForReviewOptionsInner({
     required this.id,
     required this.text,
+    required this.imageUrl,
+    required this.imageAlt,
   });
 
   String id;
 
   String text;
 
+  String? imageUrl;
+
+  String? imageAlt;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is QuestionForReviewOptionsInner &&
     other.id == id &&
-    other.text == text;
+    other.text == text &&
+    other.imageUrl == imageUrl &&
+    other.imageAlt == imageAlt;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (id.hashCode) +
-    (text.hashCode);
+    (text.hashCode) +
+    (imageUrl == null ? 0 : imageUrl!.hashCode) +
+    (imageAlt == null ? 0 : imageAlt!.hashCode);
 
   @override
-  String toString() => 'QuestionForReviewOptionsInner[id=$id, text=$text]';
+  String toString() => 'QuestionForReviewOptionsInner[id=$id, text=$text, imageUrl=$imageUrl, imageAlt=$imageAlt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'id'] = this.id;
       json[r'text'] = this.text;
+    if (this.imageUrl != null) {
+      json[r'imageUrl'] = this.imageUrl;
+    } else {
+      json[r'imageUrl'] = null;
+    }
+    if (this.imageAlt != null) {
+      json[r'imageAlt'] = this.imageAlt;
+    } else {
+      json[r'imageAlt'] = null;
+    }
     return json;
   }
 
@@ -65,6 +85,8 @@ class QuestionForReviewOptionsInner {
       return QuestionForReviewOptionsInner(
         id: mapValueOfType<String>(json, r'id')!,
         text: mapValueOfType<String>(json, r'text')!,
+        imageUrl: mapValueOfType<String>(json, r'imageUrl'),
+        imageAlt: mapValueOfType<String>(json, r'imageAlt'),
       );
     }
     return null;
@@ -114,6 +136,8 @@ class QuestionForReviewOptionsInner {
   static const requiredKeys = <String>{
     'id',
     'text',
+    'imageUrl',
+    'imageAlt',
   };
 }
 

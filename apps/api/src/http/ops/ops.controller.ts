@@ -28,6 +28,11 @@ export class OpsController {
     return auth;
   }
 
+  /** Staff emails by user id, so "last changed by" shows a person staff know. Anyone no longer staff shows as unknown. */
+  private async staffEmails() {
+    return new Map((await this.roles.listStaff()).map((m) => [m.userId, m.email]));
+  }
+
   private admin(req: HmRequest) {
     const auth = requireAuth(req);
     if (!auth.roles.includes("ADMIN")) throw new DomainError("FORBIDDEN");
@@ -104,10 +109,31 @@ export class OpsController {
   @Get("v1/desk/ops/flags")
   async flags(@Req() req: HmRequest) {
     this.opsRole(req);
-    const f = await this.liveops.list();
+    const [f, staff] = await Promise.all([this.liveops.list(), this.staffEmails()]);
     return {
-      flags: f.flags.map((x) => ({ key: x.key, description: x.description, enabled: x.enabled, locked: x.locked, updatedAt: iso(x.updatedAt) })),
-      switches: f.switches.map((x) => ({ key: x.key, description: x.description, on: x.on, reason: x.reason, updatedAt: iso(x.updatedAt) })),
+      flags: f.flags.map((x) => ({
+        key: x.key,
+        description: x.description,
+        effect: x.effect,
+        group: x.group,
+        enabled: x.enabled,
+        default: x.default,
+        locked: x.locked,
+        enforced: x.enforced,
+        updatedBy: x.updatedBy ? (staff.get(x.updatedBy) ?? null) : null,
+        updatedAt: iso(x.updatedAt),
+      })),
+      switches: f.switches.map((x) => ({
+        key: x.key,
+        description: x.description,
+        effect: x.effect,
+        group: x.group,
+        on: x.on,
+        enforced: x.enforced,
+        reason: x.reason,
+        updatedBy: x.updatedBy ? (staff.get(x.updatedBy) ?? null) : null,
+        updatedAt: iso(x.updatedAt),
+      })),
     };
   }
 
@@ -130,8 +156,8 @@ export class OpsController {
   @Get("v1/desk/ops/settings")
   async settings(@Req() req: HmRequest) {
     this.opsRole(req);
-    const items = await this.liveops.settings();
-    return { items: items.map(({ updatedBy: _by, ...s }) => ({ ...s, updatedAt: iso(s.updatedAt) })) };
+    const [items, staff] = await Promise.all([this.liveops.settings(), this.staffEmails()]);
+    return { items: items.map((s) => ({ ...s, updatedBy: s.updatedBy ? (staff.get(s.updatedBy) ?? null) : null, updatedAt: iso(s.updatedAt) })) };
   }
 
   @Post("v1/desk/ops/settings")

@@ -67,6 +67,26 @@ export class PrismaFeedStore implements FeedStore {
     return rows.map(post);
   }
 
+  async deskSearch(f: Parameters<FeedStore["deskSearch"]>[0]) {
+    const and: object[] = [];
+    if (f.include) and.push({ id: { in: f.include } });
+    if (f.exclude?.length) and.push({ id: { notIn: f.exclude } });
+    const where = {
+      hiddenAt: null,
+      kind: f.kind ? f.kind : { not: "repost" },
+      ...(f.track ? { trackCode: f.track } : {}),
+      ...(f.authorIds ? { authorId: { in: f.authorIds } } : {}),
+      ...(f.q ? { body: { contains: f.q, mode: "insensitive" as const } } : {}),
+      ...(f.from || f.to ? { createdAt: { ...(f.from ? { gte: f.from } : {}), ...(f.to ? { lte: f.to } : {}) } } : {}),
+      ...(and.length ? { AND: and } : {}),
+    };
+    const [rows, total] = await Promise.all([
+      this.prisma.post.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: f.offset, take: f.limit }),
+      this.prisma.post.count({ where }),
+    ]);
+    return { rows: rows.map(post), total };
+  }
+
   async authorPostsSince(authorIds: string[], since: Date, kinds: readonly string[]) {
     if (!authorIds.length) return [];
     const rows = await this.prisma.post.findMany({

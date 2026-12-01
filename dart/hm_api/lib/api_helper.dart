@@ -58,6 +58,9 @@ String parameterToString(dynamic value) {
   if (value is AlertKind) {
     return AlertKindTypeTransformer().encode(value).toString();
   }
+  if (value is BulkQuestionAction) {
+    return BulkQuestionActionTypeTransformer().encode(value).toString();
+  }
   if (value is CheckKind) {
     return CheckKindTypeTransformer().encode(value).toString();
   }
@@ -72,6 +75,9 @@ String parameterToString(dynamic value) {
   }
   if (value is ContentLanguage) {
     return ContentLanguageTypeTransformer().encode(value).toString();
+  }
+  if (value is DeskQuestionStatus) {
+    return DeskQuestionStatusTypeTransformer().encode(value).toString();
   }
   if (value is DistractingCategory) {
     return DistractingCategoryTypeTransformer().encode(value).toString();

@@ -36,6 +36,17 @@ export class MemFeedStore implements FeedStore {
   }
   async byIds(ids: string[]) { return this.posts.filter((p) => ids.includes(p.id)); }
   async authorPostsSince() { return []; }
+  async deskSearch(f: Parameters<FeedStore["deskSearch"]>[0]) {
+    const rows = this.posts
+      .filter((p) => !p.hiddenAt && p.kind !== "repost" && (!f.kind || p.kind === f.kind) && (!f.track || p.trackCode === f.track))
+      .filter((p) => !f.authorIds || f.authorIds.includes(p.authorId))
+      .filter((p) => !f.q || p.body.toLowerCase().includes(f.q.toLowerCase()))
+      .filter((p) => (!f.from || p.createdAt >= f.from) && (!f.to || p.createdAt <= f.to))
+      .filter((p) => !f.include || f.include.includes(p.id))
+      .filter((p) => !f.exclude || !f.exclude.includes(p.id))
+      .reverse();
+    return { rows: rows.slice(f.offset, f.offset + f.limit), total: rows.length };
+  }
   async react(postId: string, userId: string, type: ReactionType | null) {
     const k = `${postId}|${userId}`;
     const p = (await this.get(postId))!;

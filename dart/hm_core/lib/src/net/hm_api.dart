@@ -2093,8 +2093,18 @@ class HmApi {
   Future<Map<String, dynamic>> deskFeed({
     String? cursor,
     int limit = 20,
+    int? offset,
+    String? from,
+    String? to,
+    String? kind,
+    String? trackCode,
+    String? status,
+    String? author,
+    String? q,
   }) async => _map(
-    await _get('/v1/desk/feed${_query({'cursor': cursor, 'limit': limit})}'),
+    await _get(
+      '/v1/desk/feed${_query({'cursor': cursor, 'limit': limit, 'offset': offset, 'from': from, 'to': to, 'kind': kind, 'trackCode': trackCode, 'status': status, 'author': author, 'q': q})}',
+    ),
   );
 
   /// `POST /v1/desk/feed/hide`: files and decides a moderation "hide" case. Audited.
@@ -2515,9 +2525,105 @@ class HmApi {
       if (p is Map) p.cast<String, dynamic>(),
   ];
 
-  /// `GET /v1/desk/papers` (OPS, ADMIN)
-  Future<Map<String, dynamic>> deskPapers({String? status}) async =>
-      _map(await _get('/v1/desk/papers${_query({'status': status})}'));
+  /// `GET /v1/desk/papers` (OPS, ADMIN): every track, filtered and paged (contract `DeskPaperList`).
+  Future<Map<String, dynamic>> deskPapers({
+    String? status,
+    String? examCode,
+    int? year,
+    String? kind,
+    String? q,
+    int offset = 0,
+    int limit = 25,
+  }) async => _map(
+    await _get(
+      '/v1/desk/papers${_query({'status': status, 'examCode': examCode, 'year': year, 'kind': kind, 'q': q, 'offset': offset, 'limit': limit})}',
+    ),
+  );
+
+  /// `POST /v1/desk/papers/bulk`: one chunk of a bulk publish or unpublish (contract `DeskPaperBulkBody`).
+  Future<Map<String, dynamic>> bulkDeskPapers(Map<String, Object?> body) async =>
+      _map(await _write('POST', '/v1/desk/papers/bulk', body));
+
+  /// `GET /v1/desk/questions`: the question catalogue with filters and paging (contract `DeskQuestionPage`).
+  Future<Map<String, dynamic>> deskQuestions({
+    Map<String, Object?> filter = const {},
+    int offset = 0,
+    int limit = 25,
+  }) async => _map(
+    await _get(
+      '/v1/desk/questions${_query({...filter, 'offset': offset, 'limit': limit})}',
+    ),
+  );
+
+  /// `POST /v1/desk/questions/bulk`: one chunk of a bulk verify, reject or move (contract `DeskQuestionBulkBody`).
+  Future<Map<String, dynamic>> bulkDeskQuestions(Map<String, Object?> body) async =>
+      _map(await _write('POST', '/v1/desk/questions/bulk', body));
+
+  /// `POST /v1/desk/media/sign`: a short-lived signed Cloudinary upload for a question or option picture.
+  Future<Map<String, dynamic>> signDeskMedia(String purpose) async =>
+      _map(await _write('POST', '/v1/desk/media/sign', {'purpose': purpose}));
+
+  /// `GET /v1/desk/notifications` (contract `DeskNoticePage`).
+  Future<Map<String, dynamic>> deskNotifications({
+    String state = 'all',
+    String? type,
+    String? from,
+    String? to,
+    int offset = 0,
+    int limit = 25,
+  }) async => _map(
+    await _get(
+      '/v1/desk/notifications${_query({'state': state, 'type': type, 'from': from, 'to': to, 'offset': offset, 'limit': limit})}',
+    ),
+  );
+
+  /// `GET /v1/desk/notifications/unread`: how many unread notices (the bell).
+  Future<int> deskUnread() async {
+    final n = _map(await _get('/v1/desk/notifications/unread'))['unread'];
+    return n is int ? n : 0;
+  }
+
+  /// `POST /v1/desk/notifications/read`: chosen ids, or all.
+  Future<Map<String, dynamic>> markDeskNoticesRead({
+    List<String>? ids,
+    bool all = false,
+  }) async => _map(
+    await _write('POST', '/v1/desk/notifications/read', {
+      if (all) 'all': true else 'ids': ids ?? const <String>[],
+    }),
+  );
+
+  /// `GET /v1/desk/tours`: ids of guided tours this staff member has seen.
+  Future<Set<String>> deskToursSeen() async => {
+    for (final t in (_map(await _get('/v1/desk/tours'))['seen'] as List? ?? const []))
+      '$t',
+  };
+
+  /// `POST /v1/desk/tours/seen`
+  Future<void> markDeskTourSeen(String tour) =>
+      _write('POST', '/v1/desk/tours/seen', {'tour': tour});
+
+  /// `GET /v1/desk/ops/changes`: who changed a flag, switch or setting, and from what to what.
+  Future<List<Map<String, dynamic>>> deskChanges(String kind, String key) async => [
+    for (final c in (_map(await _get('/v1/desk/ops/changes${_query({'kind': kind, 'key': key})}'))['items'] as List? ?? const []))
+      if (c is Map) c.cast<String, dynamic>(),
+  ];
+
+  /// `POST /v1/desk/feed/bulk`: hide or restore up to 100 posts.
+  Future<Map<String, dynamic>> bulkDeskFeed({
+    required String action,
+    required List<String> ids,
+    String? reasonShown,
+    String? internalNote,
+  }) async => _map(
+    await _write('POST', '/v1/desk/feed/bulk', {
+      'action': action,
+      'ids': ids,
+      'reasonShown': ?reasonShown,
+      if (internalNote != null && internalNote.trim().isNotEmpty)
+        'internalNote': internalNote.trim(),
+    }),
+  );
 
   /// `GET /v1/desk/paper-questions` (contract `DeskPaperQuestionList`).
   Future<Map<String, dynamic>> deskPaperQuestions({
