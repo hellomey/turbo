@@ -183,6 +183,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const MOCK_NOT_OPEN = ErrorEnvelopeErrorCodeEnum._(r'MOCK_NOT_OPEN');
   static const MOCK_CLOSED = ErrorEnvelopeErrorCodeEnum._(r'MOCK_CLOSED');
   static const MOCK_MONTHLY_LIMIT = ErrorEnvelopeErrorCodeEnum._(r'MOCK_MONTHLY_LIMIT');
+  static const MOCK_FREE_LIMIT = ErrorEnvelopeErrorCodeEnum._(r'MOCK_FREE_LIMIT');
   static const MOCK_DEADLINE_PASSED = ErrorEnvelopeErrorCodeEnum._(r'MOCK_DEADLINE_PASSED');
   static const MOCK_ALREADY_SUBMITTED = ErrorEnvelopeErrorCodeEnum._(r'MOCK_ALREADY_SUBMITTED');
   static const PAPER_TYPE_NOT_SUPPORTED = ErrorEnvelopeErrorCodeEnum._(r'PAPER_TYPE_NOT_SUPPORTED');
@@ -334,6 +335,7 @@ class ErrorEnvelopeErrorCodeEnum {
     MOCK_NOT_OPEN,
     MOCK_CLOSED,
     MOCK_MONTHLY_LIMIT,
+    MOCK_FREE_LIMIT,
     MOCK_DEADLINE_PASSED,
     MOCK_ALREADY_SUBMITTED,
     PAPER_TYPE_NOT_SUPPORTED,
@@ -520,6 +522,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'MOCK_NOT_OPEN': return ErrorEnvelopeErrorCodeEnum.MOCK_NOT_OPEN;
         case r'MOCK_CLOSED': return ErrorEnvelopeErrorCodeEnum.MOCK_CLOSED;
         case r'MOCK_MONTHLY_LIMIT': return ErrorEnvelopeErrorCodeEnum.MOCK_MONTHLY_LIMIT;
+        case r'MOCK_FREE_LIMIT': return ErrorEnvelopeErrorCodeEnum.MOCK_FREE_LIMIT;
         case r'MOCK_DEADLINE_PASSED': return ErrorEnvelopeErrorCodeEnum.MOCK_DEADLINE_PASSED;
         case r'MOCK_ALREADY_SUBMITTED': return ErrorEnvelopeErrorCodeEnum.MOCK_ALREADY_SUBMITTED;
         case r'PAPER_TYPE_NOT_SUPPORTED': return ErrorEnvelopeErrorCodeEnum.PAPER_TYPE_NOT_SUPPORTED;

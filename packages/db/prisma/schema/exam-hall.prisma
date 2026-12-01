@@ -66,19 +66,22 @@ model MockAttempt {
 
 /// Last write per question wins until the deadline.
 model MockAnswer {
-  attemptId       String   @db.Uuid
-  questionId      String   @db.Uuid
-  chosenOptionIds String[]
-  markedForReview Boolean  @default(false)
-  savedAt         DateTime // server time
-  clientAt        DateTime
+  attemptId        String   @db.Uuid
+  questionId       String   @db.Uuid
+  chosenOptionIds  String[]
+  markedForReview  Boolean  @default(false)
+  savedAt          DateTime // server time
+  clientAt         DateTime
+  /// Seconds the learner spent on the question (client-reported, capped at the attempt's duration). Pro report only.
+  timeSpentSeconds Int      @default(0)
 
   attempt MockAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
 
   @@id([attemptId, questionId])
 }
 
-/// Free users: 1 full mock per IST calendar month (§11). The primary key is the race guard.
+/// Free users: full mocks per IST week (setting exam_hall.free_full_mocks_per_week, release 2.1). The primary key is the
+/// race guard. `istMonth` keeps its old name but now holds "W<Monday>#<n>", e.g. "W2026-11-30#1" (older rows: "2026-11").
 model MockAllowanceUse {
   userId    String   @db.Uuid
   istMonth  String

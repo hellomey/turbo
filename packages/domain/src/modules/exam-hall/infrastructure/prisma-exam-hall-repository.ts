@@ -133,8 +133,8 @@ export class PrismaExamHallRepository implements ExamHallRepository {
     return new Map(rows.map((r) => [r.mockId, r.id]));
   }
 
-  async allowanceUsed(userId: string, istMonth: string): Promise<boolean> {
-    return (await this.prisma.mockAllowanceUse.count({ where: { userId, istMonth } })) > 0;
+  async allowanceUsed(userId: string, weekStart: string): Promise<number> {
+    return this.prisma.mockAllowanceUse.count({ where: { userId, istMonth: { startsWith: `W${weekStart}#` } } });
   }
 
   async startAttempt(input: StartAttemptInput): Promise<{ attempt: AttemptRecord; resumed: boolean }> {
@@ -157,13 +157,18 @@ export class PrismaExamHallRepository implements ExamHallRepository {
             ranked: input.rankedIfFirst && before === 0,
           },
         });
-        if (input.useAllowance) {
-          await tx.mockAllowanceUse.create({ data: { userId: input.userId, istMonth: input.istMonth, attemptId: row.id } });
+        if (input.allowance) {
+          // One allowance count per user at a time; the slot key ("W<Monday>#<n>") is the primary-key race guard.
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`exam-hall-allowance:${input.userId}`}))`;
+          const prefix = `W${input.allowance.weekStart}#`;
+          const used = await tx.mockAllowanceUse.count({ where: { userId: input.userId, istMonth: { startsWith: prefix } } });
+          if (used >= input.allowance.limit) throw new DomainError("MOCK_FREE_LIMIT");
+          await tx.mockAllowanceUse.create({ data: { userId: input.userId, istMonth: `${prefix}${used + 1}`, attemptId: row.id } });
         }
         return { attempt: toAttempt(row), resumed: false };
       });
     } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") throw new DomainError("MOCK_MONTHLY_LIMIT");
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") throw new DomainError("MOCK_FREE_LIMIT");
       throw e;
     }
   }
@@ -181,6 +186,7 @@ export class PrismaExamHallRepository implements ExamHallRepository {
       markedForReview: r.markedForReview,
       savedAt: r.savedAt,
       clientAt: r.clientAt,
+      timeSpentSeconds: r.timeSpentSeconds,
     }));
   }
 
@@ -192,11 +198,11 @@ export class PrismaExamHallRepository implements ExamHallRepository {
       let saved = 0;
       for (const a of answers) {
         const n = await tx.$executeRaw`
-          INSERT INTO "MockAnswer" ("attemptId", "questionId", "chosenOptionIds", "markedForReview", "savedAt", "clientAt")
-          VALUES (${attemptId}::uuid, ${a.questionId}::uuid, ${a.chosenOptionIds}::text[], ${a.markedForReview}, ${a.savedAt}, ${a.clientAt})
+          INSERT INTO "MockAnswer" ("attemptId", "questionId", "chosenOptionIds", "markedForReview", "savedAt", "clientAt", "timeSpentSeconds")
+          VALUES (${attemptId}::uuid, ${a.questionId}::uuid, ${a.chosenOptionIds}::text[], ${a.markedForReview}, ${a.savedAt}, ${a.clientAt}, ${a.timeSpentSeconds ?? 0})
           ON CONFLICT ("attemptId", "questionId") DO UPDATE SET
             "chosenOptionIds" = EXCLUDED."chosenOptionIds", "markedForReview" = EXCLUDED."markedForReview",
-            "savedAt" = EXCLUDED."savedAt", "clientAt" = EXCLUDED."clientAt"
+            "savedAt" = EXCLUDED."savedAt", "clientAt" = EXCLUDED."clientAt", "timeSpentSeconds" = EXCLUDED."timeSpentSeconds"
           WHERE "MockAnswer"."clientAt" <= EXCLUDED."clientAt"`;
         saved += n;
       }
@@ -233,6 +239,15 @@ export class PrismaExamHallRepository implements ExamHallRepository {
     });
     const row = await this.prisma.mockAttempt.findUniqueOrThrow({ where: { id: attemptId } });
     return { attempt: toAttempt(row), changed: count === 1 };
+  }
+
+  async recentFinished(userId: string, examCode: string, limit: number): Promise<AttemptRecord[]> {
+    const rows = await this.prisma.mockAttempt.findMany({
+      where: { userId, status: { not: "in_progress" }, mock: { examCode } },
+      orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
+      take: limit,
+    });
+    return rows.map(toAttempt);
   }
 
   async history(userId: string, cursor: string | null, limit: number): Promise<{ rows: HistoryRow[]; nextCursor: string | null }> {

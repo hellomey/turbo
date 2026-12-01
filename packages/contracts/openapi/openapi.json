@@ -120,6 +120,7 @@
                   "MOCK_NOT_OPEN",
                   "MOCK_CLOSED",
                   "MOCK_MONTHLY_LIMIT",
+                  "MOCK_FREE_LIMIT",
                   "MOCK_DEADLINE_PASSED",
                   "MOCK_ALREADY_SUBMITTED",
                   "PAPER_TYPE_NOT_SUPPORTED",
@@ -2582,6 +2583,15 @@
           "stem": {
             "type": "string"
           },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "imageAlt": {
+            "type": "string",
+            "maxLength": 300
+          },
           "options": {
             "type": "array",
             "items": {
@@ -2644,6 +2654,15 @@
           },
           "text": {
             "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "imageAlt": {
+            "type": "string",
+            "maxLength": 300
           }
         },
         "required": [
@@ -3823,9 +3842,13 @@
       "MockAllowance": {
         "type": "object",
         "properties": {
-          "istMonth": {
+          "weekStart": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}$"
+            "format": "date"
+          },
+          "resetsAt": {
+            "type": "string",
+            "format": "date-time"
           },
           "freeFullMocksUsed": {
             "type": "integer",
@@ -3837,12 +3860,17 @@
               "null"
             ],
             "minimum": 0
+          },
+          "pro": {
+            "type": "boolean"
           }
         },
         "required": [
-          "istMonth",
+          "weekStart",
+          "resetsAt",
           "freeFullMocksUsed",
-          "freeFullMocksLimit"
+          "freeFullMocksLimit",
+          "pro"
         ]
       },
       "MockAttemptState": {
@@ -4029,6 +4057,11 @@
                     "clientAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "timeSpentSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 36000
                     }
                   },
                   "required": [
@@ -4112,6 +4145,16 @@
           },
           "fullReportLocked": {
             "type": "boolean"
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MockAnalysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4130,7 +4173,8 @@
           "mistakes",
           "weakTopicIds",
           "ranked",
-          "fullReportLocked"
+          "fullReportLocked",
+          "analysis"
         ]
       },
       "SectionResult": {
@@ -4169,6 +4213,76 @@
           "unanswered",
           "score",
           "maxScore"
+        ]
+      },
+      "MockAnalysis": {
+        "type": "object",
+        "properties": {
+          "timePerQuestion": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionTime"
+            }
+          },
+          "accuracyTrend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccuracyPoint"
+            }
+          }
+        },
+        "required": [
+          "timePerQuestion",
+          "accuracyTrend"
+        ]
+      },
+      "QuestionTime": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "wrong",
+              "unanswered"
+            ]
+          }
+        },
+        "required": [
+          "questionId",
+          "seconds",
+          "outcome"
+        ]
+      },
+      "AccuracyPoint": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accuracyPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "attemptId",
+          "submittedAt",
+          "accuracyPercent"
         ]
       },
       "MockAttemptPage": {
@@ -5355,6 +5469,15 @@
                 "stem": {
                   "type": "string"
                 },
+                "imageUrl": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "format": "uri"
+                },
+                "imageAlt": {
+                  "type": "string",
+                  "maxLength": 300
+                },
                 "options": {
                   "type": "array",
                   "items": {
@@ -5365,6 +5488,15 @@
                       },
                       "text": {
                         "type": "string"
+                      },
+                      "imageUrl": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "format": "uri"
+                      },
+                      "imageAlt": {
+                        "type": "string",
+                        "maxLength": 300
                       }
                     },
                     "required": [
@@ -5384,6 +5516,9 @@
           "secondsPerQuestion": {
             "type": "integer",
             "exclusiveMinimum": 0
+          },
+          "examCode": {
+            "$ref": "#/components/schemas/ExamCode"
           }
         },
         "required": [
@@ -5441,6 +5576,7 @@
             "enum": [
               "low_score",
               "left_app",
+              "screen_capture",
               "needs_post",
               null
             ]
@@ -5501,6 +5637,11 @@
             "maxItems": 50
           },
           "leftApp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "screenCaptures": {
             "type": "integer",
             "minimum": 0,
             "maximum": 100
@@ -9641,6 +9782,180 @@
           "fileUrl",
           "bytes",
           "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "ExpoQuestionList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpoQuestion"
+            }
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpoSetCount"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "sets"
+        ]
+      },
+      "ExpoQuestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "setName": {
+            "$ref": "#/components/schemas/ExpoSetName"
+          },
+          "stem": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "imageAlt": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpoQuestionOption"
+            }
+          },
+          "correctOptionId": {
+            "type": "string"
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "setName",
+          "stem",
+          "options",
+          "correctOptionId",
+          "explanation",
+          "active",
+          "updatedAt"
+        ]
+      },
+      "ExpoSetName": {
+        "type": "string",
+        "pattern": "^expo-challenge-[a-z0-9-]{1,40}$"
+      },
+      "ExpoQuestionOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-F]$"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "imageAlt": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      },
+      "ExpoSetCount": {
+        "type": "object",
+        "properties": {
+          "setName": {
+            "$ref": "#/components/schemas/ExpoSetName"
+          },
+          "active": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "setName",
+          "active"
+        ]
+      },
+      "ExpoQuestionInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "setName": {
+            "$ref": "#/components/schemas/ExpoSetName"
+          },
+          "stem": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "imageAlt": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpoQuestionOption"
+            },
+            "minItems": 2,
+            "maxItems": 6
+          },
+          "correctOptionId": {
+            "type": "string",
+            "pattern": "^[A-F]$"
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "setName",
+          "stem",
+          "options",
+          "correctOptionId",
+          "explanation",
+          "active"
         ],
         "additionalProperties": false
       },
@@ -29826,6 +30141,196 @@
           },
           "401": {
             "description": "Bad secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/expo/questions": {
+      "get": {
+        "tags": [
+          "expo",
+          "desk"
+        ],
+        "operationId": "listExpoQuestions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Expo Challenge question bank, newest first, with active counts per set. Role OPS, ADMIN or PUBLISHER.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/ExpoSetName"
+            },
+            "required": false,
+            "name": "setName",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Questions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpoQuestionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "expo",
+          "desk"
+        ],
+        "operationId": "saveExpoQuestion",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create or edit one Expo Challenge question (audited). Saving publishes it when active; inactive questions are never drawn.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpoQuestionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpoQuestion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such question",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
             "content": {
               "application/json": {
                 "schema": {

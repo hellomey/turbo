@@ -13,7 +13,17 @@ export const QuestionKind = z
 /** Per-paper content language (D-2026-10-22-01). Interface text is always English. */
 export const ContentLanguage = z.enum(["en", "ta", "hi"]).openapi("ContentLanguage");
 
-export const QuestionOption = z.object({ id: z.string().min(1).max(8), text: z.string() }).openapi("QuestionOption");
+/** A picture or diagram on a question or option (release 2.1). https only; alt text is read by screen readers and shown offline. */
+export const MediaUrl = z.url({ protocol: /^https$/ }).max(1000);
+
+export const QuestionOption = z
+  .object({
+    id: z.string().min(1).max(8),
+    text: z.string(),
+    imageUrl: MediaUrl.optional(),
+    imageAlt: z.string().max(300).optional(),
+  })
+  .openapi("QuestionOption");
 
 export const QuestionSource = z
   .object({
@@ -34,6 +44,9 @@ export const Question = z
     kind: QuestionKind,
     language: ContentLanguage,
     stem: z.string(),
+    /** Figure, table or diagram for the stem. */
+    imageUrl: MediaUrl.optional(),
+    imageAlt: z.string().max(300).optional(),
     options: z.array(QuestionOption),
     difficulty: z.number().int().min(1).max(5),
     source: QuestionSource,

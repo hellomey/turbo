@@ -182,6 +182,8 @@ class ApiClient {
           return valueString == 'true' || valueString == '1';
         case 'DateTime':
           return value is DateTime ? value : DateTime.tryParse(value);
+        case 'AccuracyPoint':
+          return AccuracyPoint.fromJson(value);
         case 'AddInstitutionAdminBody':
           return AddInstitutionAdminBody.fromJson(value);
         case 'AddTaskBody':
@@ -478,6 +480,16 @@ class ApiClient {
           return ExpoChecklistPost.fromJson(value);
         case 'ExpoChecklistStep':
           return ExpoChecklistStep.fromJson(value);
+        case 'ExpoQuestion':
+          return ExpoQuestion.fromJson(value);
+        case 'ExpoQuestionInput':
+          return ExpoQuestionInput.fromJson(value);
+        case 'ExpoQuestionList':
+          return ExpoQuestionList.fromJson(value);
+        case 'ExpoQuestionOption':
+          return ExpoQuestionOption.fromJson(value);
+        case 'ExpoSetCount':
+          return ExpoSetCount.fromJson(value);
         case 'FeedPage':
           return FeedPage.fromJson(value);
         case 'FeedPost':
@@ -638,6 +650,8 @@ class ApiClient {
           return MistakePage.fromJson(value);
         case 'MockAllowance':
           return MockAllowance.fromJson(value);
+        case 'MockAnalysis':
+          return MockAnalysis.fromJson(value);
         case 'MockAnswersSaved':
           return MockAnswersSaved.fromJson(value);
         case 'MockAttemptListItem':
@@ -844,6 +858,8 @@ class ApiClient {
           return QuestionDraftSource.fromJson(value);
         case 'QuestionForReview':
           return QuestionForReview.fromJson(value);
+        case 'QuestionForReviewOptionsInner':
+          return QuestionForReviewOptionsInner.fromJson(value);
         case 'QuestionForReviewPyq':
           return QuestionForReviewPyq.fromJson(value);
         case 'QuestionForReviewSource':
@@ -860,6 +876,8 @@ class ApiClient {
           return QuestionSource.fromJson(value);
         case 'QuestionSourcePyq':
           return QuestionSourcePyq.fromJson(value);
+        case 'QuestionTime':
+          return QuestionTime.fromJson(value);
         case 'Rank':
           return Rank.fromJson(value);
         case 'RankChange':

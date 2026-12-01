@@ -55,6 +55,7 @@ export const ERROR_CODES = {
   MOCK_NOT_OPEN: "This mock opens at the scheduled time.",
   MOCK_CLOSED: "This mock is closed.",
   MOCK_MONTHLY_LIMIT: "You've used this month's free full mock. State Mock Sunday is free for everyone.",
+  MOCK_FREE_LIMIT: "You've used this week's free full mocks. Sectional tests stay free, and Pro has no limit.",
   MOCK_DEADLINE_PASSED: "Time is up. Answers saved before the end time are kept.",
   MOCK_ALREADY_SUBMITTED: "This mock is already submitted.",
   PAPER_TYPE_NOT_SUPPORTED: "This type of paper is coming later.",

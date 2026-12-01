@@ -17,6 +17,7 @@ import { textProblem } from "../../feed/index.js";
 import {
   EXPO_CONFIG,
   challengeStep,
+  expoSetFor,
   composeShareText,
   gradeExpo,
   isCleanPass,
@@ -47,7 +48,7 @@ export interface ExpoRepository {
   createChallenge(c: Omit<ExpoChallengeRecord, "id" | "submittedAt">): Promise<string>;
   getChallenge(id: string): Promise<ExpoChallengeRecord | null>;
   /** Conditional: false when already submitted (single submit, race-safe). */
-  markSubmitted(id: string, at: Date, score: number, leftApp: number): Promise<boolean>;
+  markSubmitted(id: string, at: Date, score: number, leftApp: number, screenCaptures: number): Promise<boolean>;
   /** The user's submitted attempts. */
   attemptsOf(userId: string): Promise<ExpoAttempt[]>;
   stickerCodeOf(userId: string): Promise<{ code: string; redeemedAt: Date | null } | null>;
@@ -87,7 +88,12 @@ export interface ExpoDeps {
   lamps: { hasLitLamp(userId: string): Promise<boolean> };
   posts: ExpoPosts;
   /** exams + users: the main exam's name for the share text; the display name for Desk. */
-  profile: { mainExamName(userId: string): Promise<string | null>; displayName(userId: string): Promise<string> };
+  profile: {
+    mainExamName(userId: string): Promise<string | null>;
+    /** The main exam code: picks the exam's own challenge set when Desk has filled it. */
+    mainExamCode?(userId: string): Promise<string | null>;
+    displayName(userId: string): Promise<string>;
+  };
   clock: Clock;
   randomInt: (maxExclusive: number) => number;
 }
@@ -128,13 +134,25 @@ export async function stallStats(d: ExpoDeps): Promise<StallStatsDto> {
   };
 }
 
+/** Picture fields only when set: absent keys, never nulls (the contract fields are optional). */
+function pictureOf(x: { imageUrl?: string | undefined; imageAlt?: string | undefined }) {
+  return { ...(x.imageUrl ? { imageUrl: x.imageUrl } : {}), ...(x.imageUrl && x.imageAlt ? { imageAlt: x.imageAlt } : {}) };
+}
+
 export async function startChallenge(d: ExpoDeps, userId: string): Promise<ExpoChallengeDto> {
-  const ids = await d.questions.publishedIdsInSet(EXPO_CONFIG.setName);
+  // The learner's own exam first (release 2.1), when its set can fill a whole challenge; otherwise the general set.
+  const examCode = (await d.profile.mainExamCode?.(userId)) ?? null;
+  const examSet = expoSetFor(examCode);
+  const examIds = examSet ? await d.questions.publishedIdsInSet(examSet) : [];
+  const useExam = examIds.length >= EXPO_CONFIG.questionCount;
+  const ids = useExam ? examIds : await d.questions.publishedIdsInSet(EXPO_CONFIG.setName);
   const picked = shuffle(ids, d.randomInt).slice(0, EXPO_CONFIG.questionCount);
   const byId = new Map((await d.questions.withKeys(picked)).map((q) => [q.question.id, q.question]));
   const questions = picked.flatMap((id) => {
     const q = byId.get(id);
-    return q ? [{ id: q.id, stem: q.stem, options: q.options.map((o) => ({ id: o.id, text: o.text })) }] : [];
+    return q
+      ? [{ id: q.id, stem: q.stem, ...pictureOf(q), options: q.options.map((o) => ({ id: o.id, text: o.text, ...pictureOf(o) })) }]
+      : [];
   });
   if (!questions.length) throw new DomainError("EXPO_CHALLENGE_UNAVAILABLE");
   const now = d.clock.now();
@@ -144,7 +162,7 @@ export async function startChallenge(d: ExpoDeps, userId: string): Promise<ExpoC
     createdAt: now,
     expiresAt: new Date(now.getTime() + EXPO_CONFIG.ttlMs),
   });
-  return { challengeId, questions, secondsPerQuestion: EXPO_CONFIG.secondsPerQuestion };
+  return { challengeId, questions, secondsPerQuestion: EXPO_CONFIG.secondsPerQuestion, ...(useExam && examCode ? { examCode } : {}) };
 }
 
 export async function submitChallenge(
@@ -162,10 +180,12 @@ export async function submitChallenge(
   const keys = new Map((await d.questions.withKeys(c.questionIds)).map((q) => [q.key.questionId, q.key]));
   const graded = gradeExpo(c.questionIds, keys, body.answers);
   const leftApp = body.leftApp ?? 0;
-  if (!(await d.repo.markSubmitted(c.id, now, graded.score, leftApp))) throw new DomainError("EXPO_CHALLENGE_ALREADY_SUBMITTED");
+  const screenCaptures = body.screenCaptures ?? 0;
+  if (!(await d.repo.markSubmitted(c.id, now, graded.score, leftApp, screenCaptures))) throw new DomainError("EXPO_CHALLENGE_ALREADY_SUBMITTED");
   // Stall rules: a clean pass (2026-11-29) is step 1; the code also needs a feed post after it (D-2026-11-30-10).
   // One code per person, ever.
   const passMark = passMarkFor(graded.total);
+  if (screenCaptures > 0) return { ...graded, stickerCode: null, stickerWithheld: "screen_capture", passMark };
   if (leftApp > EXPO_CONFIG.leftAppAllowed) return { ...graded, stickerCode: null, stickerWithheld: "left_app", passMark };
   if (!isCleanPass({ score: graded.score, total: graded.total, leftApp })) {
     return { ...graded, stickerCode: null, stickerWithheld: "low_score", passMark };

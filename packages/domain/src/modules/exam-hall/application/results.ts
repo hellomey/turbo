@@ -1,6 +1,7 @@
 import { DomainError } from "../../../shared/errors.js";
+import { EXAM_HALL_CONFIG } from "../domain/config.js";
 import { isCorrect } from "../domain/scoring.js";
-import type { AttemptRecord } from "../domain/types.js";
+import type { AnswerKey, AttemptRecord, MockRecord, SavedAnswer } from "../domain/types.js";
 import type { ExamHallDeps, MockAttemptListItemDto, MockReportDto } from "./ports.js";
 import { display, finalize, mockOf, ownedAttempt, questionIdsOf, settle, toMarks } from "./shared.js";
 
@@ -21,8 +22,9 @@ export async function getReport(deps: ExamHallDeps, userId: string, attemptId: s
 }
 
 /**
- * The report (§9.9, §13, §19.4 Q38; invariants 13-14): score, sections and mistakes are always shown; free users get
- * `fullReportLocked` (blurred Pro detail). Mistakes link to lamps (topicId). Nothing here changes rings.
+ * The report (§9.9, §13, §19.4 Q38; invariants 13-14). Free: the short report (score, counts, mistakes linked to lamps,
+ * weak topics) with `fullReportLocked`. Pro (release 2.1): plus section-wise results, time per question and the accuracy
+ * trend over recent mocks of the same exam. Nothing here changes rings.
  */
 async function report(deps: ExamHallDeps, attempt: AttemptRecord): Promise<MockReportDto> {
   const result = attempt.result;
@@ -74,7 +76,7 @@ async function report(deps: ExamHallDeps, attempt: AttemptRecord): Promise<MockR
     correct: result.correct,
     wrong: result.wrong,
     unanswered: result.unanswered,
-    sections: result.sections.map((s) => ({
+    sections: (pro ? result.sections : []).map((s) => ({
       code: s.code,
       name: s.name,
       correct: s.correct,
@@ -87,7 +89,39 @@ async function report(deps: ExamHallDeps, attempt: AttemptRecord): Promise<MockR
     weakTopicIds,
     ranked: attempt.ranked,
     fullReportLocked: !pro,
+    analysis: pro ? await analysis(deps, attempt, mock, answers, keys) : null,
   };
+}
+
+function accuracyPercent(correct: number, wrong: number): number {
+  return correct + wrong === 0 ? 0 : Math.round((correct * 100) / (correct + wrong));
+}
+
+async function analysis(
+  deps: ExamHallDeps,
+  attempt: AttemptRecord,
+  mock: MockRecord,
+  answers: SavedAnswer[],
+  keys: Map<string, AnswerKey>,
+): Promise<NonNullable<MockReportDto["analysis"]>> {
+  const byQuestion = new Map(answers.map((a) => [a.questionId, a]));
+  const timePerQuestion = questionIdsOf(mock).map((questionId) => {
+    const a = byQuestion.get(questionId);
+    const key = keys.get(questionId);
+    const answered = !!a && a.chosenOptionIds.length > 0;
+    const outcome: "correct" | "wrong" | "unanswered" = !answered ? "unanswered" : key && isCorrect(a.chosenOptionIds, key.correctOptionIds) ? "correct" : "wrong";
+    return { questionId, seconds: a?.timeSpentSeconds ?? 0, outcome };
+  });
+  const recent = await deps.repo.recentFinished(attempt.userId, mock.examCode, EXAM_HALL_CONFIG.accuracyTrendLength);
+  const accuracyTrend = recent
+    .filter((r) => r.result && r.submittedAt)
+    .reverse()
+    .map((r) => ({
+      attemptId: r.id,
+      submittedAt: (r.submittedAt as Date).toISOString(),
+      accuracyPercent: accuracyPercent(r.result?.correct ?? 0, r.result?.wrong ?? 0),
+    }));
+  return { timePerQuestion, accuracyTrend };
 }
 
 /** GET /v1/me/mock-attempts: newest first, cursor paged. */

@@ -22,7 +22,7 @@ class ExamStructure {
 
   String examCode;
 
-  ExamStructureFamily family;
+  ExamStructureFamily? family;
 
   List<ExamStage> stages;
 
@@ -76,7 +76,6 @@ class ExamStructure {
           assert(json.containsKey(key), 'Required key "ExamStructure[$key]" is missing from JSON.');
         });
         assert(json[r'examCode'] != null, 'Required key "ExamStructure[examCode]" has a null value in JSON.');
-        assert(json[r'family'] != null, 'Required key "ExamStructure[family]" has a null value in JSON.');
         assert(json[r'stages'] != null, 'Required key "ExamStructure[stages]" has a null value in JSON.');
         assert(json[r'attemptCycles'] != null, 'Required key "ExamStructure[attemptCycles]" has a null value in JSON.');
         assert(json[r'disclaimer'] != null, 'Required key "ExamStructure[disclaimer]" has a null value in JSON.');
@@ -85,7 +84,7 @@ class ExamStructure {
 
       return ExamStructure(
         examCode: mapValueOfType<String>(json, r'examCode')!,
-        family: ExamStructureFamily.fromJson(json[r'family'])!,
+        family: ExamStructureFamily.fromJson(json[r'family']),
         stages: ExamStage.listFromJson(json[r'stages']),
         attemptCycles: ExamAttemptCycle.listFromJson(json[r'attemptCycles']),
         disclaimer: mapValueOfType<String>(json, r'disclaimer')!,

@@ -22,7 +22,7 @@ class ModDecided {
 
   String status;
 
-  ModDecidedSanction sanction;
+  ModDecidedSanction? sanction;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is ModDecided &&
@@ -65,14 +65,13 @@ class ModDecided {
         });
         assert(json[r'id'] != null, 'Required key "ModDecided[id]" has a null value in JSON.');
         assert(json[r'status'] != null, 'Required key "ModDecided[status]" has a null value in JSON.');
-        assert(json[r'sanction'] != null, 'Required key "ModDecided[sanction]" has a null value in JSON.');
         return true;
       }());
 
       return ModDecided(
         id: mapValueOfType<String>(json, r'id')!,
         status: mapValueOfType<String>(json, r'status')!,
-        sanction: ModDecidedSanction.fromJson(json[r'sanction'])!,
+        sanction: ModDecidedSanction.fromJson(json[r'sanction']),
       );
     }
     return null;

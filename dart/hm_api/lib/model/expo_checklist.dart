@@ -23,9 +23,9 @@ class ExpoChecklist {
 
   List<ExpoChecklistStep> steps;
 
-  ExpoChecklistChallenge challenge;
+  ExpoChecklistChallenge? challenge;
 
-  ExpoChecklistPost post;
+  ExpoChecklistPost? post;
 
   String? shareText;
 
@@ -90,16 +90,14 @@ class ExpoChecklist {
           assert(json.containsKey(key), 'Required key "ExpoChecklist[$key]" is missing from JSON.');
         });
         assert(json[r'steps'] != null, 'Required key "ExpoChecklist[steps]" has a null value in JSON.');
-        assert(json[r'challenge'] != null, 'Required key "ExpoChecklist[challenge]" has a null value in JSON.');
-        assert(json[r'post'] != null, 'Required key "ExpoChecklist[post]" has a null value in JSON.');
         assert(json[r'redeemed'] != null, 'Required key "ExpoChecklist[redeemed]" has a null value in JSON.');
         return true;
       }());
 
       return ExpoChecklist(
         steps: ExpoChecklistStep.listFromJson(json[r'steps']),
-        challenge: ExpoChecklistChallenge.fromJson(json[r'challenge'])!,
-        post: ExpoChecklistPost.fromJson(json[r'post'])!,
+        challenge: ExpoChecklistChallenge.fromJson(json[r'challenge']),
+        post: ExpoChecklistPost.fromJson(json[r'post']),
         shareText: mapValueOfType<String>(json, r'shareText'),
         stickerCode: mapValueOfType<String>(json, r'stickerCode'),
         redeemed: mapValueOfType<bool>(json, r'redeemed')!,

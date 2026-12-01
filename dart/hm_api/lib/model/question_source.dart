@@ -22,7 +22,7 @@ class QuestionSource {
 
   String? url;
 
-  QuestionSourcePyq pyq;
+  QuestionSourcePyq? pyq;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is QuestionSource &&
@@ -68,14 +68,13 @@ class QuestionSource {
           assert(json.containsKey(key), 'Required key "QuestionSource[$key]" is missing from JSON.');
         });
         assert(json[r'citation'] != null, 'Required key "QuestionSource[citation]" has a null value in JSON.');
-        assert(json[r'pyq'] != null, 'Required key "QuestionSource[pyq]" has a null value in JSON.');
         return true;
       }());
 
       return QuestionSource(
         citation: mapValueOfType<String>(json, r'citation')!,
         url: mapValueOfType<String>(json, r'url'),
-        pyq: QuestionSourcePyq.fromJson(json[r'pyq'])!,
+        pyq: QuestionSourcePyq.fromJson(json[r'pyq']),
       );
     }
     return null;

@@ -58,7 +58,7 @@ class FeedPost {
 
   DateTime createdAt;
 
-  FeedPostRepostOf repostOf;
+  FeedPostRepostOf? repostOf;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is FeedPost &&
@@ -155,7 +155,6 @@ class FeedPost {
         assert(json[r'repostedByMe'] != null, 'Required key "FeedPost[repostedByMe]" has a null value in JSON.');
         assert(json[r'isMine'] != null, 'Required key "FeedPost[isMine]" has a null value in JSON.');
         assert(json[r'createdAt'] != null, 'Required key "FeedPost[createdAt]" has a null value in JSON.');
-        assert(json[r'repostOf'] != null, 'Required key "FeedPost[repostOf]" has a null value in JSON.');
         return true;
       }());
 
@@ -174,7 +173,7 @@ class FeedPost {
         repostedByMe: mapValueOfType<bool>(json, r'repostedByMe')!,
         isMine: mapValueOfType<bool>(json, r'isMine')!,
         createdAt: mapDateTime(json, r'createdAt', r'')!,
-        repostOf: FeedPostRepostOf.fromJson(json[r'repostOf'])!,
+        repostOf: FeedPostRepostOf.fromJson(json[r'repostOf']),
       );
     }
     return null;

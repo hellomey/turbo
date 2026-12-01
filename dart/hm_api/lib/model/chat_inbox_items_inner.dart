@@ -28,7 +28,7 @@ class ChatInboxItemsInner {
 
   int unread;
 
-  ChatInboxItemsInnerLast last;
+  ChatInboxItemsInnerLast? last;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is ChatInboxItemsInner &&
@@ -79,7 +79,6 @@ class ChatInboxItemsInner {
         assert(json[r'name'] != null, 'Required key "ChatInboxItemsInner[name]" has a null value in JSON.');
         assert(json[r'examCode'] != null, 'Required key "ChatInboxItemsInner[examCode]" has a null value in JSON.');
         assert(json[r'unread'] != null, 'Required key "ChatInboxItemsInner[unread]" has a null value in JSON.');
-        assert(json[r'last'] != null, 'Required key "ChatInboxItemsInner[last]" has a null value in JSON.');
         return true;
       }());
 
@@ -88,7 +87,7 @@ class ChatInboxItemsInner {
         name: mapValueOfType<String>(json, r'name')!,
         examCode: mapValueOfType<String>(json, r'examCode')!,
         unread: mapValueOfType<int>(json, r'unread')!,
-        last: ChatInboxItemsInnerLast.fromJson(json[r'last'])!,
+        last: ChatInboxItemsInnerLast.fromJson(json[r'last']),
       );
     }
     return null;
