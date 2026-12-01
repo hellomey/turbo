@@ -19192,20 +19192,7 @@
                 },
                 "props": {
                   "type": "object",
-                  "additionalProperties": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "maxLength": 64
-                      },
-                      {
-                        "type": "number"
-                      },
-                      {
-                        "type": "boolean"
-                      }
-                    ]
-                  }
+                  "additionalProperties": {}
                 }
               },
               "required": [

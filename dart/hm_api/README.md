@@ -587,7 +587,6 @@ Class | Method | HTTP request | Description
  - [AnalyticsEventsAck](doc//AnalyticsEventsAck.md)
  - [AnalyticsEventsBody](doc//AnalyticsEventsBody.md)
  - [AnalyticsEventsBodyEventsInner](doc//AnalyticsEventsBodyEventsInner.md)
- - [AnalyticsEventsBodyEventsInnerPropsValue](doc//AnalyticsEventsBodyEventsInnerPropsValue.md)
  - [AnswerInput](doc//AnswerInput.md)
  - [AppVersion](doc//AppVersion.md)
  - [AppealBody](doc//AppealBody.md)

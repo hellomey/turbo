@@ -19,7 +19,6 @@ doc/AnalyticsConsent.md
 doc/AnalyticsEventsAck.md
 doc/AnalyticsEventsBody.md
 doc/AnalyticsEventsBodyEventsInner.md
-doc/AnalyticsEventsBodyEventsInnerPropsValue.md
 doc/AnswerInput.md
 doc/AppVersion.md
 doc/AppealBody.md
@@ -790,7 +789,6 @@ lib/model/analytics_consent.dart
 lib/model/analytics_events_ack.dart
 lib/model/analytics_events_body.dart
 lib/model/analytics_events_body_events_inner.dart
-lib/model/analytics_events_body_events_inner_props_value.dart
 lib/model/answer_input.dart
 lib/model/app_version.dart
 lib/model/appeal_body.dart
@@ -1480,7 +1478,6 @@ test/alert_settings_test.dart
 test/analytics_api_test.dart
 test/analytics_consent_test.dart
 test/analytics_events_ack_test.dart
-test/analytics_events_body_events_inner_props_value_test.dart
 test/analytics_events_body_events_inner_test.dart
 test/analytics_events_body_test.dart
 test/answer_input_test.dart

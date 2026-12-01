@@ -67,7 +67,8 @@ export const SurpriseOdds = z
 export const AnalyticsEventIn = z.object({
   name: z.string().min(1).max(40),
   at: z.iso.datetime(),
-  props: z.record(z.string().max(32), z.union([z.string().max(64), z.number(), z.boolean()])).optional(),
+  /** Short codes: string (max 64), number or boolean values. Anything else is dropped on the server. */
+  props: z.record(z.string().max(32), z.unknown()).optional(),
 });
 
 export const AnalyticsEventsBody = z.object({ events: z.array(AnalyticsEventIn).min(1).max(50) }).openapi("AnalyticsEventsBody");

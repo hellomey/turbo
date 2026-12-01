@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **name** | **String** |  | 
 **at** | [**DateTime**](DateTime.md) |  | 
-**props** | [**Map<String, AnalyticsEventsBodyEventsInnerPropsValue>**](AnalyticsEventsBodyEventsInnerPropsValue.md) |  | [optional] [default to const {}]
+**props** | [**Map<String, Object>**](Object.md) |  | [optional] [default to const {}]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

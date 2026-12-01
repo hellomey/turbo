@@ -80,7 +80,6 @@ part 'model/analytics_consent.dart';
 part 'model/analytics_events_ack.dart';
 part 'model/analytics_events_body.dart';
 part 'model/analytics_events_body_events_inner.dart';
-part 'model/analytics_events_body_events_inner_props_value.dart';
 part 'model/answer_input.dart';
 part 'model/app_version.dart';
 part 'model/appeal_body.dart';

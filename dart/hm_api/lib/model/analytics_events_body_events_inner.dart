@@ -22,7 +22,7 @@ class AnalyticsEventsBodyEventsInner {
 
   DateTime at;
 
-  Map<String, AnalyticsEventsBodyEventsInnerPropsValue> props;
+  Map<String, Object> props;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is AnalyticsEventsBodyEventsInner &&
@@ -71,7 +71,7 @@ class AnalyticsEventsBodyEventsInner {
       return AnalyticsEventsBodyEventsInner(
         name: mapValueOfType<String>(json, r'name')!,
         at: mapDateTime(json, r'at', r'')!,
-        props: AnalyticsEventsBodyEventsInnerPropsValue.mapFromJson(json[r'props']),
+        props: mapCastOfType<String, Object>(json, r'props') ?? const {},
       );
     }
     return null;

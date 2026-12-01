@@ -210,8 +210,6 @@ class ApiClient {
           return AnalyticsEventsBody.fromJson(value);
         case 'AnalyticsEventsBodyEventsInner':
           return AnalyticsEventsBodyEventsInner.fromJson(value);
-        case 'AnalyticsEventsBodyEventsInnerPropsValue':
-          return AnalyticsEventsBodyEventsInnerPropsValue.fromJson(value);
         case 'AnswerInput':
           return AnswerInput.fromJson(value);
         case 'AppVersion':
