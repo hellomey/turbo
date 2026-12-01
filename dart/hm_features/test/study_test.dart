@@ -204,13 +204,34 @@ void main() {
   });
 
   group('Profile (§10.5, §38)', () {
-    testWidgets('shows the user, toggles Calm Mode, logs out', (tester) async {
+    testWidgets('shows the user and opens Settings; no controls on Profile', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(800, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final h = Harness();
+      var opened = 0;
+      await tester.pumpWidget(
+        h.app(Scaffold(body: ProfileTab(onOpenSettings: () => opened++))),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('priya@example.com'), findsOneWidget);
+      expect(find.byKey(const Key('calm-mode')), findsNothing);
+      expect(find.byKey(const Key('delete-account')), findsNothing);
+      await tester.tap(find.byKey(const Key('profile-settings')));
+      expect(opened, 1);
+    });
+
+    testWidgets('Settings toggles Calm Mode, logs out of all devices', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = Harness();
       h.container.read(sessionProvider.notifier).markSignedIn();
-      await tester.pumpWidget(h.app(const Scaffold(body: ProfileTab())));
+      await tester.pumpWidget(h.app(const SettingsScreen()));
       await tester.pumpAndSettle();
 
       expect(find.text('priya@example.com'), findsOneWidget);
@@ -246,6 +267,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Guest'), findsOneWidget);
       expect(find.byKey(const Key('profile-save-progress')), findsOneWidget);
+      await tester.pumpWidget(h.app(const SettingsScreen()));
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('delete-account')), findsNothing);
     });
 

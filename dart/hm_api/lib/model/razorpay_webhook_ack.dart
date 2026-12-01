@@ -19,20 +19,20 @@ class RazorpayWebhookAck {
   bool ok;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is RazorpayWebhookAck &&
-    other.ok == ok;
+  bool operator ==(Object other) =>
+      identical(this, other) || other is RazorpayWebhookAck && other.ok == ok;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (ok.hashCode);
+      // ignore: unnecessary_parenthesis
+      (ok.hashCode);
 
   @override
   String toString() => 'RazorpayWebhookAck[ok=$ok]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'ok'] = this.ok;
+    json[r'ok'] = this.ok;
     return json;
   }
 
@@ -49,9 +49,11 @@ class RazorpayWebhookAck {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "RazorpayWebhookAck[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "RazorpayWebhookAck[$key]" is missing from JSON.');
         });
-        assert(json[r'ok'] != null, 'Required key "RazorpayWebhookAck[ok]" has a null value in JSON.');
+        assert(json[r'ok'] != null,
+            'Required key "RazorpayWebhookAck[ok]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +64,10 @@ class RazorpayWebhookAck {
     return null;
   }
 
-  static List<RazorpayWebhookAck> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<RazorpayWebhookAck> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <RazorpayWebhookAck>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +95,19 @@ class RazorpayWebhookAck {
   }
 
   // maps a json object with a list of RazorpayWebhookAck-objects as value to a dart map
-  static Map<String, List<RazorpayWebhookAck>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<RazorpayWebhookAck>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<RazorpayWebhookAck>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RazorpayWebhookAck.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = RazorpayWebhookAck.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +118,3 @@ class RazorpayWebhookAck {
     'ok',
   };
 }
-

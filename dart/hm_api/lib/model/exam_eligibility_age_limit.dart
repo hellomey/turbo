@@ -25,30 +25,31 @@ class ExamEligibilityAgeLimit {
   DateTime asOf;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ExamEligibilityAgeLimit &&
-    other.min == min &&
-    other.max == max &&
-    other.asOf == asOf;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExamEligibilityAgeLimit &&
+          other.min == min &&
+          other.max == max &&
+          other.asOf == asOf;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (min.hashCode) +
-    (max == null ? 0 : max!.hashCode) +
-    (asOf.hashCode);
+      // ignore: unnecessary_parenthesis
+      (min.hashCode) + (max == null ? 0 : max!.hashCode) + (asOf.hashCode);
 
   @override
-  String toString() => 'ExamEligibilityAgeLimit[min=$min, max=$max, asOf=$asOf]';
+  String toString() =>
+      'ExamEligibilityAgeLimit[min=$min, max=$max, asOf=$asOf]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'min'] = this.min;
+    json[r'min'] = this.min;
     if (this.max != null) {
       json[r'max'] = this.max;
     } else {
       json[r'max'] = null;
     }
-      json[r'asOf'] = _dateFormatter.format(this.asOf.toUtc());
+    json[r'asOf'] = _dateFormatter.format(this.asOf.toUtc());
     return json;
   }
 
@@ -65,10 +66,13 @@ class ExamEligibilityAgeLimit {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ExamEligibilityAgeLimit[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ExamEligibilityAgeLimit[$key]" is missing from JSON.');
         });
-        assert(json[r'min'] != null, 'Required key "ExamEligibilityAgeLimit[min]" has a null value in JSON.');
-        assert(json[r'asOf'] != null, 'Required key "ExamEligibilityAgeLimit[asOf]" has a null value in JSON.');
+        assert(json[r'min'] != null,
+            'Required key "ExamEligibilityAgeLimit[min]" has a null value in JSON.');
+        assert(json[r'asOf'] != null,
+            'Required key "ExamEligibilityAgeLimit[asOf]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,7 +85,10 @@ class ExamEligibilityAgeLimit {
     return null;
   }
 
-  static List<ExamEligibilityAgeLimit> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExamEligibilityAgeLimit> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExamEligibilityAgeLimit>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -109,13 +116,19 @@ class ExamEligibilityAgeLimit {
   }
 
   // maps a json object with a list of ExamEligibilityAgeLimit-objects as value to a dart map
-  static Map<String, List<ExamEligibilityAgeLimit>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ExamEligibilityAgeLimit>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ExamEligibilityAgeLimit>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExamEligibilityAgeLimit.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ExamEligibilityAgeLimit.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -128,4 +141,3 @@ class ExamEligibilityAgeLimit {
     'asOf',
   };
 }
-

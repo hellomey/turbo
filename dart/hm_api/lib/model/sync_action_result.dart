@@ -25,25 +25,28 @@ class SyncActionResult {
   String? errorCode;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SyncActionResult &&
-    other.clientActionId == clientActionId &&
-    other.status == status &&
-    other.errorCode == errorCode;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SyncActionResult &&
+          other.clientActionId == clientActionId &&
+          other.status == status &&
+          other.errorCode == errorCode;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (clientActionId.hashCode) +
-    (status.hashCode) +
-    (errorCode == null ? 0 : errorCode!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (clientActionId.hashCode) +
+      (status.hashCode) +
+      (errorCode == null ? 0 : errorCode!.hashCode);
 
   @override
-  String toString() => 'SyncActionResult[clientActionId=$clientActionId, status=$status, errorCode=$errorCode]';
+  String toString() =>
+      'SyncActionResult[clientActionId=$clientActionId, status=$status, errorCode=$errorCode]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'clientActionId'] = this.clientActionId;
-      json[r'status'] = this.status;
+    json[r'clientActionId'] = this.clientActionId;
+    json[r'status'] = this.status;
     if (this.errorCode != null) {
       json[r'errorCode'] = this.errorCode;
     } else {
@@ -65,10 +68,13 @@ class SyncActionResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SyncActionResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SyncActionResult[$key]" is missing from JSON.');
         });
-        assert(json[r'clientActionId'] != null, 'Required key "SyncActionResult[clientActionId]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "SyncActionResult[status]" has a null value in JSON.');
+        assert(json[r'clientActionId'] != null,
+            'Required key "SyncActionResult[clientActionId]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "SyncActionResult[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,7 +87,10 @@ class SyncActionResult {
     return null;
   }
 
-  static List<SyncActionResult> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SyncActionResult> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SyncActionResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -109,13 +118,19 @@ class SyncActionResult {
   }
 
   // maps a json object with a list of SyncActionResult-objects as value to a dart map
-  static Map<String, List<SyncActionResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SyncActionResult>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SyncActionResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SyncActionResult.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SyncActionResult.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -128,7 +143,6 @@ class SyncActionResult {
     'errorCode',
   };
 }
-
 
 class SyncActionResultStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -155,9 +169,13 @@ class SyncActionResultStatusEnum {
     rejected,
   ];
 
-  static SyncActionResultStatusEnum? fromJson(dynamic value) => SyncActionResultStatusEnumTypeTransformer().decode(value);
+  static SyncActionResultStatusEnum? fromJson(dynamic value) =>
+      SyncActionResultStatusEnumTypeTransformer().decode(value);
 
-  static List<SyncActionResultStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SyncActionResultStatusEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SyncActionResultStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -174,7 +192,8 @@ class SyncActionResultStatusEnum {
 /// Transformation class that can [encode] an instance of [SyncActionResultStatusEnum] to String,
 /// and [decode] dynamic data back to [SyncActionResultStatusEnum].
 class SyncActionResultStatusEnumTypeTransformer {
-  factory SyncActionResultStatusEnumTypeTransformer() => _instance ??= const SyncActionResultStatusEnumTypeTransformer._();
+  factory SyncActionResultStatusEnumTypeTransformer() =>
+      _instance ??= const SyncActionResultStatusEnumTypeTransformer._();
 
   const SyncActionResultStatusEnumTypeTransformer._();
 
@@ -191,10 +210,14 @@ class SyncActionResultStatusEnumTypeTransformer {
   SyncActionResultStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'accepted': return SyncActionResultStatusEnum.accepted;
-        case r'duplicate': return SyncActionResultStatusEnum.duplicate;
-        case r'study_log_only': return SyncActionResultStatusEnum.studyLogOnly;
-        case r'rejected': return SyncActionResultStatusEnum.rejected;
+        case r'accepted':
+          return SyncActionResultStatusEnum.accepted;
+        case r'duplicate':
+          return SyncActionResultStatusEnum.duplicate;
+        case r'study_log_only':
+          return SyncActionResultStatusEnum.studyLogOnly;
+        case r'rejected':
+          return SyncActionResultStatusEnum.rejected;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -207,5 +230,3 @@ class SyncActionResultStatusEnumTypeTransformer {
   /// Singleton [SyncActionResultStatusEnumTypeTransformer] instance.
   static SyncActionResultStatusEnumTypeTransformer? _instance;
 }
-
-

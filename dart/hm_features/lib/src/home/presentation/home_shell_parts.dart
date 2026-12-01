@@ -52,6 +52,8 @@ class HomeTopBar extends ConsumerWidget {
               onTap: onOpenSheet,
               child: HmAvatar(
                 id: ref.watch(_avatarOf(me)),
+                seed: me?.avatarSeed,
+                style: me?.avatarStyle,
                 name: me?.nickname ?? '',
                 size: 40,
                 ring: false,
@@ -206,7 +208,13 @@ class ProfileSideSheet extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        HmAvatar(id: me?.avatarId, name: name, size: 64),
+                        HmAvatar(
+                          id: me?.avatarId,
+                          seed: me?.avatarSeed,
+                          style: me?.avatarStyle,
+                          name: name,
+                          size: 64,
+                        ),
                         const Spacer(),
                         if (isPro)
                           const HmTag(

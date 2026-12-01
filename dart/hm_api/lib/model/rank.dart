@@ -42,46 +42,49 @@ class Rank {
   String note;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is Rank &&
-    other.level == level &&
-    other.title == title &&
-    other.familyCode == familyCode &&
-    other.xp == xp &&
-    other.xpForThisLevel == xpForThisLevel &&
-    other.xpForNextLevel == xpForNextLevel &&
-    other.note == note;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Rank &&
+          other.level == level &&
+          other.title == title &&
+          other.familyCode == familyCode &&
+          other.xp == xp &&
+          other.xpForThisLevel == xpForThisLevel &&
+          other.xpForNextLevel == xpForNextLevel &&
+          other.note == note;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (level.hashCode) +
-    (title.hashCode) +
-    (familyCode == null ? 0 : familyCode!.hashCode) +
-    (xp.hashCode) +
-    (xpForThisLevel.hashCode) +
-    (xpForNextLevel == null ? 0 : xpForNextLevel!.hashCode) +
-    (note.hashCode);
+      // ignore: unnecessary_parenthesis
+      (level.hashCode) +
+      (title.hashCode) +
+      (familyCode == null ? 0 : familyCode!.hashCode) +
+      (xp.hashCode) +
+      (xpForThisLevel.hashCode) +
+      (xpForNextLevel == null ? 0 : xpForNextLevel!.hashCode) +
+      (note.hashCode);
 
   @override
-  String toString() => 'Rank[level=$level, title=$title, familyCode=$familyCode, xp=$xp, xpForThisLevel=$xpForThisLevel, xpForNextLevel=$xpForNextLevel, note=$note]';
+  String toString() =>
+      'Rank[level=$level, title=$title, familyCode=$familyCode, xp=$xp, xpForThisLevel=$xpForThisLevel, xpForNextLevel=$xpForNextLevel, note=$note]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'level'] = this.level;
-      json[r'title'] = this.title;
+    json[r'level'] = this.level;
+    json[r'title'] = this.title;
     if (this.familyCode != null) {
       json[r'familyCode'] = this.familyCode;
     } else {
       json[r'familyCode'] = null;
     }
-      json[r'xp'] = this.xp;
-      json[r'xpForThisLevel'] = this.xpForThisLevel;
+    json[r'xp'] = this.xp;
+    json[r'xpForThisLevel'] = this.xpForThisLevel;
     if (this.xpForNextLevel != null) {
       json[r'xpForNextLevel'] = this.xpForNextLevel;
     } else {
       json[r'xpForNextLevel'] = null;
     }
-      json[r'note'] = this.note;
+    json[r'note'] = this.note;
     return json;
   }
 
@@ -98,13 +101,19 @@ class Rank {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "Rank[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "Rank[$key]" is missing from JSON.');
         });
-        assert(json[r'level'] != null, 'Required key "Rank[level]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "Rank[title]" has a null value in JSON.');
-        assert(json[r'xp'] != null, 'Required key "Rank[xp]" has a null value in JSON.');
-        assert(json[r'xpForThisLevel'] != null, 'Required key "Rank[xpForThisLevel]" has a null value in JSON.');
-        assert(json[r'note'] != null, 'Required key "Rank[note]" has a null value in JSON.');
+        assert(json[r'level'] != null,
+            'Required key "Rank[level]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "Rank[title]" has a null value in JSON.');
+        assert(json[r'xp'] != null,
+            'Required key "Rank[xp]" has a null value in JSON.');
+        assert(json[r'xpForThisLevel'] != null,
+            'Required key "Rank[xpForThisLevel]" has a null value in JSON.');
+        assert(json[r'note'] != null,
+            'Required key "Rank[note]" has a null value in JSON.');
         return true;
       }());
 
@@ -121,7 +130,10 @@ class Rank {
     return null;
   }
 
-  static List<Rank> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<Rank> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <Rank>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -149,13 +161,19 @@ class Rank {
   }
 
   // maps a json object with a list of Rank-objects as value to a dart map
-  static Map<String, List<Rank>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<Rank>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<Rank>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = Rank.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = Rank.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -172,4 +190,3 @@ class Rank {
     'note',
   };
 }
-

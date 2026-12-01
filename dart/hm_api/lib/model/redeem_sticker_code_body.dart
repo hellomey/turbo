@@ -19,20 +19,21 @@ class RedeemStickerCodeBody {
   String code;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is RedeemStickerCodeBody &&
-    other.code == code;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RedeemStickerCodeBody && other.code == code;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (code.hashCode);
+      // ignore: unnecessary_parenthesis
+      (code.hashCode);
 
   @override
   String toString() => 'RedeemStickerCodeBody[code=$code]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'code'] = this.code;
+    json[r'code'] = this.code;
     return json;
   }
 
@@ -49,9 +50,11 @@ class RedeemStickerCodeBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "RedeemStickerCodeBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "RedeemStickerCodeBody[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null, 'Required key "RedeemStickerCodeBody[code]" has a null value in JSON.');
+        assert(json[r'code'] != null,
+            'Required key "RedeemStickerCodeBody[code]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class RedeemStickerCodeBody {
     return null;
   }
 
-  static List<RedeemStickerCodeBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<RedeemStickerCodeBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <RedeemStickerCodeBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class RedeemStickerCodeBody {
   }
 
   // maps a json object with a list of RedeemStickerCodeBody-objects as value to a dart map
-  static Map<String, List<RedeemStickerCodeBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<RedeemStickerCodeBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<RedeemStickerCodeBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RedeemStickerCodeBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = RedeemStickerCodeBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class RedeemStickerCodeBody {
     'code',
   };
 }
-

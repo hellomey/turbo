@@ -58,47 +58,50 @@ class Ticket {
   String? userName;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is Ticket &&
-    other.id == id &&
-    other.number == number &&
-    other.subject == subject &&
-    other.category == category &&
-    other.priority == priority &&
-    other.status == status &&
-    other.assigneeId == assigneeId &&
-    other.firstReplyAt == firstReplyAt &&
-    other.solvedAt == solvedAt &&
-    other.createdAt == createdAt &&
-    other.updatedAt == updatedAt &&
-    other.userName == userName;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Ticket &&
+          other.id == id &&
+          other.number == number &&
+          other.subject == subject &&
+          other.category == category &&
+          other.priority == priority &&
+          other.status == status &&
+          other.assigneeId == assigneeId &&
+          other.firstReplyAt == firstReplyAt &&
+          other.solvedAt == solvedAt &&
+          other.createdAt == createdAt &&
+          other.updatedAt == updatedAt &&
+          other.userName == userName;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (number.hashCode) +
-    (subject.hashCode) +
-    (category.hashCode) +
-    (priority.hashCode) +
-    (status.hashCode) +
-    (assigneeId == null ? 0 : assigneeId!.hashCode) +
-    (firstReplyAt == null ? 0 : firstReplyAt!.hashCode) +
-    (solvedAt == null ? 0 : solvedAt!.hashCode) +
-    (createdAt.hashCode) +
-    (updatedAt.hashCode) +
-    (userName == null ? 0 : userName!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (number.hashCode) +
+      (subject.hashCode) +
+      (category.hashCode) +
+      (priority.hashCode) +
+      (status.hashCode) +
+      (assigneeId == null ? 0 : assigneeId!.hashCode) +
+      (firstReplyAt == null ? 0 : firstReplyAt!.hashCode) +
+      (solvedAt == null ? 0 : solvedAt!.hashCode) +
+      (createdAt.hashCode) +
+      (updatedAt.hashCode) +
+      (userName == null ? 0 : userName!.hashCode);
 
   @override
-  String toString() => 'Ticket[id=$id, number=$number, subject=$subject, category=$category, priority=$priority, status=$status, assigneeId=$assigneeId, firstReplyAt=$firstReplyAt, solvedAt=$solvedAt, createdAt=$createdAt, updatedAt=$updatedAt, userName=$userName]';
+  String toString() =>
+      'Ticket[id=$id, number=$number, subject=$subject, category=$category, priority=$priority, status=$status, assigneeId=$assigneeId, firstReplyAt=$firstReplyAt, solvedAt=$solvedAt, createdAt=$createdAt, updatedAt=$updatedAt, userName=$userName]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'number'] = this.number;
-      json[r'subject'] = this.subject;
-      json[r'category'] = this.category;
-      json[r'priority'] = this.priority;
-      json[r'status'] = this.status;
+    json[r'id'] = this.id;
+    json[r'number'] = this.number;
+    json[r'subject'] = this.subject;
+    json[r'category'] = this.category;
+    json[r'priority'] = this.priority;
+    json[r'status'] = this.status;
     if (this.assigneeId != null) {
       json[r'assigneeId'] = this.assigneeId;
     } else {
@@ -114,8 +117,8 @@ class Ticket {
     } else {
       json[r'solvedAt'] = null;
     }
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
-      json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
     if (this.userName != null) {
       json[r'userName'] = this.userName;
     } else {
@@ -137,16 +140,25 @@ class Ticket {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "Ticket[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "Ticket[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "Ticket[id]" has a null value in JSON.');
-        assert(json[r'number'] != null, 'Required key "Ticket[number]" has a null value in JSON.');
-        assert(json[r'subject'] != null, 'Required key "Ticket[subject]" has a null value in JSON.');
-        assert(json[r'category'] != null, 'Required key "Ticket[category]" has a null value in JSON.');
-        assert(json[r'priority'] != null, 'Required key "Ticket[priority]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "Ticket[status]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "Ticket[createdAt]" has a null value in JSON.');
-        assert(json[r'updatedAt'] != null, 'Required key "Ticket[updatedAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "Ticket[id]" has a null value in JSON.');
+        assert(json[r'number'] != null,
+            'Required key "Ticket[number]" has a null value in JSON.');
+        assert(json[r'subject'] != null,
+            'Required key "Ticket[subject]" has a null value in JSON.');
+        assert(json[r'category'] != null,
+            'Required key "Ticket[category]" has a null value in JSON.');
+        assert(json[r'priority'] != null,
+            'Required key "Ticket[priority]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "Ticket[status]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "Ticket[createdAt]" has a null value in JSON.');
+        assert(json[r'updatedAt'] != null,
+            'Required key "Ticket[updatedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -168,7 +180,10 @@ class Ticket {
     return null;
   }
 
-  static List<Ticket> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<Ticket> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <Ticket>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -196,13 +211,19 @@ class Ticket {
   }
 
   // maps a json object with a list of Ticket-objects as value to a dart map
-  static Map<String, List<Ticket>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<Ticket>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<Ticket>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = Ticket.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = Ticket.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -223,4 +244,3 @@ class Ticket {
     'updatedAt',
   };
 }
-

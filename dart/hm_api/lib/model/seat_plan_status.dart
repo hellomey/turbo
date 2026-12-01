@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class SeatPlanStatus {
   /// Instantiate a new enum with the provided [value].
   const SeatPlanStatus._(this.value);
@@ -34,9 +33,13 @@ class SeatPlanStatus {
     cancelled,
   ];
 
-  static SeatPlanStatus? fromJson(dynamic value) => SeatPlanStatusTypeTransformer().decode(value);
+  static SeatPlanStatus? fromJson(dynamic value) =>
+      SeatPlanStatusTypeTransformer().decode(value);
 
-  static List<SeatPlanStatus> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SeatPlanStatus> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SeatPlanStatus>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -53,7 +56,8 @@ class SeatPlanStatus {
 /// Transformation class that can [encode] an instance of [SeatPlanStatus] to String,
 /// and [decode] dynamic data back to [SeatPlanStatus].
 class SeatPlanStatusTypeTransformer {
-  factory SeatPlanStatusTypeTransformer() => _instance ??= const SeatPlanStatusTypeTransformer._();
+  factory SeatPlanStatusTypeTransformer() =>
+      _instance ??= const SeatPlanStatusTypeTransformer._();
 
   const SeatPlanStatusTypeTransformer._();
 
@@ -70,9 +74,12 @@ class SeatPlanStatusTypeTransformer {
   SeatPlanStatus? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'pending': return SeatPlanStatus.pending;
-        case r'active': return SeatPlanStatus.active;
-        case r'cancelled': return SeatPlanStatus.cancelled;
+        case r'pending':
+          return SeatPlanStatus.pending;
+        case r'active':
+          return SeatPlanStatus.active;
+        case r'cancelled':
+          return SeatPlanStatus.cancelled;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -85,4 +92,3 @@ class SeatPlanStatusTypeTransformer {
   /// Singleton [SeatPlanStatusTypeTransformer] instance.
   static SeatPlanStatusTypeTransformer? _instance;
 }
-

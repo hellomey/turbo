@@ -25,26 +25,27 @@ class PyqFacets {
   List<PyqFacetsSubjectsInner> subjects;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PyqFacets &&
-    other.examCode == examCode &&
-    _deepEquality.equals(other.years, years) &&
-    _deepEquality.equals(other.subjects, subjects);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PyqFacets &&
+          other.examCode == examCode &&
+          _deepEquality.equals(other.years, years) &&
+          _deepEquality.equals(other.subjects, subjects);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (examCode.hashCode) +
-    (years.hashCode) +
-    (subjects.hashCode);
+      // ignore: unnecessary_parenthesis
+      (examCode.hashCode) + (years.hashCode) + (subjects.hashCode);
 
   @override
-  String toString() => 'PyqFacets[examCode=$examCode, years=$years, subjects=$subjects]';
+  String toString() =>
+      'PyqFacets[examCode=$examCode, years=$years, subjects=$subjects]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'examCode'] = this.examCode;
-      json[r'years'] = this.years;
-      json[r'subjects'] = this.subjects;
+    json[r'examCode'] = this.examCode;
+    json[r'years'] = this.years;
+    json[r'subjects'] = this.subjects;
     return json;
   }
 
@@ -61,11 +62,15 @@ class PyqFacets {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PyqFacets[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PyqFacets[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null, 'Required key "PyqFacets[examCode]" has a null value in JSON.');
-        assert(json[r'years'] != null, 'Required key "PyqFacets[years]" has a null value in JSON.');
-        assert(json[r'subjects'] != null, 'Required key "PyqFacets[subjects]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "PyqFacets[examCode]" has a null value in JSON.');
+        assert(json[r'years'] != null,
+            'Required key "PyqFacets[years]" has a null value in JSON.');
+        assert(json[r'subjects'] != null,
+            'Required key "PyqFacets[subjects]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +83,10 @@ class PyqFacets {
     return null;
   }
 
-  static List<PyqFacets> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PyqFacets> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PyqFacets>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +114,19 @@ class PyqFacets {
   }
 
   // maps a json object with a list of PyqFacets-objects as value to a dart map
-  static Map<String, List<PyqFacets>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PyqFacets>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PyqFacets>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PyqFacets.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PyqFacets.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,4 +139,3 @@ class PyqFacets {
     'subjects',
   };
 }
-

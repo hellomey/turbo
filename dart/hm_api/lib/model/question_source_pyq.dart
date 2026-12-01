@@ -28,32 +28,35 @@ class QuestionSourcePyq {
   int? questionNumber;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is QuestionSourcePyq &&
-    other.examCode == examCode &&
-    other.paperCode == paperCode &&
-    other.year == year &&
-    other.questionNumber == questionNumber;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is QuestionSourcePyq &&
+          other.examCode == examCode &&
+          other.paperCode == paperCode &&
+          other.year == year &&
+          other.questionNumber == questionNumber;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (examCode.hashCode) +
-    (paperCode == null ? 0 : paperCode!.hashCode) +
-    (year.hashCode) +
-    (questionNumber == null ? 0 : questionNumber!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (examCode.hashCode) +
+      (paperCode == null ? 0 : paperCode!.hashCode) +
+      (year.hashCode) +
+      (questionNumber == null ? 0 : questionNumber!.hashCode);
 
   @override
-  String toString() => 'QuestionSourcePyq[examCode=$examCode, paperCode=$paperCode, year=$year, questionNumber=$questionNumber]';
+  String toString() =>
+      'QuestionSourcePyq[examCode=$examCode, paperCode=$paperCode, year=$year, questionNumber=$questionNumber]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'examCode'] = this.examCode;
+    json[r'examCode'] = this.examCode;
     if (this.paperCode != null) {
       json[r'paperCode'] = this.paperCode;
     } else {
       json[r'paperCode'] = null;
     }
-      json[r'year'] = this.year;
+    json[r'year'] = this.year;
     if (this.questionNumber != null) {
       json[r'questionNumber'] = this.questionNumber;
     } else {
@@ -75,10 +78,13 @@ class QuestionSourcePyq {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "QuestionSourcePyq[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "QuestionSourcePyq[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null, 'Required key "QuestionSourcePyq[examCode]" has a null value in JSON.');
-        assert(json[r'year'] != null, 'Required key "QuestionSourcePyq[year]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "QuestionSourcePyq[examCode]" has a null value in JSON.');
+        assert(json[r'year'] != null,
+            'Required key "QuestionSourcePyq[year]" has a null value in JSON.');
         return true;
       }());
 
@@ -92,7 +98,10 @@ class QuestionSourcePyq {
     return null;
   }
 
-  static List<QuestionSourcePyq> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<QuestionSourcePyq> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <QuestionSourcePyq>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -120,13 +129,19 @@ class QuestionSourcePyq {
   }
 
   // maps a json object with a list of QuestionSourcePyq-objects as value to a dart map
-  static Map<String, List<QuestionSourcePyq>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<QuestionSourcePyq>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<QuestionSourcePyq>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = QuestionSourcePyq.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = QuestionSourcePyq.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -140,4 +155,3 @@ class QuestionSourcePyq {
     'questionNumber',
   };
 }
-

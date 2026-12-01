@@ -22,23 +22,22 @@ class ModAppealDecided {
   String status;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ModAppealDecided &&
-    other.id == id &&
-    other.status == status;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ModAppealDecided && other.id == id && other.status == status;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (status.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) + (status.hashCode);
 
   @override
   String toString() => 'ModAppealDecided[id=$id, status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'status'] = this.status;
+    json[r'id'] = this.id;
+    json[r'status'] = this.status;
     return json;
   }
 
@@ -55,10 +54,13 @@ class ModAppealDecided {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ModAppealDecided[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ModAppealDecided[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "ModAppealDecided[id]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "ModAppealDecided[status]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "ModAppealDecided[id]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "ModAppealDecided[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +72,10 @@ class ModAppealDecided {
     return null;
   }
 
-  static List<ModAppealDecided> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ModAppealDecided> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ModAppealDecided>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +103,19 @@ class ModAppealDecided {
   }
 
   // maps a json object with a list of ModAppealDecided-objects as value to a dart map
-  static Map<String, List<ModAppealDecided>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ModAppealDecided>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ModAppealDecided>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModAppealDecided.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ModAppealDecided.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +127,3 @@ class ModAppealDecided {
     'status',
   };
 }
-

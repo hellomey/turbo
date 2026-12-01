@@ -22,23 +22,25 @@ class PushTokenAck {
   DateTime registeredAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PushTokenAck &&
-    other.deviceId == deviceId &&
-    other.registeredAt == registeredAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PushTokenAck &&
+          other.deviceId == deviceId &&
+          other.registeredAt == registeredAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (deviceId.hashCode) +
-    (registeredAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (deviceId.hashCode) + (registeredAt.hashCode);
 
   @override
-  String toString() => 'PushTokenAck[deviceId=$deviceId, registeredAt=$registeredAt]';
+  String toString() =>
+      'PushTokenAck[deviceId=$deviceId, registeredAt=$registeredAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'deviceId'] = this.deviceId;
-      json[r'registeredAt'] = this.registeredAt.toUtc().toIso8601String();
+    json[r'deviceId'] = this.deviceId;
+    json[r'registeredAt'] = this.registeredAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -55,10 +57,13 @@ class PushTokenAck {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PushTokenAck[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PushTokenAck[$key]" is missing from JSON.');
         });
-        assert(json[r'deviceId'] != null, 'Required key "PushTokenAck[deviceId]" has a null value in JSON.');
-        assert(json[r'registeredAt'] != null, 'Required key "PushTokenAck[registeredAt]" has a null value in JSON.');
+        assert(json[r'deviceId'] != null,
+            'Required key "PushTokenAck[deviceId]" has a null value in JSON.');
+        assert(json[r'registeredAt'] != null,
+            'Required key "PushTokenAck[registeredAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +75,10 @@ class PushTokenAck {
     return null;
   }
 
-  static List<PushTokenAck> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PushTokenAck> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PushTokenAck>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +106,19 @@ class PushTokenAck {
   }
 
   // maps a json object with a list of PushTokenAck-objects as value to a dart map
-  static Map<String, List<PushTokenAck>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PushTokenAck>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PushTokenAck>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PushTokenAck.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PushTokenAck.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +130,3 @@ class PushTokenAck {
     'registeredAt',
   };
 }
-

@@ -22,23 +22,22 @@ class SharePostBody {
   String body;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SharePostBody &&
-    other.kind == kind &&
-    other.body == body;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SharePostBody && other.kind == kind && other.body == body;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (kind.hashCode) +
-    (body.hashCode);
+      // ignore: unnecessary_parenthesis
+      (kind.hashCode) + (body.hashCode);
 
   @override
   String toString() => 'SharePostBody[kind=$kind, body=$body]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'kind'] = this.kind;
-      json[r'body'] = this.body;
+    json[r'kind'] = this.kind;
+    json[r'body'] = this.body;
     return json;
   }
 
@@ -55,10 +54,13 @@ class SharePostBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SharePostBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SharePostBody[$key]" is missing from JSON.');
         });
-        assert(json[r'kind'] != null, 'Required key "SharePostBody[kind]" has a null value in JSON.');
-        assert(json[r'body'] != null, 'Required key "SharePostBody[body]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "SharePostBody[kind]" has a null value in JSON.');
+        assert(json[r'body'] != null,
+            'Required key "SharePostBody[body]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +72,10 @@ class SharePostBody {
     return null;
   }
 
-  static List<SharePostBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SharePostBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SharePostBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +103,19 @@ class SharePostBody {
   }
 
   // maps a json object with a list of SharePostBody-objects as value to a dart map
-  static Map<String, List<SharePostBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SharePostBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SharePostBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SharePostBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SharePostBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,7 +127,6 @@ class SharePostBody {
     'body',
   };
 }
-
 
 class SharePostBodyKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -141,9 +151,13 @@ class SharePostBodyKindEnum {
     mockScore,
   ];
 
-  static SharePostBodyKindEnum? fromJson(dynamic value) => SharePostBodyKindEnumTypeTransformer().decode(value);
+  static SharePostBodyKindEnum? fromJson(dynamic value) =>
+      SharePostBodyKindEnumTypeTransformer().decode(value);
 
-  static List<SharePostBodyKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SharePostBodyKindEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SharePostBodyKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -160,7 +174,8 @@ class SharePostBodyKindEnum {
 /// Transformation class that can [encode] an instance of [SharePostBodyKindEnum] to String,
 /// and [decode] dynamic data back to [SharePostBodyKindEnum].
 class SharePostBodyKindEnumTypeTransformer {
-  factory SharePostBodyKindEnumTypeTransformer() => _instance ??= const SharePostBodyKindEnumTypeTransformer._();
+  factory SharePostBodyKindEnumTypeTransformer() =>
+      _instance ??= const SharePostBodyKindEnumTypeTransformer._();
 
   const SharePostBodyKindEnumTypeTransformer._();
 
@@ -177,9 +192,12 @@ class SharePostBodyKindEnumTypeTransformer {
   SharePostBodyKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'study_log': return SharePostBodyKindEnum.studyLog;
-        case r'milestone': return SharePostBodyKindEnum.milestone;
-        case r'mock_score': return SharePostBodyKindEnum.mockScore;
+        case r'study_log':
+          return SharePostBodyKindEnum.studyLog;
+        case r'milestone':
+          return SharePostBodyKindEnum.milestone;
+        case r'mock_score':
+          return SharePostBodyKindEnum.mockScore;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -192,5 +210,3 @@ class SharePostBodyKindEnumTypeTransformer {
   /// Singleton [SharePostBodyKindEnumTypeTransformer] instance.
   static SharePostBodyKindEnumTypeTransformer? _instance;
 }
-
-

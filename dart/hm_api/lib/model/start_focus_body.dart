@@ -27,26 +27,27 @@ class StartFocusBody {
   int plannedMinutes;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StartFocusBody &&
-    other.subject == subject &&
-    other.mode == mode &&
-    other.plannedMinutes == plannedMinutes;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StartFocusBody &&
+          other.subject == subject &&
+          other.mode == mode &&
+          other.plannedMinutes == plannedMinutes;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (subject.hashCode) +
-    (mode.hashCode) +
-    (plannedMinutes.hashCode);
+      // ignore: unnecessary_parenthesis
+      (subject.hashCode) + (mode.hashCode) + (plannedMinutes.hashCode);
 
   @override
-  String toString() => 'StartFocusBody[subject=$subject, mode=$mode, plannedMinutes=$plannedMinutes]';
+  String toString() =>
+      'StartFocusBody[subject=$subject, mode=$mode, plannedMinutes=$plannedMinutes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'subject'] = this.subject;
-      json[r'mode'] = this.mode;
-      json[r'plannedMinutes'] = this.plannedMinutes;
+    json[r'subject'] = this.subject;
+    json[r'mode'] = this.mode;
+    json[r'plannedMinutes'] = this.plannedMinutes;
     return json;
   }
 
@@ -63,11 +64,15 @@ class StartFocusBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StartFocusBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StartFocusBody[$key]" is missing from JSON.');
         });
-        assert(json[r'subject'] != null, 'Required key "StartFocusBody[subject]" has a null value in JSON.');
-        assert(json[r'mode'] != null, 'Required key "StartFocusBody[mode]" has a null value in JSON.');
-        assert(json[r'plannedMinutes'] != null, 'Required key "StartFocusBody[plannedMinutes]" has a null value in JSON.');
+        assert(json[r'subject'] != null,
+            'Required key "StartFocusBody[subject]" has a null value in JSON.');
+        assert(json[r'mode'] != null,
+            'Required key "StartFocusBody[mode]" has a null value in JSON.');
+        assert(json[r'plannedMinutes'] != null,
+            'Required key "StartFocusBody[plannedMinutes]" has a null value in JSON.');
         return true;
       }());
 
@@ -80,7 +85,10 @@ class StartFocusBody {
     return null;
   }
 
-  static List<StartFocusBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StartFocusBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StartFocusBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -108,13 +116,19 @@ class StartFocusBody {
   }
 
   // maps a json object with a list of StartFocusBody-objects as value to a dart map
-  static Map<String, List<StartFocusBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StartFocusBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StartFocusBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StartFocusBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StartFocusBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -127,7 +141,6 @@ class StartFocusBody {
     'plannedMinutes',
   };
 }
-
 
 class StartFocusBodyModeEnum {
   /// Instantiate a new enum with the provided [value].
@@ -150,9 +163,13 @@ class StartFocusBodyModeEnum {
     stopwatch,
   ];
 
-  static StartFocusBodyModeEnum? fromJson(dynamic value) => StartFocusBodyModeEnumTypeTransformer().decode(value);
+  static StartFocusBodyModeEnum? fromJson(dynamic value) =>
+      StartFocusBodyModeEnumTypeTransformer().decode(value);
 
-  static List<StartFocusBodyModeEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StartFocusBodyModeEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StartFocusBodyModeEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -169,7 +186,8 @@ class StartFocusBodyModeEnum {
 /// Transformation class that can [encode] an instance of [StartFocusBodyModeEnum] to String,
 /// and [decode] dynamic data back to [StartFocusBodyModeEnum].
 class StartFocusBodyModeEnumTypeTransformer {
-  factory StartFocusBodyModeEnumTypeTransformer() => _instance ??= const StartFocusBodyModeEnumTypeTransformer._();
+  factory StartFocusBodyModeEnumTypeTransformer() =>
+      _instance ??= const StartFocusBodyModeEnumTypeTransformer._();
 
   const StartFocusBodyModeEnumTypeTransformer._();
 
@@ -186,8 +204,10 @@ class StartFocusBodyModeEnumTypeTransformer {
   StartFocusBodyModeEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'pomodoro': return StartFocusBodyModeEnum.pomodoro;
-        case r'stopwatch': return StartFocusBodyModeEnum.stopwatch;
+        case r'pomodoro':
+          return StartFocusBodyModeEnum.pomodoro;
+        case r'stopwatch':
+          return StartFocusBodyModeEnum.stopwatch;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -200,5 +220,3 @@ class StartFocusBodyModeEnumTypeTransformer {
   /// Singleton [StartFocusBodyModeEnumTypeTransformer] instance.
   static StartFocusBodyModeEnumTypeTransformer? _instance;
 }
-
-

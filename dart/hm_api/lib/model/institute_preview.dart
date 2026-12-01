@@ -31,32 +31,35 @@ class InstitutePreview {
   InstituteNotice notice;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is InstitutePreview &&
-    other.institutionName == institutionName &&
-    other.institutionType == institutionType &&
-    other.batchName == batchName &&
-    other.examCode == examCode &&
-    other.notice == notice;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InstitutePreview &&
+          other.institutionName == institutionName &&
+          other.institutionType == institutionType &&
+          other.batchName == batchName &&
+          other.examCode == examCode &&
+          other.notice == notice;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (institutionName.hashCode) +
-    (institutionType.hashCode) +
-    (batchName.hashCode) +
-    (examCode.hashCode) +
-    (notice.hashCode);
+      // ignore: unnecessary_parenthesis
+      (institutionName.hashCode) +
+      (institutionType.hashCode) +
+      (batchName.hashCode) +
+      (examCode.hashCode) +
+      (notice.hashCode);
 
   @override
-  String toString() => 'InstitutePreview[institutionName=$institutionName, institutionType=$institutionType, batchName=$batchName, examCode=$examCode, notice=$notice]';
+  String toString() =>
+      'InstitutePreview[institutionName=$institutionName, institutionType=$institutionType, batchName=$batchName, examCode=$examCode, notice=$notice]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'institutionName'] = this.institutionName;
-      json[r'institutionType'] = this.institutionType;
-      json[r'batchName'] = this.batchName;
-      json[r'examCode'] = this.examCode;
-      json[r'notice'] = this.notice;
+    json[r'institutionName'] = this.institutionName;
+    json[r'institutionType'] = this.institutionType;
+    json[r'batchName'] = this.batchName;
+    json[r'examCode'] = this.examCode;
+    json[r'notice'] = this.notice;
     return json;
   }
 
@@ -73,13 +76,19 @@ class InstitutePreview {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "InstitutePreview[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "InstitutePreview[$key]" is missing from JSON.');
         });
-        assert(json[r'institutionName'] != null, 'Required key "InstitutePreview[institutionName]" has a null value in JSON.');
-        assert(json[r'institutionType'] != null, 'Required key "InstitutePreview[institutionType]" has a null value in JSON.');
-        assert(json[r'batchName'] != null, 'Required key "InstitutePreview[batchName]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "InstitutePreview[examCode]" has a null value in JSON.');
-        assert(json[r'notice'] != null, 'Required key "InstitutePreview[notice]" has a null value in JSON.');
+        assert(json[r'institutionName'] != null,
+            'Required key "InstitutePreview[institutionName]" has a null value in JSON.');
+        assert(json[r'institutionType'] != null,
+            'Required key "InstitutePreview[institutionType]" has a null value in JSON.');
+        assert(json[r'batchName'] != null,
+            'Required key "InstitutePreview[batchName]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "InstitutePreview[examCode]" has a null value in JSON.');
+        assert(json[r'notice'] != null,
+            'Required key "InstitutePreview[notice]" has a null value in JSON.');
         return true;
       }());
 
@@ -94,7 +103,10 @@ class InstitutePreview {
     return null;
   }
 
-  static List<InstitutePreview> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<InstitutePreview> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <InstitutePreview>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -122,13 +134,19 @@ class InstitutePreview {
   }
 
   // maps a json object with a list of InstitutePreview-objects as value to a dart map
-  static Map<String, List<InstitutePreview>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<InstitutePreview>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<InstitutePreview>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InstitutePreview.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = InstitutePreview.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -143,4 +161,3 @@ class InstitutePreview {
     'notice',
   };
 }
-

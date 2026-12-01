@@ -45,6 +45,8 @@ export async function getMe(deps: UsersDeps, userId: string): Promise<MeView> {
     isGuest: user.isGuest,
     nickname: user.nickname,
     avatarId: user.avatarId,
+    avatarSeed: user.avatarSeed ?? null,
+    avatarStyle: user.avatarStyle ?? null,
     district: user.district,
     calmMode: user.calmMode,
     liteMode: user.liteMode,
@@ -60,7 +62,7 @@ export async function getMe(deps: UsersDeps, userId: string): Promise<MeView> {
 export async function updateMe(deps: UsersDeps, userId: string, patch: SettingsPatch): Promise<MeView> {
   const user = await load(deps, userId);
   const clean: SettingsPatch = {};
-  for (const k of ["nickname", "avatarId", "district", "calmMode", "liteMode", "hideFromLeaderboards"] as const) {
+  for (const k of ["nickname", "avatarId", "avatarSeed", "avatarStyle", "district", "calmMode", "liteMode", "hideFromLeaderboards"] as const) {
     if (patch[k] !== undefined) (clean as Record<string, unknown>)[k] = patch[k];
   }
   // A minor is never on a public leaderboard: the setting cannot be turned off (plan v2 section 3).

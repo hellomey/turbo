@@ -49,50 +49,53 @@ class MyReferral {
   MyReferralInvitedBy invitedBy;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is MyReferral &&
-    other.code == code &&
-    other.link == link &&
-    other.rewardPoints == rewardPoints &&
-    other.daysToQualify == daysToQualify &&
-    other.monthlyCap == monthlyCap &&
-    other.claimWindowDays == claimWindowDays &&
-    other.joined == joined &&
-    other.qualified == qualified &&
-    other.pointsEarned == pointsEarned &&
-    _deepEquality.equals(other.invites, invites) &&
-    other.invitedBy == invitedBy;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MyReferral &&
+          other.code == code &&
+          other.link == link &&
+          other.rewardPoints == rewardPoints &&
+          other.daysToQualify == daysToQualify &&
+          other.monthlyCap == monthlyCap &&
+          other.claimWindowDays == claimWindowDays &&
+          other.joined == joined &&
+          other.qualified == qualified &&
+          other.pointsEarned == pointsEarned &&
+          _deepEquality.equals(other.invites, invites) &&
+          other.invitedBy == invitedBy;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (code.hashCode) +
-    (link.hashCode) +
-    (rewardPoints.hashCode) +
-    (daysToQualify.hashCode) +
-    (monthlyCap.hashCode) +
-    (claimWindowDays.hashCode) +
-    (joined.hashCode) +
-    (qualified.hashCode) +
-    (pointsEarned.hashCode) +
-    (invites.hashCode) +
-    (invitedBy.hashCode);
+      // ignore: unnecessary_parenthesis
+      (code.hashCode) +
+      (link.hashCode) +
+      (rewardPoints.hashCode) +
+      (daysToQualify.hashCode) +
+      (monthlyCap.hashCode) +
+      (claimWindowDays.hashCode) +
+      (joined.hashCode) +
+      (qualified.hashCode) +
+      (pointsEarned.hashCode) +
+      (invites.hashCode) +
+      (invitedBy.hashCode);
 
   @override
-  String toString() => 'MyReferral[code=$code, link=$link, rewardPoints=$rewardPoints, daysToQualify=$daysToQualify, monthlyCap=$monthlyCap, claimWindowDays=$claimWindowDays, joined=$joined, qualified=$qualified, pointsEarned=$pointsEarned, invites=$invites, invitedBy=$invitedBy]';
+  String toString() =>
+      'MyReferral[code=$code, link=$link, rewardPoints=$rewardPoints, daysToQualify=$daysToQualify, monthlyCap=$monthlyCap, claimWindowDays=$claimWindowDays, joined=$joined, qualified=$qualified, pointsEarned=$pointsEarned, invites=$invites, invitedBy=$invitedBy]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'code'] = this.code;
-      json[r'link'] = this.link;
-      json[r'rewardPoints'] = this.rewardPoints;
-      json[r'daysToQualify'] = this.daysToQualify;
-      json[r'monthlyCap'] = this.monthlyCap;
-      json[r'claimWindowDays'] = this.claimWindowDays;
-      json[r'joined'] = this.joined;
-      json[r'qualified'] = this.qualified;
-      json[r'pointsEarned'] = this.pointsEarned;
-      json[r'invites'] = this.invites;
-      json[r'invitedBy'] = this.invitedBy;
+    json[r'code'] = this.code;
+    json[r'link'] = this.link;
+    json[r'rewardPoints'] = this.rewardPoints;
+    json[r'daysToQualify'] = this.daysToQualify;
+    json[r'monthlyCap'] = this.monthlyCap;
+    json[r'claimWindowDays'] = this.claimWindowDays;
+    json[r'joined'] = this.joined;
+    json[r'qualified'] = this.qualified;
+    json[r'pointsEarned'] = this.pointsEarned;
+    json[r'invites'] = this.invites;
+    json[r'invitedBy'] = this.invitedBy;
     return json;
   }
 
@@ -109,19 +112,31 @@ class MyReferral {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "MyReferral[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "MyReferral[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null, 'Required key "MyReferral[code]" has a null value in JSON.');
-        assert(json[r'link'] != null, 'Required key "MyReferral[link]" has a null value in JSON.');
-        assert(json[r'rewardPoints'] != null, 'Required key "MyReferral[rewardPoints]" has a null value in JSON.');
-        assert(json[r'daysToQualify'] != null, 'Required key "MyReferral[daysToQualify]" has a null value in JSON.');
-        assert(json[r'monthlyCap'] != null, 'Required key "MyReferral[monthlyCap]" has a null value in JSON.');
-        assert(json[r'claimWindowDays'] != null, 'Required key "MyReferral[claimWindowDays]" has a null value in JSON.');
-        assert(json[r'joined'] != null, 'Required key "MyReferral[joined]" has a null value in JSON.');
-        assert(json[r'qualified'] != null, 'Required key "MyReferral[qualified]" has a null value in JSON.');
-        assert(json[r'pointsEarned'] != null, 'Required key "MyReferral[pointsEarned]" has a null value in JSON.');
-        assert(json[r'invites'] != null, 'Required key "MyReferral[invites]" has a null value in JSON.');
-        assert(json[r'invitedBy'] != null, 'Required key "MyReferral[invitedBy]" has a null value in JSON.');
+        assert(json[r'code'] != null,
+            'Required key "MyReferral[code]" has a null value in JSON.');
+        assert(json[r'link'] != null,
+            'Required key "MyReferral[link]" has a null value in JSON.');
+        assert(json[r'rewardPoints'] != null,
+            'Required key "MyReferral[rewardPoints]" has a null value in JSON.');
+        assert(json[r'daysToQualify'] != null,
+            'Required key "MyReferral[daysToQualify]" has a null value in JSON.');
+        assert(json[r'monthlyCap'] != null,
+            'Required key "MyReferral[monthlyCap]" has a null value in JSON.');
+        assert(json[r'claimWindowDays'] != null,
+            'Required key "MyReferral[claimWindowDays]" has a null value in JSON.');
+        assert(json[r'joined'] != null,
+            'Required key "MyReferral[joined]" has a null value in JSON.');
+        assert(json[r'qualified'] != null,
+            'Required key "MyReferral[qualified]" has a null value in JSON.');
+        assert(json[r'pointsEarned'] != null,
+            'Required key "MyReferral[pointsEarned]" has a null value in JSON.');
+        assert(json[r'invites'] != null,
+            'Required key "MyReferral[invites]" has a null value in JSON.');
+        assert(json[r'invitedBy'] != null,
+            'Required key "MyReferral[invitedBy]" has a null value in JSON.');
         return true;
       }());
 
@@ -142,7 +157,10 @@ class MyReferral {
     return null;
   }
 
-  static List<MyReferral> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<MyReferral> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <MyReferral>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -170,13 +188,19 @@ class MyReferral {
   }
 
   // maps a json object with a list of MyReferral-objects as value to a dart map
-  static Map<String, List<MyReferral>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<MyReferral>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<MyReferral>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MyReferral.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = MyReferral.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -197,4 +221,3 @@ class MyReferral {
     'invitedBy',
   };
 }
-

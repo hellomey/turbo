@@ -182,6 +182,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           ListTile(
             leading: HmAvatar(
               id: p.avatarId,
+              seed: p.avatarSeed,
+              style: p.avatarStyle,
               name: p.name,
               size: 40,
               ring: false,

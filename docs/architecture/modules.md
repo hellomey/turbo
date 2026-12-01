@@ -46,7 +46,7 @@ graph LR
   squads --> moderation
   analytics
   feed --> moderation
-  focus
+  focus --> audit
   guardian --> audit
   guardian --> auth
   guardian --> users
@@ -106,7 +106,7 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`squads`](../../packages/domain/src/modules/squads/MODULE.md) | 3 | 70% | — | Squad, SquadMember, ChatMessage, SquadNudge | moderation |
 | [`analytics`](../../packages/domain/src/modules/analytics/MODULE.md) | 4 | 70% | — | AnalyticsEvent (partitioned) | — |
 | [`feed`](../../packages/domain/src/modules/feed/MODULE.md) | 4 | 80% | — | Post, PostComment, PostLike, PostSave, Follow, PostReaction, PostUpload, PostImage, PostView | moderation |
-| [`focus`](../../packages/domain/src/modules/focus/MODULE.md) | 4 | 80% | — | FocusSession, StudyTask, FocusSettings, Room, RoomPeer, RoomSignal, CalendarFeed | — |
+| [`focus`](../../packages/domain/src/modules/focus/MODULE.md) | 4 | 80% | — | FocusSession, StudyTask, FocusSettings, Room, RoomPeer, RoomSignal, CalendarFeed, DistractingApp | audit |
 | [`guardian`](../../packages/domain/src/modules/guardian/MODULE.md) | 4 | 90% | yes | GuardianRequest, GuardianLink | audit, auth, users |
 | [`institutions`](../../packages/domain/src/modules/institutions/MODULE.md) | 4 | 80% | yes | Institution, InstitutionAdmin, Batch, BatchInvite, SeatPlan, Seat | users, billing, roles, exams, audit |
 | [`liveops`](../../packages/domain/src/modules/liveops/MODULE.md) | 4 | 70% | yes | LiveEvent, FeatureFlag, EmergencySwitch, Setting | audit |

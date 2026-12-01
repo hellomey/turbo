@@ -19,13 +19,13 @@ class ReactBody {
   ReactionType? type;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ReactBody &&
-    other.type == type;
+  bool operator ==(Object other) =>
+      identical(this, other) || other is ReactBody && other.type == type;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (type == null ? 0 : type!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (type == null ? 0 : type!.hashCode);
 
   @override
   String toString() => 'ReactBody[type=$type]';
@@ -53,7 +53,8 @@ class ReactBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ReactBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ReactBody[$key]" is missing from JSON.');
         });
         return true;
       }());
@@ -65,7 +66,10 @@ class ReactBody {
     return null;
   }
 
-  static List<ReactBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ReactBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ReactBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -93,13 +97,19 @@ class ReactBody {
   }
 
   // maps a json object with a list of ReactBody-objects as value to a dart map
-  static Map<String, List<ReactBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ReactBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ReactBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ReactBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ReactBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -110,4 +120,3 @@ class ReactBody {
     'type',
   };
 }
-

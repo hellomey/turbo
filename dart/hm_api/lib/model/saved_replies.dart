@@ -19,20 +19,21 @@ class SavedReplies {
   List<SavedReply> items;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SavedReplies &&
-    _deepEquality.equals(other.items, items);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SavedReplies && _deepEquality.equals(other.items, items);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (items.hashCode);
+      // ignore: unnecessary_parenthesis
+      (items.hashCode);
 
   @override
   String toString() => 'SavedReplies[items=$items]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'items'] = this.items;
+    json[r'items'] = this.items;
     return json;
   }
 
@@ -49,9 +50,11 @@ class SavedReplies {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SavedReplies[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SavedReplies[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null, 'Required key "SavedReplies[items]" has a null value in JSON.');
+        assert(json[r'items'] != null,
+            'Required key "SavedReplies[items]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class SavedReplies {
     return null;
   }
 
-  static List<SavedReplies> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SavedReplies> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SavedReplies>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class SavedReplies {
   }
 
   // maps a json object with a list of SavedReplies-objects as value to a dart map
-  static Map<String, List<SavedReplies>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SavedReplies>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SavedReplies>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SavedReplies.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SavedReplies.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class SavedReplies {
     'items',
   };
 }
-

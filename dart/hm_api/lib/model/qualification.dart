@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class Qualification {
   /// Instantiate a new enum with the provided [value].
   const Qualification._(this.value);
@@ -40,9 +39,13 @@ class Qualification {
     pg,
   ];
 
-  static Qualification? fromJson(dynamic value) => QualificationTypeTransformer().decode(value);
+  static Qualification? fromJson(dynamic value) =>
+      QualificationTypeTransformer().decode(value);
 
-  static List<Qualification> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<Qualification> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <Qualification>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -59,7 +62,8 @@ class Qualification {
 /// Transformation class that can [encode] an instance of [Qualification] to String,
 /// and [decode] dynamic data back to [Qualification].
 class QualificationTypeTransformer {
-  factory QualificationTypeTransformer() => _instance ??= const QualificationTypeTransformer._();
+  factory QualificationTypeTransformer() =>
+      _instance ??= const QualificationTypeTransformer._();
 
   const QualificationTypeTransformer._();
 
@@ -76,12 +80,18 @@ class QualificationTypeTransformer {
   Qualification? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'sslc': return Qualification.sslc;
-        case r'hsc': return Qualification.hsc;
-        case r'iti': return Qualification.iti;
-        case r'diploma': return Qualification.diploma;
-        case r'degree': return Qualification.degree;
-        case r'pg': return Qualification.pg;
+        case r'sslc':
+          return Qualification.sslc;
+        case r'hsc':
+          return Qualification.hsc;
+        case r'iti':
+          return Qualification.iti;
+        case r'diploma':
+          return Qualification.diploma;
+        case r'degree':
+          return Qualification.degree;
+        case r'pg':
+          return Qualification.pg;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -94,4 +104,3 @@ class QualificationTypeTransformer {
   /// Singleton [QualificationTypeTransformer] instance.
   static QualificationTypeTransformer? _instance;
 }
-

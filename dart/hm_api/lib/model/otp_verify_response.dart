@@ -37,42 +37,45 @@ class OtpVerifyResponse {
   bool totpEnrolled;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is OtpVerifyResponse &&
-    other.kind == kind &&
-    other.tokens == tokens &&
-    other.isNewUser == isNewUser &&
-    other.deletionCancelled == deletionCancelled &&
-    other.guestProgress == guestProgress &&
-    other.challengeToken == challengeToken &&
-    other.totpEnrolled == totpEnrolled;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OtpVerifyResponse &&
+          other.kind == kind &&
+          other.tokens == tokens &&
+          other.isNewUser == isNewUser &&
+          other.deletionCancelled == deletionCancelled &&
+          other.guestProgress == guestProgress &&
+          other.challengeToken == challengeToken &&
+          other.totpEnrolled == totpEnrolled;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (kind.hashCode) +
-    (tokens.hashCode) +
-    (isNewUser.hashCode) +
-    (deletionCancelled.hashCode) +
-    (guestProgress == null ? 0 : guestProgress!.hashCode) +
-    (challengeToken.hashCode) +
-    (totpEnrolled.hashCode);
+      // ignore: unnecessary_parenthesis
+      (kind.hashCode) +
+      (tokens.hashCode) +
+      (isNewUser.hashCode) +
+      (deletionCancelled.hashCode) +
+      (guestProgress == null ? 0 : guestProgress!.hashCode) +
+      (challengeToken.hashCode) +
+      (totpEnrolled.hashCode);
 
   @override
-  String toString() => 'OtpVerifyResponse[kind=$kind, tokens=$tokens, isNewUser=$isNewUser, deletionCancelled=$deletionCancelled, guestProgress=$guestProgress, challengeToken=$challengeToken, totpEnrolled=$totpEnrolled]';
+  String toString() =>
+      'OtpVerifyResponse[kind=$kind, tokens=$tokens, isNewUser=$isNewUser, deletionCancelled=$deletionCancelled, guestProgress=$guestProgress, challengeToken=$challengeToken, totpEnrolled=$totpEnrolled]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'kind'] = this.kind;
-      json[r'tokens'] = this.tokens;
-      json[r'isNewUser'] = this.isNewUser;
-      json[r'deletionCancelled'] = this.deletionCancelled;
+    json[r'kind'] = this.kind;
+    json[r'tokens'] = this.tokens;
+    json[r'isNewUser'] = this.isNewUser;
+    json[r'deletionCancelled'] = this.deletionCancelled;
     if (this.guestProgress != null) {
       json[r'guestProgress'] = this.guestProgress;
     } else {
       json[r'guestProgress'] = null;
     }
-      json[r'challengeToken'] = this.challengeToken;
-      json[r'totpEnrolled'] = this.totpEnrolled;
+    json[r'challengeToken'] = this.challengeToken;
+    json[r'totpEnrolled'] = this.totpEnrolled;
     return json;
   }
 
@@ -89,14 +92,21 @@ class OtpVerifyResponse {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "OtpVerifyResponse[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "OtpVerifyResponse[$key]" is missing from JSON.');
         });
-        assert(json[r'kind'] != null, 'Required key "OtpVerifyResponse[kind]" has a null value in JSON.');
-        assert(json[r'tokens'] != null, 'Required key "OtpVerifyResponse[tokens]" has a null value in JSON.');
-        assert(json[r'isNewUser'] != null, 'Required key "OtpVerifyResponse[isNewUser]" has a null value in JSON.');
-        assert(json[r'deletionCancelled'] != null, 'Required key "OtpVerifyResponse[deletionCancelled]" has a null value in JSON.');
-        assert(json[r'challengeToken'] != null, 'Required key "OtpVerifyResponse[challengeToken]" has a null value in JSON.');
-        assert(json[r'totpEnrolled'] != null, 'Required key "OtpVerifyResponse[totpEnrolled]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "OtpVerifyResponse[kind]" has a null value in JSON.');
+        assert(json[r'tokens'] != null,
+            'Required key "OtpVerifyResponse[tokens]" has a null value in JSON.');
+        assert(json[r'isNewUser'] != null,
+            'Required key "OtpVerifyResponse[isNewUser]" has a null value in JSON.');
+        assert(json[r'deletionCancelled'] != null,
+            'Required key "OtpVerifyResponse[deletionCancelled]" has a null value in JSON.');
+        assert(json[r'challengeToken'] != null,
+            'Required key "OtpVerifyResponse[challengeToken]" has a null value in JSON.');
+        assert(json[r'totpEnrolled'] != null,
+            'Required key "OtpVerifyResponse[totpEnrolled]" has a null value in JSON.');
         return true;
       }());
 
@@ -105,7 +115,8 @@ class OtpVerifyResponse {
         tokens: TokenPair.fromJson(json[r'tokens'])!,
         isNewUser: mapValueOfType<bool>(json, r'isNewUser')!,
         deletionCancelled: mapValueOfType<bool>(json, r'deletionCancelled')!,
-        guestProgress: OtpVerifyResponseGuestProgressEnum.fromJson(json[r'guestProgress']),
+        guestProgress:
+            OtpVerifyResponseGuestProgressEnum.fromJson(json[r'guestProgress']),
         challengeToken: mapValueOfType<String>(json, r'challengeToken')!,
         totpEnrolled: mapValueOfType<bool>(json, r'totpEnrolled')!,
       );
@@ -113,7 +124,10 @@ class OtpVerifyResponse {
     return null;
   }
 
-  static List<OtpVerifyResponse> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<OtpVerifyResponse> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <OtpVerifyResponse>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -141,13 +155,19 @@ class OtpVerifyResponse {
   }
 
   // maps a json object with a list of OtpVerifyResponse-objects as value to a dart map
-  static Map<String, List<OtpVerifyResponse>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<OtpVerifyResponse>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<OtpVerifyResponse>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = OtpVerifyResponse.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = OtpVerifyResponse.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -163,7 +183,6 @@ class OtpVerifyResponse {
     'totpEnrolled',
   };
 }
-
 
 class OtpVerifyResponseKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -184,9 +203,13 @@ class OtpVerifyResponseKindEnum {
     desk2fa,
   ];
 
-  static OtpVerifyResponseKindEnum? fromJson(dynamic value) => OtpVerifyResponseKindEnumTypeTransformer().decode(value);
+  static OtpVerifyResponseKindEnum? fromJson(dynamic value) =>
+      OtpVerifyResponseKindEnumTypeTransformer().decode(value);
 
-  static List<OtpVerifyResponseKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<OtpVerifyResponseKindEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <OtpVerifyResponseKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -203,7 +226,8 @@ class OtpVerifyResponseKindEnum {
 /// Transformation class that can [encode] an instance of [OtpVerifyResponseKindEnum] to String,
 /// and [decode] dynamic data back to [OtpVerifyResponseKindEnum].
 class OtpVerifyResponseKindEnumTypeTransformer {
-  factory OtpVerifyResponseKindEnumTypeTransformer() => _instance ??= const OtpVerifyResponseKindEnumTypeTransformer._();
+  factory OtpVerifyResponseKindEnumTypeTransformer() =>
+      _instance ??= const OtpVerifyResponseKindEnumTypeTransformer._();
 
   const OtpVerifyResponseKindEnumTypeTransformer._();
 
@@ -220,7 +244,8 @@ class OtpVerifyResponseKindEnumTypeTransformer {
   OtpVerifyResponseKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'desk_2fa': return OtpVerifyResponseKindEnum.desk2fa;
+        case r'desk_2fa':
+          return OtpVerifyResponseKindEnum.desk2fa;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -233,8 +258,6 @@ class OtpVerifyResponseKindEnumTypeTransformer {
   /// Singleton [OtpVerifyResponseKindEnumTypeTransformer] instance.
   static OtpVerifyResponseKindEnumTypeTransformer? _instance;
 }
-
-
 
 class OtpVerifyResponseGuestProgressEnum {
   /// Instantiate a new enum with the provided [value].
@@ -257,9 +280,13 @@ class OtpVerifyResponseGuestProgressEnum {
     notMerged,
   ];
 
-  static OtpVerifyResponseGuestProgressEnum? fromJson(dynamic value) => OtpVerifyResponseGuestProgressEnumTypeTransformer().decode(value);
+  static OtpVerifyResponseGuestProgressEnum? fromJson(dynamic value) =>
+      OtpVerifyResponseGuestProgressEnumTypeTransformer().decode(value);
 
-  static List<OtpVerifyResponseGuestProgressEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<OtpVerifyResponseGuestProgressEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <OtpVerifyResponseGuestProgressEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -276,7 +303,8 @@ class OtpVerifyResponseGuestProgressEnum {
 /// Transformation class that can [encode] an instance of [OtpVerifyResponseGuestProgressEnum] to String,
 /// and [decode] dynamic data back to [OtpVerifyResponseGuestProgressEnum].
 class OtpVerifyResponseGuestProgressEnumTypeTransformer {
-  factory OtpVerifyResponseGuestProgressEnumTypeTransformer() => _instance ??= const OtpVerifyResponseGuestProgressEnumTypeTransformer._();
+  factory OtpVerifyResponseGuestProgressEnumTypeTransformer() =>
+      _instance ??= const OtpVerifyResponseGuestProgressEnumTypeTransformer._();
 
   const OtpVerifyResponseGuestProgressEnumTypeTransformer._();
 
@@ -290,11 +318,14 @@ class OtpVerifyResponseGuestProgressEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  OtpVerifyResponseGuestProgressEnum? decode(dynamic data, {bool allowNull = true}) {
+  OtpVerifyResponseGuestProgressEnum? decode(dynamic data,
+      {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'kept': return OtpVerifyResponseGuestProgressEnum.kept;
-        case r'not_merged': return OtpVerifyResponseGuestProgressEnum.notMerged;
+        case r'kept':
+          return OtpVerifyResponseGuestProgressEnum.kept;
+        case r'not_merged':
+          return OtpVerifyResponseGuestProgressEnum.notMerged;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -307,5 +338,3 @@ class OtpVerifyResponseGuestProgressEnumTypeTransformer {
   /// Singleton [OtpVerifyResponseGuestProgressEnumTypeTransformer] instance.
   static OtpVerifyResponseGuestProgressEnumTypeTransformer? _instance;
 }
-
-

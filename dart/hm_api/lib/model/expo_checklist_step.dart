@@ -25,26 +25,27 @@ class ExpoChecklistStep {
   String detail;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ExpoChecklistStep &&
-    other.key == key &&
-    other.done == done &&
-    other.detail == detail;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExpoChecklistStep &&
+          other.key == key &&
+          other.done == done &&
+          other.detail == detail;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (key.hashCode) +
-    (done.hashCode) +
-    (detail.hashCode);
+      // ignore: unnecessary_parenthesis
+      (key.hashCode) + (done.hashCode) + (detail.hashCode);
 
   @override
-  String toString() => 'ExpoChecklistStep[key=$key, done=$done, detail=$detail]';
+  String toString() =>
+      'ExpoChecklistStep[key=$key, done=$done, detail=$detail]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'key'] = this.key;
-      json[r'done'] = this.done;
-      json[r'detail'] = this.detail;
+    json[r'key'] = this.key;
+    json[r'done'] = this.done;
+    json[r'detail'] = this.detail;
     return json;
   }
 
@@ -61,11 +62,15 @@ class ExpoChecklistStep {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ExpoChecklistStep[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ExpoChecklistStep[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null, 'Required key "ExpoChecklistStep[key]" has a null value in JSON.');
-        assert(json[r'done'] != null, 'Required key "ExpoChecklistStep[done]" has a null value in JSON.');
-        assert(json[r'detail'] != null, 'Required key "ExpoChecklistStep[detail]" has a null value in JSON.');
+        assert(json[r'key'] != null,
+            'Required key "ExpoChecklistStep[key]" has a null value in JSON.');
+        assert(json[r'done'] != null,
+            'Required key "ExpoChecklistStep[done]" has a null value in JSON.');
+        assert(json[r'detail'] != null,
+            'Required key "ExpoChecklistStep[detail]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +83,10 @@ class ExpoChecklistStep {
     return null;
   }
 
-  static List<ExpoChecklistStep> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExpoChecklistStep> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExpoChecklistStep>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +114,19 @@ class ExpoChecklistStep {
   }
 
   // maps a json object with a list of ExpoChecklistStep-objects as value to a dart map
-  static Map<String, List<ExpoChecklistStep>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ExpoChecklistStep>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ExpoChecklistStep>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExpoChecklistStep.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ExpoChecklistStep.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,7 +139,6 @@ class ExpoChecklistStep {
     'detail',
   };
 }
-
 
 class ExpoChecklistStepKeyEnum {
   /// Instantiate a new enum with the provided [value].
@@ -148,9 +161,13 @@ class ExpoChecklistStepKeyEnum {
     post,
   ];
 
-  static ExpoChecklistStepKeyEnum? fromJson(dynamic value) => ExpoChecklistStepKeyEnumTypeTransformer().decode(value);
+  static ExpoChecklistStepKeyEnum? fromJson(dynamic value) =>
+      ExpoChecklistStepKeyEnumTypeTransformer().decode(value);
 
-  static List<ExpoChecklistStepKeyEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExpoChecklistStepKeyEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExpoChecklistStepKeyEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -167,7 +184,8 @@ class ExpoChecklistStepKeyEnum {
 /// Transformation class that can [encode] an instance of [ExpoChecklistStepKeyEnum] to String,
 /// and [decode] dynamic data back to [ExpoChecklistStepKeyEnum].
 class ExpoChecklistStepKeyEnumTypeTransformer {
-  factory ExpoChecklistStepKeyEnumTypeTransformer() => _instance ??= const ExpoChecklistStepKeyEnumTypeTransformer._();
+  factory ExpoChecklistStepKeyEnumTypeTransformer() =>
+      _instance ??= const ExpoChecklistStepKeyEnumTypeTransformer._();
 
   const ExpoChecklistStepKeyEnumTypeTransformer._();
 
@@ -184,8 +202,10 @@ class ExpoChecklistStepKeyEnumTypeTransformer {
   ExpoChecklistStepKeyEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'challenge': return ExpoChecklistStepKeyEnum.challenge;
-        case r'post': return ExpoChecklistStepKeyEnum.post;
+        case r'challenge':
+          return ExpoChecklistStepKeyEnum.challenge;
+        case r'post':
+          return ExpoChecklistStepKeyEnum.post;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -198,5 +218,3 @@ class ExpoChecklistStepKeyEnumTypeTransformer {
   /// Singleton [ExpoChecklistStepKeyEnumTypeTransformer] instance.
   static ExpoChecklistStepKeyEnumTypeTransformer? _instance;
 }
-
-

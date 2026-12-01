@@ -34,29 +34,32 @@ class PostUploadBody {
   int height;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PostUploadBody &&
-    other.contentType == contentType &&
-    other.bytes == bytes &&
-    other.width == width &&
-    other.height == height;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PostUploadBody &&
+          other.contentType == contentType &&
+          other.bytes == bytes &&
+          other.width == width &&
+          other.height == height;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (contentType.hashCode) +
-    (bytes.hashCode) +
-    (width.hashCode) +
-    (height.hashCode);
+      // ignore: unnecessary_parenthesis
+      (contentType.hashCode) +
+      (bytes.hashCode) +
+      (width.hashCode) +
+      (height.hashCode);
 
   @override
-  String toString() => 'PostUploadBody[contentType=$contentType, bytes=$bytes, width=$width, height=$height]';
+  String toString() =>
+      'PostUploadBody[contentType=$contentType, bytes=$bytes, width=$width, height=$height]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'contentType'] = this.contentType;
-      json[r'bytes'] = this.bytes;
-      json[r'width'] = this.width;
-      json[r'height'] = this.height;
+    json[r'contentType'] = this.contentType;
+    json[r'bytes'] = this.bytes;
+    json[r'width'] = this.width;
+    json[r'height'] = this.height;
     return json;
   }
 
@@ -73,17 +76,23 @@ class PostUploadBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PostUploadBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PostUploadBody[$key]" is missing from JSON.');
         });
-        assert(json[r'contentType'] != null, 'Required key "PostUploadBody[contentType]" has a null value in JSON.');
-        assert(json[r'bytes'] != null, 'Required key "PostUploadBody[bytes]" has a null value in JSON.');
-        assert(json[r'width'] != null, 'Required key "PostUploadBody[width]" has a null value in JSON.');
-        assert(json[r'height'] != null, 'Required key "PostUploadBody[height]" has a null value in JSON.');
+        assert(json[r'contentType'] != null,
+            'Required key "PostUploadBody[contentType]" has a null value in JSON.');
+        assert(json[r'bytes'] != null,
+            'Required key "PostUploadBody[bytes]" has a null value in JSON.');
+        assert(json[r'width'] != null,
+            'Required key "PostUploadBody[width]" has a null value in JSON.');
+        assert(json[r'height'] != null,
+            'Required key "PostUploadBody[height]" has a null value in JSON.');
         return true;
       }());
 
       return PostUploadBody(
-        contentType: PostUploadBodyContentTypeEnum.fromJson(json[r'contentType'])!,
+        contentType:
+            PostUploadBodyContentTypeEnum.fromJson(json[r'contentType'])!,
         bytes: mapValueOfType<int>(json, r'bytes')!,
         width: mapValueOfType<int>(json, r'width')!,
         height: mapValueOfType<int>(json, r'height')!,
@@ -92,7 +101,10 @@ class PostUploadBody {
     return null;
   }
 
-  static List<PostUploadBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PostUploadBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PostUploadBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -120,13 +132,19 @@ class PostUploadBody {
   }
 
   // maps a json object with a list of PostUploadBody-objects as value to a dart map
-  static Map<String, List<PostUploadBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PostUploadBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PostUploadBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PostUploadBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PostUploadBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -140,7 +158,6 @@ class PostUploadBody {
     'height',
   };
 }
-
 
 class PostUploadBodyContentTypeEnum {
   /// Instantiate a new enum with the provided [value].
@@ -165,9 +182,13 @@ class PostUploadBodyContentTypeEnum {
     imageSlashWebp,
   ];
 
-  static PostUploadBodyContentTypeEnum? fromJson(dynamic value) => PostUploadBodyContentTypeEnumTypeTransformer().decode(value);
+  static PostUploadBodyContentTypeEnum? fromJson(dynamic value) =>
+      PostUploadBodyContentTypeEnumTypeTransformer().decode(value);
 
-  static List<PostUploadBodyContentTypeEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PostUploadBodyContentTypeEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PostUploadBodyContentTypeEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -184,7 +205,8 @@ class PostUploadBodyContentTypeEnum {
 /// Transformation class that can [encode] an instance of [PostUploadBodyContentTypeEnum] to String,
 /// and [decode] dynamic data back to [PostUploadBodyContentTypeEnum].
 class PostUploadBodyContentTypeEnumTypeTransformer {
-  factory PostUploadBodyContentTypeEnumTypeTransformer() => _instance ??= const PostUploadBodyContentTypeEnumTypeTransformer._();
+  factory PostUploadBodyContentTypeEnumTypeTransformer() =>
+      _instance ??= const PostUploadBodyContentTypeEnumTypeTransformer._();
 
   const PostUploadBodyContentTypeEnumTypeTransformer._();
 
@@ -201,9 +223,12 @@ class PostUploadBodyContentTypeEnumTypeTransformer {
   PostUploadBodyContentTypeEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'image/jpeg': return PostUploadBodyContentTypeEnum.imageSlashJpeg;
-        case r'image/png': return PostUploadBodyContentTypeEnum.imageSlashPng;
-        case r'image/webp': return PostUploadBodyContentTypeEnum.imageSlashWebp;
+        case r'image/jpeg':
+          return PostUploadBodyContentTypeEnum.imageSlashJpeg;
+        case r'image/png':
+          return PostUploadBodyContentTypeEnum.imageSlashPng;
+        case r'image/webp':
+          return PostUploadBodyContentTypeEnum.imageSlashWebp;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -216,5 +241,3 @@ class PostUploadBodyContentTypeEnumTypeTransformer {
   /// Singleton [PostUploadBodyContentTypeEnumTypeTransformer] instance.
   static PostUploadBodyContentTypeEnumTypeTransformer? _instance;
 }
-
-

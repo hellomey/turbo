@@ -27,26 +27,27 @@ class PracticeTrend {
   int totalCorrect;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PracticeTrend &&
-    _deepEquality.equals(other.weeks, weeks) &&
-    other.totalAnswered == totalAnswered &&
-    other.totalCorrect == totalCorrect;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PracticeTrend &&
+          _deepEquality.equals(other.weeks, weeks) &&
+          other.totalAnswered == totalAnswered &&
+          other.totalCorrect == totalCorrect;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (weeks.hashCode) +
-    (totalAnswered.hashCode) +
-    (totalCorrect.hashCode);
+      // ignore: unnecessary_parenthesis
+      (weeks.hashCode) + (totalAnswered.hashCode) + (totalCorrect.hashCode);
 
   @override
-  String toString() => 'PracticeTrend[weeks=$weeks, totalAnswered=$totalAnswered, totalCorrect=$totalCorrect]';
+  String toString() =>
+      'PracticeTrend[weeks=$weeks, totalAnswered=$totalAnswered, totalCorrect=$totalCorrect]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'weeks'] = this.weeks;
-      json[r'totalAnswered'] = this.totalAnswered;
-      json[r'totalCorrect'] = this.totalCorrect;
+    json[r'weeks'] = this.weeks;
+    json[r'totalAnswered'] = this.totalAnswered;
+    json[r'totalCorrect'] = this.totalCorrect;
     return json;
   }
 
@@ -63,11 +64,15 @@ class PracticeTrend {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PracticeTrend[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PracticeTrend[$key]" is missing from JSON.');
         });
-        assert(json[r'weeks'] != null, 'Required key "PracticeTrend[weeks]" has a null value in JSON.');
-        assert(json[r'totalAnswered'] != null, 'Required key "PracticeTrend[totalAnswered]" has a null value in JSON.');
-        assert(json[r'totalCorrect'] != null, 'Required key "PracticeTrend[totalCorrect]" has a null value in JSON.');
+        assert(json[r'weeks'] != null,
+            'Required key "PracticeTrend[weeks]" has a null value in JSON.');
+        assert(json[r'totalAnswered'] != null,
+            'Required key "PracticeTrend[totalAnswered]" has a null value in JSON.');
+        assert(json[r'totalCorrect'] != null,
+            'Required key "PracticeTrend[totalCorrect]" has a null value in JSON.');
         return true;
       }());
 
@@ -80,7 +85,10 @@ class PracticeTrend {
     return null;
   }
 
-  static List<PracticeTrend> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PracticeTrend> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PracticeTrend>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -108,13 +116,19 @@ class PracticeTrend {
   }
 
   // maps a json object with a list of PracticeTrend-objects as value to a dart map
-  static Map<String, List<PracticeTrend>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PracticeTrend>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PracticeTrend>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PracticeTrend.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PracticeTrend.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -127,4 +141,3 @@ class PracticeTrend {
     'totalCorrect',
   };
 }
-

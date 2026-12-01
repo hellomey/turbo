@@ -40,34 +40,37 @@ class ApproveExamChangeBody {
   ApproveExamChangeBodyNewStageDate? newStageDate;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ApproveExamChangeBody &&
-    other.examCode == examCode &&
-    other.kind == kind &&
-    other.title == title &&
-    other.summary == summary &&
-    other.officialUrl == officialUrl &&
-    other.newStageDate == newStageDate;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ApproveExamChangeBody &&
+          other.examCode == examCode &&
+          other.kind == kind &&
+          other.title == title &&
+          other.summary == summary &&
+          other.officialUrl == officialUrl &&
+          other.newStageDate == newStageDate;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (examCode.hashCode) +
-    (kind.hashCode) +
-    (title.hashCode) +
-    (summary.hashCode) +
-    (officialUrl.hashCode) +
-    (newStageDate == null ? 0 : newStageDate!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (examCode.hashCode) +
+      (kind.hashCode) +
+      (title.hashCode) +
+      (summary.hashCode) +
+      (officialUrl.hashCode) +
+      (newStageDate == null ? 0 : newStageDate!.hashCode);
 
   @override
-  String toString() => 'ApproveExamChangeBody[examCode=$examCode, kind=$kind, title=$title, summary=$summary, officialUrl=$officialUrl, newStageDate=$newStageDate]';
+  String toString() =>
+      'ApproveExamChangeBody[examCode=$examCode, kind=$kind, title=$title, summary=$summary, officialUrl=$officialUrl, newStageDate=$newStageDate]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'examCode'] = this.examCode;
-      json[r'kind'] = this.kind;
-      json[r'title'] = this.title;
-      json[r'summary'] = this.summary;
-      json[r'officialUrl'] = this.officialUrl;
+    json[r'examCode'] = this.examCode;
+    json[r'kind'] = this.kind;
+    json[r'title'] = this.title;
+    json[r'summary'] = this.summary;
+    json[r'officialUrl'] = this.officialUrl;
     if (this.newStageDate != null) {
       json[r'newStageDate'] = this.newStageDate;
     } else {
@@ -89,13 +92,19 @@ class ApproveExamChangeBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ApproveExamChangeBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ApproveExamChangeBody[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null, 'Required key "ApproveExamChangeBody[examCode]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "ApproveExamChangeBody[kind]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "ApproveExamChangeBody[title]" has a null value in JSON.');
-        assert(json[r'summary'] != null, 'Required key "ApproveExamChangeBody[summary]" has a null value in JSON.');
-        assert(json[r'officialUrl'] != null, 'Required key "ApproveExamChangeBody[officialUrl]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "ApproveExamChangeBody[examCode]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "ApproveExamChangeBody[kind]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "ApproveExamChangeBody[title]" has a null value in JSON.');
+        assert(json[r'summary'] != null,
+            'Required key "ApproveExamChangeBody[summary]" has a null value in JSON.');
+        assert(json[r'officialUrl'] != null,
+            'Required key "ApproveExamChangeBody[officialUrl]" has a null value in JSON.');
         return true;
       }());
 
@@ -105,13 +114,17 @@ class ApproveExamChangeBody {
         title: mapValueOfType<String>(json, r'title')!,
         summary: mapValueOfType<String>(json, r'summary')!,
         officialUrl: mapValueOfType<String>(json, r'officialUrl')!,
-        newStageDate: ApproveExamChangeBodyNewStageDate.fromJson(json[r'newStageDate']),
+        newStageDate:
+            ApproveExamChangeBodyNewStageDate.fromJson(json[r'newStageDate']),
       );
     }
     return null;
   }
 
-  static List<ApproveExamChangeBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ApproveExamChangeBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ApproveExamChangeBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -139,13 +152,19 @@ class ApproveExamChangeBody {
   }
 
   // maps a json object with a list of ApproveExamChangeBody-objects as value to a dart map
-  static Map<String, List<ApproveExamChangeBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ApproveExamChangeBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ApproveExamChangeBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ApproveExamChangeBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ApproveExamChangeBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -160,7 +179,6 @@ class ApproveExamChangeBody {
     'officialUrl',
   };
 }
-
 
 class ApproveExamChangeBodyKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -191,9 +209,13 @@ class ApproveExamChangeBodyKindEnum {
     other,
   ];
 
-  static ApproveExamChangeBodyKindEnum? fromJson(dynamic value) => ApproveExamChangeBodyKindEnumTypeTransformer().decode(value);
+  static ApproveExamChangeBodyKindEnum? fromJson(dynamic value) =>
+      ApproveExamChangeBodyKindEnumTypeTransformer().decode(value);
 
-  static List<ApproveExamChangeBodyKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ApproveExamChangeBodyKindEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ApproveExamChangeBodyKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -210,7 +232,8 @@ class ApproveExamChangeBodyKindEnum {
 /// Transformation class that can [encode] an instance of [ApproveExamChangeBodyKindEnum] to String,
 /// and [decode] dynamic data back to [ApproveExamChangeBodyKindEnum].
 class ApproveExamChangeBodyKindEnumTypeTransformer {
-  factory ApproveExamChangeBodyKindEnumTypeTransformer() => _instance ??= const ApproveExamChangeBodyKindEnumTypeTransformer._();
+  factory ApproveExamChangeBodyKindEnumTypeTransformer() =>
+      _instance ??= const ApproveExamChangeBodyKindEnumTypeTransformer._();
 
   const ApproveExamChangeBodyKindEnumTypeTransformer._();
 
@@ -227,12 +250,18 @@ class ApproveExamChangeBodyKindEnumTypeTransformer {
   ApproveExamChangeBodyKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'notification': return ApproveExamChangeBodyKindEnum.notification;
-        case r'date_change': return ApproveExamChangeBodyKindEnum.dateChange;
-        case r'admit_card': return ApproveExamChangeBodyKindEnum.admitCard;
-        case r'result': return ApproveExamChangeBodyKindEnum.result;
-        case r'answer_key': return ApproveExamChangeBodyKindEnum.answerKey;
-        case r'other': return ApproveExamChangeBodyKindEnum.other;
+        case r'notification':
+          return ApproveExamChangeBodyKindEnum.notification;
+        case r'date_change':
+          return ApproveExamChangeBodyKindEnum.dateChange;
+        case r'admit_card':
+          return ApproveExamChangeBodyKindEnum.admitCard;
+        case r'result':
+          return ApproveExamChangeBodyKindEnum.result;
+        case r'answer_key':
+          return ApproveExamChangeBodyKindEnum.answerKey;
+        case r'other':
+          return ApproveExamChangeBodyKindEnum.other;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -245,5 +274,3 @@ class ApproveExamChangeBodyKindEnumTypeTransformer {
   /// Singleton [ApproveExamChangeBodyKindEnumTypeTransformer] instance.
   static ApproveExamChangeBodyKindEnumTypeTransformer? _instance;
 }
-
-

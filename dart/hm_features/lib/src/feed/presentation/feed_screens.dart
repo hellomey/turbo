@@ -3,6 +3,7 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/feedback.dart';
 import '../../common/ports.dart';
 import '../application/feed_controller.dart';
 import '../domain/feed_models.dart';
@@ -113,9 +114,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
         ..invalidate(postProvider(widget.postId));
     } on Object catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(messageOf(e))));
+        HmToast.of(context).failure(e);
       }
     }
     if (mounted) setState(() => _sending = false);
@@ -228,6 +227,8 @@ class _CommentTile extends ConsumerWidget {
       contentPadding: EdgeInsets.zero,
       leading: HmAvatar(
         id: comment.author.avatarId,
+        seed: comment.author.avatarSeed,
+        style: comment.author.avatarStyle,
         name: comment.author.name,
         size: 36,
         ring: false,
@@ -266,9 +267,7 @@ class _CommentTile extends ConsumerWidget {
                 .report('post_comment', comment.id, reason);
           }
           if (msg != null && context.mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(msg)));
+            HmToast.of(context).show(msg);
           }
         },
       ),
@@ -299,6 +298,8 @@ class PublicProfileScreen extends ConsumerWidget {
             Center(
               child: HmAvatar(
                 id: pr.person.avatarId,
+                seed: pr.person.avatarSeed,
+                style: pr.person.avatarStyle,
                 name: pr.person.name,
                 size: 104,
               ),
@@ -347,9 +348,7 @@ class PublicProfileScreen extends ConsumerWidget {
                         ..invalidate(feedControllerProvider(FeedTab.mates));
                     } on Object catch (e) {
                       if (context.mounted) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(messageOf(e))));
+                        HmToast.of(context).failure(e);
                       }
                     }
                   },

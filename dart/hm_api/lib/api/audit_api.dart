@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class AuditApi {
   AuditApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
@@ -35,7 +34,15 @@ class AuditApi {
   /// * [String] before:
   ///
   /// * [int] limit:
-  Future<Response> searchAuditWithHttpInfo({ String? action, String? actorId, String? target, DateTime? from, DateTime? to, String? before, int? limit, }) async {
+  Future<Response> searchAuditWithHttpInfo({
+    String? action,
+    String? actorId,
+    String? target,
+    DateTime? from,
+    DateTime? to,
+    String? before,
+    int? limit,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/admin/audit';
 
@@ -70,7 +77,6 @@ class AuditApi {
 
     const contentTypes = <String>[];
 
-
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -99,17 +105,36 @@ class AuditApi {
   /// * [String] before:
   ///
   /// * [int] limit:
-  Future<AuditPage?> searchAudit({ String? action, String? actorId, String? target, DateTime? from, DateTime? to, String? before, int? limit, }) async {
-    final response = await searchAuditWithHttpInfo( action: action, actorId: actorId, target: target, from: from, to: to, before: before, limit: limit, );
+  Future<AuditPage?> searchAudit({
+    String? action,
+    String? actorId,
+    String? target,
+    DateTime? from,
+    DateTime? to,
+    String? before,
+    int? limit,
+  }) async {
+    final response = await searchAuditWithHttpInfo(
+      action: action,
+      actorId: actorId,
+      target: target,
+      from: from,
+      to: to,
+      before: before,
+      limit: limit,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AuditPage',) as AuditPage;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'AuditPage',
+      ) as AuditPage;
     }
     return null;
   }

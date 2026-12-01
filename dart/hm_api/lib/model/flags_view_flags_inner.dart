@@ -31,31 +31,34 @@ class FlagsViewFlagsInner {
   DateTime? updatedAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is FlagsViewFlagsInner &&
-    other.key == key &&
-    other.description == description &&
-    other.enabled == enabled &&
-    other.locked == locked &&
-    other.updatedAt == updatedAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FlagsViewFlagsInner &&
+          other.key == key &&
+          other.description == description &&
+          other.enabled == enabled &&
+          other.locked == locked &&
+          other.updatedAt == updatedAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (key.hashCode) +
-    (description.hashCode) +
-    (enabled.hashCode) +
-    (locked.hashCode) +
-    (updatedAt == null ? 0 : updatedAt!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (key.hashCode) +
+      (description.hashCode) +
+      (enabled.hashCode) +
+      (locked.hashCode) +
+      (updatedAt == null ? 0 : updatedAt!.hashCode);
 
   @override
-  String toString() => 'FlagsViewFlagsInner[key=$key, description=$description, enabled=$enabled, locked=$locked, updatedAt=$updatedAt]';
+  String toString() =>
+      'FlagsViewFlagsInner[key=$key, description=$description, enabled=$enabled, locked=$locked, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'key'] = this.key;
-      json[r'description'] = this.description;
-      json[r'enabled'] = this.enabled;
-      json[r'locked'] = this.locked;
+    json[r'key'] = this.key;
+    json[r'description'] = this.description;
+    json[r'enabled'] = this.enabled;
+    json[r'locked'] = this.locked;
     if (this.updatedAt != null) {
       json[r'updatedAt'] = this.updatedAt!.toUtc().toIso8601String();
     } else {
@@ -77,12 +80,17 @@ class FlagsViewFlagsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "FlagsViewFlagsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "FlagsViewFlagsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null, 'Required key "FlagsViewFlagsInner[key]" has a null value in JSON.');
-        assert(json[r'description'] != null, 'Required key "FlagsViewFlagsInner[description]" has a null value in JSON.');
-        assert(json[r'enabled'] != null, 'Required key "FlagsViewFlagsInner[enabled]" has a null value in JSON.');
-        assert(json[r'locked'] != null, 'Required key "FlagsViewFlagsInner[locked]" has a null value in JSON.');
+        assert(json[r'key'] != null,
+            'Required key "FlagsViewFlagsInner[key]" has a null value in JSON.');
+        assert(json[r'description'] != null,
+            'Required key "FlagsViewFlagsInner[description]" has a null value in JSON.');
+        assert(json[r'enabled'] != null,
+            'Required key "FlagsViewFlagsInner[enabled]" has a null value in JSON.');
+        assert(json[r'locked'] != null,
+            'Required key "FlagsViewFlagsInner[locked]" has a null value in JSON.');
         return true;
       }());
 
@@ -97,7 +105,10 @@ class FlagsViewFlagsInner {
     return null;
   }
 
-  static List<FlagsViewFlagsInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<FlagsViewFlagsInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <FlagsViewFlagsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -125,13 +136,19 @@ class FlagsViewFlagsInner {
   }
 
   // maps a json object with a list of FlagsViewFlagsInner-objects as value to a dart map
-  static Map<String, List<FlagsViewFlagsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<FlagsViewFlagsInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<FlagsViewFlagsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = FlagsViewFlagsInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = FlagsViewFlagsInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -146,4 +163,3 @@ class FlagsViewFlagsInner {
     'updatedAt',
   };
 }
-

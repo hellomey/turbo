@@ -22,23 +22,24 @@ class ClaimReferralResult {
   InviteStatus status;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ClaimReferralResult &&
-    other.claimed == claimed &&
-    other.status == status;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ClaimReferralResult &&
+          other.claimed == claimed &&
+          other.status == status;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (claimed.hashCode) +
-    (status.hashCode);
+      // ignore: unnecessary_parenthesis
+      (claimed.hashCode) + (status.hashCode);
 
   @override
   String toString() => 'ClaimReferralResult[claimed=$claimed, status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'claimed'] = this.claimed;
-      json[r'status'] = this.status;
+    json[r'claimed'] = this.claimed;
+    json[r'status'] = this.status;
     return json;
   }
 
@@ -55,10 +56,13 @@ class ClaimReferralResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ClaimReferralResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ClaimReferralResult[$key]" is missing from JSON.');
         });
-        assert(json[r'claimed'] != null, 'Required key "ClaimReferralResult[claimed]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "ClaimReferralResult[status]" has a null value in JSON.');
+        assert(json[r'claimed'] != null,
+            'Required key "ClaimReferralResult[claimed]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "ClaimReferralResult[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +74,10 @@ class ClaimReferralResult {
     return null;
   }
 
-  static List<ClaimReferralResult> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ClaimReferralResult> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ClaimReferralResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +105,19 @@ class ClaimReferralResult {
   }
 
   // maps a json object with a list of ClaimReferralResult-objects as value to a dart map
-  static Map<String, List<ClaimReferralResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ClaimReferralResult>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ClaimReferralResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ClaimReferralResult.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ClaimReferralResult.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +129,3 @@ class ClaimReferralResult {
     'status',
   };
 }
-

@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class SpecialCategory {
   /// Instantiate a new enum with the provided [value].
   const SpecialCategory._(this.value);
@@ -34,9 +33,13 @@ class SpecialCategory {
     DESTITUTE_WIDOW,
   ];
 
-  static SpecialCategory? fromJson(dynamic value) => SpecialCategoryTypeTransformer().decode(value);
+  static SpecialCategory? fromJson(dynamic value) =>
+      SpecialCategoryTypeTransformer().decode(value);
 
-  static List<SpecialCategory> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SpecialCategory> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SpecialCategory>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -53,7 +56,8 @@ class SpecialCategory {
 /// Transformation class that can [encode] an instance of [SpecialCategory] to String,
 /// and [decode] dynamic data back to [SpecialCategory].
 class SpecialCategoryTypeTransformer {
-  factory SpecialCategoryTypeTransformer() => _instance ??= const SpecialCategoryTypeTransformer._();
+  factory SpecialCategoryTypeTransformer() =>
+      _instance ??= const SpecialCategoryTypeTransformer._();
 
   const SpecialCategoryTypeTransformer._();
 
@@ -70,9 +74,12 @@ class SpecialCategoryTypeTransformer {
   SpecialCategory? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'PWD': return SpecialCategory.PWD;
-        case r'EX_SERVICEMAN': return SpecialCategory.EX_SERVICEMAN;
-        case r'DESTITUTE_WIDOW': return SpecialCategory.DESTITUTE_WIDOW;
+        case r'PWD':
+          return SpecialCategory.PWD;
+        case r'EX_SERVICEMAN':
+          return SpecialCategory.EX_SERVICEMAN;
+        case r'DESTITUTE_WIDOW':
+          return SpecialCategory.DESTITUTE_WIDOW;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -85,4 +92,3 @@ class SpecialCategoryTypeTransformer {
   /// Singleton [SpecialCategoryTypeTransformer] instance.
   static SpecialCategoryTypeTransformer? _instance;
 }
-

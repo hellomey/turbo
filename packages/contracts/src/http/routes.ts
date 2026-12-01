@@ -37,10 +37,12 @@ import {
 import { gamesRoutes } from "./routes-games.js";
 import { billingRoutes } from "./routes-billing.js";
 import { feedRoutes } from "./routes-feed.js";
+import { AppVersion, AppVersionQuery } from "./app.js";
 import { referralRoutes } from "./routes-referrals.js";
 import { institutionRoutes } from "./routes-institutions.js";
 import { guardianRoutes } from "./routes-guardian.js";
 import { roomRoutes } from "./routes-rooms.js";
+import { focusAppRoutes } from "./routes-focus-apps.js";
 import {
   LessonForReview,
   QuestionForReview,
@@ -271,6 +273,14 @@ export const routes: HmRoute[] = [
   },
 
   // ---------------------------------------------------------------- users (§16, §23, §30)
+  {
+    method: "get", path: "/v1/app/version", tags: ["platform"], operationId: "getAppVersion",
+    auth: "public", idempotent: false,
+    rateLimit: [{ scope: "ip", limit: 120, windowSeconds: 3600 }],
+    summary: "Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.",
+    request: { query: AppVersionQuery },
+    responses: { 200: { description: "Version info", ...json(AppVersion) }, 400: err("Validation failed"), 429: err("Rate limited (see Retry-After)") },
+  },
   {
     method: "get", path: "/v1/me", tags: ["users"], operationId: "getMe",
     auth: "user", idempotent: false, security: bearer,
@@ -1155,4 +1165,5 @@ export const routes: HmRoute[] = [
   ...guardianRoutes,
   // cam study rooms and calendar feed (ADR 0016)
   ...roomRoutes,
+  ...focusAppRoutes,
 ];

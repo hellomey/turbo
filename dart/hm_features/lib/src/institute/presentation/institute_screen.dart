@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../common/feedback.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,9 +78,7 @@ class _MyInstituteCardState extends ConsumerState<MyInstituteCard> {
     } on Object catch (e) {
       if (!mounted) return;
       setState(() => _leaving = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(messageOf(e))));
+      HmToast.of(context).failure(e);
     }
   }
 

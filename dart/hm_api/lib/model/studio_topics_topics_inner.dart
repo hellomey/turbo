@@ -25,26 +25,27 @@ class StudioTopicsTopicsInner {
   String subject;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StudioTopicsTopicsInner &&
-    other.id == id &&
-    other.name == name &&
-    other.subject == subject;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StudioTopicsTopicsInner &&
+          other.id == id &&
+          other.name == name &&
+          other.subject == subject;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (name.hashCode) +
-    (subject.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) + (name.hashCode) + (subject.hashCode);
 
   @override
-  String toString() => 'StudioTopicsTopicsInner[id=$id, name=$name, subject=$subject]';
+  String toString() =>
+      'StudioTopicsTopicsInner[id=$id, name=$name, subject=$subject]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'name'] = this.name;
-      json[r'subject'] = this.subject;
+    json[r'id'] = this.id;
+    json[r'name'] = this.name;
+    json[r'subject'] = this.subject;
     return json;
   }
 
@@ -61,11 +62,15 @@ class StudioTopicsTopicsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StudioTopicsTopicsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StudioTopicsTopicsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "StudioTopicsTopicsInner[id]" has a null value in JSON.');
-        assert(json[r'name'] != null, 'Required key "StudioTopicsTopicsInner[name]" has a null value in JSON.');
-        assert(json[r'subject'] != null, 'Required key "StudioTopicsTopicsInner[subject]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "StudioTopicsTopicsInner[id]" has a null value in JSON.');
+        assert(json[r'name'] != null,
+            'Required key "StudioTopicsTopicsInner[name]" has a null value in JSON.');
+        assert(json[r'subject'] != null,
+            'Required key "StudioTopicsTopicsInner[subject]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +83,10 @@ class StudioTopicsTopicsInner {
     return null;
   }
 
-  static List<StudioTopicsTopicsInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StudioTopicsTopicsInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StudioTopicsTopicsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +114,19 @@ class StudioTopicsTopicsInner {
   }
 
   // maps a json object with a list of StudioTopicsTopicsInner-objects as value to a dart map
-  static Map<String, List<StudioTopicsTopicsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StudioTopicsTopicsInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StudioTopicsTopicsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StudioTopicsTopicsInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StudioTopicsTopicsInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,4 +139,3 @@ class StudioTopicsTopicsInner {
     'subject',
   };
 }
-

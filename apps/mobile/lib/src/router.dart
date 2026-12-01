@@ -8,6 +8,9 @@ import 'package:hm_features/hm_features.dart';
 import 'shell.dart';
 
 /// Routes (§10.5): onboarding when signed out, the five tabs when signed in, lessons on top.
+/// The root navigator, so app-wide dialogs (the update prompt) can open above every route.
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
 final routerProvider = Provider<GoRouter>((ref) {
   final session = ValueNotifier<SessionStatus>(ref.read(sessionProvider));
   ref.listen(sessionProvider, (_, next) {
@@ -23,6 +26,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(session.dispose);
 
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/today',
     refreshListenable: session,
     redirect: (context, state) {
@@ -278,7 +282,22 @@ final routerProvider = Provider<GoRouter>((ref) {
             onOpenHelp: () => context.push('/help'),
             onOpenLimits: () => context.push('/limits'),
             onOpenPapers: () => context.push('/papers'),
+            onOpenSettings: () => context.push('/settings'),
           ),
+        ),
+      ),
+      // Release 2.1 item 8: every control lives in Settings.
+      GoRoute(
+        path: '/settings',
+        builder: (context, _) => SettingsScreen(
+          onEditProfile: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const NameScreen())),
+          onOpenExams: () => context.push('/my-exams'),
+          onOpenAlertSettings: () => context.push('/alert-settings'),
+          onOpenFocus: () => context.push('/focus'),
+          onOpenAllowedApps: () => context.push('/focus/apps'),
+          onOpenHelp: () => context.push('/help'),
         ),
       ),
       GoRoute(

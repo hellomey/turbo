@@ -22,23 +22,25 @@ class CreateGuardianRequestBody {
   String guardianEmail;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is CreateGuardianRequestBody &&
-    other.dateOfBirth == dateOfBirth &&
-    other.guardianEmail == guardianEmail;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CreateGuardianRequestBody &&
+          other.dateOfBirth == dateOfBirth &&
+          other.guardianEmail == guardianEmail;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (dateOfBirth.hashCode) +
-    (guardianEmail.hashCode);
+      // ignore: unnecessary_parenthesis
+      (dateOfBirth.hashCode) + (guardianEmail.hashCode);
 
   @override
-  String toString() => 'CreateGuardianRequestBody[dateOfBirth=$dateOfBirth, guardianEmail=$guardianEmail]';
+  String toString() =>
+      'CreateGuardianRequestBody[dateOfBirth=$dateOfBirth, guardianEmail=$guardianEmail]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'dateOfBirth'] = _dateFormatter.format(this.dateOfBirth.toUtc());
-      json[r'guardianEmail'] = this.guardianEmail;
+    json[r'dateOfBirth'] = _dateFormatter.format(this.dateOfBirth.toUtc());
+    json[r'guardianEmail'] = this.guardianEmail;
     return json;
   }
 
@@ -55,10 +57,13 @@ class CreateGuardianRequestBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "CreateGuardianRequestBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "CreateGuardianRequestBody[$key]" is missing from JSON.');
         });
-        assert(json[r'dateOfBirth'] != null, 'Required key "CreateGuardianRequestBody[dateOfBirth]" has a null value in JSON.');
-        assert(json[r'guardianEmail'] != null, 'Required key "CreateGuardianRequestBody[guardianEmail]" has a null value in JSON.');
+        assert(json[r'dateOfBirth'] != null,
+            'Required key "CreateGuardianRequestBody[dateOfBirth]" has a null value in JSON.');
+        assert(json[r'guardianEmail'] != null,
+            'Required key "CreateGuardianRequestBody[guardianEmail]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +75,10 @@ class CreateGuardianRequestBody {
     return null;
   }
 
-  static List<CreateGuardianRequestBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<CreateGuardianRequestBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <CreateGuardianRequestBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +106,19 @@ class CreateGuardianRequestBody {
   }
 
   // maps a json object with a list of CreateGuardianRequestBody-objects as value to a dart map
-  static Map<String, List<CreateGuardianRequestBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<CreateGuardianRequestBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<CreateGuardianRequestBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CreateGuardianRequestBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = CreateGuardianRequestBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +130,3 @@ class CreateGuardianRequestBody {
     'guardianEmail',
   };
 }
-

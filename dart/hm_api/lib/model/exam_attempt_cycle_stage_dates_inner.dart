@@ -25,30 +25,33 @@ class ExamAttemptCycleStageDatesInner {
   ExamAttemptCycleStageDatesInnerDateStatusEnum dateStatus;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ExamAttemptCycleStageDatesInner &&
-    other.stageCode == stageCode &&
-    other.date == date &&
-    other.dateStatus == dateStatus;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExamAttemptCycleStageDatesInner &&
+          other.stageCode == stageCode &&
+          other.date == date &&
+          other.dateStatus == dateStatus;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (stageCode.hashCode) +
-    (date == null ? 0 : date!.hashCode) +
-    (dateStatus.hashCode);
+      // ignore: unnecessary_parenthesis
+      (stageCode.hashCode) +
+      (date == null ? 0 : date!.hashCode) +
+      (dateStatus.hashCode);
 
   @override
-  String toString() => 'ExamAttemptCycleStageDatesInner[stageCode=$stageCode, date=$date, dateStatus=$dateStatus]';
+  String toString() =>
+      'ExamAttemptCycleStageDatesInner[stageCode=$stageCode, date=$date, dateStatus=$dateStatus]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'stageCode'] = this.stageCode;
+    json[r'stageCode'] = this.stageCode;
     if (this.date != null) {
       json[r'date'] = _dateFormatter.format(this.date!.toUtc());
     } else {
       json[r'date'] = null;
     }
-      json[r'dateStatus'] = this.dateStatus;
+    json[r'dateStatus'] = this.dateStatus;
     return json;
   }
 
@@ -65,23 +68,30 @@ class ExamAttemptCycleStageDatesInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ExamAttemptCycleStageDatesInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ExamAttemptCycleStageDatesInner[$key]" is missing from JSON.');
         });
-        assert(json[r'stageCode'] != null, 'Required key "ExamAttemptCycleStageDatesInner[stageCode]" has a null value in JSON.');
-        assert(json[r'dateStatus'] != null, 'Required key "ExamAttemptCycleStageDatesInner[dateStatus]" has a null value in JSON.');
+        assert(json[r'stageCode'] != null,
+            'Required key "ExamAttemptCycleStageDatesInner[stageCode]" has a null value in JSON.');
+        assert(json[r'dateStatus'] != null,
+            'Required key "ExamAttemptCycleStageDatesInner[dateStatus]" has a null value in JSON.');
         return true;
       }());
 
       return ExamAttemptCycleStageDatesInner(
         stageCode: mapValueOfType<String>(json, r'stageCode')!,
         date: mapDateTime(json, r'date', r''),
-        dateStatus: ExamAttemptCycleStageDatesInnerDateStatusEnum.fromJson(json[r'dateStatus'])!,
+        dateStatus: ExamAttemptCycleStageDatesInnerDateStatusEnum.fromJson(
+            json[r'dateStatus'])!,
       );
     }
     return null;
   }
 
-  static List<ExamAttemptCycleStageDatesInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExamAttemptCycleStageDatesInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExamAttemptCycleStageDatesInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -94,7 +104,8 @@ class ExamAttemptCycleStageDatesInner {
     return result.toList(growable: growable);
   }
 
-  static Map<String, ExamAttemptCycleStageDatesInner> mapFromJson(dynamic json) {
+  static Map<String, ExamAttemptCycleStageDatesInner> mapFromJson(
+      dynamic json) {
     final map = <String, ExamAttemptCycleStageDatesInner>{};
     if (json is Map && json.isNotEmpty) {
       json = json.cast<String, dynamic>(); // ignore: parameter_assignments
@@ -109,13 +120,19 @@ class ExamAttemptCycleStageDatesInner {
   }
 
   // maps a json object with a list of ExamAttemptCycleStageDatesInner-objects as value to a dart map
-  static Map<String, List<ExamAttemptCycleStageDatesInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ExamAttemptCycleStageDatesInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ExamAttemptCycleStageDatesInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExamAttemptCycleStageDatesInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ExamAttemptCycleStageDatesInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -129,7 +146,6 @@ class ExamAttemptCycleStageDatesInner {
   };
 }
 
-
 class ExamAttemptCycleStageDatesInnerDateStatusEnum {
   /// Instantiate a new enum with the provided [value].
   const ExamAttemptCycleStageDatesInnerDateStatusEnum._(this.value);
@@ -142,9 +158,12 @@ class ExamAttemptCycleStageDatesInnerDateStatusEnum {
 
   String toJson() => value;
 
-  static const unknown = ExamAttemptCycleStageDatesInnerDateStatusEnum._(r'unknown');
-  static const tentative = ExamAttemptCycleStageDatesInnerDateStatusEnum._(r'tentative');
-  static const confirmed = ExamAttemptCycleStageDatesInnerDateStatusEnum._(r'confirmed');
+  static const unknown =
+      ExamAttemptCycleStageDatesInnerDateStatusEnum._(r'unknown');
+  static const tentative =
+      ExamAttemptCycleStageDatesInnerDateStatusEnum._(r'tentative');
+  static const confirmed =
+      ExamAttemptCycleStageDatesInnerDateStatusEnum._(r'confirmed');
 
   /// List of all possible values in this [enum][ExamAttemptCycleStageDatesInnerDateStatusEnum].
   static const values = <ExamAttemptCycleStageDatesInnerDateStatusEnum>[
@@ -153,13 +172,20 @@ class ExamAttemptCycleStageDatesInnerDateStatusEnum {
     confirmed,
   ];
 
-  static ExamAttemptCycleStageDatesInnerDateStatusEnum? fromJson(dynamic value) => ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer().decode(value);
+  static ExamAttemptCycleStageDatesInnerDateStatusEnum? fromJson(
+          dynamic value) =>
+      ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer()
+          .decode(value);
 
-  static List<ExamAttemptCycleStageDatesInnerDateStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExamAttemptCycleStageDatesInnerDateStatusEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExamAttemptCycleStageDatesInnerDateStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
-        final value = ExamAttemptCycleStageDatesInnerDateStatusEnum.fromJson(row);
+        final value =
+            ExamAttemptCycleStageDatesInnerDateStatusEnum.fromJson(row);
         if (value != null) {
           result.add(value);
         }
@@ -172,11 +198,15 @@ class ExamAttemptCycleStageDatesInnerDateStatusEnum {
 /// Transformation class that can [encode] an instance of [ExamAttemptCycleStageDatesInnerDateStatusEnum] to String,
 /// and [decode] dynamic data back to [ExamAttemptCycleStageDatesInnerDateStatusEnum].
 class ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer {
-  factory ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer() => _instance ??= const ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer._();
+  factory ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer() =>
+      _instance ??=
+          const ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer
+              ._();
 
   const ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer._();
 
-  String encode(ExamAttemptCycleStageDatesInnerDateStatusEnum data) => data.value;
+  String encode(ExamAttemptCycleStageDatesInnerDateStatusEnum data) =>
+      data.value;
 
   /// Decodes a [dynamic value][data] to a ExamAttemptCycleStageDatesInnerDateStatusEnum.
   ///
@@ -186,12 +216,16 @@ class ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  ExamAttemptCycleStageDatesInnerDateStatusEnum? decode(dynamic data, {bool allowNull = true}) {
+  ExamAttemptCycleStageDatesInnerDateStatusEnum? decode(dynamic data,
+      {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'unknown': return ExamAttemptCycleStageDatesInnerDateStatusEnum.unknown;
-        case r'tentative': return ExamAttemptCycleStageDatesInnerDateStatusEnum.tentative;
-        case r'confirmed': return ExamAttemptCycleStageDatesInnerDateStatusEnum.confirmed;
+        case r'unknown':
+          return ExamAttemptCycleStageDatesInnerDateStatusEnum.unknown;
+        case r'tentative':
+          return ExamAttemptCycleStageDatesInnerDateStatusEnum.tentative;
+        case r'confirmed':
+          return ExamAttemptCycleStageDatesInnerDateStatusEnum.confirmed;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -202,7 +236,6 @@ class ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer {
   }
 
   /// Singleton [ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer] instance.
-  static ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer? _instance;
+  static ExamAttemptCycleStageDatesInnerDateStatusEnumTypeTransformer?
+      _instance;
 }
-
-

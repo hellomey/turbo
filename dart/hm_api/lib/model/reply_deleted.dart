@@ -19,20 +19,21 @@ class ReplyDeleted {
   bool deleted;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ReplyDeleted &&
-    other.deleted == deleted;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReplyDeleted && other.deleted == deleted;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (deleted.hashCode);
+      // ignore: unnecessary_parenthesis
+      (deleted.hashCode);
 
   @override
   String toString() => 'ReplyDeleted[deleted=$deleted]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'deleted'] = this.deleted;
+    json[r'deleted'] = this.deleted;
     return json;
   }
 
@@ -49,9 +50,11 @@ class ReplyDeleted {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ReplyDeleted[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ReplyDeleted[$key]" is missing from JSON.');
         });
-        assert(json[r'deleted'] != null, 'Required key "ReplyDeleted[deleted]" has a null value in JSON.');
+        assert(json[r'deleted'] != null,
+            'Required key "ReplyDeleted[deleted]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class ReplyDeleted {
     return null;
   }
 
-  static List<ReplyDeleted> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ReplyDeleted> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ReplyDeleted>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class ReplyDeleted {
   }
 
   // maps a json object with a list of ReplyDeleted-objects as value to a dart map
-  static Map<String, List<ReplyDeleted>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ReplyDeleted>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ReplyDeleted>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ReplyDeleted.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ReplyDeleted.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class ReplyDeleted {
     'deleted',
   };
 }
-

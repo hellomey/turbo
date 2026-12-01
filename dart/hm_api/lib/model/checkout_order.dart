@@ -40,40 +40,43 @@ class CheckoutOrder {
   String? prefillEmail;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is CheckoutOrder &&
-    other.orderId == orderId &&
-    other.productId == productId &&
-    other.amountPaise == amountPaise &&
-    other.currency == currency &&
-    other.keyId == keyId &&
-    other.name == name &&
-    other.description == description &&
-    other.prefillEmail == prefillEmail;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CheckoutOrder &&
+          other.orderId == orderId &&
+          other.productId == productId &&
+          other.amountPaise == amountPaise &&
+          other.currency == currency &&
+          other.keyId == keyId &&
+          other.name == name &&
+          other.description == description &&
+          other.prefillEmail == prefillEmail;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (orderId.hashCode) +
-    (productId.hashCode) +
-    (amountPaise.hashCode) +
-    (currency.hashCode) +
-    (keyId.hashCode) +
-    (name.hashCode) +
-    (description.hashCode) +
-    (prefillEmail == null ? 0 : prefillEmail!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (orderId.hashCode) +
+      (productId.hashCode) +
+      (amountPaise.hashCode) +
+      (currency.hashCode) +
+      (keyId.hashCode) +
+      (name.hashCode) +
+      (description.hashCode) +
+      (prefillEmail == null ? 0 : prefillEmail!.hashCode);
 
   @override
-  String toString() => 'CheckoutOrder[orderId=$orderId, productId=$productId, amountPaise=$amountPaise, currency=$currency, keyId=$keyId, name=$name, description=$description, prefillEmail=$prefillEmail]';
+  String toString() =>
+      'CheckoutOrder[orderId=$orderId, productId=$productId, amountPaise=$amountPaise, currency=$currency, keyId=$keyId, name=$name, description=$description, prefillEmail=$prefillEmail]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'orderId'] = this.orderId;
-      json[r'productId'] = this.productId;
-      json[r'amountPaise'] = this.amountPaise;
-      json[r'currency'] = this.currency;
-      json[r'keyId'] = this.keyId;
-      json[r'name'] = this.name;
-      json[r'description'] = this.description;
+    json[r'orderId'] = this.orderId;
+    json[r'productId'] = this.productId;
+    json[r'amountPaise'] = this.amountPaise;
+    json[r'currency'] = this.currency;
+    json[r'keyId'] = this.keyId;
+    json[r'name'] = this.name;
+    json[r'description'] = this.description;
     if (this.prefillEmail != null) {
       json[r'prefillEmail'] = this.prefillEmail;
     } else {
@@ -95,15 +98,23 @@ class CheckoutOrder {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "CheckoutOrder[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "CheckoutOrder[$key]" is missing from JSON.');
         });
-        assert(json[r'orderId'] != null, 'Required key "CheckoutOrder[orderId]" has a null value in JSON.');
-        assert(json[r'productId'] != null, 'Required key "CheckoutOrder[productId]" has a null value in JSON.');
-        assert(json[r'amountPaise'] != null, 'Required key "CheckoutOrder[amountPaise]" has a null value in JSON.');
-        assert(json[r'currency'] != null, 'Required key "CheckoutOrder[currency]" has a null value in JSON.');
-        assert(json[r'keyId'] != null, 'Required key "CheckoutOrder[keyId]" has a null value in JSON.');
-        assert(json[r'name'] != null, 'Required key "CheckoutOrder[name]" has a null value in JSON.');
-        assert(json[r'description'] != null, 'Required key "CheckoutOrder[description]" has a null value in JSON.');
+        assert(json[r'orderId'] != null,
+            'Required key "CheckoutOrder[orderId]" has a null value in JSON.');
+        assert(json[r'productId'] != null,
+            'Required key "CheckoutOrder[productId]" has a null value in JSON.');
+        assert(json[r'amountPaise'] != null,
+            'Required key "CheckoutOrder[amountPaise]" has a null value in JSON.');
+        assert(json[r'currency'] != null,
+            'Required key "CheckoutOrder[currency]" has a null value in JSON.');
+        assert(json[r'keyId'] != null,
+            'Required key "CheckoutOrder[keyId]" has a null value in JSON.');
+        assert(json[r'name'] != null,
+            'Required key "CheckoutOrder[name]" has a null value in JSON.');
+        assert(json[r'description'] != null,
+            'Required key "CheckoutOrder[description]" has a null value in JSON.');
         return true;
       }());
 
@@ -121,7 +132,10 @@ class CheckoutOrder {
     return null;
   }
 
-  static List<CheckoutOrder> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<CheckoutOrder> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <CheckoutOrder>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -149,13 +163,19 @@ class CheckoutOrder {
   }
 
   // maps a json object with a list of CheckoutOrder-objects as value to a dart map
-  static Map<String, List<CheckoutOrder>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<CheckoutOrder>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<CheckoutOrder>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CheckoutOrder.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = CheckoutOrder.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -173,7 +193,6 @@ class CheckoutOrder {
     'prefillEmail',
   };
 }
-
 
 class CheckoutOrderCurrencyEnum {
   /// Instantiate a new enum with the provided [value].
@@ -194,9 +213,13 @@ class CheckoutOrderCurrencyEnum {
     INR,
   ];
 
-  static CheckoutOrderCurrencyEnum? fromJson(dynamic value) => CheckoutOrderCurrencyEnumTypeTransformer().decode(value);
+  static CheckoutOrderCurrencyEnum? fromJson(dynamic value) =>
+      CheckoutOrderCurrencyEnumTypeTransformer().decode(value);
 
-  static List<CheckoutOrderCurrencyEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<CheckoutOrderCurrencyEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <CheckoutOrderCurrencyEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -213,7 +236,8 @@ class CheckoutOrderCurrencyEnum {
 /// Transformation class that can [encode] an instance of [CheckoutOrderCurrencyEnum] to String,
 /// and [decode] dynamic data back to [CheckoutOrderCurrencyEnum].
 class CheckoutOrderCurrencyEnumTypeTransformer {
-  factory CheckoutOrderCurrencyEnumTypeTransformer() => _instance ??= const CheckoutOrderCurrencyEnumTypeTransformer._();
+  factory CheckoutOrderCurrencyEnumTypeTransformer() =>
+      _instance ??= const CheckoutOrderCurrencyEnumTypeTransformer._();
 
   const CheckoutOrderCurrencyEnumTypeTransformer._();
 
@@ -230,7 +254,8 @@ class CheckoutOrderCurrencyEnumTypeTransformer {
   CheckoutOrderCurrencyEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'INR': return CheckoutOrderCurrencyEnum.INR;
+        case r'INR':
+          return CheckoutOrderCurrencyEnum.INR;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -243,5 +268,3 @@ class CheckoutOrderCurrencyEnumTypeTransformer {
   /// Singleton [CheckoutOrderCurrencyEnumTypeTransformer] instance.
   static CheckoutOrderCurrencyEnumTypeTransformer? _instance;
 }
-
-

@@ -19,20 +19,20 @@ class ToggleBody {
   bool on_;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ToggleBody &&
-    other.on_ == on_;
+  bool operator ==(Object other) =>
+      identical(this, other) || other is ToggleBody && other.on_ == on_;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (on_.hashCode);
+      // ignore: unnecessary_parenthesis
+      (on_.hashCode);
 
   @override
   String toString() => 'ToggleBody[on_=$on_]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'on'] = this.on_;
+    json[r'on'] = this.on_;
     return json;
   }
 
@@ -49,9 +49,11 @@ class ToggleBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ToggleBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ToggleBody[$key]" is missing from JSON.');
         });
-        assert(json[r'on'] != null, 'Required key "ToggleBody[on]" has a null value in JSON.');
+        assert(json[r'on'] != null,
+            'Required key "ToggleBody[on]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +64,10 @@ class ToggleBody {
     return null;
   }
 
-  static List<ToggleBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ToggleBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ToggleBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +95,19 @@ class ToggleBody {
   }
 
   // maps a json object with a list of ToggleBody-objects as value to a dart map
-  static Map<String, List<ToggleBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ToggleBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ToggleBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ToggleBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ToggleBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +118,3 @@ class ToggleBody {
     'on',
   };
 }
-

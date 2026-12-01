@@ -4,16 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../common/desk_exams.dart';
 import '../../home/presentation/desk_ui.dart';
 
 /// Exam codes the Desk can attach an alert to (seeded catalogue).
-const deskExamCodes = [
-  'tnpsc-group-4',
-  'tnpsc-group-2',
-  'tnpsc-group-2a',
-  'ssc-chsl',
-  'ssc-mts',
-];
+List<String> get deskExamCodes => deskExams.keys.toList();
 
 /// Alert kinds (contract `ExamAlert.kind`), with plain labels.
 const deskAlertKinds = {
@@ -284,7 +279,7 @@ class _ApproveDialogState extends State<_ApproveDialog> {
                 decoration: const InputDecoration(labelText: 'Exam'),
                 items: [
                   for (final c in deskExamCodes)
-                    DropdownMenuItem(value: c, child: Text(c)),
+                    DropdownMenuItem(value: c, child: Text(deskExams[c] ?? c)),
                 ],
                 onChanged: (v) => setState(() => _exam = v ?? _exam),
               ),

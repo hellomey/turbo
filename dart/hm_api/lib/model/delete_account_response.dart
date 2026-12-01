@@ -19,20 +19,24 @@ class DeleteAccountResponse {
   DateTime deletionScheduledFor;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DeleteAccountResponse &&
-    other.deletionScheduledFor == deletionScheduledFor;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeleteAccountResponse &&
+          other.deletionScheduledFor == deletionScheduledFor;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (deletionScheduledFor.hashCode);
+      // ignore: unnecessary_parenthesis
+      (deletionScheduledFor.hashCode);
 
   @override
-  String toString() => 'DeleteAccountResponse[deletionScheduledFor=$deletionScheduledFor]';
+  String toString() =>
+      'DeleteAccountResponse[deletionScheduledFor=$deletionScheduledFor]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'deletionScheduledFor'] = this.deletionScheduledFor.toUtc().toIso8601String();
+    json[r'deletionScheduledFor'] =
+        this.deletionScheduledFor.toUtc().toIso8601String();
     return json;
   }
 
@@ -49,9 +53,11 @@ class DeleteAccountResponse {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DeleteAccountResponse[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DeleteAccountResponse[$key]" is missing from JSON.');
         });
-        assert(json[r'deletionScheduledFor'] != null, 'Required key "DeleteAccountResponse[deletionScheduledFor]" has a null value in JSON.');
+        assert(json[r'deletionScheduledFor'] != null,
+            'Required key "DeleteAccountResponse[deletionScheduledFor]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +68,10 @@ class DeleteAccountResponse {
     return null;
   }
 
-  static List<DeleteAccountResponse> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeleteAccountResponse> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeleteAccountResponse>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +99,19 @@ class DeleteAccountResponse {
   }
 
   // maps a json object with a list of DeleteAccountResponse-objects as value to a dart map
-  static Map<String, List<DeleteAccountResponse>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DeleteAccountResponse>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DeleteAccountResponse>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeleteAccountResponse.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DeleteAccountResponse.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +122,3 @@ class DeleteAccountResponse {
     'deletionScheduledFor',
   };
 }
-

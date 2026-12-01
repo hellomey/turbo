@@ -19,20 +19,22 @@ class SaveMockAnswersBody {
   List<SaveMockAnswersBodyAnswersInner> answers;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SaveMockAnswersBody &&
-    _deepEquality.equals(other.answers, answers);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SaveMockAnswersBody &&
+          _deepEquality.equals(other.answers, answers);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (answers.hashCode);
+      // ignore: unnecessary_parenthesis
+      (answers.hashCode);
 
   @override
   String toString() => 'SaveMockAnswersBody[answers=$answers]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'answers'] = this.answers;
+    json[r'answers'] = this.answers;
     return json;
   }
 
@@ -49,9 +51,11 @@ class SaveMockAnswersBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SaveMockAnswersBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SaveMockAnswersBody[$key]" is missing from JSON.');
         });
-        assert(json[r'answers'] != null, 'Required key "SaveMockAnswersBody[answers]" has a null value in JSON.');
+        assert(json[r'answers'] != null,
+            'Required key "SaveMockAnswersBody[answers]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +66,10 @@ class SaveMockAnswersBody {
     return null;
   }
 
-  static List<SaveMockAnswersBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SaveMockAnswersBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SaveMockAnswersBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +97,19 @@ class SaveMockAnswersBody {
   }
 
   // maps a json object with a list of SaveMockAnswersBody-objects as value to a dart map
-  static Map<String, List<SaveMockAnswersBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SaveMockAnswersBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SaveMockAnswersBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SaveMockAnswersBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SaveMockAnswersBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +120,3 @@ class SaveMockAnswersBody {
     'answers',
   };
 }
-

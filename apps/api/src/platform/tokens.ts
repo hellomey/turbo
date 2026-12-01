@@ -29,6 +29,7 @@ export const SQUADS_API = Symbol("SQUADS_API"); // BOLT-0133
 export const FOCUS_API = Symbol("FOCUS_API"); // BOLT-0134
 export const ROOMS_API = Symbol("ROOMS_API"); // ADR 0016 cam study rooms
 export const CALENDAR_FEED_API = Symbol("CALENDAR_FEED_API"); // ADR 0016 calendar subscription feed
+export const DISTRACTING_APPS_API = Symbol("DISTRACTING_APPS_API"); // Focus blocking app categories (CLAUDE.md 10a, item 10)
 export const OPS_DESK_API = Symbol("OPS_DESK_API"); // BOLT-0130
 export const LIVEOPS_API = Symbol("LIVEOPS_API"); // BOLT-0130
 export const AUDIT_READER = Symbol("AUDIT_READER"); // BOLT-0130

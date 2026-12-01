@@ -13,3 +13,4 @@ export 'presentation/stall_screen.dart';
 export 'presentation/ops_screens.dart';
 export 'presentation/papers_desk_screen.dart';
 export 'presentation/settings_card.dart';
+export 'presentation/focus_apps_screen.dart';

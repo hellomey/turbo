@@ -71,9 +71,14 @@ class MeInfo {
     this.isGuest = false,
     this.nickname,
     this.avatarId,
+    this.avatarSeed,
+    this.avatarStyle,
     this.liteMode,
     this.hasProfile = false,
     this.deletionScheduledFor,
+    this.hideFromLeaderboards = false,
+    this.isMinor = false,
+    this.createdAt,
   });
 
   final String id;
@@ -87,7 +92,18 @@ class MeInfo {
 
   /// Built-in avatar 1-12 saved on the account; null = initial.
   final int? avatarId;
+
+  /// DiceBear seed drawn on the device; wins over [avatarId] when set.
+  final String? avatarSeed;
+
+  /// DiceBear colour set; null = default.
+  final String? avatarStyle;
   final bool calmMode;
+  final bool hideFromLeaderboards;
+
+  /// An approved under-18 account (leaderboards stay hidden).
+  final bool isMinor;
+  final DateTime? createdAt;
 
   /// null = automatic.
   final bool? liteMode;
@@ -101,6 +117,11 @@ class MeInfo {
     isGuest: json['isGuest'] == true,
     nickname: json['nickname'] as String?,
     avatarId: (json['avatarId'] as num?)?.toInt(),
+    avatarSeed: json['avatarSeed'] as String?,
+    avatarStyle: json['avatarStyle'] as String?,
+    hideFromLeaderboards: json['hideFromLeaderboards'] == true,
+    isMinor: json['isMinor'] == true,
+    createdAt: DateTime.tryParse('${json['createdAt']}'),
     calmMode: json['calmMode'] as bool? ?? false,
     liteMode: json['liteMode'] as bool?,
     hasProfile: json['profile'] != null,
@@ -1051,6 +1072,15 @@ class HmApi {
 
   // ------------------------------------------------------------------ users
 
+  /// `GET /v1/app/version` (public): latest release, minimum version, notes and the download link.
+  Future<Map<String, dynamic>> appVersion({
+    String platform = 'android',
+  }) async => _map(
+    await _get(
+      '/v1/app/version?platform=${Uri.encodeQueryComponent(platform)}',
+    ),
+  );
+
   Future<MeInfo> getMe() async => MeInfo.fromJson(_map(await _get('/v1/me')));
 
   Future<MeInfo> updateMe({
@@ -1058,10 +1088,18 @@ class HmApi {
     bool? hideFromLeaderboards,
     String? nickname,
     int? avatarId,
+    String? avatarSeed,
+    String? avatarStyle,
+    bool? liteMode,
+    bool clearLiteMode = false,
   }) async {
     final json = await _write('PATCH', '/v1/me', {
       'nickname': ?nickname,
       'avatarId': ?avatarId,
+      'avatarSeed': ?avatarSeed,
+      'avatarStyle': ?avatarStyle,
+      'liteMode': ?liteMode,
+      if (clearLiteMode) 'liteMode': null,
       'calmMode': ?calmMode,
       'hideFromLeaderboards': ?hideFromLeaderboards,
     });
@@ -2134,6 +2172,34 @@ class HmApi {
       if (a is Map) a.cast<String, dynamic>(),
   ];
 
+  /// `GET /v1/desk/ops/distracting-apps`: every entry of the Focus blocking list, hidden ones too.
+  Future<List<Map<String, dynamic>>> deskDistractingApps() async =>
+      _items(await _get('/v1/desk/ops/distracting-apps'));
+
+  /// `POST /v1/desk/ops/distracting-apps`: add or edit one entry (audited).
+  Future<Map<String, dynamic>> saveDistractingApp({
+    required String packageName,
+    required String name,
+    required String category,
+    required bool defaultBlocked,
+    bool? active,
+  }) async => _map(
+    await _write('POST', '/v1/desk/ops/distracting-apps', {
+      'packageName': packageName,
+      'name': name,
+      'category': category,
+      'defaultBlocked': defaultBlocked,
+      'active': ?active,
+    }),
+  );
+
+  /// `POST /v1/desk/ops/distracting-apps/remove` (audited).
+  Future<void> removeDistractingApp(String packageName) => _write(
+    'POST',
+    '/v1/desk/ops/distracting-apps/remove',
+    {'packageName': packageName},
+  );
+
   /// `GET /v1/desk/ops/flags`
   Future<Map<String, dynamic>> listFlags() async =>
       _map(await _get('/v1/desk/ops/flags'));
@@ -2366,6 +2432,10 @@ class HmApi {
   /// `POST /v1/focus/tasks/{id}/delete`
   Future<void> deleteFocusTask(String id) =>
       _write('POST', '/v1/focus/tasks/$id/delete', null);
+
+  /// `GET /v1/focus/distracting-apps`: known distracting apps with category and default block.
+  Future<List<Map<String, dynamic>>> distractingApps() async =>
+      _items(await _get('/v1/focus/distracting-apps'));
 
   /// `POST /v1/focus/goal`
   Future<void> setFocusGoal(int minutes) =>

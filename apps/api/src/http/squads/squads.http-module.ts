@@ -1,15 +1,17 @@
 import { Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
-import { createCalendarFeedModule, createFocusModule, createRoomsModule } from "@heymey/domain/modules/focus";
+import type { AuditApi } from "@heymey/domain/modules/audit";
+import { createCalendarFeedModule, createDistractingAppsModule, createFocusModule, createRoomsModule } from "@heymey/domain/modules/focus";
 import type { ExamAlertsApi } from "@heymey/domain/modules/exams";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
 import { createBadges } from "@heymey/domain/modules/notifications";
 import type { Clock } from "@heymey/domain/shared";
 import { createSquadsModule, type SquadsApi } from "@heymey/domain/modules/squads";
 import type { UsersApi } from "@heymey/domain/modules/users";
-import { BADGES_API, CALENDAR_FEED_API, CLOCK, EXAM_ALERTS_API, FOCUS_API, MODERATION_API, PRISMA, ROOMS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
+import { AUDIT_API, BADGES_API, CALENDAR_FEED_API, CLOCK, DISTRACTING_APPS_API, EXAM_ALERTS_API, FOCUS_API, MODERATION_API, PRISMA, ROOMS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
 import { BadgesController } from "./badges.controller.js";
 import { RankingsController } from "./rankings.controller.js";
+import { FocusAppsController } from "./focus-apps.controller.js";
 import { RoomsController } from "./rooms.controller.js";
 import { SquadsController } from "./squads.controller.js";
 
@@ -27,7 +29,7 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
  * (ADR 0016). Squads and rooms file reports and check limits through moderation; rooms ask squads who is a member.
  */
 @Module({
-  controllers: [SquadsController, RankingsController, RoomsController, BadgesController],
+  controllers: [SquadsController, RankingsController, RoomsController, FocusAppsController, BadgesController],
   providers: [
     {
       provide: SQUADS_API,
@@ -62,6 +64,11 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
         }),
     },
     { provide: CALENDAR_FEED_API, inject: [PRISMA], useFactory: (prisma: PrismaClient) => createCalendarFeedModule({ prisma }) },
+    {
+      provide: DISTRACTING_APPS_API,
+      inject: [PRISMA, AUDIT_API],
+      useFactory: (prisma: PrismaClient, audit: AuditApi) => createDistractingAppsModule({ prisma, audit }),
+    },
   ],
 })
 export class SquadsHttpModule {}

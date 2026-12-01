@@ -29,33 +29,36 @@ class ChestState {
   List<ChestPrize> odds;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ChestState &&
-    other.day == day &&
-    other.status == status &&
-    other.rewardPoints == rewardPoints &&
-    _deepEquality.equals(other.odds, odds);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChestState &&
+          other.day == day &&
+          other.status == status &&
+          other.rewardPoints == rewardPoints &&
+          _deepEquality.equals(other.odds, odds);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (day.hashCode) +
-    (status.hashCode) +
-    (rewardPoints == null ? 0 : rewardPoints!.hashCode) +
-    (odds.hashCode);
+      // ignore: unnecessary_parenthesis
+      (day.hashCode) +
+      (status.hashCode) +
+      (rewardPoints == null ? 0 : rewardPoints!.hashCode) +
+      (odds.hashCode);
 
   @override
-  String toString() => 'ChestState[day=$day, status=$status, rewardPoints=$rewardPoints, odds=$odds]';
+  String toString() =>
+      'ChestState[day=$day, status=$status, rewardPoints=$rewardPoints, odds=$odds]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'day'] = this.day;
-      json[r'status'] = this.status;
+    json[r'day'] = this.day;
+    json[r'status'] = this.status;
     if (this.rewardPoints != null) {
       json[r'rewardPoints'] = this.rewardPoints;
     } else {
       json[r'rewardPoints'] = null;
     }
-      json[r'odds'] = this.odds;
+    json[r'odds'] = this.odds;
     return json;
   }
 
@@ -72,11 +75,15 @@ class ChestState {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ChestState[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ChestState[$key]" is missing from JSON.');
         });
-        assert(json[r'day'] != null, 'Required key "ChestState[day]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "ChestState[status]" has a null value in JSON.');
-        assert(json[r'odds'] != null, 'Required key "ChestState[odds]" has a null value in JSON.');
+        assert(json[r'day'] != null,
+            'Required key "ChestState[day]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "ChestState[status]" has a null value in JSON.');
+        assert(json[r'odds'] != null,
+            'Required key "ChestState[odds]" has a null value in JSON.');
         return true;
       }());
 
@@ -90,7 +97,10 @@ class ChestState {
     return null;
   }
 
-  static List<ChestState> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ChestState> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ChestState>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -118,13 +128,19 @@ class ChestState {
   }
 
   // maps a json object with a list of ChestState-objects as value to a dart map
-  static Map<String, List<ChestState>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ChestState>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ChestState>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ChestState.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ChestState.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -138,7 +154,6 @@ class ChestState {
     'odds',
   };
 }
-
 
 class ChestStateStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -163,9 +178,13 @@ class ChestStateStatusEnum {
     studyFirst,
   ];
 
-  static ChestStateStatusEnum? fromJson(dynamic value) => ChestStateStatusEnumTypeTransformer().decode(value);
+  static ChestStateStatusEnum? fromJson(dynamic value) =>
+      ChestStateStatusEnumTypeTransformer().decode(value);
 
-  static List<ChestStateStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ChestStateStatusEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ChestStateStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -182,7 +201,8 @@ class ChestStateStatusEnum {
 /// Transformation class that can [encode] an instance of [ChestStateStatusEnum] to String,
 /// and [decode] dynamic data back to [ChestStateStatusEnum].
 class ChestStateStatusEnumTypeTransformer {
-  factory ChestStateStatusEnumTypeTransformer() => _instance ??= const ChestStateStatusEnumTypeTransformer._();
+  factory ChestStateStatusEnumTypeTransformer() =>
+      _instance ??= const ChestStateStatusEnumTypeTransformer._();
 
   const ChestStateStatusEnumTypeTransformer._();
 
@@ -199,9 +219,12 @@ class ChestStateStatusEnumTypeTransformer {
   ChestStateStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'ready': return ChestStateStatusEnum.ready;
-        case r'opened': return ChestStateStatusEnum.opened;
-        case r'study_first': return ChestStateStatusEnum.studyFirst;
+        case r'ready':
+          return ChestStateStatusEnum.ready;
+        case r'opened':
+          return ChestStateStatusEnum.opened;
+        case r'study_first':
+          return ChestStateStatusEnum.studyFirst;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -214,5 +237,3 @@ class ChestStateStatusEnumTypeTransformer {
   /// Singleton [ChestStateStatusEnumTypeTransformer] instance.
   static ChestStateStatusEnumTypeTransformer? _instance;
 }
-
-

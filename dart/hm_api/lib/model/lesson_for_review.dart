@@ -49,58 +49,61 @@ class LessonForReview {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is LessonForReview &&
-    other.id == id &&
-    other.topicId == topicId &&
-    other.topicLabel == topicLabel &&
-    other.status == status &&
-    other.version == version &&
-    other.title == title &&
-    other.bodyMarkdown == bodyMarkdown &&
-    other.readingMinutes == readingMinutes &&
-    other.sourceCitation == sourceCitation &&
-    other.sourceUrl == sourceUrl &&
-    other.createdAt == createdAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LessonForReview &&
+          other.id == id &&
+          other.topicId == topicId &&
+          other.topicLabel == topicLabel &&
+          other.status == status &&
+          other.version == version &&
+          other.title == title &&
+          other.bodyMarkdown == bodyMarkdown &&
+          other.readingMinutes == readingMinutes &&
+          other.sourceCitation == sourceCitation &&
+          other.sourceUrl == sourceUrl &&
+          other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (topicId.hashCode) +
-    (topicLabel == null ? 0 : topicLabel!.hashCode) +
-    (status.hashCode) +
-    (version.hashCode) +
-    (title.hashCode) +
-    (bodyMarkdown.hashCode) +
-    (readingMinutes.hashCode) +
-    (sourceCitation.hashCode) +
-    (sourceUrl == null ? 0 : sourceUrl!.hashCode) +
-    (createdAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (topicId.hashCode) +
+      (topicLabel == null ? 0 : topicLabel!.hashCode) +
+      (status.hashCode) +
+      (version.hashCode) +
+      (title.hashCode) +
+      (bodyMarkdown.hashCode) +
+      (readingMinutes.hashCode) +
+      (sourceCitation.hashCode) +
+      (sourceUrl == null ? 0 : sourceUrl!.hashCode) +
+      (createdAt.hashCode);
 
   @override
-  String toString() => 'LessonForReview[id=$id, topicId=$topicId, topicLabel=$topicLabel, status=$status, version=$version, title=$title, bodyMarkdown=$bodyMarkdown, readingMinutes=$readingMinutes, sourceCitation=$sourceCitation, sourceUrl=$sourceUrl, createdAt=$createdAt]';
+  String toString() =>
+      'LessonForReview[id=$id, topicId=$topicId, topicLabel=$topicLabel, status=$status, version=$version, title=$title, bodyMarkdown=$bodyMarkdown, readingMinutes=$readingMinutes, sourceCitation=$sourceCitation, sourceUrl=$sourceUrl, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'topicId'] = this.topicId;
+    json[r'id'] = this.id;
+    json[r'topicId'] = this.topicId;
     if (this.topicLabel != null) {
       json[r'topicLabel'] = this.topicLabel;
     } else {
       json[r'topicLabel'] = null;
     }
-      json[r'status'] = this.status;
-      json[r'version'] = this.version;
-      json[r'title'] = this.title;
-      json[r'bodyMarkdown'] = this.bodyMarkdown;
-      json[r'readingMinutes'] = this.readingMinutes;
-      json[r'sourceCitation'] = this.sourceCitation;
+    json[r'status'] = this.status;
+    json[r'version'] = this.version;
+    json[r'title'] = this.title;
+    json[r'bodyMarkdown'] = this.bodyMarkdown;
+    json[r'readingMinutes'] = this.readingMinutes;
+    json[r'sourceCitation'] = this.sourceCitation;
     if (this.sourceUrl != null) {
       json[r'sourceUrl'] = this.sourceUrl;
     } else {
       json[r'sourceUrl'] = null;
     }
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -117,17 +120,27 @@ class LessonForReview {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "LessonForReview[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "LessonForReview[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "LessonForReview[id]" has a null value in JSON.');
-        assert(json[r'topicId'] != null, 'Required key "LessonForReview[topicId]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "LessonForReview[status]" has a null value in JSON.');
-        assert(json[r'version'] != null, 'Required key "LessonForReview[version]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "LessonForReview[title]" has a null value in JSON.');
-        assert(json[r'bodyMarkdown'] != null, 'Required key "LessonForReview[bodyMarkdown]" has a null value in JSON.');
-        assert(json[r'readingMinutes'] != null, 'Required key "LessonForReview[readingMinutes]" has a null value in JSON.');
-        assert(json[r'sourceCitation'] != null, 'Required key "LessonForReview[sourceCitation]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "LessonForReview[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "LessonForReview[id]" has a null value in JSON.');
+        assert(json[r'topicId'] != null,
+            'Required key "LessonForReview[topicId]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "LessonForReview[status]" has a null value in JSON.');
+        assert(json[r'version'] != null,
+            'Required key "LessonForReview[version]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "LessonForReview[title]" has a null value in JSON.');
+        assert(json[r'bodyMarkdown'] != null,
+            'Required key "LessonForReview[bodyMarkdown]" has a null value in JSON.');
+        assert(json[r'readingMinutes'] != null,
+            'Required key "LessonForReview[readingMinutes]" has a null value in JSON.');
+        assert(json[r'sourceCitation'] != null,
+            'Required key "LessonForReview[sourceCitation]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "LessonForReview[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -148,7 +161,10 @@ class LessonForReview {
     return null;
   }
 
-  static List<LessonForReview> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<LessonForReview> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <LessonForReview>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -176,13 +192,19 @@ class LessonForReview {
   }
 
   // maps a json object with a list of LessonForReview-objects as value to a dart map
-  static Map<String, List<LessonForReview>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<LessonForReview>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<LessonForReview>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = LessonForReview.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = LessonForReview.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -203,4 +225,3 @@ class LessonForReview {
     'createdAt',
   };
 }
-

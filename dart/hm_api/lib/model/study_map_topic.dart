@@ -37,38 +37,41 @@ class StudyMapTopic {
   LampRing ring;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StudyMapTopic &&
-    other.id == id &&
-    other.code == code &&
-    other.name == name &&
-    other.order == order &&
-    _deepEquality.equals(other.examCodes, examCodes) &&
-    other.hasLesson == hasLesson &&
-    other.ring == ring;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StudyMapTopic &&
+          other.id == id &&
+          other.code == code &&
+          other.name == name &&
+          other.order == order &&
+          _deepEquality.equals(other.examCodes, examCodes) &&
+          other.hasLesson == hasLesson &&
+          other.ring == ring;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (code.hashCode) +
-    (name.hashCode) +
-    (order.hashCode) +
-    (examCodes.hashCode) +
-    (hasLesson.hashCode) +
-    (ring.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (code.hashCode) +
+      (name.hashCode) +
+      (order.hashCode) +
+      (examCodes.hashCode) +
+      (hasLesson.hashCode) +
+      (ring.hashCode);
 
   @override
-  String toString() => 'StudyMapTopic[id=$id, code=$code, name=$name, order=$order, examCodes=$examCodes, hasLesson=$hasLesson, ring=$ring]';
+  String toString() =>
+      'StudyMapTopic[id=$id, code=$code, name=$name, order=$order, examCodes=$examCodes, hasLesson=$hasLesson, ring=$ring]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'code'] = this.code;
-      json[r'name'] = this.name;
-      json[r'order'] = this.order;
-      json[r'examCodes'] = this.examCodes;
-      json[r'hasLesson'] = this.hasLesson;
-      json[r'ring'] = this.ring;
+    json[r'id'] = this.id;
+    json[r'code'] = this.code;
+    json[r'name'] = this.name;
+    json[r'order'] = this.order;
+    json[r'examCodes'] = this.examCodes;
+    json[r'hasLesson'] = this.hasLesson;
+    json[r'ring'] = this.ring;
     return json;
   }
 
@@ -85,15 +88,23 @@ class StudyMapTopic {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StudyMapTopic[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StudyMapTopic[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "StudyMapTopic[id]" has a null value in JSON.');
-        assert(json[r'code'] != null, 'Required key "StudyMapTopic[code]" has a null value in JSON.');
-        assert(json[r'name'] != null, 'Required key "StudyMapTopic[name]" has a null value in JSON.');
-        assert(json[r'order'] != null, 'Required key "StudyMapTopic[order]" has a null value in JSON.');
-        assert(json[r'examCodes'] != null, 'Required key "StudyMapTopic[examCodes]" has a null value in JSON.');
-        assert(json[r'hasLesson'] != null, 'Required key "StudyMapTopic[hasLesson]" has a null value in JSON.');
-        assert(json[r'ring'] != null, 'Required key "StudyMapTopic[ring]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "StudyMapTopic[id]" has a null value in JSON.');
+        assert(json[r'code'] != null,
+            'Required key "StudyMapTopic[code]" has a null value in JSON.');
+        assert(json[r'name'] != null,
+            'Required key "StudyMapTopic[name]" has a null value in JSON.');
+        assert(json[r'order'] != null,
+            'Required key "StudyMapTopic[order]" has a null value in JSON.');
+        assert(json[r'examCodes'] != null,
+            'Required key "StudyMapTopic[examCodes]" has a null value in JSON.');
+        assert(json[r'hasLesson'] != null,
+            'Required key "StudyMapTopic[hasLesson]" has a null value in JSON.');
+        assert(json[r'ring'] != null,
+            'Required key "StudyMapTopic[ring]" has a null value in JSON.');
         return true;
       }());
 
@@ -103,7 +114,9 @@ class StudyMapTopic {
         name: mapValueOfType<String>(json, r'name')!,
         order: mapValueOfType<int>(json, r'order')!,
         examCodes: json[r'examCodes'] is Iterable
-            ? (json[r'examCodes'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'examCodes'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
         hasLesson: mapValueOfType<bool>(json, r'hasLesson')!,
         ring: LampRing.fromJson(json[r'ring'])!,
@@ -112,7 +125,10 @@ class StudyMapTopic {
     return null;
   }
 
-  static List<StudyMapTopic> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StudyMapTopic> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StudyMapTopic>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -140,13 +156,19 @@ class StudyMapTopic {
   }
 
   // maps a json object with a list of StudyMapTopic-objects as value to a dart map
-  static Map<String, List<StudyMapTopic>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StudyMapTopic>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StudyMapTopic>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StudyMapTopic.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StudyMapTopic.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -163,4 +185,3 @@ class StudyMapTopic {
     'ring',
   };
 }
-

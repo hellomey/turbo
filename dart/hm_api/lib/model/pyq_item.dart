@@ -22,23 +22,22 @@ class PyqItem {
   bool locked;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PyqItem &&
-    other.question == question &&
-    other.locked == locked;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PyqItem && other.question == question && other.locked == locked;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (question.hashCode) +
-    (locked.hashCode);
+      // ignore: unnecessary_parenthesis
+      (question.hashCode) + (locked.hashCode);
 
   @override
   String toString() => 'PyqItem[question=$question, locked=$locked]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'question'] = this.question;
-      json[r'locked'] = this.locked;
+    json[r'question'] = this.question;
+    json[r'locked'] = this.locked;
     return json;
   }
 
@@ -55,10 +54,13 @@ class PyqItem {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PyqItem[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PyqItem[$key]" is missing from JSON.');
         });
-        assert(json[r'question'] != null, 'Required key "PyqItem[question]" has a null value in JSON.');
-        assert(json[r'locked'] != null, 'Required key "PyqItem[locked]" has a null value in JSON.');
+        assert(json[r'question'] != null,
+            'Required key "PyqItem[question]" has a null value in JSON.');
+        assert(json[r'locked'] != null,
+            'Required key "PyqItem[locked]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +72,10 @@ class PyqItem {
     return null;
   }
 
-  static List<PyqItem> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PyqItem> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PyqItem>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +103,19 @@ class PyqItem {
   }
 
   // maps a json object with a list of PyqItem-objects as value to a dart map
-  static Map<String, List<PyqItem>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PyqItem>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PyqItem>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PyqItem.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PyqItem.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +127,3 @@ class PyqItem {
     'locked',
   };
 }
-

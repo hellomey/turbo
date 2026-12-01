@@ -40,41 +40,44 @@ class ExamPaper {
   MarkingScheme scheme;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ExamPaper &&
-    other.code == code &&
-    other.name == name &&
-    other.order == order &&
-    other.type == type &&
-    other.mode == mode &&
-    other.language == language &&
-    other.qualifyingOnly == qualifyingOnly &&
-    other.scheme == scheme;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExamPaper &&
+          other.code == code &&
+          other.name == name &&
+          other.order == order &&
+          other.type == type &&
+          other.mode == mode &&
+          other.language == language &&
+          other.qualifyingOnly == qualifyingOnly &&
+          other.scheme == scheme;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (code.hashCode) +
-    (name.hashCode) +
-    (order.hashCode) +
-    (type.hashCode) +
-    (mode.hashCode) +
-    (language.hashCode) +
-    (qualifyingOnly.hashCode) +
-    (scheme.hashCode);
+      // ignore: unnecessary_parenthesis
+      (code.hashCode) +
+      (name.hashCode) +
+      (order.hashCode) +
+      (type.hashCode) +
+      (mode.hashCode) +
+      (language.hashCode) +
+      (qualifyingOnly.hashCode) +
+      (scheme.hashCode);
 
   @override
-  String toString() => 'ExamPaper[code=$code, name=$name, order=$order, type=$type, mode=$mode, language=$language, qualifyingOnly=$qualifyingOnly, scheme=$scheme]';
+  String toString() =>
+      'ExamPaper[code=$code, name=$name, order=$order, type=$type, mode=$mode, language=$language, qualifyingOnly=$qualifyingOnly, scheme=$scheme]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'code'] = this.code;
-      json[r'name'] = this.name;
-      json[r'order'] = this.order;
-      json[r'type'] = this.type;
-      json[r'mode'] = this.mode;
-      json[r'language'] = this.language;
-      json[r'qualifyingOnly'] = this.qualifyingOnly;
-      json[r'scheme'] = this.scheme;
+    json[r'code'] = this.code;
+    json[r'name'] = this.name;
+    json[r'order'] = this.order;
+    json[r'type'] = this.type;
+    json[r'mode'] = this.mode;
+    json[r'language'] = this.language;
+    json[r'qualifyingOnly'] = this.qualifyingOnly;
+    json[r'scheme'] = this.scheme;
     return json;
   }
 
@@ -91,16 +94,25 @@ class ExamPaper {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ExamPaper[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ExamPaper[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null, 'Required key "ExamPaper[code]" has a null value in JSON.');
-        assert(json[r'name'] != null, 'Required key "ExamPaper[name]" has a null value in JSON.');
-        assert(json[r'order'] != null, 'Required key "ExamPaper[order]" has a null value in JSON.');
-        assert(json[r'type'] != null, 'Required key "ExamPaper[type]" has a null value in JSON.');
-        assert(json[r'mode'] != null, 'Required key "ExamPaper[mode]" has a null value in JSON.');
-        assert(json[r'language'] != null, 'Required key "ExamPaper[language]" has a null value in JSON.');
-        assert(json[r'qualifyingOnly'] != null, 'Required key "ExamPaper[qualifyingOnly]" has a null value in JSON.');
-        assert(json[r'scheme'] != null, 'Required key "ExamPaper[scheme]" has a null value in JSON.');
+        assert(json[r'code'] != null,
+            'Required key "ExamPaper[code]" has a null value in JSON.');
+        assert(json[r'name'] != null,
+            'Required key "ExamPaper[name]" has a null value in JSON.');
+        assert(json[r'order'] != null,
+            'Required key "ExamPaper[order]" has a null value in JSON.');
+        assert(json[r'type'] != null,
+            'Required key "ExamPaper[type]" has a null value in JSON.');
+        assert(json[r'mode'] != null,
+            'Required key "ExamPaper[mode]" has a null value in JSON.');
+        assert(json[r'language'] != null,
+            'Required key "ExamPaper[language]" has a null value in JSON.');
+        assert(json[r'qualifyingOnly'] != null,
+            'Required key "ExamPaper[qualifyingOnly]" has a null value in JSON.');
+        assert(json[r'scheme'] != null,
+            'Required key "ExamPaper[scheme]" has a null value in JSON.');
         return true;
       }());
 
@@ -118,7 +130,10 @@ class ExamPaper {
     return null;
   }
 
-  static List<ExamPaper> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExamPaper> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExamPaper>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -146,13 +161,19 @@ class ExamPaper {
   }
 
   // maps a json object with a list of ExamPaper-objects as value to a dart map
-  static Map<String, List<ExamPaper>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ExamPaper>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ExamPaper>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExamPaper.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ExamPaper.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -170,7 +191,6 @@ class ExamPaper {
     'scheme',
   };
 }
-
 
 class ExamPaperModeEnum {
   /// Instantiate a new enum with the provided [value].
@@ -195,9 +215,13 @@ class ExamPaperModeEnum {
     written,
   ];
 
-  static ExamPaperModeEnum? fromJson(dynamic value) => ExamPaperModeEnumTypeTransformer().decode(value);
+  static ExamPaperModeEnum? fromJson(dynamic value) =>
+      ExamPaperModeEnumTypeTransformer().decode(value);
 
-  static List<ExamPaperModeEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExamPaperModeEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExamPaperModeEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -214,7 +238,8 @@ class ExamPaperModeEnum {
 /// Transformation class that can [encode] an instance of [ExamPaperModeEnum] to String,
 /// and [decode] dynamic data back to [ExamPaperModeEnum].
 class ExamPaperModeEnumTypeTransformer {
-  factory ExamPaperModeEnumTypeTransformer() => _instance ??= const ExamPaperModeEnumTypeTransformer._();
+  factory ExamPaperModeEnumTypeTransformer() =>
+      _instance ??= const ExamPaperModeEnumTypeTransformer._();
 
   const ExamPaperModeEnumTypeTransformer._();
 
@@ -231,9 +256,12 @@ class ExamPaperModeEnumTypeTransformer {
   ExamPaperModeEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'omr': return ExamPaperModeEnum.omr;
-        case r'cbt': return ExamPaperModeEnum.cbt;
-        case r'written': return ExamPaperModeEnum.written;
+        case r'omr':
+          return ExamPaperModeEnum.omr;
+        case r'cbt':
+          return ExamPaperModeEnum.cbt;
+        case r'written':
+          return ExamPaperModeEnum.written;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -246,8 +274,6 @@ class ExamPaperModeEnumTypeTransformer {
   /// Singleton [ExamPaperModeEnumTypeTransformer] instance.
   static ExamPaperModeEnumTypeTransformer? _instance;
 }
-
-
 
 class ExamPaperLanguageEnum {
   /// Instantiate a new enum with the provided [value].
@@ -274,9 +300,13 @@ class ExamPaperLanguageEnum {
     bilingual,
   ];
 
-  static ExamPaperLanguageEnum? fromJson(dynamic value) => ExamPaperLanguageEnumTypeTransformer().decode(value);
+  static ExamPaperLanguageEnum? fromJson(dynamic value) =>
+      ExamPaperLanguageEnumTypeTransformer().decode(value);
 
-  static List<ExamPaperLanguageEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExamPaperLanguageEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExamPaperLanguageEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -293,7 +323,8 @@ class ExamPaperLanguageEnum {
 /// Transformation class that can [encode] an instance of [ExamPaperLanguageEnum] to String,
 /// and [decode] dynamic data back to [ExamPaperLanguageEnum].
 class ExamPaperLanguageEnumTypeTransformer {
-  factory ExamPaperLanguageEnumTypeTransformer() => _instance ??= const ExamPaperLanguageEnumTypeTransformer._();
+  factory ExamPaperLanguageEnumTypeTransformer() =>
+      _instance ??= const ExamPaperLanguageEnumTypeTransformer._();
 
   const ExamPaperLanguageEnumTypeTransformer._();
 
@@ -310,10 +341,14 @@ class ExamPaperLanguageEnumTypeTransformer {
   ExamPaperLanguageEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'en': return ExamPaperLanguageEnum.en;
-        case r'ta': return ExamPaperLanguageEnum.ta;
-        case r'hi': return ExamPaperLanguageEnum.hi;
-        case r'bilingual': return ExamPaperLanguageEnum.bilingual;
+        case r'en':
+          return ExamPaperLanguageEnum.en;
+        case r'ta':
+          return ExamPaperLanguageEnum.ta;
+        case r'hi':
+          return ExamPaperLanguageEnum.hi;
+        case r'bilingual':
+          return ExamPaperLanguageEnum.bilingual;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -326,5 +361,3 @@ class ExamPaperLanguageEnumTypeTransformer {
   /// Singleton [ExamPaperLanguageEnumTypeTransformer] instance.
   static ExamPaperLanguageEnumTypeTransformer? _instance;
 }
-
-

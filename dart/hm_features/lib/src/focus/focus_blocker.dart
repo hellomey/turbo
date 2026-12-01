@@ -1,5 +1,5 @@
 // App blocking during focus sessions (BOLT-0134, ADR 0015). Android only: the native FocusGuardService brings
-// HeyMey back when an app outside the allow-list opens. The allow-list stays on this phone.
+// HeyMey back when an app on the learner's block list opens. The block list stays on this phone.
 import 'dart:async';
 import 'dart:convert';
 
@@ -8,7 +8,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
-typedef InstalledApp = ({String package, String label});
+/// A launchable app on this phone. [androidCategory] is Android's own category (games, social, video, maps or
+/// other); [essential] marks apps that are never blocked (phone, messages, home screen, maps).
+typedef InstalledApp = ({
+  String package,
+  String label,
+  String androidCategory,
+  bool essential,
+});
 
 abstract interface class FocusBlocker {
   /// True only in the Android app.
@@ -19,9 +26,12 @@ abstract interface class FocusBlocker {
   Future<void> openOverlaySettings();
   Future<List<InstalledApp>> installedApps();
 
-  /// Starts blocking until [endsAt]. False when a permission is missing.
+  /// The app's icon as PNG bytes (96 px), or null when the app is gone.
+  Future<Uint8List?> appIcon(String package);
+
+  /// Blocks the [blocked] apps until [endsAt]. False when a permission is missing.
   Future<bool> start({
-    required List<String> allowed,
+    required List<String> blocked,
     required DateTime endsAt,
     required String subject,
   });
@@ -80,18 +90,28 @@ class AndroidFocusBlocker implements FocusBlocker {
     final rows = await _call<List<Object?>>('installedApps') ?? const [];
     return [
       for (final r in rows)
-        if (r is Map) (package: '${r['package']}', label: '${r['label']}'),
+        if (r is Map)
+          (
+            package: '${r['package']}',
+            label: '${r['label']}',
+            androidCategory: '${r['category'] ?? 'other'}',
+            essential: r['essential'] == true,
+          ),
     ];
   }
 
   @override
+  Future<Uint8List?> appIcon(String package) =>
+      _call<Uint8List>('appIcon', {'package': package});
+
+  @override
   Future<bool> start({
-    required List<String> allowed,
+    required List<String> blocked,
     required DateTime endsAt,
     required String subject,
   }) async =>
       await _call<bool>('start', {
-        'allowed': allowed,
+        'blocked': blocked,
         'endsAt': endsAt.millisecondsSinceEpoch,
         'subject': subject,
       }) ??
@@ -108,33 +128,35 @@ final focusBlockerProvider = Provider<FocusBlocker>(
   (ref) => AndroidFocusBlocker(),
 );
 
-/// Packages the user allows during focus, and whether blocking is on. Stored on this phone only.
+/// Whether blocking is on, and the packages the learner blocks during focus. [blocked] is null until the learner
+/// chooses, and then the default (distracting apps) applies. Stored on this phone only.
 class FocusPrefs {
-  const FocusPrefs({required this.blockApps, required this.allowed});
+  const FocusPrefs({required this.blockApps, this.blocked});
   final bool blockApps;
-  final List<String> allowed;
+  final List<String>? blocked;
 
   static const key = 'hm.focus.prefs';
-  static const empty = FocusPrefs(blockApps: false, allowed: []);
+  static const empty = FocusPrefs(blockApps: false);
 
-  String toJson() => jsonEncode({'blockApps': blockApps, 'allowed': allowed});
+  String toJson() => jsonEncode({'blockApps': blockApps, 'blocked': ?blocked});
 
   static FocusPrefs fromJson(String? s) {
     if (s == null) return empty;
     try {
       final m = jsonDecode(s) as Map;
+      final b = m['blocked'];
       return FocusPrefs(
         blockApps: m['blockApps'] == true,
-        allowed: [for (final a in (m['allowed'] as List? ?? const [])) '$a'],
+        blocked: b is List ? [for (final a in b) '$a'] : null,
       );
     } on Object {
       return empty;
     }
   }
 
-  FocusPrefs copyWith({bool? blockApps, List<String>? allowed}) => FocusPrefs(
+  FocusPrefs copyWith({bool? blockApps, List<String>? blocked}) => FocusPrefs(
     blockApps: blockApps ?? this.blockApps,
-    allowed: allowed ?? this.allowed,
+    blocked: blocked ?? this.blocked,
   );
 }
 

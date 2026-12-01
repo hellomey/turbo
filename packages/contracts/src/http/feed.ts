@@ -5,7 +5,7 @@ extendZodWithOpenApi(z);
 
 /** The learners' feed (plan v2 Phase 2). Display names and built-in avatars only. */
 export const PostAuthor = z
-  .object({ id: z.uuid(), displayName: z.string(), avatarId: z.int().nullable() })
+  .object({ id: z.uuid(), displayName: z.string(), avatarId: z.int().nullable(), avatarSeed: z.string().nullable().optional(), avatarStyle: z.string().nullable().optional() })
   .openapi("PostAuthor");
 
 /** Reactions (release 2.1). One per person per post; changing it replaces the old one. */
@@ -152,6 +152,8 @@ export const PublicProfile = z
     id: z.uuid(),
     displayName: z.string(),
     avatarId: z.int().nullable(),
+    avatarSeed: z.string().nullable().optional(),
+    avatarStyle: z.string().nullable().optional(),
     trackCode: z.string().nullable(),
     followers: z.int(),
     following: z.int(),

@@ -25,26 +25,27 @@ class ExpoChallengeQuestionsInner {
   List<ExpoChallengeQuestionsInnerOptionsInner> options;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ExpoChallengeQuestionsInner &&
-    other.id == id &&
-    other.stem == stem &&
-    _deepEquality.equals(other.options, options);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExpoChallengeQuestionsInner &&
+          other.id == id &&
+          other.stem == stem &&
+          _deepEquality.equals(other.options, options);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (stem.hashCode) +
-    (options.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) + (stem.hashCode) + (options.hashCode);
 
   @override
-  String toString() => 'ExpoChallengeQuestionsInner[id=$id, stem=$stem, options=$options]';
+  String toString() =>
+      'ExpoChallengeQuestionsInner[id=$id, stem=$stem, options=$options]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'stem'] = this.stem;
-      json[r'options'] = this.options;
+    json[r'id'] = this.id;
+    json[r'stem'] = this.stem;
+    json[r'options'] = this.options;
     return json;
   }
 
@@ -61,24 +62,32 @@ class ExpoChallengeQuestionsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ExpoChallengeQuestionsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ExpoChallengeQuestionsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "ExpoChallengeQuestionsInner[id]" has a null value in JSON.');
-        assert(json[r'stem'] != null, 'Required key "ExpoChallengeQuestionsInner[stem]" has a null value in JSON.');
-        assert(json[r'options'] != null, 'Required key "ExpoChallengeQuestionsInner[options]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "ExpoChallengeQuestionsInner[id]" has a null value in JSON.');
+        assert(json[r'stem'] != null,
+            'Required key "ExpoChallengeQuestionsInner[stem]" has a null value in JSON.');
+        assert(json[r'options'] != null,
+            'Required key "ExpoChallengeQuestionsInner[options]" has a null value in JSON.');
         return true;
       }());
 
       return ExpoChallengeQuestionsInner(
         id: mapValueOfType<String>(json, r'id')!,
         stem: mapValueOfType<String>(json, r'stem')!,
-        options: ExpoChallengeQuestionsInnerOptionsInner.listFromJson(json[r'options']),
+        options: ExpoChallengeQuestionsInnerOptionsInner.listFromJson(
+            json[r'options']),
       );
     }
     return null;
   }
 
-  static List<ExpoChallengeQuestionsInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExpoChallengeQuestionsInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExpoChallengeQuestionsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +115,19 @@ class ExpoChallengeQuestionsInner {
   }
 
   // maps a json object with a list of ExpoChallengeQuestionsInner-objects as value to a dart map
-  static Map<String, List<ExpoChallengeQuestionsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ExpoChallengeQuestionsInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ExpoChallengeQuestionsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExpoChallengeQuestionsInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ExpoChallengeQuestionsInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,4 +140,3 @@ class ExpoChallengeQuestionsInner {
     'options',
   };
 }
-

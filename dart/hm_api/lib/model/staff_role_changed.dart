@@ -19,20 +19,21 @@ class StaffRoleChanged {
   bool changed;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StaffRoleChanged &&
-    other.changed == changed;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StaffRoleChanged && other.changed == changed;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (changed.hashCode);
+      // ignore: unnecessary_parenthesis
+      (changed.hashCode);
 
   @override
   String toString() => 'StaffRoleChanged[changed=$changed]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'changed'] = this.changed;
+    json[r'changed'] = this.changed;
     return json;
   }
 
@@ -49,9 +50,11 @@ class StaffRoleChanged {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StaffRoleChanged[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StaffRoleChanged[$key]" is missing from JSON.');
         });
-        assert(json[r'changed'] != null, 'Required key "StaffRoleChanged[changed]" has a null value in JSON.');
+        assert(json[r'changed'] != null,
+            'Required key "StaffRoleChanged[changed]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class StaffRoleChanged {
     return null;
   }
 
-  static List<StaffRoleChanged> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StaffRoleChanged> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StaffRoleChanged>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class StaffRoleChanged {
   }
 
   // maps a json object with a list of StaffRoleChanged-objects as value to a dart map
-  static Map<String, List<StaffRoleChanged>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StaffRoleChanged>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StaffRoleChanged>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StaffRoleChanged.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StaffRoleChanged.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class StaffRoleChanged {
     'changed',
   };
 }
-

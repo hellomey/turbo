@@ -33,28 +33,31 @@ class PlanExam {
   int? daysLeft;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PlanExam &&
-    other.examCode == examCode &&
-    other.attemptCycleId == attemptCycleId &&
-    other.examDate == examDate &&
-    other.priority == priority &&
-    other.daysLeft == daysLeft;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PlanExam &&
+          other.examCode == examCode &&
+          other.attemptCycleId == attemptCycleId &&
+          other.examDate == examDate &&
+          other.priority == priority &&
+          other.daysLeft == daysLeft;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (examCode.hashCode) +
-    (attemptCycleId == null ? 0 : attemptCycleId!.hashCode) +
-    (examDate == null ? 0 : examDate!.hashCode) +
-    (priority.hashCode) +
-    (daysLeft == null ? 0 : daysLeft!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (examCode.hashCode) +
+      (attemptCycleId == null ? 0 : attemptCycleId!.hashCode) +
+      (examDate == null ? 0 : examDate!.hashCode) +
+      (priority.hashCode) +
+      (daysLeft == null ? 0 : daysLeft!.hashCode);
 
   @override
-  String toString() => 'PlanExam[examCode=$examCode, attemptCycleId=$attemptCycleId, examDate=$examDate, priority=$priority, daysLeft=$daysLeft]';
+  String toString() =>
+      'PlanExam[examCode=$examCode, attemptCycleId=$attemptCycleId, examDate=$examDate, priority=$priority, daysLeft=$daysLeft]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'examCode'] = this.examCode;
+    json[r'examCode'] = this.examCode;
     if (this.attemptCycleId != null) {
       json[r'attemptCycleId'] = this.attemptCycleId;
     } else {
@@ -65,7 +68,7 @@ class PlanExam {
     } else {
       json[r'examDate'] = null;
     }
-      json[r'priority'] = this.priority;
+    json[r'priority'] = this.priority;
     if (this.daysLeft != null) {
       json[r'daysLeft'] = this.daysLeft;
     } else {
@@ -87,10 +90,13 @@ class PlanExam {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PlanExam[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PlanExam[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null, 'Required key "PlanExam[examCode]" has a null value in JSON.');
-        assert(json[r'priority'] != null, 'Required key "PlanExam[priority]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "PlanExam[examCode]" has a null value in JSON.');
+        assert(json[r'priority'] != null,
+            'Required key "PlanExam[priority]" has a null value in JSON.');
         return true;
       }());
 
@@ -105,7 +111,10 @@ class PlanExam {
     return null;
   }
 
-  static List<PlanExam> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PlanExam> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PlanExam>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -133,13 +142,19 @@ class PlanExam {
   }
 
   // maps a json object with a list of PlanExam-objects as value to a dart map
-  static Map<String, List<PlanExam>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PlanExam>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PlanExam>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PlanExam.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PlanExam.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -154,4 +169,3 @@ class PlanExam {
     'daysLeft',
   };
 }
-

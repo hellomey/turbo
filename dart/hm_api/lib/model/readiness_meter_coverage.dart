@@ -25,26 +25,27 @@ class ReadinessMeterCoverage {
   int goldPct;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ReadinessMeterCoverage &&
-    other.litPct == litPct &&
-    other.steadyPct == steadyPct &&
-    other.goldPct == goldPct;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReadinessMeterCoverage &&
+          other.litPct == litPct &&
+          other.steadyPct == steadyPct &&
+          other.goldPct == goldPct;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (litPct.hashCode) +
-    (steadyPct.hashCode) +
-    (goldPct.hashCode);
+      // ignore: unnecessary_parenthesis
+      (litPct.hashCode) + (steadyPct.hashCode) + (goldPct.hashCode);
 
   @override
-  String toString() => 'ReadinessMeterCoverage[litPct=$litPct, steadyPct=$steadyPct, goldPct=$goldPct]';
+  String toString() =>
+      'ReadinessMeterCoverage[litPct=$litPct, steadyPct=$steadyPct, goldPct=$goldPct]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'litPct'] = this.litPct;
-      json[r'steadyPct'] = this.steadyPct;
-      json[r'goldPct'] = this.goldPct;
+    json[r'litPct'] = this.litPct;
+    json[r'steadyPct'] = this.steadyPct;
+    json[r'goldPct'] = this.goldPct;
     return json;
   }
 
@@ -61,11 +62,15 @@ class ReadinessMeterCoverage {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ReadinessMeterCoverage[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ReadinessMeterCoverage[$key]" is missing from JSON.');
         });
-        assert(json[r'litPct'] != null, 'Required key "ReadinessMeterCoverage[litPct]" has a null value in JSON.');
-        assert(json[r'steadyPct'] != null, 'Required key "ReadinessMeterCoverage[steadyPct]" has a null value in JSON.');
-        assert(json[r'goldPct'] != null, 'Required key "ReadinessMeterCoverage[goldPct]" has a null value in JSON.');
+        assert(json[r'litPct'] != null,
+            'Required key "ReadinessMeterCoverage[litPct]" has a null value in JSON.');
+        assert(json[r'steadyPct'] != null,
+            'Required key "ReadinessMeterCoverage[steadyPct]" has a null value in JSON.');
+        assert(json[r'goldPct'] != null,
+            'Required key "ReadinessMeterCoverage[goldPct]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +83,10 @@ class ReadinessMeterCoverage {
     return null;
   }
 
-  static List<ReadinessMeterCoverage> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ReadinessMeterCoverage> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ReadinessMeterCoverage>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +114,19 @@ class ReadinessMeterCoverage {
   }
 
   // maps a json object with a list of ReadinessMeterCoverage-objects as value to a dart map
-  static Map<String, List<ReadinessMeterCoverage>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ReadinessMeterCoverage>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ReadinessMeterCoverage>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ReadinessMeterCoverage.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ReadinessMeterCoverage.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,4 +139,3 @@ class ReadinessMeterCoverage {
     'goldPct',
   };
 }
-

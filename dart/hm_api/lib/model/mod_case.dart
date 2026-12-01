@@ -61,50 +61,53 @@ class ModCase {
   String? targetUserId;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ModCase &&
-    other.id == id &&
-    other.targetKind == targetKind &&
-    other.snapshot == snapshot &&
-    other.context == context &&
-    other.squadName == squadName &&
-    other.status == status &&
-    other.autoFlagged == autoFlagged &&
-    other.reporterCount == reporterCount &&
-    _deepEquality.equals(other.reasons, reasons) &&
-    other.action == action &&
-    other.reasonShown == reasonShown &&
-    other.internalNote == internalNote &&
-    other.decidedAt == decidedAt &&
-    other.createdAt == createdAt &&
-    other.targetUserId == targetUserId;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ModCase &&
+          other.id == id &&
+          other.targetKind == targetKind &&
+          other.snapshot == snapshot &&
+          other.context == context &&
+          other.squadName == squadName &&
+          other.status == status &&
+          other.autoFlagged == autoFlagged &&
+          other.reporterCount == reporterCount &&
+          _deepEquality.equals(other.reasons, reasons) &&
+          other.action == action &&
+          other.reasonShown == reasonShown &&
+          other.internalNote == internalNote &&
+          other.decidedAt == decidedAt &&
+          other.createdAt == createdAt &&
+          other.targetUserId == targetUserId;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (targetKind.hashCode) +
-    (snapshot.hashCode) +
-    (context == null ? 0 : context!.hashCode) +
-    (squadName == null ? 0 : squadName!.hashCode) +
-    (status.hashCode) +
-    (autoFlagged.hashCode) +
-    (reporterCount.hashCode) +
-    (reasons.hashCode) +
-    (action == null ? 0 : action!.hashCode) +
-    (reasonShown == null ? 0 : reasonShown!.hashCode) +
-    (internalNote == null ? 0 : internalNote!.hashCode) +
-    (decidedAt == null ? 0 : decidedAt!.hashCode) +
-    (createdAt.hashCode) +
-    (targetUserId == null ? 0 : targetUserId!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (targetKind.hashCode) +
+      (snapshot.hashCode) +
+      (context == null ? 0 : context!.hashCode) +
+      (squadName == null ? 0 : squadName!.hashCode) +
+      (status.hashCode) +
+      (autoFlagged.hashCode) +
+      (reporterCount.hashCode) +
+      (reasons.hashCode) +
+      (action == null ? 0 : action!.hashCode) +
+      (reasonShown == null ? 0 : reasonShown!.hashCode) +
+      (internalNote == null ? 0 : internalNote!.hashCode) +
+      (decidedAt == null ? 0 : decidedAt!.hashCode) +
+      (createdAt.hashCode) +
+      (targetUserId == null ? 0 : targetUserId!.hashCode);
 
   @override
-  String toString() => 'ModCase[id=$id, targetKind=$targetKind, snapshot=$snapshot, context=$context, squadName=$squadName, status=$status, autoFlagged=$autoFlagged, reporterCount=$reporterCount, reasons=$reasons, action=$action, reasonShown=$reasonShown, internalNote=$internalNote, decidedAt=$decidedAt, createdAt=$createdAt, targetUserId=$targetUserId]';
+  String toString() =>
+      'ModCase[id=$id, targetKind=$targetKind, snapshot=$snapshot, context=$context, squadName=$squadName, status=$status, autoFlagged=$autoFlagged, reporterCount=$reporterCount, reasons=$reasons, action=$action, reasonShown=$reasonShown, internalNote=$internalNote, decidedAt=$decidedAt, createdAt=$createdAt, targetUserId=$targetUserId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'targetKind'] = this.targetKind;
-      json[r'snapshot'] = this.snapshot;
+    json[r'id'] = this.id;
+    json[r'targetKind'] = this.targetKind;
+    json[r'snapshot'] = this.snapshot;
     if (this.context != null) {
       json[r'context'] = this.context;
     } else {
@@ -115,10 +118,10 @@ class ModCase {
     } else {
       json[r'squadName'] = null;
     }
-      json[r'status'] = this.status;
-      json[r'autoFlagged'] = this.autoFlagged;
-      json[r'reporterCount'] = this.reporterCount;
-      json[r'reasons'] = this.reasons;
+    json[r'status'] = this.status;
+    json[r'autoFlagged'] = this.autoFlagged;
+    json[r'reporterCount'] = this.reporterCount;
+    json[r'reasons'] = this.reasons;
     if (this.action != null) {
       json[r'action'] = this.action;
     } else {
@@ -139,7 +142,7 @@ class ModCase {
     } else {
       json[r'decidedAt'] = null;
     }
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     if (this.targetUserId != null) {
       json[r'targetUserId'] = this.targetUserId;
     } else {
@@ -161,16 +164,25 @@ class ModCase {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ModCase[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ModCase[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "ModCase[id]" has a null value in JSON.');
-        assert(json[r'targetKind'] != null, 'Required key "ModCase[targetKind]" has a null value in JSON.');
-        assert(json[r'snapshot'] != null, 'Required key "ModCase[snapshot]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "ModCase[status]" has a null value in JSON.');
-        assert(json[r'autoFlagged'] != null, 'Required key "ModCase[autoFlagged]" has a null value in JSON.');
-        assert(json[r'reporterCount'] != null, 'Required key "ModCase[reporterCount]" has a null value in JSON.');
-        assert(json[r'reasons'] != null, 'Required key "ModCase[reasons]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "ModCase[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "ModCase[id]" has a null value in JSON.');
+        assert(json[r'targetKind'] != null,
+            'Required key "ModCase[targetKind]" has a null value in JSON.');
+        assert(json[r'snapshot'] != null,
+            'Required key "ModCase[snapshot]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "ModCase[status]" has a null value in JSON.');
+        assert(json[r'autoFlagged'] != null,
+            'Required key "ModCase[autoFlagged]" has a null value in JSON.');
+        assert(json[r'reporterCount'] != null,
+            'Required key "ModCase[reporterCount]" has a null value in JSON.');
+        assert(json[r'reasons'] != null,
+            'Required key "ModCase[reasons]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "ModCase[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -184,7 +196,9 @@ class ModCase {
         autoFlagged: mapValueOfType<bool>(json, r'autoFlagged')!,
         reporterCount: mapValueOfType<int>(json, r'reporterCount')!,
         reasons: json[r'reasons'] is Iterable
-            ? (json[r'reasons'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'reasons'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
         action: mapValueOfType<String>(json, r'action'),
         reasonShown: mapValueOfType<String>(json, r'reasonShown'),
@@ -197,7 +211,10 @@ class ModCase {
     return null;
   }
 
-  static List<ModCase> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ModCase> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ModCase>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -225,13 +242,19 @@ class ModCase {
   }
 
   // maps a json object with a list of ModCase-objects as value to a dart map
-  static Map<String, List<ModCase>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ModCase>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ModCase>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModCase.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ModCase.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -255,4 +278,3 @@ class ModCase {
     'targetUserId',
   };
 }
-

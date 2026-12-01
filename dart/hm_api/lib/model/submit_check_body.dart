@@ -19,20 +19,21 @@ class SubmitCheckBody {
   List<AnswerInput> answers;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SubmitCheckBody &&
-    _deepEquality.equals(other.answers, answers);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SubmitCheckBody && _deepEquality.equals(other.answers, answers);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (answers.hashCode);
+      // ignore: unnecessary_parenthesis
+      (answers.hashCode);
 
   @override
   String toString() => 'SubmitCheckBody[answers=$answers]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'answers'] = this.answers;
+    json[r'answers'] = this.answers;
     return json;
   }
 
@@ -49,9 +50,11 @@ class SubmitCheckBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SubmitCheckBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SubmitCheckBody[$key]" is missing from JSON.');
         });
-        assert(json[r'answers'] != null, 'Required key "SubmitCheckBody[answers]" has a null value in JSON.');
+        assert(json[r'answers'] != null,
+            'Required key "SubmitCheckBody[answers]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class SubmitCheckBody {
     return null;
   }
 
-  static List<SubmitCheckBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SubmitCheckBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SubmitCheckBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class SubmitCheckBody {
   }
 
   // maps a json object with a list of SubmitCheckBody-objects as value to a dart map
-  static Map<String, List<SubmitCheckBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SubmitCheckBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SubmitCheckBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SubmitCheckBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SubmitCheckBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class SubmitCheckBody {
     'answers',
   };
 }
-

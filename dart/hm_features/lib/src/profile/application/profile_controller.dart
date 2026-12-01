@@ -26,6 +26,27 @@ class MeController extends AsyncNotifier<MeInfo> {
     state = AsyncData(updated);
   }
 
+  /// The DiceBear avatar: a random [seed] made on the phone and a colour set.
+  Future<void> setAvatarSeed(String seed, String style) async {
+    final updated = await ref
+        .read(profileRepositoryProvider)
+        .setAvatarSeed(seed, style);
+    state = AsyncData(updated);
+  }
+
+  Future<void> setHideFromLeaderboards(bool hide) async {
+    final updated = await ref
+        .read(profileRepositoryProvider)
+        .setHideFromLeaderboards(hide);
+    state = AsyncData(updated);
+  }
+
+  /// [on] null means automatic (on for phones with 3 GB of memory or less).
+  Future<void> setLiteMode(bool? on) async {
+    final updated = await ref.read(profileRepositoryProvider).setLiteMode(on);
+    state = AsyncData(updated);
+  }
+
   Future<void> setNickname(String name) async {
     final updated = await ref.read(profileRepositoryProvider).setNickname(name);
     state = AsyncData(updated);

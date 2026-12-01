@@ -46,45 +46,48 @@ class MySanctionsItemsInner {
   ModAppeal appeal;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is MySanctionsItemsInner &&
-    other.id == id &&
-    other.kind == kind &&
-    other.reason == reason &&
-    other.until == until &&
-    other.createdAt == createdAt &&
-    other.liftedAt == liftedAt &&
-    other.active == active &&
-    other.appeal == appeal;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MySanctionsItemsInner &&
+          other.id == id &&
+          other.kind == kind &&
+          other.reason == reason &&
+          other.until == until &&
+          other.createdAt == createdAt &&
+          other.liftedAt == liftedAt &&
+          other.active == active &&
+          other.appeal == appeal;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (kind.hashCode) +
-    (reason.hashCode) +
-    (until.hashCode) +
-    (createdAt.hashCode) +
-    (liftedAt.hashCode) +
-    (active == null ? 0 : active!.hashCode) +
-    (appeal.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (kind.hashCode) +
+      (reason.hashCode) +
+      (until.hashCode) +
+      (createdAt.hashCode) +
+      (liftedAt.hashCode) +
+      (active == null ? 0 : active!.hashCode) +
+      (appeal.hashCode);
 
   @override
-  String toString() => 'MySanctionsItemsInner[id=$id, kind=$kind, reason=$reason, until=$until, createdAt=$createdAt, liftedAt=$liftedAt, active=$active, appeal=$appeal]';
+  String toString() =>
+      'MySanctionsItemsInner[id=$id, kind=$kind, reason=$reason, until=$until, createdAt=$createdAt, liftedAt=$liftedAt, active=$active, appeal=$appeal]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'kind'] = this.kind;
-      json[r'reason'] = this.reason;
-      json[r'until'] = this.until.toUtc().toIso8601String();
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
-      json[r'liftedAt'] = this.liftedAt.toUtc().toIso8601String();
+    json[r'id'] = this.id;
+    json[r'kind'] = this.kind;
+    json[r'reason'] = this.reason;
+    json[r'until'] = this.until.toUtc().toIso8601String();
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'liftedAt'] = this.liftedAt.toUtc().toIso8601String();
     if (this.active != null) {
       json[r'active'] = this.active;
     } else {
       json[r'active'] = null;
     }
-      json[r'appeal'] = this.appeal;
+    json[r'appeal'] = this.appeal;
     return json;
   }
 
@@ -101,15 +104,23 @@ class MySanctionsItemsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "MySanctionsItemsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "MySanctionsItemsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "MySanctionsItemsInner[id]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "MySanctionsItemsInner[kind]" has a null value in JSON.');
-        assert(json[r'reason'] != null, 'Required key "MySanctionsItemsInner[reason]" has a null value in JSON.');
-        assert(json[r'until'] != null, 'Required key "MySanctionsItemsInner[until]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "MySanctionsItemsInner[createdAt]" has a null value in JSON.');
-        assert(json[r'liftedAt'] != null, 'Required key "MySanctionsItemsInner[liftedAt]" has a null value in JSON.');
-        assert(json[r'appeal'] != null, 'Required key "MySanctionsItemsInner[appeal]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "MySanctionsItemsInner[id]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "MySanctionsItemsInner[kind]" has a null value in JSON.');
+        assert(json[r'reason'] != null,
+            'Required key "MySanctionsItemsInner[reason]" has a null value in JSON.');
+        assert(json[r'until'] != null,
+            'Required key "MySanctionsItemsInner[until]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "MySanctionsItemsInner[createdAt]" has a null value in JSON.');
+        assert(json[r'liftedAt'] != null,
+            'Required key "MySanctionsItemsInner[liftedAt]" has a null value in JSON.');
+        assert(json[r'appeal'] != null,
+            'Required key "MySanctionsItemsInner[appeal]" has a null value in JSON.');
         return true;
       }());
 
@@ -127,7 +138,10 @@ class MySanctionsItemsInner {
     return null;
   }
 
-  static List<MySanctionsItemsInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<MySanctionsItemsInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <MySanctionsItemsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -155,13 +169,19 @@ class MySanctionsItemsInner {
   }
 
   // maps a json object with a list of MySanctionsItemsInner-objects as value to a dart map
-  static Map<String, List<MySanctionsItemsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<MySanctionsItemsInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<MySanctionsItemsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MySanctionsItemsInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = MySanctionsItemsInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -178,4 +198,3 @@ class MySanctionsItemsInner {
     'appeal',
   };
 }
-

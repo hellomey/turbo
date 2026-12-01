@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class RoomSignalKind {
   /// Instantiate a new enum with the provided [value].
   const RoomSignalKind._(this.value);
@@ -36,9 +35,13 @@ class RoomSignalKind {
     bye,
   ];
 
-  static RoomSignalKind? fromJson(dynamic value) => RoomSignalKindTypeTransformer().decode(value);
+  static RoomSignalKind? fromJson(dynamic value) =>
+      RoomSignalKindTypeTransformer().decode(value);
 
-  static List<RoomSignalKind> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<RoomSignalKind> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <RoomSignalKind>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -55,7 +58,8 @@ class RoomSignalKind {
 /// Transformation class that can [encode] an instance of [RoomSignalKind] to String,
 /// and [decode] dynamic data back to [RoomSignalKind].
 class RoomSignalKindTypeTransformer {
-  factory RoomSignalKindTypeTransformer() => _instance ??= const RoomSignalKindTypeTransformer._();
+  factory RoomSignalKindTypeTransformer() =>
+      _instance ??= const RoomSignalKindTypeTransformer._();
 
   const RoomSignalKindTypeTransformer._();
 
@@ -72,10 +76,14 @@ class RoomSignalKindTypeTransformer {
   RoomSignalKind? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'offer': return RoomSignalKind.offer;
-        case r'answer': return RoomSignalKind.answer;
-        case r'ice': return RoomSignalKind.ice;
-        case r'bye': return RoomSignalKind.bye;
+        case r'offer':
+          return RoomSignalKind.offer;
+        case r'answer':
+          return RoomSignalKind.answer;
+        case r'ice':
+          return RoomSignalKind.ice;
+        case r'bye':
+          return RoomSignalKind.bye;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -88,4 +96,3 @@ class RoomSignalKindTypeTransformer {
   /// Singleton [RoomSignalKindTypeTransformer] instance.
   static RoomSignalKindTypeTransformer? _instance;
 }
-

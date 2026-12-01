@@ -19,20 +19,21 @@ class InstituteCodeBody {
   String code;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is InstituteCodeBody &&
-    other.code == code;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InstituteCodeBody && other.code == code;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (code.hashCode);
+      // ignore: unnecessary_parenthesis
+      (code.hashCode);
 
   @override
   String toString() => 'InstituteCodeBody[code=$code]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'code'] = this.code;
+    json[r'code'] = this.code;
     return json;
   }
 
@@ -49,9 +50,11 @@ class InstituteCodeBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "InstituteCodeBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "InstituteCodeBody[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null, 'Required key "InstituteCodeBody[code]" has a null value in JSON.');
+        assert(json[r'code'] != null,
+            'Required key "InstituteCodeBody[code]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class InstituteCodeBody {
     return null;
   }
 
-  static List<InstituteCodeBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<InstituteCodeBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <InstituteCodeBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class InstituteCodeBody {
   }
 
   // maps a json object with a list of InstituteCodeBody-objects as value to a dart map
-  static Map<String, List<InstituteCodeBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<InstituteCodeBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<InstituteCodeBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InstituteCodeBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = InstituteCodeBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class InstituteCodeBody {
     'code',
   };
 }
-

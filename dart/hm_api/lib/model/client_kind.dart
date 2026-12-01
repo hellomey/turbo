@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class ClientKind {
   /// Instantiate a new enum with the provided [value].
   const ClientKind._(this.value);
@@ -32,9 +31,13 @@ class ClientKind {
     desk,
   ];
 
-  static ClientKind? fromJson(dynamic value) => ClientKindTypeTransformer().decode(value);
+  static ClientKind? fromJson(dynamic value) =>
+      ClientKindTypeTransformer().decode(value);
 
-  static List<ClientKind> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ClientKind> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ClientKind>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -51,7 +54,8 @@ class ClientKind {
 /// Transformation class that can [encode] an instance of [ClientKind] to String,
 /// and [decode] dynamic data back to [ClientKind].
 class ClientKindTypeTransformer {
-  factory ClientKindTypeTransformer() => _instance ??= const ClientKindTypeTransformer._();
+  factory ClientKindTypeTransformer() =>
+      _instance ??= const ClientKindTypeTransformer._();
 
   const ClientKindTypeTransformer._();
 
@@ -68,8 +72,10 @@ class ClientKindTypeTransformer {
   ClientKind? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'app': return ClientKind.app;
-        case r'desk': return ClientKind.desk;
+        case r'app':
+          return ClientKind.app;
+        case r'desk':
+          return ClientKind.desk;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -82,4 +88,3 @@ class ClientKindTypeTransformer {
   /// Singleton [ClientKindTypeTransformer] instance.
   static ClientKindTypeTransformer? _instance;
 }
-

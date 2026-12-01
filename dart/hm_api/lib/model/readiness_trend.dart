@@ -25,26 +25,27 @@ class ReadinessTrend {
   List<ReadinessTrendPointsInner> points;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ReadinessTrend &&
-    other.examCode == examCode &&
-    other.days == days &&
-    _deepEquality.equals(other.points, points);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReadinessTrend &&
+          other.examCode == examCode &&
+          other.days == days &&
+          _deepEquality.equals(other.points, points);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (examCode.hashCode) +
-    (days.hashCode) +
-    (points.hashCode);
+      // ignore: unnecessary_parenthesis
+      (examCode.hashCode) + (days.hashCode) + (points.hashCode);
 
   @override
-  String toString() => 'ReadinessTrend[examCode=$examCode, days=$days, points=$points]';
+  String toString() =>
+      'ReadinessTrend[examCode=$examCode, days=$days, points=$points]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'examCode'] = this.examCode;
-      json[r'days'] = this.days;
-      json[r'points'] = this.points;
+    json[r'examCode'] = this.examCode;
+    json[r'days'] = this.days;
+    json[r'points'] = this.points;
     return json;
   }
 
@@ -61,11 +62,15 @@ class ReadinessTrend {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ReadinessTrend[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ReadinessTrend[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null, 'Required key "ReadinessTrend[examCode]" has a null value in JSON.');
-        assert(json[r'days'] != null, 'Required key "ReadinessTrend[days]" has a null value in JSON.');
-        assert(json[r'points'] != null, 'Required key "ReadinessTrend[points]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "ReadinessTrend[examCode]" has a null value in JSON.');
+        assert(json[r'days'] != null,
+            'Required key "ReadinessTrend[days]" has a null value in JSON.');
+        assert(json[r'points'] != null,
+            'Required key "ReadinessTrend[points]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +83,10 @@ class ReadinessTrend {
     return null;
   }
 
-  static List<ReadinessTrend> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ReadinessTrend> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ReadinessTrend>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +114,19 @@ class ReadinessTrend {
   }
 
   // maps a json object with a list of ReadinessTrend-objects as value to a dart map
-  static Map<String, List<ReadinessTrend>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ReadinessTrend>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ReadinessTrend>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ReadinessTrend.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ReadinessTrend.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,4 +139,3 @@ class ReadinessTrend {
     'points',
   };
 }
-

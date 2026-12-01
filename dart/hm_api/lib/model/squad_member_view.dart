@@ -40,38 +40,41 @@ class SquadMemberView {
   bool showStudying;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SquadMemberView &&
-    other.userId == userId &&
-    other.displayName == displayName &&
-    other.role == role &&
-    other.isMe == isMe &&
-    other.studyingNow == studyingNow &&
-    other.studyingSubject == studyingSubject &&
-    other.weekFocusMinutes == weekFocusMinutes &&
-    other.showStudying == showStudying;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SquadMemberView &&
+          other.userId == userId &&
+          other.displayName == displayName &&
+          other.role == role &&
+          other.isMe == isMe &&
+          other.studyingNow == studyingNow &&
+          other.studyingSubject == studyingSubject &&
+          other.weekFocusMinutes == weekFocusMinutes &&
+          other.showStudying == showStudying;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (userId.hashCode) +
-    (displayName.hashCode) +
-    (role.hashCode) +
-    (isMe.hashCode) +
-    (studyingNow.hashCode) +
-    (studyingSubject == null ? 0 : studyingSubject!.hashCode) +
-    (weekFocusMinutes == null ? 0 : weekFocusMinutes!.hashCode) +
-    (showStudying.hashCode);
+      // ignore: unnecessary_parenthesis
+      (userId.hashCode) +
+      (displayName.hashCode) +
+      (role.hashCode) +
+      (isMe.hashCode) +
+      (studyingNow.hashCode) +
+      (studyingSubject == null ? 0 : studyingSubject!.hashCode) +
+      (weekFocusMinutes == null ? 0 : weekFocusMinutes!.hashCode) +
+      (showStudying.hashCode);
 
   @override
-  String toString() => 'SquadMemberView[userId=$userId, displayName=$displayName, role=$role, isMe=$isMe, studyingNow=$studyingNow, studyingSubject=$studyingSubject, weekFocusMinutes=$weekFocusMinutes, showStudying=$showStudying]';
+  String toString() =>
+      'SquadMemberView[userId=$userId, displayName=$displayName, role=$role, isMe=$isMe, studyingNow=$studyingNow, studyingSubject=$studyingSubject, weekFocusMinutes=$weekFocusMinutes, showStudying=$showStudying]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'userId'] = this.userId;
-      json[r'displayName'] = this.displayName;
-      json[r'role'] = this.role;
-      json[r'isMe'] = this.isMe;
-      json[r'studyingNow'] = this.studyingNow;
+    json[r'userId'] = this.userId;
+    json[r'displayName'] = this.displayName;
+    json[r'role'] = this.role;
+    json[r'isMe'] = this.isMe;
+    json[r'studyingNow'] = this.studyingNow;
     if (this.studyingSubject != null) {
       json[r'studyingSubject'] = this.studyingSubject;
     } else {
@@ -82,7 +85,7 @@ class SquadMemberView {
     } else {
       json[r'weekFocusMinutes'] = null;
     }
-      json[r'showStudying'] = this.showStudying;
+    json[r'showStudying'] = this.showStudying;
     return json;
   }
 
@@ -99,14 +102,21 @@ class SquadMemberView {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SquadMemberView[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SquadMemberView[$key]" is missing from JSON.');
         });
-        assert(json[r'userId'] != null, 'Required key "SquadMemberView[userId]" has a null value in JSON.');
-        assert(json[r'displayName'] != null, 'Required key "SquadMemberView[displayName]" has a null value in JSON.');
-        assert(json[r'role'] != null, 'Required key "SquadMemberView[role]" has a null value in JSON.');
-        assert(json[r'isMe'] != null, 'Required key "SquadMemberView[isMe]" has a null value in JSON.');
-        assert(json[r'studyingNow'] != null, 'Required key "SquadMemberView[studyingNow]" has a null value in JSON.');
-        assert(json[r'showStudying'] != null, 'Required key "SquadMemberView[showStudying]" has a null value in JSON.');
+        assert(json[r'userId'] != null,
+            'Required key "SquadMemberView[userId]" has a null value in JSON.');
+        assert(json[r'displayName'] != null,
+            'Required key "SquadMemberView[displayName]" has a null value in JSON.');
+        assert(json[r'role'] != null,
+            'Required key "SquadMemberView[role]" has a null value in JSON.');
+        assert(json[r'isMe'] != null,
+            'Required key "SquadMemberView[isMe]" has a null value in JSON.');
+        assert(json[r'studyingNow'] != null,
+            'Required key "SquadMemberView[studyingNow]" has a null value in JSON.');
+        assert(json[r'showStudying'] != null,
+            'Required key "SquadMemberView[showStudying]" has a null value in JSON.');
         return true;
       }());
 
@@ -124,7 +134,10 @@ class SquadMemberView {
     return null;
   }
 
-  static List<SquadMemberView> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SquadMemberView> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SquadMemberView>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -152,13 +165,19 @@ class SquadMemberView {
   }
 
   // maps a json object with a list of SquadMemberView-objects as value to a dart map
-  static Map<String, List<SquadMemberView>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SquadMemberView>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SquadMemberView>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SquadMemberView.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SquadMemberView.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -176,4 +195,3 @@ class SquadMemberView {
     'showStudying',
   };
 }
-

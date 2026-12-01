@@ -61,38 +61,41 @@ class SettingView {
   DateTime? updatedAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SettingView &&
-    other.key == key &&
-    other.kind == kind &&
-    other.description == description &&
-    other.value == value &&
-    other.default_ == default_ &&
-    other.min == min &&
-    other.max == max &&
-    other.maxLength == maxLength &&
-    other.updatedAt == updatedAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SettingView &&
+          other.key == key &&
+          other.kind == kind &&
+          other.description == description &&
+          other.value == value &&
+          other.default_ == default_ &&
+          other.min == min &&
+          other.max == max &&
+          other.maxLength == maxLength &&
+          other.updatedAt == updatedAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (key.hashCode) +
-    (kind.hashCode) +
-    (description.hashCode) +
-    (value == null ? 0 : value!.hashCode) +
-    (default_ == null ? 0 : default_!.hashCode) +
-    (min == null ? 0 : min!.hashCode) +
-    (max == null ? 0 : max!.hashCode) +
-    (maxLength == null ? 0 : maxLength!.hashCode) +
-    (updatedAt == null ? 0 : updatedAt!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (key.hashCode) +
+      (kind.hashCode) +
+      (description.hashCode) +
+      (value == null ? 0 : value!.hashCode) +
+      (default_ == null ? 0 : default_!.hashCode) +
+      (min == null ? 0 : min!.hashCode) +
+      (max == null ? 0 : max!.hashCode) +
+      (maxLength == null ? 0 : maxLength!.hashCode) +
+      (updatedAt == null ? 0 : updatedAt!.hashCode);
 
   @override
-  String toString() => 'SettingView[key=$key, kind=$kind, description=$description, value=$value, default_=$default_, min=$min, max=$max, maxLength=$maxLength, updatedAt=$updatedAt]';
+  String toString() =>
+      'SettingView[key=$key, kind=$kind, description=$description, value=$value, default_=$default_, min=$min, max=$max, maxLength=$maxLength, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'key'] = this.key;
-      json[r'kind'] = this.kind;
-      json[r'description'] = this.description;
+    json[r'key'] = this.key;
+    json[r'kind'] = this.kind;
+    json[r'description'] = this.description;
     if (this.value != null) {
       json[r'value'] = this.value;
     } else {
@@ -139,11 +142,15 @@ class SettingView {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SettingView[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SettingView[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null, 'Required key "SettingView[key]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "SettingView[kind]" has a null value in JSON.');
-        assert(json[r'description'] != null, 'Required key "SettingView[description]" has a null value in JSON.');
+        assert(json[r'key'] != null,
+            'Required key "SettingView[key]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "SettingView[kind]" has a null value in JSON.');
+        assert(json[r'description'] != null,
+            'Required key "SettingView[description]" has a null value in JSON.');
         return true;
       }());
 
@@ -162,7 +169,10 @@ class SettingView {
     return null;
   }
 
-  static List<SettingView> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SettingView> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SettingView>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -190,13 +200,19 @@ class SettingView {
   }
 
   // maps a json object with a list of SettingView-objects as value to a dart map
-  static Map<String, List<SettingView>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SettingView>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SettingView>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SettingView.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SettingView.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -210,7 +226,6 @@ class SettingView {
     'updatedAt',
   };
 }
-
 
 class SettingViewKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -233,9 +248,13 @@ class SettingViewKindEnum {
     text,
   ];
 
-  static SettingViewKindEnum? fromJson(dynamic value) => SettingViewKindEnumTypeTransformer().decode(value);
+  static SettingViewKindEnum? fromJson(dynamic value) =>
+      SettingViewKindEnumTypeTransformer().decode(value);
 
-  static List<SettingViewKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SettingViewKindEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SettingViewKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -252,7 +271,8 @@ class SettingViewKindEnum {
 /// Transformation class that can [encode] an instance of [SettingViewKindEnum] to String,
 /// and [decode] dynamic data back to [SettingViewKindEnum].
 class SettingViewKindEnumTypeTransformer {
-  factory SettingViewKindEnumTypeTransformer() => _instance ??= const SettingViewKindEnumTypeTransformer._();
+  factory SettingViewKindEnumTypeTransformer() =>
+      _instance ??= const SettingViewKindEnumTypeTransformer._();
 
   const SettingViewKindEnumTypeTransformer._();
 
@@ -269,8 +289,10 @@ class SettingViewKindEnumTypeTransformer {
   SettingViewKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'int': return SettingViewKindEnum.int_;
-        case r'text': return SettingViewKindEnum.text;
+        case r'int':
+          return SettingViewKindEnum.int_;
+        case r'text':
+          return SettingViewKindEnum.text;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -283,5 +305,3 @@ class SettingViewKindEnumTypeTransformer {
   /// Singleton [SettingViewKindEnumTypeTransformer] instance.
   static SettingViewKindEnumTypeTransformer? _instance;
 }
-
-

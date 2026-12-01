@@ -31,32 +31,35 @@ class ExamStructure {
   String disclaimer;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ExamStructure &&
-    other.examCode == examCode &&
-    other.family == family &&
-    _deepEquality.equals(other.stages, stages) &&
-    _deepEquality.equals(other.attemptCycles, attemptCycles) &&
-    other.disclaimer == disclaimer;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExamStructure &&
+          other.examCode == examCode &&
+          other.family == family &&
+          _deepEquality.equals(other.stages, stages) &&
+          _deepEquality.equals(other.attemptCycles, attemptCycles) &&
+          other.disclaimer == disclaimer;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (examCode.hashCode) +
-    (family.hashCode) +
-    (stages.hashCode) +
-    (attemptCycles.hashCode) +
-    (disclaimer.hashCode);
+      // ignore: unnecessary_parenthesis
+      (examCode.hashCode) +
+      (family.hashCode) +
+      (stages.hashCode) +
+      (attemptCycles.hashCode) +
+      (disclaimer.hashCode);
 
   @override
-  String toString() => 'ExamStructure[examCode=$examCode, family=$family, stages=$stages, attemptCycles=$attemptCycles, disclaimer=$disclaimer]';
+  String toString() =>
+      'ExamStructure[examCode=$examCode, family=$family, stages=$stages, attemptCycles=$attemptCycles, disclaimer=$disclaimer]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'examCode'] = this.examCode;
-      json[r'family'] = this.family;
-      json[r'stages'] = this.stages;
-      json[r'attemptCycles'] = this.attemptCycles;
-      json[r'disclaimer'] = this.disclaimer;
+    json[r'examCode'] = this.examCode;
+    json[r'family'] = this.family;
+    json[r'stages'] = this.stages;
+    json[r'attemptCycles'] = this.attemptCycles;
+    json[r'disclaimer'] = this.disclaimer;
     return json;
   }
 
@@ -73,13 +76,19 @@ class ExamStructure {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ExamStructure[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ExamStructure[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null, 'Required key "ExamStructure[examCode]" has a null value in JSON.');
-        assert(json[r'family'] != null, 'Required key "ExamStructure[family]" has a null value in JSON.');
-        assert(json[r'stages'] != null, 'Required key "ExamStructure[stages]" has a null value in JSON.');
-        assert(json[r'attemptCycles'] != null, 'Required key "ExamStructure[attemptCycles]" has a null value in JSON.');
-        assert(json[r'disclaimer'] != null, 'Required key "ExamStructure[disclaimer]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "ExamStructure[examCode]" has a null value in JSON.');
+        assert(json[r'family'] != null,
+            'Required key "ExamStructure[family]" has a null value in JSON.');
+        assert(json[r'stages'] != null,
+            'Required key "ExamStructure[stages]" has a null value in JSON.');
+        assert(json[r'attemptCycles'] != null,
+            'Required key "ExamStructure[attemptCycles]" has a null value in JSON.');
+        assert(json[r'disclaimer'] != null,
+            'Required key "ExamStructure[disclaimer]" has a null value in JSON.');
         return true;
       }());
 
@@ -94,7 +103,10 @@ class ExamStructure {
     return null;
   }
 
-  static List<ExamStructure> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExamStructure> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExamStructure>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -122,13 +134,19 @@ class ExamStructure {
   }
 
   // maps a json object with a list of ExamStructure-objects as value to a dart map
-  static Map<String, List<ExamStructure>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ExamStructure>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ExamStructure>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExamStructure.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ExamStructure.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -143,4 +161,3 @@ class ExamStructure {
     'disclaimer',
   };
 }
-

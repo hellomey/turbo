@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
-
 class InternalApi {
-  InternalApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
+  InternalApi([ApiClient? apiClient])
+      : apiClient = apiClient ?? defaultApiClient;
 
   final ApiClient apiClient;
 
@@ -25,7 +25,10 @@ class InternalApi {
   /// * [String] xHeymeyPapersSecret (required):
   ///
   /// * [PaperIngestBody] paperIngestBody:
-  Future<Response> ingestPapersWithHttpInfo(String xHeymeyPapersSecret, { PaperIngestBody? paperIngestBody, }) async {
+  Future<Response> ingestPapersWithHttpInfo(
+    String xHeymeyPapersSecret, {
+    PaperIngestBody? paperIngestBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/internal/papers';
 
@@ -36,10 +39,10 @@ class InternalApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-    headerParams[r'x-heymey-papers-secret'] = parameterToString(xHeymeyPapersSecret);
+    headerParams[r'x-heymey-papers-secret'] =
+        parameterToString(xHeymeyPapersSecret);
 
     const contentTypes = <String>['application/json'];
-
 
     return apiClient.invokeAPI(
       path,
@@ -59,17 +62,26 @@ class InternalApi {
   /// * [String] xHeymeyPapersSecret (required):
   ///
   /// * [PaperIngestBody] paperIngestBody:
-  Future<PaperIngestResult?> ingestPapers(String xHeymeyPapersSecret, { PaperIngestBody? paperIngestBody, }) async {
-    final response = await ingestPapersWithHttpInfo(xHeymeyPapersSecret,  paperIngestBody: paperIngestBody, );
+  Future<PaperIngestResult?> ingestPapers(
+    String xHeymeyPapersSecret, {
+    PaperIngestBody? paperIngestBody,
+  }) async {
+    final response = await ingestPapersWithHttpInfo(
+      xHeymeyPapersSecret,
+      paperIngestBody: paperIngestBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PaperIngestResult',) as PaperIngestResult;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'PaperIngestResult',
+      ) as PaperIngestResult;
     }
     return null;
   }
@@ -81,7 +93,9 @@ class InternalApi {
   /// Parameters:
   ///
   /// * [String] xHeymeyPapersSecret (required):
-  Future<Response> knownPapersWithHttpInfo(String xHeymeyPapersSecret,) async {
+  Future<Response> knownPapersWithHttpInfo(
+    String xHeymeyPapersSecret,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/internal/papers/known';
 
@@ -92,10 +106,10 @@ class InternalApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-    headerParams[r'x-heymey-papers-secret'] = parameterToString(xHeymeyPapersSecret);
+    headerParams[r'x-heymey-papers-secret'] =
+        parameterToString(xHeymeyPapersSecret);
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -113,17 +127,24 @@ class InternalApi {
   /// Parameters:
   ///
   /// * [String] xHeymeyPapersSecret (required):
-  Future<KnownPapers?> knownPapers(String xHeymeyPapersSecret,) async {
-    final response = await knownPapersWithHttpInfo(xHeymeyPapersSecret,);
+  Future<KnownPapers?> knownPapers(
+    String xHeymeyPapersSecret,
+  ) async {
+    final response = await knownPapersWithHttpInfo(
+      xHeymeyPapersSecret,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'KnownPapers',) as KnownPapers;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'KnownPapers',
+      ) as KnownPapers;
     }
     return null;
   }
@@ -137,10 +158,12 @@ class InternalApi {
   /// * [String] name (required):
   ///
   /// * [String] xHeymeyJobsSecret (required):
-  Future<Response> runJobWithHttpInfo(String name, String xHeymeyJobsSecret,) async {
+  Future<Response> runJobWithHttpInfo(
+    String name,
+    String xHeymeyJobsSecret,
+  ) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/internal/jobs/{name}'
-      .replaceAll('{name}', name);
+    final path = r'/v1/internal/jobs/{name}'.replaceAll('{name}', name);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -149,10 +172,10 @@ class InternalApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-    headerParams[r'x-heymey-jobs-secret'] = parameterToString(xHeymeyJobsSecret);
+    headerParams[r'x-heymey-jobs-secret'] =
+        parameterToString(xHeymeyJobsSecret);
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -172,17 +195,26 @@ class InternalApi {
   /// * [String] name (required):
   ///
   /// * [String] xHeymeyJobsSecret (required):
-  Future<JobResult?> runJob(String name, String xHeymeyJobsSecret,) async {
-    final response = await runJobWithHttpInfo(name, xHeymeyJobsSecret,);
+  Future<JobResult?> runJob(
+    String name,
+    String xHeymeyJobsSecret,
+  ) async {
+    final response = await runJobWithHttpInfo(
+      name,
+      xHeymeyJobsSecret,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'JobResult',) as JobResult;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'JobResult',
+      ) as JobResult;
     }
     return null;
   }

@@ -22,23 +22,22 @@ class QuestionOption {
   String text;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is QuestionOption &&
-    other.id == id &&
-    other.text == text;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is QuestionOption && other.id == id && other.text == text;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (text.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) + (text.hashCode);
 
   @override
   String toString() => 'QuestionOption[id=$id, text=$text]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'text'] = this.text;
+    json[r'id'] = this.id;
+    json[r'text'] = this.text;
     return json;
   }
 
@@ -55,10 +54,13 @@ class QuestionOption {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "QuestionOption[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "QuestionOption[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "QuestionOption[id]" has a null value in JSON.');
-        assert(json[r'text'] != null, 'Required key "QuestionOption[text]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "QuestionOption[id]" has a null value in JSON.');
+        assert(json[r'text'] != null,
+            'Required key "QuestionOption[text]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +72,10 @@ class QuestionOption {
     return null;
   }
 
-  static List<QuestionOption> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<QuestionOption> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <QuestionOption>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +103,19 @@ class QuestionOption {
   }
 
   // maps a json object with a list of QuestionOption-objects as value to a dart map
-  static Map<String, List<QuestionOption>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<QuestionOption>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<QuestionOption>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = QuestionOption.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = QuestionOption.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +127,3 @@ class QuestionOption {
     'text',
   };
 }
-

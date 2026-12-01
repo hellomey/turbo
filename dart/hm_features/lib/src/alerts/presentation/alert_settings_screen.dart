@@ -17,9 +17,7 @@ class AlertSettingsScreen extends ConsumerWidget {
     final controller = ref.read(alertSettingsProvider.notifier);
     ref.listen(alertSettingsProvider.select((s) => s.value?.message), (_, msg) {
       if (msg == null) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(msg)));
+      HmToast.of(context).show(msg, kind: HmToastKind.error);
       controller.clearMessage();
     });
     return HmScreen(

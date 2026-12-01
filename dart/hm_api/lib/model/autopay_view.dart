@@ -43,42 +43,46 @@ class AutopayView {
   bool canCancel;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is AutopayView &&
-    other.id == id &&
-    other.productId == productId &&
-    other.title == title &&
-    other.status == status &&
-    other.amountPaise == amountPaise &&
-    other.currentPeriodEnd == currentPeriodEnd &&
-    other.nextChargeAt == nextChargeAt &&
-    other.cancelAtCycleEnd == cancelAtCycleEnd &&
-    other.canCancel == canCancel;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AutopayView &&
+          other.id == id &&
+          other.productId == productId &&
+          other.title == title &&
+          other.status == status &&
+          other.amountPaise == amountPaise &&
+          other.currentPeriodEnd == currentPeriodEnd &&
+          other.nextChargeAt == nextChargeAt &&
+          other.cancelAtCycleEnd == cancelAtCycleEnd &&
+          other.canCancel == canCancel;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (productId.hashCode) +
-    (title.hashCode) +
-    (status.hashCode) +
-    (amountPaise.hashCode) +
-    (currentPeriodEnd == null ? 0 : currentPeriodEnd!.hashCode) +
-    (nextChargeAt == null ? 0 : nextChargeAt!.hashCode) +
-    (cancelAtCycleEnd.hashCode) +
-    (canCancel.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (productId.hashCode) +
+      (title.hashCode) +
+      (status.hashCode) +
+      (amountPaise.hashCode) +
+      (currentPeriodEnd == null ? 0 : currentPeriodEnd!.hashCode) +
+      (nextChargeAt == null ? 0 : nextChargeAt!.hashCode) +
+      (cancelAtCycleEnd.hashCode) +
+      (canCancel.hashCode);
 
   @override
-  String toString() => 'AutopayView[id=$id, productId=$productId, title=$title, status=$status, amountPaise=$amountPaise, currentPeriodEnd=$currentPeriodEnd, nextChargeAt=$nextChargeAt, cancelAtCycleEnd=$cancelAtCycleEnd, canCancel=$canCancel]';
+  String toString() =>
+      'AutopayView[id=$id, productId=$productId, title=$title, status=$status, amountPaise=$amountPaise, currentPeriodEnd=$currentPeriodEnd, nextChargeAt=$nextChargeAt, cancelAtCycleEnd=$cancelAtCycleEnd, canCancel=$canCancel]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'productId'] = this.productId;
-      json[r'title'] = this.title;
-      json[r'status'] = this.status;
-      json[r'amountPaise'] = this.amountPaise;
+    json[r'id'] = this.id;
+    json[r'productId'] = this.productId;
+    json[r'title'] = this.title;
+    json[r'status'] = this.status;
+    json[r'amountPaise'] = this.amountPaise;
     if (this.currentPeriodEnd != null) {
-      json[r'currentPeriodEnd'] = this.currentPeriodEnd!.toUtc().toIso8601String();
+      json[r'currentPeriodEnd'] =
+          this.currentPeriodEnd!.toUtc().toIso8601String();
     } else {
       json[r'currentPeriodEnd'] = null;
     }
@@ -87,8 +91,8 @@ class AutopayView {
     } else {
       json[r'nextChargeAt'] = null;
     }
-      json[r'cancelAtCycleEnd'] = this.cancelAtCycleEnd;
-      json[r'canCancel'] = this.canCancel;
+    json[r'cancelAtCycleEnd'] = this.cancelAtCycleEnd;
+    json[r'canCancel'] = this.canCancel;
     return json;
   }
 
@@ -105,15 +109,23 @@ class AutopayView {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "AutopayView[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "AutopayView[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "AutopayView[id]" has a null value in JSON.');
-        assert(json[r'productId'] != null, 'Required key "AutopayView[productId]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "AutopayView[title]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "AutopayView[status]" has a null value in JSON.');
-        assert(json[r'amountPaise'] != null, 'Required key "AutopayView[amountPaise]" has a null value in JSON.');
-        assert(json[r'cancelAtCycleEnd'] != null, 'Required key "AutopayView[cancelAtCycleEnd]" has a null value in JSON.');
-        assert(json[r'canCancel'] != null, 'Required key "AutopayView[canCancel]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "AutopayView[id]" has a null value in JSON.');
+        assert(json[r'productId'] != null,
+            'Required key "AutopayView[productId]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "AutopayView[title]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "AutopayView[status]" has a null value in JSON.');
+        assert(json[r'amountPaise'] != null,
+            'Required key "AutopayView[amountPaise]" has a null value in JSON.');
+        assert(json[r'cancelAtCycleEnd'] != null,
+            'Required key "AutopayView[cancelAtCycleEnd]" has a null value in JSON.');
+        assert(json[r'canCancel'] != null,
+            'Required key "AutopayView[canCancel]" has a null value in JSON.');
         return true;
       }());
 
@@ -132,7 +144,10 @@ class AutopayView {
     return null;
   }
 
-  static List<AutopayView> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<AutopayView> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <AutopayView>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -160,13 +175,19 @@ class AutopayView {
   }
 
   // maps a json object with a list of AutopayView-objects as value to a dart map
-  static Map<String, List<AutopayView>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<AutopayView>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<AutopayView>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = AutopayView.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = AutopayView.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -185,7 +206,6 @@ class AutopayView {
     'canCancel',
   };
 }
-
 
 class AutopayViewStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -222,9 +242,13 @@ class AutopayViewStatusEnum {
     paused,
   ];
 
-  static AutopayViewStatusEnum? fromJson(dynamic value) => AutopayViewStatusEnumTypeTransformer().decode(value);
+  static AutopayViewStatusEnum? fromJson(dynamic value) =>
+      AutopayViewStatusEnumTypeTransformer().decode(value);
 
-  static List<AutopayViewStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<AutopayViewStatusEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <AutopayViewStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -241,7 +265,8 @@ class AutopayViewStatusEnum {
 /// Transformation class that can [encode] an instance of [AutopayViewStatusEnum] to String,
 /// and [decode] dynamic data back to [AutopayViewStatusEnum].
 class AutopayViewStatusEnumTypeTransformer {
-  factory AutopayViewStatusEnumTypeTransformer() => _instance ??= const AutopayViewStatusEnumTypeTransformer._();
+  factory AutopayViewStatusEnumTypeTransformer() =>
+      _instance ??= const AutopayViewStatusEnumTypeTransformer._();
 
   const AutopayViewStatusEnumTypeTransformer._();
 
@@ -258,15 +283,24 @@ class AutopayViewStatusEnumTypeTransformer {
   AutopayViewStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'created': return AutopayViewStatusEnum.created;
-        case r'authenticated': return AutopayViewStatusEnum.authenticated;
-        case r'active': return AutopayViewStatusEnum.active;
-        case r'pending': return AutopayViewStatusEnum.pending;
-        case r'halted': return AutopayViewStatusEnum.halted;
-        case r'cancelled': return AutopayViewStatusEnum.cancelled;
-        case r'completed': return AutopayViewStatusEnum.completed;
-        case r'expired': return AutopayViewStatusEnum.expired;
-        case r'paused': return AutopayViewStatusEnum.paused;
+        case r'created':
+          return AutopayViewStatusEnum.created;
+        case r'authenticated':
+          return AutopayViewStatusEnum.authenticated;
+        case r'active':
+          return AutopayViewStatusEnum.active;
+        case r'pending':
+          return AutopayViewStatusEnum.pending;
+        case r'halted':
+          return AutopayViewStatusEnum.halted;
+        case r'cancelled':
+          return AutopayViewStatusEnum.cancelled;
+        case r'completed':
+          return AutopayViewStatusEnum.completed;
+        case r'expired':
+          return AutopayViewStatusEnum.expired;
+        case r'paused':
+          return AutopayViewStatusEnum.paused;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -279,5 +313,3 @@ class AutopayViewStatusEnumTypeTransformer {
   /// Singleton [AutopayViewStatusEnumTypeTransformer] instance.
   static AutopayViewStatusEnumTypeTransformer? _instance;
 }
-
-

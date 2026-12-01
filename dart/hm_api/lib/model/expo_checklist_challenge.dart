@@ -28,26 +28,27 @@ class ExpoChecklistChallenge {
   int passMark;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ExpoChecklistChallenge &&
-    other.score == score &&
-    other.total == total &&
-    other.passMark == passMark;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExpoChecklistChallenge &&
+          other.score == score &&
+          other.total == total &&
+          other.passMark == passMark;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (score.hashCode) +
-    (total.hashCode) +
-    (passMark.hashCode);
+      // ignore: unnecessary_parenthesis
+      (score.hashCode) + (total.hashCode) + (passMark.hashCode);
 
   @override
-  String toString() => 'ExpoChecklistChallenge[score=$score, total=$total, passMark=$passMark]';
+  String toString() =>
+      'ExpoChecklistChallenge[score=$score, total=$total, passMark=$passMark]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'score'] = this.score;
-      json[r'total'] = this.total;
-      json[r'passMark'] = this.passMark;
+    json[r'score'] = this.score;
+    json[r'total'] = this.total;
+    json[r'passMark'] = this.passMark;
     return json;
   }
 
@@ -64,11 +65,15 @@ class ExpoChecklistChallenge {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ExpoChecklistChallenge[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ExpoChecklistChallenge[$key]" is missing from JSON.');
         });
-        assert(json[r'score'] != null, 'Required key "ExpoChecklistChallenge[score]" has a null value in JSON.');
-        assert(json[r'total'] != null, 'Required key "ExpoChecklistChallenge[total]" has a null value in JSON.');
-        assert(json[r'passMark'] != null, 'Required key "ExpoChecklistChallenge[passMark]" has a null value in JSON.');
+        assert(json[r'score'] != null,
+            'Required key "ExpoChecklistChallenge[score]" has a null value in JSON.');
+        assert(json[r'total'] != null,
+            'Required key "ExpoChecklistChallenge[total]" has a null value in JSON.');
+        assert(json[r'passMark'] != null,
+            'Required key "ExpoChecklistChallenge[passMark]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,7 +86,10 @@ class ExpoChecklistChallenge {
     return null;
   }
 
-  static List<ExpoChecklistChallenge> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExpoChecklistChallenge> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExpoChecklistChallenge>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -109,13 +117,19 @@ class ExpoChecklistChallenge {
   }
 
   // maps a json object with a list of ExpoChecklistChallenge-objects as value to a dart map
-  static Map<String, List<ExpoChecklistChallenge>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ExpoChecklistChallenge>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ExpoChecklistChallenge>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExpoChecklistChallenge.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ExpoChecklistChallenge.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -128,4 +142,3 @@ class ExpoChecklistChallenge {
     'passMark',
   };
 }
-

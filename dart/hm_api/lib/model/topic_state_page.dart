@@ -25,30 +25,33 @@ class TopicStatePage {
   DateTime serverNow;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is TopicStatePage &&
-    _deepEquality.equals(other.items, items) &&
-    other.nextCursor == nextCursor &&
-    other.serverNow == serverNow;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TopicStatePage &&
+          _deepEquality.equals(other.items, items) &&
+          other.nextCursor == nextCursor &&
+          other.serverNow == serverNow;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (items.hashCode) +
-    (nextCursor == null ? 0 : nextCursor!.hashCode) +
-    (serverNow.hashCode);
+      // ignore: unnecessary_parenthesis
+      (items.hashCode) +
+      (nextCursor == null ? 0 : nextCursor!.hashCode) +
+      (serverNow.hashCode);
 
   @override
-  String toString() => 'TopicStatePage[items=$items, nextCursor=$nextCursor, serverNow=$serverNow]';
+  String toString() =>
+      'TopicStatePage[items=$items, nextCursor=$nextCursor, serverNow=$serverNow]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'items'] = this.items;
+    json[r'items'] = this.items;
     if (this.nextCursor != null) {
       json[r'nextCursor'] = this.nextCursor;
     } else {
       json[r'nextCursor'] = null;
     }
-      json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
+    json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
     return json;
   }
 
@@ -65,10 +68,13 @@ class TopicStatePage {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "TopicStatePage[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "TopicStatePage[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null, 'Required key "TopicStatePage[items]" has a null value in JSON.');
-        assert(json[r'serverNow'] != null, 'Required key "TopicStatePage[serverNow]" has a null value in JSON.');
+        assert(json[r'items'] != null,
+            'Required key "TopicStatePage[items]" has a null value in JSON.');
+        assert(json[r'serverNow'] != null,
+            'Required key "TopicStatePage[serverNow]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,7 +87,10 @@ class TopicStatePage {
     return null;
   }
 
-  static List<TopicStatePage> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<TopicStatePage> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <TopicStatePage>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -109,13 +118,19 @@ class TopicStatePage {
   }
 
   // maps a json object with a list of TopicStatePage-objects as value to a dart map
-  static Map<String, List<TopicStatePage>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<TopicStatePage>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<TopicStatePage>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = TopicStatePage.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = TopicStatePage.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -128,4 +143,3 @@ class TopicStatePage {
     'serverNow',
   };
 }
-

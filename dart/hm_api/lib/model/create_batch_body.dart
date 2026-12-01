@@ -25,25 +25,28 @@ class CreateBatchBody {
   DateTime? examDate;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is CreateBatchBody &&
-    other.name == name &&
-    other.examCode == examCode &&
-    other.examDate == examDate;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CreateBatchBody &&
+          other.name == name &&
+          other.examCode == examCode &&
+          other.examDate == examDate;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (name.hashCode) +
-    (examCode.hashCode) +
-    (examDate == null ? 0 : examDate!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (name.hashCode) +
+      (examCode.hashCode) +
+      (examDate == null ? 0 : examDate!.hashCode);
 
   @override
-  String toString() => 'CreateBatchBody[name=$name, examCode=$examCode, examDate=$examDate]';
+  String toString() =>
+      'CreateBatchBody[name=$name, examCode=$examCode, examDate=$examDate]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'name'] = this.name;
-      json[r'examCode'] = this.examCode;
+    json[r'name'] = this.name;
+    json[r'examCode'] = this.examCode;
     if (this.examDate != null) {
       json[r'examDate'] = _dateFormatter.format(this.examDate!.toUtc());
     } else {
@@ -65,10 +68,13 @@ class CreateBatchBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "CreateBatchBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "CreateBatchBody[$key]" is missing from JSON.');
         });
-        assert(json[r'name'] != null, 'Required key "CreateBatchBody[name]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "CreateBatchBody[examCode]" has a null value in JSON.');
+        assert(json[r'name'] != null,
+            'Required key "CreateBatchBody[name]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "CreateBatchBody[examCode]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,7 +87,10 @@ class CreateBatchBody {
     return null;
   }
 
-  static List<CreateBatchBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<CreateBatchBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <CreateBatchBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -109,13 +118,19 @@ class CreateBatchBody {
   }
 
   // maps a json object with a list of CreateBatchBody-objects as value to a dart map
-  static Map<String, List<CreateBatchBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<CreateBatchBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<CreateBatchBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CreateBatchBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = CreateBatchBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -127,4 +142,3 @@ class CreateBatchBody {
     'examCode',
   };
 }
-

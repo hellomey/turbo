@@ -36,35 +36,38 @@ class DuelRules {
   List<DuelScoringRow> scoring;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DuelRules &&
-    other.questionsPerDuel == questionsPerDuel &&
-    other.timeLimitSeconds == timeLimitSeconds &&
-    other.minSecondsForPoints == minSecondsForPoints &&
-    other.graceSeconds == graceSeconds &&
-    other.dailyPointsCap == dailyPointsCap &&
-    _deepEquality.equals(other.scoring, scoring);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DuelRules &&
+          other.questionsPerDuel == questionsPerDuel &&
+          other.timeLimitSeconds == timeLimitSeconds &&
+          other.minSecondsForPoints == minSecondsForPoints &&
+          other.graceSeconds == graceSeconds &&
+          other.dailyPointsCap == dailyPointsCap &&
+          _deepEquality.equals(other.scoring, scoring);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (questionsPerDuel.hashCode) +
-    (timeLimitSeconds.hashCode) +
-    (minSecondsForPoints.hashCode) +
-    (graceSeconds.hashCode) +
-    (dailyPointsCap.hashCode) +
-    (scoring.hashCode);
+      // ignore: unnecessary_parenthesis
+      (questionsPerDuel.hashCode) +
+      (timeLimitSeconds.hashCode) +
+      (minSecondsForPoints.hashCode) +
+      (graceSeconds.hashCode) +
+      (dailyPointsCap.hashCode) +
+      (scoring.hashCode);
 
   @override
-  String toString() => 'DuelRules[questionsPerDuel=$questionsPerDuel, timeLimitSeconds=$timeLimitSeconds, minSecondsForPoints=$minSecondsForPoints, graceSeconds=$graceSeconds, dailyPointsCap=$dailyPointsCap, scoring=$scoring]';
+  String toString() =>
+      'DuelRules[questionsPerDuel=$questionsPerDuel, timeLimitSeconds=$timeLimitSeconds, minSecondsForPoints=$minSecondsForPoints, graceSeconds=$graceSeconds, dailyPointsCap=$dailyPointsCap, scoring=$scoring]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'questionsPerDuel'] = this.questionsPerDuel;
-      json[r'timeLimitSeconds'] = this.timeLimitSeconds;
-      json[r'minSecondsForPoints'] = this.minSecondsForPoints;
-      json[r'graceSeconds'] = this.graceSeconds;
-      json[r'dailyPointsCap'] = this.dailyPointsCap;
-      json[r'scoring'] = this.scoring;
+    json[r'questionsPerDuel'] = this.questionsPerDuel;
+    json[r'timeLimitSeconds'] = this.timeLimitSeconds;
+    json[r'minSecondsForPoints'] = this.minSecondsForPoints;
+    json[r'graceSeconds'] = this.graceSeconds;
+    json[r'dailyPointsCap'] = this.dailyPointsCap;
+    json[r'scoring'] = this.scoring;
     return json;
   }
 
@@ -81,14 +84,21 @@ class DuelRules {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DuelRules[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DuelRules[$key]" is missing from JSON.');
         });
-        assert(json[r'questionsPerDuel'] != null, 'Required key "DuelRules[questionsPerDuel]" has a null value in JSON.');
-        assert(json[r'timeLimitSeconds'] != null, 'Required key "DuelRules[timeLimitSeconds]" has a null value in JSON.');
-        assert(json[r'minSecondsForPoints'] != null, 'Required key "DuelRules[minSecondsForPoints]" has a null value in JSON.');
-        assert(json[r'graceSeconds'] != null, 'Required key "DuelRules[graceSeconds]" has a null value in JSON.');
-        assert(json[r'dailyPointsCap'] != null, 'Required key "DuelRules[dailyPointsCap]" has a null value in JSON.');
-        assert(json[r'scoring'] != null, 'Required key "DuelRules[scoring]" has a null value in JSON.');
+        assert(json[r'questionsPerDuel'] != null,
+            'Required key "DuelRules[questionsPerDuel]" has a null value in JSON.');
+        assert(json[r'timeLimitSeconds'] != null,
+            'Required key "DuelRules[timeLimitSeconds]" has a null value in JSON.');
+        assert(json[r'minSecondsForPoints'] != null,
+            'Required key "DuelRules[minSecondsForPoints]" has a null value in JSON.');
+        assert(json[r'graceSeconds'] != null,
+            'Required key "DuelRules[graceSeconds]" has a null value in JSON.');
+        assert(json[r'dailyPointsCap'] != null,
+            'Required key "DuelRules[dailyPointsCap]" has a null value in JSON.');
+        assert(json[r'scoring'] != null,
+            'Required key "DuelRules[scoring]" has a null value in JSON.');
         return true;
       }());
 
@@ -104,7 +114,10 @@ class DuelRules {
     return null;
   }
 
-  static List<DuelRules> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DuelRules> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DuelRules>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -132,13 +145,19 @@ class DuelRules {
   }
 
   // maps a json object with a list of DuelRules-objects as value to a dart map
-  static Map<String, List<DuelRules>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DuelRules>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DuelRules>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DuelRules.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DuelRules.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -154,4 +173,3 @@ class DuelRules {
     'scoring',
   };
 }
-

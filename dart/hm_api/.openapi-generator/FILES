@@ -13,6 +13,7 @@ doc/AlertKind.md
 doc/AlertSettings.md
 doc/AlertSettingsQuietHours.md
 doc/AnswerInput.md
+doc/AppVersion.md
 doc/AppealBody.md
 doc/ApproveExamChangeBody.md
 doc/ApproveExamChangeBodyNewStageDate.md
@@ -80,6 +81,8 @@ doc/DeleteAccountResponse.md
 doc/Deleted.md
 doc/DeskApi.md
 doc/DeskChallenge.md
+doc/DeskDistractingApp.md
+doc/DeskDistractingAppList.md
 doc/DeskFeedHidden.md
 doc/DeskFeedHideBody.md
 doc/DeskFeedPage.md
@@ -105,6 +108,10 @@ doc/DeskTrack.md
 doc/DeskTrackList.md
 doc/DeskTrackListCounts.md
 doc/DeskTrackPatch.md
+doc/DistractingApp.md
+doc/DistractingAppList.md
+doc/DistractingAppRemoved.md
+doc/DistractingCategory.md
 doc/District.md
 doc/DuelAnswerResult.md
 doc/DuelResult.md
@@ -380,6 +387,7 @@ doc/RegisterPushTokenBody.md
 doc/RejectExamChangeBody.md
 doc/RelightItem.md
 doc/RelightQueue.md
+doc/RemoveDistractingAppBody.md
 doc/RemovePeerBody.md
 doc/ReplyDeleted.md
 doc/ReportChatBody.md
@@ -416,6 +424,7 @@ doc/RoomSignalList.md
 doc/RoomState.md
 doc/RoomsApi.md
 doc/RotateInviteBody.md
+doc/SaveDistractingAppBody.md
 doc/SaveLessonBody.md
 doc/SaveMockAnswersBody.md
 doc/SaveMockAnswersBodyAnswersInner.md
@@ -601,6 +610,7 @@ lib/model/alert_kind.dart
 lib/model/alert_settings.dart
 lib/model/alert_settings_quiet_hours.dart
 lib/model/answer_input.dart
+lib/model/app_version.dart
 lib/model/appeal_body.dart
 lib/model/approve_exam_change_body.dart
 lib/model/approve_exam_change_body_new_stage_date.dart
@@ -662,6 +672,8 @@ lib/model/delete_account_body.dart
 lib/model/delete_account_response.dart
 lib/model/deleted.dart
 lib/model/desk_challenge.dart
+lib/model/desk_distracting_app.dart
+lib/model/desk_distracting_app_list.dart
 lib/model/desk_feed_hidden.dart
 lib/model/desk_feed_hide_body.dart
 lib/model/desk_feed_page.dart
@@ -687,6 +699,10 @@ lib/model/desk_track.dart
 lib/model/desk_track_list.dart
 lib/model/desk_track_list_counts.dart
 lib/model/desk_track_patch.dart
+lib/model/distracting_app.dart
+lib/model/distracting_app_list.dart
+lib/model/distracting_app_removed.dart
+lib/model/distracting_category.dart
 lib/model/district.dart
 lib/model/duel_answer_result.dart
 lib/model/duel_result.dart
@@ -943,6 +959,7 @@ lib/model/register_push_token_body.dart
 lib/model/reject_exam_change_body.dart
 lib/model/relight_item.dart
 lib/model/relight_queue.dart
+lib/model/remove_distracting_app_body.dart
 lib/model/remove_peer_body.dart
 lib/model/reply_deleted.dart
 lib/model/report_chat_body.dart
@@ -977,6 +994,7 @@ lib/model/room_signal_kind.dart
 lib/model/room_signal_list.dart
 lib/model/room_state.dart
 lib/model/rotate_invite_body.dart
+lib/model/save_distracting_app_body.dart
 lib/model/save_lesson_body.dart
 lib/model/save_mock_answers_body.dart
 lib/model/save_mock_answers_body_answers_inner.dart
@@ -1114,6 +1132,7 @@ test/alert_kind_test.dart
 test/alert_settings_quiet_hours_test.dart
 test/alert_settings_test.dart
 test/answer_input_test.dart
+test/app_version_test.dart
 test/appeal_body_test.dart
 test/approve_exam_change_body_new_stage_date_test.dart
 test/approve_exam_change_body_test.dart
@@ -1181,6 +1200,8 @@ test/delete_account_response_test.dart
 test/deleted_test.dart
 test/desk_api_test.dart
 test/desk_challenge_test.dart
+test/desk_distracting_app_list_test.dart
+test/desk_distracting_app_test.dart
 test/desk_feed_hidden_test.dart
 test/desk_feed_hide_body_test.dart
 test/desk_feed_page_test.dart
@@ -1206,6 +1227,10 @@ test/desk_track_list_counts_test.dart
 test/desk_track_list_test.dart
 test/desk_track_patch_test.dart
 test/desk_track_test.dart
+test/distracting_app_list_test.dart
+test/distracting_app_removed_test.dart
+test/distracting_app_test.dart
+test/distracting_category_test.dart
 test/district_test.dart
 test/duel_answer_result_test.dart
 test/duel_result_test.dart
@@ -1481,6 +1506,7 @@ test/register_push_token_body_test.dart
 test/reject_exam_change_body_test.dart
 test/relight_item_test.dart
 test/relight_queue_test.dart
+test/remove_distracting_app_body_test.dart
 test/remove_peer_body_test.dart
 test/reply_deleted_test.dart
 test/report_chat_body_test.dart
@@ -1517,6 +1543,7 @@ test/room_state_test.dart
 test/room_test.dart
 test/rooms_api_test.dart
 test/rotate_invite_body_test.dart
+test/save_distracting_app_body_test.dart
 test/save_lesson_body_test.dart
 test/save_mock_answers_body_answers_inner_test.dart
 test/save_mock_answers_body_test.dart

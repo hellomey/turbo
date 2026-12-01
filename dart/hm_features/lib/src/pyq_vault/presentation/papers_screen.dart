@@ -1,19 +1,12 @@
-// Previous year question papers (BOLT-0136): every official TNPSC paper and answer key in one place, from
-// tnpsc.gov.in, opened as a PDF. Practice them question by question in the PYQ Vault, or as a timed mock in Exam Hall.
+// Previous year question papers (BOLT-0136): official papers and answer keys from each exam body's own site, opened as a PDF. Practice them question by question in the PYQ Vault, or as a timed mock in Exam Hall.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
+import '../../study_map/application/study_providers.dart';
 import '../../tracks/application/tracks_provider.dart';
 
 import '../../common/ports.dart';
-
-const paperExams = {
-  'tnpsc-group-4': 'Group 4',
-  'tnpsc-group-2': 'Group 2',
-  'tnpsc-group-2a': 'Group 2A',
-  'tnpsc-group-1': 'Group 1',
-};
 
 const paperKinds = {
   'question_paper': 'Question paper',
@@ -39,14 +32,28 @@ class PapersScreen extends ConsumerStatefulWidget {
 
 class _PapersScreenState extends ConsumerState<PapersScreen> {
   late String? _exam = widget.initialExam;
+
+  @override
+  void initState() {
+    super.initState();
+    // Open on the learner's main exam, never on a fixed exam.
+    if (_exam == null) {
+      ref.read(mainExamCodeProvider.future).then((code) {
+        if (mounted && code != null && _exam == null) {
+          setState(() => _exam = code);
+        }
+      }, onError: (Object _) {});
+    }
+  }
+
   String? _kind;
 
   Future<void> _open(Map<String, dynamic> p) async {
     final ok = await ref.read(linkOpenerProvider).open('${p['fileUrl']}');
     if (!ok && mounted) {
-      ScaffoldMessenger.of(
+      HmToast.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Could not open the PDF.')));
+      ).show('Could not open the PDF.', kind: HmToastKind.error);
     }
   }
 
@@ -64,7 +71,7 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
           children: [
             const HmMeySays(
               text:
-                  'Past TNPSC question papers and answer keys, straight from tnpsc.gov.in. Try one as a timed mock, then check the key.',
+                  'Past question papers and answer keys, straight from the official exam site. Try one as a timed mock, then check the key.',
               pose: HmPic.meyReading,
             ),
             if (widget.onOpenMocks != null) ...[

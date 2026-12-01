@@ -25,25 +25,28 @@ class AlertDraftDecided {
   String? alertId;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is AlertDraftDecided &&
-    other.id == id &&
-    other.status == status &&
-    other.alertId == alertId;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AlertDraftDecided &&
+          other.id == id &&
+          other.status == status &&
+          other.alertId == alertId;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (status.hashCode) +
-    (alertId == null ? 0 : alertId!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (status.hashCode) +
+      (alertId == null ? 0 : alertId!.hashCode);
 
   @override
-  String toString() => 'AlertDraftDecided[id=$id, status=$status, alertId=$alertId]';
+  String toString() =>
+      'AlertDraftDecided[id=$id, status=$status, alertId=$alertId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'status'] = this.status;
+    json[r'id'] = this.id;
+    json[r'status'] = this.status;
     if (this.alertId != null) {
       json[r'alertId'] = this.alertId;
     } else {
@@ -65,10 +68,13 @@ class AlertDraftDecided {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "AlertDraftDecided[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "AlertDraftDecided[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "AlertDraftDecided[id]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "AlertDraftDecided[status]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "AlertDraftDecided[id]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "AlertDraftDecided[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,7 +87,10 @@ class AlertDraftDecided {
     return null;
   }
 
-  static List<AlertDraftDecided> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<AlertDraftDecided> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <AlertDraftDecided>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -109,13 +118,19 @@ class AlertDraftDecided {
   }
 
   // maps a json object with a list of AlertDraftDecided-objects as value to a dart map
-  static Map<String, List<AlertDraftDecided>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<AlertDraftDecided>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<AlertDraftDecided>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = AlertDraftDecided.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = AlertDraftDecided.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -128,4 +143,3 @@ class AlertDraftDecided {
     'alertId',
   };
 }
-

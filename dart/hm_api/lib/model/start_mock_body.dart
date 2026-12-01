@@ -19,20 +19,20 @@ class StartMockBody {
   MockMode mode;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StartMockBody &&
-    other.mode == mode;
+  bool operator ==(Object other) =>
+      identical(this, other) || other is StartMockBody && other.mode == mode;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (mode.hashCode);
+      // ignore: unnecessary_parenthesis
+      (mode.hashCode);
 
   @override
   String toString() => 'StartMockBody[mode=$mode]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'mode'] = this.mode;
+    json[r'mode'] = this.mode;
     return json;
   }
 
@@ -49,9 +49,11 @@ class StartMockBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StartMockBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StartMockBody[$key]" is missing from JSON.');
         });
-        assert(json[r'mode'] != null, 'Required key "StartMockBody[mode]" has a null value in JSON.');
+        assert(json[r'mode'] != null,
+            'Required key "StartMockBody[mode]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +64,10 @@ class StartMockBody {
     return null;
   }
 
-  static List<StartMockBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StartMockBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StartMockBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +95,19 @@ class StartMockBody {
   }
 
   // maps a json object with a list of StartMockBody-objects as value to a dart map
-  static Map<String, List<StartMockBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StartMockBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StartMockBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StartMockBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StartMockBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +118,3 @@ class StartMockBody {
     'mode',
   };
 }
-

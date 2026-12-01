@@ -19,20 +19,21 @@ class LeaderboardOptInBody {
   bool optIn;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is LeaderboardOptInBody &&
-    other.optIn == optIn;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LeaderboardOptInBody && other.optIn == optIn;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (optIn.hashCode);
+      // ignore: unnecessary_parenthesis
+      (optIn.hashCode);
 
   @override
   String toString() => 'LeaderboardOptInBody[optIn=$optIn]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'optIn'] = this.optIn;
+    json[r'optIn'] = this.optIn;
     return json;
   }
 
@@ -49,9 +50,11 @@ class LeaderboardOptInBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "LeaderboardOptInBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "LeaderboardOptInBody[$key]" is missing from JSON.');
         });
-        assert(json[r'optIn'] != null, 'Required key "LeaderboardOptInBody[optIn]" has a null value in JSON.');
+        assert(json[r'optIn'] != null,
+            'Required key "LeaderboardOptInBody[optIn]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class LeaderboardOptInBody {
     return null;
   }
 
-  static List<LeaderboardOptInBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<LeaderboardOptInBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <LeaderboardOptInBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class LeaderboardOptInBody {
   }
 
   // maps a json object with a list of LeaderboardOptInBody-objects as value to a dart map
-  static Map<String, List<LeaderboardOptInBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<LeaderboardOptInBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<LeaderboardOptInBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = LeaderboardOptInBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = LeaderboardOptInBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class LeaderboardOptInBody {
     'optIn',
   };
 }
-

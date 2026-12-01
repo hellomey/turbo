@@ -15,6 +15,8 @@ class UpdateMeBody {
   UpdateMeBody({
     this.nickname,
     this.avatarId,
+    this.avatarSeed,
+    this.avatarStyle,
     this.district,
     this.calmMode,
     this.liteMode,
@@ -39,6 +41,22 @@ class UpdateMeBody {
   ///
   int? avatarId;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? avatarSeed;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? avatarStyle;
+
   District? district;
 
   ///
@@ -60,26 +78,33 @@ class UpdateMeBody {
   bool? hideFromLeaderboards;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is UpdateMeBody &&
-    other.nickname == nickname &&
-    other.avatarId == avatarId &&
-    other.district == district &&
-    other.calmMode == calmMode &&
-    other.liteMode == liteMode &&
-    other.hideFromLeaderboards == hideFromLeaderboards;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UpdateMeBody &&
+          other.nickname == nickname &&
+          other.avatarId == avatarId &&
+          other.avatarSeed == avatarSeed &&
+          other.avatarStyle == avatarStyle &&
+          other.district == district &&
+          other.calmMode == calmMode &&
+          other.liteMode == liteMode &&
+          other.hideFromLeaderboards == hideFromLeaderboards;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (nickname == null ? 0 : nickname!.hashCode) +
-    (avatarId == null ? 0 : avatarId!.hashCode) +
-    (district == null ? 0 : district!.hashCode) +
-    (calmMode == null ? 0 : calmMode!.hashCode) +
-    (liteMode == null ? 0 : liteMode!.hashCode) +
-    (hideFromLeaderboards == null ? 0 : hideFromLeaderboards!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (nickname == null ? 0 : nickname!.hashCode) +
+      (avatarId == null ? 0 : avatarId!.hashCode) +
+      (avatarSeed == null ? 0 : avatarSeed!.hashCode) +
+      (avatarStyle == null ? 0 : avatarStyle!.hashCode) +
+      (district == null ? 0 : district!.hashCode) +
+      (calmMode == null ? 0 : calmMode!.hashCode) +
+      (liteMode == null ? 0 : liteMode!.hashCode) +
+      (hideFromLeaderboards == null ? 0 : hideFromLeaderboards!.hashCode);
 
   @override
-  String toString() => 'UpdateMeBody[nickname=$nickname, avatarId=$avatarId, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards]';
+  String toString() =>
+      'UpdateMeBody[nickname=$nickname, avatarId=$avatarId, avatarSeed=$avatarSeed, avatarStyle=$avatarStyle, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -92,6 +117,16 @@ class UpdateMeBody {
       json[r'avatarId'] = this.avatarId;
     } else {
       json[r'avatarId'] = null;
+    }
+    if (this.avatarSeed != null) {
+      json[r'avatarSeed'] = this.avatarSeed;
+    } else {
+      json[r'avatarSeed'] = null;
+    }
+    if (this.avatarStyle != null) {
+      json[r'avatarStyle'] = this.avatarStyle;
+    } else {
+      json[r'avatarStyle'] = null;
     }
     if (this.district != null) {
       json[r'district'] = this.district;
@@ -129,7 +164,8 @@ class UpdateMeBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "UpdateMeBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "UpdateMeBody[$key]" is missing from JSON.');
         });
         return true;
       }());
@@ -137,16 +173,22 @@ class UpdateMeBody {
       return UpdateMeBody(
         nickname: mapValueOfType<String>(json, r'nickname'),
         avatarId: mapValueOfType<int>(json, r'avatarId'),
+        avatarSeed: mapValueOfType<String>(json, r'avatarSeed'),
+        avatarStyle: mapValueOfType<String>(json, r'avatarStyle'),
         district: District.fromJson(json[r'district']),
         calmMode: mapValueOfType<bool>(json, r'calmMode'),
         liteMode: mapValueOfType<bool>(json, r'liteMode'),
-        hideFromLeaderboards: mapValueOfType<bool>(json, r'hideFromLeaderboards'),
+        hideFromLeaderboards:
+            mapValueOfType<bool>(json, r'hideFromLeaderboards'),
       );
     }
     return null;
   }
 
-  static List<UpdateMeBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<UpdateMeBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <UpdateMeBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -174,20 +216,24 @@ class UpdateMeBody {
   }
 
   // maps a json object with a list of UpdateMeBody-objects as value to a dart map
-  static Map<String, List<UpdateMeBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<UpdateMeBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<UpdateMeBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = UpdateMeBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = UpdateMeBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
   }
 
   /// The list of required keys that must be present in a JSON.
-  static const requiredKeys = <String>{
-  };
+  static const requiredKeys = <String>{};
 }
-

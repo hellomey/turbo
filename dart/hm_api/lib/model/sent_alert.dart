@@ -40,41 +40,44 @@ class SentAlert {
   bool fromWatcher;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SentAlert &&
-    other.id == id &&
-    other.examCode == examCode &&
-    other.kind == kind &&
-    other.title == title &&
-    other.summary == summary &&
-    other.officialUrl == officialUrl &&
-    other.publishedAt == publishedAt &&
-    other.fromWatcher == fromWatcher;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentAlert &&
+          other.id == id &&
+          other.examCode == examCode &&
+          other.kind == kind &&
+          other.title == title &&
+          other.summary == summary &&
+          other.officialUrl == officialUrl &&
+          other.publishedAt == publishedAt &&
+          other.fromWatcher == fromWatcher;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (examCode.hashCode) +
-    (kind.hashCode) +
-    (title.hashCode) +
-    (summary.hashCode) +
-    (officialUrl.hashCode) +
-    (publishedAt.hashCode) +
-    (fromWatcher.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (examCode.hashCode) +
+      (kind.hashCode) +
+      (title.hashCode) +
+      (summary.hashCode) +
+      (officialUrl.hashCode) +
+      (publishedAt.hashCode) +
+      (fromWatcher.hashCode);
 
   @override
-  String toString() => 'SentAlert[id=$id, examCode=$examCode, kind=$kind, title=$title, summary=$summary, officialUrl=$officialUrl, publishedAt=$publishedAt, fromWatcher=$fromWatcher]';
+  String toString() =>
+      'SentAlert[id=$id, examCode=$examCode, kind=$kind, title=$title, summary=$summary, officialUrl=$officialUrl, publishedAt=$publishedAt, fromWatcher=$fromWatcher]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'examCode'] = this.examCode;
-      json[r'kind'] = this.kind;
-      json[r'title'] = this.title;
-      json[r'summary'] = this.summary;
-      json[r'officialUrl'] = this.officialUrl;
-      json[r'publishedAt'] = this.publishedAt.toUtc().toIso8601String();
-      json[r'fromWatcher'] = this.fromWatcher;
+    json[r'id'] = this.id;
+    json[r'examCode'] = this.examCode;
+    json[r'kind'] = this.kind;
+    json[r'title'] = this.title;
+    json[r'summary'] = this.summary;
+    json[r'officialUrl'] = this.officialUrl;
+    json[r'publishedAt'] = this.publishedAt.toUtc().toIso8601String();
+    json[r'fromWatcher'] = this.fromWatcher;
     return json;
   }
 
@@ -91,16 +94,25 @@ class SentAlert {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SentAlert[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SentAlert[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "SentAlert[id]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "SentAlert[examCode]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "SentAlert[kind]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "SentAlert[title]" has a null value in JSON.');
-        assert(json[r'summary'] != null, 'Required key "SentAlert[summary]" has a null value in JSON.');
-        assert(json[r'officialUrl'] != null, 'Required key "SentAlert[officialUrl]" has a null value in JSON.');
-        assert(json[r'publishedAt'] != null, 'Required key "SentAlert[publishedAt]" has a null value in JSON.');
-        assert(json[r'fromWatcher'] != null, 'Required key "SentAlert[fromWatcher]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "SentAlert[id]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "SentAlert[examCode]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "SentAlert[kind]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "SentAlert[title]" has a null value in JSON.');
+        assert(json[r'summary'] != null,
+            'Required key "SentAlert[summary]" has a null value in JSON.');
+        assert(json[r'officialUrl'] != null,
+            'Required key "SentAlert[officialUrl]" has a null value in JSON.');
+        assert(json[r'publishedAt'] != null,
+            'Required key "SentAlert[publishedAt]" has a null value in JSON.');
+        assert(json[r'fromWatcher'] != null,
+            'Required key "SentAlert[fromWatcher]" has a null value in JSON.');
         return true;
       }());
 
@@ -118,7 +130,10 @@ class SentAlert {
     return null;
   }
 
-  static List<SentAlert> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SentAlert> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SentAlert>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -146,13 +161,19 @@ class SentAlert {
   }
 
   // maps a json object with a list of SentAlert-objects as value to a dart map
-  static Map<String, List<SentAlert>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SentAlert>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SentAlert>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SentAlert.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SentAlert.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -170,4 +191,3 @@ class SentAlert {
     'fromWatcher',
   };
 }
-

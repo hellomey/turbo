@@ -72,6 +72,7 @@ part 'model/alert_kind.dart';
 part 'model/alert_settings.dart';
 part 'model/alert_settings_quiet_hours.dart';
 part 'model/answer_input.dart';
+part 'model/app_version.dart';
 part 'model/appeal_body.dart';
 part 'model/approve_exam_change_body.dart';
 part 'model/approve_exam_change_body_new_stage_date.dart';
@@ -133,6 +134,8 @@ part 'model/delete_account_body.dart';
 part 'model/delete_account_response.dart';
 part 'model/deleted.dart';
 part 'model/desk_challenge.dart';
+part 'model/desk_distracting_app.dart';
+part 'model/desk_distracting_app_list.dart';
 part 'model/desk_feed_hidden.dart';
 part 'model/desk_feed_hide_body.dart';
 part 'model/desk_feed_page.dart';
@@ -158,6 +161,10 @@ part 'model/desk_track.dart';
 part 'model/desk_track_list.dart';
 part 'model/desk_track_list_counts.dart';
 part 'model/desk_track_patch.dart';
+part 'model/distracting_app.dart';
+part 'model/distracting_app_list.dart';
+part 'model/distracting_app_removed.dart';
+part 'model/distracting_category.dart';
 part 'model/district.dart';
 part 'model/duel_answer_result.dart';
 part 'model/duel_result.dart';
@@ -414,6 +421,7 @@ part 'model/register_push_token_body.dart';
 part 'model/reject_exam_change_body.dart';
 part 'model/relight_item.dart';
 part 'model/relight_queue.dart';
+part 'model/remove_distracting_app_body.dart';
 part 'model/remove_peer_body.dart';
 part 'model/reply_deleted.dart';
 part 'model/report_chat_body.dart';
@@ -448,6 +456,7 @@ part 'model/room_signal_kind.dart';
 part 'model/room_signal_list.dart';
 part 'model/room_state.dart';
 part 'model/rotate_invite_body.dart';
+part 'model/save_distracting_app_body.dart';
 part 'model/save_lesson_body.dart';
 part 'model/save_mock_answers_body.dart';
 part 'model/save_mock_answers_body_answers_inner.dart';
@@ -575,7 +584,6 @@ part 'model/verify_payment_body.dart';
 part 'model/verify_result.dart';
 part 'model/weekly_leaderboard.dart';
 
-
 /// An [ApiClient] instance that uses the default values obtained from
 /// the OpenAPI specification file.
 var defaultApiClient = ApiClient();
@@ -588,4 +596,5 @@ final _regList = RegExp(r'^List<(.*)>$');
 final _regSet = RegExp(r'^Set<(.*)>$');
 final _regMap = RegExp(r'^Map<String,(.*)>$');
 
-bool _isEpochMarker(String? pattern) => pattern == _dateEpochMarker || pattern == '/$_dateEpochMarker/';
+bool _isEpochMarker(String? pattern) =>
+    pattern == _dateEpochMarker || pattern == '/$_dateEpochMarker/';

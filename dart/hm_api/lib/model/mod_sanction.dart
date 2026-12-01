@@ -43,40 +43,43 @@ class ModSanction {
   bool? active;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ModSanction &&
-    other.id == id &&
-    other.kind == kind &&
-    other.reason == reason &&
-    other.until == until &&
-    other.createdAt == createdAt &&
-    other.liftedAt == liftedAt &&
-    other.active == active;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ModSanction &&
+          other.id == id &&
+          other.kind == kind &&
+          other.reason == reason &&
+          other.until == until &&
+          other.createdAt == createdAt &&
+          other.liftedAt == liftedAt &&
+          other.active == active;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (kind.hashCode) +
-    (reason.hashCode) +
-    (until == null ? 0 : until!.hashCode) +
-    (createdAt.hashCode) +
-    (liftedAt == null ? 0 : liftedAt!.hashCode) +
-    (active == null ? 0 : active!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (kind.hashCode) +
+      (reason.hashCode) +
+      (until == null ? 0 : until!.hashCode) +
+      (createdAt.hashCode) +
+      (liftedAt == null ? 0 : liftedAt!.hashCode) +
+      (active == null ? 0 : active!.hashCode);
 
   @override
-  String toString() => 'ModSanction[id=$id, kind=$kind, reason=$reason, until=$until, createdAt=$createdAt, liftedAt=$liftedAt, active=$active]';
+  String toString() =>
+      'ModSanction[id=$id, kind=$kind, reason=$reason, until=$until, createdAt=$createdAt, liftedAt=$liftedAt, active=$active]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'kind'] = this.kind;
-      json[r'reason'] = this.reason;
+    json[r'id'] = this.id;
+    json[r'kind'] = this.kind;
+    json[r'reason'] = this.reason;
     if (this.until != null) {
       json[r'until'] = this.until!.toUtc().toIso8601String();
     } else {
       json[r'until'] = null;
     }
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     if (this.liftedAt != null) {
       json[r'liftedAt'] = this.liftedAt!.toUtc().toIso8601String();
     } else {
@@ -103,12 +106,17 @@ class ModSanction {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ModSanction[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ModSanction[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "ModSanction[id]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "ModSanction[kind]" has a null value in JSON.');
-        assert(json[r'reason'] != null, 'Required key "ModSanction[reason]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "ModSanction[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "ModSanction[id]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "ModSanction[kind]" has a null value in JSON.');
+        assert(json[r'reason'] != null,
+            'Required key "ModSanction[reason]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "ModSanction[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -125,7 +133,10 @@ class ModSanction {
     return null;
   }
 
-  static List<ModSanction> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ModSanction> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ModSanction>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -153,13 +164,19 @@ class ModSanction {
   }
 
   // maps a json object with a list of ModSanction-objects as value to a dart map
-  static Map<String, List<ModSanction>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ModSanction>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ModSanction>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModSanction.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ModSanction.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -175,4 +192,3 @@ class ModSanction {
     'liftedAt',
   };
 }
-

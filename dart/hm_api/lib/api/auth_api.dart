@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class AuthApi {
   AuthApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
@@ -25,7 +24,10 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeleteAccountBody] deleteAccountBody:
-  Future<Response> deleteAccountWithHttpInfo(String idempotencyKey, { DeleteAccountBody? deleteAccountBody, }) async {
+  Future<Response> deleteAccountWithHttpInfo(
+    String idempotencyKey, {
+    DeleteAccountBody? deleteAccountBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/auth/delete-account';
 
@@ -39,7 +41,6 @@ class AuthApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
-
 
     return apiClient.invokeAPI(
       path,
@@ -59,17 +60,26 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeleteAccountBody] deleteAccountBody:
-  Future<DeleteAccountResponse?> deleteAccount(String idempotencyKey, { DeleteAccountBody? deleteAccountBody, }) async {
-    final response = await deleteAccountWithHttpInfo(idempotencyKey,  deleteAccountBody: deleteAccountBody, );
+  Future<DeleteAccountResponse?> deleteAccount(
+    String idempotencyKey, {
+    DeleteAccountBody? deleteAccountBody,
+  }) async {
+    final response = await deleteAccountWithHttpInfo(
+      idempotencyKey,
+      deleteAccountBody: deleteAccountBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeleteAccountResponse',) as DeleteAccountResponse;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'DeleteAccountResponse',
+      ) as DeleteAccountResponse;
     }
     return null;
   }
@@ -83,7 +93,10 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTotpEnrollBody] deskTotpEnrollBody:
-  Future<Response> enrollDeskTotpWithHttpInfo(String idempotencyKey, { DeskTotpEnrollBody? deskTotpEnrollBody, }) async {
+  Future<Response> enrollDeskTotpWithHttpInfo(
+    String idempotencyKey, {
+    DeskTotpEnrollBody? deskTotpEnrollBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/auth/desk/totp/enroll';
 
@@ -98,7 +111,6 @@ class AuthApi {
 
     const contentTypes = <String>['application/json'];
 
-
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -117,17 +129,26 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTotpEnrollBody] deskTotpEnrollBody:
-  Future<DeskTotpEnrollResponse?> enrollDeskTotp(String idempotencyKey, { DeskTotpEnrollBody? deskTotpEnrollBody, }) async {
-    final response = await enrollDeskTotpWithHttpInfo(idempotencyKey,  deskTotpEnrollBody: deskTotpEnrollBody, );
+  Future<DeskTotpEnrollResponse?> enrollDeskTotp(
+    String idempotencyKey, {
+    DeskTotpEnrollBody? deskTotpEnrollBody,
+  }) async {
+    final response = await enrollDeskTotpWithHttpInfo(
+      idempotencyKey,
+      deskTotpEnrollBody: deskTotpEnrollBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskTotpEnrollResponse',) as DeskTotpEnrollResponse;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'DeskTotpEnrollResponse',
+      ) as DeskTotpEnrollResponse;
     }
     return null;
   }
@@ -139,7 +160,9 @@ class AuthApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> logoutWithHttpInfo(String idempotencyKey,) async {
+  Future<Response> logoutWithHttpInfo(
+    String idempotencyKey,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/auth/logout';
 
@@ -154,7 +177,6 @@ class AuthApi {
 
     const contentTypes = <String>[];
 
-
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -171,17 +193,24 @@ class AuthApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<OkResponse?> logout(String idempotencyKey,) async {
-    final response = await logoutWithHttpInfo(idempotencyKey,);
+  Future<OkResponse?> logout(
+    String idempotencyKey,
+  ) async {
+    final response = await logoutWithHttpInfo(
+      idempotencyKey,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'OkResponse',) as OkResponse;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'OkResponse',
+      ) as OkResponse;
     }
     return null;
   }
@@ -193,7 +222,9 @@ class AuthApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> logoutAllWithHttpInfo(String idempotencyKey,) async {
+  Future<Response> logoutAllWithHttpInfo(
+    String idempotencyKey,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/auth/logout-all';
 
@@ -208,7 +239,6 @@ class AuthApi {
 
     const contentTypes = <String>[];
 
-
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -225,17 +255,24 @@ class AuthApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<OkResponse?> logoutAll(String idempotencyKey,) async {
-    final response = await logoutAllWithHttpInfo(idempotencyKey,);
+  Future<OkResponse?> logoutAll(
+    String idempotencyKey,
+  ) async {
+    final response = await logoutAllWithHttpInfo(
+      idempotencyKey,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'OkResponse',) as OkResponse;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'OkResponse',
+      ) as OkResponse;
     }
     return null;
   }
@@ -249,7 +286,10 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RefreshBody] refreshBody:
-  Future<Response> refreshSessionWithHttpInfo(String idempotencyKey, { RefreshBody? refreshBody, }) async {
+  Future<Response> refreshSessionWithHttpInfo(
+    String idempotencyKey, {
+    RefreshBody? refreshBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/auth/refresh';
 
@@ -264,7 +304,6 @@ class AuthApi {
 
     const contentTypes = <String>['application/json'];
 
-
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -283,17 +322,26 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [RefreshBody] refreshBody:
-  Future<TokenPair?> refreshSession(String idempotencyKey, { RefreshBody? refreshBody, }) async {
-    final response = await refreshSessionWithHttpInfo(idempotencyKey,  refreshBody: refreshBody, );
+  Future<TokenPair?> refreshSession(
+    String idempotencyKey, {
+    RefreshBody? refreshBody,
+  }) async {
+    final response = await refreshSessionWithHttpInfo(
+      idempotencyKey,
+      refreshBody: refreshBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TokenPair',) as TokenPair;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'TokenPair',
+      ) as TokenPair;
     }
     return null;
   }
@@ -307,7 +355,10 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [OtpRequestBody] otpRequestBody:
-  Future<Response> requestOtpWithHttpInfo(String idempotencyKey, { OtpRequestBody? otpRequestBody, }) async {
+  Future<Response> requestOtpWithHttpInfo(
+    String idempotencyKey, {
+    OtpRequestBody? otpRequestBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/auth/otp/request';
 
@@ -322,7 +373,6 @@ class AuthApi {
 
     const contentTypes = <String>['application/json'];
 
-
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -341,17 +391,26 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [OtpRequestBody] otpRequestBody:
-  Future<OtpRequestResponse?> requestOtp(String idempotencyKey, { OtpRequestBody? otpRequestBody, }) async {
-    final response = await requestOtpWithHttpInfo(idempotencyKey,  otpRequestBody: otpRequestBody, );
+  Future<OtpRequestResponse?> requestOtp(
+    String idempotencyKey, {
+    OtpRequestBody? otpRequestBody,
+  }) async {
+    final response = await requestOtpWithHttpInfo(
+      idempotencyKey,
+      otpRequestBody: otpRequestBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'OtpRequestResponse',) as OtpRequestResponse;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'OtpRequestResponse',
+      ) as OtpRequestResponse;
     }
     return null;
   }
@@ -365,7 +424,10 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GuestSessionBody] guestSessionBody:
-  Future<Response> startGuestSessionWithHttpInfo(String idempotencyKey, { GuestSessionBody? guestSessionBody, }) async {
+  Future<Response> startGuestSessionWithHttpInfo(
+    String idempotencyKey, {
+    GuestSessionBody? guestSessionBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/auth/guest';
 
@@ -380,7 +442,6 @@ class AuthApi {
 
     const contentTypes = <String>['application/json'];
 
-
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -399,17 +460,26 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [GuestSessionBody] guestSessionBody:
-  Future<TokenPair?> startGuestSession(String idempotencyKey, { GuestSessionBody? guestSessionBody, }) async {
-    final response = await startGuestSessionWithHttpInfo(idempotencyKey,  guestSessionBody: guestSessionBody, );
+  Future<TokenPair?> startGuestSession(
+    String idempotencyKey, {
+    GuestSessionBody? guestSessionBody,
+  }) async {
+    final response = await startGuestSessionWithHttpInfo(
+      idempotencyKey,
+      guestSessionBody: guestSessionBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TokenPair',) as TokenPair;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'TokenPair',
+      ) as TokenPair;
     }
     return null;
   }
@@ -423,7 +493,10 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTotpVerifyBody] deskTotpVerifyBody:
-  Future<Response> verifyDeskTotpWithHttpInfo(String idempotencyKey, { DeskTotpVerifyBody? deskTotpVerifyBody, }) async {
+  Future<Response> verifyDeskTotpWithHttpInfo(
+    String idempotencyKey, {
+    DeskTotpVerifyBody? deskTotpVerifyBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/auth/desk/totp/verify';
 
@@ -438,7 +511,6 @@ class AuthApi {
 
     const contentTypes = <String>['application/json'];
 
-
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -457,17 +529,26 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskTotpVerifyBody] deskTotpVerifyBody:
-  Future<SessionGranted?> verifyDeskTotp(String idempotencyKey, { DeskTotpVerifyBody? deskTotpVerifyBody, }) async {
-    final response = await verifyDeskTotpWithHttpInfo(idempotencyKey,  deskTotpVerifyBody: deskTotpVerifyBody, );
+  Future<SessionGranted?> verifyDeskTotp(
+    String idempotencyKey, {
+    DeskTotpVerifyBody? deskTotpVerifyBody,
+  }) async {
+    final response = await verifyDeskTotpWithHttpInfo(
+      idempotencyKey,
+      deskTotpVerifyBody: deskTotpVerifyBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SessionGranted',) as SessionGranted;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'SessionGranted',
+      ) as SessionGranted;
     }
     return null;
   }
@@ -481,7 +562,10 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [OtpVerifyBody] otpVerifyBody:
-  Future<Response> verifyOtpWithHttpInfo(String idempotencyKey, { OtpVerifyBody? otpVerifyBody, }) async {
+  Future<Response> verifyOtpWithHttpInfo(
+    String idempotencyKey, {
+    OtpVerifyBody? otpVerifyBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/auth/otp/verify';
 
@@ -495,7 +579,6 @@ class AuthApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
-
 
     return apiClient.invokeAPI(
       path,
@@ -515,17 +598,26 @@ class AuthApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [OtpVerifyBody] otpVerifyBody:
-  Future<OtpVerifyResponse?> verifyOtp(String idempotencyKey, { OtpVerifyBody? otpVerifyBody, }) async {
-    final response = await verifyOtpWithHttpInfo(idempotencyKey,  otpVerifyBody: otpVerifyBody, );
+  Future<OtpVerifyResponse?> verifyOtp(
+    String idempotencyKey, {
+    OtpVerifyBody? otpVerifyBody,
+  }) async {
+    final response = await verifyOtpWithHttpInfo(
+      idempotencyKey,
+      otpVerifyBody: otpVerifyBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'OtpVerifyResponse',) as OtpVerifyResponse;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'OtpVerifyResponse',
+      ) as OtpVerifyResponse;
     }
     return null;
   }

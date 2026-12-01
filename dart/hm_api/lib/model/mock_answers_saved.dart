@@ -31,29 +31,32 @@ class MockAnswersSaved {
   int remainingSeconds;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is MockAnswersSaved &&
-    other.saved == saved &&
-    other.ignoredAfterDeadline == ignoredAfterDeadline &&
-    other.serverNow == serverNow &&
-    other.remainingSeconds == remainingSeconds;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MockAnswersSaved &&
+          other.saved == saved &&
+          other.ignoredAfterDeadline == ignoredAfterDeadline &&
+          other.serverNow == serverNow &&
+          other.remainingSeconds == remainingSeconds;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (saved.hashCode) +
-    (ignoredAfterDeadline.hashCode) +
-    (serverNow.hashCode) +
-    (remainingSeconds.hashCode);
+      // ignore: unnecessary_parenthesis
+      (saved.hashCode) +
+      (ignoredAfterDeadline.hashCode) +
+      (serverNow.hashCode) +
+      (remainingSeconds.hashCode);
 
   @override
-  String toString() => 'MockAnswersSaved[saved=$saved, ignoredAfterDeadline=$ignoredAfterDeadline, serverNow=$serverNow, remainingSeconds=$remainingSeconds]';
+  String toString() =>
+      'MockAnswersSaved[saved=$saved, ignoredAfterDeadline=$ignoredAfterDeadline, serverNow=$serverNow, remainingSeconds=$remainingSeconds]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'saved'] = this.saved;
-      json[r'ignoredAfterDeadline'] = this.ignoredAfterDeadline;
-      json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
-      json[r'remainingSeconds'] = this.remainingSeconds;
+    json[r'saved'] = this.saved;
+    json[r'ignoredAfterDeadline'] = this.ignoredAfterDeadline;
+    json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
+    json[r'remainingSeconds'] = this.remainingSeconds;
     return json;
   }
 
@@ -70,18 +73,24 @@ class MockAnswersSaved {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "MockAnswersSaved[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "MockAnswersSaved[$key]" is missing from JSON.');
         });
-        assert(json[r'saved'] != null, 'Required key "MockAnswersSaved[saved]" has a null value in JSON.');
-        assert(json[r'ignoredAfterDeadline'] != null, 'Required key "MockAnswersSaved[ignoredAfterDeadline]" has a null value in JSON.');
-        assert(json[r'serverNow'] != null, 'Required key "MockAnswersSaved[serverNow]" has a null value in JSON.');
-        assert(json[r'remainingSeconds'] != null, 'Required key "MockAnswersSaved[remainingSeconds]" has a null value in JSON.');
+        assert(json[r'saved'] != null,
+            'Required key "MockAnswersSaved[saved]" has a null value in JSON.');
+        assert(json[r'ignoredAfterDeadline'] != null,
+            'Required key "MockAnswersSaved[ignoredAfterDeadline]" has a null value in JSON.');
+        assert(json[r'serverNow'] != null,
+            'Required key "MockAnswersSaved[serverNow]" has a null value in JSON.');
+        assert(json[r'remainingSeconds'] != null,
+            'Required key "MockAnswersSaved[remainingSeconds]" has a null value in JSON.');
         return true;
       }());
 
       return MockAnswersSaved(
         saved: mapValueOfType<int>(json, r'saved')!,
-        ignoredAfterDeadline: mapValueOfType<int>(json, r'ignoredAfterDeadline')!,
+        ignoredAfterDeadline:
+            mapValueOfType<int>(json, r'ignoredAfterDeadline')!,
         serverNow: mapDateTime(json, r'serverNow', r'')!,
         remainingSeconds: mapValueOfType<int>(json, r'remainingSeconds')!,
       );
@@ -89,7 +98,10 @@ class MockAnswersSaved {
     return null;
   }
 
-  static List<MockAnswersSaved> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<MockAnswersSaved> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <MockAnswersSaved>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -117,13 +129,19 @@ class MockAnswersSaved {
   }
 
   // maps a json object with a list of MockAnswersSaved-objects as value to a dart map
-  static Map<String, List<MockAnswersSaved>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<MockAnswersSaved>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<MockAnswersSaved>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MockAnswersSaved.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = MockAnswersSaved.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -137,4 +155,3 @@ class MockAnswersSaved {
     'remainingSeconds',
   };
 }
-

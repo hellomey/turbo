@@ -28,29 +28,32 @@ class SaveMockAnswersBodyAnswersInner {
   DateTime clientAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SaveMockAnswersBodyAnswersInner &&
-    other.questionId == questionId &&
-    _deepEquality.equals(other.chosenOptionIds, chosenOptionIds) &&
-    other.markedForReview == markedForReview &&
-    other.clientAt == clientAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SaveMockAnswersBodyAnswersInner &&
+          other.questionId == questionId &&
+          _deepEquality.equals(other.chosenOptionIds, chosenOptionIds) &&
+          other.markedForReview == markedForReview &&
+          other.clientAt == clientAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (questionId.hashCode) +
-    (chosenOptionIds.hashCode) +
-    (markedForReview.hashCode) +
-    (clientAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (questionId.hashCode) +
+      (chosenOptionIds.hashCode) +
+      (markedForReview.hashCode) +
+      (clientAt.hashCode);
 
   @override
-  String toString() => 'SaveMockAnswersBodyAnswersInner[questionId=$questionId, chosenOptionIds=$chosenOptionIds, markedForReview=$markedForReview, clientAt=$clientAt]';
+  String toString() =>
+      'SaveMockAnswersBodyAnswersInner[questionId=$questionId, chosenOptionIds=$chosenOptionIds, markedForReview=$markedForReview, clientAt=$clientAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'questionId'] = this.questionId;
-      json[r'chosenOptionIds'] = this.chosenOptionIds;
-      json[r'markedForReview'] = this.markedForReview;
-      json[r'clientAt'] = this.clientAt.toUtc().toIso8601String();
+    json[r'questionId'] = this.questionId;
+    json[r'chosenOptionIds'] = this.chosenOptionIds;
+    json[r'markedForReview'] = this.markedForReview;
+    json[r'clientAt'] = this.clientAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -67,19 +70,26 @@ class SaveMockAnswersBodyAnswersInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SaveMockAnswersBodyAnswersInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SaveMockAnswersBodyAnswersInner[$key]" is missing from JSON.');
         });
-        assert(json[r'questionId'] != null, 'Required key "SaveMockAnswersBodyAnswersInner[questionId]" has a null value in JSON.');
-        assert(json[r'chosenOptionIds'] != null, 'Required key "SaveMockAnswersBodyAnswersInner[chosenOptionIds]" has a null value in JSON.');
-        assert(json[r'markedForReview'] != null, 'Required key "SaveMockAnswersBodyAnswersInner[markedForReview]" has a null value in JSON.');
-        assert(json[r'clientAt'] != null, 'Required key "SaveMockAnswersBodyAnswersInner[clientAt]" has a null value in JSON.');
+        assert(json[r'questionId'] != null,
+            'Required key "SaveMockAnswersBodyAnswersInner[questionId]" has a null value in JSON.');
+        assert(json[r'chosenOptionIds'] != null,
+            'Required key "SaveMockAnswersBodyAnswersInner[chosenOptionIds]" has a null value in JSON.');
+        assert(json[r'markedForReview'] != null,
+            'Required key "SaveMockAnswersBodyAnswersInner[markedForReview]" has a null value in JSON.');
+        assert(json[r'clientAt'] != null,
+            'Required key "SaveMockAnswersBodyAnswersInner[clientAt]" has a null value in JSON.');
         return true;
       }());
 
       return SaveMockAnswersBodyAnswersInner(
         questionId: mapValueOfType<String>(json, r'questionId')!,
         chosenOptionIds: json[r'chosenOptionIds'] is Iterable
-            ? (json[r'chosenOptionIds'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'chosenOptionIds'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
         markedForReview: mapValueOfType<bool>(json, r'markedForReview')!,
         clientAt: mapDateTime(json, r'clientAt', r'')!,
@@ -88,7 +98,10 @@ class SaveMockAnswersBodyAnswersInner {
     return null;
   }
 
-  static List<SaveMockAnswersBodyAnswersInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SaveMockAnswersBodyAnswersInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SaveMockAnswersBodyAnswersInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -101,7 +114,8 @@ class SaveMockAnswersBodyAnswersInner {
     return result.toList(growable: growable);
   }
 
-  static Map<String, SaveMockAnswersBodyAnswersInner> mapFromJson(dynamic json) {
+  static Map<String, SaveMockAnswersBodyAnswersInner> mapFromJson(
+      dynamic json) {
     final map = <String, SaveMockAnswersBodyAnswersInner>{};
     if (json is Map && json.isNotEmpty) {
       json = json.cast<String, dynamic>(); // ignore: parameter_assignments
@@ -116,13 +130,19 @@ class SaveMockAnswersBodyAnswersInner {
   }
 
   // maps a json object with a list of SaveMockAnswersBodyAnswersInner-objects as value to a dart map
-  static Map<String, List<SaveMockAnswersBodyAnswersInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SaveMockAnswersBodyAnswersInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SaveMockAnswersBodyAnswersInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SaveMockAnswersBodyAnswersInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SaveMockAnswersBodyAnswersInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -136,4 +156,3 @@ class SaveMockAnswersBodyAnswersInner {
     'clientAt',
   };
 }
-

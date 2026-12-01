@@ -49,54 +49,57 @@ class DeskFeedPost {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DeskFeedPost &&
-    other.id == id &&
-    other.kind == kind &&
-    other.body == body &&
-    other.imageCount == imageCount &&
-    _deepEquality.equals(other.images, images) &&
-    other.trackCode == trackCode &&
-    other.authorName == authorName &&
-    other.likeCount == likeCount &&
-    other.commentCount == commentCount &&
-    other.hidden == hidden &&
-    other.createdAt == createdAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeskFeedPost &&
+          other.id == id &&
+          other.kind == kind &&
+          other.body == body &&
+          other.imageCount == imageCount &&
+          _deepEquality.equals(other.images, images) &&
+          other.trackCode == trackCode &&
+          other.authorName == authorName &&
+          other.likeCount == likeCount &&
+          other.commentCount == commentCount &&
+          other.hidden == hidden &&
+          other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (kind.hashCode) +
-    (body.hashCode) +
-    (imageCount.hashCode) +
-    (images.hashCode) +
-    (trackCode == null ? 0 : trackCode!.hashCode) +
-    (authorName.hashCode) +
-    (likeCount.hashCode) +
-    (commentCount.hashCode) +
-    (hidden.hashCode) +
-    (createdAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (kind.hashCode) +
+      (body.hashCode) +
+      (imageCount.hashCode) +
+      (images.hashCode) +
+      (trackCode == null ? 0 : trackCode!.hashCode) +
+      (authorName.hashCode) +
+      (likeCount.hashCode) +
+      (commentCount.hashCode) +
+      (hidden.hashCode) +
+      (createdAt.hashCode);
 
   @override
-  String toString() => 'DeskFeedPost[id=$id, kind=$kind, body=$body, imageCount=$imageCount, images=$images, trackCode=$trackCode, authorName=$authorName, likeCount=$likeCount, commentCount=$commentCount, hidden=$hidden, createdAt=$createdAt]';
+  String toString() =>
+      'DeskFeedPost[id=$id, kind=$kind, body=$body, imageCount=$imageCount, images=$images, trackCode=$trackCode, authorName=$authorName, likeCount=$likeCount, commentCount=$commentCount, hidden=$hidden, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'kind'] = this.kind;
-      json[r'body'] = this.body;
-      json[r'imageCount'] = this.imageCount;
-      json[r'images'] = this.images;
+    json[r'id'] = this.id;
+    json[r'kind'] = this.kind;
+    json[r'body'] = this.body;
+    json[r'imageCount'] = this.imageCount;
+    json[r'images'] = this.images;
     if (this.trackCode != null) {
       json[r'trackCode'] = this.trackCode;
     } else {
       json[r'trackCode'] = null;
     }
-      json[r'authorName'] = this.authorName;
-      json[r'likeCount'] = this.likeCount;
-      json[r'commentCount'] = this.commentCount;
-      json[r'hidden'] = this.hidden;
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'authorName'] = this.authorName;
+    json[r'likeCount'] = this.likeCount;
+    json[r'commentCount'] = this.commentCount;
+    json[r'hidden'] = this.hidden;
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -113,18 +116,29 @@ class DeskFeedPost {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DeskFeedPost[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DeskFeedPost[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "DeskFeedPost[id]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "DeskFeedPost[kind]" has a null value in JSON.');
-        assert(json[r'body'] != null, 'Required key "DeskFeedPost[body]" has a null value in JSON.');
-        assert(json[r'imageCount'] != null, 'Required key "DeskFeedPost[imageCount]" has a null value in JSON.');
-        assert(json[r'images'] != null, 'Required key "DeskFeedPost[images]" has a null value in JSON.');
-        assert(json[r'authorName'] != null, 'Required key "DeskFeedPost[authorName]" has a null value in JSON.');
-        assert(json[r'likeCount'] != null, 'Required key "DeskFeedPost[likeCount]" has a null value in JSON.');
-        assert(json[r'commentCount'] != null, 'Required key "DeskFeedPost[commentCount]" has a null value in JSON.');
-        assert(json[r'hidden'] != null, 'Required key "DeskFeedPost[hidden]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "DeskFeedPost[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "DeskFeedPost[id]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "DeskFeedPost[kind]" has a null value in JSON.');
+        assert(json[r'body'] != null,
+            'Required key "DeskFeedPost[body]" has a null value in JSON.');
+        assert(json[r'imageCount'] != null,
+            'Required key "DeskFeedPost[imageCount]" has a null value in JSON.');
+        assert(json[r'images'] != null,
+            'Required key "DeskFeedPost[images]" has a null value in JSON.');
+        assert(json[r'authorName'] != null,
+            'Required key "DeskFeedPost[authorName]" has a null value in JSON.');
+        assert(json[r'likeCount'] != null,
+            'Required key "DeskFeedPost[likeCount]" has a null value in JSON.');
+        assert(json[r'commentCount'] != null,
+            'Required key "DeskFeedPost[commentCount]" has a null value in JSON.');
+        assert(json[r'hidden'] != null,
+            'Required key "DeskFeedPost[hidden]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "DeskFeedPost[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -145,7 +159,10 @@ class DeskFeedPost {
     return null;
   }
 
-  static List<DeskFeedPost> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskFeedPost> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskFeedPost>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -173,13 +190,19 @@ class DeskFeedPost {
   }
 
   // maps a json object with a list of DeskFeedPost-objects as value to a dart map
-  static Map<String, List<DeskFeedPost>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DeskFeedPost>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DeskFeedPost>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskFeedPost.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DeskFeedPost.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -200,4 +223,3 @@ class DeskFeedPost {
     'createdAt',
   };
 }
-

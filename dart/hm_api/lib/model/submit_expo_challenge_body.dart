@@ -30,22 +30,24 @@ class SubmitExpoChallengeBody {
   int? leftApp;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SubmitExpoChallengeBody &&
-    _deepEquality.equals(other.answers, answers) &&
-    other.leftApp == leftApp;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SubmitExpoChallengeBody &&
+          _deepEquality.equals(other.answers, answers) &&
+          other.leftApp == leftApp;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (answers.hashCode) +
-    (leftApp == null ? 0 : leftApp!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (answers.hashCode) + (leftApp == null ? 0 : leftApp!.hashCode);
 
   @override
-  String toString() => 'SubmitExpoChallengeBody[answers=$answers, leftApp=$leftApp]';
+  String toString() =>
+      'SubmitExpoChallengeBody[answers=$answers, leftApp=$leftApp]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'answers'] = this.answers;
+    json[r'answers'] = this.answers;
     if (this.leftApp != null) {
       json[r'leftApp'] = this.leftApp;
     } else {
@@ -67,21 +69,27 @@ class SubmitExpoChallengeBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SubmitExpoChallengeBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SubmitExpoChallengeBody[$key]" is missing from JSON.');
         });
-        assert(json[r'answers'] != null, 'Required key "SubmitExpoChallengeBody[answers]" has a null value in JSON.');
+        assert(json[r'answers'] != null,
+            'Required key "SubmitExpoChallengeBody[answers]" has a null value in JSON.');
         return true;
       }());
 
       return SubmitExpoChallengeBody(
-        answers: SubmitExpoChallengeBodyAnswersInner.listFromJson(json[r'answers']),
+        answers:
+            SubmitExpoChallengeBodyAnswersInner.listFromJson(json[r'answers']),
         leftApp: mapValueOfType<int>(json, r'leftApp'),
       );
     }
     return null;
   }
 
-  static List<SubmitExpoChallengeBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SubmitExpoChallengeBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SubmitExpoChallengeBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -109,13 +117,19 @@ class SubmitExpoChallengeBody {
   }
 
   // maps a json object with a list of SubmitExpoChallengeBody-objects as value to a dart map
-  static Map<String, List<SubmitExpoChallengeBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SubmitExpoChallengeBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SubmitExpoChallengeBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SubmitExpoChallengeBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SubmitExpoChallengeBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -126,4 +140,3 @@ class SubmitExpoChallengeBody {
     'answers',
   };
 }
-

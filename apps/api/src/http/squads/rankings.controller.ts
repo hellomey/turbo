@@ -13,7 +13,7 @@ import { CLOCK, ECONOMY_API, EXAMS_API, FOCUS_API, SQUADS_API, USERS_API } from 
 const BOARD_SIZE = 50;
 type Q = z.infer<typeof RankingsQuery>;
 
-const entry = (e: RankEntry) => ({ rank: e.rank, displayName: e.displayName, avatarId: e.avatarId, value: e.value, isMe: e.isMe });
+const entry = (e: RankEntry) => ({ rank: e.rank, displayName: e.displayName, avatarId: e.avatarId, avatarSeed: e.avatarSeed ?? null, avatarStyle: e.avatarStyle ?? null, value: e.value, isMe: e.isMe });
 
 /**
  * Rankings (Phase 4 Social): study hours (focus) or Points earned (economy) for this IST week or month. This controller
@@ -95,7 +95,7 @@ export class RankingsController {
       if (!u || u.isGuest || u.deletedAt || u.hideFromLeaderboards) continue;
       const name = u.nickname?.trim() || (q.scope === "squad" ? "Aspirant" : "");
       if (!name || !(await keep(id))) continue;
-      people.set(id, { displayName: name, avatarId: u.avatarId });
+      people.set(id, { displayName: name, avatarId: u.avatarId, avatarSeed: u.avatarSeed ?? null, avatarStyle: u.avatarStyle ?? null });
     }
     const board = rankBoard({ scores, people, me: userId, limit: BOARD_SIZE });
     return { ...base, scopeKey, scopeLabel, unavailable: null, entries: board.entries.map(entry), me: board.me ? entry(board.me) : null, total: board.total };

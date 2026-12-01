@@ -14,17 +14,16 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.telecom.TelecomManager
 
 /**
  * Foreground service that keeps a focus session distraction-free (BOLT-0134, ADR 0015).
- * Every 800 ms it reads the latest app moved to the front (Usage Access). If that app is not on the allow-list,
+ * Every 800 ms it reads the latest app moved to the front (Usage Access). If that app is on the block list,
  * it brings HeyMey back to the front. It shows an ongoing notification and stops itself when the session ends.
- * Always allowed: HeyMey, the phone app (calls), the home screen, system UI and Settings.
+ * Never blocked: HeyMey, phone, messages, maps, payment apps, home screen, system UI and Settings (essentialPackagesOf).
  */
 class FocusGuardService : Service() {
     private val handler = Handler(Looper.getMainLooper())
-    private var allowed: Set<String> = emptySet()
+    private var blocked: Set<String> = emptySet()
     private var endsAt = 0L
     private var lastPulled = 0L
 
@@ -46,7 +45,7 @@ class FocusGuardService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        allowed = (intent?.getStringArrayExtra(EXTRA_ALLOWED)?.toSet() ?: emptySet()) + alwaysAllowed()
+        blocked = (intent?.getStringArrayExtra(EXTRA_BLOCKED_LIST)?.toSet() ?: emptySet()) - MainActivity.essentialPackagesOf(this)
         endsAt = intent?.getLongExtra(EXTRA_ENDS_AT, 0L) ?: 0L
         val subject = intent?.getStringExtra(EXTRA_SUBJECT) ?: "Study"
         val note = notification(subject)
@@ -67,14 +66,6 @@ class FocusGuardService : Service() {
         super.onDestroy()
     }
 
-    private fun alwaysAllowed(): Set<String> {
-        val out = mutableSetOf(packageName, "com.android.systemui", "com.android.settings")
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        packageManager.queryIntentActivities(home, 0).forEach { out.add(it.activityInfo.packageName) }
-        val telecom = getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
-        telecom?.defaultDialerPackage?.let { out.add(it) }
-        return out
-    }
 
     /** The package most recently brought to the front in the last 10 seconds, or null. */
     private fun foregroundPackage(): String? {
@@ -102,7 +93,7 @@ class FocusGuardService : Service() {
 
     private fun check() {
         val pkg = foregroundPackage() ?: return
-        if (pkg in allowed) return
+        if (pkg !in blocked) return
         val now = System.currentTimeMillis()
         if (now - lastPulled < 1500) return
         lastPulled = now
@@ -135,7 +126,7 @@ class FocusGuardService : Service() {
         }
         return builder
             .setContentTitle("Focus: $subject")
-            .setContentText("Other apps stay closed until your session ends.")
+            .setContentText("Your blocked apps stay closed until the session ends.")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setOngoing(true)
             .setContentIntent(open)
@@ -143,7 +134,7 @@ class FocusGuardService : Service() {
     }
 
     companion object {
-        const val EXTRA_ALLOWED = "allowed"
+        const val EXTRA_BLOCKED_LIST = "blocked_list"
         const val EXTRA_ENDS_AT = "endsAt"
         const val EXTRA_SUBJECT = "subject"
         const val EXTRA_BLOCKED = "focus_blocked"
@@ -154,9 +145,9 @@ class FocusGuardService : Service() {
         @Volatile
         var running = false
 
-        fun start(context: Context, allowed: Array<String>, endsAt: Long, subject: String) {
+        fun start(context: Context, blocked: Array<String>, endsAt: Long, subject: String) {
             val i = Intent(context, FocusGuardService::class.java)
-                .putExtra(EXTRA_ALLOWED, allowed)
+                .putExtra(EXTRA_BLOCKED_LIST, blocked)
                 .putExtra(EXTRA_ENDS_AT, endsAt)
                 .putExtra(EXTRA_SUBJECT, subject)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(i) else context.startService(i)

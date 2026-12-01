@@ -37,42 +37,45 @@ class BatchProgressRow {
   DateTime joinedAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is BatchProgressRow &&
-    other.seatId == seatId &&
-    other.displayName == displayName &&
-    other.studyMinutesWeek == studyMinutesWeek &&
-    other.lampsLit == lampsLit &&
-    other.mocksTaken == mocksTaken &&
-    other.mockAveragePercent == mockAveragePercent &&
-    other.joinedAt == joinedAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BatchProgressRow &&
+          other.seatId == seatId &&
+          other.displayName == displayName &&
+          other.studyMinutesWeek == studyMinutesWeek &&
+          other.lampsLit == lampsLit &&
+          other.mocksTaken == mocksTaken &&
+          other.mockAveragePercent == mockAveragePercent &&
+          other.joinedAt == joinedAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (seatId.hashCode) +
-    (displayName.hashCode) +
-    (studyMinutesWeek.hashCode) +
-    (lampsLit.hashCode) +
-    (mocksTaken.hashCode) +
-    (mockAveragePercent == null ? 0 : mockAveragePercent!.hashCode) +
-    (joinedAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (seatId.hashCode) +
+      (displayName.hashCode) +
+      (studyMinutesWeek.hashCode) +
+      (lampsLit.hashCode) +
+      (mocksTaken.hashCode) +
+      (mockAveragePercent == null ? 0 : mockAveragePercent!.hashCode) +
+      (joinedAt.hashCode);
 
   @override
-  String toString() => 'BatchProgressRow[seatId=$seatId, displayName=$displayName, studyMinutesWeek=$studyMinutesWeek, lampsLit=$lampsLit, mocksTaken=$mocksTaken, mockAveragePercent=$mockAveragePercent, joinedAt=$joinedAt]';
+  String toString() =>
+      'BatchProgressRow[seatId=$seatId, displayName=$displayName, studyMinutesWeek=$studyMinutesWeek, lampsLit=$lampsLit, mocksTaken=$mocksTaken, mockAveragePercent=$mockAveragePercent, joinedAt=$joinedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'seatId'] = this.seatId;
-      json[r'displayName'] = this.displayName;
-      json[r'studyMinutesWeek'] = this.studyMinutesWeek;
-      json[r'lampsLit'] = this.lampsLit;
-      json[r'mocksTaken'] = this.mocksTaken;
+    json[r'seatId'] = this.seatId;
+    json[r'displayName'] = this.displayName;
+    json[r'studyMinutesWeek'] = this.studyMinutesWeek;
+    json[r'lampsLit'] = this.lampsLit;
+    json[r'mocksTaken'] = this.mocksTaken;
     if (this.mockAveragePercent != null) {
       json[r'mockAveragePercent'] = this.mockAveragePercent;
     } else {
       json[r'mockAveragePercent'] = null;
     }
-      json[r'joinedAt'] = this.joinedAt.toUtc().toIso8601String();
+    json[r'joinedAt'] = this.joinedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -89,14 +92,21 @@ class BatchProgressRow {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "BatchProgressRow[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "BatchProgressRow[$key]" is missing from JSON.');
         });
-        assert(json[r'seatId'] != null, 'Required key "BatchProgressRow[seatId]" has a null value in JSON.');
-        assert(json[r'displayName'] != null, 'Required key "BatchProgressRow[displayName]" has a null value in JSON.');
-        assert(json[r'studyMinutesWeek'] != null, 'Required key "BatchProgressRow[studyMinutesWeek]" has a null value in JSON.');
-        assert(json[r'lampsLit'] != null, 'Required key "BatchProgressRow[lampsLit]" has a null value in JSON.');
-        assert(json[r'mocksTaken'] != null, 'Required key "BatchProgressRow[mocksTaken]" has a null value in JSON.');
-        assert(json[r'joinedAt'] != null, 'Required key "BatchProgressRow[joinedAt]" has a null value in JSON.');
+        assert(json[r'seatId'] != null,
+            'Required key "BatchProgressRow[seatId]" has a null value in JSON.');
+        assert(json[r'displayName'] != null,
+            'Required key "BatchProgressRow[displayName]" has a null value in JSON.');
+        assert(json[r'studyMinutesWeek'] != null,
+            'Required key "BatchProgressRow[studyMinutesWeek]" has a null value in JSON.');
+        assert(json[r'lampsLit'] != null,
+            'Required key "BatchProgressRow[lampsLit]" has a null value in JSON.');
+        assert(json[r'mocksTaken'] != null,
+            'Required key "BatchProgressRow[mocksTaken]" has a null value in JSON.');
+        assert(json[r'joinedAt'] != null,
+            'Required key "BatchProgressRow[joinedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -115,7 +125,10 @@ class BatchProgressRow {
     return null;
   }
 
-  static List<BatchProgressRow> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<BatchProgressRow> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <BatchProgressRow>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -143,13 +156,19 @@ class BatchProgressRow {
   }
 
   // maps a json object with a list of BatchProgressRow-objects as value to a dart map
-  static Map<String, List<BatchProgressRow>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<BatchProgressRow>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<BatchProgressRow>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = BatchProgressRow.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = BatchProgressRow.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -166,4 +185,3 @@ class BatchProgressRow {
     'joinedAt',
   };
 }
-

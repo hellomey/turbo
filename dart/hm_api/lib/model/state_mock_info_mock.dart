@@ -61,62 +61,65 @@ class StateMockInfoMock {
   String myLastAttemptId;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StateMockInfoMock &&
-    other.id == id &&
-    other.code == code &&
-    other.examCode == examCode &&
-    other.paperCode == paperCode &&
-    other.title == title &&
-    other.kind == kind &&
-    other.questionCount == questionCount &&
-    other.durationMinutes == durationMinutes &&
-    other.negativeMarking == negativeMarking &&
-    other.opensAt == opensAt &&
-    other.lateJoinUntil == lateJoinUntil &&
-    other.closesAt == closesAt &&
-    other.free == free &&
-    other.locked == locked &&
-    other.myLastAttemptId == myLastAttemptId;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StateMockInfoMock &&
+          other.id == id &&
+          other.code == code &&
+          other.examCode == examCode &&
+          other.paperCode == paperCode &&
+          other.title == title &&
+          other.kind == kind &&
+          other.questionCount == questionCount &&
+          other.durationMinutes == durationMinutes &&
+          other.negativeMarking == negativeMarking &&
+          other.opensAt == opensAt &&
+          other.lateJoinUntil == lateJoinUntil &&
+          other.closesAt == closesAt &&
+          other.free == free &&
+          other.locked == locked &&
+          other.myLastAttemptId == myLastAttemptId;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (code.hashCode) +
-    (examCode.hashCode) +
-    (paperCode.hashCode) +
-    (title.hashCode) +
-    (kind.hashCode) +
-    (questionCount.hashCode) +
-    (durationMinutes.hashCode) +
-    (negativeMarking.hashCode) +
-    (opensAt.hashCode) +
-    (lateJoinUntil.hashCode) +
-    (closesAt.hashCode) +
-    (free.hashCode) +
-    (locked.hashCode) +
-    (myLastAttemptId.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (code.hashCode) +
+      (examCode.hashCode) +
+      (paperCode.hashCode) +
+      (title.hashCode) +
+      (kind.hashCode) +
+      (questionCount.hashCode) +
+      (durationMinutes.hashCode) +
+      (negativeMarking.hashCode) +
+      (opensAt.hashCode) +
+      (lateJoinUntil.hashCode) +
+      (closesAt.hashCode) +
+      (free.hashCode) +
+      (locked.hashCode) +
+      (myLastAttemptId.hashCode);
 
   @override
-  String toString() => 'StateMockInfoMock[id=$id, code=$code, examCode=$examCode, paperCode=$paperCode, title=$title, kind=$kind, questionCount=$questionCount, durationMinutes=$durationMinutes, negativeMarking=$negativeMarking, opensAt=$opensAt, lateJoinUntil=$lateJoinUntil, closesAt=$closesAt, free=$free, locked=$locked, myLastAttemptId=$myLastAttemptId]';
+  String toString() =>
+      'StateMockInfoMock[id=$id, code=$code, examCode=$examCode, paperCode=$paperCode, title=$title, kind=$kind, questionCount=$questionCount, durationMinutes=$durationMinutes, negativeMarking=$negativeMarking, opensAt=$opensAt, lateJoinUntil=$lateJoinUntil, closesAt=$closesAt, free=$free, locked=$locked, myLastAttemptId=$myLastAttemptId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'code'] = this.code;
-      json[r'examCode'] = this.examCode;
-      json[r'paperCode'] = this.paperCode;
-      json[r'title'] = this.title;
-      json[r'kind'] = this.kind;
-      json[r'questionCount'] = this.questionCount;
-      json[r'durationMinutes'] = this.durationMinutes;
-      json[r'negativeMarking'] = this.negativeMarking;
-      json[r'opensAt'] = this.opensAt.toUtc().toIso8601String();
-      json[r'lateJoinUntil'] = this.lateJoinUntil.toUtc().toIso8601String();
-      json[r'closesAt'] = this.closesAt.toUtc().toIso8601String();
-      json[r'free'] = this.free;
-      json[r'locked'] = this.locked;
-      json[r'myLastAttemptId'] = this.myLastAttemptId;
+    json[r'id'] = this.id;
+    json[r'code'] = this.code;
+    json[r'examCode'] = this.examCode;
+    json[r'paperCode'] = this.paperCode;
+    json[r'title'] = this.title;
+    json[r'kind'] = this.kind;
+    json[r'questionCount'] = this.questionCount;
+    json[r'durationMinutes'] = this.durationMinutes;
+    json[r'negativeMarking'] = this.negativeMarking;
+    json[r'opensAt'] = this.opensAt.toUtc().toIso8601String();
+    json[r'lateJoinUntil'] = this.lateJoinUntil.toUtc().toIso8601String();
+    json[r'closesAt'] = this.closesAt.toUtc().toIso8601String();
+    json[r'free'] = this.free;
+    json[r'locked'] = this.locked;
+    json[r'myLastAttemptId'] = this.myLastAttemptId;
     return json;
   }
 
@@ -133,23 +136,39 @@ class StateMockInfoMock {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StateMockInfoMock[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StateMockInfoMock[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "StateMockInfoMock[id]" has a null value in JSON.');
-        assert(json[r'code'] != null, 'Required key "StateMockInfoMock[code]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "StateMockInfoMock[examCode]" has a null value in JSON.');
-        assert(json[r'paperCode'] != null, 'Required key "StateMockInfoMock[paperCode]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "StateMockInfoMock[title]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "StateMockInfoMock[kind]" has a null value in JSON.');
-        assert(json[r'questionCount'] != null, 'Required key "StateMockInfoMock[questionCount]" has a null value in JSON.');
-        assert(json[r'durationMinutes'] != null, 'Required key "StateMockInfoMock[durationMinutes]" has a null value in JSON.');
-        assert(json[r'negativeMarking'] != null, 'Required key "StateMockInfoMock[negativeMarking]" has a null value in JSON.');
-        assert(json[r'opensAt'] != null, 'Required key "StateMockInfoMock[opensAt]" has a null value in JSON.');
-        assert(json[r'lateJoinUntil'] != null, 'Required key "StateMockInfoMock[lateJoinUntil]" has a null value in JSON.');
-        assert(json[r'closesAt'] != null, 'Required key "StateMockInfoMock[closesAt]" has a null value in JSON.');
-        assert(json[r'free'] != null, 'Required key "StateMockInfoMock[free]" has a null value in JSON.');
-        assert(json[r'locked'] != null, 'Required key "StateMockInfoMock[locked]" has a null value in JSON.');
-        assert(json[r'myLastAttemptId'] != null, 'Required key "StateMockInfoMock[myLastAttemptId]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "StateMockInfoMock[id]" has a null value in JSON.');
+        assert(json[r'code'] != null,
+            'Required key "StateMockInfoMock[code]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "StateMockInfoMock[examCode]" has a null value in JSON.');
+        assert(json[r'paperCode'] != null,
+            'Required key "StateMockInfoMock[paperCode]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "StateMockInfoMock[title]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "StateMockInfoMock[kind]" has a null value in JSON.');
+        assert(json[r'questionCount'] != null,
+            'Required key "StateMockInfoMock[questionCount]" has a null value in JSON.');
+        assert(json[r'durationMinutes'] != null,
+            'Required key "StateMockInfoMock[durationMinutes]" has a null value in JSON.');
+        assert(json[r'negativeMarking'] != null,
+            'Required key "StateMockInfoMock[negativeMarking]" has a null value in JSON.');
+        assert(json[r'opensAt'] != null,
+            'Required key "StateMockInfoMock[opensAt]" has a null value in JSON.');
+        assert(json[r'lateJoinUntil'] != null,
+            'Required key "StateMockInfoMock[lateJoinUntil]" has a null value in JSON.');
+        assert(json[r'closesAt'] != null,
+            'Required key "StateMockInfoMock[closesAt]" has a null value in JSON.');
+        assert(json[r'free'] != null,
+            'Required key "StateMockInfoMock[free]" has a null value in JSON.');
+        assert(json[r'locked'] != null,
+            'Required key "StateMockInfoMock[locked]" has a null value in JSON.');
+        assert(json[r'myLastAttemptId'] != null,
+            'Required key "StateMockInfoMock[myLastAttemptId]" has a null value in JSON.');
         return true;
       }());
 
@@ -174,7 +193,10 @@ class StateMockInfoMock {
     return null;
   }
 
-  static List<StateMockInfoMock> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StateMockInfoMock> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StateMockInfoMock>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -202,13 +224,19 @@ class StateMockInfoMock {
   }
 
   // maps a json object with a list of StateMockInfoMock-objects as value to a dart map
-  static Map<String, List<StateMockInfoMock>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StateMockInfoMock>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StateMockInfoMock>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StateMockInfoMock.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StateMockInfoMock.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -233,4 +261,3 @@ class StateMockInfoMock {
     'myLastAttemptId',
   };
 }
-

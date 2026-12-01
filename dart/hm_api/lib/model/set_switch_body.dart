@@ -25,25 +25,25 @@ class SetSwitchBody {
   String? reason;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SetSwitchBody &&
-    other.key == key &&
-    other.on_ == on_ &&
-    other.reason == reason;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SetSwitchBody &&
+          other.key == key &&
+          other.on_ == on_ &&
+          other.reason == reason;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (key.hashCode) +
-    (on_.hashCode) +
-    (reason == null ? 0 : reason!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (key.hashCode) + (on_.hashCode) + (reason == null ? 0 : reason!.hashCode);
 
   @override
   String toString() => 'SetSwitchBody[key=$key, on_=$on_, reason=$reason]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'key'] = this.key;
-      json[r'on'] = this.on_;
+    json[r'key'] = this.key;
+    json[r'on'] = this.on_;
     if (this.reason != null) {
       json[r'reason'] = this.reason;
     } else {
@@ -65,10 +65,13 @@ class SetSwitchBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SetSwitchBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SetSwitchBody[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null, 'Required key "SetSwitchBody[key]" has a null value in JSON.');
-        assert(json[r'on'] != null, 'Required key "SetSwitchBody[on]" has a null value in JSON.');
+        assert(json[r'key'] != null,
+            'Required key "SetSwitchBody[key]" has a null value in JSON.');
+        assert(json[r'on'] != null,
+            'Required key "SetSwitchBody[on]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,7 +84,10 @@ class SetSwitchBody {
     return null;
   }
 
-  static List<SetSwitchBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SetSwitchBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SetSwitchBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -109,13 +115,19 @@ class SetSwitchBody {
   }
 
   // maps a json object with a list of SetSwitchBody-objects as value to a dart map
-  static Map<String, List<SetSwitchBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SetSwitchBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SetSwitchBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SetSwitchBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SetSwitchBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -127,4 +139,3 @@ class SetSwitchBody {
     'on',
   };
 }
-

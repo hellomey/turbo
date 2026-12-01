@@ -139,6 +139,8 @@ export interface Person {
   id: string;
   displayName: string;
   avatarId: number | null;
+  avatarSeed?: string | null;
+  avatarStyle?: string | null;
 }
 
 export interface FeedDeps {
@@ -247,7 +249,7 @@ async function present(d: FeedDeps, viewer: string, rows: PostRow[]) {
       imageUrl: r.imageUrl,
       images: imagesOf.get(r.id) ?? [],
       trackCode: r.trackCode,
-      author: { id: r.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null },
+      author: { id: r.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
       likeCount: r.likeCount,
       reactions: Object.fromEntries(REACTION_TYPES.map((t) => [t, c[t] ?? 0])) as ReactionCounts,
       myReaction: mine.get(r.id) ?? null,
@@ -506,7 +508,7 @@ export async function comments(d: FeedDeps, viewer: string, postId: string, q: {
         return {
           id: c.id,
           body: c.body,
-          author: { id: c.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null },
+          author: { id: c.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
           isMine: c.authorId === viewer,
           createdAt: c.createdAt.toISOString(),
         };
@@ -525,7 +527,7 @@ export async function addComment(d: FeedDeps, userId: string, postId: string, bo
   return {
     id: c.id,
     body: c.body,
-    author: { id: userId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null },
+    author: { id: userId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
     isMine: true,
     createdAt: c.createdAt.toISOString(),
   };
@@ -600,6 +602,8 @@ export async function profile(d: FeedDeps, viewer: string, userId: string) {
     id: p.id,
     displayName: p.displayName,
     avatarId: p.avatarId,
+    avatarSeed: p.avatarSeed ?? null,
+    avatarStyle: p.avatarStyle ?? null,
     trackCode: track,
     followers: counts.followers,
     following: counts.following,
@@ -632,7 +636,7 @@ export async function search(d: FeedDeps, viewer: string, q: string, type: "all"
     people: found
       .filter((p) => p.id !== viewer)
       .slice(0, SEARCH_LIMIT)
-      .map((p) => ({ id: p.id, displayName: p.displayName, avatarId: p.avatarId })),
+      .map((p) => ({ id: p.id, displayName: p.displayName, avatarId: p.avatarId, avatarSeed: p.avatarSeed ?? null, avatarStyle: p.avatarStyle ?? null })),
     posts: await present(d, viewer, posts.filter((r) => !r.hiddenAt && r.kind !== "repost").slice(0, SEARCH_LIMIT)),
   };
 }

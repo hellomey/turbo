@@ -19,20 +19,21 @@ class UpdatePlanItemBody {
   UpdatePlanItemBodyStatusEnum status;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is UpdatePlanItemBody &&
-    other.status == status;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UpdatePlanItemBody && other.status == status;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (status.hashCode);
+      // ignore: unnecessary_parenthesis
+      (status.hashCode);
 
   @override
   String toString() => 'UpdatePlanItemBody[status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'status'] = this.status;
+    json[r'status'] = this.status;
     return json;
   }
 
@@ -49,9 +50,11 @@ class UpdatePlanItemBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "UpdatePlanItemBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "UpdatePlanItemBody[$key]" is missing from JSON.');
         });
-        assert(json[r'status'] != null, 'Required key "UpdatePlanItemBody[status]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "UpdatePlanItemBody[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class UpdatePlanItemBody {
     return null;
   }
 
-  static List<UpdatePlanItemBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<UpdatePlanItemBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <UpdatePlanItemBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class UpdatePlanItemBody {
   }
 
   // maps a json object with a list of UpdatePlanItemBody-objects as value to a dart map
-  static Map<String, List<UpdatePlanItemBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<UpdatePlanItemBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<UpdatePlanItemBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = UpdatePlanItemBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = UpdatePlanItemBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,7 +119,6 @@ class UpdatePlanItemBody {
     'status',
   };
 }
-
 
 class UpdatePlanItemBodyStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -130,9 +141,13 @@ class UpdatePlanItemBodyStatusEnum {
     skipped,
   ];
 
-  static UpdatePlanItemBodyStatusEnum? fromJson(dynamic value) => UpdatePlanItemBodyStatusEnumTypeTransformer().decode(value);
+  static UpdatePlanItemBodyStatusEnum? fromJson(dynamic value) =>
+      UpdatePlanItemBodyStatusEnumTypeTransformer().decode(value);
 
-  static List<UpdatePlanItemBodyStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<UpdatePlanItemBodyStatusEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <UpdatePlanItemBodyStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -149,7 +164,8 @@ class UpdatePlanItemBodyStatusEnum {
 /// Transformation class that can [encode] an instance of [UpdatePlanItemBodyStatusEnum] to String,
 /// and [decode] dynamic data back to [UpdatePlanItemBodyStatusEnum].
 class UpdatePlanItemBodyStatusEnumTypeTransformer {
-  factory UpdatePlanItemBodyStatusEnumTypeTransformer() => _instance ??= const UpdatePlanItemBodyStatusEnumTypeTransformer._();
+  factory UpdatePlanItemBodyStatusEnumTypeTransformer() =>
+      _instance ??= const UpdatePlanItemBodyStatusEnumTypeTransformer._();
 
   const UpdatePlanItemBodyStatusEnumTypeTransformer._();
 
@@ -166,8 +182,10 @@ class UpdatePlanItemBodyStatusEnumTypeTransformer {
   UpdatePlanItemBodyStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'done': return UpdatePlanItemBodyStatusEnum.done;
-        case r'skipped': return UpdatePlanItemBodyStatusEnum.skipped;
+        case r'done':
+          return UpdatePlanItemBodyStatusEnum.done;
+        case r'skipped':
+          return UpdatePlanItemBodyStatusEnum.skipped;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -180,5 +198,3 @@ class UpdatePlanItemBodyStatusEnumTypeTransformer {
   /// Singleton [UpdatePlanItemBodyStatusEnumTypeTransformer] instance.
   static UpdatePlanItemBodyStatusEnumTypeTransformer? _instance;
 }
-
-

@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
-
 class SyllabusApi {
-  SyllabusApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
+  SyllabusApi([ApiClient? apiClient])
+      : apiClient = apiClient ?? defaultApiClient;
 
   final ApiClient apiClient;
 
@@ -20,10 +20,11 @@ class SyllabusApi {
   /// Parameters:
   ///
   /// * [String] code (required):
-  Future<Response> getStudyMapWithHttpInfo(String code,) async {
+  Future<Response> getStudyMapWithHttpInfo(
+    String code,
+  ) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/exams/{code}/study-map'
-      .replaceAll('{code}', code);
+    final path = r'/v1/exams/{code}/study-map'.replaceAll('{code}', code);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -33,7 +34,6 @@ class SyllabusApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -49,17 +49,24 @@ class SyllabusApi {
   /// Parameters:
   ///
   /// * [String] code (required):
-  Future<StudyMap?> getStudyMap(String code,) async {
-    final response = await getStudyMapWithHttpInfo(code,);
+  Future<StudyMap?> getStudyMap(
+    String code,
+  ) async {
+    final response = await getStudyMapWithHttpInfo(
+      code,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudyMap',) as StudyMap;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'StudyMap',
+      ) as StudyMap;
     }
     return null;
   }
@@ -68,7 +75,9 @@ class SyllabusApi {
   /// Parameters:
   ///
   /// * [String] q:
-  Future<Response> searchGlossaryWithHttpInfo({ String? q, }) async {
+  Future<Response> searchGlossaryWithHttpInfo({
+    String? q,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/glossary';
 
@@ -85,7 +94,6 @@ class SyllabusApi {
 
     const contentTypes = <String>[];
 
-
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -100,17 +108,24 @@ class SyllabusApi {
   /// Parameters:
   ///
   /// * [String] q:
-  Future<GlossaryList?> searchGlossary({ String? q, }) async {
-    final response = await searchGlossaryWithHttpInfo( q: q, );
+  Future<GlossaryList?> searchGlossary({
+    String? q,
+  }) async {
+    final response = await searchGlossaryWithHttpInfo(
+      q: q,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'GlossaryList',) as GlossaryList;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'GlossaryList',
+      ) as GlossaryList;
     }
     return null;
   }

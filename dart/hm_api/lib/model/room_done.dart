@@ -19,20 +19,20 @@ class RoomDone {
   bool ok;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is RoomDone &&
-    other.ok == ok;
+  bool operator ==(Object other) =>
+      identical(this, other) || other is RoomDone && other.ok == ok;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (ok.hashCode);
+      // ignore: unnecessary_parenthesis
+      (ok.hashCode);
 
   @override
   String toString() => 'RoomDone[ok=$ok]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'ok'] = this.ok;
+    json[r'ok'] = this.ok;
     return json;
   }
 
@@ -49,9 +49,11 @@ class RoomDone {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "RoomDone[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "RoomDone[$key]" is missing from JSON.');
         });
-        assert(json[r'ok'] != null, 'Required key "RoomDone[ok]" has a null value in JSON.');
+        assert(json[r'ok'] != null,
+            'Required key "RoomDone[ok]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +64,10 @@ class RoomDone {
     return null;
   }
 
-  static List<RoomDone> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<RoomDone> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <RoomDone>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +95,19 @@ class RoomDone {
   }
 
   // maps a json object with a list of RoomDone-objects as value to a dart map
-  static Map<String, List<RoomDone>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<RoomDone>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<RoomDone>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RoomDone.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = RoomDone.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +118,3 @@ class RoomDone {
     'ok',
   };
 }
-

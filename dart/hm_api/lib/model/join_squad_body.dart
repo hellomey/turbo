@@ -34,18 +34,21 @@ class JoinSquadBody {
   String? inviteCode;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is JoinSquadBody &&
-    other.squadId == squadId &&
-    other.inviteCode == inviteCode;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is JoinSquadBody &&
+          other.squadId == squadId &&
+          other.inviteCode == inviteCode;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (squadId == null ? 0 : squadId!.hashCode) +
-    (inviteCode == null ? 0 : inviteCode!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (squadId == null ? 0 : squadId!.hashCode) +
+      (inviteCode == null ? 0 : inviteCode!.hashCode);
 
   @override
-  String toString() => 'JoinSquadBody[squadId=$squadId, inviteCode=$inviteCode]';
+  String toString() =>
+      'JoinSquadBody[squadId=$squadId, inviteCode=$inviteCode]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -75,7 +78,8 @@ class JoinSquadBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "JoinSquadBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "JoinSquadBody[$key]" is missing from JSON.');
         });
         return true;
       }());
@@ -88,7 +92,10 @@ class JoinSquadBody {
     return null;
   }
 
-  static List<JoinSquadBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<JoinSquadBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <JoinSquadBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -116,20 +123,24 @@ class JoinSquadBody {
   }
 
   // maps a json object with a list of JoinSquadBody-objects as value to a dart map
-  static Map<String, List<JoinSquadBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<JoinSquadBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<JoinSquadBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = JoinSquadBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = JoinSquadBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
   }
 
   /// The list of required keys that must be present in a JSON.
-  static const requiredKeys = <String>{
-  };
+  static const requiredKeys = <String>{};
 }
-

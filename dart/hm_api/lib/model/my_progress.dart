@@ -40,38 +40,41 @@ class MyProgress {
   List<EarnedTrophy> trophies;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is MyProgress &&
-    other.xp == xp &&
-    other.level == level &&
-    other.levelStartXp == levelStartXp &&
-    other.nextLevelXp == nextLevelXp &&
-    other.points == points &&
-    other.checkedInToday == checkedInToday &&
-    _deepEquality.equals(other.trophies, trophies);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MyProgress &&
+          other.xp == xp &&
+          other.level == level &&
+          other.levelStartXp == levelStartXp &&
+          other.nextLevelXp == nextLevelXp &&
+          other.points == points &&
+          other.checkedInToday == checkedInToday &&
+          _deepEquality.equals(other.trophies, trophies);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (xp.hashCode) +
-    (level.hashCode) +
-    (levelStartXp.hashCode) +
-    (nextLevelXp.hashCode) +
-    (points.hashCode) +
-    (checkedInToday.hashCode) +
-    (trophies.hashCode);
+      // ignore: unnecessary_parenthesis
+      (xp.hashCode) +
+      (level.hashCode) +
+      (levelStartXp.hashCode) +
+      (nextLevelXp.hashCode) +
+      (points.hashCode) +
+      (checkedInToday.hashCode) +
+      (trophies.hashCode);
 
   @override
-  String toString() => 'MyProgress[xp=$xp, level=$level, levelStartXp=$levelStartXp, nextLevelXp=$nextLevelXp, points=$points, checkedInToday=$checkedInToday, trophies=$trophies]';
+  String toString() =>
+      'MyProgress[xp=$xp, level=$level, levelStartXp=$levelStartXp, nextLevelXp=$nextLevelXp, points=$points, checkedInToday=$checkedInToday, trophies=$trophies]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'xp'] = this.xp;
-      json[r'level'] = this.level;
-      json[r'levelStartXp'] = this.levelStartXp;
-      json[r'nextLevelXp'] = this.nextLevelXp;
-      json[r'points'] = this.points;
-      json[r'checkedInToday'] = this.checkedInToday;
-      json[r'trophies'] = this.trophies;
+    json[r'xp'] = this.xp;
+    json[r'level'] = this.level;
+    json[r'levelStartXp'] = this.levelStartXp;
+    json[r'nextLevelXp'] = this.nextLevelXp;
+    json[r'points'] = this.points;
+    json[r'checkedInToday'] = this.checkedInToday;
+    json[r'trophies'] = this.trophies;
     return json;
   }
 
@@ -88,15 +91,23 @@ class MyProgress {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "MyProgress[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "MyProgress[$key]" is missing from JSON.');
         });
-        assert(json[r'xp'] != null, 'Required key "MyProgress[xp]" has a null value in JSON.');
-        assert(json[r'level'] != null, 'Required key "MyProgress[level]" has a null value in JSON.');
-        assert(json[r'levelStartXp'] != null, 'Required key "MyProgress[levelStartXp]" has a null value in JSON.');
-        assert(json[r'nextLevelXp'] != null, 'Required key "MyProgress[nextLevelXp]" has a null value in JSON.');
-        assert(json[r'points'] != null, 'Required key "MyProgress[points]" has a null value in JSON.');
-        assert(json[r'checkedInToday'] != null, 'Required key "MyProgress[checkedInToday]" has a null value in JSON.');
-        assert(json[r'trophies'] != null, 'Required key "MyProgress[trophies]" has a null value in JSON.');
+        assert(json[r'xp'] != null,
+            'Required key "MyProgress[xp]" has a null value in JSON.');
+        assert(json[r'level'] != null,
+            'Required key "MyProgress[level]" has a null value in JSON.');
+        assert(json[r'levelStartXp'] != null,
+            'Required key "MyProgress[levelStartXp]" has a null value in JSON.');
+        assert(json[r'nextLevelXp'] != null,
+            'Required key "MyProgress[nextLevelXp]" has a null value in JSON.');
+        assert(json[r'points'] != null,
+            'Required key "MyProgress[points]" has a null value in JSON.');
+        assert(json[r'checkedInToday'] != null,
+            'Required key "MyProgress[checkedInToday]" has a null value in JSON.');
+        assert(json[r'trophies'] != null,
+            'Required key "MyProgress[trophies]" has a null value in JSON.');
         return true;
       }());
 
@@ -113,7 +124,10 @@ class MyProgress {
     return null;
   }
 
-  static List<MyProgress> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<MyProgress> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <MyProgress>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -141,13 +155,19 @@ class MyProgress {
   }
 
   // maps a json object with a list of MyProgress-objects as value to a dart map
-  static Map<String, List<MyProgress>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<MyProgress>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<MyProgress>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MyProgress.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = MyProgress.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -164,4 +184,3 @@ class MyProgress {
     'trophies',
   };
 }
-

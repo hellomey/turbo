@@ -39,38 +39,41 @@ class StatewideRank {
   DateTime publishedAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StatewideRank &&
-    other.mockId == mockId &&
-    other.scopeLabel == scopeLabel &&
-    other.rank == rank &&
-    other.rankedCandidates == rankedCandidates &&
-    other.percentile == percentile &&
-    other.score == score &&
-    other.publishedAt == publishedAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StatewideRank &&
+          other.mockId == mockId &&
+          other.scopeLabel == scopeLabel &&
+          other.rank == rank &&
+          other.rankedCandidates == rankedCandidates &&
+          other.percentile == percentile &&
+          other.score == score &&
+          other.publishedAt == publishedAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (mockId.hashCode) +
-    (scopeLabel.hashCode) +
-    (rank.hashCode) +
-    (rankedCandidates.hashCode) +
-    (percentile.hashCode) +
-    (score.hashCode) +
-    (publishedAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (mockId.hashCode) +
+      (scopeLabel.hashCode) +
+      (rank.hashCode) +
+      (rankedCandidates.hashCode) +
+      (percentile.hashCode) +
+      (score.hashCode) +
+      (publishedAt.hashCode);
 
   @override
-  String toString() => 'StatewideRank[mockId=$mockId, scopeLabel=$scopeLabel, rank=$rank, rankedCandidates=$rankedCandidates, percentile=$percentile, score=$score, publishedAt=$publishedAt]';
+  String toString() =>
+      'StatewideRank[mockId=$mockId, scopeLabel=$scopeLabel, rank=$rank, rankedCandidates=$rankedCandidates, percentile=$percentile, score=$score, publishedAt=$publishedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'mockId'] = this.mockId;
-      json[r'scopeLabel'] = this.scopeLabel;
-      json[r'rank'] = this.rank;
-      json[r'rankedCandidates'] = this.rankedCandidates;
-      json[r'percentile'] = this.percentile;
-      json[r'score'] = this.score;
-      json[r'publishedAt'] = this.publishedAt.toUtc().toIso8601String();
+    json[r'mockId'] = this.mockId;
+    json[r'scopeLabel'] = this.scopeLabel;
+    json[r'rank'] = this.rank;
+    json[r'rankedCandidates'] = this.rankedCandidates;
+    json[r'percentile'] = this.percentile;
+    json[r'score'] = this.score;
+    json[r'publishedAt'] = this.publishedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -87,15 +90,23 @@ class StatewideRank {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StatewideRank[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StatewideRank[$key]" is missing from JSON.');
         });
-        assert(json[r'mockId'] != null, 'Required key "StatewideRank[mockId]" has a null value in JSON.');
-        assert(json[r'scopeLabel'] != null, 'Required key "StatewideRank[scopeLabel]" has a null value in JSON.');
-        assert(json[r'rank'] != null, 'Required key "StatewideRank[rank]" has a null value in JSON.');
-        assert(json[r'rankedCandidates'] != null, 'Required key "StatewideRank[rankedCandidates]" has a null value in JSON.');
-        assert(json[r'percentile'] != null, 'Required key "StatewideRank[percentile]" has a null value in JSON.');
-        assert(json[r'score'] != null, 'Required key "StatewideRank[score]" has a null value in JSON.');
-        assert(json[r'publishedAt'] != null, 'Required key "StatewideRank[publishedAt]" has a null value in JSON.');
+        assert(json[r'mockId'] != null,
+            'Required key "StatewideRank[mockId]" has a null value in JSON.');
+        assert(json[r'scopeLabel'] != null,
+            'Required key "StatewideRank[scopeLabel]" has a null value in JSON.');
+        assert(json[r'rank'] != null,
+            'Required key "StatewideRank[rank]" has a null value in JSON.');
+        assert(json[r'rankedCandidates'] != null,
+            'Required key "StatewideRank[rankedCandidates]" has a null value in JSON.');
+        assert(json[r'percentile'] != null,
+            'Required key "StatewideRank[percentile]" has a null value in JSON.');
+        assert(json[r'score'] != null,
+            'Required key "StatewideRank[score]" has a null value in JSON.');
+        assert(json[r'publishedAt'] != null,
+            'Required key "StatewideRank[publishedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -112,7 +123,10 @@ class StatewideRank {
     return null;
   }
 
-  static List<StatewideRank> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StatewideRank> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StatewideRank>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -140,13 +154,19 @@ class StatewideRank {
   }
 
   // maps a json object with a list of StatewideRank-objects as value to a dart map
-  static Map<String, List<StatewideRank>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StatewideRank>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StatewideRank>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StatewideRank.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StatewideRank.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -163,4 +183,3 @@ class StatewideRank {
     'publishedAt',
   };
 }
-

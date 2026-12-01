@@ -28,33 +28,36 @@ class ModCaseDetailReportsInner {
   bool automatic;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ModCaseDetailReportsInner &&
-    other.reason == reason &&
-    other.note == note &&
-    other.createdAt == createdAt &&
-    other.automatic == automatic;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ModCaseDetailReportsInner &&
+          other.reason == reason &&
+          other.note == note &&
+          other.createdAt == createdAt &&
+          other.automatic == automatic;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (reason.hashCode) +
-    (note == null ? 0 : note!.hashCode) +
-    (createdAt.hashCode) +
-    (automatic.hashCode);
+      // ignore: unnecessary_parenthesis
+      (reason.hashCode) +
+      (note == null ? 0 : note!.hashCode) +
+      (createdAt.hashCode) +
+      (automatic.hashCode);
 
   @override
-  String toString() => 'ModCaseDetailReportsInner[reason=$reason, note=$note, createdAt=$createdAt, automatic=$automatic]';
+  String toString() =>
+      'ModCaseDetailReportsInner[reason=$reason, note=$note, createdAt=$createdAt, automatic=$automatic]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'reason'] = this.reason;
+    json[r'reason'] = this.reason;
     if (this.note != null) {
       json[r'note'] = this.note;
     } else {
       json[r'note'] = null;
     }
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
-      json[r'automatic'] = this.automatic;
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'automatic'] = this.automatic;
     return json;
   }
 
@@ -71,11 +74,15 @@ class ModCaseDetailReportsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ModCaseDetailReportsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ModCaseDetailReportsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'reason'] != null, 'Required key "ModCaseDetailReportsInner[reason]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "ModCaseDetailReportsInner[createdAt]" has a null value in JSON.');
-        assert(json[r'automatic'] != null, 'Required key "ModCaseDetailReportsInner[automatic]" has a null value in JSON.');
+        assert(json[r'reason'] != null,
+            'Required key "ModCaseDetailReportsInner[reason]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "ModCaseDetailReportsInner[createdAt]" has a null value in JSON.');
+        assert(json[r'automatic'] != null,
+            'Required key "ModCaseDetailReportsInner[automatic]" has a null value in JSON.');
         return true;
       }());
 
@@ -89,7 +96,10 @@ class ModCaseDetailReportsInner {
     return null;
   }
 
-  static List<ModCaseDetailReportsInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ModCaseDetailReportsInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ModCaseDetailReportsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -117,13 +127,19 @@ class ModCaseDetailReportsInner {
   }
 
   // maps a json object with a list of ModCaseDetailReportsInner-objects as value to a dart map
-  static Map<String, List<ModCaseDetailReportsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ModCaseDetailReportsInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ModCaseDetailReportsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModCaseDetailReportsInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ModCaseDetailReportsInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -137,4 +153,3 @@ class ModCaseDetailReportsInner {
     'automatic',
   };
 }
-

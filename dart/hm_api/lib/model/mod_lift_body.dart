@@ -19,13 +19,13 @@ class ModLiftBody {
   String? note;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ModLiftBody &&
-    other.note == note;
+  bool operator ==(Object other) =>
+      identical(this, other) || other is ModLiftBody && other.note == note;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (note == null ? 0 : note!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (note == null ? 0 : note!.hashCode);
 
   @override
   String toString() => 'ModLiftBody[note=$note]';
@@ -53,7 +53,8 @@ class ModLiftBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ModLiftBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ModLiftBody[$key]" is missing from JSON.');
         });
         return true;
       }());
@@ -65,7 +66,10 @@ class ModLiftBody {
     return null;
   }
 
-  static List<ModLiftBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ModLiftBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ModLiftBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -93,20 +97,24 @@ class ModLiftBody {
   }
 
   // maps a json object with a list of ModLiftBody-objects as value to a dart map
-  static Map<String, List<ModLiftBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ModLiftBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ModLiftBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModLiftBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ModLiftBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
   }
 
   /// The list of required keys that must be present in a JSON.
-  static const requiredKeys = <String>{
-  };
+  static const requiredKeys = <String>{};
 }
-

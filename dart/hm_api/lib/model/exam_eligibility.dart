@@ -40,41 +40,44 @@ class ExamEligibility {
   String officialNotificationUrl;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ExamEligibility &&
-    other.examCode == examCode &&
-    other.examName == examName &&
-    other.conductingBody == conductingBody &&
-    other.eligible == eligible &&
-    other.fitRank == fitRank &&
-    _deepEquality.equals(other.reasons, reasons) &&
-    other.ageLimit == ageLimit &&
-    other.officialNotificationUrl == officialNotificationUrl;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExamEligibility &&
+          other.examCode == examCode &&
+          other.examName == examName &&
+          other.conductingBody == conductingBody &&
+          other.eligible == eligible &&
+          other.fitRank == fitRank &&
+          _deepEquality.equals(other.reasons, reasons) &&
+          other.ageLimit == ageLimit &&
+          other.officialNotificationUrl == officialNotificationUrl;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (examCode.hashCode) +
-    (examName.hashCode) +
-    (conductingBody.hashCode) +
-    (eligible.hashCode) +
-    (fitRank.hashCode) +
-    (reasons.hashCode) +
-    (ageLimit.hashCode) +
-    (officialNotificationUrl.hashCode);
+      // ignore: unnecessary_parenthesis
+      (examCode.hashCode) +
+      (examName.hashCode) +
+      (conductingBody.hashCode) +
+      (eligible.hashCode) +
+      (fitRank.hashCode) +
+      (reasons.hashCode) +
+      (ageLimit.hashCode) +
+      (officialNotificationUrl.hashCode);
 
   @override
-  String toString() => 'ExamEligibility[examCode=$examCode, examName=$examName, conductingBody=$conductingBody, eligible=$eligible, fitRank=$fitRank, reasons=$reasons, ageLimit=$ageLimit, officialNotificationUrl=$officialNotificationUrl]';
+  String toString() =>
+      'ExamEligibility[examCode=$examCode, examName=$examName, conductingBody=$conductingBody, eligible=$eligible, fitRank=$fitRank, reasons=$reasons, ageLimit=$ageLimit, officialNotificationUrl=$officialNotificationUrl]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'examCode'] = this.examCode;
-      json[r'examName'] = this.examName;
-      json[r'conductingBody'] = this.conductingBody;
-      json[r'eligible'] = this.eligible;
-      json[r'fitRank'] = this.fitRank;
-      json[r'reasons'] = this.reasons;
-      json[r'ageLimit'] = this.ageLimit;
-      json[r'officialNotificationUrl'] = this.officialNotificationUrl;
+    json[r'examCode'] = this.examCode;
+    json[r'examName'] = this.examName;
+    json[r'conductingBody'] = this.conductingBody;
+    json[r'eligible'] = this.eligible;
+    json[r'fitRank'] = this.fitRank;
+    json[r'reasons'] = this.reasons;
+    json[r'ageLimit'] = this.ageLimit;
+    json[r'officialNotificationUrl'] = this.officialNotificationUrl;
     return json;
   }
 
@@ -91,16 +94,25 @@ class ExamEligibility {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ExamEligibility[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ExamEligibility[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null, 'Required key "ExamEligibility[examCode]" has a null value in JSON.');
-        assert(json[r'examName'] != null, 'Required key "ExamEligibility[examName]" has a null value in JSON.');
-        assert(json[r'conductingBody'] != null, 'Required key "ExamEligibility[conductingBody]" has a null value in JSON.');
-        assert(json[r'eligible'] != null, 'Required key "ExamEligibility[eligible]" has a null value in JSON.');
-        assert(json[r'fitRank'] != null, 'Required key "ExamEligibility[fitRank]" has a null value in JSON.');
-        assert(json[r'reasons'] != null, 'Required key "ExamEligibility[reasons]" has a null value in JSON.');
-        assert(json[r'ageLimit'] != null, 'Required key "ExamEligibility[ageLimit]" has a null value in JSON.');
-        assert(json[r'officialNotificationUrl'] != null, 'Required key "ExamEligibility[officialNotificationUrl]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "ExamEligibility[examCode]" has a null value in JSON.');
+        assert(json[r'examName'] != null,
+            'Required key "ExamEligibility[examName]" has a null value in JSON.');
+        assert(json[r'conductingBody'] != null,
+            'Required key "ExamEligibility[conductingBody]" has a null value in JSON.');
+        assert(json[r'eligible'] != null,
+            'Required key "ExamEligibility[eligible]" has a null value in JSON.');
+        assert(json[r'fitRank'] != null,
+            'Required key "ExamEligibility[fitRank]" has a null value in JSON.');
+        assert(json[r'reasons'] != null,
+            'Required key "ExamEligibility[reasons]" has a null value in JSON.');
+        assert(json[r'ageLimit'] != null,
+            'Required key "ExamEligibility[ageLimit]" has a null value in JSON.');
+        assert(json[r'officialNotificationUrl'] != null,
+            'Required key "ExamEligibility[officialNotificationUrl]" has a null value in JSON.');
         return true;
       }());
 
@@ -112,13 +124,17 @@ class ExamEligibility {
         fitRank: mapValueOfType<int>(json, r'fitRank')!,
         reasons: EligibilityReason.listFromJson(json[r'reasons']),
         ageLimit: ExamEligibilityAgeLimit.fromJson(json[r'ageLimit'])!,
-        officialNotificationUrl: mapValueOfType<String>(json, r'officialNotificationUrl')!,
+        officialNotificationUrl:
+            mapValueOfType<String>(json, r'officialNotificationUrl')!,
       );
     }
     return null;
   }
 
-  static List<ExamEligibility> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExamEligibility> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExamEligibility>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -146,13 +162,19 @@ class ExamEligibility {
   }
 
   // maps a json object with a list of ExamEligibility-objects as value to a dart map
-  static Map<String, List<ExamEligibility>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ExamEligibility>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ExamEligibility>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExamEligibility.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ExamEligibility.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -170,4 +192,3 @@ class ExamEligibility {
     'officialNotificationUrl',
   };
 }
-

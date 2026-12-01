@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
-
 class CalendarApi {
-  CalendarApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
+  CalendarApi([ApiClient? apiClient])
+      : apiClient = apiClient ?? defaultApiClient;
 
   final ApiClient apiClient;
 
@@ -23,7 +23,9 @@ class CalendarApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> createCalendarFeedWithHttpInfo(String idempotencyKey,) async {
+  Future<Response> createCalendarFeedWithHttpInfo(
+    String idempotencyKey,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/calendar-feed';
 
@@ -37,7 +39,6 @@ class CalendarApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -55,17 +56,24 @@ class CalendarApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<CalendarFeedLink?> createCalendarFeed(String idempotencyKey,) async {
-    final response = await createCalendarFeedWithHttpInfo(idempotencyKey,);
+  Future<CalendarFeedLink?> createCalendarFeed(
+    String idempotencyKey,
+  ) async {
+    final response = await createCalendarFeedWithHttpInfo(
+      idempotencyKey,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CalendarFeedLink',) as CalendarFeedLink;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'CalendarFeedLink',
+      ) as CalendarFeedLink;
     }
     return null;
   }
@@ -85,7 +93,6 @@ class CalendarApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -107,9 +114,12 @@ class CalendarApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CalendarFeedStatus',) as CalendarFeedStatus;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'CalendarFeedStatus',
+      ) as CalendarFeedStatus;
     }
     return null;
   }
@@ -121,10 +131,11 @@ class CalendarApi {
   /// Parameters:
   ///
   /// * [String] token (required):
-  Future<Response> getCalendarFeedIcsWithHttpInfo(String token,) async {
+  Future<Response> getCalendarFeedIcsWithHttpInfo(
+    String token,
+  ) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/calendar/{token}.ics'
-      .replaceAll('{token}', token);
+    final path = r'/v1/calendar/{token}.ics'.replaceAll('{token}', token);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -134,7 +145,6 @@ class CalendarApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -152,17 +162,24 @@ class CalendarApi {
   /// Parameters:
   ///
   /// * [String] token (required):
-  Future<String?> getCalendarFeedIcs(String token,) async {
-    final response = await getCalendarFeedIcsWithHttpInfo(token,);
+  Future<String?> getCalendarFeedIcs(
+    String token,
+  ) async {
+    final response = await getCalendarFeedIcsWithHttpInfo(
+      token,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'String',) as String;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'String',
+      ) as String;
     }
     return null;
   }
@@ -174,7 +191,9 @@ class CalendarApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> revokeCalendarFeedWithHttpInfo(String idempotencyKey,) async {
+  Future<Response> revokeCalendarFeedWithHttpInfo(
+    String idempotencyKey,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/calendar-feed/revoke';
 
@@ -188,7 +207,6 @@ class CalendarApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -206,17 +224,24 @@ class CalendarApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<RoomDone?> revokeCalendarFeed(String idempotencyKey,) async {
-    final response = await revokeCalendarFeedWithHttpInfo(idempotencyKey,);
+  Future<RoomDone?> revokeCalendarFeed(
+    String idempotencyKey,
+  ) async {
+    final response = await revokeCalendarFeedWithHttpInfo(
+      idempotencyKey,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomDone',) as RoomDone;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'RoomDone',
+      ) as RoomDone;
     }
     return null;
   }

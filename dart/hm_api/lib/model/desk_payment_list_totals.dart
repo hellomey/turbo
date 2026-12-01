@@ -28,29 +28,32 @@ class DeskPaymentListTotals {
   int todayCount;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DeskPaymentListTotals &&
-    other.paidPaise == paidPaise &&
-    other.paidCount == paidCount &&
-    other.todayPaise == todayPaise &&
-    other.todayCount == todayCount;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeskPaymentListTotals &&
+          other.paidPaise == paidPaise &&
+          other.paidCount == paidCount &&
+          other.todayPaise == todayPaise &&
+          other.todayCount == todayCount;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (paidPaise.hashCode) +
-    (paidCount.hashCode) +
-    (todayPaise.hashCode) +
-    (todayCount.hashCode);
+      // ignore: unnecessary_parenthesis
+      (paidPaise.hashCode) +
+      (paidCount.hashCode) +
+      (todayPaise.hashCode) +
+      (todayCount.hashCode);
 
   @override
-  String toString() => 'DeskPaymentListTotals[paidPaise=$paidPaise, paidCount=$paidCount, todayPaise=$todayPaise, todayCount=$todayCount]';
+  String toString() =>
+      'DeskPaymentListTotals[paidPaise=$paidPaise, paidCount=$paidCount, todayPaise=$todayPaise, todayCount=$todayCount]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'paidPaise'] = this.paidPaise;
-      json[r'paidCount'] = this.paidCount;
-      json[r'todayPaise'] = this.todayPaise;
-      json[r'todayCount'] = this.todayCount;
+    json[r'paidPaise'] = this.paidPaise;
+    json[r'paidCount'] = this.paidCount;
+    json[r'todayPaise'] = this.todayPaise;
+    json[r'todayCount'] = this.todayCount;
     return json;
   }
 
@@ -67,12 +70,17 @@ class DeskPaymentListTotals {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DeskPaymentListTotals[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DeskPaymentListTotals[$key]" is missing from JSON.');
         });
-        assert(json[r'paidPaise'] != null, 'Required key "DeskPaymentListTotals[paidPaise]" has a null value in JSON.');
-        assert(json[r'paidCount'] != null, 'Required key "DeskPaymentListTotals[paidCount]" has a null value in JSON.');
-        assert(json[r'todayPaise'] != null, 'Required key "DeskPaymentListTotals[todayPaise]" has a null value in JSON.');
-        assert(json[r'todayCount'] != null, 'Required key "DeskPaymentListTotals[todayCount]" has a null value in JSON.');
+        assert(json[r'paidPaise'] != null,
+            'Required key "DeskPaymentListTotals[paidPaise]" has a null value in JSON.');
+        assert(json[r'paidCount'] != null,
+            'Required key "DeskPaymentListTotals[paidCount]" has a null value in JSON.');
+        assert(json[r'todayPaise'] != null,
+            'Required key "DeskPaymentListTotals[todayPaise]" has a null value in JSON.');
+        assert(json[r'todayCount'] != null,
+            'Required key "DeskPaymentListTotals[todayCount]" has a null value in JSON.');
         return true;
       }());
 
@@ -86,7 +94,10 @@ class DeskPaymentListTotals {
     return null;
   }
 
-  static List<DeskPaymentListTotals> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskPaymentListTotals> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskPaymentListTotals>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,13 +125,19 @@ class DeskPaymentListTotals {
   }
 
   // maps a json object with a list of DeskPaymentListTotals-objects as value to a dart map
-  static Map<String, List<DeskPaymentListTotals>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DeskPaymentListTotals>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DeskPaymentListTotals>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskPaymentListTotals.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DeskPaymentListTotals.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -134,4 +151,3 @@ class DeskPaymentListTotals {
     'todayCount',
   };
 }
-

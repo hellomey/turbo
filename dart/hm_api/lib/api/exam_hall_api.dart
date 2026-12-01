@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
-
 class ExamHallApi {
-  ExamHallApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
+  ExamHallApi([ApiClient? apiClient])
+      : apiClient = apiClient ?? defaultApiClient;
 
   final ApiClient apiClient;
 
@@ -23,10 +23,12 @@ class ExamHallApi {
   /// Parameters:
   ///
   /// * [String] attemptId (required):
-  Future<Response> getMockAttemptWithHttpInfo(String attemptId,) async {
+  Future<Response> getMockAttemptWithHttpInfo(
+    String attemptId,
+  ) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/mock-attempts/{attemptId}'
-      .replaceAll('{attemptId}', attemptId);
+    final path =
+        r'/v1/mock-attempts/{attemptId}'.replaceAll('{attemptId}', attemptId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -36,7 +38,6 @@ class ExamHallApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -54,17 +55,24 @@ class ExamHallApi {
   /// Parameters:
   ///
   /// * [String] attemptId (required):
-  Future<MockAttemptState?> getMockAttempt(String attemptId,) async {
-    final response = await getMockAttemptWithHttpInfo(attemptId,);
+  Future<MockAttemptState?> getMockAttempt(
+    String attemptId,
+  ) async {
+    final response = await getMockAttemptWithHttpInfo(
+      attemptId,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MockAttemptState',) as MockAttemptState;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'MockAttemptState',
+      ) as MockAttemptState;
     }
     return null;
   }
@@ -73,10 +81,12 @@ class ExamHallApi {
   /// Parameters:
   ///
   /// * [String] attemptId (required):
-  Future<Response> getMockReportWithHttpInfo(String attemptId,) async {
+  Future<Response> getMockReportWithHttpInfo(
+    String attemptId,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/mock-attempts/{attemptId}/report'
-      .replaceAll('{attemptId}', attemptId);
+        .replaceAll('{attemptId}', attemptId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -86,7 +96,6 @@ class ExamHallApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -102,17 +111,24 @@ class ExamHallApi {
   /// Parameters:
   ///
   /// * [String] attemptId (required):
-  Future<MockReport?> getMockReport(String attemptId,) async {
-    final response = await getMockReportWithHttpInfo(attemptId,);
+  Future<MockReport?> getMockReport(
+    String attemptId,
+  ) async {
+    final response = await getMockReportWithHttpInfo(
+      attemptId,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MockReport',) as MockReport;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'MockReport',
+      ) as MockReport;
     }
     return null;
   }
@@ -124,10 +140,12 @@ class ExamHallApi {
   /// Parameters:
   ///
   /// * [String] mockId (required):
-  Future<Response> getMyStatewideRankWithHttpInfo(String mockId,) async {
+  Future<Response> getMyStatewideRankWithHttpInfo(
+    String mockId,
+  ) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/mocks/{mockId}/statewide-rank'
-      .replaceAll('{mockId}', mockId);
+    final path =
+        r'/v1/mocks/{mockId}/statewide-rank'.replaceAll('{mockId}', mockId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -137,7 +155,6 @@ class ExamHallApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -155,17 +172,24 @@ class ExamHallApi {
   /// Parameters:
   ///
   /// * [String] mockId (required):
-  Future<StatewideRank?> getMyStatewideRank(String mockId,) async {
-    final response = await getMyStatewideRankWithHttpInfo(mockId,);
+  Future<StatewideRank?> getMyStatewideRank(
+    String mockId,
+  ) async {
+    final response = await getMyStatewideRankWithHttpInfo(
+      mockId,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StatewideRank',) as StatewideRank;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'StatewideRank',
+      ) as StatewideRank;
     }
     return null;
   }
@@ -177,7 +201,9 @@ class ExamHallApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<Response> getStateMockSundayWithHttpInfo(String examCode,) async {
+  Future<Response> getStateMockSundayWithHttpInfo(
+    String examCode,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/state-mock-sunday';
 
@@ -188,10 +214,9 @@ class ExamHallApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-      queryParams.addAll(_queryParams('', 'examCode', examCode));
+    queryParams.addAll(_queryParams('', 'examCode', examCode));
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -209,17 +234,24 @@ class ExamHallApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<StateMockInfo?> getStateMockSunday(String examCode,) async {
-    final response = await getStateMockSundayWithHttpInfo(examCode,);
+  Future<StateMockInfo?> getStateMockSunday(
+    String examCode,
+  ) async {
+    final response = await getStateMockSundayWithHttpInfo(
+      examCode,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StateMockInfo',) as StateMockInfo;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'StateMockInfo',
+      ) as StateMockInfo;
     }
     return null;
   }
@@ -228,7 +260,9 @@ class ExamHallApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<Response> listMocksWithHttpInfo(String examCode,) async {
+  Future<Response> listMocksWithHttpInfo(
+    String examCode,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/mocks';
 
@@ -239,10 +273,9 @@ class ExamHallApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-      queryParams.addAll(_queryParams('', 'examCode', examCode));
+    queryParams.addAll(_queryParams('', 'examCode', examCode));
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -258,17 +291,24 @@ class ExamHallApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<MockList?> listMocks(String examCode,) async {
-    final response = await listMocksWithHttpInfo(examCode,);
+  Future<MockList?> listMocks(
+    String examCode,
+  ) async {
+    final response = await listMocksWithHttpInfo(
+      examCode,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MockList',) as MockList;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'MockList',
+      ) as MockList;
     }
     return null;
   }
@@ -279,7 +319,10 @@ class ExamHallApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<Response> listMyMockAttemptsWithHttpInfo({ String? cursor, int? limit, }) async {
+  Future<Response> listMyMockAttemptsWithHttpInfo({
+    String? cursor,
+    int? limit,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/mock-attempts';
 
@@ -299,7 +342,6 @@ class ExamHallApi {
 
     const contentTypes = <String>[];
 
-
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -316,17 +358,26 @@ class ExamHallApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<MockAttemptPage?> listMyMockAttempts({ String? cursor, int? limit, }) async {
-    final response = await listMyMockAttemptsWithHttpInfo( cursor: cursor, limit: limit, );
+  Future<MockAttemptPage?> listMyMockAttempts({
+    String? cursor,
+    int? limit,
+  }) async {
+    final response = await listMyMockAttemptsWithHttpInfo(
+      cursor: cursor,
+      limit: limit,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MockAttemptPage',) as MockAttemptPage;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'MockAttemptPage',
+      ) as MockAttemptPage;
     }
     return null;
   }
@@ -342,10 +393,14 @@ class ExamHallApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveMockAnswersBody] saveMockAnswersBody:
-  Future<Response> saveMockAnswersWithHttpInfo(String attemptId, String idempotencyKey, { SaveMockAnswersBody? saveMockAnswersBody, }) async {
+  Future<Response> saveMockAnswersWithHttpInfo(
+    String attemptId,
+    String idempotencyKey, {
+    SaveMockAnswersBody? saveMockAnswersBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/mock-attempts/{attemptId}/answers'
-      .replaceAll('{attemptId}', attemptId);
+        .replaceAll('{attemptId}', attemptId);
 
     // ignore: prefer_final_locals
     Object? postBody = saveMockAnswersBody;
@@ -357,7 +412,6 @@ class ExamHallApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
-
 
     return apiClient.invokeAPI(
       path,
@@ -379,17 +433,28 @@ class ExamHallApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SaveMockAnswersBody] saveMockAnswersBody:
-  Future<MockAnswersSaved?> saveMockAnswers(String attemptId, String idempotencyKey, { SaveMockAnswersBody? saveMockAnswersBody, }) async {
-    final response = await saveMockAnswersWithHttpInfo(attemptId, idempotencyKey,  saveMockAnswersBody: saveMockAnswersBody, );
+  Future<MockAnswersSaved?> saveMockAnswers(
+    String attemptId,
+    String idempotencyKey, {
+    SaveMockAnswersBody? saveMockAnswersBody,
+  }) async {
+    final response = await saveMockAnswersWithHttpInfo(
+      attemptId,
+      idempotencyKey,
+      saveMockAnswersBody: saveMockAnswersBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MockAnswersSaved',) as MockAnswersSaved;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'MockAnswersSaved',
+      ) as MockAnswersSaved;
     }
     return null;
   }
@@ -405,10 +470,13 @@ class ExamHallApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StartMockBody] startMockBody:
-  Future<Response> startMockAttemptWithHttpInfo(String mockId, String idempotencyKey, { StartMockBody? startMockBody, }) async {
+  Future<Response> startMockAttemptWithHttpInfo(
+    String mockId,
+    String idempotencyKey, {
+    StartMockBody? startMockBody,
+  }) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/mocks/{mockId}/attempts'
-      .replaceAll('{mockId}', mockId);
+    final path = r'/v1/mocks/{mockId}/attempts'.replaceAll('{mockId}', mockId);
 
     // ignore: prefer_final_locals
     Object? postBody = startMockBody;
@@ -421,7 +489,6 @@ class ExamHallApi {
 
     const contentTypes = <String>['application/json'];
 
-
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -442,17 +509,28 @@ class ExamHallApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StartMockBody] startMockBody:
-  Future<MockAttemptState?> startMockAttempt(String mockId, String idempotencyKey, { StartMockBody? startMockBody, }) async {
-    final response = await startMockAttemptWithHttpInfo(mockId, idempotencyKey,  startMockBody: startMockBody, );
+  Future<MockAttemptState?> startMockAttempt(
+    String mockId,
+    String idempotencyKey, {
+    StartMockBody? startMockBody,
+  }) async {
+    final response = await startMockAttemptWithHttpInfo(
+      mockId,
+      idempotencyKey,
+      startMockBody: startMockBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MockAttemptState',) as MockAttemptState;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'MockAttemptState',
+      ) as MockAttemptState;
     }
     return null;
   }
@@ -466,10 +544,13 @@ class ExamHallApi {
   /// * [String] attemptId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> submitMockAttemptWithHttpInfo(String attemptId, String idempotencyKey,) async {
+  Future<Response> submitMockAttemptWithHttpInfo(
+    String attemptId,
+    String idempotencyKey,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/mock-attempts/{attemptId}/submit'
-      .replaceAll('{attemptId}', attemptId);
+        .replaceAll('{attemptId}', attemptId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -481,7 +562,6 @@ class ExamHallApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -501,17 +581,26 @@ class ExamHallApi {
   /// * [String] attemptId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<MockReport?> submitMockAttempt(String attemptId, String idempotencyKey,) async {
-    final response = await submitMockAttemptWithHttpInfo(attemptId, idempotencyKey,);
+  Future<MockReport?> submitMockAttempt(
+    String attemptId,
+    String idempotencyKey,
+  ) async {
+    final response = await submitMockAttemptWithHttpInfo(
+      attemptId,
+      idempotencyKey,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MockReport',) as MockReport;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'MockReport',
+      ) as MockReport;
     }
     return null;
   }

@@ -28,29 +28,32 @@ class StudioCounts {
   int verified;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StudioCounts &&
-    other.drafts == drafts &&
-    other.inReview == inReview &&
-    other.needsChanges == needsChanges &&
-    other.verified == verified;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StudioCounts &&
+          other.drafts == drafts &&
+          other.inReview == inReview &&
+          other.needsChanges == needsChanges &&
+          other.verified == verified;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (drafts.hashCode) +
-    (inReview.hashCode) +
-    (needsChanges.hashCode) +
-    (verified.hashCode);
+      // ignore: unnecessary_parenthesis
+      (drafts.hashCode) +
+      (inReview.hashCode) +
+      (needsChanges.hashCode) +
+      (verified.hashCode);
 
   @override
-  String toString() => 'StudioCounts[drafts=$drafts, inReview=$inReview, needsChanges=$needsChanges, verified=$verified]';
+  String toString() =>
+      'StudioCounts[drafts=$drafts, inReview=$inReview, needsChanges=$needsChanges, verified=$verified]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'drafts'] = this.drafts;
-      json[r'inReview'] = this.inReview;
-      json[r'needsChanges'] = this.needsChanges;
-      json[r'verified'] = this.verified;
+    json[r'drafts'] = this.drafts;
+    json[r'inReview'] = this.inReview;
+    json[r'needsChanges'] = this.needsChanges;
+    json[r'verified'] = this.verified;
     return json;
   }
 
@@ -67,12 +70,17 @@ class StudioCounts {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StudioCounts[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StudioCounts[$key]" is missing from JSON.');
         });
-        assert(json[r'drafts'] != null, 'Required key "StudioCounts[drafts]" has a null value in JSON.');
-        assert(json[r'inReview'] != null, 'Required key "StudioCounts[inReview]" has a null value in JSON.');
-        assert(json[r'needsChanges'] != null, 'Required key "StudioCounts[needsChanges]" has a null value in JSON.');
-        assert(json[r'verified'] != null, 'Required key "StudioCounts[verified]" has a null value in JSON.');
+        assert(json[r'drafts'] != null,
+            'Required key "StudioCounts[drafts]" has a null value in JSON.');
+        assert(json[r'inReview'] != null,
+            'Required key "StudioCounts[inReview]" has a null value in JSON.');
+        assert(json[r'needsChanges'] != null,
+            'Required key "StudioCounts[needsChanges]" has a null value in JSON.');
+        assert(json[r'verified'] != null,
+            'Required key "StudioCounts[verified]" has a null value in JSON.');
         return true;
       }());
 
@@ -86,7 +94,10 @@ class StudioCounts {
     return null;
   }
 
-  static List<StudioCounts> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StudioCounts> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StudioCounts>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,13 +125,19 @@ class StudioCounts {
   }
 
   // maps a json object with a list of StudioCounts-objects as value to a dart map
-  static Map<String, List<StudioCounts>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StudioCounts>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StudioCounts>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StudioCounts.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StudioCounts.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -134,4 +151,3 @@ class StudioCounts {
     'verified',
   };
 }
-

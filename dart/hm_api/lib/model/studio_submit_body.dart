@@ -22,23 +22,22 @@ class StudioSubmitBody {
   String id;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StudioSubmitBody &&
-    other.kind == kind &&
-    other.id == id;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StudioSubmitBody && other.kind == kind && other.id == id;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (kind.hashCode) +
-    (id.hashCode);
+      // ignore: unnecessary_parenthesis
+      (kind.hashCode) + (id.hashCode);
 
   @override
   String toString() => 'StudioSubmitBody[kind=$kind, id=$id]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'kind'] = this.kind;
-      json[r'id'] = this.id;
+    json[r'kind'] = this.kind;
+    json[r'id'] = this.id;
     return json;
   }
 
@@ -55,10 +54,13 @@ class StudioSubmitBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StudioSubmitBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StudioSubmitBody[$key]" is missing from JSON.');
         });
-        assert(json[r'kind'] != null, 'Required key "StudioSubmitBody[kind]" has a null value in JSON.');
-        assert(json[r'id'] != null, 'Required key "StudioSubmitBody[id]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "StudioSubmitBody[kind]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "StudioSubmitBody[id]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +72,10 @@ class StudioSubmitBody {
     return null;
   }
 
-  static List<StudioSubmitBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StudioSubmitBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StudioSubmitBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +103,19 @@ class StudioSubmitBody {
   }
 
   // maps a json object with a list of StudioSubmitBody-objects as value to a dart map
-  static Map<String, List<StudioSubmitBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StudioSubmitBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StudioSubmitBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StudioSubmitBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StudioSubmitBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +127,3 @@ class StudioSubmitBody {
     'id',
   };
 }
-
