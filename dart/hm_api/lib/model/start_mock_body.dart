@@ -13,10 +13,16 @@ part of openapi.api;
 class StartMockBody {
   /// Returns a new [StartMockBody] instance.
   StartMockBody({
-    required this.mode,
+    this.mode,
   });
 
-  MockMode mode;
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  MockMode? mode;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is StartMockBody &&
@@ -25,14 +31,18 @@ class StartMockBody {
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (mode.hashCode);
+    (mode == null ? 0 : mode!.hashCode);
 
   @override
   String toString() => 'StartMockBody[mode=$mode]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
+    if (this.mode != null) {
       json[r'mode'] = this.mode;
+    } else {
+      json[r'mode'] = null;
+    }
     return json;
   }
 
@@ -51,12 +61,11 @@ class StartMockBody {
         requiredKeys.forEach((key) {
           assert(json.containsKey(key), 'Required key "StartMockBody[$key]" is missing from JSON.');
         });
-        assert(json[r'mode'] != null, 'Required key "StartMockBody[mode]" has a null value in JSON.');
         return true;
       }());
 
       return StartMockBody(
-        mode: MockMode.fromJson(json[r'mode'])!,
+        mode: MockMode.fromJson(json[r'mode']),
       );
     }
     return null;
@@ -104,7 +113,6 @@ class StartMockBody {
 
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
-    'mode',
   };
 }
 

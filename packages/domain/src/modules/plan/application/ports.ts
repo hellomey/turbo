@@ -85,6 +85,8 @@ export interface PlanPorts {
   topicsForExam(examCode: string): Promise<PlanTopic[]>;
   /** mastery: which of these topics are already Lit. */
   litTopicIds(userId: string, topicIds: string[]): Promise<Set<string>>;
+  /** mastery: of these topics, the ones the learner may open now (linear path). Optional: absent = all open. */
+  openTopicIds?(userId: string, topicIds: string[]): Promise<Set<string>>;
   /** mastery: Career Ladder rank (for Today). */
   rank(userId: string): Promise<z.infer<typeof Rank>>;
   /** mastery: relight queue size. */

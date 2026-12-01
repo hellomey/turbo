@@ -110,6 +110,8 @@ interface World {
   targets: { examCode: string; isMain: boolean; attemptCycleId: string | null; examDate: string | null }[];
   topics: Record<string, { topicId: string; name: string; priority: number }[]>;
   lit: Set<string>;
+  /** Topics the learning path still keeps closed (R22). */
+  locked?: Set<string>;
 }
 
 function ports(w: World): PlanPorts {
@@ -119,6 +121,7 @@ function ports(w: World): PlanPorts {
     litTopicIds: async (_u, ids) => new Set(ids.filter((id) => w.lit.has(id))),
     rank: async () => ({ step: 1, title: "Aspirant", xp: 0, nextStepXp: 100 }) as never,
     relight: async () => ({ count: 2, minutes: 10 }),
+    openTopicIds: async (_u, ids) => new Set(ids.filter((id) => !w.locked?.has(id))),
   };
 }
 
@@ -379,8 +382,9 @@ describe("plan use cases (FakeClock)", () => {
     expect((await api.days(USER, "2026-11-02", "2027-01-02")).days).toHaveLength(62);
   });
 
-  it("Today without a plan: hasPlan false, rank + relight + pocket sessions", async () => {
-    const { api, clock } = setup();
+  it("Today without a plan and without an exam: hasPlan false, rank + relight + pocket sessions", async () => {
+    const { api, clock, w } = setup();
+    w.targets = [];
     const t = await api.today(USER);
     expect(t).toMatchObject({ hasPlan: false, todayCard: null, stretch: "normal", welcomeBack: null, day: "2026-11-02", pocketSessions: [5, 10, 15] });
     expect(t.relight).toEqual({ count: 2, minutes: 10 });
@@ -670,5 +674,51 @@ describe("exams.planTargets + attemptCycles check (R2, FakeClock)", () => {
     await expect(bare.setMyExams("u", { mainExamCode: "g4", attemptCycles: { g4: C1 } })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     await bare.setMyExams("u", { mainExamCode: "g4" });
     expect(await bare.planTargets("u")).toEqual([{ examCode: "g4", isMain: true, attemptCycleId: null, examDate: null }]);
+  });
+});
+
+// R22 bug 2: "my plan works but not for another user". A new account has never run plan setup.
+describe("plan for any account (R22)", () => {
+  it("a brand-new user with an exam but no saved plan gets a default plan and one next action", async () => {
+    const { api, f } = setup();
+    expect(f.plans.has(USER)).toBe(false);
+    const t = await api.today(USER);
+    expect(t.hasPlan).toBe(true);
+    expect(t.todayCard).not.toBeNull();
+    expect(f.plans.get(USER)).toMatchObject({ weekdayMinutes: 60, weekendMinutes: 120 });
+    expect((await api.get(USER)).exams[0]?.examCode).toBe("g4");
+  });
+
+  it("GET plan for a new user with an exam creates the default instead of PLAN_NOT_FOUND", async () => {
+    const { api } = setup();
+    expect((await api.get(USER)).weekdayMinutes).toBe(60);
+  });
+
+  it("a user who changes the main exam gets today's card from the new exam", async () => {
+    const { api, w } = setup();
+    await api.put(USER, { weekdayMinutes: 60, weekendMinutes: 60 });
+    expect((await api.today(USER)).todayCard?.examCode).toBe("g4");
+    w.targets = [{ examCode: "g2", isMain: true, attemptCycleId: null, examDate: null }];
+    const t = await api.today(USER);
+    expect(t.todayCard?.examCode).toBe("g2");
+    expect((await api.get(USER)).exams.map((e) => e.examCode)).toEqual(["g2"]);
+  });
+
+  it("an exam with no lamps yet still gives a plan (no crash, no empty screen state)", async () => {
+    const { api, w } = setup();
+    w.topics = { g4: [] };
+    const t = await api.today(USER);
+    expect(t.hasPlan).toBe(true);
+  });
+
+  it("the Today card skips a topic the learning path still keeps closed", async () => {
+    const { api, w, f } = setup();
+    await api.put(USER, { weekdayMinutes: 60, weekendMinutes: 60 });
+    const first = (await api.today(USER)).todayCard;
+    expect(first?.topicId).toBe("g4-000");
+    w.locked = new Set(["g4-000"]);
+    const t = await api.today(USER);
+    expect(t.todayCard?.topicId).not.toBe("g4-000");
+    expect(f.items.some((i) => i.topicId === "g4-000" && i.status === "pending")).toBe(true); // nothing is deleted
   });
 });

@@ -33,6 +33,8 @@ export const QuestionSource = z
     pyq: z
       .object({ examCode: ExamCode, paperCode: z.string().nullable(), year: z.number().int(), questionNumber: z.number().int().nullable() })
       .nullable(),
+    /** True when no staff reviewer has verified this question yet. The app labels it "Practice set, not official". */
+    unverified: z.boolean().optional(),
   })
   .openapi("QuestionSource");
 

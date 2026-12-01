@@ -280,16 +280,42 @@ void main() {
       expect(await f.outbox.pendingCount(), 0);
     });
 
-    test('lesson complete is queued and nudges the sync', () async {
+    test('lesson complete reaches the server before it returns', () async {
       final f = StudyFakes();
       final r = f.harness().container.read(studyRecorderProvider);
-      await r.lessonComplete('t-1');
+      final out = await r.lessonComplete('t-1');
+      expect(out, isA<Graded<void>>());
+      expect(f.repo.calls, ['completeLesson:t-1']);
+      expect(await f.outbox.pendingCount(), 0);
+    });
+
+    test('lesson complete offline is queued and nudges the sync', () async {
+      final f = StudyFakes()..repo.lessonError = _network;
+      final r = f.harness().container.read(studyRecorderProvider);
+      final out = await r.lessonComplete('t-1');
+      expect(out, isA<SavedOffline<void>>());
       expect(
         (await f.outboxStore.pending(limit: 5)).single.kind,
         'lesson_complete',
       );
       expect(f.nudges, 1);
     });
+
+    test(
+      'lesson complete on a locked topic is refused and not queued',
+      () async {
+        final f = StudyFakes()
+          ..repo.lessonError = const HmApiException(
+            'TOPIC_LOCKED',
+            'This topic opens after you light the topic before it.',
+            statusCode: 409,
+          );
+        final r = f.harness().container.read(studyRecorderProvider);
+        final out = await r.lessonComplete('t-1');
+        expect((out as NotSaved<void>).message, contains('opens after'));
+        expect(await f.outbox.pendingCount(), 0);
+      },
+    );
   });
 
   group('screens', () {
@@ -373,6 +399,29 @@ void main() {
       );
     });
 
+    testWidgets('a locked topic says why and never asks for the check', (
+      tester,
+    ) async {
+      final f = StudyFakes()
+        ..repo.lessonError = const HmApiException(
+          'TOPIC_LOCKED',
+          'This topic opens after you light the topic before it.',
+          statusCode: 409,
+        );
+      await tester.pumpWidget(
+        f.harness().app(
+          const CheckScreen(
+            request: (topicId: 't-1', kind: CheckKind.lit, lessonStep: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('lesson-finished')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('opens after you light'), findsOneWidget);
+      expect(f.repo.calls, ['completeLesson:t-1']);
+    });
+
     testWidgets('lesson step, then the 3-question Lit check', (tester) async {
       final f = StudyFakes();
       await tester.pumpWidget(
@@ -385,7 +434,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('lesson-finished')));
       await tester.pumpAndSettle();
-      expect(f.nudges, 1);
+      // The step is saved on the server first, then the Lit check is requested (the tester bug).
+      expect(f.repo.calls.take(2), ['completeLesson:t-1', 'startCheck:lit']);
+      expect(
+        find.text('Answer 3 questions. Get 2 right to light this lamp.'),
+        findsOneWidget,
+      );
       expect(
         find.text('Answer 3 questions. Get 2 right to light this lamp.'),
         findsOneWidget,
@@ -606,6 +660,55 @@ void main() {
         {'a': NextCheck.recall, 'b': NextCheck.none},
       );
     });
+
+    test(
+      'learning-path JSON keeps only locked topics and the continue target',
+      () {
+        final v = learningPathFromJson({
+          'items': [
+            {'topicId': 'a', 'blockedBy': null},
+            {
+              'topicId': 'b',
+              'blockedBy': {'topicId': 'a', 'name': 'Preamble'},
+            },
+          ],
+          'continueTopicId': 'a',
+        });
+        expect(v.blockedBy.keys, ['b']);
+        expect(v.blockedBy['b']!.name, 'Preamble');
+        expect(v.continueTopicId, 'a');
+      },
+    );
+
+    testWidgets(
+      'a locked lamp opens a sheet that names the topic to finish first',
+      (tester) async {
+        final f = StudyFakes()
+          ..repo.path = const LearningPathView(
+            blockedBy: {'t-1': (id: 't-0', name: 'Preamble')},
+            continueTopicId: 't-0',
+          );
+        final h = Harness(study: LitStudyRepository(), extra: f.overrides);
+        final started = <(String, CheckKind)>[];
+        await tester.pumpWidget(
+          h.app(
+            Scaffold(
+              body: StudyMapTab(
+                onOpenTopic: (_) {},
+                onStartCheck: (t, k) => started.add((t.id, k)),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('lamp-t-1')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('lamp-locked-sheet')), findsOneWidget);
+        expect(find.textContaining('Light "Preamble" first'), findsOneWidget);
+        expect(find.byKey(const Key('lamp-action-recall')), findsNothing);
+        expect(started, isEmpty);
+      },
+    );
 
     Future<List<(String, CheckKind)>> openSheet(
       WidgetTester tester, {

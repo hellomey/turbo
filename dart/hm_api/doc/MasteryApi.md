@@ -10,6 +10,7 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**completeLesson**](MasteryApi.md#completelesson) | **POST** /v1/topics/{topicId}/lesson-complete | I finished the lesson or the mapped textbook pages. Opens the 3-question Lit check.
+[**getMyLearningPath**](MasteryApi.md#getmylearningpath) | **GET** /v1/me/learning-path | The exam's topics in learning order with lock state and a continue-where-you-left-off target.
 [**getMyMastery**](MasteryApi.md#getmymastery) | **GET** /v1/me/mastery | Rank (from lamps only), XP and ring counts across my exams.
 [**getRelightQueue**](MasteryApi.md#getrelightqueue) | **GET** /v1/me/relight-queue | Dimming lamps I can open, oldest first, with minutes (\"Relight 4 · 8 min\").
 [**listMyTopicStates**](MasteryApi.md#listmytopicstates) | **GET** /v1/me/topic-states | Authoritative lamp states for one exam's map; `since` for incremental Drift sync.
@@ -65,6 +66,53 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getMyLearningPath**
+> LearningPath getMyLearningPath(examCode)
+
+The exam's topics in learning order with lock state and a continue-where-you-left-off target.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = MasteryApi();
+final examCode = examCode_example; // String | 
+
+try {
+    final result = api_instance.getMyLearningPath(examCode);
+    print(result);
+} catch (e) {
+    print('Exception when calling MasteryApi->getMyLearningPath: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **examCode** | **String**|  | 
+
+### Return type
+
+[**LearningPath**](LearningPath.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

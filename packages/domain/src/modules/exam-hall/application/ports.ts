@@ -1,4 +1,4 @@
-import type { z, MockAttemptListItem, MockAttemptState, MockReport, MockSummary, StatewideRank, StateMockInfo, MockList, MockAnswersSaved } from "@heymey/contracts";
+import type { z, MockAttemptListItem, MockAttemptState, MockReport, MockSummary, StatewideRank, StateMockInfo, MockList, MockAnswersSaved, MockBrief } from "@heymey/contracts";
 import type { Clock } from "../../../shared/clock.js";
 import type { SettingsPort } from "../../../shared/settings.js";
 import type { EventPublisher } from "../../../shared/ports.js";
@@ -10,6 +10,7 @@ import type { AttemptMode, AttemptRecord, AttemptScore, AttemptStatus, MockKind,
 /** Contract DTOs (one contract, §34.4). */
 export type MockSummaryDto = z.infer<typeof MockSummary>;
 export type MockListDto = z.infer<typeof MockList>;
+export type MockBriefDto = z.infer<typeof MockBrief>;
 export type MockAttemptStateDto = z.infer<typeof MockAttemptState>;
 export type MockAnswersSavedDto = z.infer<typeof MockAnswersSaved>;
 export type MockReportDto = z.infer<typeof MockReport>;

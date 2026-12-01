@@ -140,18 +140,32 @@ class StudyRecorder {
     }
   }
 
-  /// "I've finished this lesson" (§5.1): queued, then sent at once when online so the Lit check can open.
-  Future<void> lessonComplete(String topicId) async {
+  /// "I've finished this lesson" (§5.1). The Lit check opens only once the server has the lesson step, so it is
+  /// sent first and the caller waits for the answer ([Graded]). With no network it is queued instead
+  /// ([SavedOffline], sent when the phone is online); a server refusal such as TOPIC_LOCKED is [NotSaved] and not queued.
+  Future<SaveOutcome<void>> lessonComplete(String topicId) async {
+    final id = _newId();
     await _outbox.record(
       LessonCompleteAction(topicId: topicId, via: LessonVia.lesson),
-      clientActionId: _newId(),
+      clientActionId: id,
     );
-    _changed();
     try {
-      await _nudge();
-    } on Object {
-      // The outbox keeps it; the sync triggers retry (§39).
+      await _repo.completeLesson(topicId, idempotencyKey: id);
+      await _outbox.markHandled(id);
+      return const Graded<void>(null);
+    } on HmApiException catch (e) {
+      if (!_refused(e)) {
+        try {
+          await _nudge();
+        } on Object {
+          // The outbox keeps it; the sync triggers retry (§39).
+        }
+        return const SavedOffline<void>();
+      }
+      await _outbox.markHandled(id);
+      return NotSaved<void>(e.message);
+    } finally {
+      _changed();
     }
-    _changed();
   }
 }

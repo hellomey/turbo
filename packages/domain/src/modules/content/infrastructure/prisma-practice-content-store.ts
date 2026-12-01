@@ -16,7 +16,7 @@ type QRow = Prisma.QuestionGetPayload<object>;
 type VRow = Prisma.QuestionVersionGetPayload<object>;
 
 function toWithKey(q: QRow, v: VRow, src: { citation: string; url: string | null } | null): QuestionWithKey {
-  const source = sourceOf(src, { examCode: q.pyqExamCode, paperCode: q.pyqPaperCode, year: q.pyqYear, number: q.pyqNumber });
+  const source = sourceOf(src, { examCode: q.pyqExamCode, paperCode: q.pyqPaperCode, year: q.pyqYear, number: q.pyqNumber }, v.reviewedBy);
   return {
     question: {
       id: q.id,
@@ -83,7 +83,7 @@ export class PrismaPracticeContentStore implements PracticeContentStore {
   async pyqYears(examCode: string): Promise<{ year: number; count: number }[]> {
     const rows = await this.prisma.question.groupBy({
       by: ["pyqYear"],
-      where: { pyqExamCode: examCode, pyqYear: { not: null }, status: "published" },
+      where: { pyqExamCode: examCode, pyqYear: { not: null }, status: "published", versions: { some: { status: "published" } } },
       _count: { _all: true },
       orderBy: { pyqYear: "desc" },
     });
@@ -111,7 +111,7 @@ export class PrismaPracticeContentStore implements PracticeContentStore {
   async pyqTopicCounts(examCode: string): Promise<{ topicId: string; count: number }[]> {
     const rows = await this.prisma.question.groupBy({
       by: ["topicId"],
-      where: { pyqExamCode: examCode, pyqYear: { not: null }, status: "published" },
+      where: { pyqExamCode: examCode, pyqYear: { not: null }, status: "published", versions: { some: { status: "published" } } },
       _count: { _all: true },
     });
     return rows.map((r) => ({ topicId: r.topicId, count: r._count._all }));

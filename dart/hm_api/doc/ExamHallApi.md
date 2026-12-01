@@ -10,6 +10,7 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**getMockAttempt**](ExamHallApi.md#getmockattempt) | **GET** /v1/mock-attempts/{attemptId} | Resume exactly where I left off, with server remaining time (§19.8 Q76).
+[**getMockBrief**](ExamHallApi.md#getmockbrief) | **GET** /v1/mocks/{mockId}/brief | Rules, sections and timing before Start. No questions and no attempt row: light and cacheable for a few minutes.
 [**getMockReport**](ExamHallApi.md#getmockreport) | **GET** /v1/mock-attempts/{attemptId}/report | 
 [**getMyStatewideRank**](ExamHallApi.md#getmystatewiderank) | **GET** /v1/mocks/{mockId}/statewide-rank | My statewide rank. Only live, online, on-time attempts are ranked (§18, §39).
 [**getStateMockSunday**](ExamHallApi.md#getstatemocksunday) | **GET** /v1/state-mock-sunday | The next State Mock Sunday for an exam (1st and 3rd Sunday, IST).
@@ -55,6 +56,53 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**MockAttemptState**](MockAttemptState.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getMockBrief**
+> MockBrief getMockBrief(mockId)
+
+Rules, sections and timing before Start. No questions and no attempt row: light and cacheable for a few minutes.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ExamHallApi();
+final mockId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.getMockBrief(mockId);
+    print(result);
+} catch (e) {
+    print('Exception when calling ExamHallApi->getMockBrief: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **mockId** | **String**|  | 
+
+### Return type
+
+[**MockBrief**](MockBrief.md)
 
 ### Authorization
 

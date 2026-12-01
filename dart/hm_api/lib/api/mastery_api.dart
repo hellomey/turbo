@@ -79,6 +79,60 @@ class MasteryApi {
     return null;
   }
 
+  /// The exam's topics in learning order with lock state and a continue-where-you-left-off target.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] examCode (required):
+  Future<Response> getMyLearningPathWithHttpInfo(String examCode,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/learning-path';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+      queryParams.addAll(_queryParams('', 'examCode', examCode));
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// The exam's topics in learning order with lock state and a continue-where-you-left-off target.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] examCode (required):
+  Future<LearningPath?> getMyLearningPath(String examCode,) async {
+    final response = await getMyLearningPathWithHttpInfo(examCode,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'LearningPath',) as LearningPath;
+    
+    }
+    return null;
+  }
+
   /// Rank (from lamps only), XP and ring counts across my exams.
   ///
   /// Note: This method returns the HTTP [Response].

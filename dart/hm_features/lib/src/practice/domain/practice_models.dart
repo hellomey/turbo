@@ -20,6 +20,7 @@ class SourceView {
     this.pyqExamCode,
     this.pyqYear,
     this.pyqNumber,
+    this.unverified = false,
   });
 
   final String citation;
@@ -28,16 +29,22 @@ class SourceView {
   final int? pyqYear;
   final int? pyqNumber;
 
+  /// No staff reviewer has verified this question yet (CLAUDE.md section 6).
+  final bool unverified;
+
   bool get isPyq => pyqYear != null;
 
   /// "TNPSC-GROUP-4 2024, Q 57" for previous-year questions, else the citation.
   String get line {
     final year = pyqYear;
-    if (year == null) return citation;
-    final exam = (pyqExamCode ?? '').toUpperCase();
-    final number = pyqNumber == null ? '' : ', Q $pyqNumber';
-    return '$exam $year$number'.trim();
+    final base = year == null
+        ? citation
+        : '${(pyqExamCode ?? '').toUpperCase()} $year${pyqNumber == null ? '' : ', Q $pyqNumber'}'
+              .trim();
+    return unverified ? '$base · $unverifiedLabel' : base;
   }
+
+  static const unverifiedLabel = 'Practice set, not official';
 }
 
 @immutable

@@ -2,6 +2,9 @@
 export const PLAN_CONFIG = {
   version: "2026-10-22.1",
   starterPathDays: 7,
+  /** Plan made on demand for an account that never ran plan setup (R22). Provisional, the learner can change it. */
+  defaultWeekdayMinutes: 60,
+  defaultWeekendMinutes: 120,
   pocketMinutes: [5, 10, 15] as const,
   /** Q19: rebalance after this many missed plan days (days with items and none done). */
   rebalanceAfterMissedDays: 2,

@@ -245,6 +245,9 @@ doc/LampRing.md
 doc/LeaderboardEntry.md
 doc/LeaderboardOptIn.md
 doc/LeaderboardOptInBody.md
+doc/LearningPath.md
+doc/LearningPathItem.md
+doc/LearningPathItemBlockedBy.md
 doc/LeaveInstituteResult.md
 doc/Lesson.md
 doc/LessonCompleteBody.md
@@ -267,6 +270,8 @@ doc/MockAnswersSaved.md
 doc/MockAttemptListItem.md
 doc/MockAttemptPage.md
 doc/MockAttemptState.md
+doc/MockBrief.md
+doc/MockBriefSectionsInner.md
 doc/MockKind.md
 doc/MockList.md
 doc/MockMode.md
@@ -861,6 +866,9 @@ lib/model/lamp_ring.dart
 lib/model/leaderboard_entry.dart
 lib/model/leaderboard_opt_in.dart
 lib/model/leaderboard_opt_in_body.dart
+lib/model/learning_path.dart
+lib/model/learning_path_item.dart
+lib/model/learning_path_item_blocked_by.dart
 lib/model/leave_institute_result.dart
 lib/model/lesson.dart
 lib/model/lesson_complete_body.dart
@@ -882,6 +890,8 @@ lib/model/mock_answers_saved.dart
 lib/model/mock_attempt_list_item.dart
 lib/model/mock_attempt_page.dart
 lib/model/mock_attempt_state.dart
+lib/model/mock_brief.dart
+lib/model/mock_brief_sections_inner.dart
 lib/model/mock_kind.dart
 lib/model/mock_list.dart
 lib/model/mock_mode.dart
@@ -1434,6 +1444,9 @@ test/lamp_ring_test.dart
 test/leaderboard_entry_test.dart
 test/leaderboard_opt_in_body_test.dart
 test/leaderboard_opt_in_test.dart
+test/learning_path_item_blocked_by_test.dart
+test/learning_path_item_test.dart
+test/learning_path_test.dart
 test/leave_institute_result_test.dart
 test/lesson_complete_body_test.dart
 test/lesson_draft_test.dart
@@ -1456,6 +1469,8 @@ test/mock_answers_saved_test.dart
 test/mock_attempt_list_item_test.dart
 test/mock_attempt_page_test.dart
 test/mock_attempt_state_test.dart
+test/mock_brief_sections_inner_test.dart
+test/mock_brief_test.dart
 test/mock_kind_test.dart
 test/mock_list_test.dart
 test/mock_mode_test.dart
