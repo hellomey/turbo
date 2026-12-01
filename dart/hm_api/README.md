@@ -107,6 +107,7 @@ Class | Method | HTTP request | Description
 *CalendarApi* | [**revokeCalendarFeed**](doc//CalendarApi.md#revokecalendarfeed) | **POST** /v1/me/calendar-feed/revoke | Turn off my calendar link. Calendars subscribed to it stop updating.
 *ContentApi* | [**bulkDeskPapers**](doc//ContentApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
 *ContentApi* | [**bulkDeskQuestions**](doc//ContentApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
+*ContentApi* | [**confirmDeskPaperQuestionTopic**](doc//ContentApi.md#confirmdeskpaperquestiontopic) | **POST** /v1/desk/paper-questions/{id}/topic | Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.
 *ContentApi* | [**decideDeskPaperQuestion**](doc//ContentApi.md#decidedeskpaperquestion) | **POST** /v1/desk/paper-questions/{id}/decision | Approve or reject a pending question. Only approved questions reach learners. Audited.
 *ContentApi* | [**deskPapers**](doc//ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
@@ -117,6 +118,7 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**lessonForReview**](doc//ContentApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
 *ContentApi* | [**listContentPacks**](doc//ContentApi.md#listcontentpacks) | **GET** /v1/content/packs | Offline packs for an exam with SHA-256 checksums (§39). Free users: free packs only.
 *ContentApi* | [**listDeskPaperQuestions**](doc//ContentApi.md#listdeskpaperquestions) | **GET** /v1/desk/paper-questions | Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
+*ContentApi* | [**listDeskPaperSources**](doc//ContentApi.md#listdeskpapersources) | **GET** /v1/desk/paper-sources | Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.
 *ContentApi* | [**listDeskQuestions**](doc//ContentApi.md#listdeskquestions) | **GET** /v1/desk/questions | Every question in the bank with filters (track, subject, topic, status, difficulty, language, source, year, picture, text) and paging. Content editors see their own. Roles CREATOR, REVIEWER, OPS, ADMIN.
 *ContentApi* | [**listPaperQuestions**](doc//ContentApi.md#listpaperquestions) | **GET** /v1/papers/questions | Approved questions read from official papers for an exam. Pictures appear only when the setting papers.publish_figures is on.
 *ContentApi* | [**listPapers**](doc//ContentApi.md#listpapers) | **GET** /v1/papers | Previous year question papers and answer keys from tnpsc.gov.in, newest year first. Published papers only.
@@ -127,7 +129,9 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**reviewQueue**](doc//ContentApi.md#reviewqueue) | **GET** /v1/desk/review/queue | Questions and lessons waiting for review, oldest first. Role REVIEWER or ADMIN.
 *ContentApi* | [**reviewReports**](doc//ContentApi.md#reviewreports) | **GET** /v1/desk/review/reports | Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.
 *ContentApi* | [**reviewSummary**](doc//ContentApi.md#reviewsummary) | **GET** /v1/desk/review/summary | Review Desk counts. Role REVIEWER or ADMIN.
+*ContentApi* | [**runDeskPaperSource**](doc//ContentApi.md#rundeskpapersource) | **POST** /v1/desk/paper-sources/{id}/run | Queue a crawl of one source now. Role OPS or ADMIN. Audited. Refused for a disabled source.
 *ContentApi* | [**runPapersService**](doc//ContentApi.md#runpapersservice) | **POST** /v1/desk/papers/run | Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
+*ContentApi* | [**setDeskPaperSourceEnabled**](doc//ContentApi.md#setdeskpapersourceenabled) | **POST** /v1/desk/paper-sources/{id}/enabled | Turn a source on or off. Role OPS or ADMIN. Audited.
 *ContentApi* | [**setPaperStatus**](doc//ContentApi.md#setpaperstatus) | **POST** /v1/desk/papers/{paperId}/status | Publish or hide a paper. Role OPS or ADMIN. Audited.
 *ContentApi* | [**setReportStatus**](doc//ContentApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
 *ContentApi* | [**signDeskMediaUpload**](doc//ContentApi.md#signdeskmediaupload) | **POST** /v1/desk/media/sign | A short-lived signed Cloudinary upload for a question or option picture (compressed to WebP, longest side 1280). The API secret never leaves the server. Roles CREATOR, REVIEWER, OPS, ADMIN.
@@ -150,6 +154,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**bulkDeskPapers**](doc//DeskApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
 *DeskApi* | [**bulkDeskQuestions**](doc//DeskApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
 *DeskApi* | [**cancelDeskSeatPlan**](doc//DeskApi.md#canceldeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel | Role ADMIN. Cancel a seat plan: its seats are removed and their Pro from the seat is revoked. Audited.
+*DeskApi* | [**confirmDeskPaperQuestionTopic**](doc//DeskApi.md#confirmdeskpaperquestiontopic) | **POST** /v1/desk/paper-questions/{id}/topic | Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.
 *DeskApi* | [**cosmeticArtworkTicket**](doc//DeskApi.md#cosmeticartworkticket) | **POST** /v1/desk/cosmetics/artwork-ticket | A short-lived signed upload for one artwork image on Cloudinary. 503 ARTWORK_UPLOADS_DISABLED when uploads are not set up. Role OPS or ADMIN.
 *DeskApi* | [**createAlertDraft**](doc//DeskApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
 *DeskApi* | [**createDeskBatch**](doc//DeskApi.md#createdeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches | Create a batch with its first invite code. ADMIN, or an INSTITUTION_ADMIN of this institution. Audited.
@@ -196,6 +201,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**listDeskInstitutions**](doc//DeskApi.md#listdeskinstitutions) | **GET** /v1/desk/institutions | ADMIN: every institution. INSTITUTION_ADMIN: only the institutions they administer.
 *DeskApi* | [**listDeskNotifications**](doc//DeskApi.md#listdesknotifications) | **GET** /v1/desk/notifications | The signed-in staff member's notices (queues their roles can work) with read state, filters and paging.
 *DeskApi* | [**listDeskPaperQuestions**](doc//DeskApi.md#listdeskpaperquestions) | **GET** /v1/desk/paper-questions | Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
+*DeskApi* | [**listDeskPaperSources**](doc//DeskApi.md#listdeskpapersources) | **GET** /v1/desk/paper-sources | Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.
 *DeskApi* | [**listDeskPayments**](doc//DeskApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
 *DeskApi* | [**listDeskProducts**](doc//DeskApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
 *DeskApi* | [**listDeskQuestions**](doc//DeskApi.md#listdeskquestions) | **GET** /v1/desk/questions | Every question in the bank with filters (track, subject, topic, status, difficulty, language, source, year, picture, text) and paging. Content editors see their own. Roles CREATOR, REVIEWER, OPS, ADMIN.
@@ -240,6 +246,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**revokeDeskInstitutionInvite**](doc//DeskApi.md#revokedeskinstitutioninvite) | **POST** /v1/desk/institutions/{institutionId}/invites/{inviteId}/revoke | Cancel an invitation; its link stops working. Audited.
 *DeskApi* | [**revokeStaffRole**](doc//DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
 *DeskApi* | [**rotateDeskBatchInvite**](doc//DeskApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
+*DeskApi* | [**runDeskPaperSource**](doc//DeskApi.md#rundeskpapersource) | **POST** /v1/desk/paper-sources/{id}/run | Queue a crawl of one source now. Role OPS or ADMIN. Audited. Refused for a disabled source.
 *DeskApi* | [**runPapersService**](doc//DeskApi.md#runpapersservice) | **POST** /v1/desk/papers/run | Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
 *DeskApi* | [**saveCosmetic**](doc//DeskApi.md#savecosmetic) | **POST** /v1/desk/cosmetics | Add or edit one item, including its unlock rule, price and artwork. Disable an item with active=false. Role OPS or ADMIN. Audited.
 *DeskApi* | [**saveDistractingApp**](doc//DeskApi.md#savedistractingapp) | **POST** /v1/desk/ops/distracting-apps | Add or edit one entry. Essential apps (phone, messages, maps, banking, HeyMey) are refused. Role OPS or ADMIN. Audited.
@@ -248,6 +255,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**savedReplies**](doc//DeskApi.md#savedreplies) | **GET** /v1/desk/support/saved-replies | Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**searchAudit**](doc//DeskApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
 *DeskApi* | [**sentAlerts**](doc//DeskApi.md#sentalerts) | **GET** /v1/desk/ops/alerts | Exam Alerts already sent, newest first. Role OPS or ADMIN.
+*DeskApi* | [**setDeskPaperSourceEnabled**](doc//DeskApi.md#setdeskpapersourceenabled) | **POST** /v1/desk/paper-sources/{id}/enabled | Turn a source on or off. Role OPS or ADMIN. Audited.
 *DeskApi* | [**setFlag**](doc//DeskApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
 *DeskApi* | [**setPaperStatus**](doc//DeskApi.md#setpaperstatus) | **POST** /v1/desk/papers/{paperId}/status | Publish or hide a paper. Role OPS or ADMIN. Audited.
 *DeskApi* | [**setReportStatus**](doc//DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
@@ -679,6 +687,19 @@ Class | Method | HTTP request | Description
  - [DeskPaperQuestionList](doc//DeskPaperQuestionList.md)
  - [DeskPaperQuestionListCounts](doc//DeskPaperQuestionListCounts.md)
  - [DeskPaperQuestionPatch](doc//DeskPaperQuestionPatch.md)
+ - [DeskPaperReview](doc//DeskPaperReview.md)
+ - [DeskPaperReviewDuplicate](doc//DeskPaperReviewDuplicate.md)
+ - [DeskPaperReviewOther](doc//DeskPaperReviewOther.md)
+ - [DeskPaperReviewPaper](doc//DeskPaperReviewPaper.md)
+ - [DeskPaperReviewPaperStages](doc//DeskPaperReviewPaperStages.md)
+ - [DeskPaperReviewTopic](doc//DeskPaperReviewTopic.md)
+ - [DeskPaperSource](doc//DeskPaperSource.md)
+ - [DeskPaperSourceEnableBody](doc//DeskPaperSourceEnableBody.md)
+ - [DeskPaperSourceEnableResult](doc//DeskPaperSourceEnableResult.md)
+ - [DeskPaperSourceList](doc//DeskPaperSourceList.md)
+ - [DeskPaperSourceRunResult](doc//DeskPaperSourceRunResult.md)
+ - [DeskPaperTopicBody](doc//DeskPaperTopicBody.md)
+ - [DeskPaperTopicResult](doc//DeskPaperTopicResult.md)
  - [DeskPayment](doc//DeskPayment.md)
  - [DeskPaymentList](doc//DeskPaymentList.md)
  - [DeskPaymentListTotals](doc//DeskPaymentListTotals.md)

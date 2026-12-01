@@ -9,12 +9,29 @@ import { DomainError, type Actor } from "../../../shared/index.js";
 export const PAPER_KINDS = ["question_paper", "answer_key", "final_key"] as const;
 export type PaperKind = (typeof PAPER_KINDS)[number];
 
-/** Official sources the papers service may report. Anything else is refused. */
-/** Exam bodies' own sites the papers service may fetch from (plan v2 Phase 3). Same list as services/papers SOURCES. */
-export const OFFICIAL_PAPER_HOSTS = [
-  "tnpsc.gov.in", "www.tnpsc.gov.in", "apply.tnpscexams.in",
-  "ssc.gov.in", "www.ssc.gov.in", "ibps.in", "www.ibps.in", "ctet.nic.in",
-  "ugcnet.nta.ac.in", "cuet.nta.nic.in", "icai.org", "www.icai.org",
+/**
+ * Fallback allowlist of exam bodies' own sites: every host of the PaperSource rows seeded enabled in sql 36 (sources seeded
+ * off are left out). The live list is the PaperSource table (see paper-hosts.ts); this one is used only when the table is empty.
+ */
+export const OFFICIAL_PAPER_HOSTS: readonly string[] = [
+  "afcat.cdac.in", "aiimsexams.ac.in", "apply.tnpscexams.in", "bank.sbi", "bpsc.bih.nic.in", "cbse.gov.in",
+  "cbseacademic.nic.in", "consortiumofnlus.ac.in", "csirnet.nta.ac.in", "ctet.nic.in", "cuet.nta.nic.in",
+  "dge.tn.gov.in", "gate2026.iitg.ac.in", "gpsc.gujarat.gov.in", "hpsc.gov.in", "ibps.in", "icai.org", "icmai.in",
+  "icsi.edu", "iimcat.ac.in", "indianrailways.gov.in", "jeeadv.ac.in", "jeemain.nta.nic.in", "jpsc.gov.in",
+  "keralapsc.gov.in", "kpsc.kar.nic.in", "mhc.tn.gov.in", "mppsc.mp.gov.in", "mpsc.gov.in", "natboard.edu.in",
+  "neet.nta.nic.in", "opportunities.rbi.org.in", "opsc.gov.in", "ppsc.gov.in", "psc.ap.gov.in",
+  "rpsc.rajasthan.gov.in", "rrbcdg.gov.in", "rrbchennai.gov.in", "sbi.co.in", "ssc.gov.in", "tnpsc.gov.in",
+  "trb.tn.gov.in", "tspsc.gov.in", "ugcnet.nta.ac.in", "uppsc.up.nic.in", "upsc.gov.in", "wbpsc.gov.in",
+  "www.afcat.cdac.in", "www.aiimsexams.ac.in", "www.bank.sbi", "www.bpsc.bih.nic.in", "www.cbse.gov.in",
+  "www.cbseacademic.nic.in", "www.consortiumofnlus.ac.in", "www.csirnet.nta.ac.in", "www.ctet.nic.in",
+  "www.cuet.nta.nic.in", "www.dge.tn.gov.in", "www.gate2026.iitg.ac.in", "www.gpsc.gujarat.gov.in",
+  "www.hpsc.gov.in", "www.ibps.in", "www.icai.org", "www.icmai.in", "www.icsi.edu", "www.iimcat.ac.in",
+  "www.indianrailways.gov.in", "www.jeeadv.ac.in", "www.jeemain.nta.nic.in", "www.jpsc.gov.in",
+  "www.keralapsc.gov.in", "www.kpsc.kar.nic.in", "www.mhc.tn.gov.in", "www.mppsc.mp.gov.in", "www.mpsc.gov.in",
+  "www.natboard.edu.in", "www.neet.nta.nic.in", "www.opportunities.rbi.org.in", "www.opsc.gov.in", "www.ppsc.gov.in",
+  "www.psc.ap.gov.in", "www.rpsc.rajasthan.gov.in", "www.rrbcdg.gov.in", "www.rrbchennai.gov.in", "www.sbi.co.in",
+  "www.ssc.gov.in", "www.tnpsc.gov.in", "www.trb.tn.gov.in", "www.tspsc.gov.in", "www.ugcnet.nta.ac.in",
+  "www.uppsc.up.nic.in", "www.upsc.gov.in", "www.wbpsc.gov.in",
 ];
 
 export interface PaperRow {
@@ -76,6 +93,8 @@ export interface PapersDeps {
   store: PaperStore;
   audit: AuditApi;
   now: () => Date;
+  /** Allowlist of official hosts; defaults to the static list. */
+  hosts?: () => Promise<readonly string[]>;
 }
 
 function hostOf(url: string) {
@@ -87,8 +106,8 @@ function hostOf(url: string) {
   }
 }
 
-export function isOfficialPaperUrl(url: string) {
-  return OFFICIAL_PAPER_HOSTS.includes(hostOf(url));
+export function isOfficialPaperUrl(url: string, hosts: readonly string[] = OFFICIAL_PAPER_HOSTS) {
+  return hosts.includes(hostOf(url));
 }
 
 export function isCloudinaryUrl(url: string) {
@@ -110,8 +129,9 @@ export async function allPapers(d: PapersDeps, status: string | null) {
 /** From the papers service: only official sources and Cloudinary files are accepted. */
 export async function ingest(d: PapersDeps, rows: PaperInput[]) {
   const result = { created: 0, updated: 0, unchanged: 0, refused: [] as string[] };
+  const hosts = await (d.hosts?.() ?? OFFICIAL_PAPER_HOSTS);
   for (const r of rows) {
-    if (!isOfficialPaperUrl(r.sourceUrl) || !isOfficialPaperUrl(r.sourcePage) || !isCloudinaryUrl(r.fileUrl)) {
+    if (!isOfficialPaperUrl(r.sourceUrl, hosts) || !isOfficialPaperUrl(r.sourcePage, hosts) || !isCloudinaryUrl(r.fileUrl)) {
       result.refused.push(r.sourceUrl);
       continue;
     }
@@ -128,8 +148,8 @@ export async function ingest(d: PapersDeps, rows: PaperInput[]) {
  * Why a paper must not go live yet, or null. A paper is ready when it comes from an official site, its file is stored
  * on Cloudinary, and it has a title and a year (learners filter by year, so an undated paper cannot be placed).
  */
-export function paperNotReady(p: Pick<PaperRow, "sourceUrl" | "fileUrl" | "year" | "title">): string | null {
-  if (!isOfficialPaperUrl(p.sourceUrl)) return "Not from an official site";
+export function paperNotReady(p: Pick<PaperRow, "sourceUrl" | "fileUrl" | "year" | "title">, hosts: readonly string[] = OFFICIAL_PAPER_HOSTS): string | null {
+  if (!isOfficialPaperUrl(p.sourceUrl, hosts)) return "Not from an official site";
   if (!isCloudinaryUrl(p.fileUrl)) return "File is not stored yet";
   if (!p.title.trim()) return "No title";
   if (p.year === null) return "Year is not known";
@@ -140,7 +160,7 @@ export async function setPaperStatus(d: PapersDeps, actor: Actor, id: string, st
   if (status === "published") {
     const [row] = await d.store.byIds([id]);
     if (!row) throw new DomainError("NOT_FOUND");
-    const why = paperNotReady(row);
+    const why = paperNotReady(row, await (d.hosts?.() ?? OFFICIAL_PAPER_HOSTS));
     if (why) throw new DomainError("PAPER_NOT_READY", { reason: why });
   }
   if (!(await d.store.setStatus(id, status, actor.userId, d.now()))) throw new DomainError("NOT_FOUND");
@@ -185,6 +205,7 @@ export async function bulkPapers(d: PapersDeps, actor: Actor, input: PaperBulkIn
     done = ids.length < input.limit;
     nextAfterId = done ? null : (ids.at(-1) ?? null);
   }
+  const hosts = await (d.hosts?.() ?? OFFICIAL_PAPER_HOSTS);
   const rows = new Map((await d.store.byIds(ids)).map((r) => [r.id, r]));
   const ready: string[] = [];
   for (const id of ids) {
@@ -192,7 +213,7 @@ export async function bulkPapers(d: PapersDeps, actor: Actor, input: PaperBulkIn
     if (!r) skip("Not found");
     else if (r.status === target) skip(publish ? "Already published" : "Already hidden");
     else {
-      const why = publish ? paperNotReady(r) : null;
+      const why = publish ? paperNotReady(r, hosts) : null;
       if (why) skip(why);
       else ready.push(id);
     }

@@ -160,6 +160,7 @@ class DeskPaperQuestionPatchCorrectOptionIdEnum {
   static const B = DeskPaperQuestionPatchCorrectOptionIdEnum._(r'B');
   static const C = DeskPaperQuestionPatchCorrectOptionIdEnum._(r'C');
   static const D = DeskPaperQuestionPatchCorrectOptionIdEnum._(r'D');
+  static const E = DeskPaperQuestionPatchCorrectOptionIdEnum._(r'E');
 
   /// List of all possible values in this [enum][DeskPaperQuestionPatchCorrectOptionIdEnum].
   static const values = <DeskPaperQuestionPatchCorrectOptionIdEnum>[
@@ -167,6 +168,7 @@ class DeskPaperQuestionPatchCorrectOptionIdEnum {
     B,
     C,
     D,
+    E,
   ];
 
   static DeskPaperQuestionPatchCorrectOptionIdEnum? fromJson(dynamic value) => DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer().decode(value);
@@ -209,6 +211,7 @@ class DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer {
         case r'B': return DeskPaperQuestionPatchCorrectOptionIdEnum.B;
         case r'C': return DeskPaperQuestionPatchCorrectOptionIdEnum.C;
         case r'D': return DeskPaperQuestionPatchCorrectOptionIdEnum.D;
+        case r'E': return DeskPaperQuestionPatchCorrectOptionIdEnum.E;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

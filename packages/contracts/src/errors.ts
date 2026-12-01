@@ -181,6 +181,7 @@ export const ERROR_CODES = {
   AI_DRAFTS_OFF: "AI lesson drafts are switched off. Write the lesson in Studio instead.",
   // r21 bolt D: questions read from official papers.
   PAPER_QUESTION_DECIDED: "This question was already approved or rejected.",
+  PAPER_SOURCE_DISABLED: "This source is switched off. Turn it on before running it.",
   // r22 Desk content tools.
   PAPER_NOT_READY: "This paper cannot go live yet. Check its source, file and year first.",
   PAPER_REVIEW_NOT_CONFIRMED: "Confirm that you checked these papers before publishing them.",

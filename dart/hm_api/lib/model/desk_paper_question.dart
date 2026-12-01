@@ -27,6 +27,7 @@ class DeskPaperQuestion {
     this.imageUrls = const [],
     required this.status,
     required this.reviewNote,
+    this.review,
   });
 
   String id;
@@ -57,6 +58,14 @@ class DeskPaperQuestion {
 
   String? reviewNote;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  DeskPaperReview? review;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is DeskPaperQuestion &&
     other.id == id &&
@@ -72,7 +81,8 @@ class DeskPaperQuestion {
     other.retrievedAt == retrievedAt &&
     _deepEquality.equals(other.imageUrls, imageUrls) &&
     other.status == status &&
-    other.reviewNote == reviewNote;
+    other.reviewNote == reviewNote &&
+    other.review == review;
 
   @override
   int get hashCode =>
@@ -90,10 +100,11 @@ class DeskPaperQuestion {
     (retrievedAt.hashCode) +
     (imageUrls.hashCode) +
     (status.hashCode) +
-    (reviewNote == null ? 0 : reviewNote!.hashCode);
+    (reviewNote == null ? 0 : reviewNote!.hashCode) +
+    (review == null ? 0 : review!.hashCode);
 
   @override
-  String toString() => 'DeskPaperQuestion[id=$id, examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, answerKeySource=$answerKeySource, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle, retrievedAt=$retrievedAt, imageUrls=$imageUrls, status=$status, reviewNote=$reviewNote]';
+  String toString() => 'DeskPaperQuestion[id=$id, examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, answerKeySource=$answerKeySource, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle, retrievedAt=$retrievedAt, imageUrls=$imageUrls, status=$status, reviewNote=$reviewNote, review=$review]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -126,6 +137,11 @@ class DeskPaperQuestion {
       json[r'reviewNote'] = this.reviewNote;
     } else {
       json[r'reviewNote'] = null;
+    }
+    if (this.review != null) {
+      json[r'review'] = this.review;
+    } else {
+      json[r'review'] = null;
     }
     return json;
   }
@@ -175,6 +191,7 @@ class DeskPaperQuestion {
             : const [],
         status: PaperQuestionStatus.fromJson(json[r'status'])!,
         reviewNote: mapValueOfType<String>(json, r'reviewNote'),
+        review: DeskPaperReview.fromJson(json[r'review']),
       );
     }
     return null;
