@@ -118,7 +118,7 @@ describe("exam-hall (integration)", () => {
     });
     const res = await Promise.allSettled([hall.start(user(4), testMockId, "cbt"), hall.start(user(4), other.id, "cbt")]);
     expect(res.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    expect(res.find((r) => r.status === "rejected")).toMatchObject({ reason: { code: "MOCK_MONTHLY_LIMIT" } });
+    expect(res.find((r) => r.status === "rejected")).toMatchObject({ reason: { code: "MOCK_FREE_LIMIT" } });
     expect(await prisma.mockAllowanceUse.count({ where: { userId: user(4) } })).toBe(1);
     expect((await hall.listMocks(user(4), "test-exam")).items.find((i) => i.kind === "full")?.locked).toBe(true);
   });

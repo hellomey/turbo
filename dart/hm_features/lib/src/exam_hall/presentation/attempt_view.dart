@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../common/question_image.dart';
 import '../domain/exam_hall_models.dart';
 
 /// The mock in progress: OMR bubble sheet or CBT screen with palette, picked from the paper's answer mode
@@ -176,17 +177,31 @@ class _OmrSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${i + 1}. ${q.stem}', style: text.bodyLarge),
+            if (q.imageUrl case final url?) ...[
+              const SizedBox(height: 8),
+              QuestionImage(url: url, alt: q.imageAlt),
+            ],
             const SizedBox(height: 8),
-            for (var o = 0; o < q.options.length; o++)
+            for (var o = 0; o < q.options.length; o++) ...[
               _Bubble(
                 key: Key('omr-${q.id}-${q.options[o].id}'),
                 letter: _letter(o),
                 text: q.options[o].text,
                 selected: chosen.contains(q.options[o].id),
                 semanticLabel:
-                    'Question ${i + 1}, option ${_letter(o)}: ${q.options[o].text}',
+                    'Question ${i + 1}, option ${_letter(o)}: ${optionLabel(q.options[o])}',
                 onTap: () => onChoose(q.id, q.options[o].id),
               ),
+              if (q.options[o].imageUrl case final url?)
+                Padding(
+                  padding: const EdgeInsets.only(left: 40, bottom: 8),
+                  child: QuestionImage(
+                    url: url,
+                    alt: q.options[o].imageAlt,
+                    maxHeight: 140,
+                  ),
+                ),
+            ],
           ],
         );
       },
@@ -295,6 +310,10 @@ class _CbtView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(q.stem, style: text.bodyLarge),
+        if (q.imageUrl case final url?) ...[
+          const SizedBox(height: 8),
+          QuestionImage(url: url, alt: q.imageAlt),
+        ],
         const SizedBox(height: 12),
         for (var o = 0; o < q.options.length; o++)
           Padding(
@@ -303,7 +322,7 @@ class _CbtView extends StatelessWidget {
               button: true,
               inMutuallyExclusiveGroup: true,
               checked: answer.chosen.contains(q.options[o].id),
-              label: 'Option ${_letter(o)}: ${q.options[o].text}',
+              label: 'Option ${_letter(o)}: ${optionLabel(q.options[o])}',
               excludeSemantics: true,
               onTap: () => onChoose(q.id, q.options[o].id),
               child: Material(
@@ -338,7 +357,23 @@ class _CbtView extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text('${_letter(o)}. ', style: text.titleSmall),
-                          Expanded(child: Text(q.options[o].text)),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(q.options[o].text),
+                                if (q.options[o].imageUrl case final url?)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: QuestionImage(
+                                      url: url,
+                                      alt: q.options[o].imageAlt,
+                                      maxHeight: 140,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -515,4 +550,13 @@ Future<bool> confirmSubmit(BuildContext context, MockSession session) async {
     ),
   );
   return result ?? false;
+}
+
+/// What a screen reader says for an option: its text, then what its picture shows.
+String optionLabel(ExamOption o) {
+  final alt = o.imageAlt?.trim();
+  if (o.imageUrl == null) return o.text;
+  final picture =
+      'Picture: ${alt == null || alt.isEmpty ? 'no description' : alt}';
+  return o.text.isEmpty ? picture : '${o.text}. $picture';
 }

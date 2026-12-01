@@ -46,6 +46,7 @@ Method | HTTP request | Description
 [**listDeskProducts**](DeskApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
 [**listDeskTracks**](DeskApi.md#listdesktracks) | **GET** /v1/desk/tracks | Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
 [**listExamChanges**](DeskApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
+[**listExpoQuestions**](DeskApi.md#listexpoquestions) | **GET** /v1/desk/expo/questions | Expo Challenge question bank, newest first, with active counts per set. Role OPS, ADMIN or PUBLISHER.
 [**listFlags**](DeskApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
 [**listSettings**](DeskApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
 [**listStaff**](DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
@@ -76,6 +77,7 @@ Method | HTTP request | Description
 [**rotateDeskBatchInvite**](DeskApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
 [**runPapersService**](DeskApi.md#runpapersservice) | **POST** /v1/desk/papers/run | Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
 [**saveDistractingApp**](DeskApi.md#savedistractingapp) | **POST** /v1/desk/ops/distracting-apps | Add or edit one entry. Essential apps (phone, messages, maps, banking, HeyMey) are refused. Role OPS or ADMIN. Audited.
+[**saveExpoQuestion**](DeskApi.md#saveexpoquestion) | **POST** /v1/desk/expo/questions | Create or edit one Expo Challenge question (audited). Saving publishes it when active; inactive questions are never drawn.
 [**saveSavedReply**](DeskApi.md#savesavedreply) | **POST** /v1/desk/support/saved-replies | Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 [**savedReplies**](DeskApi.md#savedreplies) | **GET** /v1/desk/support/saved-replies | Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
 [**searchAudit**](DeskApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
@@ -1883,6 +1885,53 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **listExpoQuestions**
+> ExpoQuestionList listExpoQuestions(setName)
+
+Expo Challenge question bank, newest first, with active counts per set. Role OPS, ADMIN or PUBLISHER.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final setName = setName_example; // String | 
+
+try {
+    final result = api_instance.listExpoQuestions(setName);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->listExpoQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **setName** | **String**|  | [optional] 
+
+### Return type
+
+[**ExpoQuestionList**](ExpoQuestionList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **listFlags**
 > FlagsView listFlags()
 
@@ -3319,6 +3368,55 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**DeskDistractingApp**](DeskDistractingApp.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **saveExpoQuestion**
+> ExpoQuestion saveExpoQuestion(idempotencyKey, expoQuestionInput)
+
+Create or edit one Expo Challenge question (audited). Saving publishes it when active; inactive questions are never drawn.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final expoQuestionInput = ExpoQuestionInput(); // ExpoQuestionInput | 
+
+try {
+    final result = api_instance.saveExpoQuestion(idempotencyKey, expoQuestionInput);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->saveExpoQuestion: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **expoQuestionInput** | [**ExpoQuestionInput**](ExpoQuestionInput.md)|  | [optional] 
+
+### Return type
+
+[**ExpoQuestion**](ExpoQuestion.md)
 
 ### Authorization
 

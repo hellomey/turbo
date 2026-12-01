@@ -249,3 +249,22 @@ export function createPaperQuestions(deps: { prisma: PrismaClient; audit: AuditA
     forLearners: (q) => paperQuestions.forLearners(d, q),
   };
 }
+
+// ---- Release 2.1: Expo Challenge question bank, edited in Desk (CLAUDE.md 10a item 5).
+import * as expoBank from "./application/expo-bank.js";
+import { PrismaExpoBank } from "./infrastructure/prisma-expo-bank.js";
+export { canEditExpoBank, expoQuestionProblem, EXPO_BANK_ROLES } from "./application/expo-bank.js";
+export type { ExpoBankStore, ExpoQuestionDto, ExpoQuestionInputDto, ExpoQuestionListDto } from "./application/expo-bank.js";
+
+export interface ExpoBankApi {
+  list(setName?: string): Promise<expoBank.ExpoQuestionListDto>;
+  save(input: expoBank.ExpoQuestionInputDto, reviewerId: string, at: Date): Promise<expoBank.ExpoQuestionDto>;
+}
+
+export function createExpoBank(deps: { prisma: PrismaClient } | { store: expoBank.ExpoBankStore }): ExpoBankApi {
+  const store = "store" in deps ? deps.store : new PrismaExpoBank(deps.prisma);
+  return {
+    list: (setName) => expoBank.listExpoBank(store, setName),
+    save: (input, reviewerId, at) => expoBank.saveExpoQuestion(store, input, reviewerId, at),
+  };
+}

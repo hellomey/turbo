@@ -1,12 +1,13 @@
-import { Body, Controller, Get, HttpCode, Inject, Logger, Param, Post, Req } from "@nestjs/common";
-import { RedeemStickerCodeBody, ShareExpoResultBody, SubmitExpoChallengeBody, z } from "@heymey/contracts";
+import { Body, Controller, Get, HttpCode, Inject, Logger, Param, Post, Query, Req } from "@nestjs/common";
+import { ExpoQuestionInput, ExpoQuestionQuery, RedeemStickerCodeBody, ShareExpoResultBody, SubmitExpoChallengeBody, z } from "@heymey/contracts";
 import type { AuditApi } from "@heymey/domain/modules/audit";
+import { canEditExpoBank, type ExpoBankApi } from "@heymey/domain/modules/content";
 import type { EconomyProgressionApi } from "@heymey/domain/modules/economy";
 import { canRedeemStickerCodes, normalizeStickerCode, type ExpoApi } from "@heymey/domain/modules/practice";
-import { DomainError } from "@heymey/domain/shared";
+import { DomainError, type Clock } from "@heymey/domain/shared";
 import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
-import { AUDIT_API, ECONOMY_API, EXPO_API } from "../../platform/tokens.js";
+import { AUDIT_API, CLOCK, ECONOMY_API, EXPO_API, EXPO_BANK_API } from "../../platform/tokens.js";
 
 const Uuid = z.uuid();
 
@@ -23,7 +24,33 @@ export class ExpoController {
     @Inject(EXPO_API) private readonly expo: ExpoApi,
     @Inject(AUDIT_API) private readonly audit: AuditApi,
     @Inject(ECONOMY_API) private readonly economy: EconomyProgressionApi,
+    @Inject(EXPO_BANK_API) private readonly bank: ExpoBankApi,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
+
+  /** Desk: the Expo Challenge question bank (release 2.1). Ops, Admin or Publisher. */
+  @Get("v1/desk/expo/questions")
+  questions(@Req() req: HmRequest, @Query() query: unknown) {
+    if (!canEditExpoBank(requireAuth(req).roles)) throw new DomainError("FORBIDDEN");
+    return this.bank.list(parse(ExpoQuestionQuery, query).setName);
+  }
+
+  /** Desk: create or edit one question; audited with its set and active flag. */
+  @Post("v1/desk/expo/questions")
+  @HttpCode(200)
+  async saveQuestion(@Req() req: HmRequest, @Body() body: unknown) {
+    const auth = requireAuth(req);
+    if (!canEditExpoBank(auth.roles)) throw new DomainError("FORBIDDEN");
+    const input = parse(ExpoQuestionInput, body);
+    const saved = await this.bank.save(input, auth.userId, this.clock.now());
+    await this.audit.record({
+      actor: actorOf(req),
+      action: input.id ? "expo_question.edit" : "expo_question.create",
+      target: `question:${saved.id}`,
+      after: { setName: saved.setName, active: saved.active },
+    });
+    return saved;
+  }
 
   @Get("v1/expo/challenge")
   start(@Req() req: HmRequest) {

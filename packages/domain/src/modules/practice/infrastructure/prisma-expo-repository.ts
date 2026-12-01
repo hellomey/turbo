@@ -2,9 +2,23 @@ import { Prisma, type PrismaClient } from "@heymey/db";
 import type { ExpoChallengeRecord, ExpoRepository, RedeemOutcome, RedeemTxHook } from "../application/expo-service.js";
 import type { ExpoAttempt, StickerReason } from "../domain/expo.js";
 
-const ATTEMPT = { id: true, userId: true, score: true, questionIds: true, leftApp: true, submittedAt: true } as const;
-function attempt(c: { id: string; score: number | null; questionIds: string[]; leftApp: number | null; submittedAt: Date | null }): ExpoAttempt {
-  return { id: c.id, score: c.score ?? 0, total: c.questionIds.length, leftApp: c.leftApp, submittedAt: c.submittedAt ?? new Date(0) };
+const ATTEMPT = { id: true, userId: true, score: true, questionIds: true, leftApp: true, screenCaptures: true, submittedAt: true } as const;
+function attempt(c: {
+  id: string;
+  score: number | null;
+  questionIds: string[];
+  leftApp: number | null;
+  screenCaptures: number | null;
+  submittedAt: Date | null;
+}): ExpoAttempt {
+  return {
+    id: c.id,
+    score: c.score ?? 0,
+    total: c.questionIds.length,
+    leftApp: c.leftApp,
+    screenCaptures: c.screenCaptures,
+    submittedAt: c.submittedAt ?? new Date(0),
+  };
 }
 
 /** `ExpoChallenge` + `StickerCode` (owned by practice, BOLT-0112). */
@@ -23,8 +37,11 @@ export class PrismaExpoRepository implements ExpoRepository {
     });
   }
 
-  async markSubmitted(id: string, at: Date, score: number, leftApp: number): Promise<boolean> {
-    const r = await this.prisma.expoChallenge.updateMany({ where: { id, submittedAt: null }, data: { submittedAt: at, score, leftApp } });
+  async markSubmitted(id: string, at: Date, score: number, leftApp: number, screenCaptures: number): Promise<boolean> {
+    const r = await this.prisma.expoChallenge.updateMany({
+      where: { id, submittedAt: null },
+      data: { submittedAt: at, score, leftApp, screenCaptures },
+    });
     return r.count === 1;
   }
 

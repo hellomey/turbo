@@ -1,7 +1,8 @@
 import { DomainError } from "../../../shared/errors.js";
-import { checkWindow, classifySave, deadlineFor, istMonthKey, modeForPaper, remainingSeconds, usesAllowance } from "../domain/rules.js";
+import { checkWindow, classifySave, deadlineFor, durationForMock, istWeekStart, modeForPaper, remainingSeconds, usesAllowance } from "../domain/rules.js";
 import type { AttemptMode, AttemptRecord, MockRecord, SavedAnswer } from "../domain/types.js";
 import type { ExamHallDeps, MockAnswersSavedDto, MockAttemptStateDto } from "./ports.js";
+import { freeWeeklyLimit } from "./mocks.js";
 import { mockOf, ownedAttempt, paperOf, questionIdsOf, settle, toSummary } from "./shared.js";
 
 /**
@@ -25,16 +26,17 @@ export async function startAttempt(deps: ExamHallDeps, userId: string, mockId: s
   const now = deps.clock.now();
   const { live } = checkWindow(mock, now);
   const pro = usesAllowance(mock) ? await deps.entitlements.isPro(userId) : true;
+  const weekStart = istWeekStart(now);
   const { attempt } = await deps.repo.startAttempt({
     userId,
     mockId,
     mode,
     startedAt: now,
-    deadlineAt: deadlineFor(now, paper.scheme.durationMinutes, mock, live),
+    deadlineAt: deadlineFor(now, durationForMock(paper.scheme, mock.sections), mock, live),
     schemeVersion: mock.schemeVersion,
-    istMonth: istMonthKey(now),
+    istMonth: weekStart,
     rankedIfFirst: live,
-    useAllowance: usesAllowance(mock) && !pro,
+    allowance: pro ? null : { weekStart, limit: await freeWeeklyLimit(deps) },
   });
   return view(deps, attempt, mock);
 }
@@ -78,6 +80,7 @@ export interface AnswerInput {
   chosenOptionIds: string[];
   markedForReview: boolean;
   clientAt: string;
+  timeSpentSeconds?: number | undefined;
 }
 
 /**
@@ -115,7 +118,15 @@ export async function saveAnswers(deps: ExamHallDeps, userId: string, attemptId:
     if (verdict === "late") late = true;
     const prev = latest.get(a.questionId);
     if (!prev || prev.clientAt <= clientAt) {
-      latest.set(a.questionId, { questionId: a.questionId, chosenOptionIds: [...new Set(a.chosenOptionIds)], markedForReview: a.markedForReview, savedAt: now, clientAt });
+      latest.set(a.questionId, {
+        questionId: a.questionId,
+        chosenOptionIds: [...new Set(a.chosenOptionIds)],
+        markedForReview: a.markedForReview,
+        savedAt: now,
+        clientAt,
+        // Never more than the attempt lasts: a client cannot inflate its own analysis.
+        timeSpentSeconds: Math.min(Math.max(0, a.timeSpentSeconds ?? 0), Math.ceil((attempt.deadlineAt.getTime() - attempt.startedAt.getTime()) / 1000)),
+      });
     }
   }
   if (latest.size === 0) return reply(0, ignored);

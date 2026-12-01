@@ -7,6 +7,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fixNullableObjects } from "./dart-api-nullable-fix.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const spec = join(root, "packages/contracts/openapi/openapi.json");
@@ -59,4 +60,6 @@ pubspec = pubspec.replace(/^(\s*sdk:\s*).*$/m, "$1^3.9.0");
 // Generated pins (an old `test`, unbounded `intl`) fight the Flutter SDK pins in the workspace.
 pubspec = pubspec.replace(/^dev_dependencies:[\s\S]*$/m, "").replace(/intl: any/, "intl: '>=0.19.0 <1.0.0'").trimEnd() + "\n";
 writeFileSync(pubspecPath, pubspec);
+// The generator drops null from nullable object fields; restore it (see dart-api-nullable-fix.mjs).
+fixNullableObjects(root);
 console.log("hm_api regenerated");

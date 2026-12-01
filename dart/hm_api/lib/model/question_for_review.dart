@@ -47,7 +47,7 @@ class QuestionForReview {
 
   String stem;
 
-  List<ExpoChallengeQuestionsInnerOptionsInner> options;
+  List<QuestionForReviewOptionsInner> options;
 
   List<String> correctOptionIds;
 
@@ -144,7 +144,6 @@ class QuestionForReview {
         assert(json[r'options'] != null, 'Required key "QuestionForReview[options]" has a null value in JSON.');
         assert(json[r'correctOptionIds'] != null, 'Required key "QuestionForReview[correctOptionIds]" has a null value in JSON.');
         assert(json[r'explanationMarkdown'] != null, 'Required key "QuestionForReview[explanationMarkdown]" has a null value in JSON.');
-        assert(json[r'source'] != null, 'Required key "QuestionForReview[source]" has a null value in JSON.');
         assert(json[r'createdAt'] != null, 'Required key "QuestionForReview[createdAt]" has a null value in JSON.');
         return true;
       }());
@@ -159,7 +158,7 @@ class QuestionForReview {
         pyq: QuestionForReviewPyq.fromJson(json[r'pyq'])!,
         version: mapValueOfType<int>(json, r'version')!,
         stem: mapValueOfType<String>(json, r'stem')!,
-        options: ExpoChallengeQuestionsInnerOptionsInner.listFromJson(json[r'options']),
+        options: QuestionForReviewOptionsInner.listFromJson(json[r'options']),
         correctOptionIds: json[r'correctOptionIds'] is Iterable
             ? (json[r'correctOptionIds'] as Iterable).cast<String>().toList(growable: false)
             : const [],

@@ -14,6 +14,8 @@ Name | Type | Description | Notes
 **kind** | [**QuestionKind**](QuestionKind.md) |  | 
 **language** | [**ContentLanguage**](ContentLanguage.md) |  | 
 **stem** | **String** |  | 
+**imageUrl** | **String** |  | [optional] 
+**imageAlt** | **String** |  | [optional] 
 **options** | [**List<QuestionOption>**](QuestionOption.md) |  | [default to const []]
 **difficulty** | **int** |  | 
 **source_** | [**QuestionSource**](QuestionSource.md) |  | 
