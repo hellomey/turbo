@@ -16,6 +16,62 @@ class PlatformApi {
 
   final ApiClient apiClient;
 
+  /// Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] platform:
+  Future<Response> getAppVersionWithHttpInfo({ String? platform, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/app/version';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (platform != null) {
+      queryParams.addAll(_queryParams('', 'platform', platform));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] platform:
+  Future<AppVersion?> getAppVersion({ String? platform, }) async {
+    final response = await getAppVersionWithHttpInfo( platform: platform, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AppVersion',) as AppVersion;
+    
+    }
+    return null;
+  }
+
   /// Liveness + dependency checks
   ///
   /// Note: This method returns the HTTP [Response].

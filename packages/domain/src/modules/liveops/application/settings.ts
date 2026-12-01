@@ -42,6 +42,10 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "billing.autopay_enabled": { kind: "int", description: "1 lets learners start auto-renewing plans (UPI Autopay or card). 0 stops new ones; running ones are untouched.", default: 1, min: 0, max: 1 },
   "billing.track_addon_required": { kind: "int", description: "1 makes Pro features on a 2nd or 3rd track need the extra-tracks add-on. 0: Pro covers every track. Turn on together with the add-on product.", default: 0, min: 0, max: 1 },
   "billing.pre_debit_notice": { kind: "text", description: "Pre-debit notice text shown under auto-renewing plans.", default: "Before each auto-renew charge, your bank or UPI app sends you a pre-debit notice at least 24 hours ahead with the amount and date. Stop auto-renew here any time; the time you have paid for stays.", maxLength: 400 },
+  // In-app update check (release 2.1). 0.0.0 means no release is published, so the app shows no prompt.
+  "app.android.latest_version": { kind: "text", description: "Newest Android APK version on heymey.app/download/android, e.g. 2.1.0. The app offers an update when it is older.", default: "0.0.0", maxLength: 20 },
+  "app.android.min_version": { kind: "text", description: "Oldest Android version that may still run. Older apps must update before they continue. Raise only for a breaking change.", default: "0.0.0", maxLength: 20 },
+  "app.android.release_notes": { kind: "text", description: "What changed in the latest version, in plain words. Shown in the update dialog.", default: "Fixes and small improvements.", maxLength: 600 },
   "institutions.max_checkout_paise": { kind: "int", description: "Most one online seat-plan checkout may charge, in paise.", default: 50000000, min: 100, max: 1000000000 },
   "ai.lesson_drafts_enabled": { kind: "int", description: "1 lets Studio ask the AI gateway for lesson drafts (free models first). Drafts are never shown to learners until a reviewer approves them. 0 turns it off.", default: 0, min: 0, max: 1 },
 };

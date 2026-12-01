@@ -4,14 +4,17 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../tracks/application/tracks_provider.dart';
 
+import '../../common/feedback.dart';
 import '../../common/ports.dart';
 import '../../progress/application/progress_controller.dart';
 import '../../study_map/application/study_providers.dart';
 import '../application/profile_controller.dart';
+import '../../feed/application/feed_controller.dart';
 import '../../guardian/presentation/guardian_screens.dart';
 import 'name_screen.dart';
 
-/// Profile (§10.5). Phase 1: who you are, Calm Mode, log out, log out of all devices, delete account.
+/// Profile (§10.5, release 2.1 item 8): the learner. Avatar, name, exam, progress, trophies and posts.
+/// Every control (account, privacy, alerts, appearance, deletion) lives on [SettingsScreen].
 class ProfileTab extends ConsumerWidget {
   const ProfileTab({
     super.key,
@@ -28,7 +31,11 @@ class ProfileTab extends ConsumerWidget {
     this.onOpenHelp,
     this.onOpenLimits,
     this.onOpenPapers,
+    this.onOpenSettings,
   });
+
+  /// Opens Settings. Hidden when null.
+  final VoidCallback? onOpenSettings;
 
   /// Previous year question papers (BOLT-0136). Hidden when null.
   final VoidCallback? onOpenPapers;
@@ -75,12 +82,6 @@ class ProfileTab extends ConsumerWidget {
       onOpenReports,
     ),
     ('profile-alerts', 'Exam Alerts', Icons.campaign_outlined, onOpenAlerts),
-    (
-      'profile-alert-settings',
-      'Alert settings',
-      Icons.notifications_outlined,
-      onOpenAlertSettings,
-    ),
     (
       'profile-replay-story',
       'Replay the story',
@@ -139,6 +140,8 @@ class ProfileTab extends ConsumerWidget {
             children: [
               HmAvatar(
                 id: ref.watch(avatarProvider).value,
+                seed: user.avatarSeed,
+                style: user.avatarStyle,
                 name: name,
                 size: 84,
               ),
@@ -296,13 +299,13 @@ class ProfileTab extends ConsumerWidget {
                   label: 'Weekly leaderboard',
                   onTap: onOpenLeaderboard!,
                 ),
-              _MenuRow(
-                key: const Key('logout'),
-                icon: Icons.logout_rounded,
-                label: 'Sign out',
-                danger: true,
-                onTap: () => ref.read(meProvider.notifier).logout(),
-              ),
+              if (onOpenSettings != null)
+                _MenuRow(
+                  key: const Key('profile-settings'),
+                  icon: Icons.settings_outlined,
+                  label: 'Settings',
+                  onTap: onOpenSettings!,
+                ),
             ],
           ),
         );
@@ -372,63 +375,7 @@ class ProfileTab extends ConsumerWidget {
                     const SizedBox(height: HmSpace.md),
                     HmEnter(index: 2, child: menu),
                     const SizedBox(height: HmSpace.md),
-                    HmCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: HmSpace.sm,
-                      ),
-                      child: SwitchListTile(
-                        key: const Key('calm-mode'),
-                        title: const Text(
-                          'Calm Mode',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        subtitle: const Text(
-                          'Simpler screens and fewer games. Same account, same progress.',
-                        ),
-                        activeTrackColor: p.primary,
-                        activeThumbColor: Colors.white,
-                        value: user.calmMode,
-                        onChanged: (on) async {
-                          try {
-                            await ref.read(meProvider.notifier).setCalmMode(on);
-                          } on Exception catch (e) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(messageOf(e))),
-                              );
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: HmSpace.md),
-                    const HmCard(child: DataChoicesSection()),
-                    const SizedBox(height: HmSpace.md),
-                    const LegalLinks(),
-                    const SizedBox(height: HmSpace.md),
-                    HmSecondaryButton(
-                      key: const Key('logout-all'),
-                      label: 'Sign out of all devices',
-                      onPressed: () => ref
-                          .read(meProvider.notifier)
-                          .logout(allDevices: true),
-                    ),
-                    const SizedBox(height: HmSpace.sm),
-                    // A guest has no email to confirm deletion with; unsaved guest accounts are deleted automatically.
-                    if (user.email case final email?)
-                      TextButton(
-                        key: const Key('delete-account'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: p.error,
-                          minimumSize: const Size(48, 48),
-                        ),
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => DeleteAccountScreen(email: email),
-                          ),
-                        ),
-                        child: const Text('Delete account'),
-                      ),
+                    HmEnter(index: 3, child: _MyPosts(userId: user.id)),
                     const SizedBox(height: HmSpace.md),
                     Center(
                       child: Text(
@@ -443,6 +390,64 @@ class ProfileTab extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// My recent posts, so Profile shows what I share as well as how I study.
+class _MyPosts extends ConsumerWidget {
+  const _MyPosts({required this.userId});
+
+  final String userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final p = context.hm;
+    final profile = ref.watch(publicProfileProvider(userId));
+    return HmCard(
+      key: const Key('profile-posts'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Posts',
+            style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: HmSpace.sm),
+          switch (profile) {
+            AsyncData(:final value) when value.recentPosts.isEmpty => Text(
+              'You have not posted yet. Share a note or a question from the + button.',
+              style: text.bodyMedium,
+            ),
+            AsyncData(:final value) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${value.posts} ${value.posts == 1 ? 'post' : 'posts'} · '
+                  '${value.followers} ${value.followers == 1 ? 'follower' : 'followers'}',
+                  style: text.bodySmall?.copyWith(color: p.textMuted),
+                ),
+                for (final post in value.recentPosts.take(3))
+                  Padding(
+                    padding: const EdgeInsets.only(top: HmSpace.sm),
+                    child: Text(
+                      post.body,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyMedium,
+                    ),
+                  ),
+              ],
+            ),
+            AsyncError() => Text(
+              'Your posts could not load. They are safe; open Profile again to retry.',
+              style: text.bodyMedium?.copyWith(color: p.textMuted),
+            ),
+            _ => const HmLoadingView(label: 'Loading your posts'),
+          },
+        ],
+      ),
     );
   }
 }
@@ -567,29 +572,24 @@ class _MenuRow extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.danger = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final bool danger;
 
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
-    final color = danger ? p.error : p.text;
+    final color = p.text;
     return ListTile(
       onTap: onTap,
-      leading: Icon(icon, color: danger ? p.error : p.textMuted),
+      leading: Icon(icon, color: p.textMuted),
       title: Text(
         label,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(color: color),
       ),
-      trailing: Icon(
-        Icons.chevron_right_rounded,
-        color: danger ? p.error : p.textMuted,
-      ),
+      trailing: Icon(Icons.chevron_right_rounded, color: p.textMuted),
     );
   }
 }
@@ -729,11 +729,7 @@ class DataChoicesSection extends ConsumerWidget {
                           .read(dataChoicesProvider.notifier)
                           .setOptional(p.purpose, on);
                     } on Exception catch (e) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(messageOf(e))));
-                      }
+                      if (context.mounted) showFailure(context, e);
                     }
                   },
                 ),

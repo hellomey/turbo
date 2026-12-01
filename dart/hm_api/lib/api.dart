@@ -73,6 +73,7 @@ part 'model/alert_kind.dart';
 part 'model/alert_settings.dart';
 part 'model/alert_settings_quiet_hours.dart';
 part 'model/answer_input.dart';
+part 'model/app_version.dart';
 part 'model/appeal_body.dart';
 part 'model/approve_exam_change_body.dart';
 part 'model/approve_exam_change_body_new_stage_date.dart';

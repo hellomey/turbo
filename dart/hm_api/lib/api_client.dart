@@ -202,6 +202,8 @@ class ApiClient {
           return AlertSettingsQuietHours.fromJson(value);
         case 'AnswerInput':
           return AnswerInput.fromJson(value);
+        case 'AppVersion':
+          return AppVersion.fromJson(value);
         case 'AppealBody':
           return AppealBody.fromJson(value);
         case 'ApproveExamChangeBody':

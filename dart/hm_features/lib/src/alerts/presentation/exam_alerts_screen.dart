@@ -42,9 +42,9 @@ class ExamAlertsScreen extends ConsumerWidget {
           onOpenOfficial: (a) async {
             final ok = await links.open(a.officialUrl);
             if (!ok && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Could not open the page.')),
-              );
+              HmToast.of(
+                context,
+              ).show('Could not open the page.', kind: HmToastKind.error);
             }
           },
         ),

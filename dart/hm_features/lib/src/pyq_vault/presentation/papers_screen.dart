@@ -51,9 +51,9 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
   Future<void> _open(Map<String, dynamic> p) async {
     final ok = await ref.read(linkOpenerProvider).open('${p['fileUrl']}');
     if (!ok && mounted) {
-      ScaffoldMessenger.of(
+      HmToast.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Could not open the PDF.')));
+      ).show('Could not open the PDF.', kind: HmToastKind.error);
     }
   }
 

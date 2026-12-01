@@ -543,6 +543,39 @@
           "code"
         ]
       },
+      "AppVersion": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "web"
+            ]
+          },
+          "latestVersion": {
+            "type": "string"
+          },
+          "minVersion": {
+            "type": "string"
+          },
+          "releaseNotes": {
+            "type": "string"
+          },
+          "downloadUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "platform",
+          "latestVersion",
+          "minVersion",
+          "releaseNotes",
+          "downloadUrl"
+        ]
+      },
       "Me": {
         "type": "object",
         "properties": {
@@ -575,6 +608,20 @@
             "minimum": 1,
             "maximum": 12,
             "description": "Built-in avatar 1-12; null = initial"
+          },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "DiceBear seed; the app draws the avatar on the device. null = use avatarId or the initial"
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Avatar colour set, e.g. thumbs or thumbs-sunrise"
           },
           "district": {
             "$ref": "#/components/schemas/District"
@@ -622,6 +669,8 @@
           "isGuest",
           "nickname",
           "avatarId",
+          "avatarSeed",
+          "avatarStyle",
           "district",
           "calmMode",
           "liteMode",
@@ -790,6 +839,14 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 12
+          },
+          "avatarSeed": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{4,40}$"
+          },
+          "avatarStyle": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,23}$"
           },
           "district": {
             "$ref": "#/components/schemas/District"
@@ -8884,6 +8941,18 @@
               "null"
             ]
           },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "value": {
             "type": "integer"
           },
@@ -11172,6 +11241,18 @@
               "integer",
               "null"
             ]
+          },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -11379,6 +11460,18 @@
           "avatarId": {
             "type": [
               "integer",
+              "null"
+            ]
+          },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
               "null"
             ]
           },
@@ -14727,6 +14820,72 @@
           },
           "403": {
             "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/app/version": {
+      "get": {
+        "tags": [
+          "platform"
+        ],
+        "operationId": "getAppVersion",
+        "summary": "Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.",
+        "x-heymey-auth": "public",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "ip",
+            "limit": 120,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "android",
+                "ios",
+                "web"
+              ],
+              "default": "android"
+            },
+            "required": false,
+            "name": "platform",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Version info",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
             "content": {
               "application/json": {
                 "schema": {

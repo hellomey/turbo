@@ -37,9 +37,7 @@ class _StudyMapBodyState extends State<StudyMapBody> {
 
   void _tap(BuildContext context, TopicView topic) {
     if (!topic.hasLesson) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Lesson coming soon.')));
+      HmToast.of(context).show('Lesson coming soon.');
       return;
     }
     widget.onOpenTopic?.call(topic);

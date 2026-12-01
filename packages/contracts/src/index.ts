@@ -30,6 +30,7 @@ export * from "./http/games.js";
 export * from "./http/billing.js";
 export * from "./http/feed.js";
 export * from "./http/referrals.js";
+export * from "./http/app.js";
 export * from "./http/rooms.js";
 export * from "./http/focus-apps.js";
 export * from "./http/syllabus-desk.js";

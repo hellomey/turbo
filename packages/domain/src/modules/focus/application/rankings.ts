@@ -6,6 +6,8 @@
 export interface RankPerson {
   displayName: string;
   avatarId: number | null;
+  avatarSeed?: string | null;
+  avatarStyle?: string | null;
 }
 
 export interface RankEntry {
@@ -13,6 +15,8 @@ export interface RankEntry {
   userId: string;
   displayName: string;
   avatarId: number | null;
+  avatarSeed?: string | null;
+  avatarStyle?: string | null;
   value: number;
   isMe: boolean;
 }
@@ -38,6 +42,8 @@ export function rankBoard(input: { scores: Map<string, number>; people: Map<stri
       userId,
       displayName: p.displayName,
       avatarId: p.avatarId,
+      avatarSeed: p.avatarSeed ?? null,
+      avatarStyle: p.avatarStyle ?? null,
       value,
       isMe: userId === input.me,
     });

@@ -8,7 +8,7 @@ import 'support/fakes.dart';
 /// Compliance review fixes (BOLT-0006: C1, C3, M6, M7, M8).
 void main() {
   Future<Harness> pumpProfile(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.physicalSize = const Size(800, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final h = Harness();
@@ -35,13 +35,14 @@ void main() {
         ),
       ],
     );
-    await tester.pumpWidget(h.app(const Scaffold(body: ProfileTab())));
+    // Release 2.1: data choices and legal links moved from Profile to Settings.
+    await tester.pumpWidget(h.app(const SettingsScreen()));
     await tester.pumpAndSettle();
     return h;
   }
 
   testWidgets(
-    'C1: Profile shows optional choices as switches and saves ALL purposes '
+    'C1: Settings shows optional choices as switches and saves ALL purposes '
     'with the current notice version',
     (tester) async {
       final h = await pumpProfile(tester);
@@ -65,7 +66,7 @@ void main() {
     },
   );
 
-  testWidgets('C1: Profile links Privacy, Terms and the grievance email', (
+  testWidgets('C1: Settings links Privacy, Terms and the grievance email', (
     tester,
   ) async {
     final h = await pumpProfile(tester);
