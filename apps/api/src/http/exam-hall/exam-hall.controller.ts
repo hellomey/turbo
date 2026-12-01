@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Inject, Param, Post, Put, Query, Req } from "@nestjs/common";
+import { Body, Controller, Get, Header, HttpCode, Inject, Param, Post, Put, Query, Req } from "@nestjs/common";
 import { CursorQuery, MockListQuery, SaveMockAnswersBody, StartMockBody, StateMockQuery, z } from "@heymey/contracts";
 import type { ExamHallApi } from "@heymey/domain/modules/exam-hall";
 import { type HmRequest, requireAuth } from "../../platform/request-context.js";
@@ -15,6 +15,12 @@ export class ExamHallController {
   @Get("v1/mocks")
   list(@Req() req: HmRequest, @Query() query: unknown) {
     return this.hall.listMocks(requireAuth(req).userId, parse(MockListQuery, query).examCode);
+  }
+
+  @Get("v1/mocks/:mockId/brief")
+  @Header("Cache-Control", "private, max-age=120")
+  brief(@Req() req: HmRequest, @Param("mockId") mockId: string) {
+    return this.hall.brief(requireAuth(req).userId, parse(Uuid, mockId));
   }
 
   @Post("v1/mocks/:mockId/attempts")

@@ -439,6 +439,72 @@
     "pattern": null
   },
   {
+    "code": "ca-foundation",
+    "name": "CA Foundation",
+    "category": "professional",
+    "conductingBody": "ICAI",
+    "officialUrl": "https://www.icai.org/",
+    "description": "The entry level of Chartered Accountancy: accounting, business laws, quantitative aptitude and business economics.",
+    "fullCourse": false,
+    "audience": "adult",
+    "pattern": null
+  },
+  {
+    "code": "ca-inter",
+    "name": "CA Intermediate",
+    "category": "professional",
+    "conductingBody": "ICAI",
+    "officialUrl": "https://www.icai.org/",
+    "description": "The second level of Chartered Accountancy, in two groups of three papers.",
+    "fullCourse": false,
+    "audience": "adult",
+    "pattern": null
+  },
+  {
+    "code": "ca-final",
+    "name": "CA Final",
+    "category": "professional",
+    "conductingBody": "ICAI",
+    "officialUrl": "https://www.icai.org/",
+    "description": "The last level of Chartered Accountancy, in two groups of papers.",
+    "fullCourse": false,
+    "audience": "adult",
+    "pattern": null
+  },
+  {
+    "code": "cs-foundation",
+    "name": "CS Foundation (CSEET)",
+    "category": "professional",
+    "conductingBody": "ICSI",
+    "officialUrl": "https://www.icsi.edu/",
+    "description": "The Company Secretary Executive Entrance Test, the entry level of the CS course.",
+    "fullCourse": false,
+    "audience": "adult",
+    "pattern": null
+  },
+  {
+    "code": "cs-executive",
+    "name": "CS Executive",
+    "category": "professional",
+    "conductingBody": "ICSI",
+    "officialUrl": "https://www.icsi.edu/",
+    "description": "The Executive programme of the Company Secretary course, in two modules.",
+    "fullCourse": false,
+    "audience": "adult",
+    "pattern": null
+  },
+  {
+    "code": "cs-professional",
+    "name": "CS Professional",
+    "category": "professional",
+    "conductingBody": "ICSI",
+    "officialUrl": "https://www.icsi.edu/",
+    "description": "The Professional programme of the Company Secretary course, in three modules.",
+    "fullCourse": false,
+    "audience": "adult",
+    "pattern": null
+  },
+  {
     "code": "cma",
     "name": "CMA (Cost and Management Accountancy)",
     "category": "professional",

@@ -17,6 +17,8 @@ import {
 import { ContentPackList, ContentPackQuery, QuestionReportAck, QuestionReportBody } from "./questions.js";
 import {
   CheckResult,
+  LearningPath,
+  LearningPathQuery,
   LessonCompleteBody,
   MasterySummary,
   RelightQueue,
@@ -45,6 +47,7 @@ import {
   MockAnswersSaved,
   MockAttemptPage,
   MockAttemptState,
+  MockBrief,
   MockList,
   MockListQuery,
   MockReport,
@@ -137,6 +140,13 @@ export const studyRoutes: HmRoute[] = [
     summary: "Authoritative lamp states for one exam's map; `since` for incremental Drift sync.",
     request: { query: TopicStateQuery },
     responses: { 200: { description: "States", ...json(TopicStatePage) }, 404: err("No such exam"), ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/me/learning-path", tags: ["mastery"], operationId: "getMyLearningPath",
+    auth: "user", idempotent: false, security: bearer,
+    summary: "The exam's topics in learning order with lock state and a continue-where-you-left-off target.",
+    request: { query: LearningPathQuery },
+    responses: { 200: { description: "Path", ...json(LearningPath) }, 404: err("No such exam"), ...authErrors },
   },
   {
     method: "get", path: "/v1/me/relight-queue", tags: ["mastery"], operationId: "getRelightQueue",
@@ -264,6 +274,13 @@ export const studyRoutes: HmRoute[] = [
     auth: "user", idempotent: false, security: bearer,
     request: { query: MockListQuery },
     responses: { 200: { description: "Mocks + my free allowance", ...json(MockList) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/mocks/{mockId}/brief", tags: ["exam-hall"], operationId: "getMockBrief",
+    auth: "user", idempotent: false, security: bearer,
+    summary: "Rules, sections and timing before Start. No questions and no attempt row: light and cacheable for a few minutes.",
+    request: { params: uuidParam("mockId") },
+    responses: { 200: { description: "Brief", ...json(MockBrief) }, 404: err("No such mock"), ...authErrors },
   },
   {
     method: "post", path: "/v1/mocks/{mockId}/attempts", tags: ["exam-hall"], operationId: "startMockAttempt",

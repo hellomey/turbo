@@ -160,14 +160,10 @@ class ExamHallController extends Notifier<ExamHallState> {
       return false;
     }
     try {
-      final mode = await _repo.answerMode(mock.examCode, mock.paperCode);
-      if (mode == null) {
-        _fail(ExamHallCopy.descriptiveLater);
-        return false;
-      }
+      // One request: the server knows the paper's mode (a descriptive paper comes back as PAPER_TYPE_NOT_SUPPORTED).
       final session = await _repo.start(
         mock.id,
-        mode,
+        null,
         idempotencyKey: ref.read(idempotencyKeyFactoryProvider)(),
       );
       await _store.setActiveAttempt(session.attemptId);

@@ -1288,16 +1288,20 @@ class HmApi {
   /// so a retried start resumes the same attempt (§34.3).
   Future<Map<String, dynamic>> startMockAttempt(
     String mockId, {
-    required String mode,
+    String? mode,
     required String idempotencyKey,
   }) async => _map(
     await _call(
       'POST',
       '/v1/mocks/${Uri.encodeComponent(mockId)}/attempts',
-      body: {'mode': mode},
+      body: {'mode': ?mode},
       idempotencyKey: idempotencyKey,
     ),
   );
+
+  /// `GET /v1/mocks/{id}/brief` (contract `MockBrief`): rules and timing before Start. No questions, no attempt.
+  Future<Map<String, dynamic>> getMockBrief(String mockId) async =>
+      _map(await _get('/v1/mocks/${Uri.encodeComponent(mockId)}/brief'));
 
   /// `GET /v1/mock-attempts/{id}` (contract `MockAttemptState`).
   Future<Map<String, dynamic>> getMockAttempt(String attemptId) async =>
@@ -1340,6 +1344,27 @@ class HmApi {
   Future<Map<String, dynamic>> listMyTopicStates(String examCode) async => _map(
     await _get(
       '/v1/me/topic-states?examCode=${Uri.encodeQueryComponent(examCode)}&limit=500',
+    ),
+  );
+
+  /// `GET /v1/me/learning-path?examCode=` (contract `LearningPath` JSON): topics in order with lock state.
+  Future<Map<String, dynamic>> getMyLearningPath(String examCode) async => _map(
+    await _get(
+      '/v1/me/learning-path?examCode=${Uri.encodeQueryComponent(examCode)}',
+    ),
+  );
+
+  /// `POST /v1/topics/{topicId}/lesson-complete` (contract `LessonCompleteBody` → `TopicState` JSON). The caller owns the key.
+  Future<Map<String, dynamic>> completeLesson(
+    String topicId, {
+    required String via,
+    required String idempotencyKey,
+  }) async => _map(
+    await _call(
+      'POST',
+      '/v1/topics/${Uri.encodeComponent(topicId)}/lesson-complete',
+      body: {'via': via},
+      idempotencyKey: idempotencyKey,
     ),
   );
 

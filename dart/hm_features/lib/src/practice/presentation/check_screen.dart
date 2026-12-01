@@ -189,7 +189,7 @@ class CheckBody extends StatelessWidget {
             ),
             const SizedBox(height: HmSpace.sm),
             Text(
-              'Next is a 3-question check. Pass it to light this lamp.',
+              'Next is a 3-question Lit check. Get 2 right to light this lamp. The next topic opens once it is lit, and short recalls keep it bright.',
               style: text.bodyLarge?.copyWith(color: context.hm.textMuted),
               textAlign: TextAlign.center,
             ),

@@ -87,6 +87,34 @@ export const RelightQueue = z
   .object({ items: z.array(RelightItem), totalMinutes: z.number().int().nonnegative() })
   .openapi("RelightQueue");
 
+/** One step of the linear path (R22): done = Lit, current = the next one to open, locked = waits for `blockedBy`. */
+export const LearningPathItem = z
+  .object({
+    topicId: z.uuid(),
+    name: z.string(),
+    subjectCode: z.string(),
+    subjectName: z.string(),
+    status: z.enum(["done", "current", "locked"]),
+    /** The step to take on this topic now (lesson, Lit check, recall...). */
+    nextCheck: z.enum(["lesson", "lit", "recall", "relight", "gold", "none"]),
+    /** Why a locked topic is locked: the earlier topic to finish first. */
+    blockedBy: z.object({ topicId: z.uuid(), name: z.string() }).nullable(),
+  })
+  .openapi("LearningPathItem");
+
+export const LearningPathQuery = z.object({ examCode: ExamCode });
+
+/** GET /v1/me/learning-path: the exam's topics in order with lock state, and where to continue. */
+export const LearningPath = z
+  .object({
+    examCode: z.string(),
+    items: z.array(LearningPathItem),
+    /** The topic to open on "Continue where you left off". null = nothing left to open. */
+    continueTopicId: z.uuid().nullable(),
+    serverNow: z.iso.datetime(),
+  })
+  .openapi("LearningPath");
+
 export const LessonCompleteBody = z
   .object({ via: z.enum(["lesson", "textbook"]) })
   .openapi("LessonCompleteBody");

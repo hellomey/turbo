@@ -766,6 +766,12 @@ class ApiClient {
           return LeaderboardOptIn.fromJson(value);
         case 'LeaderboardOptInBody':
           return LeaderboardOptInBody.fromJson(value);
+        case 'LearningPath':
+          return LearningPath.fromJson(value);
+        case 'LearningPathItem':
+          return LearningPathItem.fromJson(value);
+        case 'LearningPathItemBlockedBy':
+          return LearningPathItemBlockedBy.fromJson(value);
         case 'LeaveInstituteResult':
           return LeaveInstituteResult.fromJson(value);
         case 'Lesson':
@@ -812,6 +818,10 @@ class ApiClient {
           return MockAttemptPage.fromJson(value);
         case 'MockAttemptState':
           return MockAttemptState.fromJson(value);
+        case 'MockBrief':
+          return MockBrief.fromJson(value);
+        case 'MockBriefSectionsInner':
+          return MockBriefSectionsInner.fromJson(value);
         case 'MockKind':
           return MockKindTypeTransformer().decode(value);
         case 'MockList':

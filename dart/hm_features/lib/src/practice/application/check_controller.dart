@@ -85,10 +85,19 @@ class CheckController extends Notifier<CheckState> {
   /// "I've finished" on the lesson step: queue lesson-complete, then load the Lit check.
   Future<void> finishLesson() async {
     state = state.copyWith(stage: CheckStage.loading);
-    await ref.read(studyRecorderProvider).lessonComplete(request.topicId);
+    final saved = await ref
+        .read(studyRecorderProvider)
+        .lessonComplete(request.topicId);
+    if (!ref.mounted) return;
+    if (saved is NotSaved<void>) {
+      // E.g. TOPIC_LOCKED: say why and do not ask for a check the server will refuse.
+      state = CheckState(stage: CheckStage.failed, message: saved.message);
+      return;
+    }
     ref
       ..invalidate(studyMapProvider)
-      ..invalidate(nextChecksProvider);
+      ..invalidate(nextChecksProvider)
+      ..invalidate(learningPathProvider);
     await load();
   }
 
@@ -156,7 +165,8 @@ class CheckController extends Notifier<CheckState> {
         ..invalidate(relightQueueProvider)
         // The lamp may have lit: reload the map so Mey moves to the next topic.
         ..invalidate(studyMapProvider)
-        ..invalidate(nextChecksProvider);
+        ..invalidate(nextChecksProvider)
+        ..invalidate(learningPathProvider);
     }
   }
 }

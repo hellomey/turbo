@@ -1,7 +1,9 @@
 import { EXAM_HALL_CONFIG } from "../domain/config.js";
 import { istWeekResetsAt, istWeekStart, nextStateMockSunday, usesAllowance } from "../domain/rules.js";
-import type { ExamHallDeps, MockListDto, StateMockInfoDto } from "./ports.js";
-import { toSummary } from "./shared.js";
+import { DomainError } from "../../../shared/errors.js";
+import { checkWindow, modeForPaper } from "../domain/rules.js";
+import type { ExamHallDeps, MockBriefDto, MockListDto, StateMockInfoDto } from "./ports.js";
+import { paperOf, toSummary } from "./shared.js";
 
 /**
  * GET /v1/mocks?examCode (§9.9, §11, §13): published mocks whose scheme version is PUBLISHED (unverified schemes in
@@ -20,8 +22,11 @@ export async function listMocks(deps: ExamHallDeps, userId: string, examCode: st
   const spent = !pro && used >= limit;
   const last = await deps.repo.lastAttemptIds(userId, mocks.map((m) => m.id));
   const items: MockListDto["items"] = [];
+  // One read per distinct paper version, all at once (a list of 20 mocks usually shares 1 to 3 papers).
+  const keys = [...new Map(mocks.map((m) => [`${m.paperId}|${m.schemeVersion}`, m])).values()];
+  const loaded = new Map(await Promise.all(keys.map(async (m) => [`${m.paperId}|${m.schemeVersion}`, await deps.papers.paperForMock(m.paperId, m.schemeVersion)] as const)));
   for (const mock of mocks) {
-    const paper = await deps.papers.paperForMock(mock.paperId, mock.schemeVersion);
+    const paper = loaded.get(`${mock.paperId}|${mock.schemeVersion}`) ?? null;
     if (!paper || paper.scheme.status !== "published" || paper.answerMode === "descriptive") continue;
     if (mock.closesAt && now >= mock.closesAt) continue;
     items.push(toSummary(mock, paper, spent && usesAllowance(mock), last.get(mock.id) ?? null));
@@ -54,5 +59,48 @@ export async function stateMockInfo(deps: ExamHallDeps, examCode: string): Promi
     mock: usable ? toSummary(usable.mock, usable.paper, false, null) : null,
     nextSunday: nextStateMockSunday(now),
     rankPublishAt: usable?.mock.rankPublishAt?.toISOString() ?? null,
+  };
+}
+
+/**
+ * GET /v1/mocks/{mockId}/brief: what the start screen needs (rules, sections, timing), with no questions and no attempt.
+ * The allowance lock is the same as in the list, so the screen can say "Not now" before the learner taps Start.
+ */
+export async function mockBrief(deps: ExamHallDeps, userId: string, mockId: string): Promise<MockBriefDto> {
+  const mock = await deps.repo.findMock(mockId);
+  if (!mock || mock.status !== "published") throw new DomainError("MOCK_NOT_FOUND", { mockId });
+  const paper = await paperOf(deps, mock);
+  if (paper.scheme.status !== "published") throw new DomainError("MOCK_NOT_FOUND", { mockId });
+  const mode = modeForPaper(paper);
+  const now = deps.clock.now();
+  const weekStart = istWeekStart(now);
+  const [pro, used, limit, last] = await Promise.all([
+    deps.entitlements.isPro(userId),
+    deps.repo.allowanceUsed(userId, weekStart),
+    freeWeeklyLimit(deps),
+    deps.repo.lastAttemptIds(userId, [mock.id]),
+  ]);
+  const live = (() => {
+    try {
+      return checkWindow(mock, now).live;
+    } catch {
+      return false; // not open yet or closed: the summary carries opensAt / closesAt for the screen
+    }
+  })();
+  const sectionsInMock = new Set(mock.sections.map((s) => s.sectionCode));
+  return {
+    mock: toSummary(mock, paper, !pro && used >= limit && usesAllowance(mock), last.get(mock.id) ?? null),
+    mode,
+    sections: paper.scheme.sections
+      .filter((s) => sectionsInMock.has(s.code))
+      .map((s) => ({
+        code: s.code,
+        name: s.name,
+        questionCount: mock.sections.find((m) => m.sectionCode === s.code)?.questionIds.length ?? s.questionCount,
+        minutes: s.minutes,
+        attemptLimit: s.attemptLimit,
+      })),
+    liveWindowOpen: live,
+    serverNow: now.toISOString(),
   };
 }
