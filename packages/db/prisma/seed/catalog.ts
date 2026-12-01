@@ -353,6 +353,7 @@ interface YamlTopic {
   code: string;
   name: string;
   shared_with?: string[];
+  level?: "basics" | "core" | "advanced" | "practice";
   textbook_refs?: { book: string; class_level?: number | null; chapter?: number | string | null; pages?: string | null; url?: string | null }[];
 }
 interface YamlSyllabus {
@@ -399,8 +400,8 @@ async function seedSyllabus(prisma: PrismaClient, syllabi: YamlSyllabus[], examC
     await prisma.$transaction([
       prisma.topic.upsert({
         where: { id: t.id },
-        create: { id: t.id, subjectId, code: t.code, name: t.name, order },
-        update: { subjectId, code: t.code, name: t.name, order },
+        create: { id: t.id, subjectId, code: t.code, name: t.name, order, level: t.level ?? "core" },
+        update: { subjectId, code: t.code, name: t.name, order, level: t.level ?? "core" },
       }),
       prisma.topicExamTag.deleteMany({ where: { topicId: t.id, examCode: { notIn: [...tags] } } }),
       prisma.topicExamTag.createMany({ data: [...tags].map((examCode) => ({ topicId: t.id, examCode })), skipDuplicates: true }),

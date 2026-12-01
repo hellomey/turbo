@@ -164,7 +164,14 @@ export const ERROR_CODES = {
   // Focus blocking: the distracting apps list (CLAUDE.md section 10a, item 10).
   ESSENTIAL_APP: "Phone, messages, maps, banking and HeyMey can never be blocked, so they cannot go on this list.",
   CALENDAR_FEED_NOT_FOUND: "This calendar link is not valid any more. Make a new one in HeyMey.",
-  SUBSCRIPTION_EXISTS: "You already have this plan on auto-renew. Manage it in Subscription.",} as const;
+  SUBSCRIPTION_EXISTS: "You already have this plan on auto-renew. Manage it in Subscription.",
+
+  // r21 bolt B: Desk syllabus editor.
+  SUBJECT_NOT_FOUND: "We couldn't find that subject.",
+  SUBJECT_CODE_TAKEN: "A subject with this code already exists.",
+  TOPIC_CODE_TAKEN: "A topic with this name already exists in this subject.",
+  AI_DRAFTS_OFF: "AI lesson drafts are switched off. Write the lesson in Studio instead.",
+} as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
 

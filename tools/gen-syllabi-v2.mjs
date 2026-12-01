@@ -1,171 +1,643 @@
-// Plan v2 Phase 3: syllabus outlines for the Wave 2 exams, written ONCE here and shared across exams.
-// Outlines follow the subject areas in each body's official scheme of examination (links in the YAML). They are
-// topic NAMES only (no questions, no copied text). review_status stays "draft" until the content team checks them
-// against the current notification. Topic ids are stable (derived from the topic code), UUIDv7-shaped.
+// Syllabus outlines for every track in the catalogue, written ONCE here and shared across exams (plan v2 Phase 3,
+// r21 bolt B). Each subject is laid out from first steps to exam practice in four levels: basics, core, advanced and
+// practice. Outlines follow the subject areas in each body's official scheme of examination (source links in the
+// YAML). They are topic NAMES only (no questions, no copied text). review_status stays "draft" until the content team
+// checks them against the current notification. Topic ids are stable (derived from the topic code), UUIDv7-shaped,
+// so renaming a topic here never moves a learner's lamps; never change a topic's code.
 //
-// Writes content/syllabus/v2-*.yaml (for local/staging seeding) and infra/supabase/sql/09_syllabus_v2.sql
-// (for production, run in the Supabase SQL editor). Run: node tools/gen-syllabi-v2.mjs
+// Writes content/syllabus/v2-*.yaml and full-*.yaml (local/staging seeding) and
+// infra/supabase/sql/21_syllabus_full.sql (production, run in the Supabase SQL editor). 09_syllabus_v2.sql is the
+// earlier, already-applied version and is no longer written. Run: node tools/gen-syllabi-v2.mjs
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+
+export const LEVELS = ["basics", "core", "advanced", "practice"];
 
 const SSC = ["ssc-cgl", "ssc-chsl", "ssc-mts", "ssc-gd"];
 const BANK = ["ibps-po", "ibps-clerk", "sbi-po", "rbi-grade-b"];
 const RAIL = ["rrb-ntpc", "rrb-group-d", "rrb-alp"];
 const ALL_GOVT = [...SSC, ...BANK, ...RAIL, "upsc-cse", "cds"];
-// TNPSC Group 4, 2 and 2A share the "Aptitude and Mental Ability" unit (tnpsc.gov.in scheme of examination).
-const TNPSC_APT = ["tnpsc-group-4", "tnpsc-group-2", "tnpsc-group-2a"];
+// TNPSC Group 4, 2, 2A and 1 share the "Aptitude and Mental Ability" unit (tnpsc.gov.in scheme of examination).
+const TNPSC = ["tnpsc-group-4", "tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-1"];
+const JEE = ["jee", "jee-repeater"];
+const NEET = ["neet-ug", "neet-repeater"];
+const S12 = "school-12-science";
 
-/** Subject areas. `exams` = every exam whose official syllabus lists the area. */
+/** Topic names per level. */
+const L = (basics, core, advanced, practice) => ({ basics, core, advanced, practice });
+
+/** Subject areas. `exams` = every exam whose official syllabus lists the area. `extra` adds exams to single topics. */
 const AREAS = [
+  // ------------------------------------------------------------------ shared aptitude, language and GS
   {
     file: "v2-reasoning", owner: "ssc-cgl", source: "https://ssc.gov.in/",
     subject: { code: "reasoning", name: "Reasoning" },
-    exams: [...SSC, ...BANK, ...RAIL, "placements", "cat"],
-    topics: [
-      "Analogies", "Classification (odd one out)", "Number and letter series", "Coding and decoding",
-      "Blood relations", "Direction sense", "Order and ranking", "Syllogism", "Venn diagrams",
-      "Statements and conclusions", "Seating arrangement", "Puzzles", "Inequalities", "Input and output",
-      "Mirror and water images", "Paper folding and cutting", "Embedded figures", "Calendar and clock",
-    ],
-    extra: { "Coding and decoding": TNPSC_APT, Puzzles: TNPSC_APT },
+    exams: [...SSC, ...BANK, ...RAIL, "placements", "cat", "cds", "clat", "cuet-ug", "gate"],
+    topics: L(
+      ["Analogies", "Classification (odd one out)", "Number and letter series", "Coding and decoding", "Direction sense"],
+      ["Blood relations", "Order and ranking", "Syllogism", "Venn diagrams", "Statements and conclusions", "Calendar and clock",
+        "Mirror and water images", "Paper folding and cutting", "Embedded figures"],
+      ["Seating arrangement", "Puzzles", "Inequalities", "Input and output"],
+      ["Mixed reasoning sets"],
+    ),
+    extra: { "Coding and decoding": TNPSC, Puzzles: TNPSC },
   },
   {
     file: "v2-quant", owner: "ssc-cgl", source: "https://ssc.gov.in/",
     subject: { code: "quant", name: "Quantitative Aptitude" },
-    exams: [...SSC, ...BANK, ...RAIL, "placements", "cat", "cds"],
-    topics: [
-      "Number system", "Simplification and approximation", "HCF and LCM", "Percentage", "Ratio and proportion",
-      "Average", "Profit, loss and discount", "Simple and compound interest", "Time and work", "Pipes and cisterns",
-      "Time, speed and distance", "Boats and streams", "Mixtures and alligation", "Algebra", "Quadratic equations",
-      "Geometry", "Mensuration", "Trigonometry", "Heights and distances", "Statistics", "Probability",
-      "Permutations and combinations", "Data interpretation",
-    ],
-    // Topics in the TNPSC aptitude unit not already covered by the TNPSC seed map (content/syllabus/tnpsc-group-4.yaml).
-    extra: { "Simplification and approximation": TNPSC_APT, "HCF and LCM": TNPSC_APT, Mensuration: TNPSC_APT },
+    exams: [...SSC, ...BANK, ...RAIL, "placements", "cat", "cds", "clat", "cuet-ug", "gate"],
+    topics: L(
+      ["Number system", "Simplification and approximation", "HCF and LCM", "Percentage", "Ratio and proportion", "Average"],
+      ["Profit, loss and discount", "Simple and compound interest", "Time and work", "Pipes and cisterns",
+        "Time, speed and distance", "Boats and streams", "Mixtures and alligation", "Algebra", "Mensuration"],
+      ["Quadratic equations", "Geometry", "Trigonometry", "Heights and distances", "Statistics", "Probability",
+        "Permutations and combinations", "Data interpretation"],
+      ["Mixed quantitative practice"],
+    ),
+    extra: { "Simplification and approximation": TNPSC, "HCF and LCM": TNPSC, Mensuration: TNPSC },
   },
   {
     file: "v2-english", owner: "ssc-cgl", source: "https://ssc.gov.in/",
     subject: { code: "english", name: "English Language" },
-    exams: [...SSC, ...BANK, "cds", "clat", "cat", "ielts", "language-learning"],
-    topics: [
-      "Reading comprehension", "Vocabulary: synonyms and antonyms", "One-word substitution", "Idioms and phrases",
-      "Spelling", "Error spotting", "Sentence improvement", "Fill in the blanks", "Cloze test",
-      "Para jumbles", "Active and passive voice", "Direct and indirect speech",
-    ],
+    exams: [...SSC, ...BANK, ...RAIL, "cds", "nda", "clat", "cat", "cuet-ug", "gate", "ielts", "language-learning", "ug-college"],
+    topics: L(
+      ["Spelling", "Vocabulary: synonyms and antonyms", "Fill in the blanks"],
+      ["One-word substitution", "Idioms and phrases", "Error spotting", "Sentence improvement", "Active and passive voice",
+        "Direct and indirect speech", "Reading comprehension"],
+      ["Cloze test", "Para jumbles"],
+      ["Mixed English practice"],
+    ),
   },
   {
     file: "v2-general-studies", owner: "upsc-cse", source: "https://upsc.gov.in/",
     subject: { code: "general-studies", name: "General Studies" },
-    exams: [...ALL_GOVT, "nda", "ctet", "judicial-services"],
-    topics: [
-      "Ancient India", "Medieval India", "Modern India", "Indian national movement", "Art and culture",
-      "World history", "Physical geography", "Indian geography", "World geography", "Indian Constitution",
-      "Union and state government", "Panchayati Raj and local bodies", "Rights issues and public policy",
-      "Indian economy basics", "Budget, taxes and banking", "Planning and growth", "Physics in daily life",
-      "Chemistry in daily life", "Biology and health", "Science and technology developments",
-    ],
+    exams: [...ALL_GOVT, "nda", "ctet", "judicial-services", "tnpsc-group-1"],
+    topics: L(
+      ["Ancient India", "Physical geography", "Indian economy basics", "Physics in daily life", "Chemistry in daily life", "Biology and health"],
+      ["Medieval India", "Modern India", "Indian national movement", "Art and culture", "Indian geography", "World geography",
+        "Indian Constitution", "Union and state government", "Panchayati Raj and local bodies", "Budget, taxes and banking",
+        "Planning and growth"],
+      ["World history", "Rights issues and public policy", "Science and technology developments"],
+      ["General studies previous-pattern practice"],
+    ),
   },
   {
     file: "v2-environment", owner: "upsc-cse", source: "https://upsc.gov.in/",
     subject: { code: "environment", name: "Environment and Ecology" },
-    exams: ["upsc-cse", "rbi-grade-b", "cds", "ctet"],
-    topics: ["Ecology and ecosystems", "Biodiversity and conservation", "Climate change", "Pollution", "Environmental laws and bodies"],
+    exams: ["upsc-cse", "rbi-grade-b", "cds", "ctet", "tnpsc-group-1"],
+    topics: L(["Ecology and ecosystems"], ["Biodiversity and conservation", "Pollution", "Climate change"], ["Environmental laws and bodies"], []),
   },
   {
     file: "v2-current-affairs", owner: "upsc-cse", source: "https://pib.gov.in/",
     subject: { code: "current-affairs", name: "Current Affairs" },
-    exams: [...ALL_GOVT, "clat", "nda"],
-    topics: ["National events", "International events", "Government schemes", "Awards and honours", "Sports", "Books and authors", "Important days", "Appointments"],
+    exams: [...ALL_GOVT, "clat", "nda", "cuet-ug", ...TNPSC],
+    topics: L(
+      ["Important days", "Books and authors", "Awards and honours", "Sports"],
+      ["National events", "International events", "Government schemes", "Appointments"],
+      [],
+      ["Monthly current affairs review"],
+    ),
   },
   {
     file: "v2-csat", owner: "upsc-cse", source: "https://upsc.gov.in/",
     subject: { code: "csat", name: "CSAT (Civil Services Aptitude)" },
     exams: ["upsc-cse"],
-    topics: ["Comprehension", "Interpersonal and communication skills", "Logical reasoning and analytical ability", "Decision making and problem solving", "General mental ability", "Basic numeracy", "Data interpretation (Class X level)"],
+    topics: L(
+      ["Basic numeracy", "Comprehension"],
+      ["Logical reasoning and analytical ability", "General mental ability", "Data interpretation (Class X level)"],
+      ["Interpersonal and communication skills", "Decision making and problem solving"],
+      ["CSAT paper practice"],
+    ),
   },
   {
     file: "v2-banking", owner: "ibps-po", source: "https://www.ibps.in/",
     subject: { code: "banking-awareness", name: "Banking and Financial Awareness" },
     exams: BANK,
-    topics: ["History and structure of Indian banking", "RBI and monetary policy", "Types of accounts and loans", "Digital payments", "Financial inclusion schemes", "Insurance and capital markets", "Banking terms and abbreviations"],
+    topics: L(
+      ["History and structure of Indian banking", "Banking terms and abbreviations"],
+      ["RBI and monetary policy", "Types of accounts and loans", "Digital payments", "Financial inclusion schemes"],
+      ["Insurance and capital markets"],
+      [],
+    ),
   },
   {
     file: "v2-computer", owner: "ibps-po", source: "https://www.ibps.in/",
     subject: { code: "computer-awareness", name: "Computer Awareness" },
-    exams: ["ibps-clerk", "sbi-po", "rrb-ntpc", "placements"],
-    topics: ["Computer basics and hardware", "Operating systems", "MS Office", "Internet and networking", "Computer security"],
+    exams: ["ibps-clerk", "sbi-po", "rrb-ntpc", "placements", "self-study"],
+    topics: L(["Computer basics and hardware"], ["Operating systems", "MS Office", "Internet and networking"], ["Computer security"], []),
   },
   {
     file: "v2-pedagogy", owner: "ctet", source: "https://ctet.nic.in/",
     subject: { code: "pedagogy", name: "Child Development and Pedagogy" },
     exams: ["ctet"],
-    topics: ["Concept of development and learning", "Principles of child development", "Influence of heredity and environment", "Piaget, Kohlberg and Vygotsky", "Inclusive education and children with special needs", "Learning and pedagogy", "Assessment and evaluation"],
+    topics: L(
+      ["Concept of development and learning", "Principles of child development"],
+      ["Influence of heredity and environment", "Piaget, Kohlberg and Vygotsky", "Learning and pedagogy"],
+      ["Inclusive education and children with special needs", "Assessment and evaluation"],
+      [],
+    ),
   },
   {
     file: "v2-ctet-subjects", owner: "ctet", source: "https://ctet.nic.in/",
     subject: { code: "ctet-content", name: "Teaching Subjects" },
     exams: ["ctet"],
-    topics: ["Language I: comprehension and pedagogy", "Language II: comprehension and pedagogy", "Mathematics content and pedagogy", "Environmental studies content and pedagogy", "Science content and pedagogy", "Social studies content and pedagogy"],
+    topics: L(
+      [],
+      ["Language I: comprehension and pedagogy", "Language II: comprehension and pedagogy", "Mathematics content and pedagogy",
+        "Environmental studies content and pedagogy", "Science content and pedagogy", "Social studies content and pedagogy"],
+      [],
+      ["CTET paper practice"],
+    ),
+  },
+  // ------------------------------------------------------------------ TNPSC (state-specific units)
+  {
+    file: "full-tamil-nadu", owner: "tnpsc-group-4", source: "https://www.tnpsc.gov.in/",
+    subject: { code: "tamil-nadu", name: "Tamil Nadu: History, Culture and Administration" },
+    exams: TNPSC,
+    topics: L(
+      ["Tamil Nadu at a glance"],
+      ["History, culture and heritage of Tamil Nadu", "Thirukkural", "Social reform movements in Tamil Nadu",
+        "Development administration in Tamil Nadu", "Welfare schemes of Tamil Nadu"],
+      ["Social justice and the Tamil Nadu development model"],
+      ["Tamil Nadu units practice"],
+    ),
+  },
+  {
+    file: "full-tamil-language", owner: "tnpsc-group-4", source: "https://www.tnpsc.gov.in/",
+    subject: { code: "tamil-language", name: "Tamil Eligibility and Language Paper" },
+    exams: ["tnpsc-group-4", "tnpsc-group-2", "tnpsc-group-2a"],
+    topics: L(["Tamil letters and words"], ["Tamil grammar", "Tamil literature", "Tamil scholars and their works"], [], ["Tamil paper practice"]),
+  },
+  // ------------------------------------------------------------------ UPSC mains, banking mains, railways technical
+  {
+    file: "full-upsc-mains", owner: "upsc-cse", source: "https://upsc.gov.in/",
+    subject: { code: "upsc-mains", name: "Civil Services Mains" },
+    exams: ["upsc-cse", "tnpsc-group-1"],
+    topics: L(
+      ["Answer writing basics"],
+      ["Indian society", "Governance and social justice", "International relations", "Internal security and disaster management",
+        "Ethics, integrity and aptitude"],
+      ["Essay writing", "Optional subject planning"],
+      ["Mains answer writing practice"],
+    ),
+  },
+  {
+    file: "full-bank-mains", owner: "rbi-grade-b", source: "https://opportunities.rbi.org.in/",
+    subject: { code: "bank-mains", name: "Banking Mains and Descriptive" },
+    exams: ["ibps-po", "sbi-po", "rbi-grade-b"],
+    topics: L([], ["Essay writing for banks", "Letter writing for banks", "Economic and social issues", "Finance and management"], [], ["Descriptive paper practice"]),
+  },
+  {
+    file: "full-rrb-technical", owner: "rrb-alp", source: "https://indianrailways.gov.in/",
+    subject: { code: "rrb-technical", name: "Basic Science and Engineering (ALP)" },
+    exams: ["rrb-alp"],
+    topics: L(["Engineering drawing basics"], ["Basic electricity", "Workshop calculation and science", "Mechanics basics", "Basic electronics"], [], ["ALP technical practice"]),
+  },
+  // ------------------------------------------------------------------ school
+  {
+    file: "full-primary-maths", owner: "school-primary", source: "https://ncert.nic.in/",
+    subject: { code: "primary-maths", name: "Maths (Class 1-5)" },
+    exams: ["school-primary"],
+    topics: L(
+      ["Numbers up to 100", "Addition and subtraction"],
+      ["Multiplication and division", "Fractions", "Measurement: length, weight and capacity", "Money", "Time and calendar"],
+      ["Shapes and patterns", "Data handling"],
+      ["Mixed word problems"],
+    ),
+  },
+  {
+    file: "full-primary-evs", owner: "school-primary", source: "https://ncert.nic.in/",
+    subject: { code: "primary-evs", name: "Environmental Studies (Class 1-5)" },
+    exams: ["school-primary"],
+    topics: L(["My family and me", "Plants around us"], ["Animals", "Food", "Water", "Shelter", "Travel and transport"], ["Our environment"], ["EVS review"]),
+  },
+  {
+    file: "full-primary-english", owner: "school-primary", source: "https://ncert.nic.in/",
+    subject: { code: "primary-english", name: "English (Class 1-5)" },
+    exams: ["school-primary"],
+    topics: L(["Alphabet and phonics"], ["Naming words and action words", "Making sentences", "Reading short stories"], ["Writing a paragraph"], ["Reading practice"]),
+  },
+  {
+    file: "full-middle-maths", owner: "school-middle", source: "https://ncert.nic.in/",
+    subject: { code: "middle-maths", name: "Maths (Class 6-8)" },
+    exams: ["school-middle"],
+    topics: L(
+      ["Integers", "Fractions and decimals"],
+      ["Rational numbers", "Algebraic expressions", "Linear equations in one variable", "Ratio and percentage", "Lines and angles",
+        "Triangles", "Perimeter and area"],
+      ["Exponents and powers", "Squares and square roots", "Data handling and graphs", "Mensuration"],
+      ["Class 6-8 maths practice"],
+    ),
+  },
+  {
+    file: "full-middle-science", owner: "school-middle", source: "https://ncert.nic.in/",
+    subject: { code: "middle-science", name: "Science (Class 6-8)" },
+    exams: ["school-middle"],
+    topics: L(
+      ["Food and nutrition", "Materials around us"],
+      ["Motion and measurement", "Light, shadows and reflection", "Electricity and circuits", "Heat", "Acids, bases and salts",
+        "Living organisms and habitats", "Reproduction in plants"],
+      ["Cell structure", "Force and pressure", "Sound", "Chemical effects of electric current"],
+      ["Class 6-8 science practice"],
+    ),
+  },
+  {
+    file: "full-middle-social", owner: "school-middle", source: "https://ncert.nic.in/",
+    subject: { code: "middle-social", name: "Social Science (Class 6-8)" },
+    exams: ["school-middle"],
+    topics: L(["Maps and the globe"], ["Early civilisations", "Medieval kingdoms", "Resources", "Our government", "Local government"],
+      ["Colonial rule and the freedom struggle", "The Constitution and our rights"], ["Class 6-8 social science practice"]),
+  },
+  {
+    file: "full-board-maths", owner: "school-board-10", source: "https://ncert.nic.in/",
+    subject: { code: "board-maths", name: "Maths (Class 9-10)" },
+    exams: ["school-board-10"],
+    topics: L(
+      ["Real numbers", "Polynomials"],
+      ["Pair of linear equations", "Quadratic equations", "Arithmetic progressions", "Triangles", "Coordinate geometry",
+        "Introduction to trigonometry", "Circles"],
+      ["Applications of trigonometry", "Areas related to circles", "Surface areas and volumes", "Statistics", "Probability"],
+      ["Board exam maths practice"],
+    ),
+  },
+  {
+    file: "full-board-science", owner: "school-board-10", source: "https://ncert.nic.in/",
+    subject: { code: "board-science", name: "Science (Class 9-10)" },
+    exams: ["school-board-10"],
+    topics: L(
+      ["Matter and its nature"],
+      ["Chemical reactions and equations", "Acids, bases and salts", "Metals and non-metals", "Carbon and its compounds",
+        "Life processes", "Control and coordination", "How organisms reproduce", "Heredity", "Light: reflection and refraction",
+        "The human eye", "Electricity", "Magnetic effects of electric current"],
+      ["Our environment and natural resources"],
+      ["Board exam science practice"],
+    ),
+  },
+  {
+    file: "full-board-social", owner: "school-board-10", source: "https://ncert.nic.in/",
+    subject: { code: "board-social", name: "Social Science (Class 9-10)" },
+    exams: ["school-board-10"],
+    topics: L(
+      ["Map skills"],
+      ["Rise of nationalism in Europe", "Nationalism in India", "Resources and development", "Agriculture", "Manufacturing industries",
+        "Power sharing and federalism", "Political parties", "Development", "Money and credit"],
+      ["Globalisation and the Indian economy"],
+      ["Board exam social science practice"],
+    ),
+  },
+  {
+    file: "full-board-english", owner: "school-board-10", source: "https://ncert.nic.in/",
+    subject: { code: "board-english", name: "English (Class 9-10)" },
+    exams: ["school-board-10"],
+    topics: L(["Reading comprehension"], ["Prose and poetry", "Grammar: tenses, voice and reported speech", "Letter writing"], [], ["Board exam English practice"]),
+  },
+  {
+    file: "full-physics", owner: "jee", source: "https://jeemain.nta.nic.in/",
+    subject: { code: "physics", name: "Physics (Class 11-12)" },
+    exams: [S12, ...JEE, ...NEET, "cuet-ug"],
+    topics: L(
+      ["Units and measurement", "Motion in a straight line", "Motion in a plane"],
+      ["Laws of motion", "Work, energy and power", "Rotational motion", "Gravitation", "Properties of solids and liquids",
+        "Thermodynamics", "Kinetic theory of gases", "Oscillations and waves", "Electrostatics", "Current electricity",
+        "Magnetic effects of current and magnetism", "Electromagnetic induction and alternating current", "Optics"],
+      ["Electromagnetic waves", "Dual nature of matter and radiation", "Atoms and nuclei", "Semiconductor electronics"],
+      ["Physics previous-pattern practice"],
+    ),
+  },
+  {
+    file: "full-chemistry", owner: "jee", source: "https://jeemain.nta.nic.in/",
+    subject: { code: "chemistry", name: "Chemistry (Class 11-12)" },
+    exams: [S12, ...JEE, ...NEET, "cuet-ug"],
+    topics: L(
+      ["Some basic concepts of chemistry", "Atomic structure", "Classification of elements and periodicity"],
+      ["Chemical bonding and molecular structure", "Chemical thermodynamics", "Equilibrium", "Redox reactions", "Solutions",
+        "Electrochemistry", "Chemical kinetics", "Basic principles of organic chemistry", "Hydrocarbons"],
+      ["p-block elements", "d- and f-block elements", "Coordination compounds", "Haloalkanes and haloarenes",
+        "Alcohols, phenols and ethers", "Aldehydes, ketones and carboxylic acids", "Amines", "Biomolecules"],
+      ["Chemistry previous-pattern practice"],
+    ),
+  },
+  {
+    file: "full-maths-hs", owner: "jee", source: "https://jeemain.nta.nic.in/",
+    subject: { code: "maths-hs", name: "Mathematics (Class 11-12)" },
+    exams: [S12, ...JEE, "cuet-ug", "nda"],
+    topics: L(
+      ["Sets, relations and functions", "Trigonometric functions"],
+      ["Complex numbers and quadratic equations", "Sequences and series", "Permutations and combinations", "Binomial theorem",
+        "Straight lines", "Conic sections", "Limits and continuity", "Differentiation", "Matrices and determinants"],
+      ["Applications of derivatives", "Integrals", "Differential equations", "Vectors", "Three dimensional geometry",
+        "Probability", "Linear programming"],
+      ["Mathematics previous-pattern practice"],
+    ),
+  },
+  {
+    file: "full-biology", owner: "neet-ug", source: "https://neet.nta.nic.in/",
+    subject: { code: "biology", name: "Biology (Class 11-12)" },
+    exams: [S12, ...NEET, "cuet-ug"],
+    topics: L(
+      ["The living world", "Cell: the unit of life"],
+      ["Plant kingdom", "Animal kingdom", "Biomolecules", "Plant physiology", "Digestion and breathing", "Circulation and excretion",
+        "Neural control and coordination", "Reproduction", "Principles of inheritance and variation", "Molecular basis of inheritance"],
+      ["Evolution", "Human health and disease", "Microbes in human welfare", "Biotechnology", "Ecology"],
+      ["Biology previous-pattern practice"],
+    ),
+  },
+  {
+    file: "full-commerce", owner: "school-12-commerce", source: "https://ncert.nic.in/",
+    subject: { code: "commerce", name: "Accountancy and Business Studies" },
+    exams: ["school-12-commerce", "cuet-ug"],
+    topics: L(
+      ["Introduction to accounting", "Nature and purpose of business"],
+      ["Journal and ledger", "Trial balance and final accounts", "Partnership accounts", "Company accounts", "Principles of management",
+        "Marketing", "Financial management"],
+      ["Analysis of financial statements", "Cash flow statement"],
+      ["Commerce board practice"],
+    ),
+  },
+  {
+    file: "full-economics", owner: "school-12-commerce", source: "https://ncert.nic.in/",
+    subject: { code: "economics", name: "Economics (Class 11-12)" },
+    exams: ["school-12-commerce", "school-12-arts", "cuet-ug"],
+    topics: L(
+      ["Introduction to economics"],
+      ["Demand and supply", "Consumer equilibrium", "Production and costs", "Forms of market", "National income accounting",
+        "Money and banking", "Government budget", "Balance of payments"],
+      ["Indian economic development"],
+      ["Economics board practice"],
+    ),
+  },
+  {
+    file: "full-humanities", owner: "school-12-arts", source: "https://ncert.nic.in/",
+    subject: { code: "humanities", name: "History, Political Science and Geography (Class 11-12)" },
+    exams: ["school-12-arts", "cuet-ug"],
+    topics: L(
+      ["Themes in Indian history: early"],
+      ["Themes in Indian history: medieval", "Themes in Indian history: modern", "Political theory", "Contemporary world politics",
+        "Politics in India since independence", "Fundamentals of physical geography", "Fundamentals of human geography",
+        "India: people and economy"],
+      ["Practical geography and maps"],
+      ["Humanities board practice"],
+    ),
+  },
+  // ------------------------------------------------------------------ law
+  {
+    file: "full-legal-reasoning", owner: "clat", source: "https://consortiumofnlus.ac.in/",
+    subject: { code: "legal-reasoning", name: "Legal Reasoning" },
+    exams: ["clat", "judicial-services"],
+    topics: L(["Legal terms and principles"], ["Law of contract basics", "Law of torts basics", "Criminal law basics", "Constitutional law principles"],
+      ["Legal reasoning passages"], ["CLAT legal reasoning practice"]),
+  },
+  {
+    file: "full-law", owner: "judicial-services", source: "https://ecourts.gov.in/",
+    subject: { code: "law", name: "Law (Judicial Services)" },
+    exams: ["judicial-services"],
+    topics: L(
+      ["Introduction to the Indian legal system"],
+      ["Constitution of India", "Code of Civil Procedure", "Bharatiya Nagarik Suraksha Sanhita", "Bharatiya Nyaya Sanhita",
+        "Bharatiya Sakshya Adhiniyam", "Indian Contract Act", "Transfer of Property Act", "Specific Relief Act", "Limitation Act",
+        "Hindu law and Muslim law"],
+      ["Judgment writing", "Translation"],
+      ["Judicial services previous-pattern practice"],
+    ),
+  },
+  // ------------------------------------------------------------------ university and professional
+  {
+    file: "full-study-skills", owner: "ug-college", source: "https://www.ugc.gov.in/",
+    subject: { code: "study-skills", name: "College Study Skills" },
+    exams: ["ug-college"],
+    topics: L(["Note making", "Time management for semesters"], ["Writing assignments", "Research basics and citations", "Presentation skills"],
+      ["Project and internship reports"], ["Semester exam practice"]),
+  },
+  {
+    file: "full-research-methods", owner: "pg-masters", source: "https://www.ugc.gov.in/",
+    subject: { code: "research-methods", name: "Research Methodology" },
+    exams: ["pg-masters", "ugc-net"],
+    topics: L(["What research is"], ["Literature review", "Research design", "Sampling and data collection", "Statistics for research",
+      "Academic writing and plagiarism"], ["Thesis writing", "PhD entrance interview"], ["Research methodology practice"]),
+  },
+  {
+    file: "full-ugc-net", owner: "ugc-net", source: "https://ugcnet.nta.ac.in/",
+    subject: { code: "net-paper-1", name: "UGC NET Paper 1" },
+    exams: ["ugc-net"],
+    topics: L(["Teaching aptitude", "Research aptitude"], ["Comprehension", "Communication", "Mathematical reasoning and aptitude",
+      "Logical reasoning", "Data interpretation", "Information and communication technology", "People, development and environment",
+      "Higher education system"], [], ["Paper 1 practice"]),
+  },
+  {
+    file: "full-engineering-maths", owner: "gate", source: "https://gate2026.iitg.ac.in/",
+    subject: { code: "engineering-maths", name: "Engineering Mathematics (GATE)" },
+    exams: ["gate"],
+    topics: L(["Linear algebra", "Calculus"], ["Differential equations", "Complex variables", "Probability and statistics", "Numerical methods"],
+      ["Transform theory"], ["GATE previous-pattern practice"]),
+  },
+  {
+    file: "full-gate-cs", owner: "gate", source: "https://gate2026.iitg.ac.in/",
+    subject: { code: "gate-cs", name: "GATE Computer Science (CS)" },
+    exams: ["gate"],
+    topics: L(["Discrete mathematics", "Digital logic"], ["Computer organisation and architecture", "Programming and data structures",
+      "Algorithms", "Operating systems", "Databases", "Computer networks"], ["Theory of computation", "Compiler design"], ["GATE CS practice"]),
+  },
+  {
+    file: "full-dilr", owner: "cat", source: "https://iimcat.ac.in/",
+    subject: { code: "dilr", name: "Data Interpretation and Logical Reasoning (CAT)" },
+    exams: ["cat"],
+    topics: L(["Tables and charts"], ["Bar and line graphs", "Caselets", "Arrangements", "Games and tournaments", "Set-based puzzles"],
+      ["Networks and routes"], ["CAT DILR sets practice"]),
+  },
+  {
+    file: "full-coding-interviews", owner: "placements", source: "https://www.ugc.gov.in/",
+    subject: { code: "coding-interviews", name: "Coding and Interviews" },
+    exams: ["placements"],
+    topics: L(["Programming basics", "Arrays and strings"], ["Recursion", "Linked lists", "Stacks and queues", "Hashing", "Trees",
+      "Sorting and searching", "SQL and databases", "Resume writing", "Group discussion"], ["Graphs", "Dynamic programming",
+      "System design basics", "HR interview"], ["Mock coding interviews"]),
+  },
+  {
+    file: "full-ca", owner: "ca", source: "https://www.icai.org/",
+    subject: { code: "ca", name: "Chartered Accountancy" },
+    exams: ["ca"],
+    topics: L(
+      ["Foundation: accounting", "Foundation: business laws", "Foundation: quantitative aptitude", "Foundation: business economics"],
+      ["Intermediate: advanced accounting", "Intermediate: corporate and other laws", "Intermediate: taxation",
+        "Intermediate: cost and management accounting", "Intermediate: auditing and ethics",
+        "Intermediate: financial management and strategic management"],
+      ["Final: financial reporting", "Final: advanced financial management", "Final: advanced auditing",
+        "Final: direct tax laws and international taxation", "Final: indirect tax laws", "Final: integrated business solutions"],
+      ["ICAI mock test practice"],
+    ),
+  },
+  {
+    file: "full-cs", owner: "cs", source: "https://www.icsi.edu/",
+    subject: { code: "cs", name: "Company Secretary" },
+    exams: ["cs"],
+    topics: L(
+      ["CSEET: business communication", "CSEET: legal aptitude and logical reasoning", "CSEET: economic and business environment",
+        "CSEET: current affairs"],
+      ["Executive: jurisprudence, interpretation and general laws", "Executive: company law and practice",
+        "Executive: setting up of business entities", "Executive: corporate accounting and financial management",
+        "Executive: capital market and securities laws", "Executive: economic, commercial and intellectual property laws",
+        "Executive: tax laws and practice"],
+      ["Professional: environmental, social and governance", "Professional: drafting, pleadings and appearances",
+        "Professional: compliance management, audit and due diligence",
+        "Professional: corporate restructuring, valuation and insolvency"],
+      ["ICSI test paper practice"],
+    ),
+  },
+  {
+    file: "full-cma", owner: "cma", source: "https://icmai.in/",
+    subject: { code: "cma", name: "Cost and Management Accountancy" },
+    exams: ["cma"],
+    topics: L(
+      ["Foundation: business laws and communication", "Foundation: financial and cost accounting",
+        "Foundation: business mathematics and statistics", "Foundation: business economics and management"],
+      ["Intermediate: business laws and ethics", "Intermediate: financial accounting", "Intermediate: direct and indirect taxation",
+        "Intermediate: cost accounting", "Intermediate: operations and strategic management",
+        "Intermediate: corporate accounting and auditing", "Intermediate: financial management and business data analytics",
+        "Intermediate: management accounting"],
+      ["Final: corporate and economic laws", "Final: strategic financial management", "Final: direct tax laws and international taxation",
+        "Final: strategic cost management", "Final: cost and management audit", "Final: indirect tax laws and practice"],
+      ["ICMAI mock test practice"],
+    ),
+  },
+  {
+    file: "full-acca", owner: "acca", source: "https://www.accaglobal.com/",
+    subject: { code: "acca", name: "ACCA" },
+    exams: ["acca"],
+    topics: L(["Business and technology", "Management accounting", "Financial accounting"], ["Corporate and business law",
+      "Performance management", "Taxation", "Financial reporting", "Audit and assurance", "Financial management"],
+      ["Strategic business leader", "Strategic business reporting", "Options papers"], ["ACCA past exam practice"]),
+  },
+  {
+    file: "full-neet-pg", owner: "neet-pg", source: "https://natboard.edu.in/",
+    subject: { code: "neet-pg", name: "Medical Subjects (NEET-PG)" },
+    exams: ["neet-pg"],
+    topics: L(
+      ["Anatomy", "Physiology", "Biochemistry"],
+      ["Pathology", "Pharmacology", "Microbiology", "Forensic medicine", "Community medicine", "Ophthalmology", "Otorhinolaryngology (ENT)"],
+      ["General medicine", "General surgery", "Obstetrics and gynaecology", "Paediatrics", "Orthopaedics", "Dermatology",
+        "Psychiatry", "Radiology", "Anaesthesiology"],
+      ["NEET-PG previous-pattern practice"],
+    ),
+  },
+  // ------------------------------------------------------------------ study abroad and self-paced
+  {
+    file: "full-study-abroad", owner: "ielts", source: "https://ielts.org/",
+    subject: { code: "study-abroad", name: "IELTS, GRE and GMAT" },
+    exams: ["ielts"],
+    topics: L(["Test formats and scoring"], ["IELTS listening", "IELTS reading", "IELTS writing task 1", "IELTS writing task 2",
+      "IELTS speaking", "GRE verbal reasoning", "GRE quantitative reasoning", "GMAT quantitative reasoning", "GMAT verbal reasoning"],
+      ["GRE analytical writing", "GMAT data insights"], ["Full-length practice tests"]),
+  },
+  {
+    file: "full-spoken-english", owner: "language-learning", source: "https://www.education.gov.in/",
+    subject: { code: "spoken-english", name: "Spoken English" },
+    exams: ["language-learning"],
+    topics: L(["Greetings and introductions", "Basic sentence patterns"], ["Tenses in daily speech", "Asking questions",
+      "Phone and email conversations", "Pronunciation"], ["Group discussions", "Public speaking"], ["Conversation practice"]),
+  },
+  {
+    file: "full-self-study", owner: "self-study", source: "https://www.skillindiadigital.gov.in/",
+    subject: { code: "life-skills", name: "Skills and Certifications" },
+    exams: ["self-study"],
+    topics: L(["Setting a learning goal", "Study planning"], ["Digital literacy", "Spreadsheet basics", "Communication skills",
+      "Financial literacy"], ["Data analysis basics", "Project management basics"], ["Certification practice tests"]),
   },
 ];
 
 /** A stable UUIDv7-shaped id from the topic code (version nibble 7, variant 8). Never changes for a code. */
-function topicId(code) {
+export function topicId(code) {
   const h = createHash("sha256").update(`heymey-topic:${code}`).digest("hex");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-7${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const generated = (f) => f.startsWith("v2-") || f.startsWith("full-");
 
-// Existing topic codes must not collide.
-const existing = new Set();
-for (const f of readdirSync(new URL("../content/syllabus/", import.meta.url))) {
-  if (f.startsWith("v2-")) continue;
-  for (const m of readFileSync(new URL(`../content/syllabus/${f}`, import.meta.url), "utf8").matchAll(/code: ([a-z0-9.-]+)/g)) existing.add(m[1]);
-}
-
-const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
-const sql = [
-  "-- Plan v2 syllabus outlines (generated by tools/gen-syllabi-v2.mjs; edit that file, not this one).",
-  "-- Run after 08_exam_tracks.sql. Safe to run again (upserts by code; exam tags are added, never removed).",
-  "",
-];
-
-for (const a of AREAS) {
-  const lines = [
-    `# ${a.subject.name}: syllabus outline (plan v2, generated by tools/gen-syllabi-v2.mjs). Draft until the content`,
-    `# team checks it against the current official notification. Topic names only.`,
-    "exam:",
-    `  code: ${a.owner}`,
-    `  official_syllabus_url: ${a.source}`,
-    "review_status: draft",
-    "",
-    "subjects:",
-    `  - code: ${a.subject.code}`,
-    `    name: ${a.subject.name}`,
-    "    topics:",
-  ];
-  sql.push(
-    `INSERT INTO "Subject" ("id","code","name","order") VALUES (gen_random_uuid(), ${q(a.subject.code)}, ${q(a.subject.name)}, 50)`,
-    `ON CONFLICT ("code") DO UPDATE SET "name" = EXCLUDED."name";`,
-  );
-  a.topics.forEach((name, i) => {
-    const code = `${a.subject.code}.${slug(name)}`;
-    if (existing.has(code)) throw new Error(`topic code ${code} already exists`);
-    const id = topicId(code);
-    const tags = [...new Set([...a.exams, ...((a.extra ?? {})[name] ?? [])])];
-    const shared = tags.filter((e) => e !== a.owner);
-    lines.push(`      - id: ${id}`, `        code: ${code}`, `        name: "${name.replace(/"/g, '\\"')}"`);
-    if (shared.length) lines.push(`        shared_with: [${shared.join(", ")}]`);
-    lines.push(`        source: "${a.source}"`);
-    sql.push(
-      `INSERT INTO "Topic" ("id","subjectId","code","name","order") VALUES (${q(id)}, (SELECT "id" FROM "Subject" WHERE "code" = ${q(a.subject.code)}), ${q(code)}, ${q(name)}, ${i + 1})`,
-      `ON CONFLICT ("id") DO UPDATE SET "name" = EXCLUDED."name", "order" = EXCLUDED."order";`,
-      `INSERT INTO "TopicExamTag" ("topicId","examCode","priority") SELECT ${q(id)}, e, 0 FROM unnest(ARRAY[${tags.map(q).join(",")}]) AS e ON CONFLICT DO NOTHING;`,
-    );
+/** Every area with its topics flattened: id, code, name, level, order (1.. within the subject) and exam tags. Pure. */
+export function plan() {
+  return AREAS.map((a) => {
+    let order = 0;
+    const topics = [];
+    for (const level of LEVELS) {
+      for (const name of a.topics[level]) {
+        const code = `${a.subject.code}.${slug(name)}`;
+        const exams = [...new Set([...a.exams, ...((a.extra ?? {})[name] ?? [])])];
+        topics.push({ id: topicId(code), code, name, level, order: ++order, exams });
+      }
+    }
+    return { ...a, topics };
   });
-  writeFileSync(new URL(`../content/syllabus/${a.file}.yaml`, import.meta.url), `${lines.join("\n")}\n`);
-  sql.push("");
 }
-writeFileSync(new URL("../infra/supabase/sql/09_syllabus_v2.sql", import.meta.url), sql.join("\n"));
-console.log(`${AREAS.length} subject areas, ${AREAS.reduce((n, a) => n + a.topics.length, 0)} topics`);
+
+function main() {
+  // Hand-written syllabus files must not reuse a generated code.
+  const existing = new Set();
+  for (const f of readdirSync(new URL("../content/syllabus/", import.meta.url))) {
+    if (generated(f)) continue;
+    for (const m of readFileSync(new URL(`../content/syllabus/${f}`, import.meta.url), "utf8").matchAll(/code: ([a-z0-9.-]+)/g)) existing.add(m[1]);
+  }
+
+  const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
+  const sql = [
+    "-- Full syllabus outlines, basics to exam practice, for every catalogue track (r21 bolt B).",
+    "-- Generated by tools/gen-syllabi-v2.mjs; edit that file, not this one. Run after 09_syllabus_v2.sql and 18_track_tag_fix.sql.",
+    "-- Safe to run again: new rows are inserted, existing topics keep any Desk rename, reorder or retirement; exam tags are",
+    "-- added, never removed. The columns below match the 20261201100000_topic_levels migration.",
+    "",
+    `ALTER TABLE "Topic" ADD COLUMN IF NOT EXISTS "level" TEXT NOT NULL DEFAULT 'core';`,
+    `ALTER TABLE "Topic" ADD COLUMN IF NOT EXISTS "retiredAt" TIMESTAMP(3);`,
+    `DO $$ BEGIN ALTER TABLE "Topic" ADD CONSTRAINT "Topic_level_check" CHECK ("level" IN ('basics', 'core', 'advanced', 'practice')); EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
+    "",
+  ];
+  const codes = new Set();
+  let total = 0;
+  const areas = plan();
+  for (const a of areas) {
+    const lines = [
+      `# ${a.subject.name}: syllabus outline, basics to exam practice (generated by tools/gen-syllabi-v2.mjs).`,
+      "# Draft until the content team checks it against the current official notification. Topic names only.",
+      "exam:",
+      `  code: ${a.owner}`,
+      `  official_syllabus_url: ${a.source}`,
+      "review_status: draft",
+      "",
+      "subjects:",
+      `  - code: ${a.subject.code}`,
+      `    name: "${a.subject.name.replace(/"/g, '\\"')}"`,
+      "    topics:",
+    ];
+    sql.push(
+      `INSERT INTO "Subject" ("id","code","name","order") VALUES (gen_random_uuid(), ${q(a.subject.code)}, ${q(a.subject.name)}, 50)`,
+      `ON CONFLICT ("code") DO NOTHING;`,
+    );
+    for (const t of a.topics) {
+      if (existing.has(t.code)) throw new Error(`topic code ${t.code} already exists in a hand-written file`);
+      if (codes.has(t.code)) throw new Error(`topic code ${t.code} is generated twice`);
+      codes.add(t.code);
+      total++;
+      const shared = t.exams.filter((e) => e !== a.owner);
+      lines.push(`      - id: ${t.id}`, `        code: ${t.code}`, `        name: "${t.name.replace(/"/g, '\\"')}"`, `        level: ${t.level}`);
+      if (shared.length) lines.push(`        shared_with: [${shared.join(", ")}]`);
+      lines.push(`        source: "${a.source}"`);
+      sql.push(
+        `INSERT INTO "Topic" ("id","subjectId","code","name","order","level") VALUES (${q(t.id)}, (SELECT "id" FROM "Subject" WHERE "code" = ${q(a.subject.code)}), ${q(t.code)}, ${q(t.name)}, ${t.order}, ${q(t.level)})`,
+        `ON CONFLICT ("id") DO NOTHING;`,
+        `INSERT INTO "TopicExamTag" ("topicId","examCode","priority") SELECT ${q(t.id)}, e, 0 FROM unnest(ARRAY[${t.exams.map(q).join(",")}]) AS e WHERE EXISTS (SELECT 1 FROM "Exam" x WHERE x."code" = e) ON CONFLICT DO NOTHING;`,
+      );
+    }
+    writeFileSync(new URL(`../content/syllabus/${a.file}.yaml`, import.meta.url), `${lines.join("\n")}\n`);
+    sql.push("");
+  }
+  // Topics created by 09_syllabus_v2.sql are all at the default 'core': give them their level once. A topic Desk has
+  // already moved to another level is left alone.
+  sql.push("-- One-time level backfill for topics created by 09_syllabus_v2.sql.");
+  for (const a of areas) {
+    for (const t of a.topics) {
+      if (t.level !== "core") sql.push(`UPDATE "Topic" SET "level" = ${q(t.level)}, "order" = ${t.order} WHERE "id" = ${q(t.id)} AND "level" = 'core';`);
+    }
+  }
+  writeFileSync(new URL("../infra/supabase/sql/21_syllabus_full.sql", import.meta.url), `${sql.join("\n")}\n`);
+  console.log(`${areas.length} subject areas, ${total} topics`);
+}
+
+if (process.argv[1] && /gen-syllabi-v2\.mjs$/.test(process.argv[1])) main();

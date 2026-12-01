@@ -17,6 +17,7 @@ class StudyMapTopic {
     required this.code,
     required this.name,
     required this.order,
+    required this.level,
     this.examCodes = const [],
     required this.hasLesson,
     required this.ring,
@@ -29,6 +30,8 @@ class StudyMapTopic {
   String name;
 
   int order;
+
+  TopicLevel level;
 
   List<String> examCodes;
 
@@ -44,6 +47,7 @@ class StudyMapTopic {
           other.code == code &&
           other.name == name &&
           other.order == order &&
+          other.level == level &&
           _deepEquality.equals(other.examCodes, examCodes) &&
           other.hasLesson == hasLesson &&
           other.ring == ring;
@@ -55,13 +59,14 @@ class StudyMapTopic {
       (code.hashCode) +
       (name.hashCode) +
       (order.hashCode) +
+      (level.hashCode) +
       (examCodes.hashCode) +
       (hasLesson.hashCode) +
       (ring.hashCode);
 
   @override
   String toString() =>
-      'StudyMapTopic[id=$id, code=$code, name=$name, order=$order, examCodes=$examCodes, hasLesson=$hasLesson, ring=$ring]';
+      'StudyMapTopic[id=$id, code=$code, name=$name, order=$order, level=$level, examCodes=$examCodes, hasLesson=$hasLesson, ring=$ring]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -69,6 +74,7 @@ class StudyMapTopic {
     json[r'code'] = this.code;
     json[r'name'] = this.name;
     json[r'order'] = this.order;
+    json[r'level'] = this.level;
     json[r'examCodes'] = this.examCodes;
     json[r'hasLesson'] = this.hasLesson;
     json[r'ring'] = this.ring;
@@ -99,6 +105,8 @@ class StudyMapTopic {
             'Required key "StudyMapTopic[name]" has a null value in JSON.');
         assert(json[r'order'] != null,
             'Required key "StudyMapTopic[order]" has a null value in JSON.');
+        assert(json[r'level'] != null,
+            'Required key "StudyMapTopic[level]" has a null value in JSON.');
         assert(json[r'examCodes'] != null,
             'Required key "StudyMapTopic[examCodes]" has a null value in JSON.');
         assert(json[r'hasLesson'] != null,
@@ -113,6 +121,7 @@ class StudyMapTopic {
         code: mapValueOfType<String>(json, r'code')!,
         name: mapValueOfType<String>(json, r'name')!,
         order: mapValueOfType<int>(json, r'order')!,
+        level: TopicLevel.fromJson(json[r'level'])!,
         examCodes: json[r'examCodes'] is Iterable
             ? (json[r'examCodes'] as Iterable)
                 .cast<String>()
@@ -180,6 +189,7 @@ class StudyMapTopic {
     'code',
     'name',
     'order',
+    'level',
     'examCodes',
     'hasLesson',
     'ring',

@@ -162,6 +162,11 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   INTERNAL_ERROR: 500,
   FEATURE_PAUSED: 503,
   AI_BUSY: 503,
+  // r21 bolt B: Desk syllabus editor
+  SUBJECT_NOT_FOUND: 404,
+  SUBJECT_CODE_TAKEN: 409,
+  TOPIC_CODE_TAKEN: 409,
+  AI_DRAFTS_OFF: 409,
 };
 
 /** Every error leaves the API in the one envelope format (blueprint §37). Unknown errors never leak details. */

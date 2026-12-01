@@ -176,6 +176,9 @@ String parameterToString(dynamic value) {
   if (value is TicketStatus) {
     return TicketStatusTypeTransformer().encode(value).toString();
   }
+  if (value is TopicLevel) {
+    return TopicLevelTypeTransformer().encode(value).toString();
+  }
   if (value is TrophyCode) {
     return TrophyCodeTypeTransformer().encode(value).toString();
   }
