@@ -338,6 +338,8 @@ class ApiClient {
           return DeskGuardianLink.fromJson(value);
         case 'DeskGuardianRevokeBody':
           return DeskGuardianRevokeBody.fromJson(value);
+        case 'DeskLessonDraft':
+          return DeskLessonDraft.fromJson(value);
         case 'DeskPaperList':
           return DeskPaperList.fromJson(value);
         case 'DeskPaperListCounts':
@@ -354,10 +356,26 @@ class ApiClient {
           return DeskProductList.fromJson(value);
         case 'DeskReplyBody':
           return DeskReplyBody.fromJson(value);
+        case 'DeskSubject':
+          return DeskSubject.fromJson(value);
+        case 'DeskSubjectCreate':
+          return DeskSubjectCreate.fromJson(value);
+        case 'DeskSubjectPatch':
+          return DeskSubjectPatch.fromJson(value);
+        case 'DeskSyllabus':
+          return DeskSyllabus.fromJson(value);
+        case 'DeskSyllabusSubject':
+          return DeskSyllabusSubject.fromJson(value);
+        case 'DeskSyllabusTopic':
+          return DeskSyllabusTopic.fromJson(value);
         case 'DeskTicket':
           return DeskTicket.fromJson(value);
         case 'DeskTicketUser':
           return DeskTicketUser.fromJson(value);
+        case 'DeskTopicCreate':
+          return DeskTopicCreate.fromJson(value);
+        case 'DeskTopicPatch':
+          return DeskTopicPatch.fromJson(value);
         case 'DeskTotpEnrollBody':
           return DeskTotpEnrollBody.fromJson(value);
         case 'DeskTotpEnrollResponse':
@@ -1156,6 +1174,8 @@ class ApiClient {
           return TokenPair.fromJson(value);
         case 'TopicCheck':
           return TopicCheck.fromJson(value);
+        case 'TopicLevel':
+          return TopicLevelTypeTransformer().decode(value);
         case 'TopicState':
           return TopicState.fromJson(value);
         case 'TopicStatePage':

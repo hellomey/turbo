@@ -12,6 +12,9 @@ import type { GlossaryListDto } from "./domain/glossary.js";
 import type { StudyMapDto, TopicRow } from "./domain/study-map.js";
 import { PrismaSyllabusRepository } from "./infrastructure/prisma-syllabus-repository.js";
 
+import * as desk from "./application/syllabus-desk.js";
+import type { Actor } from "../../shared/ports.js";
+
 export const SyllabusModule = { name: "syllabus" } as const;
 
 export type { StudyMapPorts, SyllabusRepository, TextbookRefDto } from "./application/ports.js";
@@ -37,5 +40,25 @@ export function createSyllabusModule(deps: { prisma: PrismaClient } | { reposito
     textbookRefs: (topicId) => repo.textbookRefs(topicId),
     topicsForExam: (examCode) => repo.topicsForExam(examCode),
     topic: (topicId) => repo.topicById(topicId),
+  };
+}
+
+export type { SyllabusDeskDeps, Level } from "./application/syllabus-desk.js";
+export interface SyllabusDeskApi {
+  syllabus(examCode: string): ReturnType<typeof desk.getSyllabus>;
+  createSubject(actor: Actor, b: Parameters<typeof desk.createSubject>[2]): ReturnType<typeof desk.createSubject>;
+  updateSubject(actor: Actor, code: string, b: Parameters<typeof desk.updateSubject>[3]): ReturnType<typeof desk.updateSubject>;
+  createTopic(actor: Actor, b: Parameters<typeof desk.createTopic>[2]): ReturnType<typeof desk.createTopic>;
+  updateTopic(actor: Actor, id: string, b: Parameters<typeof desk.updateTopic>[3]): ReturnType<typeof desk.updateTopic>;
+  draftLesson(actor: Actor, id: string): ReturnType<typeof desk.draftLesson>;
+}
+export function createSyllabusDesk(d: desk.SyllabusDeskDeps): SyllabusDeskApi {
+  return {
+    syllabus: (e) => desk.getSyllabus(d, e),
+    createSubject: (a, b) => desk.createSubject(d, a, b),
+    updateSubject: (a, c, b) => desk.updateSubject(d, a, c, b),
+    createTopic: (a, b) => desk.createTopic(d, a, b),
+    updateTopic: (a, i, b) => desk.updateTopic(d, a, i, b),
+    draftLesson: (a, i) => desk.draftLesson(d, a, i),
   };
 }

@@ -159,7 +159,14 @@ export const ERROR_CODES = {
   ROOM_SIGNAL_TOO_LARGE: "That connection message is too large.",
   ROOM_SIGNAL_RATE: "Too many connection messages. Please wait a moment.",
   CALENDAR_FEED_NOT_FOUND: "This calendar link is not valid any more. Make a new one in HeyMey.",
-  SUBSCRIPTION_EXISTS: "You already have this plan on auto-renew. Manage it in Subscription.",} as const;
+  SUBSCRIPTION_EXISTS: "You already have this plan on auto-renew. Manage it in Subscription.",
+
+  // r21 bolt B: Desk syllabus editor.
+  SUBJECT_NOT_FOUND: "We couldn't find that subject.",
+  SUBJECT_CODE_TAKEN: "A subject with this code already exists.",
+  TOPIC_CODE_TAKEN: "A topic with this name already exists in this subject.",
+  AI_DRAFTS_OFF: "AI lesson drafts are switched off. Write the lesson in Studio instead.",
+} as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
 
