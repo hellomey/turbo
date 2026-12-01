@@ -195,6 +195,42 @@ coverage at least 90% for money, economy and games code and at least 80% elsewhe
 compliance review notes in the PR; deployed to staging and smoke-tested; a short screen recording attached for UI work;
 `aidlc/status` updated.
 
+## 10a. Release 2.1 scope (founder, 2026-12-01). All in scope; build in phases with sub-agents.
+
+**Quality bar for every screen and flow.** No generic "AI" styling, cookie-cutter templates, cluttered or noisy screens,
+buzzword-heavy copy, repetitive phrasing, fake or placeholder data, happy-path-only flows, inconsistent interactions,
+or shallow or bloated features. Every screen handles loading, empty, offline, error, permission-denied, slow network,
+retry and 200% text. Every action has a clear purpose and one consistent interaction pattern across the app.
+
+1. **Exam personalisation.** The exam chosen in onboarding drives everything: Study Map, lessons, practice, mocks,
+   papers, alerts, feed "For you", rankings. No screen shows TNPSC content to a learner of another exam.
+2. **Complete syllabus, basic to advanced.** Every track has its full official syllabus as levels (basic → advanced),
+   not a sample; topics are data in the database, managed in Desk (Tracks, Studio, Review). Lessons and questions are
+   drafted (AI gateway allowed), human-verified, then published.
+3. **Official data pipeline (services/papers, Python).** From official sites only: latest exam dates and notifications,
+   syllabus PDFs, previous papers and answer keys. Papers are parsed into draft questions with options, answers and
+   images (images compressed and stored on Cloudinary); everything lands in Desk as draft and reaches learners only
+   after Ops/Review approval.
+4. **Mock tests.** Free and Pro mocks are clearly different (count, reports). Timing, sections, marks and negative
+   marking follow the real exam pattern of the track. Questions and options may carry images. No "Something went
+   wrong" without a reason and a recovery path.
+5. **Expo Challenge is strict.** Screenshots blocked on Android (FLAG_SECURE) and detected where possible; leaving the
+   app is counted; questions can carry images or diagrams; all challenge content is in the database and set in Desk.
+6. **Feed like a professional network for learners.** Image posts with captions; reactions (like, support, love,
+   insightful, funny, sad) on long-press / hover; comments, reposts, share, save for everyone; post impressions shown
+   only to the author; search finds people and posts by topic.
+7. **App shell.** Top bar (profile, search, chat) stays fixed on main routes; on Today the bottom bar and top bar hide
+   while scrolling down and return on scroll up. Unread badges with counts on Alerts and chat.
+8. **Profile and settings.** Profile shows the learner; a separate Settings screen holds every control (account,
+   privacy, notifications, focus, appearance, data, deletion) and each one works. Account deletion follows §38.
+9. **Avatars.** DiceBear (open source) avatar by default, changeable by the learner; stored on the account.
+10. **Focus blocking.** Allowed and blocked apps show real app icons; distracting apps are pre-sorted into categories
+    (social, games, video, shopping, chat) from a list kept in the database and edited in Desk.
+11. **Feedback.** One toast/alert system with distinct types (success, info, warning, error, offline, permission) and
+    plain-English messages for every client-side failure. An in-app update dialog when a newer APK is available.
+12. **Pro screen.** Honest, mascot-led pricing: what changes for the learner, their own progress in the app, and for
+    new learners the advice to use the free plan consistently first. No fake urgency.
+
 ## 11. Never
 
 Push to `main` without green CI. Run a production migration without a fresh backup. Delete user data outside the deletion flow.
