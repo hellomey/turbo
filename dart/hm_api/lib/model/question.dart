@@ -19,6 +19,8 @@ class Question {
     required this.kind,
     required this.language,
     required this.stem,
+    this.imageUrl,
+    this.imageAlt,
     this.options = const [],
     required this.difficulty,
     required this.source_,
@@ -36,6 +38,22 @@ class Question {
   ContentLanguage language;
 
   String stem;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? imageUrl;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? imageAlt;
 
   List<QuestionOption> options;
 
@@ -55,6 +73,8 @@ class Question {
     other.kind == kind &&
     other.language == language &&
     other.stem == stem &&
+    other.imageUrl == imageUrl &&
+    other.imageAlt == imageAlt &&
     _deepEquality.equals(other.options, options) &&
     other.difficulty == difficulty &&
     other.source_ == source_ &&
@@ -69,13 +89,15 @@ class Question {
     (kind.hashCode) +
     (language.hashCode) +
     (stem.hashCode) +
+    (imageUrl == null ? 0 : imageUrl!.hashCode) +
+    (imageAlt == null ? 0 : imageAlt!.hashCode) +
     (options.hashCode) +
     (difficulty.hashCode) +
     (source_.hashCode) +
     (affectedNote == null ? 0 : affectedNote!.hashCode);
 
   @override
-  String toString() => 'Question[id=$id, version=$version, topicId=$topicId, kind=$kind, language=$language, stem=$stem, options=$options, difficulty=$difficulty, source_=$source_, affectedNote=$affectedNote]';
+  String toString() => 'Question[id=$id, version=$version, topicId=$topicId, kind=$kind, language=$language, stem=$stem, imageUrl=$imageUrl, imageAlt=$imageAlt, options=$options, difficulty=$difficulty, source_=$source_, affectedNote=$affectedNote]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -85,6 +107,16 @@ class Question {
       json[r'kind'] = this.kind;
       json[r'language'] = this.language;
       json[r'stem'] = this.stem;
+    if (this.imageUrl != null) {
+      json[r'imageUrl'] = this.imageUrl;
+    } else {
+      json[r'imageUrl'] = null;
+    }
+    if (this.imageAlt != null) {
+      json[r'imageAlt'] = this.imageAlt;
+    } else {
+      json[r'imageAlt'] = null;
+    }
       json[r'options'] = this.options;
       json[r'difficulty'] = this.difficulty;
       json[r'source'] = this.source_;
@@ -130,6 +162,8 @@ class Question {
         kind: QuestionKind.fromJson(json[r'kind'])!,
         language: ContentLanguage.fromJson(json[r'language'])!,
         stem: mapValueOfType<String>(json, r'stem')!,
+        imageUrl: mapValueOfType<String>(json, r'imageUrl'),
+        imageAlt: mapValueOfType<String>(json, r'imageAlt'),
         options: QuestionOption.listFromJson(json[r'options']),
         difficulty: mapValueOfType<int>(json, r'difficulty')!,
         source_: QuestionSource.fromJson(json[r'source'])!,

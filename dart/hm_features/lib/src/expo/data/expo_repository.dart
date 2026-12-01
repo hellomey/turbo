@@ -7,12 +7,13 @@ abstract interface class ExpoRepository {
   Future<ExpoChallenge> fetchChallenge();
 
   /// [idempotencyKey] stays the same for every retry of one attempt. [leftApp] counts how often the app went
-  /// to the background during the challenge.
+  /// to the background during the challenge; [screenCaptures] how many screenshots or recordings the phone reported.
   Future<ExpoResult> submit(
     String challengeId,
     List<ExpoAnswer> answers, {
     required String idempotencyKey,
     int leftApp = 0,
+    int screenCaptures = 0,
   });
 
   Future<StickerCode> myStickerCode();
@@ -44,12 +45,14 @@ class ApiExpoRepository implements ExpoRepository {
     List<ExpoAnswer> answers, {
     required String idempotencyKey,
     int leftApp = 0,
+    int screenCaptures = 0,
   }) async => ExpoJson.result(
     await _api.submitExpoChallenge(
       challengeId,
       [for (final a in answers) a.toJson()],
       idempotencyKey: idempotencyKey,
       leftApp: leftApp,
+      screenCaptures: screenCaptures,
     ),
   );
 

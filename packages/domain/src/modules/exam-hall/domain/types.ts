@@ -65,6 +65,8 @@ export interface SavedAnswer {
   markedForReview: boolean;
   savedAt: Date;
   clientAt: Date;
+  /** Seconds spent on the question (client-reported, capped). 0 when unknown. */
+  timeSpentSeconds?: number;
 }
 
 export interface SectionScore {

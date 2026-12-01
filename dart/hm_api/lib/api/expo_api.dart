@@ -148,6 +148,62 @@ class ExpoApi {
     return null;
   }
 
+  /// Expo Challenge question bank, newest first, with active counts per set. Role OPS, ADMIN or PUBLISHER.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] setName:
+  Future<Response> listExpoQuestionsWithHttpInfo({ String? setName, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/expo/questions';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (setName != null) {
+      queryParams.addAll(_queryParams('', 'setName', setName));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Expo Challenge question bank, newest first, with active counts per set. Role OPS, ADMIN or PUBLISHER.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] setName:
+  Future<ExpoQuestionList?> listExpoQuestions({ String? setName, }) async {
+    final response = await listExpoQuestionsWithHttpInfo( setName: setName, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoQuestionList',) as ExpoQuestionList;
+    
+    }
+    return null;
+  }
+
   /// Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -254,6 +310,64 @@ class ExpoApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StickerCodeRedeemed',) as StickerCodeRedeemed;
+    
+    }
+    return null;
+  }
+
+  /// Create or edit one Expo Challenge question (audited). Saving publishes it when active; inactive questions are never drawn.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ExpoQuestionInput] expoQuestionInput:
+  Future<Response> saveExpoQuestionWithHttpInfo(String idempotencyKey, { ExpoQuestionInput? expoQuestionInput, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/expo/questions';
+
+    // ignore: prefer_final_locals
+    Object? postBody = expoQuestionInput;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Create or edit one Expo Challenge question (audited). Saving publishes it when active; inactive questions are never drawn.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ExpoQuestionInput] expoQuestionInput:
+  Future<ExpoQuestion?> saveExpoQuestion(String idempotencyKey, { ExpoQuestionInput? expoQuestionInput, }) async {
+    final response = await saveExpoQuestionWithHttpInfo(idempotencyKey,  expoQuestionInput: expoQuestionInput, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoQuestion',) as ExpoQuestion;
     
     }
     return null;

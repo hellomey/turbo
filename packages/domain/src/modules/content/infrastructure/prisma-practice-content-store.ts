@@ -1,18 +1,11 @@
 import type { Prisma, PrismaClient } from "@heymey/db";
 import type { PackRow, PracticeContentStore, PyqFilter } from "../application/practice-content.js";
-import { sourceOf, type QuestionDto, type QuestionWithKey } from "../domain/question.js";
+import { parseOptions, sourceOf, stemMedia, type QuestionDto, type QuestionWithKey } from "../domain/question.js";
 import { PrismaQuestionReader } from "./prisma-question-reader.js";
 
 const LANGS = new Set(["en", "ta", "hi"]);
 const OBJECTIVE = ["single_choice", "multi_choice"] as const;
 
-function options(json: unknown): { id: string; text: string }[] {
-  if (!Array.isArray(json)) return [];
-  return json.flatMap((o: unknown) => {
-    const r = o as { id?: unknown; text?: unknown };
-    return typeof r?.id === "string" && typeof r.text === "string" ? [{ id: r.id, text: r.text }] : [];
-  });
-}
 
 function whyWrong(json: unknown): Record<string, string> {
   if (!json || typeof json !== "object" || Array.isArray(json)) return {};
@@ -32,7 +25,8 @@ function toWithKey(q: QRow, v: VRow, src: { citation: string; url: string | null
       kind: q.kind,
       language: (LANGS.has(q.language) ? q.language : "en") as QuestionDto["language"],
       stem: v.stem,
-      options: options(v.options),
+      ...stemMedia(v),
+      options: parseOptions(v.options),
       difficulty: Math.min(5, Math.max(1, q.difficulty)),
       source,
       affectedNote: v.affectedNote,

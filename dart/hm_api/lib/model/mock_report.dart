@@ -29,6 +29,7 @@ class MockReport {
     this.weakTopicIds = const [],
     required this.ranked,
     required this.fullReportLocked,
+    required this.analysis,
   });
 
   String attemptId;
@@ -66,6 +67,8 @@ class MockReport {
 
   bool fullReportLocked;
 
+  MockAnalysis? analysis;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is MockReport &&
     other.attemptId == attemptId &&
@@ -83,7 +86,8 @@ class MockReport {
     _deepEquality.equals(other.mistakes, mistakes) &&
     _deepEquality.equals(other.weakTopicIds, weakTopicIds) &&
     other.ranked == ranked &&
-    other.fullReportLocked == fullReportLocked;
+    other.fullReportLocked == fullReportLocked &&
+    other.analysis == analysis;
 
   @override
   int get hashCode =>
@@ -103,10 +107,11 @@ class MockReport {
     (mistakes.hashCode) +
     (weakTopicIds.hashCode) +
     (ranked.hashCode) +
-    (fullReportLocked.hashCode);
+    (fullReportLocked.hashCode) +
+    (analysis == null ? 0 : analysis!.hashCode);
 
   @override
-  String toString() => 'MockReport[attemptId=$attemptId, mockId=$mockId, examCode=$examCode, submittedAt=$submittedAt, score=$score, maxScore=$maxScore, scoreDisplay=$scoreDisplay, markingSchemeVersion=$markingSchemeVersion, correct=$correct, wrong=$wrong, unanswered=$unanswered, sections=$sections, mistakes=$mistakes, weakTopicIds=$weakTopicIds, ranked=$ranked, fullReportLocked=$fullReportLocked]';
+  String toString() => 'MockReport[attemptId=$attemptId, mockId=$mockId, examCode=$examCode, submittedAt=$submittedAt, score=$score, maxScore=$maxScore, scoreDisplay=$scoreDisplay, markingSchemeVersion=$markingSchemeVersion, correct=$correct, wrong=$wrong, unanswered=$unanswered, sections=$sections, mistakes=$mistakes, weakTopicIds=$weakTopicIds, ranked=$ranked, fullReportLocked=$fullReportLocked, analysis=$analysis]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -126,6 +131,11 @@ class MockReport {
       json[r'weakTopicIds'] = this.weakTopicIds;
       json[r'ranked'] = this.ranked;
       json[r'fullReportLocked'] = this.fullReportLocked;
+    if (this.analysis != null) {
+      json[r'analysis'] = this.analysis;
+    } else {
+      json[r'analysis'] = null;
+    }
     return json;
   }
 
@@ -182,6 +192,7 @@ class MockReport {
             : const [],
         ranked: mapValueOfType<bool>(json, r'ranked')!,
         fullReportLocked: mapValueOfType<bool>(json, r'fullReportLocked')!,
+        analysis: MockAnalysis.fromJson(json[r'analysis']),
       );
     }
     return null;
@@ -245,6 +256,7 @@ class MockReport {
     'weakTopicIds',
     'ranked',
     'fullReportLocked',
+    'analysis',
   };
 }
 

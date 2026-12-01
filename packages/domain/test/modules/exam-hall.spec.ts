@@ -306,18 +306,18 @@ describe("exam hall use cases", () => {
     await expect(hall.start(U1, addMock().id, "cbt")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
   });
 
-  it("free user: 1 full mock per IST month; sectional, free and State mocks do not count; Pro unlimited (invariant 4)", async () => {
+  it("free user: 1 full mock per IST week; sectional, free and State mocks do not count; Pro unlimited (invariant 4)", async () => {
     const m1 = addMock();
     const m2 = addMock();
     await hall.start(U1, m1.id, "omr");
-    await expect(hall.start(U1, m2.id, "omr")).rejects.toMatchObject({ code: "MOCK_MONTHLY_LIMIT" });
+    await expect(hall.start(U1, m2.id, "omr")).rejects.toMatchObject({ code: "MOCK_FREE_LIMIT" });
     await hall.start(U1, addMock({ kind: "sectional" }).id, "omr");
     await hall.start(U1, addMock({ free: true }).id, "omr");
     const list = await hall.listMocks(U1, "test-exam");
-    expect(list.allowance).toEqual({ istMonth: "2026-10", freeFullMocksUsed: 1, freeFullMocksLimit: 1 });
+    expect(list.allowance).toEqual({ weekStart: "2026-10-19", resetsAt: "2026-10-25T18:30:00.000Z", freeFullMocksUsed: 1, freeFullMocksLimit: 1, pro: false });
     expect(list.items.find((i) => i.id === m2.id)?.locked).toBe(true);
     expect(list.items.find((i) => i.kind === "sectional")?.locked).toBe(false);
-    at("2026-10-31T18:30:00.000Z"); // next IST month
+    at("2026-10-25T18:30:00.000Z"); // next IST week (Monday 00:00 IST)
     await hall.start(U1, m2.id, "omr");
     pro.add(U2);
     await hall.start(U2, m1.id, "omr");
@@ -398,6 +398,7 @@ describe("exam hall use cases", () => {
   });
 
   it("negative totals: Marks shows 0, scoreDisplay shows the exact negative value", async () => {
+    pro.add(U1); // section-wise results are on the Pro report
     const a = await hall.start(U1, addMock().id, "omr");
     await hall.saveAnswers(U1, a.attemptId, [answer(QIDS[0] as string, ["B"])]);
     const r = await hall.submit(U1, a.attemptId);

@@ -1,7 +1,7 @@
 import { DomainError } from "../../../shared/errors.js";
 import { EXAM_HALL_CONFIG } from "../domain/config.js";
 import { toDisplay, type Fraction } from "../domain/fraction.js";
-import { graceEnd } from "../domain/rules.js";
+import { durationForMock, graceEnd } from "../domain/rules.js";
 import { scoreAttempt, hasNegativeMarking } from "../domain/scoring.js";
 import type { AnswerKey, AttemptRecord, MockRecord, PaperView } from "../domain/types.js";
 import type { ExamHallDeps, MockSummaryDto } from "./ports.js";
@@ -35,7 +35,7 @@ export function toSummary(mock: MockRecord, paper: PaperView, locked: boolean, m
     title: mock.title,
     kind: mock.kind,
     questionCount: Math.max(1, questionIdsOf(mock).length),
-    durationMinutes: paper.scheme.durationMinutes,
+    durationMinutes: durationForMock(paper.scheme, mock.sections),
     negativeMarking: hasNegativeMarking(paper.scheme.sections),
     opensAt: mock.opensAt?.toISOString() ?? null,
     lateJoinUntil: mock.lateJoinUntil?.toISOString() ?? null,

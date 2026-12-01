@@ -6,6 +6,7 @@
 import type { PrismaClient } from "@heymey/db";
 import type { Clock } from "../../shared/clock.js";
 import type { EventPublisher } from "../../shared/ports.js";
+import { codeDefaults, type SettingsPort } from "../../shared/settings.js";
 import { createQuestionReader } from "../content/index.js";
 import { createExamCatalogueModule } from "../exams/index.js";
 import { getAttempt, saveAnswers, startAttempt, type AnswerInput } from "./application/attempts.js";
@@ -52,13 +53,13 @@ export interface ExamHallApi {
   publishRanks(): Promise<{ mocks: number; rows: number }>;
 }
 
-/** Until `billing` lands (Phase 3) everyone is a free user: allowance applies, full report is locked (§11). */
+/** Everyone free: for tests and tools. The API passes billing's isPro. */
 export const FREE_FOR_EVERYONE: Entitlements = { isPro: async () => false };
 
 export type ExamHallModuleDeps = (
   | { prisma: PrismaClient }
   | { repository: ExamHallRepository; papers: PaperSource; questions: QuestionSource }
-) & { clock: Clock; entitlements?: Entitlements; events?: EventPublisher };
+) & { clock: Clock; entitlements?: Entitlements; settings?: SettingsPort; events?: EventPublisher };
 
 export function createExamHallModule(deps: ExamHallModuleDeps): ExamHallApi {
   const d: ExamHallDeps =
@@ -69,6 +70,7 @@ export function createExamHallModule(deps: ExamHallModuleDeps): ExamHallApi {
           questions: createQuestionReader({ prisma: deps.prisma }),
           entitlements: deps.entitlements ?? FREE_FOR_EVERYONE,
           clock: deps.clock,
+          settings: deps.settings ?? codeDefaults,
           ...(deps.events ? { events: deps.events } : {}),
         }
       : {
@@ -77,6 +79,7 @@ export function createExamHallModule(deps: ExamHallModuleDeps): ExamHallApi {
           questions: deps.questions,
           entitlements: deps.entitlements ?? FREE_FOR_EVERYONE,
           clock: deps.clock,
+          settings: deps.settings ?? codeDefaults,
           ...(deps.events ? { events: deps.events } : {}),
         };
   return {

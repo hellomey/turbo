@@ -157,6 +157,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**listDeskProducts**](doc//DeskApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
 *DeskApi* | [**listDeskTracks**](doc//DeskApi.md#listdesktracks) | **GET** /v1/desk/tracks | Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
 *DeskApi* | [**listExamChanges**](doc//DeskApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
+*DeskApi* | [**listExpoQuestions**](doc//DeskApi.md#listexpoquestions) | **GET** /v1/desk/expo/questions | Expo Challenge question bank, newest first, with active counts per set. Role OPS, ADMIN or PUBLISHER.
 *DeskApi* | [**listFlags**](doc//DeskApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
 *DeskApi* | [**listSettings**](doc//DeskApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
 *DeskApi* | [**listStaff**](doc//DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
@@ -185,6 +186,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**revokeStaffRole**](doc//DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
 *DeskApi* | [**rotateDeskBatchInvite**](doc//DeskApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
 *DeskApi* | [**runPapersService**](doc//DeskApi.md#runpapersservice) | **POST** /v1/desk/papers/run | Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
+*DeskApi* | [**saveExpoQuestion**](doc//DeskApi.md#saveexpoquestion) | **POST** /v1/desk/expo/questions | Create or edit one Expo Challenge question (audited). Saving publishes it when active; inactive questions are never drawn.
 *DeskApi* | [**saveSavedReply**](doc//DeskApi.md#savesavedreply) | **POST** /v1/desk/support/saved-replies | Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**savedReplies**](doc//DeskApi.md#savedreplies) | **GET** /v1/desk/support/saved-replies | Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**searchAudit**](doc//DeskApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
@@ -245,8 +247,10 @@ Class | Method | HTTP request | Description
 *ExpoApi* | [**getExpoChecklist**](doc//ExpoApi.md#getexpochecklist) | **GET** /v1/expo/checklist | Stall checklist: challenge passed, post made, and the sticker code once both are done (issued here, on the server).
 *ExpoApi* | [**getMyStickerCode**](doc//ExpoApi.md#getmystickercode) | **GET** /v1/me/sticker-code | My sticker code, earned by finishing the stall checklist (pass the challenge, then post about it). One per person. null until earned.
 *ExpoApi* | [**getStallStats**](doc//ExpoApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
+*ExpoApi* | [**listExpoQuestions**](doc//ExpoApi.md#listexpoquestions) | **GET** /v1/desk/expo/questions | Expo Challenge question bank, newest first, with active counts per set. Role OPS, ADMIN or PUBLISHER.
 *ExpoApi* | [**lookupStickerCode**](doc//ExpoApi.md#lookupstickercode) | **GET** /v1/desk/sticker-codes/{code} | Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
 *ExpoApi* | [**redeemStickerCode**](doc//ExpoApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
+*ExpoApi* | [**saveExpoQuestion**](doc//ExpoApi.md#saveexpoquestion) | **POST** /v1/desk/expo/questions | Create or edit one Expo Challenge question (audited). Saving publishes it when active; inactive questions are never drawn.
 *ExpoApi* | [**shareExpoResult**](doc//ExpoApi.md#shareexporesult) | **POST** /v1/expo/share-result | Post my passed result to my feed. The server writes the text from the real score; an optional own line follows it.
 *ExpoApi* | [**startExpoChallenge**](doc//ExpoApi.md#startexpochallenge) | **GET** /v1/expo/challenge | Start a 10-question stall challenge (guests allowed). Answers are never sent; the challenge expires in 15 minutes.
 *ExpoApi* | [**submitExpoChallenge**](doc//ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).
@@ -435,6 +439,7 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AccuracyPoint](doc//AccuracyPoint.md)
  - [AddInstitutionAdminBody](doc//AddInstitutionAdminBody.md)
  - [AddTaskBody](doc//AddTaskBody.md)
  - [AlertDraft](doc//AlertDraft.md)
@@ -567,6 +572,11 @@ Class | Method | HTTP request | Description
  - [ExpoChecklistChallenge](doc//ExpoChecklistChallenge.md)
  - [ExpoChecklistPost](doc//ExpoChecklistPost.md)
  - [ExpoChecklistStep](doc//ExpoChecklistStep.md)
+ - [ExpoQuestion](doc//ExpoQuestion.md)
+ - [ExpoQuestionInput](doc//ExpoQuestionInput.md)
+ - [ExpoQuestionList](doc//ExpoQuestionList.md)
+ - [ExpoQuestionOption](doc//ExpoQuestionOption.md)
+ - [ExpoSetCount](doc//ExpoSetCount.md)
  - [FeedPage](doc//FeedPage.md)
  - [FeedPost](doc//FeedPost.md)
  - [FeedPostRepostOf](doc//FeedPostRepostOf.md)
@@ -647,6 +657,7 @@ Class | Method | HTTP request | Description
  - [Mistake](doc//Mistake.md)
  - [MistakePage](doc//MistakePage.md)
  - [MockAllowance](doc//MockAllowance.md)
+ - [MockAnalysis](doc//MockAnalysis.md)
  - [MockAnswersSaved](doc//MockAnswersSaved.md)
  - [MockAttemptListItem](doc//MockAttemptListItem.md)
  - [MockAttemptPage](doc//MockAttemptPage.md)
@@ -750,6 +761,7 @@ Class | Method | HTTP request | Description
  - [QuestionDraftPyq](doc//QuestionDraftPyq.md)
  - [QuestionDraftSource](doc//QuestionDraftSource.md)
  - [QuestionForReview](doc//QuestionForReview.md)
+ - [QuestionForReviewOptionsInner](doc//QuestionForReviewOptionsInner.md)
  - [QuestionForReviewPyq](doc//QuestionForReviewPyq.md)
  - [QuestionForReviewSource](doc//QuestionForReviewSource.md)
  - [QuestionKind](doc//QuestionKind.md)
@@ -758,6 +770,7 @@ Class | Method | HTTP request | Description
  - [QuestionReportBody](doc//QuestionReportBody.md)
  - [QuestionSource](doc//QuestionSource.md)
  - [QuestionSourcePyq](doc//QuestionSourcePyq.md)
+ - [QuestionTime](doc//QuestionTime.md)
  - [Rank](doc//Rank.md)
  - [RankChange](doc//RankChange.md)
  - [RankingEntry](doc//RankingEntry.md)

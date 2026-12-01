@@ -29,10 +29,12 @@ abstract interface class ExamHallRepository {
 
   Future<MockSession> attempt(String attemptId);
 
+  /// [timeSpent] holds seconds per question id for the Pro report (optional).
   Future<SaveAck> saveAnswers(
     String attemptId,
     List<LocalMockAnswer> answers, {
     required String idempotencyKey,
+    Map<String, int> timeSpent = const {},
   });
 
   Future<ReportView> submit(String attemptId, {required String idempotencyKey});
@@ -45,10 +47,8 @@ class ApiExamHallRepository implements ExamHallRepository {
 
   final HmApi _api;
 
-  static const _unknown = HmApiException(
-    HmApiException.unknownError,
-    HmApiException.unknownMessage,
-  );
+  /// A reply this version of the app cannot read: say so and how to recover, never a bare "Something went wrong".
+  static const _unknown = HmApiException('BAD_REPLY', ExamHallCopy.badReply);
 
   /// Generated `fromJson` returns null for a non-object and throws on a wrong-typed field.
   static T _parse<T>(T? Function() read) {
@@ -120,6 +120,7 @@ class ApiExamHallRepository implements ExamHallRepository {
     String attemptId,
     List<LocalMockAnswer> answers, {
     required String idempotencyKey,
+    Map<String, int> timeSpent = const {},
   }) async {
     final json = await _api.saveMockAnswers(attemptId, {
       'answers': [
@@ -129,6 +130,8 @@ class ApiExamHallRepository implements ExamHallRepository {
             'chosenOptionIds': a.chosenOptionIds,
             'markedForReview': a.markedForReview,
             'clientAt': a.clientAt.toUtc().toIso8601String(),
+            if (timeSpent[a.questionId] case final s?)
+              'timeSpentSeconds': s.clamp(0, 36000),
           },
       ],
     }, idempotencyKey: idempotencyKey);
@@ -184,10 +187,13 @@ MockListView mockListFromApi(api.MockList list) => MockListView(
   items: [for (final m in list.items) mockItemFromApi(m)],
   freeFullMocksUsed: list.allowance.freeFullMocksUsed,
   freeFullMocksLimit: list.allowance.freeFullMocksLimit,
+  pro: list.allowance.pro,
 );
 
-StateMockCardView stateMockFromApi(api.StateMockInfo info) {
+/// Null when no State Mock Sunday is scheduled yet (`mock` is null in the reply).
+StateMockCardView? stateMockFromApi(api.StateMockInfo info) {
   final m = info.mock;
+  if (m == null) return null;
   return StateMockCardView(
     mockId: m.id,
     title: m.title,
@@ -225,8 +231,16 @@ MockSession sessionFromApi(api.MockAttemptState s) => MockSession(
       ExamQuestion(
         id: q.id,
         stem: q.stem,
+        imageUrl: q.imageUrl,
+        imageAlt: q.imageAlt,
         options: [
-          for (final o in q.options) ExamOption(id: o.id, text: o.text),
+          for (final o in q.options)
+            ExamOption(
+              id: o.id,
+              text: o.text,
+              imageUrl: o.imageUrl,
+              imageAlt: o.imageAlt,
+            ),
         ],
       ),
   ],
@@ -272,4 +286,28 @@ ReportView reportFromApi(api.MockReport r) => ReportView(
   weakTopicIds: r.weakTopicIds,
   ranked: r.ranked,
   fullReportLocked: r.fullReportLocked,
+  analysis: switch (r.analysis) {
+    null => null,
+    final a => ReportAnalysisView(
+      timePerQuestion: [
+        for (final (i, t) in a.timePerQuestion.indexed)
+          QuestionTimeView(
+            number: i + 1,
+            seconds: t.seconds,
+            outcome: switch (t.outcome.value) {
+              'correct' => QuestionOutcome.correct,
+              'wrong' => QuestionOutcome.wrong,
+              _ => QuestionOutcome.unanswered,
+            },
+          ),
+      ],
+      accuracyTrend: [
+        for (final p in a.accuracyTrend)
+          AccuracyPointView(
+            submittedAt: p.submittedAt,
+            percent: p.accuracyPercent,
+          ),
+      ],
+    ),
+  },
 );

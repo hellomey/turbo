@@ -1,4 +1,6 @@
 import { z } from "../zod.js";
+import { ExamCode } from "./exams.js";
+import { MediaUrl } from "./questions.js";
 
 /** Stall (CLAUDE.md section 8): the 10-question expo challenge and the one-per-user sticker code. BOLT-0112. */
 
@@ -10,10 +12,17 @@ export const ExpoChallenge = z
       z.object({
         id: z.uuid(),
         stem: z.string(),
-        options: z.array(z.object({ id: z.string(), text: z.string() })),
+        /** Figure or diagram for the question (release 2.1). */
+        imageUrl: MediaUrl.optional(),
+        imageAlt: z.string().max(300).optional(),
+        options: z.array(
+          z.object({ id: z.string(), text: z.string(), imageUrl: MediaUrl.optional(), imageAlt: z.string().max(300).optional() }),
+        ),
       }),
     ),
     secondsPerQuestion: z.number().int().positive(),
+    /** The exam the questions were drawn for (the learner's main exam when it has its own set); absent = general set. */
+    examCode: ExamCode.optional(),
   })
   .openapi("ExpoChallenge");
 
@@ -31,6 +40,8 @@ export const SubmitExpoChallengeBody = z
       .max(50),
     /** Times the app went to the background during the challenge (switching apps, e.g. to search). */
     leftApp: z.number().int().min(0).max(100).optional(),
+    /** Screenshots or screen recordings the phone reported during the challenge (Android 14+ callback, web print). */
+    screenCaptures: z.number().int().min(0).max(100).optional(),
   })
   .openapi("SubmitExpoChallengeBody");
 
@@ -46,7 +57,7 @@ export const ExpoChallengeResult = z
     ),
     stickerCode: StickerCode.nullable(),
     /** Why no sticker code came with this result; null when one did. `needs_post`: passed, now post about it (D-2026-11-30-10). */
-    stickerWithheld: z.enum(["low_score", "left_app", "needs_post"]).nullable(),
+    stickerWithheld: z.enum(["low_score", "left_app", "screen_capture", "needs_post"]).nullable(),
     /** Right answers needed for a sticker. */
     passMark: z.number().int().min(0),
   })
@@ -126,3 +137,58 @@ export const StickerCodeLookup = z
     post: z.object({ displayName: z.string(), body: z.string(), createdAt: z.iso.datetime() }).nullable(),
   })
   .openapi("StickerCodeLookup");
+
+/** Desk: Expo Challenge question bank (release 2.1). Content lives in the database; the app never ships it. */
+export const ExpoSetName = z.string().regex(/^expo-challenge-[a-z0-9-]{1,40}$/).openapi("ExpoSetName");
+
+export const ExpoQuestionOption = z
+  .object({
+    id: z.string().regex(/^[A-F]$/),
+    text: z.string().trim().max(500),
+    imageUrl: MediaUrl.optional(),
+    imageAlt: z.string().trim().max(300).optional(),
+  })
+  .openapi("ExpoQuestionOption");
+
+export const ExpoQuestionInput = z
+  .object({
+    /** Absent = new question. */
+    id: z.uuid().optional(),
+    /** `expo-challenge-1` is the general set; `expo-challenge-<examCode>` is drawn for learners of that exam. */
+    setName: ExpoSetName,
+    stem: z.string().trim().min(5).max(1000),
+    imageUrl: MediaUrl.optional(),
+    imageAlt: z.string().trim().max(300).optional(),
+    options: z.array(ExpoQuestionOption).min(2).max(6),
+    correctOptionId: z.string().regex(/^[A-F]$/),
+    explanation: z.string().trim().min(1).max(1000),
+    /** Inactive questions are never drawn. */
+    active: z.boolean(),
+  })
+  .strict()
+  .openapi("ExpoQuestionInput");
+
+export const ExpoQuestion = z
+  .object({
+    id: z.uuid(),
+    setName: ExpoSetName,
+    stem: z.string(),
+    imageUrl: MediaUrl.optional(),
+    imageAlt: z.string().optional(),
+    options: z.array(ExpoQuestionOption),
+    correctOptionId: z.string(),
+    explanation: z.string(),
+    active: z.boolean(),
+    updatedAt: z.iso.datetime(),
+  })
+  .openapi("ExpoQuestion");
+
+export const ExpoQuestionList = z
+  .object({
+    items: z.array(ExpoQuestion),
+    /** Every set that exists, with its active question count. A set needs 10 active questions to be drawn. */
+    sets: z.array(z.object({ setName: ExpoSetName, active: z.number().int().min(0) }).openapi("ExpoSetCount")),
+  })
+  .openapi("ExpoQuestionList");
+
+export const ExpoQuestionQuery = z.object({ setName: ExpoSetName.optional() });

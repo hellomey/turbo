@@ -56,16 +56,25 @@ class MemRepo implements ExpoRepository {
   }
   scores = new Map<string, number>();
   left = new Map<string, number | null>();
-  async markSubmitted(id: string, at: Date, score: number, leftApp: number) {
+  captures = new Map<string, number>();
+  async markSubmitted(id: string, at: Date, score: number, leftApp: number, screenCaptures: number) {
     const c = this.challenges.get(id);
     if (!c || c.submittedAt) return false;
     c.submittedAt = at;
     this.scores.set(id, score);
     this.left.set(id, leftApp);
+    this.captures.set(id, screenCaptures);
     return true;
   }
   private attempt(c: ExpoChallengeRecord) {
-    return { id: c.id, score: this.scores.get(c.id) ?? 0, total: c.questionIds.length, leftApp: this.left.get(c.id) ?? null, submittedAt: c.submittedAt as Date };
+    return {
+      id: c.id,
+      score: this.scores.get(c.id) ?? 0,
+      total: c.questionIds.length,
+      leftApp: this.left.get(c.id) ?? null,
+      screenCaptures: this.captures.get(c.id) ?? null,
+      submittedAt: c.submittedAt as Date,
+    };
   }
   async attemptsOf(userId: string) {
     return [...this.challenges.values()].filter((c) => c.userId === userId && c.submittedAt).map((c) => this.attempt(c));
@@ -450,5 +459,81 @@ describe("Desk code lookup", () => {
     const { expo } = setup();
     await expect(expo.lookup("HM-2345")).rejects.toMatchObject({ code: "STICKER_CODE_NOT_FOUND" });
     await expect(expo.lookup("nope")).rejects.toMatchObject({ code: "STICKER_CODE_NOT_FOUND" });
+  });
+});
+
+describe("expo challenge, release 2.1 (strict, exam-relevant, pictures)", () => {
+  function withSets(examSetSize: number, examCode: string | null) {
+    const general = bank(30);
+    const examBank = bank(40).slice(30).map((q) => ({ ...q, question: { ...q.question, stem: `Exam ${q.question.stem}` } }));
+    const all = [...general, ...examBank];
+    const asked: string[] = [];
+    const expo = createExpoModule({
+      repository: new MemRepo(),
+      clock: new FakeClock("2026-12-09T05:00:00.000Z"),
+      randomInt: () => 0,
+      questions: {
+        publishedIdsInSet: async (setName) => {
+          asked.push(setName);
+          if (setName === "expo-challenge-ssc-cgl") return examBank.slice(0, examSetSize).map((q) => q.question.id);
+          return setName === "expo-challenge-1" ? general.map((q) => q.question.id) : [];
+        },
+        withKeys: async (ids) => all.filter((q) => ids.includes(q.question.id)),
+      },
+      lamps: { hasLitLamp: async () => false },
+      posts: { latestPostsSince: async () => new Map(), shareComposed: async () => undefined },
+      profile: { mainExamName: async () => null, mainExamCode: async () => examCode, displayName: async () => "Learner" },
+    });
+    return { expo, asked };
+  }
+
+  it("draws from the learner's exam set when it has a full challenge", async () => {
+    const { expo } = withSets(10, "ssc-cgl");
+    const c = await expo.startChallenge(U1);
+    expect(c.examCode).toBe("ssc-cgl");
+    expect(c.questions.every((q) => q.stem.startsWith("Exam "))).toBe(true);
+  });
+
+  it("falls back to the general set when the exam set is short or there is no exam", async () => {
+    const short = await withSets(9, "ssc-cgl").expo.startChallenge(U1);
+    expect(short.examCode).toBeUndefined();
+    expect(short.questions.some((q) => q.stem.startsWith("Exam "))).toBe(false);
+    const { expo, asked } = withSets(10, null);
+    await expo.startChallenge(U1);
+    expect(asked).toEqual(["expo-challenge-1"]);
+  });
+
+  it("sends question and option pictures with their alt text", async () => {
+    const { expo } = setup({ questions: 10 });
+    // bank() has no pictures: the keys must simply be absent, never null.
+    const c = await expo.startChallenge(U1);
+    expect(c.questions[0]).not.toHaveProperty("imageUrl");
+    const pic = { imageUrl: "https://cdn.heymey.app/q.png", imageAlt: "A right triangle" };
+    const all = bank(10).map((q) => ({ ...q, question: { ...q.question, ...pic, options: q.question.options.map((o) => ({ ...o, ...pic })) } }));
+    const withPics = createExpoModule({
+      repository: new MemRepo(),
+      clock: new FakeClock("2026-12-09T05:00:00.000Z"),
+      randomInt: () => 0,
+      questions: { publishedIdsInSet: async () => all.map((q) => q.question.id), withKeys: async (ids) => all.filter((q) => ids.includes(q.question.id)) },
+      lamps: { hasLitLamp: async () => false },
+      posts: { latestPostsSince: async () => new Map(), shareComposed: async () => undefined },
+      profile: { mainExamName: async () => null, displayName: async () => "Learner" },
+    });
+    const q = (await withPics.startChallenge(U1)).questions[0];
+    expect(q).toMatchObject(pic);
+    expect(q?.options[0]).toMatchObject(pic);
+  });
+
+  it("withholds the sticker when the phone reported a screenshot or recording", async () => {
+    const { expo } = setup();
+    const c = await expo.startChallenge(U1);
+    const r = await expo.submit(U1, c.challengeId, {
+      answers: c.questions.map((q) => ({ questionId: q.id, optionId: "a", ms: 3000 })),
+      leftApp: 0,
+      screenCaptures: 1,
+    });
+    expect(r.score).toBe(10);
+    expect(r.stickerWithheld).toBe("screen_capture");
+    expect((await expo.checklist(U1)).steps[0]?.done).toBe(false);
   });
 });

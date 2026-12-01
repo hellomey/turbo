@@ -450,18 +450,19 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// Where a Today Card item opens (§10.6 Today). Navigation only; the server chose the item.
 String planItemRoute(PlanItemView item) {
   final topic = item.topicId;
-  final exam = Uri.encodeComponent(item.examCode);
+  final code = item.examCode;
+  final exam = code == null ? null : Uri.encodeComponent(code);
   return switch (item.kind) {
     PlanItemKindView.lesson when topic != null => '/lesson/$topic',
     PlanItemKindView.litCheck when topic != null => '/check/$topic/lit',
     PlanItemKindView.gold when topic != null => '/check/$topic/gold',
     PlanItemKindView.relight when topic != null => '/check/$topic/relight',
     PlanItemKindView.relight => '/relight',
-    PlanItemKindView.practice => Uri(
+    PlanItemKindView.practice when exam != null => Uri(
       path: '/practice/$exam',
       queryParameters: {'topicId': ?topic},
     ).toString(),
-    PlanItemKindView.pyq => '/pyq/$exam',
+    PlanItemKindView.pyq when exam != null => '/pyq/$exam',
     PlanItemKindView.mock => '/exam-hall',
     PlanItemKindView.mistakeReview => '/mistakes',
     _ => '/map',

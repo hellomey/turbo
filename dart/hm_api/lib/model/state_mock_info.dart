@@ -18,7 +18,7 @@ class StateMockInfo {
     required this.rankPublishAt,
   });
 
-  StateMockInfoMock mock;
+  StateMockInfoMock? mock;
 
   DateTime nextSunday;
 
@@ -67,13 +67,12 @@ class StateMockInfo {
         requiredKeys.forEach((key) {
           assert(json.containsKey(key), 'Required key "StateMockInfo[$key]" is missing from JSON.');
         });
-        assert(json[r'mock'] != null, 'Required key "StateMockInfo[mock]" has a null value in JSON.');
         assert(json[r'nextSunday'] != null, 'Required key "StateMockInfo[nextSunday]" has a null value in JSON.');
         return true;
       }());
 
       return StateMockInfo(
-        mock: StateMockInfoMock.fromJson(json[r'mock'])!,
+        mock: StateMockInfoMock.fromJson(json[r'mock']),
         nextSunday: mapDateTime(json, r'nextSunday', r'')!,
         rankPublishAt: mapDateTime(json, r'rankPublishAt', r''),
       );

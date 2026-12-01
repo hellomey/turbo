@@ -1,14 +1,14 @@
 import { randomInt } from "node:crypto";
 import { Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
-import { createQuestionSetReader } from "@heymey/domain/modules/content";
+import { createExpoBank, createQuestionSetReader } from "@heymey/domain/modules/content";
 import type { ExamsApi } from "@heymey/domain/modules/exams";
 import type { FeedApi } from "@heymey/domain/modules/feed";
 import { createLampCheck } from "@heymey/domain/modules/mastery";
 import { createExpoModule } from "@heymey/domain/modules/practice";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import type { Clock } from "@heymey/domain/shared";
-import { CLOCK, EXAMS_API, EXPO_API, FEED_API, PRISMA, USERS_API } from "../../platform/tokens.js";
+import { CLOCK, EXAMS_API, EXPO_API, EXPO_BANK_API, FEED_API, PRISMA, USERS_API } from "../../platform/tokens.js";
 import { ExpoController } from "./expo.controller.js";
 
 /**
@@ -38,6 +38,7 @@ import { ExpoController } from "./expo.controller.js";
           },
           profile: {
             mainExamName: async (userId) => (await exams.getMyExams(userId)).main?.name ?? null,
+            mainExamCode: async (userId) => (await exams.getMyExams(userId)).main?.code ?? null,
             displayName: async (userId) => {
               const u = await users.getById(userId);
               return (u && !u.deletedAt && u.nickname?.trim()) || "Learner";
@@ -45,6 +46,7 @@ import { ExpoController } from "./expo.controller.js";
           },
         }),
     },
+    { provide: EXPO_BANK_API, inject: [PRISMA], useFactory: (prisma: PrismaClient) => createExpoBank({ prisma }) },
   ],
 })
 export class ExpoHttpModule {}

@@ -177,12 +177,14 @@ class ExpoChallengeResultStickerWithheldEnum {
 
   static const lowScore = ExpoChallengeResultStickerWithheldEnum._(r'low_score');
   static const leftApp = ExpoChallengeResultStickerWithheldEnum._(r'left_app');
+  static const screenCapture = ExpoChallengeResultStickerWithheldEnum._(r'screen_capture');
   static const needsPost = ExpoChallengeResultStickerWithheldEnum._(r'needs_post');
 
   /// List of all possible values in this [enum][ExpoChallengeResultStickerWithheldEnum].
   static const values = <ExpoChallengeResultStickerWithheldEnum>[
     lowScore,
     leftApp,
+    screenCapture,
     needsPost,
   ];
 
@@ -224,6 +226,7 @@ class ExpoChallengeResultStickerWithheldEnumTypeTransformer {
       switch (data) {
         case r'low_score': return ExpoChallengeResultStickerWithheldEnum.lowScore;
         case r'left_app': return ExpoChallengeResultStickerWithheldEnum.leftApp;
+        case r'screen_capture': return ExpoChallengeResultStickerWithheldEnum.screenCapture;
         case r'needs_post': return ExpoChallengeResultStickerWithheldEnum.needsPost;
         default:
           if (!allowNull) {

@@ -1519,11 +1519,16 @@ class HmApi {
     List<Map<String, Object?>> answers, {
     String? idempotencyKey,
     int? leftApp,
+    int? screenCaptures,
   }) async => _map(
     await _call(
       'POST',
       '/v1/expo/challenge/${Uri.encodeComponent(challengeId)}/submit',
-      body: {'answers': answers, 'leftApp': ?leftApp},
+      body: {
+        'answers': answers,
+        'leftApp': ?leftApp,
+        'screenCaptures': ?screenCaptures,
+      },
       idempotent: true,
       idempotencyKey: idempotencyKey,
     ),
@@ -1587,6 +1592,19 @@ class HmApi {
         }),
       )['changed'] ==
       true;
+
+  /// `GET /v1/desk/expo/questions` (contract `ExpoQuestionList`): the Expo Challenge bank, optionally one set.
+  /// OPS, ADMIN or PUBLISHER.
+  Future<Map<String, dynamic>> listExpoQuestions({String? setName}) async =>
+      _map(
+        await _get('/v1/desk/expo/questions${_query({'setName': setName})}'),
+      );
+
+  /// `POST /v1/desk/expo/questions` (contract `ExpoQuestionInput` -> `ExpoQuestion`): create or edit one
+  /// question. Throws `VALIDATION_FAILED` with the field that needs fixing.
+  Future<Map<String, dynamic>> saveExpoQuestion(
+    Map<String, Object?> body,
+  ) async => _map(await _write('POST', '/v1/desk/expo/questions', body));
 
   /// `GET /v1/desk/stall` (contract `StallStats`): stall counts and this week's board. OPS, ADMIN, SUPPORT_AGENT.
   Future<Map<String, dynamic>> getStallStats() async =>

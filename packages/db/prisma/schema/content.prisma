@@ -71,7 +71,10 @@ model QuestionVersion {
   questionId          String    @db.Uuid
   version             Int
   stem                String
-  options             Json // [{ id, text }]
+  /// Figure or diagram for the stem (https; release 2.1). Alt text is required with it for screen readers and offline.
+  imageUrl            String?
+  imageAlt            String?
+  options             Json // [{ id, text, imageUrl?, imageAlt? }]
   correctOptionIds    String[]
   explanationMarkdown String
   whyWrong            Json? // { optionId: "why this is wrong" }
