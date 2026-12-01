@@ -12,6 +12,7 @@ Method | HTTP request | Description
 [**addFocusTask**](FocusApi.md#addfocustask) | **POST** /v1/focus/tasks | Add a planner task.
 [**currentFocus**](FocusApi.md#currentfocus) | **GET** /v1/focus/current | My running focus session, if any.
 [**deleteFocusTask**](FocusApi.md#deletefocustask) | **POST** /v1/focus/tasks/{taskId}/delete | Delete a planner task.
+[**distractingApps**](FocusApi.md#distractingapps) | **GET** /v1/focus/distracting-apps | Known distracting Android apps with their category and whether they are blocked by default. Cacheable for an hour.
 [**finishFocus**](FocusApi.md#finishfocus) | **POST** /v1/focus/sessions/{sessionId}/finish | Finish a session. Focus time is capped at the real time that passed.
 [**focusStats**](FocusApi.md#focusstats) | **GET** /v1/focus/stats | Focus time by subject and day for this day, week or month (India time), breaks, my daily goal and exam countdowns.
 [**focusTasks**](FocusApi.md#focustasks) | **GET** /v1/focus/tasks | My planner tasks for a day (today by default).
@@ -149,6 +150,49 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**Ok**](Ok.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **distractingApps**
+> DistractingAppList distractingApps()
+
+Known distracting Android apps with their category and whether they are blocked by default. Cacheable for an hour.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FocusApi();
+
+try {
+    final result = api_instance.distractingApps();
+    print(result);
+} catch (e) {
+    print('Exception when calling FocusApi->distractingApps: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**DistractingAppList**](DistractingAppList.md)
 
 ### Authorization
 

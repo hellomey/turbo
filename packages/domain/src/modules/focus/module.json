@@ -8,7 +8,8 @@
     "Room",
     "RoomPeer",
     "RoomSignal",
-    "CalendarFeed"
+    "CalendarFeed",
+    "DistractingApp"
   ],
   "responsibilities": [
     "server-timed focus sessions",
@@ -18,7 +19,7 @@
     "private calendar subscription feed: exam dates and planned study blocks, token stored hashed",
     "never rewards money"
   ],
-  "dependsOn": [],
+  "dependsOn": ["audit"],
   "publishes": [],
   "buildWeek": 4,
   "coverageTarget": 80,
