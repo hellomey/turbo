@@ -3064,6 +3064,36 @@ class HmApi {
     ),
   );
 
+  /// `GET /v1/desk/papers/coverage` (contract `DeskPaperCoverage`).
+  Future<Map<String, dynamic>> deskPaperCoverage() async =>
+      _map(await _get('/v1/desk/papers/coverage'));
+
+  /// `GET /v1/desk/papers/unplaced` (contract `DeskUnplacedList`).
+  Future<Map<String, dynamic>> deskUnplacedPapers({
+    String? sourceId,
+    int offset = 0,
+    int limit = 50,
+  }) async => _map(
+    await _get(
+      '/v1/desk/papers/unplaced${_query({'sourceId': sourceId, 'offset': offset, 'limit': limit})}',
+    ),
+  );
+
+  /// `POST /v1/desk/papers/assign`: put papers on an exam, or accept each suggestion (examCode null).
+  Future<Map<String, dynamic>> assignDeskPapers(
+    List<String> urls, {
+    String? examCode,
+  }) async => _map(
+    await _write('POST', '/v1/desk/papers/assign', {
+      'urls': urls,
+      'examCode': ?examCode,
+    }),
+  );
+
+  /// `POST /v1/desk/papers/add`: one official paper by address, or uploaded (base64 PDF up to 4 MB).
+  Future<Map<String, dynamic>> addDeskPaper(Map<String, Object?> body) async =>
+      _map(await _write('POST', '/v1/desk/papers/add', body));
+
   /// `PATCH /v1/desk/paper-questions/{id}` (contract `DeskPaperQuestion`).
   Future<Map<String, dynamic>> updateDeskPaperQuestion(
     String id,
