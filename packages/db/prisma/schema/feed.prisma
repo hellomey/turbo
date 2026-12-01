@@ -56,7 +56,8 @@ model Follow {
   createdAt  DateTime @default(now())
 
   @@id([followerId, followeeId])
-  @@index([followeeId])
+  @@index([followeeId, createdAt])
+  @@index([followerId, createdAt])
 }
 
 /// One reaction per person per post (release 2.1): like | support | love | insightful | funny | sad.

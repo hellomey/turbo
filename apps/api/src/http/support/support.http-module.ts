@@ -26,5 +26,6 @@ import { SupportController } from "./support.controller.js";
         }),
     },
   ],
+  exports: [SUPPORT_API],
 })
 export class SupportHttpModule {}

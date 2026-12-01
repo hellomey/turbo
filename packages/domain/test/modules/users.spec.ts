@@ -48,8 +48,7 @@ describe("users: Me", () => {
       isGuest: false,
       nickname: null,
       avatarId: null,
-      avatarSeed: null,
-      avatarStyle: null,
+      avatarKey: null,
       district: null,
       calmMode: false,
       liteMode: null,
@@ -191,5 +190,23 @@ describe("users: erasure safety (SEC-M3)", () => {
     expect((await h.users.getById(b.id))!).toMatchObject({ email: "b@example.com", deletedAt: null, deletionRequestedAt: null });
     expect(await h.userRepo.getProfile(b.id)).not.toBeNull();
     expect(h.auditRows.filter((x) => x.action === "users.erased").map((x) => x.target)).toEqual([`user:${a.id}`]);
+  });
+});
+
+describe("users: avatar key", () => {
+  it("stores an avatar only when the catalogue allows it for that learner", async () => {
+    const { updateMe } = await import("../../src/modules/users/application/users-service.js");
+    const user = { id: "u1", email: "a@example.com", isGuest: false, nickname: "Asha K", avatarId: null, avatarKey: "f_braids_diya", district: null, calmMode: false, liteMode: null, hideFromLeaderboards: false, minorUntil: null, pausedByGuardianAt: null, hasProfile: false, createdAt: new Date(), deletionRequestedAt: null, deletedAt: null };
+    const updates: unknown[] = [];
+    const deps = {
+      users: { findById: async () => user, getProfile: async () => null, update: async (_id: string, p: unknown) => void updates.push(p) },
+      roles: { rolesOf: async () => [] },
+      clock: { now: () => new Date("2026-12-01T00:00:00Z") },
+      avatars: { canUse: async (_id: string, key: string) => key === "m_short_brown" },
+    } as unknown as Parameters<typeof updateMe>[0];
+    await expect(updateMe(deps, "u1", { avatarKey: "frame_gold" })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    expect(updates).toEqual([]);
+    await updateMe(deps, "u1", { avatarKey: "m_short_brown" });
+    expect(updates).toEqual([{ avatarKey: "m_short_brown" }]);
   });
 });

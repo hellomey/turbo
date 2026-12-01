@@ -23,6 +23,7 @@ class DeskFeedPost {
     required this.likeCount,
     required this.commentCount,
     required this.hidden,
+    this.reported = false,
     required this.createdAt,
   });
 
@@ -46,6 +47,8 @@ class DeskFeedPost {
 
   bool hidden;
 
+  bool reported;
+
   DateTime createdAt;
 
   @override
@@ -60,6 +63,7 @@ class DeskFeedPost {
     other.likeCount == likeCount &&
     other.commentCount == commentCount &&
     other.hidden == hidden &&
+    other.reported == reported &&
     other.createdAt == createdAt;
 
   @override
@@ -75,10 +79,11 @@ class DeskFeedPost {
     (likeCount.hashCode) +
     (commentCount.hashCode) +
     (hidden.hashCode) +
+    (reported.hashCode) +
     (createdAt.hashCode);
 
   @override
-  String toString() => 'DeskFeedPost[id=$id, kind=$kind, body=$body, imageCount=$imageCount, images=$images, trackCode=$trackCode, authorName=$authorName, likeCount=$likeCount, commentCount=$commentCount, hidden=$hidden, createdAt=$createdAt]';
+  String toString() => 'DeskFeedPost[id=$id, kind=$kind, body=$body, imageCount=$imageCount, images=$images, trackCode=$trackCode, authorName=$authorName, likeCount=$likeCount, commentCount=$commentCount, hidden=$hidden, reported=$reported, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -96,6 +101,7 @@ class DeskFeedPost {
       json[r'likeCount'] = this.likeCount;
       json[r'commentCount'] = this.commentCount;
       json[r'hidden'] = this.hidden;
+      json[r'reported'] = this.reported;
       json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
@@ -139,6 +145,7 @@ class DeskFeedPost {
         likeCount: mapValueOfType<int>(json, r'likeCount')!,
         commentCount: mapValueOfType<int>(json, r'commentCount')!,
         hidden: mapValueOfType<bool>(json, r'hidden')!,
+        reported: mapValueOfType<bool>(json, r'reported') ?? false,
         createdAt: mapDateTime(json, r'createdAt', r'')!,
       );
     }

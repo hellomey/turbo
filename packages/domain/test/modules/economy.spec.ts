@@ -104,8 +104,8 @@ describe("trophies", () => {
     await api.onLearningEvent(mock(clock, "a1"));
     await api.onLearningEvent(mock(clock, "a2"));
     const t = (await api.progress(U1)).trophies;
-    expect(t.map((x) => x.code).sort()).toEqual(["first_gold", "first_lamp", "first_mock", "subject_lit"]);
-    expect(t.find((x) => x.code === "first_lamp")).toEqual({ code: "first_lamp", title: "First lamp lit", earnedAt: clock.now().toISOString() });
+    expect(t.map((x) => x.code).sort()).toEqual(["first_gold", "first_lamp", "first_mock", "mock_score_60", "subject_lit"]); // the mock had 3 right of 4: 75%
+    expect(t.find((x) => x.code === "first_lamp")).toEqual({ code: "first_lamp", title: "First lamp lit", earnedAt: clock.now().toISOString(), celebrated: false });
   });
 
   it("subject_lit waits until the whole subject is lit", async () => {

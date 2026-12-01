@@ -1,0 +1,164 @@
+"""Command line for local runs: `python -m app.cli <command>`.
+
+  sources                      list the source registry (from the database when DATABASE_URL is set, else the built-in seed)
+  seed-sql                     print the INSERT statements for infra/supabase/sql/36_papers_pipeline.sql
+  hosts                        every host of every enabled source, one per line (for the API's official-host list)
+  crawl <source> [--pages N]   read one source and print the PDF candidates it finds; writes nothing
+  parse-file <pdf> [--key <pdf>] [--ocr] [--no-figures]
+                               read a local PDF and print the draft questions as JSON; writes nothing
+  enqueue [--force]            queue crawls for due sources (needs DATABASE_URL)
+  tick [--seconds N]           work the queue for N seconds (needs DATABASE_URL, CLOUDINARY_URL, HEYMEY_API_URL, PAPERS_SERVICE_SECRET)
+  status                       queue, file and draft counts (needs DATABASE_URL)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import jobs, ocr
+from .adapters import discover_source
+from .crawler import PoliteSession
+from .questions import extract_paper, key_text, parse_key, parse_key_sections
+from .registry import SEED, Source, seed_sql
+
+
+def _sources() -> list[Source]:
+    import os
+
+    if os.environ.get("DATABASE_URL"):
+        from .store import Store
+
+        store = Store()
+        try:
+            return store.sources(enabled_only=False)
+        finally:
+            store.close()
+    return list(SEED)
+
+
+def cmd_sources(_a: argparse.Namespace) -> int:
+    for s in _sources():
+        print(f"{'on ' if s.enabled else 'off'} {s.name:<14} {s.adapter:<14} every {s.crawl_every_hours:>3}h  {', '.join(s.seeds)}")
+    return 0
+
+
+def cmd_hosts(_a: argparse.Namespace) -> int:
+    hosts = sorted({h for s in _sources() if s.enabled for h in s.hosts})
+    print("\n".join(hosts))
+    return 0
+
+
+def cmd_crawl(a: argparse.Namespace) -> int:
+    src = next((s for s in _sources() if s.name == a.source), None)
+    if src is None:
+        print(f"unknown source {a.source}", file=sys.stderr)
+        return 2
+    session = PoliteSession(src.hosts)
+    d = discover_source(session, src, lambda m: print(m, file=sys.stderr), lambda k, u, det: print(f"[{k}] {u} {det or ''}", file=sys.stderr), max_pages=a.pages)
+    print(json.dumps({"status": d.status, "pagesRead": d.pages, "robots": session.robots_status, "candidates": [c.as_row() for c in d.candidates]}, indent=2))
+    return 0
+
+
+def cmd_parse_file(a: argparse.Namespace) -> int:
+    data = Path(a.pdf).read_bytes()
+    key = None
+    if a.key:
+        key = parse_key(key_text(Path(a.key).read_bytes()))
+    ocr_lines = None
+    if a.ocr:
+        if not ocr.available():
+            print("Tesseract is not installed", file=sys.stderr)
+            return 2
+        n = ocr.page_count(data)
+        have = ocr.pages_with_text(data, list(range(n)))
+        ocr_lines = {p.page: p.lines for p in ocr.ocr_pages(data, [i for i in range(n) if i not in have])}
+    res = extract_paper(data, key, ocr_lines=ocr_lines, crop_figures=not a.no_figures)
+    out = {
+        "pages": res.pages, "expected": res.expected, "confidence": res.confidence, "sections": res.sections, "flags": res.flags,
+        "questions": [
+            {"number": q.number, "section": q.section, "stem": q.stem, "options": q.options, "answer": q.answer, "confidence": q.confidence,
+             "needsReview": q.needs_review, "flags": q.flags, "figure": q.has_figure, "altStem": q.alt_stem}
+            for q in res.questions
+        ],
+    }
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_key(a: argparse.Namespace) -> int:
+    print(json.dumps(parse_key_sections(key_text(Path(a.pdf).read_bytes())), indent=2))
+    return 0
+
+
+def _with_env():
+    from . import main
+
+    return main._env()
+
+
+def cmd_enqueue(a: argparse.Namespace) -> int:
+    env = _with_env()
+    try:
+        print(json.dumps({"enqueued": jobs.enqueue_due_crawls(env, force=a.force)}))
+    finally:
+        env.store.close()
+    return 0
+
+
+def cmd_tick(a: argparse.Namespace) -> int:
+    env = _with_env()
+    try:
+        print(json.dumps(jobs.tick(env, a.seconds)))
+    finally:
+        env.store.close()
+    return 0
+
+
+def cmd_status(_a: argparse.Namespace) -> int:
+    from fastapi.encoders import jsonable_encoder
+
+    from .store import Store
+
+    store = Store()
+    try:
+        print(json.dumps(jsonable_encoder(store.counts()), indent=2))
+    finally:
+        store.close()
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="python -m app.cli", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("sources").set_defaults(fn=cmd_sources)
+    sub.add_parser("hosts").set_defaults(fn=cmd_hosts)
+    sub.add_parser("seed-sql").set_defaults(fn=lambda _a: print(seed_sql(), end="") or 0)
+    c = sub.add_parser("crawl")
+    c.add_argument("source")
+    c.add_argument("--pages", type=int, default=15)
+    c.set_defaults(fn=cmd_crawl)
+    pf = sub.add_parser("parse-file")
+    pf.add_argument("pdf")
+    pf.add_argument("--key")
+    pf.add_argument("--ocr", action="store_true")
+    pf.add_argument("--no-figures", action="store_true")
+    pf.set_defaults(fn=cmd_parse_file)
+    k = sub.add_parser("parse-key")
+    k.add_argument("pdf")
+    k.set_defaults(fn=cmd_key)
+    e = sub.add_parser("enqueue")
+    e.add_argument("--force", action="store_true")
+    e.set_defaults(fn=cmd_enqueue)
+    t = sub.add_parser("tick")
+    t.add_argument("--seconds", type=float, default=300)
+    t.set_defaults(fn=cmd_tick)
+    sub.add_parser("status").set_defaults(fn=cmd_status)
+    args = p.parse_args(argv)
+    return int(args.fn(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

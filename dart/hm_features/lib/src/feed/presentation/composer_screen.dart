@@ -218,9 +218,7 @@ class _ComposerScreenState extends ConsumerState<ComposerScreen> {
           Row(
             children: [
               HmAvatar(
-                id: me?.avatarId,
-                seed: me?.avatarSeed,
-                style: me?.avatarStyle,
+                avatarKey: me?.avatarKey,
                 name: me?.nickname ?? '',
                 size: 44,
                 ring: false,

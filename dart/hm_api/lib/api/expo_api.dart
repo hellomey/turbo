@@ -16,6 +16,123 @@ class ExpoApi {
 
   final ApiClient apiClient;
 
+  /// Archive a challenge: learners can no longer start it. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> archiveSeasonChallengeWithHttpInfo(String challengeId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/challenges/{challengeId}/archive'
+      .replaceAll('{challengeId}', challengeId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Archive a challenge: learners can no longer start it. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<SeasonChallenge?> archiveSeasonChallenge(String challengeId, String idempotencyKey,) async {
+    final response = await archiveSeasonChallengeWithHttpInfo(challengeId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeasonChallenge',) as SeasonChallenge;
+    
+    }
+    return null;
+  }
+
+  /// Create a draft challenge for any season, event or venue. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChallengeBody] challengeBody:
+  Future<Response> createSeasonChallengeWithHttpInfo(String idempotencyKey, { ChallengeBody? challengeBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/challenges';
+
+    // ignore: prefer_final_locals
+    Object? postBody = challengeBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Create a draft challenge for any season, event or venue. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChallengeBody] challengeBody:
+  Future<SeasonChallenge?> createSeasonChallenge(String idempotencyKey, { ChallengeBody? challengeBody, }) async {
+    final response = await createSeasonChallengeWithHttpInfo(idempotencyKey,  challengeBody: challengeBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeasonChallenge',) as SeasonChallenge;
+    
+    }
+    return null;
+  }
+
   /// Stall checklist: challenge passed, post made, and the sticker code once both are done (issued here, on the server).
   ///
   /// Note: This method returns the HTTP [Response].
@@ -204,6 +321,50 @@ class ExpoApi {
     return null;
   }
 
+  /// Seasonal challenges with live attempt, pass and code counts. Role OPS, PUBLISHER or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> listSeasonChallengesWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/challenges';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Seasonal challenges with live attempt, pass and code counts. Role OPS, PUBLISHER or ADMIN.
+  Future<SeasonChallengeList?> listSeasonChallenges() async {
+    final response = await listSeasonChallengesWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeasonChallengeList',) as SeasonChallengeList;
+    
+    }
+    return null;
+  }
+
   /// Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -252,6 +413,65 @@ class ExpoApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StickerCodeLookup',) as StickerCodeLookup;
+    
+    }
+    return null;
+  }
+
+  /// Publish: needs enough active questions in its set. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> publishSeasonChallengeWithHttpInfo(String challengeId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/challenges/{challengeId}/publish'
+      .replaceAll('{challengeId}', challengeId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Publish: needs enough active questions in its set. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<SeasonChallenge?> publishSeasonChallenge(String challengeId, String idempotencyKey,) async {
+    final response = await publishSeasonChallengeWithHttpInfo(challengeId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeasonChallenge',) as SeasonChallenge;
     
     }
     return null;
@@ -533,6 +753,69 @@ class ExpoApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExpoChallengeResult',) as ExpoChallengeResult;
+    
+    }
+    return null;
+  }
+
+  /// Change a challenge's settings. An archived challenge is locked; a live one keeps its code prefix. Role OPS or ADMIN. Audited with before and after.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChallengePatchBody] challengePatchBody:
+  Future<Response> updateSeasonChallengeWithHttpInfo(String challengeId, String idempotencyKey, { ChallengePatchBody? challengePatchBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/challenges/{challengeId}'
+      .replaceAll('{challengeId}', challengeId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = challengePatchBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Change a challenge's settings. An archived challenge is locked; a live one keeps its code prefix. Role OPS or ADMIN. Audited with before and after.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChallengePatchBody] challengePatchBody:
+  Future<SeasonChallenge?> updateSeasonChallenge(String challengeId, String idempotencyKey, { ChallengePatchBody? challengePatchBody, }) async {
+    final response = await updateSeasonChallengeWithHttpInfo(challengeId, idempotencyKey,  challengePatchBody: challengePatchBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeasonChallenge',) as SeasonChallenge;
     
     }
     return null;

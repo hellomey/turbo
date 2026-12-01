@@ -16,35 +16,41 @@ class EarnedTrophy {
     required this.code,
     required this.title,
     required this.earnedAt,
+    required this.celebrated,
   });
 
-  TrophyCode code;
+  String code;
 
   String title;
 
   DateTime earnedAt;
 
+  bool celebrated;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is EarnedTrophy &&
     other.code == code &&
     other.title == title &&
-    other.earnedAt == earnedAt;
+    other.earnedAt == earnedAt &&
+    other.celebrated == celebrated;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (code.hashCode) +
     (title.hashCode) +
-    (earnedAt.hashCode);
+    (earnedAt.hashCode) +
+    (celebrated.hashCode);
 
   @override
-  String toString() => 'EarnedTrophy[code=$code, title=$title, earnedAt=$earnedAt]';
+  String toString() => 'EarnedTrophy[code=$code, title=$title, earnedAt=$earnedAt, celebrated=$celebrated]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'code'] = this.code;
       json[r'title'] = this.title;
       json[r'earnedAt'] = this.earnedAt.toUtc().toIso8601String();
+      json[r'celebrated'] = this.celebrated;
     return json;
   }
 
@@ -66,13 +72,15 @@ class EarnedTrophy {
         assert(json[r'code'] != null, 'Required key "EarnedTrophy[code]" has a null value in JSON.');
         assert(json[r'title'] != null, 'Required key "EarnedTrophy[title]" has a null value in JSON.');
         assert(json[r'earnedAt'] != null, 'Required key "EarnedTrophy[earnedAt]" has a null value in JSON.');
+        assert(json[r'celebrated'] != null, 'Required key "EarnedTrophy[celebrated]" has a null value in JSON.');
         return true;
       }());
 
       return EarnedTrophy(
-        code: TrophyCode.fromJson(json[r'code'])!,
+        code: mapValueOfType<String>(json, r'code')!,
         title: mapValueOfType<String>(json, r'title')!,
         earnedAt: mapDateTime(json, r'earnedAt', r'')!,
+        celebrated: mapValueOfType<bool>(json, r'celebrated')!,
       );
     }
     return null;
@@ -123,6 +131,7 @@ class EarnedTrophy {
     'code',
     'title',
     'earnedAt',
+    'celebrated',
   };
 }
 

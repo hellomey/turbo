@@ -48,10 +48,12 @@ export interface QuestionForReview {
   pyq: { examCode: string | null; paperCode: string | null; year: number | null; number: number | null };
   version: number;
   stem: string;
-  options: { id: string; text: string }[];
+  imageUrl: string | null;
+  imageAlt: string | null;
+  options: { id: string; text: string; imageUrl: string | null; imageAlt: string | null }[];
   correctOptionIds: string[];
   explanationMarkdown: string;
-  source: { citation: string; url: string | null; kind: string } | null;
+  source: { citation: string; url: string | null; kind: string; answerKeySource: string | null } | null;
   createdAt: Date;
 }
 

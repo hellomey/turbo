@@ -35,8 +35,10 @@ import type { PracticeTrendDto } from "./domain/trend.js";
 export { mondayOf, trendStart, weeklyTrend, TREND_WEEKS, type AnswerDay, type PracticeTrendDto, type TrendWeek } from "./domain/trend.js";
 import { PrismaPracticeRepository } from "./infrastructure/prisma-practice-repository.js";
 import { PrismaExpoRepository } from "./infrastructure/prisma-expo-repository.js";
+import type { ChallengeConfig } from "./domain/expo.js";
 import {
   checklist,
+  challengeCounts,
   lookupStickerCode,
   myStickerCode,
   redeemStickerCode,
@@ -149,7 +151,8 @@ export {
   newStickerCode,
   normalizeStickerCode,
 } from "./domain/expo.js";
-export type { ExpoAttempt, StickerReason } from "./domain/expo.js";
+export type { ChallengeConfig, ExpoAttempt, StickerReason } from "./domain/expo.js";
+export { LEGACY_CHALLENGE } from "./domain/expo.js";
 export type {
   ExpoChallengeDto,
   ExpoChallengeRecord,
@@ -182,6 +185,8 @@ export interface ExpoApi {
   redeem(staffUserId: string, code: string, inTx?: RedeemTxHook): Promise<StickerCodeRedeemedDto>;
   /** Staff only (same roles as redeem). */
   stallStats(): Promise<StallStatsDto>;
+  /** Desk: attempts, passes and codes of one challenge, using that challenge's own pass mark. */
+  challengeCounts(challengeId: string, cfg: ChallengeConfig): ReturnType<typeof challengeCounts>;
 }
 
 export function createExpoModule(
@@ -196,6 +201,8 @@ export function createExpoModule(
     posts: ExpoPosts;
     /** exams + users: main exam name (share text) and display name (Desk lookup). */
     profile: ExpoDeps["profile"];
+    /** liveops: the seasonal challenges set in Desk. Absent: the legacy single challenge. */
+    challenges?: ExpoDeps["challenges"];
   },
 ): ExpoApi {
   const d: ExpoDeps = {
@@ -204,6 +211,7 @@ export function createExpoModule(
     lamps: deps.lamps,
     posts: deps.posts,
     profile: deps.profile,
+    ...(deps.challenges ? { challenges: deps.challenges } : {}),
     clock: deps.clock,
     randomInt: deps.randomInt,
   };
@@ -216,6 +224,7 @@ export function createExpoModule(
     lookup: (code) => lookupStickerCode(d, code),
     redeem: (staff, code, inTx) => redeemStickerCode(d, staff, code, inTx),
     stallStats: () => stallStats(d),
+    challengeCounts: (id, cfg) => challengeCounts(d, id, cfg),
   };
 }
 export * from "./infrastructure/growth-reads.js";

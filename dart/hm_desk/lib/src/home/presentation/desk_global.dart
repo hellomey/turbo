@@ -1,4 +1,4 @@
-// Global Desk pieces (designs 37, 38): the notifications drawer and the command palette (Ctrl/Cmd + K).
+// Global Desk pieces (designs 37, 38): the notifications bell and the command palette (Ctrl/Cmd + K).
 // Notifications are built from the live queue counts the signed-in roles can see; nothing is invented.
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +7,7 @@ import 'package:hm_core/hm_core.dart';
 
 import '../../sign_in/application/desk_sign_in_controller.dart';
 import 'desk_home.dart';
+import 'desk_notifications.dart';
 import 'desk_ui.dart';
 
 /// One line in the notifications drawer: a count of waiting work and where it lives.
@@ -61,76 +62,24 @@ final deskNoticesProvider = FutureProvider.autoDispose<List<DeskNotice>>((
   return out;
 });
 
+/// The top-bar bell: the unread count, and one tap opens the notifications page.
 class DeskBell extends ConsumerWidget {
   const DeskBell({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notices = ref.watch(deskNoticesProvider);
-    final total = notices.value?.fold<int>(0, (a, b) => a + b.count) ?? 0;
+    final unread = ref.watch(deskUnreadProvider).value ?? 0;
     return IconButton(
       key: const Key('desk-bell'),
-      tooltip: 'Notifications',
-      onPressed: () {
-        ref.invalidate(deskNoticesProvider);
-        showModalBottomSheet<void>(
-          context: context,
-          backgroundColor: DeskColors.surface,
-          showDragHandle: true,
-          builder: (_) => const _NoticeSheet(),
-        );
-      },
+      tooltip: unread > 0 ? 'Notifications, $unread unread' : 'Notifications',
+      onPressed: () =>
+          ref.read(deskSectionProvider.notifier).go(DeskSection.notifications),
       icon: Badge(
-        isLabelVisible: total > 0,
-        label: Text(total > 99 ? '99+' : '$total'),
+        isLabelVisible: unread > 0,
+        label: Text(unread > 99 ? '99+' : '$unread'),
         child: const Icon(
           Icons.notifications_none_rounded,
           color: DeskColors.text,
-        ),
-      ),
-    );
-  }
-}
-
-class _NoticeSheet extends ConsumerWidget {
-  const _NoticeSheet();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final notices = ref.watch(deskNoticesProvider);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: notices.when(
-          loading: () => const DeskLoading(),
-          error: (e, _) =>
-              const DeskState(message: 'Could not load notifications.'),
-          data: (list) => list.isEmpty
-              ? const DeskState(message: 'All clear. Nothing waiting for you.')
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Waiting for you',
-                      style: TextStyle(
-                        color: DeskColors.text,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    for (final n in list)
-                      DeskRow(
-                        leading: Icon(n.section.icon, color: DeskColors.amber),
-                        title: '${n.count} ${n.text}',
-                        onTap: () {
-                          ref.read(deskSectionProvider.notifier).go(n.section);
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                  ],
-                ),
         ),
       ),
     );

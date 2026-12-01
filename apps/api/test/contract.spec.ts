@@ -55,6 +55,7 @@ describe("contract", () => {
       "/v1/webhooks/razorpay",
       // Plan v2 Phase 8: read-only lookup of an institute code (POST so the code stays out of URLs and logs); joins nothing.
       "/v1/institutes/preview",
+      "/v1/institution-invites/preview",
     ]);
   });
 });

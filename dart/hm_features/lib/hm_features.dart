@@ -25,6 +25,7 @@ export 'src/institute/institute.dart';
 export 'src/home/home.dart';
 export 'src/tracks/tracks.dart';
 export 'src/progress/progress.dart';
+export 'src/social/social.dart';
 export 'src/profile/profile.dart';
 export 'src/wellbeing/wellbeing.dart';
 export 'src/support/support.dart';

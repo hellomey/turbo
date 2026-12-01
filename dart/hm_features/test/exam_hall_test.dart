@@ -456,6 +456,9 @@ void main() {
           ),
         ),
       );
+      await tester.tap(find.byKey(const Key('more-section-toggle')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('today-open-exam-hall')));
       await tester.tap(find.byKey(const Key('today-open-exam-hall')));
       expect(opened, isTrue);
     });

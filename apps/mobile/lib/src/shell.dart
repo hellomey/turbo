@@ -61,12 +61,23 @@ class _AppShellState extends ConsumerState<AppShell> {
   HmApi? _api;
   bool _profileSheetOpen = false;
   int? _lastBranch;
+  Timer? _trophyTimer;
+  AppLifecycleListener? _life;
 
   @override
   void dispose() {
     _api?.profileRequired.removeListener(_onProfileRequired);
+    _trophyTimer?.cancel();
+    _life?.dispose();
     super.dispose();
   }
+
+  /// Trophies unlock on the server from real activity. Look for new ones now, when the app comes back to the
+  /// front and every few minutes while it is open, and celebrate each once.
+  Future<void> _checkTrophies() =>
+      ref.read(trophyCelebratorProvider).check((titles) async {
+        if (mounted) await celebrateTrophies(context, titles);
+      });
 
   /// The server answered PROFILE_REQUIRED: this account has no saved date of birth, so ask for it once.
   Future<void> _onProfileRequired() async {
@@ -98,6 +109,12 @@ class _AppShellState extends ConsumerState<AppShell> {
       api.profileRequired.addListener(_onProfileRequired);
       _api = api;
       ref.read(syncStatusProvider.notifier).start();
+      unawaited(_checkTrophies());
+      _trophyTimer = Timer.periodic(
+        trophyCheckEvery,
+        (_) => unawaited(_checkTrophies()),
+      );
+      _life = AppLifecycleListener(onResume: () => unawaited(_checkTrophies()));
       // Exam names everywhere come from the catalogue (plan v2 Phase 3).
       ref.read(tracksProvider.future).ignore();
       // A friend's invite code from onboarding is claimed once the learner is signed in with email (plan v2 Phase 4).
@@ -163,7 +180,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           onGroups: () => context.push('/squad'),
           onInvite: () => context.push('/invite'),
           onInstitute: () => context.push('/institute'),
-          onTrophies: () => context.push('/leaderboard'),
+          onTrophies: () => context.push('/trophies'),
           onRankings: () => context.push('/rankings'),
           onSettings: () => context.push('/settings'),
           onNotifications: () => context.push('/alert-settings'),

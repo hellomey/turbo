@@ -206,7 +206,7 @@ void main() {
       expect(repo.shares.single.$1, 'Group 4 in June');
       expect(find.text('2 of 2 steps done'), findsOneWidget);
       expect(find.text('HM-7K2Q'), findsOneWidget);
-      expect(find.text('Show this at stall A130'), findsOneWidget);
+      expect(find.text('Show this to the staff'), findsOneWidget);
     },
   );
 

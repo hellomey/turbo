@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../desk_admin/presentation/roles_screen.dart';
 import '../../desk_admin/presentation/staff_screen.dart';
+import '../../desk_ops/presentation/challenges_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_ops/presentation/focus_apps_screen.dart';
 import '../../desk_ops/presentation/ops_screens.dart';
@@ -11,9 +13,11 @@ import '../../desk_finance/presentation/finance_screen.dart';
 import '../../desk_growth/presentation/growth_screen.dart';
 import '../../desk_institution/presentation/institutions_screen.dart';
 import '../../desk_ops/presentation/papers_desk_screen.dart';
+import '../../desk_ops/presentation/sparks_skins_screen.dart';
 import '../../desk_review/presentation/paper_questions_screen.dart';
 import '../../desk_ops/presentation/tracks_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
+import '../../desk_review/presentation/question_bank_screen.dart';
 import '../../desk_moderation/presentation/feed_screen.dart';
 import '../../desk_moderation/presentation/moderation_screens.dart';
 import '../../desk_studio/presentation/studio_screens.dart';
@@ -24,6 +28,7 @@ import '../../desk_ops/presentation/sticker_codes_screen.dart';
 import '../../sign_in/application/desk_sign_in_controller.dart';
 import 'desk_dashboard.dart';
 import 'desk_global.dart';
+import 'desk_notifications.dart';
 import 'desk_ui.dart';
 
 /// Plain-English role names (§16).
@@ -41,12 +46,23 @@ const deskRoleLabels = {
 /// A Desk section in the sidebar. [roles] empty means every Desk role. The server checks the role again on every call.
 enum DeskSection {
   home('Overview', 'Home', Icons.home_outlined, {}),
+  notifications(
+    'Overview',
+    'Notifications',
+    Icons.notifications_none_rounded,
+    {},
+  ),
   stall('Stall', 'Stall', Icons.storefront_outlined, {
     'OPS',
     'ADMIN',
     'SUPPORT_AGENT',
   }),
   stickers('Stall', 'Sticker codes', Icons.verified_outlined, stickerCodeRoles),
+  challenges('Stall', 'Challenges', Icons.emoji_events_outlined, {
+    'OPS',
+    'ADMIN',
+    'PUBLISHER',
+  }),
   expoBank('Stall', 'Challenge questions', Icons.quiz_outlined, {
     'OPS',
     'ADMIN',
@@ -62,6 +78,12 @@ enum DeskSection {
   }),
   feed('People', 'Feed', Icons.dynamic_feed_outlined, {'MODERATOR', 'ADMIN'}),
   review('Content', 'Review', Icons.fact_check_outlined, {'REVIEWER', 'ADMIN'}),
+  questionBank('Content', 'Questions', Icons.table_rows_outlined, {
+    'CREATOR',
+    'REVIEWER',
+    'OPS',
+    'ADMIN',
+  }),
   corrections(
     'Content',
     'Correction log',
@@ -101,11 +123,18 @@ enum DeskSection {
     'ADMIN',
   }),
   finance('Money', 'Finance', Icons.payments_outlined, {'FINANCE', 'ADMIN'}),
+  sparksSkins('Money', 'Sparks and skins', Icons.palette_outlined, {
+    'OPS',
+    'FINANCE',
+    'SUPPORT_AGENT',
+    'ADMIN',
+  }),
   institutions('Money', 'Institutions', Icons.school_outlined, {
     'ADMIN',
     'INSTITUTION_ADMIN',
   }),
   staff('Admin', 'Staff and roles', Icons.group_outlined, {'ADMIN'}),
+  roleDefs('Admin', 'Role definitions', Icons.rule_folder_outlined, {'ADMIN'}),
   audit('Admin', 'Audit log', Icons.receipt_long_outlined, {'ADMIN'});
 
   const DeskSection(this.group, this.label, this.icon, this.roles);
@@ -120,8 +149,11 @@ enum DeskSection {
 
   Widget build(List<String> held) => switch (this) {
     DeskSection.home => const DeskDashboard(),
+    DeskSection.notifications => const DeskNotificationsScreen(),
+    DeskSection.questionBank => const QuestionBankScreen(),
     DeskSection.stall => const StallScreen(),
     DeskSection.stickers => const StickerCodesScreen(),
+    DeskSection.challenges => const ChallengesScreen(),
     DeskSection.expoBank => const ExpoBankScreen(),
     DeskSection.support => const SupportScreen(),
     DeskSection.moderation => const ModerationScreen(),
@@ -139,10 +171,12 @@ enum DeskSection {
     DeskSection.focusApps => const FocusAppsDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.finance => FinanceScreen(isAdmin: held.contains('ADMIN')),
+    DeskSection.sparksSkins => SparksSkinsScreen(roles: held),
     DeskSection.institutions => InstitutionsScreen(
       isAdmin: held.contains('ADMIN'),
     ),
     DeskSection.staff => const StaffScreen(),
+    DeskSection.roleDefs => const RolesScreen(),
     DeskSection.audit => const AuditLogScreen(),
   };
 }

@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **studyReminders** | **bool** |  | 
 **examAlerts** | **bool** |  | 
 **offers** | **bool** |  | 
+**socialAlerts** | **bool** |  | [optional] [default to true]
 **quietHours** | [**AlertSettingsQuietHours**](AlertSettingsQuietHours.md) |  | 
 **morningAlertMinute** | **int** |  | 
 **dailyLimit** | **int** |  | 

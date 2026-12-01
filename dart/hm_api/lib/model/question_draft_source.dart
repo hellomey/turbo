@@ -16,6 +16,7 @@ class QuestionDraftSource {
     required this.citation,
     this.url,
     required this.kind,
+    this.answerKeySource,
   });
 
   String citation;
@@ -24,21 +25,25 @@ class QuestionDraftSource {
 
   StudioSourceKind kind;
 
+  String? answerKeySource;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is QuestionDraftSource &&
     other.citation == citation &&
     other.url == url &&
-    other.kind == kind;
+    other.kind == kind &&
+    other.answerKeySource == answerKeySource;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (citation.hashCode) +
     (url == null ? 0 : url!.hashCode) +
-    (kind.hashCode);
+    (kind.hashCode) +
+    (answerKeySource == null ? 0 : answerKeySource!.hashCode);
 
   @override
-  String toString() => 'QuestionDraftSource[citation=$citation, url=$url, kind=$kind]';
+  String toString() => 'QuestionDraftSource[citation=$citation, url=$url, kind=$kind, answerKeySource=$answerKeySource]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -49,6 +54,11 @@ class QuestionDraftSource {
       json[r'url'] = null;
     }
       json[r'kind'] = this.kind;
+    if (this.answerKeySource != null) {
+      json[r'answerKeySource'] = this.answerKeySource;
+    } else {
+      json[r'answerKeySource'] = null;
+    }
     return json;
   }
 
@@ -76,6 +86,7 @@ class QuestionDraftSource {
         citation: mapValueOfType<String>(json, r'citation')!,
         url: mapValueOfType<String>(json, r'url'),
         kind: StudioSourceKind.fromJson(json[r'kind'])!,
+        answerKeySource: mapValueOfType<String>(json, r'answerKeySource'),
       );
     }
     return null;

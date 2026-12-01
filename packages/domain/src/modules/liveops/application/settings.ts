@@ -31,6 +31,7 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "institutions.invite_expiry_days": { kind: "int", description: "Days a new batch invite code works for.", default: 30, min: 1, max: 365 },
   "institutions.max_seats_per_plan": { kind: "int", description: "Most seats one seat plan may hold.", default: 10000, min: 1, max: 100000 },
   "billing.gst_note": { kind: "text", description: "The GST line shown under prices.", default: "Prices include 18% GST. You get a receipt by email and in the app.", maxLength: 300 },
+  "billing.pro_features": { kind: "text", description: "What Pro gives, one line each (up to 8), shown on the Pro screen. Plain facts only.", default: "Unlimited practice and full mock tests\nFull Sunday Report and readiness trend\nAI doubt help\nOffline study packs\nDetailed study statistics", maxLength: 600 },
   "billing.seller_name": { kind: "text", description: "Seller name printed on GST invoices.", default: "", maxLength: 120 },
   // Cam study rooms (ADR 0016). Free public STUN only by default; TURN is optional and blank.
   "rooms.stun_urls": {
@@ -57,6 +58,32 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "ai.lesson_drafts_enabled": { kind: "int", description: "1 lets Studio ask the AI gateway for lesson drafts (free models first). Drafts are never shown to learners until a reviewer approves them. 0 turns it off.", default: 0, min: 0, max: 1 },
   "papers.publish_figures": { kind: "int", description: "1 shows cropped figure pictures from approved paper questions to learners. Keep 0 until the lawyer has confirmed how much of each exam body's papers may be shown.", default: 0, min: 0, max: 1 },
 };
+
+const GROUPS: Record<string, string> = {
+  referrals: "Referrals",
+  economy: "Rewards",
+  chest: "Rewards",
+  exam_hall: "Mocks",
+  feed: "Feed",
+  institutions: "Institutions",
+  billing: "Billing and invoices",
+  rooms: "Study rooms",
+  app: "App updates",
+  ai: "AI",
+  papers: "Papers",
+};
+
+/** The group a setting belongs to, from the part of its key before the first dot. */
+export const settingGroup = (key: string) => GROUPS[key.split(".")[0] ?? ""] ?? "Other";
+
+/** What changing it does. Every setting is read through the settings reader, which keeps values for up to a minute. */
+export function settingEffect(key: string, def: SettingDef): string {
+  const range = def.kind === "int" ? `Whole number from ${def.min} to ${def.max}; default ${def.default}.` : `Text up to ${def.maxLength} characters.`;
+  const live = key.startsWith("app.android.")
+    ? "The app reads it when it opens and shows the update dialog from it."
+    : "Takes effect within a minute, with no release needed.";
+  return `${live} ${range}`;
+}
 
 export interface SettingRow {
   key: string;
@@ -89,6 +116,8 @@ export async function listSettings(d: SettingDeps) {
     return {
       key,
       ...def,
+      group: settingGroup(key),
+      effect: settingEffect(key, def),
       value: row && valid(def, row.value) ? (row.value as number | string) : def.default,
       updatedBy: row?.updatedBy ?? null,
       updatedAt: row?.updatedAt ?? null,

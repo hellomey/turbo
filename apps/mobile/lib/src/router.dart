@@ -182,29 +182,34 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/today',
                 builder: (context, _) => NamePrompt(
-                  child: StoryCoach(
-                    id: 'today',
-                    steps: Stories.today,
-                    child: TodayTab(
-                      // The shell draws the top bar (fixed, hides on scroll); Today keeps its feed layout.
-                      topBar: const SizedBox.shrink(),
-                      onWritePost: () => context.push('/compose'),
-                      onOpenStudyMap: () => context.go('/map'),
-                      onOpenExamHall: () => context.push('/exam-hall'),
-                      // BOLT-0018: Today Card, My Plan, relight, pocket sessions (§10.6 Today).
-                      onOpenPlan: () => context.push('/plan'),
-                      onSetUpPlan: () => context.push('/plan-setup'),
-                      onStartItem: (item) => context.push(planItemRoute(item)),
-                      onOpenRelight: () => context.push('/relight'),
-                      onStartPocket: (_) => context.go('/map'),
-                      onOpenExpo: () => context.push('/expo'),
-                      onOpenInvite: () => context.push('/invite'),
-                      onOpenLeaderboard: () => context.push('/leaderboard'),
-                      onOpenReadiness: () => context.push('/readiness'),
-                      onOpenAlerts: () => context.push('/alerts'),
-                      onOpenProfile: () => context.push('/profile'),
-                      onOpenFocus: () => context.push('/focus'),
-                      onOpenPapers: () => context.push('/papers'),
+                  child: HowItWorksGate(
+                    onOpen: () => context.push('/how-it-works'),
+                    child: StoryCoach(
+                      id: 'today',
+                      after: GuideKeys.seen,
+                      steps: Stories.today,
+                      child: TodayTab(
+                        // The shell draws the top bar (fixed, hides on scroll); Today keeps its feed layout.
+                        topBar: const SizedBox.shrink(),
+                        onWritePost: () => context.push('/compose'),
+                        onOpenStudyMap: () => context.go('/map'),
+                        onOpenExamHall: () => context.push('/exam-hall'),
+                        // BOLT-0018: Today Card, My Plan, relight, pocket sessions (§10.6 Today).
+                        onOpenPlan: () => context.push('/plan'),
+                        onSetUpPlan: () => context.push('/plan-setup'),
+                        onStartItem: (item) =>
+                            context.push(planItemRoute(item)),
+                        onOpenRelight: () => context.push('/relight'),
+                        onStartPocket: (_) => context.go('/map'),
+                        onOpenExpo: () => context.push('/expo'),
+                        onOpenInvite: () => context.push('/invite'),
+                        onOpenLeaderboard: () => context.push('/leaderboard'),
+                        onOpenReadiness: () => context.push('/readiness'),
+                        onOpenAlerts: () => context.push('/alerts'),
+                        onOpenProfile: () => context.push('/profile'),
+                        onOpenFocus: () => context.push('/focus'),
+                        onOpenPapers: () => context.push('/papers'),
+                      ),
                     ),
                   ),
                 ),
@@ -243,6 +248,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   steps: Stories.alerts,
                   child: ExamAlertsScreen(
                     onOpenSettings: () => context.push('/alert-settings'),
+                    onOpenActivity: () => context.push('/notices'),
                   ),
                 ),
               ),
@@ -268,21 +274,25 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/profile',
         builder: (context, _) => Scaffold(
           appBar: AppBar(title: const Text('Profile')),
-          body: ProfileTab(
-            onOpenReadiness: () => context.push('/readiness'),
-            onOpenReports: () => context.push('/reports'),
-            onOpenAlerts: () => context.push('/alerts'),
-            onOpenAlertSettings: () => context.push('/alert-settings'),
-            onReplayStory: () => context.push('/story'),
-            onOpenSticker: () => context.push('/sticker'),
-            onOpenLeaderboard: () => context.push('/leaderboard'),
-            onOpenPlan: () => context.push('/plan'),
-            onOpenSquad: () => context.push('/squad'),
-            onOpenFocus: () => context.push('/focus'),
-            onOpenHelp: () => context.push('/help'),
-            onOpenLimits: () => context.push('/limits'),
-            onOpenPapers: () => context.push('/papers'),
-            onOpenSettings: () => context.push('/settings'),
+          body: StoryCoach(
+            id: 'profile',
+            steps: Stories.profile,
+            child: ProfileTab(
+              onOpenReadiness: () => context.push('/readiness'),
+              onOpenReports: () => context.push('/reports'),
+              onOpenAlerts: () => context.push('/alerts'),
+              onOpenAlertSettings: () => context.push('/alert-settings'),
+              onReplayStory: () => context.push('/story'),
+              onOpenSticker: () => context.push('/sticker'),
+              onOpenLeaderboard: () => context.push('/leaderboard'),
+              onOpenPlan: () => context.push('/plan'),
+              onOpenSquad: () => context.push('/squad'),
+              onOpenFocus: () => context.push('/focus'),
+              onOpenHelp: () => context.push('/help'),
+              onOpenLimits: () => context.push('/limits'),
+              onOpenPapers: () => context.push('/papers'),
+              onOpenSettings: () => context.push('/settings'),
+            ),
           ),
         ),
       ),
@@ -298,12 +308,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           onOpenFocus: () => context.push('/focus'),
           onOpenAllowedApps: () => context.push('/focus/apps'),
           onOpenHelp: () => context.push('/help'),
+          onOpenGuide: () => context.push('/how-it-works'),
         ),
       ),
       GoRoute(
         path: '/compose',
-        builder: (_, state) =>
-            ComposerScreen(kind: state.uri.queryParameters['kind'] ?? 'text'),
+        builder: (_, state) => StoryCoach(
+          id: 'create',
+          steps: Stories.create,
+          child: ComposerScreen(
+            kind: state.uri.queryParameters['kind'] ?? 'text',
+          ),
+        ),
       ),
       GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
       // Plan v2 Phase 3: full syllabus and changing exams.
@@ -337,10 +353,19 @@ final routerProvider = Provider<GoRouter>((ref) {
             StickerScreen(onBackToToday: () => context.go('/today')),
       ),
       GoRoute(path: '/story', builder: (_, _) => const StoryReplayScreen()),
+      // R22: the guided "How HeyMey works" flow. Shown once on first Today, then from Settings > Help.
+      GoRoute(
+        path: '/how-it-works',
+        builder: (context, _) => HowItWorksScreen(
+          onDone: () => context.canPop() ? context.pop() : context.go('/today'),
+        ),
+      ),
       GoRoute(
         path: '/leaderboard',
         builder: (_, _) => const LeaderboardScreen(),
       ),
+      GoRoute(path: '/trophies', builder: (_, _) => const TrophiesScreen()),
+      GoRoute(path: '/notices', builder: (_, _) => const NoticesScreen()),
       GoRoute(
         path: '/lesson/:topicId',
         builder: (context, state) {
@@ -429,8 +454,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Plan, readiness, reports, alerts (BOLT-0018, INT-002-S12..S17).
       GoRoute(
         path: '/plan',
-        builder: (context, _) => MyPlanScreen(
-          onSetUpPlan: () => context.pushReplacement('/plan-setup'),
+        builder: (context, _) => StoryCoach(
+          id: 'plan',
+          steps: Stories.plan,
+          child: MyPlanScreen(
+            onSetUpPlan: () => context.pushReplacement('/plan-setup'),
+          ),
         ),
       ),
       GoRoute(
@@ -441,8 +470,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/readiness',
-        builder: (context, _) =>
-            ReadinessScreen(onOpenReports: () => context.push('/reports')),
+        builder: (context, _) => ReadinessScreen(
+          onOpenReports: () => context.push('/reports'),
+          onChooseExam: () => context.push('/my-exams'),
+        ),
       ),
       GoRoute(
         path: '/reports',

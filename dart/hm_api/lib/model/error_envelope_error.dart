@@ -207,6 +207,12 @@ class ErrorEnvelopeErrorCodeEnum {
   static const ORDER_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'ORDER_NOT_FOUND');
   static const PAYMENT_GATEWAY_ERROR = ErrorEnvelopeErrorCodeEnum._(r'PAYMENT_GATEWAY_ERROR');
   static const NOT_ENOUGH_SPARKS = ErrorEnvelopeErrorCodeEnum._(r'NOT_ENOUGH_SPARKS');
+  static const NOT_ENOUGH_POINTS = ErrorEnvelopeErrorCodeEnum._(r'NOT_ENOUGH_POINTS');
+  static const NOT_FOR_SALE = ErrorEnvelopeErrorCodeEnum._(r'NOT_FOR_SALE');
+  static const COSMETIC_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'COSMETIC_NOT_FOUND');
+  static const NOT_OWNED = ErrorEnvelopeErrorCodeEnum._(r'NOT_OWNED');
+  static const KIND_CHANGE_REFUSED = ErrorEnvelopeErrorCodeEnum._(r'KIND_CHANGE_REFUSED');
+  static const ARTWORK_UPLOADS_DISABLED = ErrorEnvelopeErrorCodeEnum._(r'ARTWORK_UPLOADS_DISABLED');
   static const POST_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'POST_NOT_FOUND');
   static const FEED_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'FEED_RESTRICTED');
   static const IMAGE_UPLOADS_DISABLED = ErrorEnvelopeErrorCodeEnum._(r'IMAGE_UPLOADS_DISABLED');
@@ -290,6 +296,22 @@ class ErrorEnvelopeErrorCodeEnum {
   static const TOPIC_CODE_TAKEN = ErrorEnvelopeErrorCodeEnum._(r'TOPIC_CODE_TAKEN');
   static const AI_DRAFTS_OFF = ErrorEnvelopeErrorCodeEnum._(r'AI_DRAFTS_OFF');
   static const PAPER_QUESTION_DECIDED = ErrorEnvelopeErrorCodeEnum._(r'PAPER_QUESTION_DECIDED');
+  static const PAPER_NOT_READY = ErrorEnvelopeErrorCodeEnum._(r'PAPER_NOT_READY');
+  static const PAPER_REVIEW_NOT_CONFIRMED = ErrorEnvelopeErrorCodeEnum._(r'PAPER_REVIEW_NOT_CONFIRMED');
+  static const MEDIA_UPLOADS_DISABLED = ErrorEnvelopeErrorCodeEnum._(r'MEDIA_UPLOADS_DISABLED');
+  static const SELF_LOCKOUT = ErrorEnvelopeErrorCodeEnum._(r'SELF_LOCKOUT');
+  static const PERMISSION_INVALID = ErrorEnvelopeErrorCodeEnum._(r'PERMISSION_INVALID');
+  static const PAYMENT_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'PAYMENT_NOT_FOUND');
+  static const REFUND_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'REFUND_NOT_ALLOWED');
+  static const REFUND_FAILED = ErrorEnvelopeErrorCodeEnum._(r'REFUND_FAILED');
+  static const INVITE_INVALID = ErrorEnvelopeErrorCodeEnum._(r'INVITE_INVALID');
+  static const INVITE_EXPIRED = ErrorEnvelopeErrorCodeEnum._(r'INVITE_EXPIRED');
+  static const INVITE_EMAIL_MISMATCH = ErrorEnvelopeErrorCodeEnum._(r'INVITE_EMAIL_MISMATCH');
+  static const INVITE_ALREADY_USED = ErrorEnvelopeErrorCodeEnum._(r'INVITE_ALREADY_USED');
+  static const CHALLENGE_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CHALLENGE_NOT_FOUND');
+  static const CHALLENGE_NOT_READY = ErrorEnvelopeErrorCodeEnum._(r'CHALLENGE_NOT_READY');
+  static const CHALLENGE_PREFIX_TAKEN = ErrorEnvelopeErrorCodeEnum._(r'CHALLENGE_PREFIX_TAKEN');
+  static const CHALLENGE_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'CHALLENGE_LOCKED');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -363,6 +385,12 @@ class ErrorEnvelopeErrorCodeEnum {
     ORDER_NOT_FOUND,
     PAYMENT_GATEWAY_ERROR,
     NOT_ENOUGH_SPARKS,
+    NOT_ENOUGH_POINTS,
+    NOT_FOR_SALE,
+    COSMETIC_NOT_FOUND,
+    NOT_OWNED,
+    KIND_CHANGE_REFUSED,
+    ARTWORK_UPLOADS_DISABLED,
     POST_NOT_FOUND,
     FEED_RESTRICTED,
     IMAGE_UPLOADS_DISABLED,
@@ -446,6 +474,22 @@ class ErrorEnvelopeErrorCodeEnum {
     TOPIC_CODE_TAKEN,
     AI_DRAFTS_OFF,
     PAPER_QUESTION_DECIDED,
+    PAPER_NOT_READY,
+    PAPER_REVIEW_NOT_CONFIRMED,
+    MEDIA_UPLOADS_DISABLED,
+    SELF_LOCKOUT,
+    PERMISSION_INVALID,
+    PAYMENT_NOT_FOUND,
+    REFUND_NOT_ALLOWED,
+    REFUND_FAILED,
+    INVITE_INVALID,
+    INVITE_EXPIRED,
+    INVITE_EMAIL_MISMATCH,
+    INVITE_ALREADY_USED,
+    CHALLENGE_NOT_FOUND,
+    CHALLENGE_NOT_READY,
+    CHALLENGE_PREFIX_TAKEN,
+    CHALLENGE_LOCKED,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -554,6 +598,12 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'ORDER_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.ORDER_NOT_FOUND;
         case r'PAYMENT_GATEWAY_ERROR': return ErrorEnvelopeErrorCodeEnum.PAYMENT_GATEWAY_ERROR;
         case r'NOT_ENOUGH_SPARKS': return ErrorEnvelopeErrorCodeEnum.NOT_ENOUGH_SPARKS;
+        case r'NOT_ENOUGH_POINTS': return ErrorEnvelopeErrorCodeEnum.NOT_ENOUGH_POINTS;
+        case r'NOT_FOR_SALE': return ErrorEnvelopeErrorCodeEnum.NOT_FOR_SALE;
+        case r'COSMETIC_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.COSMETIC_NOT_FOUND;
+        case r'NOT_OWNED': return ErrorEnvelopeErrorCodeEnum.NOT_OWNED;
+        case r'KIND_CHANGE_REFUSED': return ErrorEnvelopeErrorCodeEnum.KIND_CHANGE_REFUSED;
+        case r'ARTWORK_UPLOADS_DISABLED': return ErrorEnvelopeErrorCodeEnum.ARTWORK_UPLOADS_DISABLED;
         case r'POST_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.POST_NOT_FOUND;
         case r'FEED_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.FEED_RESTRICTED;
         case r'IMAGE_UPLOADS_DISABLED': return ErrorEnvelopeErrorCodeEnum.IMAGE_UPLOADS_DISABLED;
@@ -637,6 +687,22 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'TOPIC_CODE_TAKEN': return ErrorEnvelopeErrorCodeEnum.TOPIC_CODE_TAKEN;
         case r'AI_DRAFTS_OFF': return ErrorEnvelopeErrorCodeEnum.AI_DRAFTS_OFF;
         case r'PAPER_QUESTION_DECIDED': return ErrorEnvelopeErrorCodeEnum.PAPER_QUESTION_DECIDED;
+        case r'PAPER_NOT_READY': return ErrorEnvelopeErrorCodeEnum.PAPER_NOT_READY;
+        case r'PAPER_REVIEW_NOT_CONFIRMED': return ErrorEnvelopeErrorCodeEnum.PAPER_REVIEW_NOT_CONFIRMED;
+        case r'MEDIA_UPLOADS_DISABLED': return ErrorEnvelopeErrorCodeEnum.MEDIA_UPLOADS_DISABLED;
+        case r'SELF_LOCKOUT': return ErrorEnvelopeErrorCodeEnum.SELF_LOCKOUT;
+        case r'PERMISSION_INVALID': return ErrorEnvelopeErrorCodeEnum.PERMISSION_INVALID;
+        case r'PAYMENT_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.PAYMENT_NOT_FOUND;
+        case r'REFUND_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.REFUND_NOT_ALLOWED;
+        case r'REFUND_FAILED': return ErrorEnvelopeErrorCodeEnum.REFUND_FAILED;
+        case r'INVITE_INVALID': return ErrorEnvelopeErrorCodeEnum.INVITE_INVALID;
+        case r'INVITE_EXPIRED': return ErrorEnvelopeErrorCodeEnum.INVITE_EXPIRED;
+        case r'INVITE_EMAIL_MISMATCH': return ErrorEnvelopeErrorCodeEnum.INVITE_EMAIL_MISMATCH;
+        case r'INVITE_ALREADY_USED': return ErrorEnvelopeErrorCodeEnum.INVITE_ALREADY_USED;
+        case r'CHALLENGE_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CHALLENGE_NOT_FOUND;
+        case r'CHALLENGE_NOT_READY': return ErrorEnvelopeErrorCodeEnum.CHALLENGE_NOT_READY;
+        case r'CHALLENGE_PREFIX_TAKEN': return ErrorEnvelopeErrorCodeEnum.CHALLENGE_PREFIX_TAKEN;
+        case r'CHALLENGE_LOCKED': return ErrorEnvelopeErrorCodeEnum.CHALLENGE_LOCKED;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

@@ -88,6 +88,13 @@ function setup() {
       appeals.set(row.id, row);
       return row;
     },
+    targetsWithStatus: async (kind, status) => [...cases.values()].filter((c) => c.targetKind === kind && c.status === status).map((c) => c.targetId),
+    restoreTarget: async (kind, id) => {
+      const c = [...cases.values()].find((x) => x.targetKind === kind && x.targetId === id && x.status === "actioned");
+      if (!c) return false;
+      c.status = "dismissed";
+      return true;
+    },
     actionedTargets: async (kind, ids) => [...cases.values()].filter((c) => c.targetKind === kind && ids.includes(c.targetId) && c.status === "actioned").map((c) => c.targetId),
     decideAppeal: async (id, status, _by, note, at) => {
       const a = appeals.get(id);

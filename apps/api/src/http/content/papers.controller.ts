@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req } from "@nestjs/common";
-import { DeskPapersQuery, PAPERS_SECRET_HEADER, PaperIngestBody, PapersQuery, PaperStatusBody, z } from "@heymey/contracts";
+import { DeskPaperBulkBody, DeskPapersQuery, PAPERS_SECRET_HEADER, PaperIngestBody, PapersQuery, PaperStatusBody, z } from "@heymey/contracts";
 import type { AuditApi } from "@heymey/domain/modules/audit";
 import type { PaperRow, PapersApi } from "@heymey/domain/modules/content";
 import { DomainError } from "@heymey/domain/shared";
@@ -23,6 +23,7 @@ const paper = (p: PaperRow) => ({
   bytes: p.bytes,
   status: p.status,
   fetchedAt: p.fetchedAt.toISOString(),
+  reviewedAt: p.reviewedAt ? p.reviewedAt.toISOString() : null,
 });
 
 function sameSecret(expected: string | undefined, provided: string | undefined) {
@@ -60,8 +61,17 @@ export class PapersController {
   @Get("v1/desk/papers")
   async desk(@Req() req: HmRequest, @Query() query: unknown) {
     this.ops(req);
-    const r = await this.papers.all(parse(DeskPapersQuery, query).status ?? null);
-    return { items: r.items.map(paper), counts: r.counts };
+    const { offset, limit, ...filter } = parse(DeskPapersQuery, query);
+    const r = await this.papers.deskList(filter, offset, limit);
+    return { items: r.items.map(paper), total: r.total, counts: r.counts, facets: r.facets };
+  }
+
+  /** One chunk of a bulk publish or unpublish: chosen ids, or a filter walked in chunks. Papers that are not ready are skipped. */
+  @Post("v1/desk/papers/bulk")
+  @HttpCode(200)
+  bulk(@Req() req: HmRequest, @Body() body: unknown) {
+    this.ops(req);
+    return this.papers.bulk(actorOf(req), parse(DeskPaperBulkBody, body));
   }
 
   @Post("v1/desk/papers/:paperId/status")

@@ -33,7 +33,7 @@ export class PrismaExpoRepository implements ExpoRepository {
   getChallenge(id: string): Promise<ExpoChallengeRecord | null> {
     return this.prisma.expoChallenge.findUnique({
       where: { id },
-      select: { id: true, userId: true, questionIds: true, createdAt: true, expiresAt: true, submittedAt: true },
+      select: { id: true, userId: true, questionIds: true, createdAt: true, expiresAt: true, submittedAt: true, challengeId: true },
     });
   }
 
@@ -45,8 +45,11 @@ export class PrismaExpoRepository implements ExpoRepository {
     return r.count === 1;
   }
 
-  async attemptsOf(userId: string): Promise<ExpoAttempt[]> {
-    const rows = await this.prisma.expoChallenge.findMany({ where: { userId, submittedAt: { not: null } }, select: ATTEMPT });
+  async attemptsOf(userId: string, challengeId?: string | null): Promise<ExpoAttempt[]> {
+    const rows = await this.prisma.expoChallenge.findMany({
+      where: { userId, submittedAt: { not: null }, ...(challengeId ? { challengeId } : {}) },
+      select: ATTEMPT,
+    });
     return rows.map(attempt);
   }
 
@@ -54,17 +57,21 @@ export class PrismaExpoRepository implements ExpoRepository {
     return this.prisma.stickerCode.findUnique({ where: { code }, select: { userId: true, code: true, redeemedAt: true } });
   }
 
-  stickerCodeOf(userId: string): Promise<{ code: string; redeemedAt: Date | null } | null> {
-    return this.prisma.stickerCode.findUnique({ where: { userId }, select: { code: true, redeemedAt: true } });
+  stickerCodeOf(userId: string, challengeId?: string | null): Promise<{ code: string; redeemedAt: Date | null } | null> {
+    return this.prisma.stickerCode.findFirst({
+      where: { userId, ...(challengeId ? { challengeId } : {}) },
+      orderBy: { createdAt: "desc" },
+      select: { code: true, redeemedAt: true },
+    });
   }
 
-  async insertStickerCode(userId: string, code: string, reason: StickerReason, at: Date): Promise<"ok" | "user_has_code" | "code_taken"> {
+  async insertStickerCode(userId: string, code: string, reason: StickerReason, at: Date, challengeId?: string | null): Promise<"ok" | "user_has_code" | "code_taken"> {
     try {
-      await this.prisma.stickerCode.create({ data: { userId, code, reason, createdAt: at } });
+      await this.prisma.stickerCode.create({ data: { userId, code, reason, createdAt: at, challengeId: challengeId ?? null } });
       return "ok";
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-        const taken = await this.prisma.stickerCode.findUnique({ where: { userId }, select: { userId: true } });
+        const taken = await this.prisma.stickerCode.findFirst({ where: { userId, challengeId: challengeId ?? null }, select: { userId: true } });
         return taken ? "user_has_code" : "code_taken";
       }
       throw e;
@@ -83,14 +90,15 @@ export class PrismaExpoRepository implements ExpoRepository {
     });
   }
 
-  async stallCounts() {
+  async stallCounts(challengeId?: string | null) {
+    const only = challengeId ? { challengeId } : {};
     const [started, submitted, issued, redeemed, recent] = await Promise.all([
-      this.prisma.expoChallenge.count(),
-      this.prisma.expoChallenge.findMany({ where: { submittedAt: { not: null } }, select: ATTEMPT }),
-      this.prisma.stickerCode.count(),
-      this.prisma.stickerCode.count({ where: { redeemedAt: { not: null } } }),
+      this.prisma.expoChallenge.count({ where: only }),
+      this.prisma.expoChallenge.findMany({ where: { submittedAt: { not: null }, ...only }, select: ATTEMPT }),
+      this.prisma.stickerCode.count({ where: only }),
+      this.prisma.stickerCode.count({ where: { redeemedAt: { not: null }, ...only } }),
       this.prisma.stickerCode.findMany({
-        where: { redeemedAt: { not: null } },
+        where: { redeemedAt: { not: null }, ...only },
         orderBy: { redeemedAt: "desc" },
         take: 20,
         select: { code: true, redeemedAt: true },

@@ -62,14 +62,14 @@ export interface UsersApi {
 export type UsersModuleDeps = (
   | { prisma: PrismaClient }
   | { repositories: { users: UserRepository; consents: ConsentRepository } }
-) & { audit: AuditApi; clock: Clock; roles: RolesReader };
+) & { audit: AuditApi; clock: Clock; roles: RolesReader; avatars?: svc.UsersDeps["avatars"] };
 
 export function createUsersModule(deps: UsersModuleDeps): UsersApi {
   const repos =
     "repositories" in deps
       ? deps.repositories
       : { users: new PrismaUserRepository(deps.prisma), consents: new PrismaConsentRepository(deps.prisma) };
-  const d: svc.UsersDeps = { ...repos, roles: deps.roles, audit: deps.audit, clock: deps.clock };
+  const d: svc.UsersDeps = { ...repos, roles: deps.roles, audit: deps.audit, clock: deps.clock, avatars: deps.avatars };
   return {
     getMe: (id) => svc.getMe(d, id),
     updateMe: (id, patch) => svc.updateMe(d, id, patch),

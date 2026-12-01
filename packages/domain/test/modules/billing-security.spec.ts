@@ -223,3 +223,77 @@ describe("billing security", () => {
     expect(await h.billing.isPro("u1")).toBe(false);
   });
 });
+
+describe("Razorpay Standard Checkout audit", () => {
+  it("an order below the 100 paise Razorpay minimum is refused before any gateway call", async () => {
+    const h = harness();
+    h.store.products = async () => CATALOGUE.map((c) => (c.id === "sparks_100" ? { ...c, pricePaise: 99 } : c));
+    await expect(h.billing.createOrder(user, "sparks_100")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    expect(h.store.rows).toHaveLength(0);
+  });
+
+  it("a gateway 401, 400 or 500 becomes PAYMENT_GATEWAY_ERROR with no pending row and no key material in the error", async () => {
+    for (const status of [401, 400, 500]) {
+      const store = new MemStore();
+      const gw = new RazorpayGateway({ keyId: "rzp_test_abc12345", keySecret: KEY_SECRET, webhookSecret: WEBHOOK_SECRET }, (async () => new Response("{}", { status })) as unknown as typeof fetch);
+      const b = createBilling({ store, sparks: { creditPurchase: async () => true, reversePurchase: async () => true, balance: async () => 0 }, gateway: gw, audit: { record: async () => {} }, clock: new FakeClock("2026-11-30T00:00:00.000Z"), live: false });
+      const err = await b.createOrder(user, "pro_1m").catch((e: Error) => e);
+      expect(err).toMatchObject({ code: "PAYMENT_GATEWAY_ERROR" });
+      expect(JSON.stringify(err)).not.toContain(KEY_SECRET);
+      expect(store.rows).toHaveLength(0);
+    }
+  });
+
+  it("the checkout signature is HMAC-SHA256 of order_id|payment_id, compared in constant time, and needs the key secret", () => {
+    const gw = new RazorpayGateway({ keyId: "rzp_test_abc12345", keySecret: KEY_SECRET });
+    expect(gw.verifyPayment("order_1", "pay_1", checkoutSig("order_1", "pay_1"))).toBe(true);
+    expect(gw.verifyPayment("order_1", "pay_2", checkoutSig("order_1", "pay_1"))).toBe(false);
+    expect(gw.verifyPayment("order_1", "pay_1", "short")).toBe(false);
+    expect(new RazorpayGateway({ keyId: "rzp_test_abc12345" }).verifyPayment("order_1", "pay_1", checkoutSig("order_1", "pay_1"))).toBe(false);
+  });
+
+  it("the order response carries the public key id and never the secret", async () => {
+    const h = harness();
+    const o = await h.billing.createOrder(user, "pro_1m");
+    expect(o.keyId).toBe("rzp_test_abc12345");
+    expect(JSON.stringify(o)).not.toContain(KEY_SECRET);
+  });
+});
+
+describe("Pro entitlement works for any user", () => {
+  const people = ["0199f5a0-1111-7000-8000-00000000000a", "0199f5a0-1111-7000-8000-00000000000b", "some-other-uuid"].map((id, i) => ({ userId: id, email: `learner${i}@example.test`, isGuest: false }));
+
+  it("each buyer gets Pro for exactly the days they paid for; everyone else stays free", async () => {
+    const h = harness();
+    expect(await Promise.all(people.map((p) => h.billing.isPro(p.userId)))).toEqual([false, false, false]);
+    const [a, b] = people as [typeof people[0], typeof people[0]];
+    for (const [who, product] of [[a, "pro_1m"], [b, "pro_12m"]] as const) {
+      const o = await h.billing.createOrder(who, product);
+      await h.billing.verify(who.userId, o.orderId, `pay_${who.userId}`, checkoutSig(o.orderId, `pay_${who.userId}`));
+    }
+    expect(await Promise.all(people.map((p) => h.billing.isPro(p.userId)))).toEqual([true, true, false]);
+    expect((await h.billing.subscription(a.userId)).plan).toBe("pro");
+    expect((await h.billing.subscription(people[2]!.userId)).plan).toBe("free");
+    const ends = await Promise.all([a, b].map(async (p) => new Date((await h.billing.subscription(p.userId)).proUntil as string).getTime()));
+    const day = 24 * 3_600_000;
+    expect(Math.round((ends[0]! - h.clock.now().getTime()) / day)).toBe(30);
+    expect(Math.round((ends[1]! - h.clock.now().getTime()) / day)).toBe(365);
+  });
+
+  it("Pro lapses on its own at the end date and a refund removes only the refunded buyer's Pro", async () => {
+    const h = harness();
+    const [a, b] = people as [typeof people[0], typeof people[0]];
+    const orders = [];
+    for (const who of [a, b]) {
+      const o = await h.billing.createOrder(who, "pro_1m");
+      await h.billing.verify(who.userId, o.orderId, `pay_${who.userId}`, checkoutSig(o.orderId, `pay_${who.userId}`));
+      orders.push(o);
+    }
+    const body = JSON.stringify({ event: "refund.processed", payload: { payment: { entity: { id: `pay_${a.userId}`, order_id: orders[0]!.orderId } } } });
+    await h.billing.webhook(body, sign(body));
+    expect(await h.billing.isPro(a.userId)).toBe(false);
+    expect(await h.billing.isPro(b.userId)).toBe(true);
+    h.clock.advance(31 * 24 * 3_600_000);
+    expect(await h.billing.isPro(b.userId)).toBe(false);
+  });
+});

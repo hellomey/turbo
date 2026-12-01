@@ -16,6 +16,85 @@ export const KNOWN_FLAGS: Record<string, string> = {
   "expo.challenge": "Expo Challenge and sticker codes at the stall.",
 };
 
+export interface FlagMeta {
+  group: string;
+  /** What flipping it does, in plain words. */
+  effect: string;
+  /** The value used while nobody has set it. Features that already work default on, so nothing breaks at deploy. */
+  default: boolean;
+  /** True only when server code reads it today. Desk says so when it does not. */
+  enforced: boolean;
+}
+
+export const FLAG_META: Record<string, FlagMeta> = {
+  "billing.live": {
+    group: "Money",
+    effect: "On: checkout charges real money through Razorpay and Play Billing. Off: checkout stays in test mode. Only the founder turns it on, after the live keys are in place.",
+    default: false,
+    enforced: false,
+  },
+  "store.enabled": {
+    group: "Play and store",
+    effect: "On: learners see the Store tab. Off: it is hidden. The store has no server routes yet, so this changes nothing today.",
+    default: false,
+    enforced: false,
+  },
+  "games.clue_poker": {
+    group: "Play and store",
+    effect: "On: Clue Poker appears in the Play hub. Clue Poker is not built yet, so this changes nothing today.",
+    default: false,
+    enforced: false,
+  },
+  "games.squad_battles": {
+    group: "Play and store",
+    effect: "On: squads can start Squad Battles. Squad Battles are not built yet, so this changes nothing today.",
+    default: false,
+    enforced: false,
+  },
+  "ai.doubt_help": {
+    group: "Learning",
+    effect: "On: learners can ask the AI for help with a doubt inside a lesson. The doubt-help screen is not built yet, so this changes nothing today.",
+    default: false,
+    enforced: false,
+  },
+  "squads.chat": {
+    group: "Community",
+    effect: "On: squad members can read and write chat. Off: chat routes answer 'switched off' and the app shows that. Reports and moderation keep working.",
+    default: true,
+    enforced: true,
+  },
+  "expo.challenge": {
+    group: "Stall",
+    effect: "On: the Expo Challenge and sticker codes work. Off: the challenge closes for learners at once; staff can still redeem codes already earned.",
+    default: true,
+    enforced: true,
+  },
+};
+
+export interface SwitchMeta {
+  group: string;
+  effect: string;
+  enforced: boolean;
+}
+
+export const SWITCH_META: Record<string, SwitchMeta> = {
+  pause_games: {
+    group: "Emergency",
+    effect: "On: Daily Spin and Confidence Duel stop answering within seconds (the rules page stays readable). Use it when a game misbehaves. Needs a reason, and the reason is shown to staff.",
+    enforced: true,
+  },
+  pause_store: {
+    group: "Emergency",
+    effect: "On: the store pauses. The store has no server routes yet, so this changes nothing today.",
+    enforced: false,
+  },
+  games_practice_only: {
+    group: "Emergency",
+    effect: "On: games should run without prizes. The games module does not read this yet, so it changes nothing today.",
+    enforced: false,
+  },
+};
+
 export const KNOWN_SWITCHES: Record<string, string> = {
   pause_games: "Pause all games at once.",
   pause_store: "Pause the store at once.",
@@ -63,7 +142,11 @@ export async function listFlags(d: FlagDeps) {
     flags: keys.map((key) => ({
       key,
       description: KNOWN_FLAGS[key] ?? "",
-      enabled: byKey.get(key)?.enabled ?? false,
+      effect: FLAG_META[key]?.effect ?? "Set from Desk. No server code reads this flag yet.",
+      group: FLAG_META[key]?.group ?? "Other",
+      enabled: byKey.get(key)?.enabled ?? FLAG_META[key]?.default ?? false,
+      default: FLAG_META[key]?.default ?? false,
+      enforced: FLAG_META[key]?.enforced ?? false,
       locked: isLockedFlag(key),
       updatedBy: byKey.get(key)?.updatedBy ?? null,
       updatedAt: byKey.get(key)?.updatedAt ?? null,
@@ -71,6 +154,9 @@ export async function listFlags(d: FlagDeps) {
     switches: Object.keys(KNOWN_SWITCHES).map((key) => ({
       key,
       description: KNOWN_SWITCHES[key] ?? "",
+      effect: SWITCH_META[key]?.effect ?? "",
+      group: SWITCH_META[key]?.group ?? "Emergency",
+      enforced: SWITCH_META[key]?.enforced ?? false,
       on: sw.get(key)?.on ?? false,
       reason: sw.get(key)?.reason ?? null,
       updatedBy: sw.get(key)?.updatedBy ?? null,
@@ -96,4 +182,34 @@ export async function setSwitch(d: FlagDeps, actor: Actor, key: string, on: bool
   await d.store.setSwitch(key, on, why, actor.userId);
   await d.audit.record({ actor, action: "switch.set", target: `switch:${key}`, after: { on, reason: why } });
   return { key, on };
+}
+
+const READER_CACHE_MS = 15_000;
+
+/**
+ * Reads flags and switches for server code (the FlagReader port). One query per instance every 15 seconds. A flag nobody
+ * has set uses its default; a failed read uses defaults too, so a database blip never switches a feature off.
+ * Names without a dot are emergency switches ("pause_games"), everything else is a flag.
+ */
+export function createFlagReader(d: { store: FlagStore; clock: { now(): Date } }) {
+  let cache: { at: number; flags: Map<string, boolean>; switches: Map<string, boolean> } | null = null;
+  const load = async () => {
+    const now = d.clock.now().getTime();
+    if (!cache || now - cache.at >= READER_CACHE_MS) {
+      try {
+        const [flags, switches] = await Promise.all([d.store.flags(), d.store.switches()]);
+        cache = { at: now, flags: new Map(flags.map((x) => [x.key, x.enabled])), switches: new Map(switches.map((x) => [x.key, x.on])) };
+      } catch {
+        return { flags: new Map<string, boolean>(), switches: new Map<string, boolean>() };
+      }
+    }
+    return cache;
+  };
+  return {
+    isOn: async (key: string): Promise<boolean> => {
+      const c = await load();
+      return key in SWITCH_META ? (c.switches.get(key) ?? false) : (c.flags.get(key) ?? FLAG_META[key]?.default ?? false);
+    },
+    invalidate: () => void (cache = null),
+  };
 }

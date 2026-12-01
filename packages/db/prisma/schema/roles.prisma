@@ -40,3 +40,21 @@ model ApprovalRequest {
   status      String    @default("pending") // pending | approved | rejected | expired
   createdAt   DateTime  @default(now())
 }
+
+/// What each role may do in Desk. Edited by an ADMIN in Desk (audited). The catalogue of keys lives in code.
+model RolePermission {
+  role       Role
+  permission String
+  updatedBy  String?  @db.Uuid
+  updatedAt  DateTime @default(now())
+
+  @@id([role, permission])
+}
+
+/// A staff member switched off in Desk. Their Desk roles stop counting at once; nothing is deleted.
+model StaffAccess {
+  userId     String   @id @db.Uuid
+  disabledAt DateTime
+  disabledBy String   @db.Uuid
+  reason     String?
+}

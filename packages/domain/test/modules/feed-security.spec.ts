@@ -33,6 +33,7 @@ function setup(restricted: "suspend" | "mute" | null) {
     moderation: {
       activeRestrictions: async (u: string) => (u === A && restricted ? [{ kind: restricted }] : []) as never,
       actionedTargets: async () => new Set<string>(),
+      targetsWithStatus: async () => [],
       fileReport: async () => ({ caseId: "x", isNew: true }),
     },
   });

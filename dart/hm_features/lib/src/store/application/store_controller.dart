@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
@@ -29,6 +30,31 @@ final invoiceIdsProvider = FutureProvider<Map<String, String>>((ref) async {
 final isProProvider = Provider<bool>(
   (ref) => ref.watch(subscriptionProvider).value?.isPro ?? false,
 );
+
+/// What the learner picked on the Pro screen: a plan (null means the screen's default) and the auto-renew switch.
+/// Auto-renew starts on; turning it off buys the same length prepaid, once.
+@immutable
+class PlanChoice {
+  const PlanChoice({this.planKey, this.autoRenew = true});
+  final String? planKey;
+  final bool autoRenew;
+}
+
+class PlanChoiceController extends Notifier<PlanChoice> {
+  @override
+  PlanChoice build() => const PlanChoice();
+
+  void pick(String planKey) =>
+      state = PlanChoice(planKey: planKey, autoRenew: state.autoRenew);
+
+  void setAutoRenew(bool on) =>
+      state = PlanChoice(planKey: state.planKey, autoRenew: on);
+}
+
+final planChoiceProvider =
+    NotifierProvider.autoDispose<PlanChoiceController, PlanChoice>(
+      PlanChoiceController.new,
+    );
 
 sealed class BuyOutcome {
   const BuyOutcome();

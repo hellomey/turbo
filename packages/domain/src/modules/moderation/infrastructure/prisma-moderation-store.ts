@@ -186,4 +186,22 @@ export class PrismaModerationStore implements ModerationStore {
     });
     return rows.map((r) => r.targetId);
   }
+
+  async targetsWithStatus(kind: string, status: "waiting" | "actioned", cap: number) {
+    const rows = await this.prisma.moderationCase.findMany({
+      where: { targetKind: kind, status },
+      select: { targetId: true },
+      orderBy: { createdAt: "desc" },
+      take: cap,
+    });
+    return rows.map((r) => r.targetId);
+  }
+
+  async restoreTarget(kind: string, id: string, by: string | null, at: Date, note: string | null) {
+    const r = await this.prisma.moderationCase.updateMany({
+      where: { targetKind: kind, targetId: id, status: "actioned" },
+      data: { status: "dismissed", action: "restore", decidedBy: by, decidedAt: at, ...(note ? { internalNote: note } : {}) },
+    });
+    return r.count > 0;
+  }
 }

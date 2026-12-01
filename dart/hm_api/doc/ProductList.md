@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **items** | [**List<Product>**](Product.md) |  | [default to const []]
 **currency** | **String** |  | 
 **gstNote** | **String** |  | 
+**proFeatures** | **List<String>** |  | [default to const []]
 **live** | **bool** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

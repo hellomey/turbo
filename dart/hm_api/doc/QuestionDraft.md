@@ -10,6 +10,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **topicId** | **String** |  | 
 **stem** | **String** |  | 
+**imageUrl** | **String** |  | [optional] 
+**imageAlt** | **String** |  | [optional] 
 **options** | [**List<QuestionDraftOptionsInner>**](QuestionDraftOptionsInner.md) |  | [default to const []]
 **correctOptionIds** | **List<String>** |  | [default to const []]
 **explanationMarkdown** | **String** |  | 

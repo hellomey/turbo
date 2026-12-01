@@ -313,6 +313,292 @@ class BillingApi {
     return null;
   }
 
+  /// CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<Response> exportFinancePaymentsWithHttpInfo({ DateTime? from, DateTime? to, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/export';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (from != null) {
+      queryParams.addAll(_queryParams('', 'from', from));
+    }
+    if (to != null) {
+      queryParams.addAll(_queryParams('', 'to', to));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<FinanceExport?> exportFinancePayments({ DateTime? from, DateTime? to, }) async {
+    final response = await exportFinancePaymentsWithHttpInfo( from: from, to: to, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinanceExport',) as FinanceExport;
+    
+    }
+    return null;
+  }
+
+  /// Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getFinanceAttentionWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/attention';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
+  Future<FinanceAttention?> getFinanceAttention() async {
+    final response = await getFinanceAttentionWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinanceAttention',) as FinanceAttention;
+    
+    }
+    return null;
+  }
+
+  /// One payment with its invoice, access, subscription and refunds. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] purchaseId (required):
+  Future<Response> getFinancePaymentWithHttpInfo(String purchaseId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/payments/{purchaseId}'
+      .replaceAll('{purchaseId}', purchaseId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// One payment with its invoice, access, subscription and refunds. Role FINANCE or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] purchaseId (required):
+  Future<FinanceDetail?> getFinancePayment(String purchaseId,) async {
+    final response = await getFinancePaymentWithHttpInfo(purchaseId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinanceDetail',) as FinanceDetail;
+    
+    }
+    return null;
+  }
+
+  /// Compares recorded Razorpay payments with the access learners hold: paid without access, refunded still active, stuck. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<Response> getFinanceReconciliationWithHttpInfo({ DateTime? from, DateTime? to, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/reconciliation';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (from != null) {
+      queryParams.addAll(_queryParams('', 'from', from));
+    }
+    if (to != null) {
+      queryParams.addAll(_queryParams('', 'to', to));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Compares recorded Razorpay payments with the access learners hold: paid without access, refunded still active, stuck. Role FINANCE or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<FinanceReconciliation?> getFinanceReconciliation({ DateTime? from, DateTime? to, }) async {
+    final response = await getFinanceReconciliationWithHttpInfo( from: from, to: to, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinanceReconciliation',) as FinanceReconciliation;
+    
+    }
+    return null;
+  }
+
+  /// Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<Response> getFinanceSummaryWithHttpInfo({ DateTime? from, DateTime? to, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/summary';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (from != null) {
+      queryParams.addAll(_queryParams('', 'from', from));
+    }
+    if (to != null) {
+      queryParams.addAll(_queryParams('', 'to', to));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<FinanceSummary?> getFinanceSummary({ DateTime? from, DateTime? to, }) async {
+    final response = await getFinanceSummaryWithHttpInfo( from: from, to: to, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinanceSummary',) as FinanceSummary;
+    
+    }
+    return null;
+  }
+
   /// One of my GST invoices as JSON. Someone else's id is NOT_FOUND.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -498,6 +784,97 @@ class BillingApi {
     return null;
   }
 
+  /// Razorpay payments, newest first, filtered by status, plan and date, paged by cursor. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] status:
+  ///
+  /// * [String] plan:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  ///
+  /// * [String] before:
+  ///
+  /// * [int] limit:
+  Future<Response> listFinancePaymentsWithHttpInfo({ String? status, String? plan, DateTime? from, DateTime? to, String? before, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/payments';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (status != null) {
+      queryParams.addAll(_queryParams('', 'status', status));
+    }
+    if (plan != null) {
+      queryParams.addAll(_queryParams('', 'plan', plan));
+    }
+    if (from != null) {
+      queryParams.addAll(_queryParams('', 'from', from));
+    }
+    if (to != null) {
+      queryParams.addAll(_queryParams('', 'to', to));
+    }
+    if (before != null) {
+      queryParams.addAll(_queryParams('', 'before', before));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Razorpay payments, newest first, filtered by status, plan and date, paged by cursor. Role FINANCE or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] status:
+  ///
+  /// * [String] plan:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  ///
+  /// * [String] before:
+  ///
+  /// * [int] limit:
+  Future<FinancePaymentPage?> listFinancePayments({ String? status, String? plan, DateTime? from, DateTime? to, String? before, int? limit, }) async {
+    final response = await listFinancePaymentsWithHttpInfo( status: status, plan: plan, from: from, to: to, before: before, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinancePaymentPage',) as FinancePaymentPage;
+    
+    }
+    return null;
+  }
+
   /// My GST invoices, newest first. A refunded one carries its credit note.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -639,6 +1016,69 @@ class BillingApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RazorpayWebhookAck',) as RazorpayWebhookAck;
+    
+    }
+    return null;
+  }
+
+  /// Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] purchaseId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [RefundBody] refundBody:
+  Future<Response> refundFinancePaymentWithHttpInfo(String purchaseId, String idempotencyKey, { RefundBody? refundBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/payments/{purchaseId}/refund'
+      .replaceAll('{purchaseId}', purchaseId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = refundBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] purchaseId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [RefundBody] refundBody:
+  Future<RefundResult?> refundFinancePayment(String purchaseId, String idempotencyKey, { RefundBody? refundBody, }) async {
+    final response = await refundFinancePaymentWithHttpInfo(purchaseId, idempotencyKey,  refundBody: refundBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RefundResult',) as RefundResult;
     
     }
     return null;

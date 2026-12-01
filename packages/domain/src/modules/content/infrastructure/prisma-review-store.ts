@@ -102,7 +102,16 @@ export class PrismaReviewStore implements ReviewStore {
     const source = v.sourceId ? await this.prisma.source.findUnique({ where: { id: v.sourceId } }) : null;
     const options = Array.isArray(v.options)
       ? (v.options as unknown[]).flatMap((o) =>
-          o && typeof o === "object" && "id" in o && "text" in o ? [{ id: String(o.id), text: String(o.text) }] : [],
+          o && typeof o === "object" && "id" in o && "text" in o
+            ? [
+                {
+                  id: String(o.id),
+                  text: String(o.text),
+                  imageUrl: "imageUrl" in o && typeof o.imageUrl === "string" ? o.imageUrl : null,
+                  imageAlt: "imageAlt" in o && typeof o.imageAlt === "string" ? o.imageAlt : null,
+                },
+              ]
+            : [],
         )
       : [];
     return {
@@ -114,10 +123,12 @@ export class PrismaReviewStore implements ReviewStore {
       pyq: { examCode: q.pyqExamCode, paperCode: q.pyqPaperCode, year: q.pyqYear, number: q.pyqNumber },
       version: v.version,
       stem: v.stem,
+      imageUrl: v.imageUrl,
+      imageAlt: v.imageAlt,
       options,
       correctOptionIds: v.correctOptionIds,
       explanationMarkdown: v.explanationMarkdown,
-      source: source ? { citation: source.citation, url: source.url, kind: source.kind } : null,
+      source: source ? { citation: source.citation, url: source.url, kind: source.kind, answerKeySource: source.answerKeySource } : null,
       createdAt: q.createdAt,
     };
   }

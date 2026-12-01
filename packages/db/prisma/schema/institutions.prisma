@@ -138,3 +138,26 @@ model Seat {
   @@index([batchId, status])
   @@index([planId, status])
 }
+
+/// An emailed invitation to set up an institution. Only a hash of the link token is stored; the link works once.
+model InstitutionInvite {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  institutionId String    @db.Uuid
+  email         String
+  contactName   String?
+  /// INSTITUTION_ADMIN | MENTOR
+  role          String
+  tokenHash     String    @unique
+  /// invited | accepted | revoked | expired
+  status        String    @default("invited")
+  invitedBy     String    @db.Uuid
+  createdAt     DateTime  @default(now())
+  expiresAt     DateTime
+  lastSentAt    DateTime?
+  sendCount     Int       @default(1)
+  acceptedAt    DateTime?
+  acceptedBy    String?   @db.Uuid
+
+  @@index([institutionId, status])
+  @@index([email, status])
+}

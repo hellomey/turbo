@@ -35,6 +35,8 @@ export const ProductList = z
     items: z.array(Product),
     currency: z.literal("INR"),
     gstNote: z.string(),
+    /** What Pro gives, one short line each (setting `billing.pro_features`). */
+    proFeatures: z.array(z.string()),
     /** False until the founder turns on live payments (`billing.live`); test payments still work in test mode. */
     live: z.boolean(),
   })

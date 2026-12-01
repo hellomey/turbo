@@ -4,7 +4,8 @@ import type { AuditApi } from "@heymey/domain/modules/audit";
 import type { RolesApi } from "@heymey/domain/modules/roles";
 import type { Clock } from "@heymey/domain/shared";
 import { createUsersModule } from "@heymey/domain/modules/users";
-import { AUDIT_API, CLOCK, PRISMA, ROLES_API, USERS_API } from "../../platform/tokens.js";
+import type { CosmeticsApi } from "@heymey/domain/modules/economy";
+import { AUDIT_API, CLOCK, COSMETICS_API, PRISMA, ROLES_API, USERS_API } from "../../platform/tokens.js";
 import { UsersController } from "./users.controller.js";
 
 /**
@@ -18,9 +19,9 @@ import { UsersController } from "./users.controller.js";
   providers: [
     {
       provide: USERS_API,
-      inject: [PRISMA, AUDIT_API, CLOCK, ROLES_API],
-      useFactory: (prisma: PrismaClient, audit: AuditApi, clock: Clock, roles: RolesApi) =>
-        createUsersModule({ prisma, audit, clock, roles }),
+      inject: [PRISMA, AUDIT_API, CLOCK, ROLES_API, COSMETICS_API],
+      useFactory: (prisma: PrismaClient, audit: AuditApi, clock: Clock, roles: RolesApi, cosmetics: CosmeticsApi) =>
+        createUsersModule({ prisma, audit, clock, roles, avatars: { canUse: (userId, key) => cosmetics.canUseAvatar(userId, key) } }),
     },
   ],
   exports: [USERS_API],

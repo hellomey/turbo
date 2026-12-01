@@ -21,16 +21,9 @@ class MeController extends AsyncNotifier<MeInfo> {
     state = AsyncData(updated);
   }
 
-  Future<void> setAvatar(int id) async {
-    final updated = await ref.read(profileRepositoryProvider).setAvatar(id);
-    state = AsyncData(updated);
-  }
-
-  /// The DiceBear avatar: a random [seed] made on the phone and a colour set.
-  Future<void> setAvatarSeed(String seed, String style) async {
-    final updated = await ref
-        .read(profileRepositoryProvider)
-        .setAvatarSeed(seed, style);
+  /// Saves the avatar picture: [key] is a catalogue key such as `f_braids_diya`, never a link.
+  Future<void> setAvatarKey(String key) async {
+    final updated = await ref.read(profileRepositoryProvider).setAvatarKey(key);
     state = AsyncData(updated);
   }
 

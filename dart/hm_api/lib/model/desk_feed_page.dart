@@ -15,6 +15,7 @@ class DeskFeedPage {
   DeskFeedPage({
     this.items = const [],
     required this.nextCursor,
+    this.total,
     this.guidelines = const [],
   });
 
@@ -22,12 +23,15 @@ class DeskFeedPage {
 
   String? nextCursor;
 
+  int? total;
+
   List<String> guidelines;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is DeskFeedPage &&
     _deepEquality.equals(other.items, items) &&
     other.nextCursor == nextCursor &&
+    other.total == total &&
     _deepEquality.equals(other.guidelines, guidelines);
 
   @override
@@ -35,10 +39,11 @@ class DeskFeedPage {
     // ignore: unnecessary_parenthesis
     (items.hashCode) +
     (nextCursor == null ? 0 : nextCursor!.hashCode) +
+    (total == null ? 0 : total!.hashCode) +
     (guidelines.hashCode);
 
   @override
-  String toString() => 'DeskFeedPage[items=$items, nextCursor=$nextCursor, guidelines=$guidelines]';
+  String toString() => 'DeskFeedPage[items=$items, nextCursor=$nextCursor, total=$total, guidelines=$guidelines]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -47,6 +52,11 @@ class DeskFeedPage {
       json[r'nextCursor'] = this.nextCursor;
     } else {
       json[r'nextCursor'] = null;
+    }
+    if (this.total != null) {
+      json[r'total'] = this.total;
+    } else {
+      json[r'total'] = null;
     }
       json[r'guidelines'] = this.guidelines;
     return json;
@@ -75,6 +85,7 @@ class DeskFeedPage {
       return DeskFeedPage(
         items: DeskFeedPost.listFromJson(json[r'items']),
         nextCursor: mapValueOfType<String>(json, r'nextCursor'),
+        total: mapValueOfType<int>(json, r'total'),
         guidelines: json[r'guidelines'] is Iterable
             ? (json[r'guidelines'] as Iterable).cast<String>().toList(growable: false)
             : const [],

@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
+
 import '../../common/feedback.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
@@ -9,17 +11,12 @@ import '../../common/ports.dart';
 import '../application/pro_progress.dart';
 import '../application/store_controller.dart';
 import '../domain/store_models.dart';
-
-/// What Pro adds. Plain facts, no pressure words (dark-pattern guidelines 2023).
-const proBenefits = [
-  (Icons.all_inclusive_rounded, 'Unlimited practice and full mock tests'),
-  (Icons.insights_rounded, 'Full Sunday Report and readiness trend'),
-  (Icons.psychology_alt_rounded, 'AI doubt help'),
-  (Icons.download_for_offline_rounded, 'Offline study packs'),
-  (Icons.bar_chart_rounded, 'Detailed study statistics'),
-];
+import 'cosmetics_screen.dart';
+import 'pro_plans.dart';
+import 'sparks_shelf.dart';
 
 /// Pro, Exam Pass and Sparks (plan v2 Phase 1). Prices are GST-included and come from the server.
+/// One screen: three plan cards, one auto-renew switch, a pinned pill button and "Not now".
 class StoreScreen extends ConsumerWidget {
   const StoreScreen({super.key, this.onOpenReceipts});
 
@@ -29,12 +26,20 @@ class StoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final catalogue = ref.watch(catalogueProvider);
     final sub = ref.watch(subscriptionProvider).value;
+    final data = catalogue.value;
     return HmScreen(
       title: 'HeyMey Pro',
       actions: [
         if (onOpenReceipts != null)
           TextButton(onPressed: onOpenReceipts, child: const Text('Receipts')),
       ],
+      bottomBar: data != null && proPlans(data.products).isNotEmpty
+          ? ProPayBar(
+              catalogue: data,
+              subscription: sub,
+              onBuy: (product) => buyProduct(context, ref, product),
+            )
+          : null,
       body: catalogue.when(
         loading: () => const HmSkeletonList(label: 'Loading plans'),
         error: (e, _) => HmErrorView(
@@ -57,10 +62,10 @@ class _StoreBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
-    final pro = catalogue.products
-        .where((x) => x.isPro && !x.recurring)
+    final hasPlans = proPlans(catalogue.products).isNotEmpty;
+    final addons = catalogue.products
+        .where((x) => x.kind == 'track_addon')
         .toList();
-    final renewing = catalogue.products.where((x) => x.recurring).toList();
     final sparks = catalogue.products.where((x) => x.kind == 'sparks').toList();
     final buying = ref.watch(buyControllerProvider);
     return ListView(
@@ -75,7 +80,10 @@ class _StoreBody extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: HmSpace.md),
             child: HmCard(
-              color: HmTint.amber,
+              color: Color.alphaBlend(
+                p.primary.withValues(alpha: 0.12),
+                p.surface,
+              ),
               child: Text(
                 'Test mode: payments here use Razorpay test cards and no real '
                 'money moves.',
@@ -84,81 +92,35 @@ class _StoreBody extends ConsumerWidget {
             ),
           ),
         _ProHero(subscription: subscription),
+        const SizedBox(height: HmSpace.lg),
+        if (hasPlans) ...[
+          ProPlansSection(catalogue: catalogue, subscription: subscription),
+          const SizedBox(height: HmSpace.lg),
+        ],
+        _WhatChanges(features: catalogue.proFeatures),
         const SizedBox(height: HmSpace.md),
         const _YourProgress(),
-        const SizedBox(height: HmSpace.md),
-        const _WhatChanges(),
-        const SizedBox(height: HmSpace.lg),
-        if (pro.isNotEmpty) ...[
-          Text('Choose a plan', style: text.titleLarge),
-          const SizedBox(height: HmSpace.xs),
-          Text(
-            'Pay once. These never renew on their own, so there is nothing '
-            'to cancel.',
-            style: text.bodyMedium?.copyWith(color: p.textMuted),
-          ),
-          const SizedBox(height: HmSpace.md),
-        ],
-        for (final product in pro) ...[
-          _PlanTile(
-            product: product,
-            busy: buying == product.id,
-            enabled: buying == null,
-          ),
-          const SizedBox(height: HmSpace.sm),
-        ],
-        if (renewing.isNotEmpty) ...[
+        for (final a in addons) ...[
           const SizedBox(height: HmSpace.lg),
-          Text('Or auto-renew', style: text.titleLarge),
-          const SizedBox(height: HmSpace.xs),
-          Text(
-            'Renews by UPI Autopay or card until you stop it. Your bank sends '
-            'a notice before each charge. Stop any time in Plan and receipts; '
-            'the time you paid for stays.',
-            style: text.bodyMedium?.copyWith(color: p.textMuted),
-          ),
-          const SizedBox(height: HmSpace.md),
-          for (final product in renewing) ...[
-            _PlanTile(
-              product: product,
-              busy: buying == product.id,
-              enabled: buying == null,
-            ),
-            const SizedBox(height: HmSpace.sm),
-          ],
+          _AddonTile(product: a, busy: buying == a.id, enabled: buying == null),
         ],
-        const SizedBox(height: HmSpace.lg),
-        Row(
-          children: [
-            Expanded(child: Text('Sparks', style: text.titleLarge)),
-            if (subscription != null)
-              HmTag(
-                label: '${subscription!.sparks} Sparks',
-                icon: Icons.auto_awesome_rounded,
-              ),
-          ],
-        ),
-        const SizedBox(height: HmSpace.xs),
-        Text(
-          'Sparks buy avatar frames, themes and Map skins. They never win '
-          'prizes and cannot be cashed out.',
-          style: text.bodyMedium?.copyWith(color: p.textMuted),
-        ),
+        if (sparks.isNotEmpty) ...[
+          const SizedBox(height: HmSpace.xl),
+          SparksShelf(
+            packs: sparks,
+            balance: subscription?.sparks,
+            buyingId: buying,
+            onBuy: (pack) => buyProduct(context, ref, pack),
+          ),
+        ],
         const SizedBox(height: HmSpace.md),
-        Row(
-          children: [
-            for (final s in sparks)
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: HmSpace.xs),
-                  child: _SparksTile(
-                    product: s,
-                    busy: buying == s.id,
-                    enabled: buying == null,
-                  ),
-                ),
-              ),
-          ],
+        HmSecondaryButton(
+          key: const Key('open-cosmetics'),
+          label: 'Browse skins and frames',
+          icon: Icons.palette_outlined,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const CosmeticsScreen()),
+          ),
         ),
         const SizedBox(height: HmSpace.lg),
         Text(
@@ -186,7 +148,10 @@ class _ProHero extends StatelessWidget {
     final isPro = subscription?.isPro == true;
     return HmCard(
       key: const Key('pro-hero'),
-      color: HmTint.amber,
+      color: Color.alphaBlend(
+        context.hm.primary.withValues(alpha: 0.12),
+        context.hm.surface,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -332,7 +297,9 @@ class _Figure extends StatelessWidget {
 
 /// What changes with Pro, set against what stays free. Plain facts only.
 class _WhatChanges extends StatelessWidget {
-  const _WhatChanges();
+  const _WhatChanges({required this.features});
+
+  final List<String> features;
 
   @override
   Widget build(BuildContext context) {
@@ -341,27 +308,43 @@ class _WhatChanges extends StatelessWidget {
     return HmCard(
       key: const Key('pro-what-changes'),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            'What changes with Pro',
-            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: HmSpace.sm),
-          for (final (icon, words) in proBenefits)
-            Padding(
-              padding: const EdgeInsets.only(bottom: HmSpace.sm),
-              child: Row(
-                children: [
-                  Icon(icon, size: 20, color: p.primaryText),
-                  const SizedBox(width: HmSpace.sm),
-                  Expanded(child: Text(words, style: text.bodyMedium)),
-                ],
-              ),
+          Semantics(
+            header: true,
+            child: Text(
+              'What changes with Pro',
+              textAlign: TextAlign.center,
+              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w900),
             ),
+          ),
+          const SizedBox(height: HmSpace.md),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: Column(
+              children: [
+                for (final words in features)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: HmSpace.sm),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 20,
+                          color: p.primaryText,
+                        ),
+                        const SizedBox(width: HmSpace.sm),
+                        Expanded(child: Text(words, style: text.bodyMedium)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
           const Divider(height: HmSpace.lg),
           Text(
             'Free, always: your Study Map, lessons, daily practice, focus timer and mates.',
+            textAlign: TextAlign.center,
             style: text.bodyMedium?.copyWith(color: p.textMuted),
           ),
         ],
@@ -379,7 +362,9 @@ String _date(DateTime d) {
   return '${l.day} ${m[l.month - 1]} ${l.year}';
 }
 
-Future<void> _buy(
+/// Starts a purchase and reports the outcome: a thank-you dialog, a calm note when the learner backs out or Checkout
+/// is dismissed, or the reason it failed.
+Future<void> buyProduct(
   BuildContext context,
   WidgetRef ref,
   ProductView product,
@@ -421,8 +406,9 @@ Future<void> _buy(
   }
 }
 
-class _PlanTile extends ConsumerWidget {
-  const _PlanTile({
+/// The extra-tracks add-on (auto-renewing, switched on by the founder). A plain row, not a plan.
+class _AddonTile extends ConsumerWidget {
+  const _AddonTile({
     required this.product,
     required this.busy,
     required this.enabled,
@@ -438,28 +424,18 @@ class _PlanTile extends ConsumerWidget {
     final p = context.hm;
     return HmCard(
       key: Key('plan-${product.id}'),
-      onTap: enabled ? () => _buy(context, ref, product) : null,
+      onTap: enabled ? () => buyProduct(context, ref, product) : null,
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        product.title,
-                        style: text.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                    if (product.badge != null) ...[
-                      const SizedBox(width: HmSpace.sm),
-                      HmTag(label: product.badge!),
-                    ],
-                  ],
+                Text(
+                  product.title,
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
                 const SizedBox(height: HmSpace.xs),
                 Text(
@@ -470,63 +446,16 @@ class _PlanTile extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: HmSpace.md),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              if (busy)
-                const SizedBox.square(
-                  dimension: 24,
-                  child: CircularProgressIndicator(strokeWidth: 3),
-                )
-              else
-                Text(
-                  product.price,
-                  style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-                ),
-              if (product.perMonth != null)
-                Text(product.perMonth!, style: text.bodySmall),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SparksTile extends ConsumerWidget {
-  const _SparksTile({
-    required this.product,
-    required this.busy,
-    required this.enabled,
-  });
-
-  final ProductView product;
-  final bool busy;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
-    return HmCard(
-      key: Key('sparks-${product.id}'),
-      color: HmTint.sky,
-      onTap: enabled ? () => _buy(context, ref, product) : null,
-      child: Column(
-        children: [
-          const HmPicture(HmPic.coin, width: 44, height: 44),
-          const SizedBox(height: HmSpace.xs),
-          Text(
-            '${product.sparks}',
-            style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: HmSpace.xs),
           if (busy)
             const SizedBox.square(
-              dimension: 20,
+              dimension: 24,
               child: CircularProgressIndicator(strokeWidth: 3),
             )
           else
-            Text(product.price, style: text.labelLarge),
+            Text(
+              product.price,
+              style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+            ),
         ],
       ),
     );
@@ -857,6 +786,22 @@ class ReceiptsScreen extends ConsumerWidget {
   };
 }
 
+/// The first three lines of what Pro gives, from the catalogue when it has loaded (Desk edits them), else a short default.
+List<String> _paywallFeatures(BuildContext context) {
+  final loaded = ProviderScope.containerOf(
+    context,
+  ).read(catalogueProvider).value?.proFeatures;
+  return (loaded == null || loaded.isEmpty
+          ? const [
+              'Unlimited practice and full mock tests',
+              'Full Sunday Report and readiness trend',
+              'AI doubt help',
+            ]
+          : loaded)
+      .take(3)
+      .toList();
+}
+
 /// The paywall (plan v2 §7): what Pro adds, the plan to pick, and an equal "Not now" (no confirm-shaming).
 Future<void> showPaywall(
   BuildContext context, {
@@ -876,8 +821,12 @@ Future<void> showPaywall(
           const SizedBox(height: HmSpace.sm),
           Text(reason, style: text.titleMedium, textAlign: TextAlign.center),
           const SizedBox(height: HmSpace.md),
-          for (final (icon, words) in proBenefits.take(3))
-            ListTile(dense: true, leading: Icon(icon), title: Text(words)),
+          for (final words in _paywallFeatures(sheet))
+            ListTile(
+              dense: true,
+              leading: const Icon(Icons.check_circle_rounded),
+              title: Text(words),
+            ),
           const SizedBox(height: HmSpace.md),
           HmChunkyButton(
             key: const Key('paywall-plans'),

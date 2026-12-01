@@ -1,4 +1,21 @@
-import type { EconomyRepository, PeoplePort } from "../../src/modules/economy/index.js";
+import type { EconomyRepository, PeoplePort, TrophyDefRow } from "../../src/modules/economy/index.js";
+
+/** The catalogue the migration seeds, enough of it for the unit tests. */
+export const SEED_TROPHIES: TrophyDefRow[] = [
+  { code: "first_lamp", title: "First lamp lit", description: "You lit your first lamp.", hint: "Pass a Lit check.", tier: "bronze", criteria: "lamps_lit", threshold: 1, rewardPoints: 10, sortOrder: 10 },
+  { code: "first_gold", title: "First Gold", description: "A lamp turned Gold.", hint: "Earn Gold.", tier: "silver", criteria: "gold_lamps", threshold: 1, rewardPoints: 25, sortOrder: 20 },
+  { code: "subject_lit", title: "A whole subject lit", description: "A subject is lit.", hint: "Light a subject.", tier: "silver", criteria: "event", threshold: 1, rewardPoints: 25, sortOrder: 30 },
+  { code: "first_mock", title: "First mock finished", description: "A mock finished.", hint: "Finish a mock.", tier: "bronze", criteria: "mocks_finished", threshold: 1, rewardPoints: 10, sortOrder: 40 },
+  { code: "five_study_days", title: "Five study days", description: "Five days.", hint: "Study on five days.", tier: "bronze", criteria: "study_days", threshold: 5, rewardPoints: 15, sortOrder: 50 },
+  { code: "lamps_10", title: "Ten lamps lit", description: "Ten lamps.", hint: "Light ten topics.", tier: "silver", criteria: "lamps_lit", threshold: 10, rewardPoints: 25, sortOrder: 60 },
+  { code: "mock_score_60", title: "A mock above 60%", description: "60% right.", hint: "Get 60% right.", tier: "silver", criteria: "best_mock_percent", threshold: 60, rewardPoints: 25, sortOrder: 75 },
+  { code: "mock_score_80", title: "A mock above 80%", description: "80% right.", hint: "Get 80% right.", tier: "gold", criteria: "best_mock_percent", threshold: 80, rewardPoints: 50, sortOrder: 78 },
+  { code: "level_5", title: "Level 5", description: "Level 5.", hint: "Earn XP.", tier: "silver", criteria: "level", threshold: 5, rewardPoints: 25, sortOrder: 80 },
+  { code: "first_post", title: "First post", description: "First post.", hint: "Write a post.", tier: "bronze", criteria: "posts", threshold: 1, rewardPoints: 10, sortOrder: 90 },
+  { code: "followers_10", title: "Ten followers", description: "Ten followers.", hint: "Share posts.", tier: "silver", criteria: "followers", threshold: 10, rewardPoints: 25, sortOrder: 95 },
+  { code: "first_referral", title: "First friend invited", description: "A friend started.", hint: "Invite a friend.", tier: "bronze", criteria: "referrals", threshold: 1, rewardPoints: 20, sortOrder: 100 },
+  { code: "expo_challenge", title: "Expo Challenge finished", description: "Finished the challenge.", hint: "Finish it at the stall.", tier: "bronze", criteria: "event", threshold: 1, rewardPoints: 0, sortOrder: 110 },
+];
 
 const istDay = (d: Date) => new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 10);
 
@@ -6,7 +23,9 @@ const istDay = (d: Date) => new Date(d.getTime() + 330 * 60_000).toISOString().s
 export class FakeEconomyRepo implements EconomyRepository {
   xp: { userId: string; amount: number; reason: string; sourceKey: string; at: Date }[] = [];
   points: { userId: string; delta: number; reason: string; key: string; at?: Date }[] = [];
-  trophies: { userId: string; code: string; earnedAt: Date }[] = [];
+  trophies: { userId: string; code: string; earnedAt: Date; celebratedAt: Date | null }[] = [];
+  catalogue: TrophyDefRow[] = SEED_TROPHIES.map((t) => ({ ...t }));
+  metrics = new Map<string, number>();
   optIns = new Map<string, boolean>();
 
   async awardXp(a: { userId: string; amount: number; reason: string; sourceKey: string; at: Date }) {
@@ -53,12 +72,31 @@ export class FakeEconomyRepo implements EconomyRepository {
     return this.points.filter((p) => p.userId === userId).reduce((s, p) => s + p.delta, 0);
   }
   async trophiesOf(userId: string) {
-    return this.trophies.filter((t) => t.userId === userId).map(({ code, earnedAt }) => ({ code, earnedAt }));
+    return this.trophies.filter((t) => t.userId === userId).map(({ code, earnedAt, celebratedAt }) => ({ code, earnedAt, celebrated: celebratedAt !== null }));
   }
-  async awardTrophy(userId: string, code: string, at: Date) {
+  async awardTrophy(userId: string, code: string, at: Date, reward?: { points: number }) {
     if (this.trophies.some((t) => t.userId === userId && t.code === code)) return false;
-    this.trophies.push({ userId, code, earnedAt: at });
+    this.trophies.push({ userId, code, earnedAt: at, celebratedAt: null });
+    if (reward && reward.points > 0) this.points.push({ userId, delta: reward.points, reason: `trophy:${code}`, key: `trophy:${code}:${userId}`, at });
     return true;
+  }
+  async trophyCatalogue() {
+    return this.catalogue.filter((t) => t.active !== false).sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+  async countXp(userId: string, reason: string) {
+    return this.xp.filter((x) => x.userId === userId && x.reason === reason).length;
+  }
+  async metric(userId: string, key: string) {
+    return this.metrics.get(`${userId}:${key}`) ?? 0;
+  }
+  async bumpMetric(userId: string, key: string, value: number) {
+    const k = `${userId}:${key}`;
+    this.metrics.set(k, Math.max(this.metrics.get(k) ?? 0, value));
+  }
+  async markTrophiesCelebrated(userId: string, at: Date) {
+    let n = 0;
+    for (const t of this.trophies) if (t.userId === userId && t.celebratedAt === null) { t.celebratedAt = at; n++; }
+    return n;
   }
   async studyDays(userId: string) {
     return new Set(this.xp.filter((x) => x.userId === userId && x.reason !== "check_in").map((x) => istDay(x.at))).size;

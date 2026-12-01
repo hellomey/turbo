@@ -13,6 +13,7 @@ import { JobsHttpModule } from "./http/jobs/jobs.http-module.js";
 import { TracksHttpModule } from "./http/tracks/tracks.http-module.js";
 import { ContentHttpModule } from "./http/content/content.http-module.js";
 import { EconomyHttpModule } from "./http/economy/economy.http-module.js";
+import { CosmeticsHttpModule } from "./http/economy/cosmetics.http-module.js";
 import { GamesHttpModule } from "./http/games/games.http-module.js";
 import { SupportHttpModule } from "./http/support/support.http-module.js";
 import { ModerationHttpModule } from "./http/moderation/moderation.http-module.js";
@@ -32,6 +33,7 @@ import { SyllabusHttpModule } from "./http/syllabus/syllabus.http-module.js";
 import { UsersHttpModule } from "./http/users/users.http-module.js";
 import { DomainErrorFilter } from "./platform/domain-error.filter.js";
 import { IdempotencyInterceptor } from "./platform/idempotency.interceptor.js";
+import { DeskWriteAuditInterceptor } from "./platform/desk-audit.interceptor.js";
 import { InfraModule } from "./platform/infra.module.js";
 import { PlatformGuard } from "./platform/platform.guard.js";
 
@@ -66,6 +68,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     PlanHttpModule, // BOLT-0012
     ExpoHttpModule, // BOLT-0112
     EconomyHttpModule, // BOLT-0113
+    CosmeticsHttpModule, // avatars and cosmetics
     GamesHttpModule, // BOLT-0115
     SupportHttpModule, // BOLT-0128
     ModerationHttpModule, // BOLT-0129
@@ -78,6 +81,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     { provide: APP_GUARD, useClass: PlatformGuard },
     { provide: APP_FILTER, useClass: DomainErrorFilter },
     { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: DeskWriteAuditInterceptor }, // r22: every Desk write leaves an audit row
   ],
 })
 export class AppModule {}

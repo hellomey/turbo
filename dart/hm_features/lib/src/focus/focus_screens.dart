@@ -1,6 +1,7 @@
 // Study Timer (BOLT-0134): focus sessions with Pomodoro or stopwatch, app blocking on Android, subject stats,
 // a daily planner, exam countdowns, and squad accountability.
 import 'dart:async';
+
 import '../common/feedback.dart';
 import '../tracks/application/tracks_provider.dart';
 
@@ -15,6 +16,7 @@ import 'focus_apps.dart';
 import 'focus_blocker.dart';
 import 'focus_engine.dart';
 import 'focus_permissions.dart';
+
 import 'package:camera/camera.dart' show CameraController;
 
 import 'cam_focus.dart';

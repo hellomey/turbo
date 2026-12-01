@@ -1,9 +1,10 @@
-import { type CanActivate, type ExecutionContext, Inject, Injectable } from "@nestjs/common";
+import { type CanActivate, type ExecutionContext, Inject, Injectable, Optional } from "@nestjs/common";
 import { DEFAULT_RATE_LIMIT, DESK_ROLES, MINOR_BLOCKED_OPERATIONS, isMinorBlocked } from "@heymey/contracts";
 import { DomainError, type RateLimiter } from "@heymey/domain/shared";
 import type { AccessTokenVerifier, HmRequest } from "./request-context.js";
 import { policyFor } from "./route-policy.js";
-import { ACCESS_TOKEN_VERIFIER, RATE_LIMITER } from "./tokens.js";
+import { gatesFor } from "./feature-gates.js";
+import { ACCESS_TOKEN_VERIFIER, FLAG_READER, RATE_LIMITER } from "./tokens.js";
 
 /**
  * IPv4 as-is; IPv6 bucketed per /64 (one subscriber usually owns a whole /64, so per-address limits are trivial
@@ -32,6 +33,8 @@ export class PlatformGuard implements CanActivate {
   constructor(
     @Inject(ACCESS_TOKEN_VERIFIER) private readonly verifier: AccessTokenVerifier,
     @Inject(RATE_LIMITER) private readonly limiter: RateLimiter,
+    /** Desk flags and emergency switches. Absent in unit tests, where nothing is gated. */
+    @Optional() @Inject(FLAG_READER) private readonly flags?: { isOn(key: string): Promise<boolean> },
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -50,6 +53,14 @@ export class PlatformGuard implements CanActivate {
         if (!auth) throw new DomainError("UNAUTHENTICATED");
         if (!auth.isDesk) throw new DomainError("DESK_2FA_REQUIRED");
         if (!auth.roles.some((r) => DESK_ROLES.includes(r))) throw new DomainError("DESK_NOT_ALLOWED");
+      }
+    }
+
+    // Desk flags and emergency switches can close a route. The reader falls back to defaults if it cannot read.
+    if (this.flags) {
+      for (const gate of gatesFor(route.method, route.path)) {
+        const on = await this.flags.isOn(gate.key);
+        if (gate.closedWhen === "on" ? on : !on) throw new DomainError("FEATURE_PAUSED", { feature: gate.feature });
       }
     }
 

@@ -58,6 +58,15 @@ String parameterToString(dynamic value) {
   if (value is AlertKind) {
     return AlertKindTypeTransformer().encode(value).toString();
   }
+  if (value is BulkQuestionAction) {
+    return BulkQuestionActionTypeTransformer().encode(value).toString();
+  }
+  if (value is ChallengePhase) {
+    return ChallengePhaseTypeTransformer().encode(value).toString();
+  }
+  if (value is ChallengeStatus) {
+    return ChallengeStatusTypeTransformer().encode(value).toString();
+  }
   if (value is CheckKind) {
     return CheckKindTypeTransformer().encode(value).toString();
   }
@@ -73,6 +82,18 @@ String parameterToString(dynamic value) {
   if (value is ContentLanguage) {
     return ContentLanguageTypeTransformer().encode(value).toString();
   }
+  if (value is CosmeticKind) {
+    return CosmeticKindTypeTransformer().encode(value).toString();
+  }
+  if (value is CosmeticRarity) {
+    return CosmeticRarityTypeTransformer().encode(value).toString();
+  }
+  if (value is CosmeticUnlockRule) {
+    return CosmeticUnlockRuleTypeTransformer().encode(value).toString();
+  }
+  if (value is DeskQuestionStatus) {
+    return DeskQuestionStatusTypeTransformer().encode(value).toString();
+  }
   if (value is DistractingCategory) {
     return DistractingCategoryTypeTransformer().encode(value).toString();
   }
@@ -81,6 +102,15 @@ String parameterToString(dynamic value) {
   }
   if (value is ExamChangeStatus) {
     return ExamChangeStatusTypeTransformer().encode(value).toString();
+  }
+  if (value is InstitutionInviteRole) {
+    return InstitutionInviteRoleTypeTransformer().encode(value).toString();
+  }
+  if (value is InstitutionInviteStatus) {
+    return InstitutionInviteStatusTypeTransformer().encode(value).toString();
+  }
+  if (value is InstitutionOnboardingStatus) {
+    return InstitutionOnboardingStatusTypeTransformer().encode(value).toString();
   }
   if (value is InstitutionStatus) {
     return InstitutionStatusTypeTransformer().encode(value).toString();
@@ -130,6 +160,9 @@ String parameterToString(dynamic value) {
   if (value is ReadinessLabel) {
     return ReadinessLabelTypeTransformer().encode(value).toString();
   }
+  if (value is RefundReason) {
+    return RefundReasonTypeTransformer().encode(value).toString();
+  }
   if (value is ReportStatus) {
     return ReportStatusTypeTransformer().encode(value).toString();
   }
@@ -172,8 +205,8 @@ String parameterToString(dynamic value) {
   if (value is TopicLevel) {
     return TopicLevelTypeTransformer().encode(value).toString();
   }
-  if (value is TrophyCode) {
-    return TrophyCodeTypeTransformer().encode(value).toString();
+  if (value is TrophyTier) {
+    return TrophyTierTypeTransformer().encode(value).toString();
   }
   return value.toString();
 }

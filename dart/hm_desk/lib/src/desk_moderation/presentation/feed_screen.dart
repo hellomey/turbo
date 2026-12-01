@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../common/desk_exams.dart';
+import '../../common/desk_kit.dart';
 import '../../home/presentation/desk_ui.dart';
 import 'moderation_screens.dart';
 
@@ -22,10 +24,73 @@ const feedPostKindLabels = {
   'mock_score': 'Mock score',
 };
 
-/// The newest page of posts. Older pages are appended by the screen with the cursor.
-final deskFeedProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
-  (ref) => ref.watch(hmApiProvider).deskFeed(),
+/// Filters of the Desk feed. With none set, the newest posts load with a cursor; with any set, pages are counted.
+class FeedFilter {
+  const FeedFilter({
+    this.from,
+    this.to,
+    this.kind,
+    this.trackCode,
+    this.status,
+    this.author,
+    this.offset = 0,
+  });
+  final DateTime? from;
+  final DateTime? to;
+  final String? kind;
+  final String? trackCode;
+  final String? status;
+  final String? author;
+  final int offset;
+  static const pageSize = 20;
+  bool get active =>
+      from != null ||
+      to != null ||
+      kind != null ||
+      trackCode != null ||
+      status != null ||
+      author != null;
+  FeedFilter paged(int o) => FeedFilter(
+    from: from,
+    to: to,
+    kind: kind,
+    trackCode: trackCode,
+    status: status,
+    author: author,
+    offset: o,
+  );
+}
+
+class FeedFilterNotifier extends Notifier<FeedFilter> {
+  @override
+  FeedFilter build() => const FeedFilter();
+  void set(FeedFilter f) => state = f;
+}
+
+final deskFeedFilterProvider = NotifierProvider<FeedFilterNotifier, FeedFilter>(
+  FeedFilterNotifier.new,
 );
+
+/// The newest page of posts, or the filtered page. In cursor mode the screen appends older pages.
+final deskFeedProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
+  ref,
+) {
+  final f = ref.watch(deskFeedFilterProvider);
+  final api = ref.watch(hmApiProvider);
+  if (!f.active) return api.deskFeed();
+  DateTime? end(DateTime? d) =>
+      d == null ? null : DateTime(d.year, d.month, d.day, 23, 59, 59);
+  return api.deskFeed(
+    limit: FeedFilter.pageSize,
+    offset: f.offset,
+    from: f.from?.toUtc().toIso8601String(),
+    to: end(f.to)?.toUtc().toIso8601String(),
+    kind: f.kind,
+    trackCode: f.trackCode,
+    status: f.status,
+    author: f.author,
+  );
+});
 
 class DeskFeedScreen extends ConsumerStatefulWidget {
   const DeskFeedScreen({super.key});
@@ -40,6 +105,74 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
   String? _cursor;
   bool _cursorSet = false;
   bool _loadingMore = false;
+  DeskSelection _sel = DeskSelection.none;
+
+  void _filter(FeedFilter f) {
+    ref.read(deskFeedFilterProvider.notifier).set(f);
+    setState(() {
+      _sel = DeskSelection.none;
+      _older.clear();
+      _cursorSet = false;
+    });
+  }
+
+  Future<void> _bulk(String action, List<String> guidelines) async {
+    final ids = _sel.ids.toList();
+    String? reason;
+    if (action == 'hide') {
+      reason = await showDialog<String>(
+        context: context,
+        builder: (_) => ModReasonDialog(action: 'hide', guidelines: guidelines),
+      );
+      if (reason == null || !mounted) return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(
+          '${action == 'hide' ? 'Hide' : 'Restore'} ${ids.length} posts?',
+        ),
+        content: Text(
+          action == 'hide'
+              ? 'Authors will see the reason. Each hide is recorded and audited.'
+              : 'These posts show for learners again.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const Key('feed-bulk-confirm'),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final r = await ref
+          .read(hmApiProvider)
+          .bulkDeskFeed(action: action, ids: ids, reasonShown: reason);
+      final skipped = [
+        for (final x in (r['skipped'] as List? ?? const []))
+          if (x is Map) '${x['reason']}: ${x['count']}',
+      ];
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            '${r['changed']} changed.${skipped.isEmpty ? '' : ' Skipped: ${skipped.join(', ')}.'}',
+          ),
+        ),
+      );
+      setState(() => _sel = DeskSelection.none);
+      ref.invalidate(deskFeedProvider);
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(deskError(e))));
+    }
+  }
 
   List<Map<String, dynamic>> _items(Object? v) => [
     for (final i in (v as List? ?? const []))
@@ -115,6 +248,11 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
       for (final g in (first.value?['guidelines'] as List? ?? const [])) '$g',
     ];
     final posts = [...firstItems, ..._older];
+    final f = ref.watch(deskFeedFilterProvider);
+    final total = first.value?['total'] is int
+        ? first.value!['total'] as int
+        : posts.length;
+    final tracks = deskExams;
     return DeskPage(
       title: 'Feed',
       subtitle:
@@ -122,6 +260,135 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
       pic: HmPic.meyReading,
       onRefresh: _refresh,
       children: [
+        DeskCard(
+          title: 'Find posts',
+          child: DeskFilterBar(
+            onClear: f.active ? () => _filter(const FeedFilter()) : null,
+            children: [
+              DeskSelect<String>(
+                key: const Key('feed-status'),
+                label: 'Status',
+                value: f.status,
+                options: const {
+                  'visible': 'Visible',
+                  'hidden': 'Hidden',
+                  'reported': 'Reported',
+                },
+                onChanged: (v) => _filter(
+                  FeedFilter(
+                    from: f.from,
+                    to: f.to,
+                    kind: f.kind,
+                    trackCode: f.trackCode,
+                    status: v,
+                    author: f.author,
+                  ),
+                ),
+              ),
+              DeskSelect<String>(
+                key: const Key('feed-kind'),
+                label: 'Kind',
+                value: f.kind,
+                options: feedPostKindLabels,
+                onChanged: (v) => _filter(
+                  FeedFilter(
+                    from: f.from,
+                    to: f.to,
+                    kind: v,
+                    trackCode: f.trackCode,
+                    status: f.status,
+                    author: f.author,
+                  ),
+                ),
+              ),
+              DeskSelect<String>(
+                key: const Key('feed-track'),
+                label: 'Track',
+                value: f.trackCode,
+                options: tracks,
+                onChanged: (v) => _filter(
+                  FeedFilter(
+                    from: f.from,
+                    to: f.to,
+                    kind: f.kind,
+                    trackCode: v,
+                    status: f.status,
+                    author: f.author,
+                  ),
+                ),
+              ),
+              DeskDateField(
+                key: const Key('feed-from'),
+                label: 'Posted from',
+                value: f.from,
+                onChanged: (v) => _filter(
+                  FeedFilter(
+                    from: v,
+                    to: f.to,
+                    kind: f.kind,
+                    trackCode: f.trackCode,
+                    status: f.status,
+                    author: f.author,
+                  ),
+                ),
+              ),
+              DeskDateField(
+                key: const Key('feed-to'),
+                label: 'Posted to',
+                value: f.to,
+                onChanged: (v) => _filter(
+                  FeedFilter(
+                    from: f.from,
+                    to: v,
+                    kind: f.kind,
+                    trackCode: f.trackCode,
+                    status: f.status,
+                    author: f.author,
+                  ),
+                ),
+              ),
+              DeskSearchField(
+                key: const Key('feed-author'),
+                label: 'Author name',
+                onChanged: (v) => _filter(
+                  FeedFilter(
+                    from: f.from,
+                    to: f.to,
+                    kind: f.kind,
+                    trackCode: f.trackCode,
+                    status: f.status,
+                    author: v.isEmpty ? null : v,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (f.active)
+          DeskBulkBar(
+            selection: _sel,
+            pageIds: [for (final p in posts) '${p['id']}'],
+            total: total,
+            onChanged: (v) => setState(
+              () => _sel = v.allMatching
+                  ? DeskSelection(ids: {for (final p in posts) '${p['id']}'})
+                  : v,
+            ),
+            actions: [
+              DeskButton(
+                key: const Key('feed-bulk-hide'),
+                label: 'Hide',
+                icon: Icons.visibility_off_outlined,
+                onPressed: () => _bulk('hide', guidelines),
+              ),
+              DeskButton(
+                key: const Key('feed-bulk-restore'),
+                label: 'Restore',
+                primary: false,
+                onPressed: () => _bulk('restore', guidelines),
+              ),
+            ],
+          ),
         first.when(
           loading: () => const DeskLoading(),
           error: (e, _) => DeskState.error(
@@ -129,7 +396,17 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
             onAction: () => ref.invalidate(deskFeedProvider),
           ),
           data: (_) => posts.isEmpty
-              ? const DeskCard(child: DeskState(message: 'No posts yet.'))
+              ? DeskCard(
+                  child: DeskState(
+                    message: f.active
+                        ? 'No posts match these filters.'
+                        : 'No posts yet.',
+                    actionLabel: f.active ? 'Clear filters' : null,
+                    onAction: f.active
+                        ? () => _filter(const FeedFilter())
+                        : null,
+                  ),
+                )
               : Column(
                   children: [
                     for (final p in posts)
@@ -141,9 +418,21 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
                               p['hidden'] == true ||
                               _hiddenNow.contains('${p['id']}'),
                           onHide: () => _hide(p, guidelines),
+                          selected: f.active
+                              ? _sel.contains('${p['id']}')
+                              : null,
+                          onSelect: () =>
+                              setState(() => _sel = _sel.toggle('${p['id']}')),
                         ),
                       ),
-                    if (_cursor != null)
+                    if (f.active)
+                      DeskPager(
+                        offset: f.offset,
+                        limit: FeedFilter.pageSize,
+                        total: total,
+                        onOffset: (o) => _filter(f.paged(o)),
+                      )
+                    else if (_cursor != null)
                       DeskButton(
                         key: const Key('desk-feed-more'),
                         label: 'Load older posts',
@@ -164,7 +453,11 @@ class _PostCard extends StatelessWidget {
     required this.p,
     required this.hidden,
     required this.onHide,
+    this.selected,
+    this.onSelect,
   });
+  final bool? selected;
+  final VoidCallback? onSelect;
   final Map<String, dynamic> p;
   final bool hidden;
   final VoidCallback onHide;
@@ -187,6 +480,14 @@ class _PostCard extends StatelessWidget {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              if (selected != null)
+                Checkbox(
+                  key: Key('pick-post-${p['id']}'),
+                  value: selected,
+                  onChanged: (_) => onSelect?.call(),
+                ),
+              if (p['reported'] == true)
+                const DeskChip('Reported', color: DeskColors.warning),
               Text(
                 '${p['authorName']}',
                 style: const TextStyle(
