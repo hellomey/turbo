@@ -25,30 +25,30 @@ class QuestionSource {
   QuestionSourcePyq? pyq;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is QuestionSource &&
-    other.citation == citation &&
-    other.url == url &&
-    other.pyq == pyq;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is QuestionSource &&
+          other.citation == citation &&
+          other.url == url &&
+          other.pyq == pyq;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (citation.hashCode) +
-    (url == null ? 0 : url!.hashCode) +
-    (pyq.hashCode);
+      // ignore: unnecessary_parenthesis
+      (citation.hashCode) + (url == null ? 0 : url!.hashCode) + (pyq.hashCode);
 
   @override
   String toString() => 'QuestionSource[citation=$citation, url=$url, pyq=$pyq]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'citation'] = this.citation;
+    json[r'citation'] = this.citation;
     if (this.url != null) {
       json[r'url'] = this.url;
     } else {
       json[r'url'] = null;
     }
-      json[r'pyq'] = this.pyq;
+    json[r'pyq'] = this.pyq;
     return json;
   }
 
@@ -65,9 +65,11 @@ class QuestionSource {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "QuestionSource[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "QuestionSource[$key]" is missing from JSON.');
         });
-        assert(json[r'citation'] != null, 'Required key "QuestionSource[citation]" has a null value in JSON.');
+        assert(json[r'citation'] != null,
+            'Required key "QuestionSource[citation]" has a null value in JSON.');
         return true;
       }());
 
@@ -80,7 +82,10 @@ class QuestionSource {
     return null;
   }
 
-  static List<QuestionSource> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<QuestionSource> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <QuestionSource>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -108,13 +113,19 @@ class QuestionSource {
   }
 
   // maps a json object with a list of QuestionSource-objects as value to a dart map
-  static Map<String, List<QuestionSource>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<QuestionSource>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<QuestionSource>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = QuestionSource.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = QuestionSource.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -127,4 +138,3 @@ class QuestionSource {
     'pyq',
   };
 }
-

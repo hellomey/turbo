@@ -22,23 +22,24 @@ class InvoiceLink {
   DateTime expiresAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is InvoiceLink &&
-    other.path == path &&
-    other.expiresAt == expiresAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InvoiceLink &&
+          other.path == path &&
+          other.expiresAt == expiresAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (path.hashCode) +
-    (expiresAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (path.hashCode) + (expiresAt.hashCode);
 
   @override
   String toString() => 'InvoiceLink[path=$path, expiresAt=$expiresAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'path'] = this.path;
-      json[r'expiresAt'] = this.expiresAt.toUtc().toIso8601String();
+    json[r'path'] = this.path;
+    json[r'expiresAt'] = this.expiresAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -55,10 +56,13 @@ class InvoiceLink {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "InvoiceLink[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "InvoiceLink[$key]" is missing from JSON.');
         });
-        assert(json[r'path'] != null, 'Required key "InvoiceLink[path]" has a null value in JSON.');
-        assert(json[r'expiresAt'] != null, 'Required key "InvoiceLink[expiresAt]" has a null value in JSON.');
+        assert(json[r'path'] != null,
+            'Required key "InvoiceLink[path]" has a null value in JSON.');
+        assert(json[r'expiresAt'] != null,
+            'Required key "InvoiceLink[expiresAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +74,10 @@ class InvoiceLink {
     return null;
   }
 
-  static List<InvoiceLink> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<InvoiceLink> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <InvoiceLink>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +105,19 @@ class InvoiceLink {
   }
 
   // maps a json object with a list of InvoiceLink-objects as value to a dart map
-  static Map<String, List<InvoiceLink>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<InvoiceLink>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<InvoiceLink>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InvoiceLink.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = InvoiceLink.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +129,3 @@ class InvoiceLink {
     'expiresAt',
   };
 }
-

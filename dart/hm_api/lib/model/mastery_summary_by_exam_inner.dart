@@ -22,23 +22,25 @@ class MasterySummaryByExamInner {
   RingCounts counts;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is MasterySummaryByExamInner &&
-    other.examCode == examCode &&
-    other.counts == counts;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MasterySummaryByExamInner &&
+          other.examCode == examCode &&
+          other.counts == counts;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (examCode.hashCode) +
-    (counts.hashCode);
+      // ignore: unnecessary_parenthesis
+      (examCode.hashCode) + (counts.hashCode);
 
   @override
-  String toString() => 'MasterySummaryByExamInner[examCode=$examCode, counts=$counts]';
+  String toString() =>
+      'MasterySummaryByExamInner[examCode=$examCode, counts=$counts]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'examCode'] = this.examCode;
-      json[r'counts'] = this.counts;
+    json[r'examCode'] = this.examCode;
+    json[r'counts'] = this.counts;
     return json;
   }
 
@@ -55,10 +57,13 @@ class MasterySummaryByExamInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "MasterySummaryByExamInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "MasterySummaryByExamInner[$key]" is missing from JSON.');
         });
-        assert(json[r'examCode'] != null, 'Required key "MasterySummaryByExamInner[examCode]" has a null value in JSON.');
-        assert(json[r'counts'] != null, 'Required key "MasterySummaryByExamInner[counts]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "MasterySummaryByExamInner[examCode]" has a null value in JSON.');
+        assert(json[r'counts'] != null,
+            'Required key "MasterySummaryByExamInner[counts]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +75,10 @@ class MasterySummaryByExamInner {
     return null;
   }
 
-  static List<MasterySummaryByExamInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<MasterySummaryByExamInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <MasterySummaryByExamInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +106,19 @@ class MasterySummaryByExamInner {
   }
 
   // maps a json object with a list of MasterySummaryByExamInner-objects as value to a dart map
-  static Map<String, List<MasterySummaryByExamInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<MasterySummaryByExamInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<MasterySummaryByExamInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MasterySummaryByExamInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = MasterySummaryByExamInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +130,3 @@ class MasterySummaryByExamInner {
     'counts',
   };
 }
-

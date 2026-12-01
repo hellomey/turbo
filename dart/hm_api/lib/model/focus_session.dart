@@ -43,48 +43,51 @@ class FocusSession {
   String status;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is FocusSession &&
-    other.id == id &&
-    other.subject == subject &&
-    other.mode == mode &&
-    other.plannedMinutes == plannedMinutes &&
-    other.startedAt == startedAt &&
-    other.endedAt == endedAt &&
-    other.focusSeconds == focusSeconds &&
-    other.breakSeconds == breakSeconds &&
-    other.status == status;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FocusSession &&
+          other.id == id &&
+          other.subject == subject &&
+          other.mode == mode &&
+          other.plannedMinutes == plannedMinutes &&
+          other.startedAt == startedAt &&
+          other.endedAt == endedAt &&
+          other.focusSeconds == focusSeconds &&
+          other.breakSeconds == breakSeconds &&
+          other.status == status;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (subject.hashCode) +
-    (mode.hashCode) +
-    (plannedMinutes.hashCode) +
-    (startedAt.hashCode) +
-    (endedAt == null ? 0 : endedAt!.hashCode) +
-    (focusSeconds.hashCode) +
-    (breakSeconds.hashCode) +
-    (status.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (subject.hashCode) +
+      (mode.hashCode) +
+      (plannedMinutes.hashCode) +
+      (startedAt.hashCode) +
+      (endedAt == null ? 0 : endedAt!.hashCode) +
+      (focusSeconds.hashCode) +
+      (breakSeconds.hashCode) +
+      (status.hashCode);
 
   @override
-  String toString() => 'FocusSession[id=$id, subject=$subject, mode=$mode, plannedMinutes=$plannedMinutes, startedAt=$startedAt, endedAt=$endedAt, focusSeconds=$focusSeconds, breakSeconds=$breakSeconds, status=$status]';
+  String toString() =>
+      'FocusSession[id=$id, subject=$subject, mode=$mode, plannedMinutes=$plannedMinutes, startedAt=$startedAt, endedAt=$endedAt, focusSeconds=$focusSeconds, breakSeconds=$breakSeconds, status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'subject'] = this.subject;
-      json[r'mode'] = this.mode;
-      json[r'plannedMinutes'] = this.plannedMinutes;
-      json[r'startedAt'] = this.startedAt.toUtc().toIso8601String();
+    json[r'id'] = this.id;
+    json[r'subject'] = this.subject;
+    json[r'mode'] = this.mode;
+    json[r'plannedMinutes'] = this.plannedMinutes;
+    json[r'startedAt'] = this.startedAt.toUtc().toIso8601String();
     if (this.endedAt != null) {
       json[r'endedAt'] = this.endedAt!.toUtc().toIso8601String();
     } else {
       json[r'endedAt'] = null;
     }
-      json[r'focusSeconds'] = this.focusSeconds;
-      json[r'breakSeconds'] = this.breakSeconds;
-      json[r'status'] = this.status;
+    json[r'focusSeconds'] = this.focusSeconds;
+    json[r'breakSeconds'] = this.breakSeconds;
+    json[r'status'] = this.status;
     return json;
   }
 
@@ -101,16 +104,25 @@ class FocusSession {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "FocusSession[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "FocusSession[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "FocusSession[id]" has a null value in JSON.');
-        assert(json[r'subject'] != null, 'Required key "FocusSession[subject]" has a null value in JSON.');
-        assert(json[r'mode'] != null, 'Required key "FocusSession[mode]" has a null value in JSON.');
-        assert(json[r'plannedMinutes'] != null, 'Required key "FocusSession[plannedMinutes]" has a null value in JSON.');
-        assert(json[r'startedAt'] != null, 'Required key "FocusSession[startedAt]" has a null value in JSON.');
-        assert(json[r'focusSeconds'] != null, 'Required key "FocusSession[focusSeconds]" has a null value in JSON.');
-        assert(json[r'breakSeconds'] != null, 'Required key "FocusSession[breakSeconds]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "FocusSession[status]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "FocusSession[id]" has a null value in JSON.');
+        assert(json[r'subject'] != null,
+            'Required key "FocusSession[subject]" has a null value in JSON.');
+        assert(json[r'mode'] != null,
+            'Required key "FocusSession[mode]" has a null value in JSON.');
+        assert(json[r'plannedMinutes'] != null,
+            'Required key "FocusSession[plannedMinutes]" has a null value in JSON.');
+        assert(json[r'startedAt'] != null,
+            'Required key "FocusSession[startedAt]" has a null value in JSON.');
+        assert(json[r'focusSeconds'] != null,
+            'Required key "FocusSession[focusSeconds]" has a null value in JSON.');
+        assert(json[r'breakSeconds'] != null,
+            'Required key "FocusSession[breakSeconds]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "FocusSession[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -129,7 +141,10 @@ class FocusSession {
     return null;
   }
 
-  static List<FocusSession> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<FocusSession> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <FocusSession>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -157,13 +172,19 @@ class FocusSession {
   }
 
   // maps a json object with a list of FocusSession-objects as value to a dart map
-  static Map<String, List<FocusSession>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<FocusSession>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<FocusSession>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = FocusSession.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = FocusSession.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -182,4 +203,3 @@ class FocusSession {
     'status',
   };
 }
-

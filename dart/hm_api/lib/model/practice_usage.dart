@@ -32,36 +32,39 @@ class PracticeUsage {
   bool limitSheetShownToday;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PracticeUsage &&
-    other.istDay == istDay &&
-    other.used == used &&
-    other.limit == limit &&
-    other.resetsAt == resetsAt &&
-    other.limitSheetShownToday == limitSheetShownToday;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PracticeUsage &&
+          other.istDay == istDay &&
+          other.used == used &&
+          other.limit == limit &&
+          other.resetsAt == resetsAt &&
+          other.limitSheetShownToday == limitSheetShownToday;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (istDay.hashCode) +
-    (used.hashCode) +
-    (limit == null ? 0 : limit!.hashCode) +
-    (resetsAt.hashCode) +
-    (limitSheetShownToday.hashCode);
+      // ignore: unnecessary_parenthesis
+      (istDay.hashCode) +
+      (used.hashCode) +
+      (limit == null ? 0 : limit!.hashCode) +
+      (resetsAt.hashCode) +
+      (limitSheetShownToday.hashCode);
 
   @override
-  String toString() => 'PracticeUsage[istDay=$istDay, used=$used, limit=$limit, resetsAt=$resetsAt, limitSheetShownToday=$limitSheetShownToday]';
+  String toString() =>
+      'PracticeUsage[istDay=$istDay, used=$used, limit=$limit, resetsAt=$resetsAt, limitSheetShownToday=$limitSheetShownToday]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'istDay'] = _dateFormatter.format(this.istDay.toUtc());
-      json[r'used'] = this.used;
+    json[r'istDay'] = _dateFormatter.format(this.istDay.toUtc());
+    json[r'used'] = this.used;
     if (this.limit != null) {
       json[r'limit'] = this.limit;
     } else {
       json[r'limit'] = null;
     }
-      json[r'resetsAt'] = this.resetsAt.toUtc().toIso8601String();
-      json[r'limitSheetShownToday'] = this.limitSheetShownToday;
+    json[r'resetsAt'] = this.resetsAt.toUtc().toIso8601String();
+    json[r'limitSheetShownToday'] = this.limitSheetShownToday;
     return json;
   }
 
@@ -78,12 +81,17 @@ class PracticeUsage {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PracticeUsage[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PracticeUsage[$key]" is missing from JSON.');
         });
-        assert(json[r'istDay'] != null, 'Required key "PracticeUsage[istDay]" has a null value in JSON.');
-        assert(json[r'used'] != null, 'Required key "PracticeUsage[used]" has a null value in JSON.');
-        assert(json[r'resetsAt'] != null, 'Required key "PracticeUsage[resetsAt]" has a null value in JSON.');
-        assert(json[r'limitSheetShownToday'] != null, 'Required key "PracticeUsage[limitSheetShownToday]" has a null value in JSON.');
+        assert(json[r'istDay'] != null,
+            'Required key "PracticeUsage[istDay]" has a null value in JSON.');
+        assert(json[r'used'] != null,
+            'Required key "PracticeUsage[used]" has a null value in JSON.');
+        assert(json[r'resetsAt'] != null,
+            'Required key "PracticeUsage[resetsAt]" has a null value in JSON.');
+        assert(json[r'limitSheetShownToday'] != null,
+            'Required key "PracticeUsage[limitSheetShownToday]" has a null value in JSON.');
         return true;
       }());
 
@@ -92,13 +100,17 @@ class PracticeUsage {
         used: mapValueOfType<int>(json, r'used')!,
         limit: mapValueOfType<int>(json, r'limit'),
         resetsAt: mapDateTime(json, r'resetsAt', r'')!,
-        limitSheetShownToday: mapValueOfType<bool>(json, r'limitSheetShownToday')!,
+        limitSheetShownToday:
+            mapValueOfType<bool>(json, r'limitSheetShownToday')!,
       );
     }
     return null;
   }
 
-  static List<PracticeUsage> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PracticeUsage> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PracticeUsage>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -126,13 +138,19 @@ class PracticeUsage {
   }
 
   // maps a json object with a list of PracticeUsage-objects as value to a dart map
-  static Map<String, List<PracticeUsage>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PracticeUsage>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PracticeUsage>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PracticeUsage.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PracticeUsage.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -147,4 +165,3 @@ class PracticeUsage {
     'limitSheetShownToday',
   };
 }
-

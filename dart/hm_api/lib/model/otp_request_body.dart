@@ -28,22 +28,23 @@ class OtpRequestBody {
   OtpPurpose? purpose;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is OtpRequestBody &&
-    other.email == email &&
-    other.purpose == purpose;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OtpRequestBody &&
+          other.email == email &&
+          other.purpose == purpose;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (email.hashCode) +
-    (purpose == null ? 0 : purpose!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (email.hashCode) + (purpose == null ? 0 : purpose!.hashCode);
 
   @override
   String toString() => 'OtpRequestBody[email=$email, purpose=$purpose]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'email'] = this.email;
+    json[r'email'] = this.email;
     if (this.purpose != null) {
       json[r'purpose'] = this.purpose;
     } else {
@@ -65,9 +66,11 @@ class OtpRequestBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "OtpRequestBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "OtpRequestBody[$key]" is missing from JSON.');
         });
-        assert(json[r'email'] != null, 'Required key "OtpRequestBody[email]" has a null value in JSON.');
+        assert(json[r'email'] != null,
+            'Required key "OtpRequestBody[email]" has a null value in JSON.');
         return true;
       }());
 
@@ -79,7 +82,10 @@ class OtpRequestBody {
     return null;
   }
 
-  static List<OtpRequestBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<OtpRequestBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <OtpRequestBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -107,13 +113,19 @@ class OtpRequestBody {
   }
 
   // maps a json object with a list of OtpRequestBody-objects as value to a dart map
-  static Map<String, List<OtpRequestBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<OtpRequestBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<OtpRequestBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = OtpRequestBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = OtpRequestBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -124,4 +136,3 @@ class OtpRequestBody {
     'email',
   };
 }
-

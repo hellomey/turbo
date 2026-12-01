@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class GamesApi {
   GamesApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
@@ -32,7 +31,6 @@ class GamesApi {
 
     const contentTypes = <String>[];
 
-
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -53,9 +51,12 @@ class GamesApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DailySpinState',) as DailySpinState;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'DailySpinState',
+      ) as DailySpinState;
     }
     return null;
   }
@@ -75,7 +76,6 @@ class GamesApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -97,9 +97,12 @@ class GamesApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'GameRules',) as GameRules;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'GameRules',
+      ) as GameRules;
     }
     return null;
   }
@@ -111,7 +114,9 @@ class GamesApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> spinDailySpinWithHttpInfo(String idempotencyKey,) async {
+  Future<Response> spinDailySpinWithHttpInfo(
+    String idempotencyKey,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/games/daily-spin';
 
@@ -125,7 +130,6 @@ class GamesApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -143,17 +147,24 @@ class GamesApi {
   /// Parameters:
   ///
   /// * [String] idempotencyKey (required):
-  Future<DailySpinResult?> spinDailySpin(String idempotencyKey,) async {
-    final response = await spinDailySpinWithHttpInfo(idempotencyKey,);
+  Future<DailySpinResult?> spinDailySpin(
+    String idempotencyKey,
+  ) async {
+    final response = await spinDailySpinWithHttpInfo(
+      idempotencyKey,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DailySpinResult',) as DailySpinResult;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'DailySpinResult',
+      ) as DailySpinResult;
     }
     return null;
   }
@@ -165,7 +176,9 @@ class GamesApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<Response> startConfidenceDuelWithHttpInfo(String examCode,) async {
+  Future<Response> startConfidenceDuelWithHttpInfo(
+    String examCode,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/games/confidence-duel';
 
@@ -176,10 +189,9 @@ class GamesApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-      queryParams.addAll(_queryParams('', 'examCode', examCode));
+    queryParams.addAll(_queryParams('', 'examCode', examCode));
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -197,17 +209,24 @@ class GamesApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<ConfidenceDuel?> startConfidenceDuel(String examCode,) async {
-    final response = await startConfidenceDuelWithHttpInfo(examCode,);
+  Future<ConfidenceDuel?> startConfidenceDuel(
+    String examCode,
+  ) async {
+    final response = await startConfidenceDuelWithHttpInfo(
+      examCode,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ConfidenceDuel',) as ConfidenceDuel;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'ConfidenceDuel',
+      ) as ConfidenceDuel;
     }
     return null;
   }
@@ -223,10 +242,14 @@ class GamesApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SubmitDuelBody] submitDuelBody:
-  Future<Response> submitConfidenceDuelWithHttpInfo(String duelId, String idempotencyKey, { SubmitDuelBody? submitDuelBody, }) async {
+  Future<Response> submitConfidenceDuelWithHttpInfo(
+    String duelId,
+    String idempotencyKey, {
+    SubmitDuelBody? submitDuelBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/games/confidence-duel/{duelId}/submit'
-      .replaceAll('{duelId}', duelId);
+        .replaceAll('{duelId}', duelId);
 
     // ignore: prefer_final_locals
     Object? postBody = submitDuelBody;
@@ -238,7 +261,6 @@ class GamesApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
-
 
     return apiClient.invokeAPI(
       path,
@@ -260,17 +282,28 @@ class GamesApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SubmitDuelBody] submitDuelBody:
-  Future<DuelResult?> submitConfidenceDuel(String duelId, String idempotencyKey, { SubmitDuelBody? submitDuelBody, }) async {
-    final response = await submitConfidenceDuelWithHttpInfo(duelId, idempotencyKey,  submitDuelBody: submitDuelBody, );
+  Future<DuelResult?> submitConfidenceDuel(
+    String duelId,
+    String idempotencyKey, {
+    SubmitDuelBody? submitDuelBody,
+  }) async {
+    final response = await submitConfidenceDuelWithHttpInfo(
+      duelId,
+      idempotencyKey,
+      submitDuelBody: submitDuelBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DuelResult',) as DuelResult;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'DuelResult',
+      ) as DuelResult;
     }
     return null;
   }

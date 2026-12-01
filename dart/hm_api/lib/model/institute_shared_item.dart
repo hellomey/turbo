@@ -22,23 +22,22 @@ class InstituteSharedItem {
   String label;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is InstituteSharedItem &&
-    other.key == key &&
-    other.label == label;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InstituteSharedItem && other.key == key && other.label == label;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (key.hashCode) +
-    (label.hashCode);
+      // ignore: unnecessary_parenthesis
+      (key.hashCode) + (label.hashCode);
 
   @override
   String toString() => 'InstituteSharedItem[key=$key, label=$label]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'key'] = this.key;
-      json[r'label'] = this.label;
+    json[r'key'] = this.key;
+    json[r'label'] = this.label;
     return json;
   }
 
@@ -55,10 +54,13 @@ class InstituteSharedItem {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "InstituteSharedItem[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "InstituteSharedItem[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null, 'Required key "InstituteSharedItem[key]" has a null value in JSON.');
-        assert(json[r'label'] != null, 'Required key "InstituteSharedItem[label]" has a null value in JSON.');
+        assert(json[r'key'] != null,
+            'Required key "InstituteSharedItem[key]" has a null value in JSON.');
+        assert(json[r'label'] != null,
+            'Required key "InstituteSharedItem[label]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +72,10 @@ class InstituteSharedItem {
     return null;
   }
 
-  static List<InstituteSharedItem> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<InstituteSharedItem> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <InstituteSharedItem>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +103,19 @@ class InstituteSharedItem {
   }
 
   // maps a json object with a list of InstituteSharedItem-objects as value to a dart map
-  static Map<String, List<InstituteSharedItem>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<InstituteSharedItem>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<InstituteSharedItem>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InstituteSharedItem.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = InstituteSharedItem.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,7 +127,6 @@ class InstituteSharedItem {
     'label',
   };
 }
-
 
 class InstituteSharedItemKeyEnum {
   /// Instantiate a new enum with the provided [value].
@@ -143,9 +153,13 @@ class InstituteSharedItemKeyEnum {
     displayName,
   ];
 
-  static InstituteSharedItemKeyEnum? fromJson(dynamic value) => InstituteSharedItemKeyEnumTypeTransformer().decode(value);
+  static InstituteSharedItemKeyEnum? fromJson(dynamic value) =>
+      InstituteSharedItemKeyEnumTypeTransformer().decode(value);
 
-  static List<InstituteSharedItemKeyEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<InstituteSharedItemKeyEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <InstituteSharedItemKeyEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -162,7 +176,8 @@ class InstituteSharedItemKeyEnum {
 /// Transformation class that can [encode] an instance of [InstituteSharedItemKeyEnum] to String,
 /// and [decode] dynamic data back to [InstituteSharedItemKeyEnum].
 class InstituteSharedItemKeyEnumTypeTransformer {
-  factory InstituteSharedItemKeyEnumTypeTransformer() => _instance ??= const InstituteSharedItemKeyEnumTypeTransformer._();
+  factory InstituteSharedItemKeyEnumTypeTransformer() =>
+      _instance ??= const InstituteSharedItemKeyEnumTypeTransformer._();
 
   const InstituteSharedItemKeyEnumTypeTransformer._();
 
@@ -179,10 +194,14 @@ class InstituteSharedItemKeyEnumTypeTransformer {
   InstituteSharedItemKeyEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'study_hours': return InstituteSharedItemKeyEnum.studyHours;
-        case r'lamps_lit': return InstituteSharedItemKeyEnum.lampsLit;
-        case r'mock_scores': return InstituteSharedItemKeyEnum.mockScores;
-        case r'display_name': return InstituteSharedItemKeyEnum.displayName;
+        case r'study_hours':
+          return InstituteSharedItemKeyEnum.studyHours;
+        case r'lamps_lit':
+          return InstituteSharedItemKeyEnum.lampsLit;
+        case r'mock_scores':
+          return InstituteSharedItemKeyEnum.mockScores;
+        case r'display_name':
+          return InstituteSharedItemKeyEnum.displayName;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -195,5 +214,3 @@ class InstituteSharedItemKeyEnumTypeTransformer {
   /// Singleton [InstituteSharedItemKeyEnumTypeTransformer] instance.
   static InstituteSharedItemKeyEnumTypeTransformer? _instance;
 }
-
-

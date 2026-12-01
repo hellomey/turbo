@@ -28,29 +28,32 @@ class InstituteNotice {
   String summary;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is InstituteNotice &&
-    other.version == version &&
-    _deepEquality.equals(other.shared, shared) &&
-    _deepEquality.equals(other.notShared, notShared) &&
-    other.summary == summary;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InstituteNotice &&
+          other.version == version &&
+          _deepEquality.equals(other.shared, shared) &&
+          _deepEquality.equals(other.notShared, notShared) &&
+          other.summary == summary;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (version.hashCode) +
-    (shared.hashCode) +
-    (notShared.hashCode) +
-    (summary.hashCode);
+      // ignore: unnecessary_parenthesis
+      (version.hashCode) +
+      (shared.hashCode) +
+      (notShared.hashCode) +
+      (summary.hashCode);
 
   @override
-  String toString() => 'InstituteNotice[version=$version, shared=$shared, notShared=$notShared, summary=$summary]';
+  String toString() =>
+      'InstituteNotice[version=$version, shared=$shared, notShared=$notShared, summary=$summary]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'version'] = this.version;
-      json[r'shared'] = this.shared;
-      json[r'notShared'] = this.notShared;
-      json[r'summary'] = this.summary;
+    json[r'version'] = this.version;
+    json[r'shared'] = this.shared;
+    json[r'notShared'] = this.notShared;
+    json[r'summary'] = this.summary;
     return json;
   }
 
@@ -67,12 +70,17 @@ class InstituteNotice {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "InstituteNotice[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "InstituteNotice[$key]" is missing from JSON.');
         });
-        assert(json[r'version'] != null, 'Required key "InstituteNotice[version]" has a null value in JSON.');
-        assert(json[r'shared'] != null, 'Required key "InstituteNotice[shared]" has a null value in JSON.');
-        assert(json[r'notShared'] != null, 'Required key "InstituteNotice[notShared]" has a null value in JSON.');
-        assert(json[r'summary'] != null, 'Required key "InstituteNotice[summary]" has a null value in JSON.');
+        assert(json[r'version'] != null,
+            'Required key "InstituteNotice[version]" has a null value in JSON.');
+        assert(json[r'shared'] != null,
+            'Required key "InstituteNotice[shared]" has a null value in JSON.');
+        assert(json[r'notShared'] != null,
+            'Required key "InstituteNotice[notShared]" has a null value in JSON.');
+        assert(json[r'summary'] != null,
+            'Required key "InstituteNotice[summary]" has a null value in JSON.');
         return true;
       }());
 
@@ -80,7 +88,9 @@ class InstituteNotice {
         version: mapValueOfType<String>(json, r'version')!,
         shared: InstituteSharedItem.listFromJson(json[r'shared']),
         notShared: json[r'notShared'] is Iterable
-            ? (json[r'notShared'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'notShared'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
         summary: mapValueOfType<String>(json, r'summary')!,
       );
@@ -88,7 +98,10 @@ class InstituteNotice {
     return null;
   }
 
-  static List<InstituteNotice> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<InstituteNotice> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <InstituteNotice>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -116,13 +129,19 @@ class InstituteNotice {
   }
 
   // maps a json object with a list of InstituteNotice-objects as value to a dart map
-  static Map<String, List<InstituteNotice>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<InstituteNotice>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<InstituteNotice>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InstituteNotice.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = InstituteNotice.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -136,4 +155,3 @@ class InstituteNotice {
     'summary',
   };
 }
-

@@ -37,28 +37,31 @@ class StickerCodeLookup {
   StickerCodeLookupPost? post;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StickerCodeLookup &&
-    other.code == code &&
-    other.redeemed == redeemed &&
-    other.redeemedAt == redeemedAt &&
-    other.challengeDone == challengeDone &&
-    other.challengeScore == challengeScore &&
-    other.postDone == postDone &&
-    other.post == post;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StickerCodeLookup &&
+          other.code == code &&
+          other.redeemed == redeemed &&
+          other.redeemedAt == redeemedAt &&
+          other.challengeDone == challengeDone &&
+          other.challengeScore == challengeScore &&
+          other.postDone == postDone &&
+          other.post == post;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (code == null ? 0 : code!.hashCode) +
-    (redeemed.hashCode) +
-    (redeemedAt == null ? 0 : redeemedAt!.hashCode) +
-    (challengeDone.hashCode) +
-    (challengeScore.hashCode) +
-    (postDone.hashCode) +
-    (post.hashCode);
+      // ignore: unnecessary_parenthesis
+      (code == null ? 0 : code!.hashCode) +
+      (redeemed.hashCode) +
+      (redeemedAt == null ? 0 : redeemedAt!.hashCode) +
+      (challengeDone.hashCode) +
+      (challengeScore.hashCode) +
+      (postDone.hashCode) +
+      (post.hashCode);
 
   @override
-  String toString() => 'StickerCodeLookup[code=$code, redeemed=$redeemed, redeemedAt=$redeemedAt, challengeDone=$challengeDone, challengeScore=$challengeScore, postDone=$postDone, post=$post]';
+  String toString() =>
+      'StickerCodeLookup[code=$code, redeemed=$redeemed, redeemedAt=$redeemedAt, challengeDone=$challengeDone, challengeScore=$challengeScore, postDone=$postDone, post=$post]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -67,16 +70,16 @@ class StickerCodeLookup {
     } else {
       json[r'code'] = null;
     }
-      json[r'redeemed'] = this.redeemed;
+    json[r'redeemed'] = this.redeemed;
     if (this.redeemedAt != null) {
       json[r'redeemedAt'] = this.redeemedAt!.toUtc().toIso8601String();
     } else {
       json[r'redeemedAt'] = null;
     }
-      json[r'challengeDone'] = this.challengeDone;
-      json[r'challengeScore'] = this.challengeScore;
-      json[r'postDone'] = this.postDone;
-      json[r'post'] = this.post;
+    json[r'challengeDone'] = this.challengeDone;
+    json[r'challengeScore'] = this.challengeScore;
+    json[r'postDone'] = this.postDone;
+    json[r'post'] = this.post;
     return json;
   }
 
@@ -93,11 +96,15 @@ class StickerCodeLookup {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StickerCodeLookup[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StickerCodeLookup[$key]" is missing from JSON.');
         });
-        assert(json[r'redeemed'] != null, 'Required key "StickerCodeLookup[redeemed]" has a null value in JSON.');
-        assert(json[r'challengeDone'] != null, 'Required key "StickerCodeLookup[challengeDone]" has a null value in JSON.');
-        assert(json[r'postDone'] != null, 'Required key "StickerCodeLookup[postDone]" has a null value in JSON.');
+        assert(json[r'redeemed'] != null,
+            'Required key "StickerCodeLookup[redeemed]" has a null value in JSON.');
+        assert(json[r'challengeDone'] != null,
+            'Required key "StickerCodeLookup[challengeDone]" has a null value in JSON.');
+        assert(json[r'postDone'] != null,
+            'Required key "StickerCodeLookup[postDone]" has a null value in JSON.');
         return true;
       }());
 
@@ -106,7 +113,8 @@ class StickerCodeLookup {
         redeemed: mapValueOfType<bool>(json, r'redeemed')!,
         redeemedAt: mapDateTime(json, r'redeemedAt', r''),
         challengeDone: mapValueOfType<bool>(json, r'challengeDone')!,
-        challengeScore: StickerCodeLookupChallengeScore.fromJson(json[r'challengeScore']),
+        challengeScore:
+            StickerCodeLookupChallengeScore.fromJson(json[r'challengeScore']),
         postDone: mapValueOfType<bool>(json, r'postDone')!,
         post: StickerCodeLookupPost.fromJson(json[r'post']),
       );
@@ -114,7 +122,10 @@ class StickerCodeLookup {
     return null;
   }
 
-  static List<StickerCodeLookup> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StickerCodeLookup> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StickerCodeLookup>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -142,13 +153,19 @@ class StickerCodeLookup {
   }
 
   // maps a json object with a list of StickerCodeLookup-objects as value to a dart map
-  static Map<String, List<StickerCodeLookup>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StickerCodeLookup>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StickerCodeLookup>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StickerCodeLookup.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StickerCodeLookup.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -165,4 +182,3 @@ class StickerCodeLookup {
     'post',
   };
 }
-

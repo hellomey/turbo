@@ -22,23 +22,24 @@ class SearchResult {
   List<FeedPost> posts;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SearchResult &&
-    _deepEquality.equals(other.people, people) &&
-    _deepEquality.equals(other.posts, posts);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SearchResult &&
+          _deepEquality.equals(other.people, people) &&
+          _deepEquality.equals(other.posts, posts);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (people.hashCode) +
-    (posts.hashCode);
+      // ignore: unnecessary_parenthesis
+      (people.hashCode) + (posts.hashCode);
 
   @override
   String toString() => 'SearchResult[people=$people, posts=$posts]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'people'] = this.people;
-      json[r'posts'] = this.posts;
+    json[r'people'] = this.people;
+    json[r'posts'] = this.posts;
     return json;
   }
 
@@ -55,10 +56,13 @@ class SearchResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SearchResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SearchResult[$key]" is missing from JSON.');
         });
-        assert(json[r'people'] != null, 'Required key "SearchResult[people]" has a null value in JSON.');
-        assert(json[r'posts'] != null, 'Required key "SearchResult[posts]" has a null value in JSON.');
+        assert(json[r'people'] != null,
+            'Required key "SearchResult[people]" has a null value in JSON.');
+        assert(json[r'posts'] != null,
+            'Required key "SearchResult[posts]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +74,10 @@ class SearchResult {
     return null;
   }
 
-  static List<SearchResult> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SearchResult> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SearchResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +105,19 @@ class SearchResult {
   }
 
   // maps a json object with a list of SearchResult-objects as value to a dart map
-  static Map<String, List<SearchResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SearchResult>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SearchResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SearchResult.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SearchResult.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +129,3 @@ class SearchResult {
     'posts',
   };
 }
-

@@ -22,23 +22,25 @@ class StudioImportResultErrorsInner {
   List<String> problems;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StudioImportResultErrorsInner &&
-    other.row == row &&
-    _deepEquality.equals(other.problems, problems);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StudioImportResultErrorsInner &&
+          other.row == row &&
+          _deepEquality.equals(other.problems, problems);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (row.hashCode) +
-    (problems.hashCode);
+      // ignore: unnecessary_parenthesis
+      (row.hashCode) + (problems.hashCode);
 
   @override
-  String toString() => 'StudioImportResultErrorsInner[row=$row, problems=$problems]';
+  String toString() =>
+      'StudioImportResultErrorsInner[row=$row, problems=$problems]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'row'] = this.row;
-      json[r'problems'] = this.problems;
+    json[r'row'] = this.row;
+    json[r'problems'] = this.problems;
     return json;
   }
 
@@ -55,24 +57,32 @@ class StudioImportResultErrorsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StudioImportResultErrorsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StudioImportResultErrorsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'row'] != null, 'Required key "StudioImportResultErrorsInner[row]" has a null value in JSON.');
-        assert(json[r'problems'] != null, 'Required key "StudioImportResultErrorsInner[problems]" has a null value in JSON.');
+        assert(json[r'row'] != null,
+            'Required key "StudioImportResultErrorsInner[row]" has a null value in JSON.');
+        assert(json[r'problems'] != null,
+            'Required key "StudioImportResultErrorsInner[problems]" has a null value in JSON.');
         return true;
       }());
 
       return StudioImportResultErrorsInner(
         row: mapValueOfType<int>(json, r'row')!,
         problems: json[r'problems'] is Iterable
-            ? (json[r'problems'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'problems'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<StudioImportResultErrorsInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StudioImportResultErrorsInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StudioImportResultErrorsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -100,13 +110,19 @@ class StudioImportResultErrorsInner {
   }
 
   // maps a json object with a list of StudioImportResultErrorsInner-objects as value to a dart map
-  static Map<String, List<StudioImportResultErrorsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StudioImportResultErrorsInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StudioImportResultErrorsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StudioImportResultErrorsInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StudioImportResultErrorsInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -118,4 +134,3 @@ class StudioImportResultErrorsInner {
     'problems',
   };
 }
-

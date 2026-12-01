@@ -40,35 +40,38 @@ class RingCounts {
   int dim;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is RingCounts &&
-    other.totalLamps == totalLamps &&
-    other.lit == lit &&
-    other.steady == steady &&
-    other.gold == gold &&
-    other.dimming == dimming &&
-    other.dim == dim;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RingCounts &&
+          other.totalLamps == totalLamps &&
+          other.lit == lit &&
+          other.steady == steady &&
+          other.gold == gold &&
+          other.dimming == dimming &&
+          other.dim == dim;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (totalLamps.hashCode) +
-    (lit.hashCode) +
-    (steady.hashCode) +
-    (gold.hashCode) +
-    (dimming.hashCode) +
-    (dim.hashCode);
+      // ignore: unnecessary_parenthesis
+      (totalLamps.hashCode) +
+      (lit.hashCode) +
+      (steady.hashCode) +
+      (gold.hashCode) +
+      (dimming.hashCode) +
+      (dim.hashCode);
 
   @override
-  String toString() => 'RingCounts[totalLamps=$totalLamps, lit=$lit, steady=$steady, gold=$gold, dimming=$dimming, dim=$dim]';
+  String toString() =>
+      'RingCounts[totalLamps=$totalLamps, lit=$lit, steady=$steady, gold=$gold, dimming=$dimming, dim=$dim]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'totalLamps'] = this.totalLamps;
-      json[r'lit'] = this.lit;
-      json[r'steady'] = this.steady;
-      json[r'gold'] = this.gold;
-      json[r'dimming'] = this.dimming;
-      json[r'dim'] = this.dim;
+    json[r'totalLamps'] = this.totalLamps;
+    json[r'lit'] = this.lit;
+    json[r'steady'] = this.steady;
+    json[r'gold'] = this.gold;
+    json[r'dimming'] = this.dimming;
+    json[r'dim'] = this.dim;
     return json;
   }
 
@@ -85,14 +88,21 @@ class RingCounts {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "RingCounts[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "RingCounts[$key]" is missing from JSON.');
         });
-        assert(json[r'totalLamps'] != null, 'Required key "RingCounts[totalLamps]" has a null value in JSON.');
-        assert(json[r'lit'] != null, 'Required key "RingCounts[lit]" has a null value in JSON.');
-        assert(json[r'steady'] != null, 'Required key "RingCounts[steady]" has a null value in JSON.');
-        assert(json[r'gold'] != null, 'Required key "RingCounts[gold]" has a null value in JSON.');
-        assert(json[r'dimming'] != null, 'Required key "RingCounts[dimming]" has a null value in JSON.');
-        assert(json[r'dim'] != null, 'Required key "RingCounts[dim]" has a null value in JSON.');
+        assert(json[r'totalLamps'] != null,
+            'Required key "RingCounts[totalLamps]" has a null value in JSON.');
+        assert(json[r'lit'] != null,
+            'Required key "RingCounts[lit]" has a null value in JSON.');
+        assert(json[r'steady'] != null,
+            'Required key "RingCounts[steady]" has a null value in JSON.');
+        assert(json[r'gold'] != null,
+            'Required key "RingCounts[gold]" has a null value in JSON.');
+        assert(json[r'dimming'] != null,
+            'Required key "RingCounts[dimming]" has a null value in JSON.');
+        assert(json[r'dim'] != null,
+            'Required key "RingCounts[dim]" has a null value in JSON.');
         return true;
       }());
 
@@ -108,7 +118,10 @@ class RingCounts {
     return null;
   }
 
-  static List<RingCounts> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<RingCounts> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <RingCounts>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -136,13 +149,19 @@ class RingCounts {
   }
 
   // maps a json object with a list of RingCounts-objects as value to a dart map
-  static Map<String, List<RingCounts>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<RingCounts>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<RingCounts>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RingCounts.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = RingCounts.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -158,4 +177,3 @@ class RingCounts {
     'dim',
   };
 }
-

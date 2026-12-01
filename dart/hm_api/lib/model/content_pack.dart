@@ -49,54 +49,57 @@ class ContentPack {
   DateTime publishedAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ContentPack &&
-    other.id == id &&
-    other.code == code &&
-    other.examCode == examCode &&
-    other.subjectCode == subjectCode &&
-    other.version == version &&
-    other.url == url &&
-    other.sha256 == sha256 &&
-    other.sizeBytes == sizeBytes &&
-    other.tier == tier &&
-    other.locked == locked &&
-    other.publishedAt == publishedAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ContentPack &&
+          other.id == id &&
+          other.code == code &&
+          other.examCode == examCode &&
+          other.subjectCode == subjectCode &&
+          other.version == version &&
+          other.url == url &&
+          other.sha256 == sha256 &&
+          other.sizeBytes == sizeBytes &&
+          other.tier == tier &&
+          other.locked == locked &&
+          other.publishedAt == publishedAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (code.hashCode) +
-    (examCode.hashCode) +
-    (subjectCode == null ? 0 : subjectCode!.hashCode) +
-    (version.hashCode) +
-    (url.hashCode) +
-    (sha256.hashCode) +
-    (sizeBytes.hashCode) +
-    (tier.hashCode) +
-    (locked.hashCode) +
-    (publishedAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (code.hashCode) +
+      (examCode.hashCode) +
+      (subjectCode == null ? 0 : subjectCode!.hashCode) +
+      (version.hashCode) +
+      (url.hashCode) +
+      (sha256.hashCode) +
+      (sizeBytes.hashCode) +
+      (tier.hashCode) +
+      (locked.hashCode) +
+      (publishedAt.hashCode);
 
   @override
-  String toString() => 'ContentPack[id=$id, code=$code, examCode=$examCode, subjectCode=$subjectCode, version=$version, url=$url, sha256=$sha256, sizeBytes=$sizeBytes, tier=$tier, locked=$locked, publishedAt=$publishedAt]';
+  String toString() =>
+      'ContentPack[id=$id, code=$code, examCode=$examCode, subjectCode=$subjectCode, version=$version, url=$url, sha256=$sha256, sizeBytes=$sizeBytes, tier=$tier, locked=$locked, publishedAt=$publishedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'code'] = this.code;
-      json[r'examCode'] = this.examCode;
+    json[r'id'] = this.id;
+    json[r'code'] = this.code;
+    json[r'examCode'] = this.examCode;
     if (this.subjectCode != null) {
       json[r'subjectCode'] = this.subjectCode;
     } else {
       json[r'subjectCode'] = null;
     }
-      json[r'version'] = this.version;
-      json[r'url'] = this.url;
-      json[r'sha256'] = this.sha256;
-      json[r'sizeBytes'] = this.sizeBytes;
-      json[r'tier'] = this.tier;
-      json[r'locked'] = this.locked;
-      json[r'publishedAt'] = this.publishedAt.toUtc().toIso8601String();
+    json[r'version'] = this.version;
+    json[r'url'] = this.url;
+    json[r'sha256'] = this.sha256;
+    json[r'sizeBytes'] = this.sizeBytes;
+    json[r'tier'] = this.tier;
+    json[r'locked'] = this.locked;
+    json[r'publishedAt'] = this.publishedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -113,18 +116,29 @@ class ContentPack {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ContentPack[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ContentPack[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "ContentPack[id]" has a null value in JSON.');
-        assert(json[r'code'] != null, 'Required key "ContentPack[code]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "ContentPack[examCode]" has a null value in JSON.');
-        assert(json[r'version'] != null, 'Required key "ContentPack[version]" has a null value in JSON.');
-        assert(json[r'url'] != null, 'Required key "ContentPack[url]" has a null value in JSON.');
-        assert(json[r'sha256'] != null, 'Required key "ContentPack[sha256]" has a null value in JSON.');
-        assert(json[r'sizeBytes'] != null, 'Required key "ContentPack[sizeBytes]" has a null value in JSON.');
-        assert(json[r'tier'] != null, 'Required key "ContentPack[tier]" has a null value in JSON.');
-        assert(json[r'locked'] != null, 'Required key "ContentPack[locked]" has a null value in JSON.');
-        assert(json[r'publishedAt'] != null, 'Required key "ContentPack[publishedAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "ContentPack[id]" has a null value in JSON.');
+        assert(json[r'code'] != null,
+            'Required key "ContentPack[code]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "ContentPack[examCode]" has a null value in JSON.');
+        assert(json[r'version'] != null,
+            'Required key "ContentPack[version]" has a null value in JSON.');
+        assert(json[r'url'] != null,
+            'Required key "ContentPack[url]" has a null value in JSON.');
+        assert(json[r'sha256'] != null,
+            'Required key "ContentPack[sha256]" has a null value in JSON.');
+        assert(json[r'sizeBytes'] != null,
+            'Required key "ContentPack[sizeBytes]" has a null value in JSON.');
+        assert(json[r'tier'] != null,
+            'Required key "ContentPack[tier]" has a null value in JSON.');
+        assert(json[r'locked'] != null,
+            'Required key "ContentPack[locked]" has a null value in JSON.');
+        assert(json[r'publishedAt'] != null,
+            'Required key "ContentPack[publishedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -145,7 +159,10 @@ class ContentPack {
     return null;
   }
 
-  static List<ContentPack> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ContentPack> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ContentPack>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -173,13 +190,19 @@ class ContentPack {
   }
 
   // maps a json object with a list of ContentPack-objects as value to a dart map
-  static Map<String, List<ContentPack>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ContentPack>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ContentPack>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ContentPack.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ContentPack.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -200,7 +223,6 @@ class ContentPack {
     'publishedAt',
   };
 }
-
 
 class ContentPackTierEnum {
   /// Instantiate a new enum with the provided [value].
@@ -223,9 +245,13 @@ class ContentPackTierEnum {
     pro,
   ];
 
-  static ContentPackTierEnum? fromJson(dynamic value) => ContentPackTierEnumTypeTransformer().decode(value);
+  static ContentPackTierEnum? fromJson(dynamic value) =>
+      ContentPackTierEnumTypeTransformer().decode(value);
 
-  static List<ContentPackTierEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ContentPackTierEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ContentPackTierEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -242,7 +268,8 @@ class ContentPackTierEnum {
 /// Transformation class that can [encode] an instance of [ContentPackTierEnum] to String,
 /// and [decode] dynamic data back to [ContentPackTierEnum].
 class ContentPackTierEnumTypeTransformer {
-  factory ContentPackTierEnumTypeTransformer() => _instance ??= const ContentPackTierEnumTypeTransformer._();
+  factory ContentPackTierEnumTypeTransformer() =>
+      _instance ??= const ContentPackTierEnumTypeTransformer._();
 
   const ContentPackTierEnumTypeTransformer._();
 
@@ -259,8 +286,10 @@ class ContentPackTierEnumTypeTransformer {
   ContentPackTierEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'free': return ContentPackTierEnum.free;
-        case r'pro': return ContentPackTierEnum.pro;
+        case r'free':
+          return ContentPackTierEnum.free;
+        case r'pro':
+          return ContentPackTierEnum.pro;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -273,5 +302,3 @@ class ContentPackTierEnumTypeTransformer {
   /// Singleton [ContentPackTierEnumTypeTransformer] instance.
   static ContentPackTierEnumTypeTransformer? _instance;
 }
-
-

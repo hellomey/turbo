@@ -143,6 +143,12 @@
                   "ORDER_NOT_FOUND",
                   "PAYMENT_GATEWAY_ERROR",
                   "NOT_ENOUGH_SPARKS",
+                  "NOT_ENOUGH_POINTS",
+                  "NOT_FOR_SALE",
+                  "COSMETIC_NOT_FOUND",
+                  "NOT_OWNED",
+                  "KIND_CHANGE_REFUSED",
+                  "ARTWORK_UPLOADS_DISABLED",
                   "POST_NOT_FOUND",
                   "FEED_RESTRICTED",
                   "IMAGE_UPLOADS_DISABLED",
@@ -611,21 +617,14 @@
             ],
             "minimum": 1,
             "maximum": 12,
-            "description": "Built-in avatar 1-12; null = initial"
+            "description": "Legacy numbered avatar. No longer drawn; use avatarKey."
           },
-          "avatarSeed": {
+          "avatarKey": {
             "type": [
               "string",
               "null"
             ],
-            "description": "DiceBear seed; the app draws the avatar on the device. null = use avatarId or the initial"
-          },
-          "avatarStyle": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Avatar colour set, e.g. thumbs or thumbs-sunrise"
+            "description": "Catalogue key of the avatar picture, e.g. f_braids_diya. null = show the first letter of the name"
           },
           "district": {
             "$ref": "#/components/schemas/District"
@@ -673,8 +672,7 @@
           "isGuest",
           "nickname",
           "avatarId",
-          "avatarSeed",
-          "avatarStyle",
+          "avatarKey",
           "district",
           "calmMode",
           "liteMode",
@@ -844,13 +842,9 @@
             "minimum": 1,
             "maximum": 12
           },
-          "avatarSeed": {
+          "avatarKey": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9_-]{4,40}$"
-          },
-          "avatarStyle": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{1,23}$"
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
           },
           "district": {
             "$ref": "#/components/schemas/District"
@@ -9085,13 +9079,7 @@
               "null"
             ]
           },
-          "avatarSeed": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "avatarStyle": {
+          "avatarKey": {
             "type": [
               "string",
               "null"
@@ -12201,13 +12189,7 @@
               "null"
             ]
           },
-          "avatarSeed": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "avatarStyle": {
+          "avatarKey": {
             "type": [
               "string",
               "null"
@@ -12606,13 +12588,7 @@
               "null"
             ]
           },
-          "avatarSeed": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "avatarStyle": {
+          "avatarKey": {
             "type": [
               "string",
               "null"
@@ -14961,6 +14937,710 @@
         },
         "required": [
           "packageName"
+        ]
+      },
+      "CosmeticCatalogue": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CosmeticView"
+            }
+          },
+          "points": {
+            "type": "integer"
+          },
+          "sparks": {
+            "type": "integer"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "equipped": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Equipped item key by kind (frame, skin, theme, map_skin)"
+          }
+        },
+        "required": [
+          "items",
+          "points",
+          "sparks",
+          "level",
+          "equipped"
+        ]
+      },
+      "CosmeticView": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/CosmeticKey"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CosmeticKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "rarity": {
+            "$ref": "#/components/schemas/CosmeticRarity"
+          },
+          "unlockRule": {
+            "$ref": "#/components/schemas/CosmeticUnlockRule"
+          },
+          "pricePoints": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "priceSparks": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "minLevel": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "trophyCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seasonTag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "collection": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Avatars: male or female"
+          },
+          "artworkUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bundledAsset": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Avatar picture shipped inside the app, e.g. female/braids_diya.webp"
+          },
+          "palette": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "description": "Two to four colours the app uses to draw a frame, theme or Map skin"
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "trophyTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owned": {
+            "type": "boolean",
+            "description": "Free items, earned items and bought items are all owned"
+          },
+          "equipped": {
+            "type": "boolean"
+          },
+          "canBuy": {
+            "type": "boolean",
+            "description": "True when the item has a price and the learner has not bought it yet"
+          },
+          "lockedReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Plain English: what to do to unlock it. null when owned"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "name",
+          "description",
+          "rarity",
+          "unlockRule",
+          "pricePoints",
+          "priceSparks",
+          "minLevel",
+          "trophyCode",
+          "seasonTag",
+          "collection",
+          "artworkUrl",
+          "bundledAsset",
+          "palette",
+          "sortOrder",
+          "trophyTitle",
+          "owned",
+          "equipped",
+          "canBuy",
+          "lockedReason"
+        ]
+      },
+      "CosmeticKey": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{2,47}$"
+      },
+      "CosmeticKind": {
+        "type": "string",
+        "enum": [
+          "avatar",
+          "frame",
+          "skin",
+          "theme",
+          "map_skin"
+        ]
+      },
+      "CosmeticRarity": {
+        "type": "string",
+        "enum": [
+          "common",
+          "rare",
+          "epic",
+          "legendary"
+        ]
+      },
+      "CosmeticUnlockRule": {
+        "type": "string",
+        "enum": [
+          "free",
+          "points",
+          "xp_level",
+          "trophy",
+          "season_pass",
+          "sparks"
+        ]
+      },
+      "CosmeticBuyResult": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/CosmeticView"
+          },
+          "points": {
+            "type": "integer"
+          },
+          "sparks": {
+            "type": "integer"
+          },
+          "alreadyOwned": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "item",
+          "points",
+          "sparks",
+          "alreadyOwned"
+        ]
+      },
+      "CosmeticEquipResult": {
+        "type": "object",
+        "properties": {
+          "equipped": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "equipped"
+        ]
+      },
+      "CosmeticEquipBody": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "frame",
+              "skin",
+              "theme",
+              "map_skin"
+            ]
+          },
+          "key": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CosmeticKey"
+              },
+              {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "null takes the item off"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "key"
+        ]
+      },
+      "DeskCosmeticPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskCosmeticItem"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "DeskCosmeticItem": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/CosmeticKey"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CosmeticKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "rarity": {
+            "$ref": "#/components/schemas/CosmeticRarity"
+          },
+          "unlockRule": {
+            "$ref": "#/components/schemas/CosmeticUnlockRule"
+          },
+          "pricePoints": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "priceSparks": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "minLevel": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "trophyCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seasonTag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "collection": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Avatars: male or female"
+          },
+          "artworkUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bundledAsset": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Avatar picture shipped inside the app, e.g. female/braids_diya.webp"
+          },
+          "palette": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "description": "Two to four colours the app uses to draw a frame, theme or Map skin"
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "updatedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "owners": {
+            "type": "integer",
+            "description": "Learners who bought it with Points or Sparks"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "name",
+          "description",
+          "rarity",
+          "unlockRule",
+          "pricePoints",
+          "priceSparks",
+          "minLevel",
+          "trophyCode",
+          "seasonTag",
+          "collection",
+          "artworkUrl",
+          "bundledAsset",
+          "palette",
+          "sortOrder",
+          "active",
+          "updatedBy",
+          "updatedAt",
+          "owners"
+        ]
+      },
+      "SaveCosmeticBody": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/CosmeticKey"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CosmeticKind"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "default": ""
+          },
+          "rarity": {
+            "$ref": "#/components/schemas/CosmeticRarity"
+          },
+          "unlockRule": {
+            "$ref": "#/components/schemas/CosmeticUnlockRule"
+          },
+          "pricePoints": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 100000,
+            "default": null
+          },
+          "priceSparks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 10000,
+            "default": null
+          },
+          "minLevel": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 2,
+            "maximum": 100,
+            "default": null
+          },
+          "trophyCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40,
+            "default": null
+          },
+          "seasonTag": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z0-9-]{2,30}$",
+            "default": null
+          },
+          "collection": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 30,
+            "default": null
+          },
+          "artworkUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "format": "uri",
+            "default": null
+          },
+          "palette": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "maxItems": 4,
+            "default": []
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000,
+            "default": 0
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "name",
+          "rarity",
+          "unlockRule"
+        ]
+      },
+      "ArtworkTicket": {
+        "type": "object",
+        "properties": {
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Form fields to send with the file, in a multipart POST, field name `file`"
+          },
+          "maxBytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "uploadUrl",
+          "fields",
+          "maxBytes"
+        ]
+      },
+      "ArtworkTicketBody": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/CosmeticKey"
+          }
+        },
+        "required": [
+          "key"
+        ]
+      },
+      "SparksOverview": {
+        "type": "object",
+        "properties": {
+          "sold": {
+            "type": "integer",
+            "description": "Sparks credited by verified purchases, all time"
+          },
+          "spent": {
+            "type": "integer",
+            "description": "Sparks spent on cosmetics, all time"
+          },
+          "reversed": {
+            "type": "integer",
+            "description": "Sparks taken back after refunds"
+          },
+          "outstanding": {
+            "type": "integer",
+            "description": "Sparks held by learners now"
+          },
+          "holders": {
+            "type": "integer",
+            "description": "Learners with a Sparks balance above zero"
+          },
+          "last30Days": {
+            "type": "object",
+            "properties": {
+              "sold": {
+                "type": "integer"
+              },
+              "spent": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sold",
+              "spent"
+            ]
+          },
+          "topItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "sparksSpent": {
+                  "type": "integer"
+                },
+                "buyers": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "key",
+                "name",
+                "sparksSpent",
+                "buyers"
+              ]
+            }
+          }
+        },
+        "required": [
+          "sold",
+          "spent",
+          "reversed",
+          "outstanding",
+          "holders",
+          "last30Days",
+          "topItems"
+        ]
+      },
+      "SparksLedger": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nickname": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "balance": {
+            "type": "integer"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SparksLedgerEntry"
+            }
+          }
+        },
+        "required": [
+          "userId",
+          "nickname",
+          "balance",
+          "entries"
+        ]
+      },
+      "SparksLedgerEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "delta": {
+            "type": "integer"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "purchase",
+              "milestone",
+              "spend",
+              "reversal"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "delta",
+          "source",
+          "reference",
+          "at"
         ]
       },
       "DeskSyllabus": {
@@ -41586,6 +42266,849 @@
           },
           "403": {
             "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cosmetics": {
+      "get": {
+        "tags": [
+          "store"
+        ],
+        "operationId": "listCosmetics",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The cosmetics catalogue with what the learner owns, has on, and can buy, plus their Points and Sparks.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalogue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CosmeticCatalogue"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cosmetics/{key}/buy": {
+      "post": {
+        "tags": [
+          "store"
+        ],
+        "operationId": "buyCosmetic",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Buy one item with the Points or Sparks its rule asks for. Free, level and trophy items are never bought. Safe to retry.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "key",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bought, or already owned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CosmeticBuyResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_ENOUGH_POINTS, NOT_ENOUGH_SPARKS or NOT_FOR_SALE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cosmetics/equip": {
+      "post": {
+        "tags": [
+          "store"
+        ],
+        "operationId": "equipCosmetic",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Put on, or take off, an owned frame, skin, theme or Map skin. Avatars are changed with PATCH /v1/me.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CosmeticEquipBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Equipped",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CosmeticEquipResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/cosmetics": {
+      "get": {
+        "tags": [
+          "store",
+          "desk"
+        ],
+        "operationId": "deskCosmetics",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The whole catalogue, hidden items too, filtered and paged. Role OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/CosmeticKind"
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/CosmeticUnlockRule"
+            },
+            "required": false,
+            "name": "rule",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "active",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskCosmeticPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "store",
+          "desk"
+        ],
+        "operationId": "saveCosmetic",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add or edit one item, including its unlock rule, price and artwork. Disable an item with active=false. Role OPS or ADMIN. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCosmeticBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskCosmeticItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "KIND_CHANGE_REFUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/cosmetics/artwork-ticket": {
+      "post": {
+        "tags": [
+          "store",
+          "desk"
+        ],
+        "operationId": "cosmeticArtworkTicket",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A short-lived signed upload for one artwork image on Cloudinary. 503 ARTWORK_UPLOADS_DISABLED when uploads are not set up. Role OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArtworkTicketBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtworkTicket"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ARTWORK_UPLOADS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/sparks/overview": {
+      "get": {
+        "tags": [
+          "store",
+          "desk"
+        ],
+        "operationId": "deskSparksOverview",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read-only Sparks totals: sold, spent, reversed, outstanding, and the items bought with Sparks. Role FINANCE or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Totals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SparksOverview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/sparks/ledger": {
+      "get": {
+        "tags": [
+          "store",
+          "desk"
+        ],
+        "operationId": "deskSparksLedger",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One learner's Sparks ledger by user id or email, for support. Read-only. Every lookup is audited. Role SUPPORT_AGENT, FINANCE or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "userId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "required": false,
+            "name": "email",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ledger",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SparksLedger"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such learner",
             "content": {
               "application/json": {
                 "schema": {

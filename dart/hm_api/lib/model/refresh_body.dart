@@ -19,20 +19,21 @@ class RefreshBody {
   String refreshToken;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is RefreshBody &&
-    other.refreshToken == refreshToken;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RefreshBody && other.refreshToken == refreshToken;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (refreshToken.hashCode);
+      // ignore: unnecessary_parenthesis
+      (refreshToken.hashCode);
 
   @override
   String toString() => 'RefreshBody[refreshToken=$refreshToken]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'refreshToken'] = this.refreshToken;
+    json[r'refreshToken'] = this.refreshToken;
     return json;
   }
 
@@ -49,9 +50,11 @@ class RefreshBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "RefreshBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "RefreshBody[$key]" is missing from JSON.');
         });
-        assert(json[r'refreshToken'] != null, 'Required key "RefreshBody[refreshToken]" has a null value in JSON.');
+        assert(json[r'refreshToken'] != null,
+            'Required key "RefreshBody[refreshToken]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class RefreshBody {
     return null;
   }
 
-  static List<RefreshBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<RefreshBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <RefreshBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class RefreshBody {
   }
 
   // maps a json object with a list of RefreshBody-objects as value to a dart map
-  static Map<String, List<RefreshBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<RefreshBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<RefreshBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RefreshBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = RefreshBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class RefreshBody {
     'refreshToken',
   };
 }
-

@@ -25,30 +25,31 @@ class QuestionDraftSource {
   StudioSourceKind kind;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is QuestionDraftSource &&
-    other.citation == citation &&
-    other.url == url &&
-    other.kind == kind;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is QuestionDraftSource &&
+          other.citation == citation &&
+          other.url == url &&
+          other.kind == kind;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (citation.hashCode) +
-    (url == null ? 0 : url!.hashCode) +
-    (kind.hashCode);
+      // ignore: unnecessary_parenthesis
+      (citation.hashCode) + (url == null ? 0 : url!.hashCode) + (kind.hashCode);
 
   @override
-  String toString() => 'QuestionDraftSource[citation=$citation, url=$url, kind=$kind]';
+  String toString() =>
+      'QuestionDraftSource[citation=$citation, url=$url, kind=$kind]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'citation'] = this.citation;
+    json[r'citation'] = this.citation;
     if (this.url != null) {
       json[r'url'] = this.url;
     } else {
       json[r'url'] = null;
     }
-      json[r'kind'] = this.kind;
+    json[r'kind'] = this.kind;
     return json;
   }
 
@@ -65,10 +66,13 @@ class QuestionDraftSource {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "QuestionDraftSource[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "QuestionDraftSource[$key]" is missing from JSON.');
         });
-        assert(json[r'citation'] != null, 'Required key "QuestionDraftSource[citation]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "QuestionDraftSource[kind]" has a null value in JSON.');
+        assert(json[r'citation'] != null,
+            'Required key "QuestionDraftSource[citation]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "QuestionDraftSource[kind]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,7 +85,10 @@ class QuestionDraftSource {
     return null;
   }
 
-  static List<QuestionDraftSource> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<QuestionDraftSource> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <QuestionDraftSource>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -109,13 +116,19 @@ class QuestionDraftSource {
   }
 
   // maps a json object with a list of QuestionDraftSource-objects as value to a dart map
-  static Map<String, List<QuestionDraftSource>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<QuestionDraftSource>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<QuestionDraftSource>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = QuestionDraftSource.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = QuestionDraftSource.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -127,4 +140,3 @@ class QuestionDraftSource {
     'kind',
   };
 }
-

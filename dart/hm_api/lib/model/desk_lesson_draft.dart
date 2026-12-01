@@ -28,29 +28,32 @@ class DeskLessonDraft {
   String model;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DeskLessonDraft &&
-    other.topicId == topicId &&
-    other.lessonId == lessonId &&
-    other.status == status &&
-    other.model == model;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeskLessonDraft &&
+          other.topicId == topicId &&
+          other.lessonId == lessonId &&
+          other.status == status &&
+          other.model == model;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (topicId.hashCode) +
-    (lessonId.hashCode) +
-    (status.hashCode) +
-    (model.hashCode);
+      // ignore: unnecessary_parenthesis
+      (topicId.hashCode) +
+      (lessonId.hashCode) +
+      (status.hashCode) +
+      (model.hashCode);
 
   @override
-  String toString() => 'DeskLessonDraft[topicId=$topicId, lessonId=$lessonId, status=$status, model=$model]';
+  String toString() =>
+      'DeskLessonDraft[topicId=$topicId, lessonId=$lessonId, status=$status, model=$model]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'topicId'] = this.topicId;
-      json[r'lessonId'] = this.lessonId;
-      json[r'status'] = this.status;
-      json[r'model'] = this.model;
+    json[r'topicId'] = this.topicId;
+    json[r'lessonId'] = this.lessonId;
+    json[r'status'] = this.status;
+    json[r'model'] = this.model;
     return json;
   }
 
@@ -67,12 +70,17 @@ class DeskLessonDraft {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DeskLessonDraft[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DeskLessonDraft[$key]" is missing from JSON.');
         });
-        assert(json[r'topicId'] != null, 'Required key "DeskLessonDraft[topicId]" has a null value in JSON.');
-        assert(json[r'lessonId'] != null, 'Required key "DeskLessonDraft[lessonId]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "DeskLessonDraft[status]" has a null value in JSON.');
-        assert(json[r'model'] != null, 'Required key "DeskLessonDraft[model]" has a null value in JSON.');
+        assert(json[r'topicId'] != null,
+            'Required key "DeskLessonDraft[topicId]" has a null value in JSON.');
+        assert(json[r'lessonId'] != null,
+            'Required key "DeskLessonDraft[lessonId]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "DeskLessonDraft[status]" has a null value in JSON.');
+        assert(json[r'model'] != null,
+            'Required key "DeskLessonDraft[model]" has a null value in JSON.');
         return true;
       }());
 
@@ -86,7 +94,10 @@ class DeskLessonDraft {
     return null;
   }
 
-  static List<DeskLessonDraft> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskLessonDraft> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskLessonDraft>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,13 +125,19 @@ class DeskLessonDraft {
   }
 
   // maps a json object with a list of DeskLessonDraft-objects as value to a dart map
-  static Map<String, List<DeskLessonDraft>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DeskLessonDraft>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DeskLessonDraft>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskLessonDraft.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DeskLessonDraft.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -134,7 +151,6 @@ class DeskLessonDraft {
     'model',
   };
 }
-
 
 class DeskLessonDraftStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -155,9 +171,13 @@ class DeskLessonDraftStatusEnum {
     draft,
   ];
 
-  static DeskLessonDraftStatusEnum? fromJson(dynamic value) => DeskLessonDraftStatusEnumTypeTransformer().decode(value);
+  static DeskLessonDraftStatusEnum? fromJson(dynamic value) =>
+      DeskLessonDraftStatusEnumTypeTransformer().decode(value);
 
-  static List<DeskLessonDraftStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskLessonDraftStatusEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskLessonDraftStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -174,7 +194,8 @@ class DeskLessonDraftStatusEnum {
 /// Transformation class that can [encode] an instance of [DeskLessonDraftStatusEnum] to String,
 /// and [decode] dynamic data back to [DeskLessonDraftStatusEnum].
 class DeskLessonDraftStatusEnumTypeTransformer {
-  factory DeskLessonDraftStatusEnumTypeTransformer() => _instance ??= const DeskLessonDraftStatusEnumTypeTransformer._();
+  factory DeskLessonDraftStatusEnumTypeTransformer() =>
+      _instance ??= const DeskLessonDraftStatusEnumTypeTransformer._();
 
   const DeskLessonDraftStatusEnumTypeTransformer._();
 
@@ -191,7 +212,8 @@ class DeskLessonDraftStatusEnumTypeTransformer {
   DeskLessonDraftStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'draft': return DeskLessonDraftStatusEnum.draft;
+        case r'draft':
+          return DeskLessonDraftStatusEnum.draft;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -204,5 +226,3 @@ class DeskLessonDraftStatusEnumTypeTransformer {
   /// Singleton [DeskLessonDraftStatusEnumTypeTransformer] instance.
   static DeskLessonDraftStatusEnumTypeTransformer? _instance;
 }
-
-

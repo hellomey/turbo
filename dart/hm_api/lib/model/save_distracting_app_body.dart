@@ -37,31 +37,34 @@ class SaveDistractingAppBody {
   bool? active;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SaveDistractingAppBody &&
-    other.packageName == packageName &&
-    other.name == name &&
-    other.category == category &&
-    other.defaultBlocked == defaultBlocked &&
-    other.active == active;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SaveDistractingAppBody &&
+          other.packageName == packageName &&
+          other.name == name &&
+          other.category == category &&
+          other.defaultBlocked == defaultBlocked &&
+          other.active == active;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (packageName.hashCode) +
-    (name.hashCode) +
-    (category.hashCode) +
-    (defaultBlocked.hashCode) +
-    (active == null ? 0 : active!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (packageName.hashCode) +
+      (name.hashCode) +
+      (category.hashCode) +
+      (defaultBlocked.hashCode) +
+      (active == null ? 0 : active!.hashCode);
 
   @override
-  String toString() => 'SaveDistractingAppBody[packageName=$packageName, name=$name, category=$category, defaultBlocked=$defaultBlocked, active=$active]';
+  String toString() =>
+      'SaveDistractingAppBody[packageName=$packageName, name=$name, category=$category, defaultBlocked=$defaultBlocked, active=$active]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'packageName'] = this.packageName;
-      json[r'name'] = this.name;
-      json[r'category'] = this.category;
-      json[r'defaultBlocked'] = this.defaultBlocked;
+    json[r'packageName'] = this.packageName;
+    json[r'name'] = this.name;
+    json[r'category'] = this.category;
+    json[r'defaultBlocked'] = this.defaultBlocked;
     if (this.active != null) {
       json[r'active'] = this.active;
     } else {
@@ -83,12 +86,17 @@ class SaveDistractingAppBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SaveDistractingAppBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SaveDistractingAppBody[$key]" is missing from JSON.');
         });
-        assert(json[r'packageName'] != null, 'Required key "SaveDistractingAppBody[packageName]" has a null value in JSON.');
-        assert(json[r'name'] != null, 'Required key "SaveDistractingAppBody[name]" has a null value in JSON.');
-        assert(json[r'category'] != null, 'Required key "SaveDistractingAppBody[category]" has a null value in JSON.');
-        assert(json[r'defaultBlocked'] != null, 'Required key "SaveDistractingAppBody[defaultBlocked]" has a null value in JSON.');
+        assert(json[r'packageName'] != null,
+            'Required key "SaveDistractingAppBody[packageName]" has a null value in JSON.');
+        assert(json[r'name'] != null,
+            'Required key "SaveDistractingAppBody[name]" has a null value in JSON.');
+        assert(json[r'category'] != null,
+            'Required key "SaveDistractingAppBody[category]" has a null value in JSON.');
+        assert(json[r'defaultBlocked'] != null,
+            'Required key "SaveDistractingAppBody[defaultBlocked]" has a null value in JSON.');
         return true;
       }());
 
@@ -103,7 +111,10 @@ class SaveDistractingAppBody {
     return null;
   }
 
-  static List<SaveDistractingAppBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SaveDistractingAppBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SaveDistractingAppBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -131,13 +142,19 @@ class SaveDistractingAppBody {
   }
 
   // maps a json object with a list of SaveDistractingAppBody-objects as value to a dart map
-  static Map<String, List<SaveDistractingAppBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SaveDistractingAppBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SaveDistractingAppBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SaveDistractingAppBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SaveDistractingAppBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -151,4 +168,3 @@ class SaveDistractingAppBody {
     'defaultBlocked',
   };
 }
-

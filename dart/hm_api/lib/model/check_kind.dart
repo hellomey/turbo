@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class CheckKind {
   /// Instantiate a new enum with the provided [value].
   const CheckKind._(this.value);
@@ -36,9 +35,13 @@ class CheckKind {
     gold,
   ];
 
-  static CheckKind? fromJson(dynamic value) => CheckKindTypeTransformer().decode(value);
+  static CheckKind? fromJson(dynamic value) =>
+      CheckKindTypeTransformer().decode(value);
 
-  static List<CheckKind> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<CheckKind> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <CheckKind>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -55,7 +58,8 @@ class CheckKind {
 /// Transformation class that can [encode] an instance of [CheckKind] to String,
 /// and [decode] dynamic data back to [CheckKind].
 class CheckKindTypeTransformer {
-  factory CheckKindTypeTransformer() => _instance ??= const CheckKindTypeTransformer._();
+  factory CheckKindTypeTransformer() =>
+      _instance ??= const CheckKindTypeTransformer._();
 
   const CheckKindTypeTransformer._();
 
@@ -72,10 +76,14 @@ class CheckKindTypeTransformer {
   CheckKind? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'lit': return CheckKind.lit;
-        case r'recall': return CheckKind.recall;
-        case r'relight': return CheckKind.relight;
-        case r'gold': return CheckKind.gold;
+        case r'lit':
+          return CheckKind.lit;
+        case r'recall':
+          return CheckKind.recall;
+        case r'relight':
+          return CheckKind.relight;
+        case r'gold':
+          return CheckKind.gold;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -88,4 +96,3 @@ class CheckKindTypeTransformer {
   /// Singleton [CheckKindTypeTransformer] instance.
   static CheckKindTypeTransformer? _instance;
 }
-

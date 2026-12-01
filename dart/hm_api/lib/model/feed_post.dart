@@ -73,72 +73,75 @@ class FeedPost {
   FeedPostRepostOf? repostOf;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is FeedPost &&
-    other.id == id &&
-    other.kind == kind &&
-    other.body == body &&
-    other.imageUrl == imageUrl &&
-    _deepEquality.equals(other.images, images) &&
-    other.trackCode == trackCode &&
-    other.author == author &&
-    other.likeCount == likeCount &&
-    other.reactions == reactions &&
-    other.myReaction == myReaction &&
-    other.impressions == impressions &&
-    other.commentCount == commentCount &&
-    other.repostCount == repostCount &&
-    other.likedByMe == likedByMe &&
-    other.savedByMe == savedByMe &&
-    other.repostedByMe == repostedByMe &&
-    other.isMine == isMine &&
-    other.createdAt == createdAt &&
-    other.repostOf == repostOf;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FeedPost &&
+          other.id == id &&
+          other.kind == kind &&
+          other.body == body &&
+          other.imageUrl == imageUrl &&
+          _deepEquality.equals(other.images, images) &&
+          other.trackCode == trackCode &&
+          other.author == author &&
+          other.likeCount == likeCount &&
+          other.reactions == reactions &&
+          other.myReaction == myReaction &&
+          other.impressions == impressions &&
+          other.commentCount == commentCount &&
+          other.repostCount == repostCount &&
+          other.likedByMe == likedByMe &&
+          other.savedByMe == savedByMe &&
+          other.repostedByMe == repostedByMe &&
+          other.isMine == isMine &&
+          other.createdAt == createdAt &&
+          other.repostOf == repostOf;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (kind.hashCode) +
-    (body.hashCode) +
-    (imageUrl == null ? 0 : imageUrl!.hashCode) +
-    (images.hashCode) +
-    (trackCode == null ? 0 : trackCode!.hashCode) +
-    (author.hashCode) +
-    (likeCount.hashCode) +
-    (reactions.hashCode) +
-    (myReaction == null ? 0 : myReaction!.hashCode) +
-    (impressions == null ? 0 : impressions!.hashCode) +
-    (commentCount.hashCode) +
-    (repostCount.hashCode) +
-    (likedByMe.hashCode) +
-    (savedByMe.hashCode) +
-    (repostedByMe.hashCode) +
-    (isMine.hashCode) +
-    (createdAt.hashCode) +
-    (repostOf.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (kind.hashCode) +
+      (body.hashCode) +
+      (imageUrl == null ? 0 : imageUrl!.hashCode) +
+      (images.hashCode) +
+      (trackCode == null ? 0 : trackCode!.hashCode) +
+      (author.hashCode) +
+      (likeCount.hashCode) +
+      (reactions.hashCode) +
+      (myReaction == null ? 0 : myReaction!.hashCode) +
+      (impressions == null ? 0 : impressions!.hashCode) +
+      (commentCount.hashCode) +
+      (repostCount.hashCode) +
+      (likedByMe.hashCode) +
+      (savedByMe.hashCode) +
+      (repostedByMe.hashCode) +
+      (isMine.hashCode) +
+      (createdAt.hashCode) +
+      (repostOf.hashCode);
 
   @override
-  String toString() => 'FeedPost[id=$id, kind=$kind, body=$body, imageUrl=$imageUrl, images=$images, trackCode=$trackCode, author=$author, likeCount=$likeCount, reactions=$reactions, myReaction=$myReaction, impressions=$impressions, commentCount=$commentCount, repostCount=$repostCount, likedByMe=$likedByMe, savedByMe=$savedByMe, repostedByMe=$repostedByMe, isMine=$isMine, createdAt=$createdAt, repostOf=$repostOf]';
+  String toString() =>
+      'FeedPost[id=$id, kind=$kind, body=$body, imageUrl=$imageUrl, images=$images, trackCode=$trackCode, author=$author, likeCount=$likeCount, reactions=$reactions, myReaction=$myReaction, impressions=$impressions, commentCount=$commentCount, repostCount=$repostCount, likedByMe=$likedByMe, savedByMe=$savedByMe, repostedByMe=$repostedByMe, isMine=$isMine, createdAt=$createdAt, repostOf=$repostOf]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'kind'] = this.kind;
-      json[r'body'] = this.body;
+    json[r'id'] = this.id;
+    json[r'kind'] = this.kind;
+    json[r'body'] = this.body;
     if (this.imageUrl != null) {
       json[r'imageUrl'] = this.imageUrl;
     } else {
       json[r'imageUrl'] = null;
     }
-      json[r'images'] = this.images;
+    json[r'images'] = this.images;
     if (this.trackCode != null) {
       json[r'trackCode'] = this.trackCode;
     } else {
       json[r'trackCode'] = null;
     }
-      json[r'author'] = this.author;
-      json[r'likeCount'] = this.likeCount;
-      json[r'reactions'] = this.reactions;
+    json[r'author'] = this.author;
+    json[r'likeCount'] = this.likeCount;
+    json[r'reactions'] = this.reactions;
     if (this.myReaction != null) {
       json[r'myReaction'] = this.myReaction;
     } else {
@@ -149,14 +152,14 @@ class FeedPost {
     } else {
       json[r'impressions'] = null;
     }
-      json[r'commentCount'] = this.commentCount;
-      json[r'repostCount'] = this.repostCount;
-      json[r'likedByMe'] = this.likedByMe;
-      json[r'savedByMe'] = this.savedByMe;
-      json[r'repostedByMe'] = this.repostedByMe;
-      json[r'isMine'] = this.isMine;
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
-      json[r'repostOf'] = this.repostOf;
+    json[r'commentCount'] = this.commentCount;
+    json[r'repostCount'] = this.repostCount;
+    json[r'likedByMe'] = this.likedByMe;
+    json[r'savedByMe'] = this.savedByMe;
+    json[r'repostedByMe'] = this.repostedByMe;
+    json[r'isMine'] = this.isMine;
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'repostOf'] = this.repostOf;
     return json;
   }
 
@@ -173,22 +176,37 @@ class FeedPost {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "FeedPost[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "FeedPost[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "FeedPost[id]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "FeedPost[kind]" has a null value in JSON.');
-        assert(json[r'body'] != null, 'Required key "FeedPost[body]" has a null value in JSON.');
-        assert(json[r'images'] != null, 'Required key "FeedPost[images]" has a null value in JSON.');
-        assert(json[r'author'] != null, 'Required key "FeedPost[author]" has a null value in JSON.');
-        assert(json[r'likeCount'] != null, 'Required key "FeedPost[likeCount]" has a null value in JSON.');
-        assert(json[r'reactions'] != null, 'Required key "FeedPost[reactions]" has a null value in JSON.');
-        assert(json[r'commentCount'] != null, 'Required key "FeedPost[commentCount]" has a null value in JSON.');
-        assert(json[r'repostCount'] != null, 'Required key "FeedPost[repostCount]" has a null value in JSON.');
-        assert(json[r'likedByMe'] != null, 'Required key "FeedPost[likedByMe]" has a null value in JSON.');
-        assert(json[r'savedByMe'] != null, 'Required key "FeedPost[savedByMe]" has a null value in JSON.');
-        assert(json[r'repostedByMe'] != null, 'Required key "FeedPost[repostedByMe]" has a null value in JSON.');
-        assert(json[r'isMine'] != null, 'Required key "FeedPost[isMine]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "FeedPost[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "FeedPost[id]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "FeedPost[kind]" has a null value in JSON.');
+        assert(json[r'body'] != null,
+            'Required key "FeedPost[body]" has a null value in JSON.');
+        assert(json[r'images'] != null,
+            'Required key "FeedPost[images]" has a null value in JSON.');
+        assert(json[r'author'] != null,
+            'Required key "FeedPost[author]" has a null value in JSON.');
+        assert(json[r'likeCount'] != null,
+            'Required key "FeedPost[likeCount]" has a null value in JSON.');
+        assert(json[r'reactions'] != null,
+            'Required key "FeedPost[reactions]" has a null value in JSON.');
+        assert(json[r'commentCount'] != null,
+            'Required key "FeedPost[commentCount]" has a null value in JSON.');
+        assert(json[r'repostCount'] != null,
+            'Required key "FeedPost[repostCount]" has a null value in JSON.');
+        assert(json[r'likedByMe'] != null,
+            'Required key "FeedPost[likedByMe]" has a null value in JSON.');
+        assert(json[r'savedByMe'] != null,
+            'Required key "FeedPost[savedByMe]" has a null value in JSON.');
+        assert(json[r'repostedByMe'] != null,
+            'Required key "FeedPost[repostedByMe]" has a null value in JSON.');
+        assert(json[r'isMine'] != null,
+            'Required key "FeedPost[isMine]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "FeedPost[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -217,7 +235,10 @@ class FeedPost {
     return null;
   }
 
-  static List<FeedPost> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<FeedPost> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <FeedPost>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -245,13 +266,19 @@ class FeedPost {
   }
 
   // maps a json object with a list of FeedPost-objects as value to a dart map
-  static Map<String, List<FeedPost>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<FeedPost>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<FeedPost>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = FeedPost.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = FeedPost.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -280,7 +307,6 @@ class FeedPost {
     'repostOf',
   };
 }
-
 
 class FeedPostKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -313,9 +339,13 @@ class FeedPostKindEnum {
     repost,
   ];
 
-  static FeedPostKindEnum? fromJson(dynamic value) => FeedPostKindEnumTypeTransformer().decode(value);
+  static FeedPostKindEnum? fromJson(dynamic value) =>
+      FeedPostKindEnumTypeTransformer().decode(value);
 
-  static List<FeedPostKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<FeedPostKindEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <FeedPostKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -332,7 +362,8 @@ class FeedPostKindEnum {
 /// Transformation class that can [encode] an instance of [FeedPostKindEnum] to String,
 /// and [decode] dynamic data back to [FeedPostKindEnum].
 class FeedPostKindEnumTypeTransformer {
-  factory FeedPostKindEnumTypeTransformer() => _instance ??= const FeedPostKindEnumTypeTransformer._();
+  factory FeedPostKindEnumTypeTransformer() =>
+      _instance ??= const FeedPostKindEnumTypeTransformer._();
 
   const FeedPostKindEnumTypeTransformer._();
 
@@ -349,13 +380,20 @@ class FeedPostKindEnumTypeTransformer {
   FeedPostKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'text': return FeedPostKindEnum.text;
-        case r'doubt': return FeedPostKindEnum.doubt;
-        case r'question': return FeedPostKindEnum.question;
-        case r'study_log': return FeedPostKindEnum.studyLog;
-        case r'milestone': return FeedPostKindEnum.milestone;
-        case r'mock_score': return FeedPostKindEnum.mockScore;
-        case r'repost': return FeedPostKindEnum.repost;
+        case r'text':
+          return FeedPostKindEnum.text;
+        case r'doubt':
+          return FeedPostKindEnum.doubt;
+        case r'question':
+          return FeedPostKindEnum.question;
+        case r'study_log':
+          return FeedPostKindEnum.studyLog;
+        case r'milestone':
+          return FeedPostKindEnum.milestone;
+        case r'mock_score':
+          return FeedPostKindEnum.mockScore;
+        case r'repost':
+          return FeedPostKindEnum.repost;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -368,5 +406,3 @@ class FeedPostKindEnumTypeTransformer {
   /// Singleton [FeedPostKindEnumTypeTransformer] instance.
   static FeedPostKindEnumTypeTransformer? _instance;
 }
-
-

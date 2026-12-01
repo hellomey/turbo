@@ -46,55 +46,58 @@ class PaperQuestion {
   String sourceTitle;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PaperQuestion &&
-    other.id == id &&
-    other.examCode == examCode &&
-    other.year == year &&
-    other.questionNo == questionNo &&
-    other.stem == stem &&
-    _deepEquality.equals(other.options, options) &&
-    other.correctOptionId == correctOptionId &&
-    _deepEquality.equals(other.imageUrls, imageUrls) &&
-    other.sourceUrl == sourceUrl &&
-    other.sourceTitle == sourceTitle;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PaperQuestion &&
+          other.id == id &&
+          other.examCode == examCode &&
+          other.year == year &&
+          other.questionNo == questionNo &&
+          other.stem == stem &&
+          _deepEquality.equals(other.options, options) &&
+          other.correctOptionId == correctOptionId &&
+          _deepEquality.equals(other.imageUrls, imageUrls) &&
+          other.sourceUrl == sourceUrl &&
+          other.sourceTitle == sourceTitle;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (examCode.hashCode) +
-    (year == null ? 0 : year!.hashCode) +
-    (questionNo.hashCode) +
-    (stem.hashCode) +
-    (options.hashCode) +
-    (correctOptionId == null ? 0 : correctOptionId!.hashCode) +
-    (imageUrls.hashCode) +
-    (sourceUrl.hashCode) +
-    (sourceTitle.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (examCode.hashCode) +
+      (year == null ? 0 : year!.hashCode) +
+      (questionNo.hashCode) +
+      (stem.hashCode) +
+      (options.hashCode) +
+      (correctOptionId == null ? 0 : correctOptionId!.hashCode) +
+      (imageUrls.hashCode) +
+      (sourceUrl.hashCode) +
+      (sourceTitle.hashCode);
 
   @override
-  String toString() => 'PaperQuestion[id=$id, examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, imageUrls=$imageUrls, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle]';
+  String toString() =>
+      'PaperQuestion[id=$id, examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, imageUrls=$imageUrls, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'examCode'] = this.examCode;
+    json[r'id'] = this.id;
+    json[r'examCode'] = this.examCode;
     if (this.year != null) {
       json[r'year'] = this.year;
     } else {
       json[r'year'] = null;
     }
-      json[r'questionNo'] = this.questionNo;
-      json[r'stem'] = this.stem;
-      json[r'options'] = this.options;
+    json[r'questionNo'] = this.questionNo;
+    json[r'stem'] = this.stem;
+    json[r'options'] = this.options;
     if (this.correctOptionId != null) {
       json[r'correctOptionId'] = this.correctOptionId;
     } else {
       json[r'correctOptionId'] = null;
     }
-      json[r'imageUrls'] = this.imageUrls;
-      json[r'sourceUrl'] = this.sourceUrl;
-      json[r'sourceTitle'] = this.sourceTitle;
+    json[r'imageUrls'] = this.imageUrls;
+    json[r'sourceUrl'] = this.sourceUrl;
+    json[r'sourceTitle'] = this.sourceTitle;
     return json;
   }
 
@@ -111,16 +114,25 @@ class PaperQuestion {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PaperQuestion[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PaperQuestion[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "PaperQuestion[id]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "PaperQuestion[examCode]" has a null value in JSON.');
-        assert(json[r'questionNo'] != null, 'Required key "PaperQuestion[questionNo]" has a null value in JSON.');
-        assert(json[r'stem'] != null, 'Required key "PaperQuestion[stem]" has a null value in JSON.');
-        assert(json[r'options'] != null, 'Required key "PaperQuestion[options]" has a null value in JSON.');
-        assert(json[r'imageUrls'] != null, 'Required key "PaperQuestion[imageUrls]" has a null value in JSON.');
-        assert(json[r'sourceUrl'] != null, 'Required key "PaperQuestion[sourceUrl]" has a null value in JSON.');
-        assert(json[r'sourceTitle'] != null, 'Required key "PaperQuestion[sourceTitle]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "PaperQuestion[id]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "PaperQuestion[examCode]" has a null value in JSON.');
+        assert(json[r'questionNo'] != null,
+            'Required key "PaperQuestion[questionNo]" has a null value in JSON.');
+        assert(json[r'stem'] != null,
+            'Required key "PaperQuestion[stem]" has a null value in JSON.');
+        assert(json[r'options'] != null,
+            'Required key "PaperQuestion[options]" has a null value in JSON.');
+        assert(json[r'imageUrls'] != null,
+            'Required key "PaperQuestion[imageUrls]" has a null value in JSON.');
+        assert(json[r'sourceUrl'] != null,
+            'Required key "PaperQuestion[sourceUrl]" has a null value in JSON.');
+        assert(json[r'sourceTitle'] != null,
+            'Required key "PaperQuestion[sourceTitle]" has a null value in JSON.');
         return true;
       }());
 
@@ -130,10 +142,13 @@ class PaperQuestion {
         year: mapValueOfType<int>(json, r'year'),
         questionNo: mapValueOfType<int>(json, r'questionNo')!,
         stem: mapValueOfType<String>(json, r'stem')!,
-        options: PaperQuestionIngestItemOptionsInner.listFromJson(json[r'options']),
+        options:
+            PaperQuestionIngestItemOptionsInner.listFromJson(json[r'options']),
         correctOptionId: mapValueOfType<String>(json, r'correctOptionId'),
         imageUrls: json[r'imageUrls'] is Iterable
-            ? (json[r'imageUrls'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'imageUrls'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
         sourceUrl: mapValueOfType<String>(json, r'sourceUrl')!,
         sourceTitle: mapValueOfType<String>(json, r'sourceTitle')!,
@@ -142,7 +157,10 @@ class PaperQuestion {
     return null;
   }
 
-  static List<PaperQuestion> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PaperQuestion> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PaperQuestion>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -170,13 +188,19 @@ class PaperQuestion {
   }
 
   // maps a json object with a list of PaperQuestion-objects as value to a dart map
-  static Map<String, List<PaperQuestion>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PaperQuestion>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PaperQuestion>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PaperQuestion.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PaperQuestion.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -196,4 +220,3 @@ class PaperQuestion {
     'sourceTitle',
   };
 }
-

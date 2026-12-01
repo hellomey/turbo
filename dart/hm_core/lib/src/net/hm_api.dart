@@ -70,9 +70,7 @@ class MeInfo {
     required this.roles,
     this.isGuest = false,
     this.nickname,
-    this.avatarId,
-    this.avatarSeed,
-    this.avatarStyle,
+    this.avatarKey,
     this.liteMode,
     this.hasProfile = false,
     this.deletionScheduledFor,
@@ -90,14 +88,8 @@ class MeInfo {
   final bool isGuest;
   final String? nickname;
 
-  /// Built-in avatar 1-12 saved on the account; null = initial.
-  final int? avatarId;
-
-  /// DiceBear seed drawn on the device; wins over [avatarId] when set.
-  final String? avatarSeed;
-
-  /// DiceBear colour set; null = default.
-  final String? avatarStyle;
+  /// Catalogue key of the avatar picture saved on the account (for example `f_braids_diya`); null shows the first letter.
+  final String? avatarKey;
   final bool calmMode;
   final bool hideFromLeaderboards;
 
@@ -116,9 +108,7 @@ class MeInfo {
     email: json['email'] as String?,
     isGuest: json['isGuest'] == true,
     nickname: json['nickname'] as String?,
-    avatarId: (json['avatarId'] as num?)?.toInt(),
-    avatarSeed: json['avatarSeed'] as String?,
-    avatarStyle: json['avatarStyle'] as String?,
+    avatarKey: json['avatarKey'] as String?,
     hideFromLeaderboards: json['hideFromLeaderboards'] == true,
     isMinor: json['isMinor'] == true,
     createdAt: DateTime.tryParse('${json['createdAt']}'),
@@ -1125,17 +1115,13 @@ class HmApi {
     bool? calmMode,
     bool? hideFromLeaderboards,
     String? nickname,
-    int? avatarId,
-    String? avatarSeed,
-    String? avatarStyle,
+    String? avatarKey,
     bool? liteMode,
     bool clearLiteMode = false,
   }) async {
     final json = await _write('PATCH', '/v1/me', {
       'nickname': ?nickname,
-      'avatarId': ?avatarId,
-      'avatarSeed': ?avatarSeed,
-      'avatarStyle': ?avatarStyle,
+      'avatarKey': ?avatarKey,
       'liteMode': ?liteMode,
       if (clearLiteMode) 'liteMode': null,
       'calmMode': ?calmMode,
@@ -2254,6 +2240,106 @@ class HmApi {
     'POST',
     '/v1/desk/ops/distracting-apps/remove',
     {'packageName': packageName},
+  );
+
+  /// `GET /v1/cosmetics`: the catalogue with what I own, what I have on, and my Points and Sparks.
+  Future<Map<String, dynamic>> cosmetics() async =>
+      _map(await _get('/v1/cosmetics'));
+
+  /// `POST /v1/cosmetics/{key}/buy`: buy one item with the Points or Sparks its rule asks for. Safe to retry.
+  Future<Map<String, dynamic>> buyCosmetic(String key) async => _map(
+    await _write('POST', '/v1/cosmetics/${Uri.encodeComponent(key)}/buy', {}),
+  );
+
+  /// `POST /v1/cosmetics/equip`: put on an owned frame, skin, theme or Map skin; a null [key] takes it off.
+  Future<Map<String, dynamic>> equipCosmetic(String kind, String? key) async =>
+      _map(
+        await _write('POST', '/v1/cosmetics/equip', {'kind': kind, 'key': key}),
+      );
+
+  /// `GET /v1/desk/cosmetics`: the whole catalogue for Desk, filtered and paged.
+  Future<Map<String, dynamic>> deskCosmetics({
+    String? kind,
+    String? rule,
+    bool? active,
+    String? q,
+    int page = 1,
+    int pageSize = 25,
+  }) async {
+    final query = <String, String>{
+      'page': '$page',
+      'pageSize': '$pageSize',
+      'kind': ?kind,
+      'rule': ?rule,
+      if (active != null) 'active': '$active',
+      if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
+    };
+    return _map(
+      await _get('/v1/desk/cosmetics?${Uri(queryParameters: query).query}'),
+    );
+  }
+
+  /// `POST /v1/desk/cosmetics`: add or edit one catalogue item (audited). [item] follows the contract's
+  /// `SaveCosmeticBody`.
+  Future<Map<String, dynamic>> saveCosmetic(Map<String, Object?> item) async =>
+      _map(await _write('POST', '/v1/desk/cosmetics', item));
+
+  /// `POST /v1/desk/cosmetics/artwork-ticket`: a short-lived signed Cloudinary upload for one item's artwork.
+  Future<Map<String, dynamic>> cosmeticArtworkTicket(String key) async => _map(
+    await _write('POST', '/v1/desk/cosmetics/artwork-ticket', {'key': key}),
+  );
+
+  /// Sends one artwork image straight to Cloudinary with the signed [ticket] from [cosmeticArtworkTicket], and returns
+  /// the https link to save on the item. The signing secret never reaches the app.
+  Future<String> uploadCosmeticArtwork(
+    Map<String, dynamic> ticket,
+    List<int> bytes,
+    String filename,
+  ) async {
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse('${ticket['uploadUrl']}'),
+    );
+    for (final e in ((ticket['fields'] as Map?) ?? const {}).entries) {
+      request.fields['${e.key}'] = '${e.value}';
+    }
+    request.files.add(
+      http.MultipartFile.fromBytes('file', bytes, filename: filename),
+    );
+    final http.Response response;
+    try {
+      response = await http.Response.fromStream(await request.send());
+    } on Object {
+      throw HmApiException.network();
+    }
+    if (response.statusCode != 200) {
+      throw const HmApiException(
+        'ARTWORK_UPLOAD_FAILED',
+        'The image did not upload. Use a JPEG, PNG or WebP under 1.5 MB and try again.',
+      );
+    }
+    final url = (jsonDecode(response.body) as Map)['secure_url'];
+    if (url is! String) {
+      throw const HmApiException(
+        'ARTWORK_UPLOAD_FAILED',
+        'The image did not upload. Try again.',
+      );
+    }
+    return url;
+  }
+
+  /// `GET /v1/desk/sparks/overview`: read-only Sparks totals.
+  Future<Map<String, dynamic>> deskSparksOverview() async =>
+      _map(await _get('/v1/desk/sparks/overview'));
+
+  /// `GET /v1/desk/sparks/ledger`: one learner's Sparks ledger by user id or email (audited, read-only).
+  Future<Map<String, dynamic>> deskSparksLedger({
+    String? userId,
+    String? email,
+  }) async => _map(
+    await _get(
+      '/v1/desk/sparks/ledger?${Uri(queryParameters: {'userId': ?userId, 'email': ?email}).query}',
+    ),
   );
 
   /// `GET /v1/desk/ops/flags`

@@ -25,26 +25,27 @@ class PostUploadTicket {
   DateTime expiresAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PostUploadTicket &&
-    other.uploadId == uploadId &&
-    other.uploadUrl == uploadUrl &&
-    other.expiresAt == expiresAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PostUploadTicket &&
+          other.uploadId == uploadId &&
+          other.uploadUrl == uploadUrl &&
+          other.expiresAt == expiresAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (uploadId.hashCode) +
-    (uploadUrl.hashCode) +
-    (expiresAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (uploadId.hashCode) + (uploadUrl.hashCode) + (expiresAt.hashCode);
 
   @override
-  String toString() => 'PostUploadTicket[uploadId=$uploadId, uploadUrl=$uploadUrl, expiresAt=$expiresAt]';
+  String toString() =>
+      'PostUploadTicket[uploadId=$uploadId, uploadUrl=$uploadUrl, expiresAt=$expiresAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'uploadId'] = this.uploadId;
-      json[r'uploadUrl'] = this.uploadUrl;
-      json[r'expiresAt'] = this.expiresAt.toUtc().toIso8601String();
+    json[r'uploadId'] = this.uploadId;
+    json[r'uploadUrl'] = this.uploadUrl;
+    json[r'expiresAt'] = this.expiresAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -61,11 +62,15 @@ class PostUploadTicket {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PostUploadTicket[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PostUploadTicket[$key]" is missing from JSON.');
         });
-        assert(json[r'uploadId'] != null, 'Required key "PostUploadTicket[uploadId]" has a null value in JSON.');
-        assert(json[r'uploadUrl'] != null, 'Required key "PostUploadTicket[uploadUrl]" has a null value in JSON.');
-        assert(json[r'expiresAt'] != null, 'Required key "PostUploadTicket[expiresAt]" has a null value in JSON.');
+        assert(json[r'uploadId'] != null,
+            'Required key "PostUploadTicket[uploadId]" has a null value in JSON.');
+        assert(json[r'uploadUrl'] != null,
+            'Required key "PostUploadTicket[uploadUrl]" has a null value in JSON.');
+        assert(json[r'expiresAt'] != null,
+            'Required key "PostUploadTicket[expiresAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +83,10 @@ class PostUploadTicket {
     return null;
   }
 
-  static List<PostUploadTicket> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PostUploadTicket> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PostUploadTicket>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +114,19 @@ class PostUploadTicket {
   }
 
   // maps a json object with a list of PostUploadTicket-objects as value to a dart map
-  static Map<String, List<PostUploadTicket>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PostUploadTicket>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PostUploadTicket>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PostUploadTicket.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PostUploadTicket.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,4 +139,3 @@ class PostUploadTicket {
     'expiresAt',
   };
 }
-

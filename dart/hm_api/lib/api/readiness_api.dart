@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
-
 class ReadinessApi {
-  ReadinessApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
+  ReadinessApi([ApiClient? apiClient])
+      : apiClient = apiClient ?? defaultApiClient;
 
   final ApiClient apiClient;
 
@@ -23,7 +23,9 @@ class ReadinessApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<Response> getMyReadinessWithHttpInfo(String examCode,) async {
+  Future<Response> getMyReadinessWithHttpInfo(
+    String examCode,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/readiness';
 
@@ -34,10 +36,9 @@ class ReadinessApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-      queryParams.addAll(_queryParams('', 'examCode', examCode));
+    queryParams.addAll(_queryParams('', 'examCode', examCode));
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -55,17 +56,24 @@ class ReadinessApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<ReadinessMeter?> getMyReadiness(String examCode,) async {
-    final response = await getMyReadinessWithHttpInfo(examCode,);
+  Future<ReadinessMeter?> getMyReadiness(
+    String examCode,
+  ) async {
+    final response = await getMyReadinessWithHttpInfo(
+      examCode,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReadinessMeter',) as ReadinessMeter;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'ReadinessMeter',
+      ) as ReadinessMeter;
     }
     return null;
   }
@@ -79,7 +87,10 @@ class ReadinessApi {
   /// * [String] examCode (required):
   ///
   /// * [int] days:
-  Future<Response> getMyReadinessTrendWithHttpInfo(String examCode, { int? days, }) async {
+  Future<Response> getMyReadinessTrendWithHttpInfo(
+    String examCode, {
+    int? days,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/readiness/trend';
 
@@ -90,13 +101,12 @@ class ReadinessApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-      queryParams.addAll(_queryParams('', 'examCode', examCode));
+    queryParams.addAll(_queryParams('', 'examCode', examCode));
     if (days != null) {
       queryParams.addAll(_queryParams('', 'days', days));
     }
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -116,17 +126,26 @@ class ReadinessApi {
   /// * [String] examCode (required):
   ///
   /// * [int] days:
-  Future<ReadinessTrend?> getMyReadinessTrend(String examCode, { int? days, }) async {
-    final response = await getMyReadinessTrendWithHttpInfo(examCode,  days: days, );
+  Future<ReadinessTrend?> getMyReadinessTrend(
+    String examCode, {
+    int? days,
+  }) async {
+    final response = await getMyReadinessTrendWithHttpInfo(
+      examCode,
+      days: days,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReadinessTrend',) as ReadinessTrend;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'ReadinessTrend',
+      ) as ReadinessTrend;
     }
     return null;
   }
@@ -135,10 +154,12 @@ class ReadinessApi {
   /// Parameters:
   ///
   /// * [String] reportId (required):
-  Future<Response> getSundayReportWithHttpInfo(String reportId,) async {
+  Future<Response> getSundayReportWithHttpInfo(
+    String reportId,
+  ) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/me/sunday-reports/{reportId}'
-      .replaceAll('{reportId}', reportId);
+    final path =
+        r'/v1/me/sunday-reports/{reportId}'.replaceAll('{reportId}', reportId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -148,7 +169,6 @@ class ReadinessApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -164,17 +184,24 @@ class ReadinessApi {
   /// Parameters:
   ///
   /// * [String] reportId (required):
-  Future<SundayReport?> getSundayReport(String reportId,) async {
-    final response = await getSundayReportWithHttpInfo(reportId,);
+  Future<SundayReport?> getSundayReport(
+    String reportId,
+  ) async {
+    final response = await getSundayReportWithHttpInfo(
+      reportId,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SundayReport',) as SundayReport;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'SundayReport',
+      ) as SundayReport;
     }
     return null;
   }
@@ -185,7 +212,10 @@ class ReadinessApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<Response> listMySundayReportsWithHttpInfo({ String? cursor, int? limit, }) async {
+  Future<Response> listMySundayReportsWithHttpInfo({
+    String? cursor,
+    int? limit,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/sunday-reports';
 
@@ -205,7 +235,6 @@ class ReadinessApi {
 
     const contentTypes = <String>[];
 
-
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -222,17 +251,26 @@ class ReadinessApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<SundayReportPage?> listMySundayReports({ String? cursor, int? limit, }) async {
-    final response = await listMySundayReportsWithHttpInfo( cursor: cursor, limit: limit, );
+  Future<SundayReportPage?> listMySundayReports({
+    String? cursor,
+    int? limit,
+  }) async {
+    final response = await listMySundayReportsWithHttpInfo(
+      cursor: cursor,
+      limit: limit,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SundayReportPage',) as SundayReportPage;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'SundayReportPage',
+      ) as SundayReportPage;
     }
     return null;
   }

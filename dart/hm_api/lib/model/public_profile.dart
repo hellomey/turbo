@@ -16,8 +16,7 @@ class PublicProfile {
     required this.id,
     required this.displayName,
     required this.avatarId,
-    this.avatarSeed,
-    this.avatarStyle,
+    this.avatarKey,
     required this.trackCode,
     required this.followers,
     required this.following,
@@ -33,9 +32,7 @@ class PublicProfile {
 
   int? avatarId;
 
-  String? avatarSeed;
-
-  String? avatarStyle;
+  String? avatarKey;
 
   String? trackCode;
 
@@ -52,69 +49,65 @@ class PublicProfile {
   List<FeedPost> recentPosts;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PublicProfile &&
-    other.id == id &&
-    other.displayName == displayName &&
-    other.avatarId == avatarId &&
-    other.avatarSeed == avatarSeed &&
-    other.avatarStyle == avatarStyle &&
-    other.trackCode == trackCode &&
-    other.followers == followers &&
-    other.following == following &&
-    other.posts == posts &&
-    other.followedByMe == followedByMe &&
-    other.isMe == isMe &&
-    _deepEquality.equals(other.recentPosts, recentPosts);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PublicProfile &&
+          other.id == id &&
+          other.displayName == displayName &&
+          other.avatarId == avatarId &&
+          other.avatarKey == avatarKey &&
+          other.trackCode == trackCode &&
+          other.followers == followers &&
+          other.following == following &&
+          other.posts == posts &&
+          other.followedByMe == followedByMe &&
+          other.isMe == isMe &&
+          _deepEquality.equals(other.recentPosts, recentPosts);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (displayName.hashCode) +
-    (avatarId == null ? 0 : avatarId!.hashCode) +
-    (avatarSeed == null ? 0 : avatarSeed!.hashCode) +
-    (avatarStyle == null ? 0 : avatarStyle!.hashCode) +
-    (trackCode == null ? 0 : trackCode!.hashCode) +
-    (followers.hashCode) +
-    (following.hashCode) +
-    (posts.hashCode) +
-    (followedByMe.hashCode) +
-    (isMe.hashCode) +
-    (recentPosts.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (displayName.hashCode) +
+      (avatarId == null ? 0 : avatarId!.hashCode) +
+      (avatarKey == null ? 0 : avatarKey!.hashCode) +
+      (trackCode == null ? 0 : trackCode!.hashCode) +
+      (followers.hashCode) +
+      (following.hashCode) +
+      (posts.hashCode) +
+      (followedByMe.hashCode) +
+      (isMe.hashCode) +
+      (recentPosts.hashCode);
 
   @override
-  String toString() => 'PublicProfile[id=$id, displayName=$displayName, avatarId=$avatarId, avatarSeed=$avatarSeed, avatarStyle=$avatarStyle, trackCode=$trackCode, followers=$followers, following=$following, posts=$posts, followedByMe=$followedByMe, isMe=$isMe, recentPosts=$recentPosts]';
+  String toString() =>
+      'PublicProfile[id=$id, displayName=$displayName, avatarId=$avatarId, avatarKey=$avatarKey, trackCode=$trackCode, followers=$followers, following=$following, posts=$posts, followedByMe=$followedByMe, isMe=$isMe, recentPosts=$recentPosts]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'displayName'] = this.displayName;
+    json[r'id'] = this.id;
+    json[r'displayName'] = this.displayName;
     if (this.avatarId != null) {
       json[r'avatarId'] = this.avatarId;
     } else {
       json[r'avatarId'] = null;
     }
-    if (this.avatarSeed != null) {
-      json[r'avatarSeed'] = this.avatarSeed;
+    if (this.avatarKey != null) {
+      json[r'avatarKey'] = this.avatarKey;
     } else {
-      json[r'avatarSeed'] = null;
-    }
-    if (this.avatarStyle != null) {
-      json[r'avatarStyle'] = this.avatarStyle;
-    } else {
-      json[r'avatarStyle'] = null;
+      json[r'avatarKey'] = null;
     }
     if (this.trackCode != null) {
       json[r'trackCode'] = this.trackCode;
     } else {
       json[r'trackCode'] = null;
     }
-      json[r'followers'] = this.followers;
-      json[r'following'] = this.following;
-      json[r'posts'] = this.posts;
-      json[r'followedByMe'] = this.followedByMe;
-      json[r'isMe'] = this.isMe;
-      json[r'recentPosts'] = this.recentPosts;
+    json[r'followers'] = this.followers;
+    json[r'following'] = this.following;
+    json[r'posts'] = this.posts;
+    json[r'followedByMe'] = this.followedByMe;
+    json[r'isMe'] = this.isMe;
+    json[r'recentPosts'] = this.recentPosts;
     return json;
   }
 
@@ -131,16 +124,25 @@ class PublicProfile {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PublicProfile[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PublicProfile[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "PublicProfile[id]" has a null value in JSON.');
-        assert(json[r'displayName'] != null, 'Required key "PublicProfile[displayName]" has a null value in JSON.');
-        assert(json[r'followers'] != null, 'Required key "PublicProfile[followers]" has a null value in JSON.');
-        assert(json[r'following'] != null, 'Required key "PublicProfile[following]" has a null value in JSON.');
-        assert(json[r'posts'] != null, 'Required key "PublicProfile[posts]" has a null value in JSON.');
-        assert(json[r'followedByMe'] != null, 'Required key "PublicProfile[followedByMe]" has a null value in JSON.');
-        assert(json[r'isMe'] != null, 'Required key "PublicProfile[isMe]" has a null value in JSON.');
-        assert(json[r'recentPosts'] != null, 'Required key "PublicProfile[recentPosts]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "PublicProfile[id]" has a null value in JSON.');
+        assert(json[r'displayName'] != null,
+            'Required key "PublicProfile[displayName]" has a null value in JSON.');
+        assert(json[r'followers'] != null,
+            'Required key "PublicProfile[followers]" has a null value in JSON.');
+        assert(json[r'following'] != null,
+            'Required key "PublicProfile[following]" has a null value in JSON.');
+        assert(json[r'posts'] != null,
+            'Required key "PublicProfile[posts]" has a null value in JSON.');
+        assert(json[r'followedByMe'] != null,
+            'Required key "PublicProfile[followedByMe]" has a null value in JSON.');
+        assert(json[r'isMe'] != null,
+            'Required key "PublicProfile[isMe]" has a null value in JSON.');
+        assert(json[r'recentPosts'] != null,
+            'Required key "PublicProfile[recentPosts]" has a null value in JSON.');
         return true;
       }());
 
@@ -148,8 +150,7 @@ class PublicProfile {
         id: mapValueOfType<String>(json, r'id')!,
         displayName: mapValueOfType<String>(json, r'displayName')!,
         avatarId: mapValueOfType<int>(json, r'avatarId'),
-        avatarSeed: mapValueOfType<String>(json, r'avatarSeed'),
-        avatarStyle: mapValueOfType<String>(json, r'avatarStyle'),
+        avatarKey: mapValueOfType<String>(json, r'avatarKey'),
         trackCode: mapValueOfType<String>(json, r'trackCode'),
         followers: mapValueOfType<int>(json, r'followers')!,
         following: mapValueOfType<int>(json, r'following')!,
@@ -162,7 +163,10 @@ class PublicProfile {
     return null;
   }
 
-  static List<PublicProfile> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PublicProfile> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PublicProfile>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -190,13 +194,19 @@ class PublicProfile {
   }
 
   // maps a json object with a list of PublicProfile-objects as value to a dart map
-  static Map<String, List<PublicProfile>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PublicProfile>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PublicProfile>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PublicProfile.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PublicProfile.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -216,4 +226,3 @@ class PublicProfile {
     'recentPosts',
   };
 }
-

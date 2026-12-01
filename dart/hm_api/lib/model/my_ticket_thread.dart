@@ -22,23 +22,24 @@ class MyTicketThread {
   List<TicketMessage> messages;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is MyTicketThread &&
-    other.ticket == ticket &&
-    _deepEquality.equals(other.messages, messages);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MyTicketThread &&
+          other.ticket == ticket &&
+          _deepEquality.equals(other.messages, messages);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (ticket.hashCode) +
-    (messages.hashCode);
+      // ignore: unnecessary_parenthesis
+      (ticket.hashCode) + (messages.hashCode);
 
   @override
   String toString() => 'MyTicketThread[ticket=$ticket, messages=$messages]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'ticket'] = this.ticket;
-      json[r'messages'] = this.messages;
+    json[r'ticket'] = this.ticket;
+    json[r'messages'] = this.messages;
     return json;
   }
 
@@ -55,10 +56,13 @@ class MyTicketThread {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "MyTicketThread[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "MyTicketThread[$key]" is missing from JSON.');
         });
-        assert(json[r'ticket'] != null, 'Required key "MyTicketThread[ticket]" has a null value in JSON.');
-        assert(json[r'messages'] != null, 'Required key "MyTicketThread[messages]" has a null value in JSON.');
+        assert(json[r'ticket'] != null,
+            'Required key "MyTicketThread[ticket]" has a null value in JSON.');
+        assert(json[r'messages'] != null,
+            'Required key "MyTicketThread[messages]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +74,10 @@ class MyTicketThread {
     return null;
   }
 
-  static List<MyTicketThread> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<MyTicketThread> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <MyTicketThread>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +105,19 @@ class MyTicketThread {
   }
 
   // maps a json object with a list of MyTicketThread-objects as value to a dart map
-  static Map<String, List<MyTicketThread>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<MyTicketThread>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<MyTicketThread>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MyTicketThread.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = MyTicketThread.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +129,3 @@ class MyTicketThread {
     'messages',
   };
 }
-

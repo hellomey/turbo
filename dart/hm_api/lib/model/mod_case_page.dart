@@ -25,26 +25,27 @@ class ModCasePage {
   List<String> guidelines;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ModCasePage &&
-    _deepEquality.equals(other.items, items) &&
-    other.total == total &&
-    _deepEquality.equals(other.guidelines, guidelines);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ModCasePage &&
+          _deepEquality.equals(other.items, items) &&
+          other.total == total &&
+          _deepEquality.equals(other.guidelines, guidelines);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (items.hashCode) +
-    (total.hashCode) +
-    (guidelines.hashCode);
+      // ignore: unnecessary_parenthesis
+      (items.hashCode) + (total.hashCode) + (guidelines.hashCode);
 
   @override
-  String toString() => 'ModCasePage[items=$items, total=$total, guidelines=$guidelines]';
+  String toString() =>
+      'ModCasePage[items=$items, total=$total, guidelines=$guidelines]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'items'] = this.items;
-      json[r'total'] = this.total;
-      json[r'guidelines'] = this.guidelines;
+    json[r'items'] = this.items;
+    json[r'total'] = this.total;
+    json[r'guidelines'] = this.guidelines;
     return json;
   }
 
@@ -61,11 +62,15 @@ class ModCasePage {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ModCasePage[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ModCasePage[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null, 'Required key "ModCasePage[items]" has a null value in JSON.');
-        assert(json[r'total'] != null, 'Required key "ModCasePage[total]" has a null value in JSON.');
-        assert(json[r'guidelines'] != null, 'Required key "ModCasePage[guidelines]" has a null value in JSON.');
+        assert(json[r'items'] != null,
+            'Required key "ModCasePage[items]" has a null value in JSON.');
+        assert(json[r'total'] != null,
+            'Required key "ModCasePage[total]" has a null value in JSON.');
+        assert(json[r'guidelines'] != null,
+            'Required key "ModCasePage[guidelines]" has a null value in JSON.');
         return true;
       }());
 
@@ -73,14 +78,19 @@ class ModCasePage {
         items: ModCase.listFromJson(json[r'items']),
         total: mapValueOfType<int>(json, r'total')!,
         guidelines: json[r'guidelines'] is Iterable
-            ? (json[r'guidelines'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'guidelines'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<ModCasePage> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ModCasePage> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ModCasePage>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -108,13 +118,19 @@ class ModCasePage {
   }
 
   // maps a json object with a list of ModCasePage-objects as value to a dart map
-  static Map<String, List<ModCasePage>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ModCasePage>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ModCasePage>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModCasePage.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ModCasePage.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -127,4 +143,3 @@ class ModCasePage {
     'guidelines',
   };
 }
-

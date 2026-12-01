@@ -40,53 +40,57 @@ class InstituteBatch {
   int learners;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is InstituteBatch &&
-    other.id == id &&
-    other.name == name &&
-    other.examCode == examCode &&
-    other.examDate == examDate &&
-    other.archived == archived &&
-    other.inviteCode == inviteCode &&
-    other.inviteExpiresAt == inviteExpiresAt &&
-    other.learners == learners;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InstituteBatch &&
+          other.id == id &&
+          other.name == name &&
+          other.examCode == examCode &&
+          other.examDate == examDate &&
+          other.archived == archived &&
+          other.inviteCode == inviteCode &&
+          other.inviteExpiresAt == inviteExpiresAt &&
+          other.learners == learners;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (name.hashCode) +
-    (examCode.hashCode) +
-    (examDate == null ? 0 : examDate!.hashCode) +
-    (archived.hashCode) +
-    (inviteCode == null ? 0 : inviteCode!.hashCode) +
-    (inviteExpiresAt == null ? 0 : inviteExpiresAt!.hashCode) +
-    (learners.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (name.hashCode) +
+      (examCode.hashCode) +
+      (examDate == null ? 0 : examDate!.hashCode) +
+      (archived.hashCode) +
+      (inviteCode == null ? 0 : inviteCode!.hashCode) +
+      (inviteExpiresAt == null ? 0 : inviteExpiresAt!.hashCode) +
+      (learners.hashCode);
 
   @override
-  String toString() => 'InstituteBatch[id=$id, name=$name, examCode=$examCode, examDate=$examDate, archived=$archived, inviteCode=$inviteCode, inviteExpiresAt=$inviteExpiresAt, learners=$learners]';
+  String toString() =>
+      'InstituteBatch[id=$id, name=$name, examCode=$examCode, examDate=$examDate, archived=$archived, inviteCode=$inviteCode, inviteExpiresAt=$inviteExpiresAt, learners=$learners]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'name'] = this.name;
-      json[r'examCode'] = this.examCode;
+    json[r'id'] = this.id;
+    json[r'name'] = this.name;
+    json[r'examCode'] = this.examCode;
     if (this.examDate != null) {
       json[r'examDate'] = _dateFormatter.format(this.examDate!.toUtc());
     } else {
       json[r'examDate'] = null;
     }
-      json[r'archived'] = this.archived;
+    json[r'archived'] = this.archived;
     if (this.inviteCode != null) {
       json[r'inviteCode'] = this.inviteCode;
     } else {
       json[r'inviteCode'] = null;
     }
     if (this.inviteExpiresAt != null) {
-      json[r'inviteExpiresAt'] = this.inviteExpiresAt!.toUtc().toIso8601String();
+      json[r'inviteExpiresAt'] =
+          this.inviteExpiresAt!.toUtc().toIso8601String();
     } else {
       json[r'inviteExpiresAt'] = null;
     }
-      json[r'learners'] = this.learners;
+    json[r'learners'] = this.learners;
     return json;
   }
 
@@ -103,13 +107,19 @@ class InstituteBatch {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "InstituteBatch[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "InstituteBatch[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "InstituteBatch[id]" has a null value in JSON.');
-        assert(json[r'name'] != null, 'Required key "InstituteBatch[name]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "InstituteBatch[examCode]" has a null value in JSON.');
-        assert(json[r'archived'] != null, 'Required key "InstituteBatch[archived]" has a null value in JSON.');
-        assert(json[r'learners'] != null, 'Required key "InstituteBatch[learners]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "InstituteBatch[id]" has a null value in JSON.');
+        assert(json[r'name'] != null,
+            'Required key "InstituteBatch[name]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "InstituteBatch[examCode]" has a null value in JSON.');
+        assert(json[r'archived'] != null,
+            'Required key "InstituteBatch[archived]" has a null value in JSON.');
+        assert(json[r'learners'] != null,
+            'Required key "InstituteBatch[learners]" has a null value in JSON.');
         return true;
       }());
 
@@ -127,7 +137,10 @@ class InstituteBatch {
     return null;
   }
 
-  static List<InstituteBatch> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<InstituteBatch> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <InstituteBatch>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -155,13 +168,19 @@ class InstituteBatch {
   }
 
   // maps a json object with a list of InstituteBatch-objects as value to a dart map
-  static Map<String, List<InstituteBatch>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<InstituteBatch>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<InstituteBatch>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InstituteBatch.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = InstituteBatch.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -179,4 +198,3 @@ class InstituteBatch {
     'learners',
   };
 }
-

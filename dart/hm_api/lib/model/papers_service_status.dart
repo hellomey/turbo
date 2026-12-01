@@ -25,25 +25,28 @@ class PapersServiceStatus {
   Object? service;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PapersServiceStatus &&
-    other.configured == configured &&
-    other.reachable == reachable &&
-    other.service == service;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PapersServiceStatus &&
+          other.configured == configured &&
+          other.reachable == reachable &&
+          other.service == service;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (configured.hashCode) +
-    (reachable.hashCode) +
-    (service == null ? 0 : service!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (configured.hashCode) +
+      (reachable.hashCode) +
+      (service == null ? 0 : service!.hashCode);
 
   @override
-  String toString() => 'PapersServiceStatus[configured=$configured, reachable=$reachable, service=$service]';
+  String toString() =>
+      'PapersServiceStatus[configured=$configured, reachable=$reachable, service=$service]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'configured'] = this.configured;
-      json[r'reachable'] = this.reachable;
+    json[r'configured'] = this.configured;
+    json[r'reachable'] = this.reachable;
     if (this.service != null) {
       json[r'service'] = this.service;
     } else {
@@ -65,10 +68,13 @@ class PapersServiceStatus {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PapersServiceStatus[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PapersServiceStatus[$key]" is missing from JSON.');
         });
-        assert(json[r'configured'] != null, 'Required key "PapersServiceStatus[configured]" has a null value in JSON.');
-        assert(json[r'reachable'] != null, 'Required key "PapersServiceStatus[reachable]" has a null value in JSON.');
+        assert(json[r'configured'] != null,
+            'Required key "PapersServiceStatus[configured]" has a null value in JSON.');
+        assert(json[r'reachable'] != null,
+            'Required key "PapersServiceStatus[reachable]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,7 +87,10 @@ class PapersServiceStatus {
     return null;
   }
 
-  static List<PapersServiceStatus> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PapersServiceStatus> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PapersServiceStatus>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -109,13 +118,19 @@ class PapersServiceStatus {
   }
 
   // maps a json object with a list of PapersServiceStatus-objects as value to a dart map
-  static Map<String, List<PapersServiceStatus>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PapersServiceStatus>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PapersServiceStatus>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PapersServiceStatus.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PapersServiceStatus.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -127,4 +142,3 @@ class PapersServiceStatus {
     'reachable',
   };
 }
-

@@ -16,8 +16,7 @@ class PostAuthor {
     required this.id,
     required this.displayName,
     required this.avatarId,
-    this.avatarSeed,
-    this.avatarStyle,
+    this.avatarKey,
   });
 
   String id;
@@ -26,48 +25,42 @@ class PostAuthor {
 
   int? avatarId;
 
-  String? avatarSeed;
-
-  String? avatarStyle;
+  String? avatarKey;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PostAuthor &&
-    other.id == id &&
-    other.displayName == displayName &&
-    other.avatarId == avatarId &&
-    other.avatarSeed == avatarSeed &&
-    other.avatarStyle == avatarStyle;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PostAuthor &&
+          other.id == id &&
+          other.displayName == displayName &&
+          other.avatarId == avatarId &&
+          other.avatarKey == avatarKey;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (displayName.hashCode) +
-    (avatarId == null ? 0 : avatarId!.hashCode) +
-    (avatarSeed == null ? 0 : avatarSeed!.hashCode) +
-    (avatarStyle == null ? 0 : avatarStyle!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (displayName.hashCode) +
+      (avatarId == null ? 0 : avatarId!.hashCode) +
+      (avatarKey == null ? 0 : avatarKey!.hashCode);
 
   @override
-  String toString() => 'PostAuthor[id=$id, displayName=$displayName, avatarId=$avatarId, avatarSeed=$avatarSeed, avatarStyle=$avatarStyle]';
+  String toString() =>
+      'PostAuthor[id=$id, displayName=$displayName, avatarId=$avatarId, avatarKey=$avatarKey]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'displayName'] = this.displayName;
+    json[r'id'] = this.id;
+    json[r'displayName'] = this.displayName;
     if (this.avatarId != null) {
       json[r'avatarId'] = this.avatarId;
     } else {
       json[r'avatarId'] = null;
     }
-    if (this.avatarSeed != null) {
-      json[r'avatarSeed'] = this.avatarSeed;
+    if (this.avatarKey != null) {
+      json[r'avatarKey'] = this.avatarKey;
     } else {
-      json[r'avatarSeed'] = null;
-    }
-    if (this.avatarStyle != null) {
-      json[r'avatarStyle'] = this.avatarStyle;
-    } else {
-      json[r'avatarStyle'] = null;
+      json[r'avatarKey'] = null;
     }
     return json;
   }
@@ -85,10 +78,13 @@ class PostAuthor {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PostAuthor[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PostAuthor[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "PostAuthor[id]" has a null value in JSON.');
-        assert(json[r'displayName'] != null, 'Required key "PostAuthor[displayName]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "PostAuthor[id]" has a null value in JSON.');
+        assert(json[r'displayName'] != null,
+            'Required key "PostAuthor[displayName]" has a null value in JSON.');
         return true;
       }());
 
@@ -96,14 +92,16 @@ class PostAuthor {
         id: mapValueOfType<String>(json, r'id')!,
         displayName: mapValueOfType<String>(json, r'displayName')!,
         avatarId: mapValueOfType<int>(json, r'avatarId'),
-        avatarSeed: mapValueOfType<String>(json, r'avatarSeed'),
-        avatarStyle: mapValueOfType<String>(json, r'avatarStyle'),
+        avatarKey: mapValueOfType<String>(json, r'avatarKey'),
       );
     }
     return null;
   }
 
-  static List<PostAuthor> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PostAuthor> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PostAuthor>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -131,13 +129,19 @@ class PostAuthor {
   }
 
   // maps a json object with a list of PostAuthor-objects as value to a dart map
-  static Map<String, List<PostAuthor>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PostAuthor>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PostAuthor>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PostAuthor.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PostAuthor.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -150,4 +154,3 @@ class PostAuthor {
     'avatarId',
   };
 }
-

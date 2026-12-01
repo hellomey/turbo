@@ -25,26 +25,27 @@ class MeBadges {
   int notifications;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is MeBadges &&
-    other.alerts == alerts &&
-    other.chats == chats &&
-    other.notifications == notifications;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MeBadges &&
+          other.alerts == alerts &&
+          other.chats == chats &&
+          other.notifications == notifications;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (alerts.hashCode) +
-    (chats.hashCode) +
-    (notifications.hashCode);
+      // ignore: unnecessary_parenthesis
+      (alerts.hashCode) + (chats.hashCode) + (notifications.hashCode);
 
   @override
-  String toString() => 'MeBadges[alerts=$alerts, chats=$chats, notifications=$notifications]';
+  String toString() =>
+      'MeBadges[alerts=$alerts, chats=$chats, notifications=$notifications]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'alerts'] = this.alerts;
-      json[r'chats'] = this.chats;
-      json[r'notifications'] = this.notifications;
+    json[r'alerts'] = this.alerts;
+    json[r'chats'] = this.chats;
+    json[r'notifications'] = this.notifications;
     return json;
   }
 
@@ -61,11 +62,15 @@ class MeBadges {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "MeBadges[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "MeBadges[$key]" is missing from JSON.');
         });
-        assert(json[r'alerts'] != null, 'Required key "MeBadges[alerts]" has a null value in JSON.');
-        assert(json[r'chats'] != null, 'Required key "MeBadges[chats]" has a null value in JSON.');
-        assert(json[r'notifications'] != null, 'Required key "MeBadges[notifications]" has a null value in JSON.');
+        assert(json[r'alerts'] != null,
+            'Required key "MeBadges[alerts]" has a null value in JSON.');
+        assert(json[r'chats'] != null,
+            'Required key "MeBadges[chats]" has a null value in JSON.');
+        assert(json[r'notifications'] != null,
+            'Required key "MeBadges[notifications]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +83,10 @@ class MeBadges {
     return null;
   }
 
-  static List<MeBadges> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<MeBadges> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <MeBadges>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +114,19 @@ class MeBadges {
   }
 
   // maps a json object with a list of MeBadges-objects as value to a dart map
-  static Map<String, List<MeBadges>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<MeBadges>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<MeBadges>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MeBadges.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = MeBadges.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,4 +139,3 @@ class MeBadges {
     'notifications',
   };
 }
-

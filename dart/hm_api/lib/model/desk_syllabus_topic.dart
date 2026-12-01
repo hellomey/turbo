@@ -37,38 +37,41 @@ class DeskSyllabusTopic {
   List<String> examCodes;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DeskSyllabusTopic &&
-    other.id == id &&
-    other.code == code &&
-    other.name == name &&
-    other.level == level &&
-    other.order == order &&
-    other.retired == retired &&
-    _deepEquality.equals(other.examCodes, examCodes);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeskSyllabusTopic &&
+          other.id == id &&
+          other.code == code &&
+          other.name == name &&
+          other.level == level &&
+          other.order == order &&
+          other.retired == retired &&
+          _deepEquality.equals(other.examCodes, examCodes);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (code.hashCode) +
-    (name.hashCode) +
-    (level.hashCode) +
-    (order.hashCode) +
-    (retired.hashCode) +
-    (examCodes.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (code.hashCode) +
+      (name.hashCode) +
+      (level.hashCode) +
+      (order.hashCode) +
+      (retired.hashCode) +
+      (examCodes.hashCode);
 
   @override
-  String toString() => 'DeskSyllabusTopic[id=$id, code=$code, name=$name, level=$level, order=$order, retired=$retired, examCodes=$examCodes]';
+  String toString() =>
+      'DeskSyllabusTopic[id=$id, code=$code, name=$name, level=$level, order=$order, retired=$retired, examCodes=$examCodes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'code'] = this.code;
-      json[r'name'] = this.name;
-      json[r'level'] = this.level;
-      json[r'order'] = this.order;
-      json[r'retired'] = this.retired;
-      json[r'examCodes'] = this.examCodes;
+    json[r'id'] = this.id;
+    json[r'code'] = this.code;
+    json[r'name'] = this.name;
+    json[r'level'] = this.level;
+    json[r'order'] = this.order;
+    json[r'retired'] = this.retired;
+    json[r'examCodes'] = this.examCodes;
     return json;
   }
 
@@ -85,15 +88,23 @@ class DeskSyllabusTopic {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DeskSyllabusTopic[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DeskSyllabusTopic[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "DeskSyllabusTopic[id]" has a null value in JSON.');
-        assert(json[r'code'] != null, 'Required key "DeskSyllabusTopic[code]" has a null value in JSON.');
-        assert(json[r'name'] != null, 'Required key "DeskSyllabusTopic[name]" has a null value in JSON.');
-        assert(json[r'level'] != null, 'Required key "DeskSyllabusTopic[level]" has a null value in JSON.');
-        assert(json[r'order'] != null, 'Required key "DeskSyllabusTopic[order]" has a null value in JSON.');
-        assert(json[r'retired'] != null, 'Required key "DeskSyllabusTopic[retired]" has a null value in JSON.');
-        assert(json[r'examCodes'] != null, 'Required key "DeskSyllabusTopic[examCodes]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "DeskSyllabusTopic[id]" has a null value in JSON.');
+        assert(json[r'code'] != null,
+            'Required key "DeskSyllabusTopic[code]" has a null value in JSON.');
+        assert(json[r'name'] != null,
+            'Required key "DeskSyllabusTopic[name]" has a null value in JSON.');
+        assert(json[r'level'] != null,
+            'Required key "DeskSyllabusTopic[level]" has a null value in JSON.');
+        assert(json[r'order'] != null,
+            'Required key "DeskSyllabusTopic[order]" has a null value in JSON.');
+        assert(json[r'retired'] != null,
+            'Required key "DeskSyllabusTopic[retired]" has a null value in JSON.');
+        assert(json[r'examCodes'] != null,
+            'Required key "DeskSyllabusTopic[examCodes]" has a null value in JSON.');
         return true;
       }());
 
@@ -105,14 +116,19 @@ class DeskSyllabusTopic {
         order: mapValueOfType<int>(json, r'order')!,
         retired: mapValueOfType<bool>(json, r'retired')!,
         examCodes: json[r'examCodes'] is Iterable
-            ? (json[r'examCodes'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'examCodes'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<DeskSyllabusTopic> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskSyllabusTopic> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskSyllabusTopic>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -140,13 +156,19 @@ class DeskSyllabusTopic {
   }
 
   // maps a json object with a list of DeskSyllabusTopic-objects as value to a dart map
-  static Map<String, List<DeskSyllabusTopic>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DeskSyllabusTopic>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DeskSyllabusTopic>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskSyllabusTopic.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DeskSyllabusTopic.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -163,4 +185,3 @@ class DeskSyllabusTopic {
     'examCodes',
   };
 }
-

@@ -34,35 +34,38 @@ class SavedReply {
   DateTime updatedAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SavedReply &&
-    other.id == id &&
-    other.title == title &&
-    other.category == category &&
-    other.body == body &&
-    other.usageCount == usageCount &&
-    other.updatedAt == updatedAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SavedReply &&
+          other.id == id &&
+          other.title == title &&
+          other.category == category &&
+          other.body == body &&
+          other.usageCount == usageCount &&
+          other.updatedAt == updatedAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (title.hashCode) +
-    (category.hashCode) +
-    (body.hashCode) +
-    (usageCount.hashCode) +
-    (updatedAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (title.hashCode) +
+      (category.hashCode) +
+      (body.hashCode) +
+      (usageCount.hashCode) +
+      (updatedAt.hashCode);
 
   @override
-  String toString() => 'SavedReply[id=$id, title=$title, category=$category, body=$body, usageCount=$usageCount, updatedAt=$updatedAt]';
+  String toString() =>
+      'SavedReply[id=$id, title=$title, category=$category, body=$body, usageCount=$usageCount, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'title'] = this.title;
-      json[r'category'] = this.category;
-      json[r'body'] = this.body;
-      json[r'usageCount'] = this.usageCount;
-      json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
+    json[r'id'] = this.id;
+    json[r'title'] = this.title;
+    json[r'category'] = this.category;
+    json[r'body'] = this.body;
+    json[r'usageCount'] = this.usageCount;
+    json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -79,14 +82,21 @@ class SavedReply {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SavedReply[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SavedReply[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "SavedReply[id]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "SavedReply[title]" has a null value in JSON.');
-        assert(json[r'category'] != null, 'Required key "SavedReply[category]" has a null value in JSON.');
-        assert(json[r'body'] != null, 'Required key "SavedReply[body]" has a null value in JSON.');
-        assert(json[r'usageCount'] != null, 'Required key "SavedReply[usageCount]" has a null value in JSON.');
-        assert(json[r'updatedAt'] != null, 'Required key "SavedReply[updatedAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "SavedReply[id]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "SavedReply[title]" has a null value in JSON.');
+        assert(json[r'category'] != null,
+            'Required key "SavedReply[category]" has a null value in JSON.');
+        assert(json[r'body'] != null,
+            'Required key "SavedReply[body]" has a null value in JSON.');
+        assert(json[r'usageCount'] != null,
+            'Required key "SavedReply[usageCount]" has a null value in JSON.');
+        assert(json[r'updatedAt'] != null,
+            'Required key "SavedReply[updatedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -102,7 +112,10 @@ class SavedReply {
     return null;
   }
 
-  static List<SavedReply> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SavedReply> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SavedReply>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -130,13 +143,19 @@ class SavedReply {
   }
 
   // maps a json object with a list of SavedReply-objects as value to a dart map
-  static Map<String, List<SavedReply>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SavedReply>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SavedReply>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SavedReply.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SavedReply.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -152,4 +171,3 @@ class SavedReply {
     'updatedAt',
   };
 }
-

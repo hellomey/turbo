@@ -19,20 +19,20 @@ class BadgesSeenBody {
   BadgesSeenBodyKindEnum kind;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is BadgesSeenBody &&
-    other.kind == kind;
+  bool operator ==(Object other) =>
+      identical(this, other) || other is BadgesSeenBody && other.kind == kind;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (kind.hashCode);
+      // ignore: unnecessary_parenthesis
+      (kind.hashCode);
 
   @override
   String toString() => 'BadgesSeenBody[kind=$kind]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'kind'] = this.kind;
+    json[r'kind'] = this.kind;
     return json;
   }
 
@@ -49,9 +49,11 @@ class BadgesSeenBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "BadgesSeenBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "BadgesSeenBody[$key]" is missing from JSON.');
         });
-        assert(json[r'kind'] != null, 'Required key "BadgesSeenBody[kind]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "BadgesSeenBody[kind]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +64,10 @@ class BadgesSeenBody {
     return null;
   }
 
-  static List<BadgesSeenBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<BadgesSeenBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <BadgesSeenBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +95,19 @@ class BadgesSeenBody {
   }
 
   // maps a json object with a list of BadgesSeenBody-objects as value to a dart map
-  static Map<String, List<BadgesSeenBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<BadgesSeenBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<BadgesSeenBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = BadgesSeenBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = BadgesSeenBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,7 +118,6 @@ class BadgesSeenBody {
     'kind',
   };
 }
-
 
 class BadgesSeenBodyKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -128,9 +138,13 @@ class BadgesSeenBodyKindEnum {
     alerts,
   ];
 
-  static BadgesSeenBodyKindEnum? fromJson(dynamic value) => BadgesSeenBodyKindEnumTypeTransformer().decode(value);
+  static BadgesSeenBodyKindEnum? fromJson(dynamic value) =>
+      BadgesSeenBodyKindEnumTypeTransformer().decode(value);
 
-  static List<BadgesSeenBodyKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<BadgesSeenBodyKindEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <BadgesSeenBodyKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -147,7 +161,8 @@ class BadgesSeenBodyKindEnum {
 /// Transformation class that can [encode] an instance of [BadgesSeenBodyKindEnum] to String,
 /// and [decode] dynamic data back to [BadgesSeenBodyKindEnum].
 class BadgesSeenBodyKindEnumTypeTransformer {
-  factory BadgesSeenBodyKindEnumTypeTransformer() => _instance ??= const BadgesSeenBodyKindEnumTypeTransformer._();
+  factory BadgesSeenBodyKindEnumTypeTransformer() =>
+      _instance ??= const BadgesSeenBodyKindEnumTypeTransformer._();
 
   const BadgesSeenBodyKindEnumTypeTransformer._();
 
@@ -164,7 +179,8 @@ class BadgesSeenBodyKindEnumTypeTransformer {
   BadgesSeenBodyKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'alerts': return BadgesSeenBodyKindEnum.alerts;
+        case r'alerts':
+          return BadgesSeenBodyKindEnum.alerts;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -177,5 +193,3 @@ class BadgesSeenBodyKindEnumTypeTransformer {
   /// Singleton [BadgesSeenBodyKindEnumTypeTransformer] instance.
   static BadgesSeenBodyKindEnumTypeTransformer? _instance;
 }
-
-

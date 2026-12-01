@@ -28,29 +28,32 @@ class ModSummary {
   int appealsOpen;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ModSummary &&
-    other.waiting == waiting &&
-    other.autoFlagged == autoFlagged &&
-    other.actionedToday == actionedToday &&
-    other.appealsOpen == appealsOpen;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ModSummary &&
+          other.waiting == waiting &&
+          other.autoFlagged == autoFlagged &&
+          other.actionedToday == actionedToday &&
+          other.appealsOpen == appealsOpen;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (waiting.hashCode) +
-    (autoFlagged.hashCode) +
-    (actionedToday.hashCode) +
-    (appealsOpen.hashCode);
+      // ignore: unnecessary_parenthesis
+      (waiting.hashCode) +
+      (autoFlagged.hashCode) +
+      (actionedToday.hashCode) +
+      (appealsOpen.hashCode);
 
   @override
-  String toString() => 'ModSummary[waiting=$waiting, autoFlagged=$autoFlagged, actionedToday=$actionedToday, appealsOpen=$appealsOpen]';
+  String toString() =>
+      'ModSummary[waiting=$waiting, autoFlagged=$autoFlagged, actionedToday=$actionedToday, appealsOpen=$appealsOpen]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'waiting'] = this.waiting;
-      json[r'autoFlagged'] = this.autoFlagged;
-      json[r'actionedToday'] = this.actionedToday;
-      json[r'appealsOpen'] = this.appealsOpen;
+    json[r'waiting'] = this.waiting;
+    json[r'autoFlagged'] = this.autoFlagged;
+    json[r'actionedToday'] = this.actionedToday;
+    json[r'appealsOpen'] = this.appealsOpen;
     return json;
   }
 
@@ -67,12 +70,17 @@ class ModSummary {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ModSummary[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ModSummary[$key]" is missing from JSON.');
         });
-        assert(json[r'waiting'] != null, 'Required key "ModSummary[waiting]" has a null value in JSON.');
-        assert(json[r'autoFlagged'] != null, 'Required key "ModSummary[autoFlagged]" has a null value in JSON.');
-        assert(json[r'actionedToday'] != null, 'Required key "ModSummary[actionedToday]" has a null value in JSON.');
-        assert(json[r'appealsOpen'] != null, 'Required key "ModSummary[appealsOpen]" has a null value in JSON.');
+        assert(json[r'waiting'] != null,
+            'Required key "ModSummary[waiting]" has a null value in JSON.');
+        assert(json[r'autoFlagged'] != null,
+            'Required key "ModSummary[autoFlagged]" has a null value in JSON.');
+        assert(json[r'actionedToday'] != null,
+            'Required key "ModSummary[actionedToday]" has a null value in JSON.');
+        assert(json[r'appealsOpen'] != null,
+            'Required key "ModSummary[appealsOpen]" has a null value in JSON.');
         return true;
       }());
 
@@ -86,7 +94,10 @@ class ModSummary {
     return null;
   }
 
-  static List<ModSummary> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ModSummary> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ModSummary>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,13 +125,19 @@ class ModSummary {
   }
 
   // maps a json object with a list of ModSummary-objects as value to a dart map
-  static Map<String, List<ModSummary>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ModSummary>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ModSummary>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModSummary.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ModSummary.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -134,4 +151,3 @@ class ModSummary {
     'appealsOpen',
   };
 }
-

@@ -22,23 +22,22 @@ class EligibilityReason {
   String text;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is EligibilityReason &&
-    other.code == code &&
-    other.text == text;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is EligibilityReason && other.code == code && other.text == text;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (code.hashCode) +
-    (text.hashCode);
+      // ignore: unnecessary_parenthesis
+      (code.hashCode) + (text.hashCode);
 
   @override
   String toString() => 'EligibilityReason[code=$code, text=$text]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'code'] = this.code;
-      json[r'text'] = this.text;
+    json[r'code'] = this.code;
+    json[r'text'] = this.text;
     return json;
   }
 
@@ -55,10 +54,13 @@ class EligibilityReason {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "EligibilityReason[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "EligibilityReason[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null, 'Required key "EligibilityReason[code]" has a null value in JSON.');
-        assert(json[r'text'] != null, 'Required key "EligibilityReason[text]" has a null value in JSON.');
+        assert(json[r'code'] != null,
+            'Required key "EligibilityReason[code]" has a null value in JSON.');
+        assert(json[r'text'] != null,
+            'Required key "EligibilityReason[text]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +72,10 @@ class EligibilityReason {
     return null;
   }
 
-  static List<EligibilityReason> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<EligibilityReason> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <EligibilityReason>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +103,19 @@ class EligibilityReason {
   }
 
   // maps a json object with a list of EligibilityReason-objects as value to a dart map
-  static Map<String, List<EligibilityReason>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<EligibilityReason>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<EligibilityReason>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = EligibilityReason.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = EligibilityReason.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,7 +127,6 @@ class EligibilityReason {
     'text',
   };
 }
-
 
 class EligibilityReasonCodeEnum {
   /// Instantiate a new enum with the provided [value].
@@ -131,13 +141,18 @@ class EligibilityReasonCodeEnum {
   String toJson() => value;
 
   static const AGE_OK = EligibilityReasonCodeEnum._(r'AGE_OK');
-  static const AGE_RELAXATION_APPLIED = EligibilityReasonCodeEnum._(r'AGE_RELAXATION_APPLIED');
+  static const AGE_RELAXATION_APPLIED =
+      EligibilityReasonCodeEnum._(r'AGE_RELAXATION_APPLIED');
   static const AGE_TOO_LOW = EligibilityReasonCodeEnum._(r'AGE_TOO_LOW');
   static const AGE_TOO_HIGH = EligibilityReasonCodeEnum._(r'AGE_TOO_HIGH');
-  static const QUALIFICATION_OK = EligibilityReasonCodeEnum._(r'QUALIFICATION_OK');
-  static const QUALIFICATION_TOO_LOW = EligibilityReasonCodeEnum._(r'QUALIFICATION_TOO_LOW');
-  static const DEGREE_SUBJECT_REQUIRED = EligibilityReasonCodeEnum._(r'DEGREE_SUBJECT_REQUIRED');
-  static const PSTM_PREFERENCE = EligibilityReasonCodeEnum._(r'PSTM_PREFERENCE');
+  static const QUALIFICATION_OK =
+      EligibilityReasonCodeEnum._(r'QUALIFICATION_OK');
+  static const QUALIFICATION_TOO_LOW =
+      EligibilityReasonCodeEnum._(r'QUALIFICATION_TOO_LOW');
+  static const DEGREE_SUBJECT_REQUIRED =
+      EligibilityReasonCodeEnum._(r'DEGREE_SUBJECT_REQUIRED');
+  static const PSTM_PREFERENCE =
+      EligibilityReasonCodeEnum._(r'PSTM_PREFERENCE');
 
   /// List of all possible values in this [enum][EligibilityReasonCodeEnum].
   static const values = <EligibilityReasonCodeEnum>[
@@ -151,9 +166,13 @@ class EligibilityReasonCodeEnum {
     PSTM_PREFERENCE,
   ];
 
-  static EligibilityReasonCodeEnum? fromJson(dynamic value) => EligibilityReasonCodeEnumTypeTransformer().decode(value);
+  static EligibilityReasonCodeEnum? fromJson(dynamic value) =>
+      EligibilityReasonCodeEnumTypeTransformer().decode(value);
 
-  static List<EligibilityReasonCodeEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<EligibilityReasonCodeEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <EligibilityReasonCodeEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -170,7 +189,8 @@ class EligibilityReasonCodeEnum {
 /// Transformation class that can [encode] an instance of [EligibilityReasonCodeEnum] to String,
 /// and [decode] dynamic data back to [EligibilityReasonCodeEnum].
 class EligibilityReasonCodeEnumTypeTransformer {
-  factory EligibilityReasonCodeEnumTypeTransformer() => _instance ??= const EligibilityReasonCodeEnumTypeTransformer._();
+  factory EligibilityReasonCodeEnumTypeTransformer() =>
+      _instance ??= const EligibilityReasonCodeEnumTypeTransformer._();
 
   const EligibilityReasonCodeEnumTypeTransformer._();
 
@@ -187,14 +207,22 @@ class EligibilityReasonCodeEnumTypeTransformer {
   EligibilityReasonCodeEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'AGE_OK': return EligibilityReasonCodeEnum.AGE_OK;
-        case r'AGE_RELAXATION_APPLIED': return EligibilityReasonCodeEnum.AGE_RELAXATION_APPLIED;
-        case r'AGE_TOO_LOW': return EligibilityReasonCodeEnum.AGE_TOO_LOW;
-        case r'AGE_TOO_HIGH': return EligibilityReasonCodeEnum.AGE_TOO_HIGH;
-        case r'QUALIFICATION_OK': return EligibilityReasonCodeEnum.QUALIFICATION_OK;
-        case r'QUALIFICATION_TOO_LOW': return EligibilityReasonCodeEnum.QUALIFICATION_TOO_LOW;
-        case r'DEGREE_SUBJECT_REQUIRED': return EligibilityReasonCodeEnum.DEGREE_SUBJECT_REQUIRED;
-        case r'PSTM_PREFERENCE': return EligibilityReasonCodeEnum.PSTM_PREFERENCE;
+        case r'AGE_OK':
+          return EligibilityReasonCodeEnum.AGE_OK;
+        case r'AGE_RELAXATION_APPLIED':
+          return EligibilityReasonCodeEnum.AGE_RELAXATION_APPLIED;
+        case r'AGE_TOO_LOW':
+          return EligibilityReasonCodeEnum.AGE_TOO_LOW;
+        case r'AGE_TOO_HIGH':
+          return EligibilityReasonCodeEnum.AGE_TOO_HIGH;
+        case r'QUALIFICATION_OK':
+          return EligibilityReasonCodeEnum.QUALIFICATION_OK;
+        case r'QUALIFICATION_TOO_LOW':
+          return EligibilityReasonCodeEnum.QUALIFICATION_TOO_LOW;
+        case r'DEGREE_SUBJECT_REQUIRED':
+          return EligibilityReasonCodeEnum.DEGREE_SUBJECT_REQUIRED;
+        case r'PSTM_PREFERENCE':
+          return EligibilityReasonCodeEnum.PSTM_PREFERENCE;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -207,5 +235,3 @@ class EligibilityReasonCodeEnumTypeTransformer {
   /// Singleton [EligibilityReasonCodeEnumTypeTransformer] instance.
   static EligibilityReasonCodeEnumTypeTransformer? _instance;
 }
-
-

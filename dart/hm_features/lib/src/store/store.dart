@@ -2,7 +2,10 @@
 library;
 
 export 'application/pro_progress.dart';
+export 'application/cosmetics_controller.dart';
 export 'application/store_controller.dart';
 export 'data/checkout.dart';
+export 'domain/cosmetic_models.dart';
 export 'domain/store_models.dart';
+export 'presentation/cosmetics_screen.dart';
 export 'presentation/store_screens.dart';

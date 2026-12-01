@@ -40,35 +40,38 @@ class TopicState {
   DateTime updatedAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is TopicState &&
-    other.topicId == topicId &&
-    other.ring == ring &&
-    other.litAt == litAt &&
-    other.goldAt == goldAt &&
-    other.lessonCompletedAt == lessonCompletedAt &&
-    other.nextDueAt == nextDueAt &&
-    other.nextCheck == nextCheck &&
-    other.updatedAt == updatedAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TopicState &&
+          other.topicId == topicId &&
+          other.ring == ring &&
+          other.litAt == litAt &&
+          other.goldAt == goldAt &&
+          other.lessonCompletedAt == lessonCompletedAt &&
+          other.nextDueAt == nextDueAt &&
+          other.nextCheck == nextCheck &&
+          other.updatedAt == updatedAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (topicId.hashCode) +
-    (ring.hashCode) +
-    (litAt == null ? 0 : litAt!.hashCode) +
-    (goldAt == null ? 0 : goldAt!.hashCode) +
-    (lessonCompletedAt == null ? 0 : lessonCompletedAt!.hashCode) +
-    (nextDueAt == null ? 0 : nextDueAt!.hashCode) +
-    (nextCheck.hashCode) +
-    (updatedAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (topicId.hashCode) +
+      (ring.hashCode) +
+      (litAt == null ? 0 : litAt!.hashCode) +
+      (goldAt == null ? 0 : goldAt!.hashCode) +
+      (lessonCompletedAt == null ? 0 : lessonCompletedAt!.hashCode) +
+      (nextDueAt == null ? 0 : nextDueAt!.hashCode) +
+      (nextCheck.hashCode) +
+      (updatedAt.hashCode);
 
   @override
-  String toString() => 'TopicState[topicId=$topicId, ring=$ring, litAt=$litAt, goldAt=$goldAt, lessonCompletedAt=$lessonCompletedAt, nextDueAt=$nextDueAt, nextCheck=$nextCheck, updatedAt=$updatedAt]';
+  String toString() =>
+      'TopicState[topicId=$topicId, ring=$ring, litAt=$litAt, goldAt=$goldAt, lessonCompletedAt=$lessonCompletedAt, nextDueAt=$nextDueAt, nextCheck=$nextCheck, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'topicId'] = this.topicId;
-      json[r'ring'] = this.ring;
+    json[r'topicId'] = this.topicId;
+    json[r'ring'] = this.ring;
     if (this.litAt != null) {
       json[r'litAt'] = this.litAt!.toUtc().toIso8601String();
     } else {
@@ -80,7 +83,8 @@ class TopicState {
       json[r'goldAt'] = null;
     }
     if (this.lessonCompletedAt != null) {
-      json[r'lessonCompletedAt'] = this.lessonCompletedAt!.toUtc().toIso8601String();
+      json[r'lessonCompletedAt'] =
+          this.lessonCompletedAt!.toUtc().toIso8601String();
     } else {
       json[r'lessonCompletedAt'] = null;
     }
@@ -89,8 +93,8 @@ class TopicState {
     } else {
       json[r'nextDueAt'] = null;
     }
-      json[r'nextCheck'] = this.nextCheck;
-      json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
+    json[r'nextCheck'] = this.nextCheck;
+    json[r'updatedAt'] = this.updatedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -107,12 +111,17 @@ class TopicState {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "TopicState[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "TopicState[$key]" is missing from JSON.');
         });
-        assert(json[r'topicId'] != null, 'Required key "TopicState[topicId]" has a null value in JSON.');
-        assert(json[r'ring'] != null, 'Required key "TopicState[ring]" has a null value in JSON.');
-        assert(json[r'nextCheck'] != null, 'Required key "TopicState[nextCheck]" has a null value in JSON.');
-        assert(json[r'updatedAt'] != null, 'Required key "TopicState[updatedAt]" has a null value in JSON.');
+        assert(json[r'topicId'] != null,
+            'Required key "TopicState[topicId]" has a null value in JSON.');
+        assert(json[r'ring'] != null,
+            'Required key "TopicState[ring]" has a null value in JSON.');
+        assert(json[r'nextCheck'] != null,
+            'Required key "TopicState[nextCheck]" has a null value in JSON.');
+        assert(json[r'updatedAt'] != null,
+            'Required key "TopicState[updatedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -130,7 +139,10 @@ class TopicState {
     return null;
   }
 
-  static List<TopicState> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<TopicState> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <TopicState>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -158,13 +170,19 @@ class TopicState {
   }
 
   // maps a json object with a list of TopicState-objects as value to a dart map
-  static Map<String, List<TopicState>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<TopicState>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<TopicState>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = TopicState.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = TopicState.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -182,7 +200,6 @@ class TopicState {
     'updatedAt',
   };
 }
-
 
 class TopicStateNextCheckEnum {
   /// Instantiate a new enum with the provided [value].
@@ -213,9 +230,13 @@ class TopicStateNextCheckEnum {
     none,
   ];
 
-  static TopicStateNextCheckEnum? fromJson(dynamic value) => TopicStateNextCheckEnumTypeTransformer().decode(value);
+  static TopicStateNextCheckEnum? fromJson(dynamic value) =>
+      TopicStateNextCheckEnumTypeTransformer().decode(value);
 
-  static List<TopicStateNextCheckEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<TopicStateNextCheckEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <TopicStateNextCheckEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -232,7 +253,8 @@ class TopicStateNextCheckEnum {
 /// Transformation class that can [encode] an instance of [TopicStateNextCheckEnum] to String,
 /// and [decode] dynamic data back to [TopicStateNextCheckEnum].
 class TopicStateNextCheckEnumTypeTransformer {
-  factory TopicStateNextCheckEnumTypeTransformer() => _instance ??= const TopicStateNextCheckEnumTypeTransformer._();
+  factory TopicStateNextCheckEnumTypeTransformer() =>
+      _instance ??= const TopicStateNextCheckEnumTypeTransformer._();
 
   const TopicStateNextCheckEnumTypeTransformer._();
 
@@ -249,12 +271,18 @@ class TopicStateNextCheckEnumTypeTransformer {
   TopicStateNextCheckEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'lesson': return TopicStateNextCheckEnum.lesson;
-        case r'lit': return TopicStateNextCheckEnum.lit;
-        case r'recall': return TopicStateNextCheckEnum.recall;
-        case r'relight': return TopicStateNextCheckEnum.relight;
-        case r'gold': return TopicStateNextCheckEnum.gold;
-        case r'none': return TopicStateNextCheckEnum.none;
+        case r'lesson':
+          return TopicStateNextCheckEnum.lesson;
+        case r'lit':
+          return TopicStateNextCheckEnum.lit;
+        case r'recall':
+          return TopicStateNextCheckEnum.recall;
+        case r'relight':
+          return TopicStateNextCheckEnum.relight;
+        case r'gold':
+          return TopicStateNextCheckEnum.gold;
+        case r'none':
+          return TopicStateNextCheckEnum.none;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -267,5 +295,3 @@ class TopicStateNextCheckEnumTypeTransformer {
   /// Singleton [TopicStateNextCheckEnumTypeTransformer] instance.
   static TopicStateNextCheckEnumTypeTransformer? _instance;
 }
-
-

@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
-
 class PracticeApi {
-  PracticeApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
+  PracticeApi([ApiClient? apiClient])
+      : apiClient = apiClient ?? defaultApiClient;
 
   final ApiClient apiClient;
 
@@ -27,10 +27,14 @@ class PracticeApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [PracticeAnswerBody] practiceAnswerBody:
-  Future<Response> answerPracticeQuestionWithHttpInfo(String sessionId, String idempotencyKey, { PracticeAnswerBody? practiceAnswerBody, }) async {
+  Future<Response> answerPracticeQuestionWithHttpInfo(
+    String sessionId,
+    String idempotencyKey, {
+    PracticeAnswerBody? practiceAnswerBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/practice/sessions/{sessionId}/answers'
-      .replaceAll('{sessionId}', sessionId);
+        .replaceAll('{sessionId}', sessionId);
 
     // ignore: prefer_final_locals
     Object? postBody = practiceAnswerBody;
@@ -42,7 +46,6 @@ class PracticeApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
-
 
     return apiClient.invokeAPI(
       path,
@@ -64,17 +67,28 @@ class PracticeApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [PracticeAnswerBody] practiceAnswerBody:
-  Future<PracticeAnswerResult?> answerPracticeQuestion(String sessionId, String idempotencyKey, { PracticeAnswerBody? practiceAnswerBody, }) async {
-    final response = await answerPracticeQuestionWithHttpInfo(sessionId, idempotencyKey,  practiceAnswerBody: practiceAnswerBody, );
+  Future<PracticeAnswerResult?> answerPracticeQuestion(
+    String sessionId,
+    String idempotencyKey, {
+    PracticeAnswerBody? practiceAnswerBody,
+  }) async {
+    final response = await answerPracticeQuestionWithHttpInfo(
+      sessionId,
+      idempotencyKey,
+      practiceAnswerBody: practiceAnswerBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PracticeAnswerResult',) as PracticeAnswerResult;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'PracticeAnswerResult',
+      ) as PracticeAnswerResult;
     }
     return null;
   }
@@ -94,7 +108,6 @@ class PracticeApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -116,9 +129,12 @@ class PracticeApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PracticeTrend',) as PracticeTrend;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'PracticeTrend',
+      ) as PracticeTrend;
     }
     return null;
   }
@@ -136,7 +152,6 @@ class PracticeApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -157,9 +172,12 @@ class PracticeApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PracticeUsage',) as PracticeUsage;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'PracticeUsage',
+      ) as PracticeUsage;
     }
     return null;
   }
@@ -168,7 +186,9 @@ class PracticeApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<Response> getPyqFacetsWithHttpInfo(String examCode,) async {
+  Future<Response> getPyqFacetsWithHttpInfo(
+    String examCode,
+  ) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/pyq/facets';
 
@@ -179,10 +199,9 @@ class PracticeApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-      queryParams.addAll(_queryParams('', 'examCode', examCode));
+    queryParams.addAll(_queryParams('', 'examCode', examCode));
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -198,17 +217,24 @@ class PracticeApi {
   /// Parameters:
   ///
   /// * [String] examCode (required):
-  Future<PyqFacets?> getPyqFacets(String examCode,) async {
-    final response = await getPyqFacetsWithHttpInfo(examCode,);
+  Future<PyqFacets?> getPyqFacets(
+    String examCode,
+  ) async {
+    final response = await getPyqFacetsWithHttpInfo(
+      examCode,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PyqFacets',) as PyqFacets;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'PyqFacets',
+      ) as PyqFacets;
     }
     return null;
   }
@@ -228,7 +254,6 @@ class PracticeApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -250,9 +275,12 @@ class PracticeApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ConceptDrillList',) as ConceptDrillList;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'ConceptDrillList',
+      ) as ConceptDrillList;
     }
     return null;
   }
@@ -266,7 +294,10 @@ class PracticeApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<Response> listMyMistakesWithHttpInfo({ String? cursor, int? limit, }) async {
+  Future<Response> listMyMistakesWithHttpInfo({
+    String? cursor,
+    int? limit,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/mistakes';
 
@@ -286,7 +317,6 @@ class PracticeApi {
 
     const contentTypes = <String>[];
 
-
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -305,17 +335,26 @@ class PracticeApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<MistakePage?> listMyMistakes({ String? cursor, int? limit, }) async {
-    final response = await listMyMistakesWithHttpInfo( cursor: cursor, limit: limit, );
+  Future<MistakePage?> listMyMistakes({
+    String? cursor,
+    int? limit,
+  }) async {
+    final response = await listMyMistakesWithHttpInfo(
+      cursor: cursor,
+      limit: limit,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MistakePage',) as MistakePage;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'MistakePage',
+      ) as MistakePage;
     }
     return null;
   }
@@ -339,7 +378,15 @@ class PracticeApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<Response> searchPyqsWithHttpInfo(String examCode, { int? year, String? subjectCode, String? topicId, int? difficulty, String? cursor, int? limit, }) async {
+  Future<Response> searchPyqsWithHttpInfo(
+    String examCode, {
+    int? year,
+    String? subjectCode,
+    String? topicId,
+    int? difficulty,
+    String? cursor,
+    int? limit,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/pyq';
 
@@ -350,7 +397,7 @@ class PracticeApi {
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
 
-      queryParams.addAll(_queryParams('', 'examCode', examCode));
+    queryParams.addAll(_queryParams('', 'examCode', examCode));
     if (year != null) {
       queryParams.addAll(_queryParams('', 'year', year));
     }
@@ -372,7 +419,6 @@ class PracticeApi {
 
     const contentTypes = <String>[];
 
-
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -401,17 +447,36 @@ class PracticeApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<PyqPage?> searchPyqs(String examCode, { int? year, String? subjectCode, String? topicId, int? difficulty, String? cursor, int? limit, }) async {
-    final response = await searchPyqsWithHttpInfo(examCode,  year: year, subjectCode: subjectCode, topicId: topicId, difficulty: difficulty, cursor: cursor, limit: limit, );
+  Future<PyqPage?> searchPyqs(
+    String examCode, {
+    int? year,
+    String? subjectCode,
+    String? topicId,
+    int? difficulty,
+    String? cursor,
+    int? limit,
+  }) async {
+    final response = await searchPyqsWithHttpInfo(
+      examCode,
+      year: year,
+      subjectCode: subjectCode,
+      topicId: topicId,
+      difficulty: difficulty,
+      cursor: cursor,
+      limit: limit,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PyqPage',) as PyqPage;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'PyqPage',
+      ) as PyqPage;
     }
     return null;
   }
@@ -425,7 +490,10 @@ class PracticeApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StartPracticeBody] startPracticeBody:
-  Future<Response> startPracticeSessionWithHttpInfo(String idempotencyKey, { StartPracticeBody? startPracticeBody, }) async {
+  Future<Response> startPracticeSessionWithHttpInfo(
+    String idempotencyKey, {
+    StartPracticeBody? startPracticeBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/practice/sessions';
 
@@ -439,7 +507,6 @@ class PracticeApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
-
 
     return apiClient.invokeAPI(
       path,
@@ -459,17 +526,26 @@ class PracticeApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StartPracticeBody] startPracticeBody:
-  Future<PracticeSession?> startPracticeSession(String idempotencyKey, { StartPracticeBody? startPracticeBody, }) async {
-    final response = await startPracticeSessionWithHttpInfo(idempotencyKey,  startPracticeBody: startPracticeBody, );
+  Future<PracticeSession?> startPracticeSession(
+    String idempotencyKey, {
+    StartPracticeBody? startPracticeBody,
+  }) async {
+    final response = await startPracticeSessionWithHttpInfo(
+      idempotencyKey,
+      startPracticeBody: startPracticeBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PracticeSession',) as PracticeSession;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'PracticeSession',
+      ) as PracticeSession;
     }
     return null;
   }

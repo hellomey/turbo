@@ -61,32 +61,35 @@ class ExpoQuestionInput {
   bool active;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ExpoQuestionInput &&
-    other.id == id &&
-    other.setName == setName &&
-    other.stem == stem &&
-    other.imageUrl == imageUrl &&
-    other.imageAlt == imageAlt &&
-    _deepEquality.equals(other.options, options) &&
-    other.correctOptionId == correctOptionId &&
-    other.explanation == explanation &&
-    other.active == active;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExpoQuestionInput &&
+          other.id == id &&
+          other.setName == setName &&
+          other.stem == stem &&
+          other.imageUrl == imageUrl &&
+          other.imageAlt == imageAlt &&
+          _deepEquality.equals(other.options, options) &&
+          other.correctOptionId == correctOptionId &&
+          other.explanation == explanation &&
+          other.active == active;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id == null ? 0 : id!.hashCode) +
-    (setName.hashCode) +
-    (stem.hashCode) +
-    (imageUrl == null ? 0 : imageUrl!.hashCode) +
-    (imageAlt == null ? 0 : imageAlt!.hashCode) +
-    (options.hashCode) +
-    (correctOptionId.hashCode) +
-    (explanation.hashCode) +
-    (active.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id == null ? 0 : id!.hashCode) +
+      (setName.hashCode) +
+      (stem.hashCode) +
+      (imageUrl == null ? 0 : imageUrl!.hashCode) +
+      (imageAlt == null ? 0 : imageAlt!.hashCode) +
+      (options.hashCode) +
+      (correctOptionId.hashCode) +
+      (explanation.hashCode) +
+      (active.hashCode);
 
   @override
-  String toString() => 'ExpoQuestionInput[id=$id, setName=$setName, stem=$stem, imageUrl=$imageUrl, imageAlt=$imageAlt, options=$options, correctOptionId=$correctOptionId, explanation=$explanation, active=$active]';
+  String toString() =>
+      'ExpoQuestionInput[id=$id, setName=$setName, stem=$stem, imageUrl=$imageUrl, imageAlt=$imageAlt, options=$options, correctOptionId=$correctOptionId, explanation=$explanation, active=$active]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -95,8 +98,8 @@ class ExpoQuestionInput {
     } else {
       json[r'id'] = null;
     }
-      json[r'setName'] = this.setName;
-      json[r'stem'] = this.stem;
+    json[r'setName'] = this.setName;
+    json[r'stem'] = this.stem;
     if (this.imageUrl != null) {
       json[r'imageUrl'] = this.imageUrl;
     } else {
@@ -107,10 +110,10 @@ class ExpoQuestionInput {
     } else {
       json[r'imageAlt'] = null;
     }
-      json[r'options'] = this.options;
-      json[r'correctOptionId'] = this.correctOptionId;
-      json[r'explanation'] = this.explanation;
-      json[r'active'] = this.active;
+    json[r'options'] = this.options;
+    json[r'correctOptionId'] = this.correctOptionId;
+    json[r'explanation'] = this.explanation;
+    json[r'active'] = this.active;
     return json;
   }
 
@@ -127,14 +130,21 @@ class ExpoQuestionInput {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ExpoQuestionInput[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ExpoQuestionInput[$key]" is missing from JSON.');
         });
-        assert(json[r'setName'] != null, 'Required key "ExpoQuestionInput[setName]" has a null value in JSON.');
-        assert(json[r'stem'] != null, 'Required key "ExpoQuestionInput[stem]" has a null value in JSON.');
-        assert(json[r'options'] != null, 'Required key "ExpoQuestionInput[options]" has a null value in JSON.');
-        assert(json[r'correctOptionId'] != null, 'Required key "ExpoQuestionInput[correctOptionId]" has a null value in JSON.');
-        assert(json[r'explanation'] != null, 'Required key "ExpoQuestionInput[explanation]" has a null value in JSON.');
-        assert(json[r'active'] != null, 'Required key "ExpoQuestionInput[active]" has a null value in JSON.');
+        assert(json[r'setName'] != null,
+            'Required key "ExpoQuestionInput[setName]" has a null value in JSON.');
+        assert(json[r'stem'] != null,
+            'Required key "ExpoQuestionInput[stem]" has a null value in JSON.');
+        assert(json[r'options'] != null,
+            'Required key "ExpoQuestionInput[options]" has a null value in JSON.');
+        assert(json[r'correctOptionId'] != null,
+            'Required key "ExpoQuestionInput[correctOptionId]" has a null value in JSON.');
+        assert(json[r'explanation'] != null,
+            'Required key "ExpoQuestionInput[explanation]" has a null value in JSON.');
+        assert(json[r'active'] != null,
+            'Required key "ExpoQuestionInput[active]" has a null value in JSON.');
         return true;
       }());
 
@@ -153,7 +163,10 @@ class ExpoQuestionInput {
     return null;
   }
 
-  static List<ExpoQuestionInput> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExpoQuestionInput> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExpoQuestionInput>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -181,13 +194,19 @@ class ExpoQuestionInput {
   }
 
   // maps a json object with a list of ExpoQuestionInput-objects as value to a dart map
-  static Map<String, List<ExpoQuestionInput>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ExpoQuestionInput>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ExpoQuestionInput>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExpoQuestionInput.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ExpoQuestionInput.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -203,4 +222,3 @@ class ExpoQuestionInput {
     'active',
   };
 }
-

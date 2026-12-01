@@ -19,20 +19,21 @@ class PaperStatusBody {
   PaperStatusBodyStatusEnum status;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PaperStatusBody &&
-    other.status == status;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PaperStatusBody && other.status == status;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (status.hashCode);
+      // ignore: unnecessary_parenthesis
+      (status.hashCode);
 
   @override
   String toString() => 'PaperStatusBody[status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'status'] = this.status;
+    json[r'status'] = this.status;
     return json;
   }
 
@@ -49,9 +50,11 @@ class PaperStatusBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PaperStatusBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PaperStatusBody[$key]" is missing from JSON.');
         });
-        assert(json[r'status'] != null, 'Required key "PaperStatusBody[status]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "PaperStatusBody[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class PaperStatusBody {
     return null;
   }
 
-  static List<PaperStatusBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PaperStatusBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PaperStatusBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class PaperStatusBody {
   }
 
   // maps a json object with a list of PaperStatusBody-objects as value to a dart map
-  static Map<String, List<PaperStatusBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PaperStatusBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PaperStatusBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PaperStatusBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PaperStatusBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,7 +119,6 @@ class PaperStatusBody {
     'status',
   };
 }
-
 
 class PaperStatusBodyStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -130,9 +141,13 @@ class PaperStatusBodyStatusEnum {
     published,
   ];
 
-  static PaperStatusBodyStatusEnum? fromJson(dynamic value) => PaperStatusBodyStatusEnumTypeTransformer().decode(value);
+  static PaperStatusBodyStatusEnum? fromJson(dynamic value) =>
+      PaperStatusBodyStatusEnumTypeTransformer().decode(value);
 
-  static List<PaperStatusBodyStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PaperStatusBodyStatusEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PaperStatusBodyStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -149,7 +164,8 @@ class PaperStatusBodyStatusEnum {
 /// Transformation class that can [encode] an instance of [PaperStatusBodyStatusEnum] to String,
 /// and [decode] dynamic data back to [PaperStatusBodyStatusEnum].
 class PaperStatusBodyStatusEnumTypeTransformer {
-  factory PaperStatusBodyStatusEnumTypeTransformer() => _instance ??= const PaperStatusBodyStatusEnumTypeTransformer._();
+  factory PaperStatusBodyStatusEnumTypeTransformer() =>
+      _instance ??= const PaperStatusBodyStatusEnumTypeTransformer._();
 
   const PaperStatusBodyStatusEnumTypeTransformer._();
 
@@ -166,8 +182,10 @@ class PaperStatusBodyStatusEnumTypeTransformer {
   PaperStatusBodyStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'hidden': return PaperStatusBodyStatusEnum.hidden;
-        case r'published': return PaperStatusBodyStatusEnum.published;
+        case r'hidden':
+          return PaperStatusBodyStatusEnum.hidden;
+        case r'published':
+          return PaperStatusBodyStatusEnum.published;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -180,5 +198,3 @@ class PaperStatusBodyStatusEnumTypeTransformer {
   /// Singleton [PaperStatusBodyStatusEnumTypeTransformer] instance.
   static PaperStatusBodyStatusEnumTypeTransformer? _instance;
 }
-
-

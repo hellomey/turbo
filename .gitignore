@@ -73,3 +73,6 @@ devtools_options.yaml
 # Full-size design screenshots stay local; compressed .webp copies are committed beside them.
 design/ui/desk/*.png
 design/ui/mobile/*.png
+
+# Founder source artwork (large PNGs); only optimised WebP under dart/hm_design/assets is committed
+/public/

@@ -70,67 +70,70 @@ class MockReport {
   MockAnalysis? analysis;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is MockReport &&
-    other.attemptId == attemptId &&
-    other.mockId == mockId &&
-    other.examCode == examCode &&
-    other.submittedAt == submittedAt &&
-    other.score == score &&
-    other.maxScore == maxScore &&
-    other.scoreDisplay == scoreDisplay &&
-    other.markingSchemeVersion == markingSchemeVersion &&
-    other.correct == correct &&
-    other.wrong == wrong &&
-    other.unanswered == unanswered &&
-    _deepEquality.equals(other.sections, sections) &&
-    _deepEquality.equals(other.mistakes, mistakes) &&
-    _deepEquality.equals(other.weakTopicIds, weakTopicIds) &&
-    other.ranked == ranked &&
-    other.fullReportLocked == fullReportLocked &&
-    other.analysis == analysis;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MockReport &&
+          other.attemptId == attemptId &&
+          other.mockId == mockId &&
+          other.examCode == examCode &&
+          other.submittedAt == submittedAt &&
+          other.score == score &&
+          other.maxScore == maxScore &&
+          other.scoreDisplay == scoreDisplay &&
+          other.markingSchemeVersion == markingSchemeVersion &&
+          other.correct == correct &&
+          other.wrong == wrong &&
+          other.unanswered == unanswered &&
+          _deepEquality.equals(other.sections, sections) &&
+          _deepEquality.equals(other.mistakes, mistakes) &&
+          _deepEquality.equals(other.weakTopicIds, weakTopicIds) &&
+          other.ranked == ranked &&
+          other.fullReportLocked == fullReportLocked &&
+          other.analysis == analysis;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (attemptId.hashCode) +
-    (mockId.hashCode) +
-    (examCode.hashCode) +
-    (submittedAt.hashCode) +
-    (score.hashCode) +
-    (maxScore.hashCode) +
-    (scoreDisplay.hashCode) +
-    (markingSchemeVersion.hashCode) +
-    (correct.hashCode) +
-    (wrong.hashCode) +
-    (unanswered.hashCode) +
-    (sections.hashCode) +
-    (mistakes.hashCode) +
-    (weakTopicIds.hashCode) +
-    (ranked.hashCode) +
-    (fullReportLocked.hashCode) +
-    (analysis == null ? 0 : analysis!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (attemptId.hashCode) +
+      (mockId.hashCode) +
+      (examCode.hashCode) +
+      (submittedAt.hashCode) +
+      (score.hashCode) +
+      (maxScore.hashCode) +
+      (scoreDisplay.hashCode) +
+      (markingSchemeVersion.hashCode) +
+      (correct.hashCode) +
+      (wrong.hashCode) +
+      (unanswered.hashCode) +
+      (sections.hashCode) +
+      (mistakes.hashCode) +
+      (weakTopicIds.hashCode) +
+      (ranked.hashCode) +
+      (fullReportLocked.hashCode) +
+      (analysis == null ? 0 : analysis!.hashCode);
 
   @override
-  String toString() => 'MockReport[attemptId=$attemptId, mockId=$mockId, examCode=$examCode, submittedAt=$submittedAt, score=$score, maxScore=$maxScore, scoreDisplay=$scoreDisplay, markingSchemeVersion=$markingSchemeVersion, correct=$correct, wrong=$wrong, unanswered=$unanswered, sections=$sections, mistakes=$mistakes, weakTopicIds=$weakTopicIds, ranked=$ranked, fullReportLocked=$fullReportLocked, analysis=$analysis]';
+  String toString() =>
+      'MockReport[attemptId=$attemptId, mockId=$mockId, examCode=$examCode, submittedAt=$submittedAt, score=$score, maxScore=$maxScore, scoreDisplay=$scoreDisplay, markingSchemeVersion=$markingSchemeVersion, correct=$correct, wrong=$wrong, unanswered=$unanswered, sections=$sections, mistakes=$mistakes, weakTopicIds=$weakTopicIds, ranked=$ranked, fullReportLocked=$fullReportLocked, analysis=$analysis]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'attemptId'] = this.attemptId;
-      json[r'mockId'] = this.mockId;
-      json[r'examCode'] = this.examCode;
-      json[r'submittedAt'] = this.submittedAt.toUtc().toIso8601String();
-      json[r'score'] = this.score;
-      json[r'maxScore'] = this.maxScore;
-      json[r'scoreDisplay'] = this.scoreDisplay;
-      json[r'markingSchemeVersion'] = this.markingSchemeVersion;
-      json[r'correct'] = this.correct;
-      json[r'wrong'] = this.wrong;
-      json[r'unanswered'] = this.unanswered;
-      json[r'sections'] = this.sections;
-      json[r'mistakes'] = this.mistakes;
-      json[r'weakTopicIds'] = this.weakTopicIds;
-      json[r'ranked'] = this.ranked;
-      json[r'fullReportLocked'] = this.fullReportLocked;
+    json[r'attemptId'] = this.attemptId;
+    json[r'mockId'] = this.mockId;
+    json[r'examCode'] = this.examCode;
+    json[r'submittedAt'] = this.submittedAt.toUtc().toIso8601String();
+    json[r'score'] = this.score;
+    json[r'maxScore'] = this.maxScore;
+    json[r'scoreDisplay'] = this.scoreDisplay;
+    json[r'markingSchemeVersion'] = this.markingSchemeVersion;
+    json[r'correct'] = this.correct;
+    json[r'wrong'] = this.wrong;
+    json[r'unanswered'] = this.unanswered;
+    json[r'sections'] = this.sections;
+    json[r'mistakes'] = this.mistakes;
+    json[r'weakTopicIds'] = this.weakTopicIds;
+    json[r'ranked'] = this.ranked;
+    json[r'fullReportLocked'] = this.fullReportLocked;
     if (this.analysis != null) {
       json[r'analysis'] = this.analysis;
     } else {
@@ -152,24 +155,41 @@ class MockReport {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "MockReport[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "MockReport[$key]" is missing from JSON.');
         });
-        assert(json[r'attemptId'] != null, 'Required key "MockReport[attemptId]" has a null value in JSON.');
-        assert(json[r'mockId'] != null, 'Required key "MockReport[mockId]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "MockReport[examCode]" has a null value in JSON.');
-        assert(json[r'submittedAt'] != null, 'Required key "MockReport[submittedAt]" has a null value in JSON.');
-        assert(json[r'score'] != null, 'Required key "MockReport[score]" has a null value in JSON.');
-        assert(json[r'maxScore'] != null, 'Required key "MockReport[maxScore]" has a null value in JSON.');
-        assert(json[r'scoreDisplay'] != null, 'Required key "MockReport[scoreDisplay]" has a null value in JSON.');
-        assert(json[r'markingSchemeVersion'] != null, 'Required key "MockReport[markingSchemeVersion]" has a null value in JSON.');
-        assert(json[r'correct'] != null, 'Required key "MockReport[correct]" has a null value in JSON.');
-        assert(json[r'wrong'] != null, 'Required key "MockReport[wrong]" has a null value in JSON.');
-        assert(json[r'unanswered'] != null, 'Required key "MockReport[unanswered]" has a null value in JSON.');
-        assert(json[r'sections'] != null, 'Required key "MockReport[sections]" has a null value in JSON.');
-        assert(json[r'mistakes'] != null, 'Required key "MockReport[mistakes]" has a null value in JSON.');
-        assert(json[r'weakTopicIds'] != null, 'Required key "MockReport[weakTopicIds]" has a null value in JSON.');
-        assert(json[r'ranked'] != null, 'Required key "MockReport[ranked]" has a null value in JSON.');
-        assert(json[r'fullReportLocked'] != null, 'Required key "MockReport[fullReportLocked]" has a null value in JSON.');
+        assert(json[r'attemptId'] != null,
+            'Required key "MockReport[attemptId]" has a null value in JSON.');
+        assert(json[r'mockId'] != null,
+            'Required key "MockReport[mockId]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "MockReport[examCode]" has a null value in JSON.');
+        assert(json[r'submittedAt'] != null,
+            'Required key "MockReport[submittedAt]" has a null value in JSON.');
+        assert(json[r'score'] != null,
+            'Required key "MockReport[score]" has a null value in JSON.');
+        assert(json[r'maxScore'] != null,
+            'Required key "MockReport[maxScore]" has a null value in JSON.');
+        assert(json[r'scoreDisplay'] != null,
+            'Required key "MockReport[scoreDisplay]" has a null value in JSON.');
+        assert(json[r'markingSchemeVersion'] != null,
+            'Required key "MockReport[markingSchemeVersion]" has a null value in JSON.');
+        assert(json[r'correct'] != null,
+            'Required key "MockReport[correct]" has a null value in JSON.');
+        assert(json[r'wrong'] != null,
+            'Required key "MockReport[wrong]" has a null value in JSON.');
+        assert(json[r'unanswered'] != null,
+            'Required key "MockReport[unanswered]" has a null value in JSON.');
+        assert(json[r'sections'] != null,
+            'Required key "MockReport[sections]" has a null value in JSON.');
+        assert(json[r'mistakes'] != null,
+            'Required key "MockReport[mistakes]" has a null value in JSON.');
+        assert(json[r'weakTopicIds'] != null,
+            'Required key "MockReport[weakTopicIds]" has a null value in JSON.');
+        assert(json[r'ranked'] != null,
+            'Required key "MockReport[ranked]" has a null value in JSON.');
+        assert(json[r'fullReportLocked'] != null,
+            'Required key "MockReport[fullReportLocked]" has a null value in JSON.');
         return true;
       }());
 
@@ -181,14 +201,17 @@ class MockReport {
         score: Marks.fromJson(json[r'score'])!,
         maxScore: Marks.fromJson(json[r'maxScore'])!,
         scoreDisplay: mapValueOfType<String>(json, r'scoreDisplay')!,
-        markingSchemeVersion: mapValueOfType<int>(json, r'markingSchemeVersion')!,
+        markingSchemeVersion:
+            mapValueOfType<int>(json, r'markingSchemeVersion')!,
         correct: mapValueOfType<int>(json, r'correct')!,
         wrong: mapValueOfType<int>(json, r'wrong')!,
         unanswered: mapValueOfType<int>(json, r'unanswered')!,
         sections: SectionResult.listFromJson(json[r'sections']),
         mistakes: GradedAnswer.listFromJson(json[r'mistakes']),
         weakTopicIds: json[r'weakTopicIds'] is Iterable
-            ? (json[r'weakTopicIds'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'weakTopicIds'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
         ranked: mapValueOfType<bool>(json, r'ranked')!,
         fullReportLocked: mapValueOfType<bool>(json, r'fullReportLocked')!,
@@ -198,7 +221,10 @@ class MockReport {
     return null;
   }
 
-  static List<MockReport> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<MockReport> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <MockReport>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -226,13 +252,19 @@ class MockReport {
   }
 
   // maps a json object with a list of MockReport-objects as value to a dart map
-  static Map<String, List<MockReport>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<MockReport>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<MockReport>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MockReport.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = MockReport.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -259,4 +291,3 @@ class MockReport {
     'analysis',
   };
 }
-

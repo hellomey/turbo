@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class TicketPriority {
   /// Instantiate a new enum with the provided [value].
   const TicketPriority._(this.value);
@@ -34,9 +33,13 @@ class TicketPriority {
     low,
   ];
 
-  static TicketPriority? fromJson(dynamic value) => TicketPriorityTypeTransformer().decode(value);
+  static TicketPriority? fromJson(dynamic value) =>
+      TicketPriorityTypeTransformer().decode(value);
 
-  static List<TicketPriority> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<TicketPriority> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <TicketPriority>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -53,7 +56,8 @@ class TicketPriority {
 /// Transformation class that can [encode] an instance of [TicketPriority] to String,
 /// and [decode] dynamic data back to [TicketPriority].
 class TicketPriorityTypeTransformer {
-  factory TicketPriorityTypeTransformer() => _instance ??= const TicketPriorityTypeTransformer._();
+  factory TicketPriorityTypeTransformer() =>
+      _instance ??= const TicketPriorityTypeTransformer._();
 
   const TicketPriorityTypeTransformer._();
 
@@ -70,9 +74,12 @@ class TicketPriorityTypeTransformer {
   TicketPriority? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'high': return TicketPriority.high;
-        case r'normal': return TicketPriority.normal;
-        case r'low': return TicketPriority.low;
+        case r'high':
+          return TicketPriority.high;
+        case r'normal':
+          return TicketPriority.normal;
+        case r'low':
+          return TicketPriority.low;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -85,4 +92,3 @@ class TicketPriorityTypeTransformer {
   /// Singleton [TicketPriorityTypeTransformer] instance.
   static TicketPriorityTypeTransformer? _instance;
 }
-

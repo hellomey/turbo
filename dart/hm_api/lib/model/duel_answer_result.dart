@@ -38,42 +38,45 @@ class DuelAnswerResult {
   int points;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DuelAnswerResult &&
-    other.questionId == questionId &&
-    other.correct == correct &&
-    _deepEquality.equals(other.correctOptionIds, correctOptionIds) &&
-    other.chosenOptionId == chosenOptionId &&
-    other.confidence == confidence &&
-    other.explanationMarkdown == explanationMarkdown &&
-    other.points == points;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DuelAnswerResult &&
+          other.questionId == questionId &&
+          other.correct == correct &&
+          _deepEquality.equals(other.correctOptionIds, correctOptionIds) &&
+          other.chosenOptionId == chosenOptionId &&
+          other.confidence == confidence &&
+          other.explanationMarkdown == explanationMarkdown &&
+          other.points == points;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (questionId.hashCode) +
-    (correct.hashCode) +
-    (correctOptionIds.hashCode) +
-    (chosenOptionId == null ? 0 : chosenOptionId!.hashCode) +
-    (confidence.hashCode) +
-    (explanationMarkdown.hashCode) +
-    (points.hashCode);
+      // ignore: unnecessary_parenthesis
+      (questionId.hashCode) +
+      (correct.hashCode) +
+      (correctOptionIds.hashCode) +
+      (chosenOptionId == null ? 0 : chosenOptionId!.hashCode) +
+      (confidence.hashCode) +
+      (explanationMarkdown.hashCode) +
+      (points.hashCode);
 
   @override
-  String toString() => 'DuelAnswerResult[questionId=$questionId, correct=$correct, correctOptionIds=$correctOptionIds, chosenOptionId=$chosenOptionId, confidence=$confidence, explanationMarkdown=$explanationMarkdown, points=$points]';
+  String toString() =>
+      'DuelAnswerResult[questionId=$questionId, correct=$correct, correctOptionIds=$correctOptionIds, chosenOptionId=$chosenOptionId, confidence=$confidence, explanationMarkdown=$explanationMarkdown, points=$points]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'questionId'] = this.questionId;
-      json[r'correct'] = this.correct;
-      json[r'correctOptionIds'] = this.correctOptionIds;
+    json[r'questionId'] = this.questionId;
+    json[r'correct'] = this.correct;
+    json[r'correctOptionIds'] = this.correctOptionIds;
     if (this.chosenOptionId != null) {
       json[r'chosenOptionId'] = this.chosenOptionId;
     } else {
       json[r'chosenOptionId'] = null;
     }
-      json[r'confidence'] = this.confidence;
-      json[r'explanationMarkdown'] = this.explanationMarkdown;
-      json[r'points'] = this.points;
+    json[r'confidence'] = this.confidence;
+    json[r'explanationMarkdown'] = this.explanationMarkdown;
+    json[r'points'] = this.points;
     return json;
   }
 
@@ -90,13 +93,19 @@ class DuelAnswerResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DuelAnswerResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DuelAnswerResult[$key]" is missing from JSON.');
         });
-        assert(json[r'questionId'] != null, 'Required key "DuelAnswerResult[questionId]" has a null value in JSON.');
-        assert(json[r'correct'] != null, 'Required key "DuelAnswerResult[correct]" has a null value in JSON.');
-        assert(json[r'correctOptionIds'] != null, 'Required key "DuelAnswerResult[correctOptionIds]" has a null value in JSON.');
-        assert(json[r'explanationMarkdown'] != null, 'Required key "DuelAnswerResult[explanationMarkdown]" has a null value in JSON.');
-        assert(json[r'points'] != null, 'Required key "DuelAnswerResult[points]" has a null value in JSON.');
+        assert(json[r'questionId'] != null,
+            'Required key "DuelAnswerResult[questionId]" has a null value in JSON.');
+        assert(json[r'correct'] != null,
+            'Required key "DuelAnswerResult[correct]" has a null value in JSON.');
+        assert(json[r'correctOptionIds'] != null,
+            'Required key "DuelAnswerResult[correctOptionIds]" has a null value in JSON.');
+        assert(json[r'explanationMarkdown'] != null,
+            'Required key "DuelAnswerResult[explanationMarkdown]" has a null value in JSON.');
+        assert(json[r'points'] != null,
+            'Required key "DuelAnswerResult[points]" has a null value in JSON.');
         return true;
       }());
 
@@ -104,18 +113,24 @@ class DuelAnswerResult {
         questionId: mapValueOfType<String>(json, r'questionId')!,
         correct: mapValueOfType<bool>(json, r'correct')!,
         correctOptionIds: json[r'correctOptionIds'] is Iterable
-            ? (json[r'correctOptionIds'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'correctOptionIds'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
         chosenOptionId: mapValueOfType<String>(json, r'chosenOptionId'),
         confidence: mapValueOfType<int>(json, r'confidence'),
-        explanationMarkdown: mapValueOfType<String>(json, r'explanationMarkdown')!,
+        explanationMarkdown:
+            mapValueOfType<String>(json, r'explanationMarkdown')!,
         points: mapValueOfType<int>(json, r'points')!,
       );
     }
     return null;
   }
 
-  static List<DuelAnswerResult> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DuelAnswerResult> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DuelAnswerResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -143,13 +158,19 @@ class DuelAnswerResult {
   }
 
   // maps a json object with a list of DuelAnswerResult-objects as value to a dart map
-  static Map<String, List<DuelAnswerResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DuelAnswerResult>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DuelAnswerResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DuelAnswerResult.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DuelAnswerResult.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -166,4 +187,3 @@ class DuelAnswerResult {
     'points',
   };
 }
-

@@ -34,35 +34,38 @@ class PracticeSession {
   DateTime startedAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PracticeSession &&
-    other.sessionId == sessionId &&
-    other.mode == mode &&
-    other.examCode == examCode &&
-    _deepEquality.equals(other.questions, questions) &&
-    other.usage == usage &&
-    other.startedAt == startedAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PracticeSession &&
+          other.sessionId == sessionId &&
+          other.mode == mode &&
+          other.examCode == examCode &&
+          _deepEquality.equals(other.questions, questions) &&
+          other.usage == usage &&
+          other.startedAt == startedAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (sessionId.hashCode) +
-    (mode.hashCode) +
-    (examCode.hashCode) +
-    (questions.hashCode) +
-    (usage.hashCode) +
-    (startedAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (sessionId.hashCode) +
+      (mode.hashCode) +
+      (examCode.hashCode) +
+      (questions.hashCode) +
+      (usage.hashCode) +
+      (startedAt.hashCode);
 
   @override
-  String toString() => 'PracticeSession[sessionId=$sessionId, mode=$mode, examCode=$examCode, questions=$questions, usage=$usage, startedAt=$startedAt]';
+  String toString() =>
+      'PracticeSession[sessionId=$sessionId, mode=$mode, examCode=$examCode, questions=$questions, usage=$usage, startedAt=$startedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'sessionId'] = this.sessionId;
-      json[r'mode'] = this.mode;
-      json[r'examCode'] = this.examCode;
-      json[r'questions'] = this.questions;
-      json[r'usage'] = this.usage;
-      json[r'startedAt'] = this.startedAt.toUtc().toIso8601String();
+    json[r'sessionId'] = this.sessionId;
+    json[r'mode'] = this.mode;
+    json[r'examCode'] = this.examCode;
+    json[r'questions'] = this.questions;
+    json[r'usage'] = this.usage;
+    json[r'startedAt'] = this.startedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -79,14 +82,21 @@ class PracticeSession {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PracticeSession[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PracticeSession[$key]" is missing from JSON.');
         });
-        assert(json[r'sessionId'] != null, 'Required key "PracticeSession[sessionId]" has a null value in JSON.');
-        assert(json[r'mode'] != null, 'Required key "PracticeSession[mode]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "PracticeSession[examCode]" has a null value in JSON.');
-        assert(json[r'questions'] != null, 'Required key "PracticeSession[questions]" has a null value in JSON.');
-        assert(json[r'usage'] != null, 'Required key "PracticeSession[usage]" has a null value in JSON.');
-        assert(json[r'startedAt'] != null, 'Required key "PracticeSession[startedAt]" has a null value in JSON.');
+        assert(json[r'sessionId'] != null,
+            'Required key "PracticeSession[sessionId]" has a null value in JSON.');
+        assert(json[r'mode'] != null,
+            'Required key "PracticeSession[mode]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "PracticeSession[examCode]" has a null value in JSON.');
+        assert(json[r'questions'] != null,
+            'Required key "PracticeSession[questions]" has a null value in JSON.');
+        assert(json[r'usage'] != null,
+            'Required key "PracticeSession[usage]" has a null value in JSON.');
+        assert(json[r'startedAt'] != null,
+            'Required key "PracticeSession[startedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -102,7 +112,10 @@ class PracticeSession {
     return null;
   }
 
-  static List<PracticeSession> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PracticeSession> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PracticeSession>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -130,13 +143,19 @@ class PracticeSession {
   }
 
   // maps a json object with a list of PracticeSession-objects as value to a dart map
-  static Map<String, List<PracticeSession>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PracticeSession>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PracticeSession>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PracticeSession.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PracticeSession.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -152,4 +171,3 @@ class PracticeSession {
     'startedAt',
   };
 }
-

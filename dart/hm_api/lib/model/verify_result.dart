@@ -22,23 +22,25 @@ class VerifyResult {
   MySubscription subscription;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is VerifyResult &&
-    other.status == status &&
-    other.subscription == subscription;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is VerifyResult &&
+          other.status == status &&
+          other.subscription == subscription;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (status.hashCode) +
-    (subscription.hashCode);
+      // ignore: unnecessary_parenthesis
+      (status.hashCode) + (subscription.hashCode);
 
   @override
-  String toString() => 'VerifyResult[status=$status, subscription=$subscription]';
+  String toString() =>
+      'VerifyResult[status=$status, subscription=$subscription]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'status'] = this.status;
-      json[r'subscription'] = this.subscription;
+    json[r'status'] = this.status;
+    json[r'subscription'] = this.subscription;
     return json;
   }
 
@@ -55,10 +57,13 @@ class VerifyResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "VerifyResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "VerifyResult[$key]" is missing from JSON.');
         });
-        assert(json[r'status'] != null, 'Required key "VerifyResult[status]" has a null value in JSON.');
-        assert(json[r'subscription'] != null, 'Required key "VerifyResult[subscription]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "VerifyResult[status]" has a null value in JSON.');
+        assert(json[r'subscription'] != null,
+            'Required key "VerifyResult[subscription]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +75,10 @@ class VerifyResult {
     return null;
   }
 
-  static List<VerifyResult> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<VerifyResult> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <VerifyResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +106,19 @@ class VerifyResult {
   }
 
   // maps a json object with a list of VerifyResult-objects as value to a dart map
-  static Map<String, List<VerifyResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<VerifyResult>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<VerifyResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = VerifyResult.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = VerifyResult.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,7 +130,6 @@ class VerifyResult {
     'subscription',
   };
 }
-
 
 class VerifyResultStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -139,9 +152,13 @@ class VerifyResultStatusEnum {
     alreadyPaid,
   ];
 
-  static VerifyResultStatusEnum? fromJson(dynamic value) => VerifyResultStatusEnumTypeTransformer().decode(value);
+  static VerifyResultStatusEnum? fromJson(dynamic value) =>
+      VerifyResultStatusEnumTypeTransformer().decode(value);
 
-  static List<VerifyResultStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<VerifyResultStatusEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <VerifyResultStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -158,7 +175,8 @@ class VerifyResultStatusEnum {
 /// Transformation class that can [encode] an instance of [VerifyResultStatusEnum] to String,
 /// and [decode] dynamic data back to [VerifyResultStatusEnum].
 class VerifyResultStatusEnumTypeTransformer {
-  factory VerifyResultStatusEnumTypeTransformer() => _instance ??= const VerifyResultStatusEnumTypeTransformer._();
+  factory VerifyResultStatusEnumTypeTransformer() =>
+      _instance ??= const VerifyResultStatusEnumTypeTransformer._();
 
   const VerifyResultStatusEnumTypeTransformer._();
 
@@ -175,8 +193,10 @@ class VerifyResultStatusEnumTypeTransformer {
   VerifyResultStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'paid': return VerifyResultStatusEnum.paid;
-        case r'already_paid': return VerifyResultStatusEnum.alreadyPaid;
+        case r'paid':
+          return VerifyResultStatusEnum.paid;
+        case r'already_paid':
+          return VerifyResultStatusEnum.alreadyPaid;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -189,5 +209,3 @@ class VerifyResultStatusEnumTypeTransformer {
   /// Singleton [VerifyResultStatusEnumTypeTransformer] instance.
   static VerifyResultStatusEnumTypeTransformer? _instance;
 }
-
-

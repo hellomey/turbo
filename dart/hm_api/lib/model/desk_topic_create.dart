@@ -28,29 +28,32 @@ class DeskTopicCreate {
   List<String> examCodes;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DeskTopicCreate &&
-    other.subjectCode == subjectCode &&
-    other.name == name &&
-    other.level == level &&
-    _deepEquality.equals(other.examCodes, examCodes);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeskTopicCreate &&
+          other.subjectCode == subjectCode &&
+          other.name == name &&
+          other.level == level &&
+          _deepEquality.equals(other.examCodes, examCodes);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (subjectCode.hashCode) +
-    (name.hashCode) +
-    (level.hashCode) +
-    (examCodes.hashCode);
+      // ignore: unnecessary_parenthesis
+      (subjectCode.hashCode) +
+      (name.hashCode) +
+      (level.hashCode) +
+      (examCodes.hashCode);
 
   @override
-  String toString() => 'DeskTopicCreate[subjectCode=$subjectCode, name=$name, level=$level, examCodes=$examCodes]';
+  String toString() =>
+      'DeskTopicCreate[subjectCode=$subjectCode, name=$name, level=$level, examCodes=$examCodes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'subjectCode'] = this.subjectCode;
-      json[r'name'] = this.name;
-      json[r'level'] = this.level;
-      json[r'examCodes'] = this.examCodes;
+    json[r'subjectCode'] = this.subjectCode;
+    json[r'name'] = this.name;
+    json[r'level'] = this.level;
+    json[r'examCodes'] = this.examCodes;
     return json;
   }
 
@@ -67,12 +70,17 @@ class DeskTopicCreate {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DeskTopicCreate[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DeskTopicCreate[$key]" is missing from JSON.');
         });
-        assert(json[r'subjectCode'] != null, 'Required key "DeskTopicCreate[subjectCode]" has a null value in JSON.');
-        assert(json[r'name'] != null, 'Required key "DeskTopicCreate[name]" has a null value in JSON.');
-        assert(json[r'level'] != null, 'Required key "DeskTopicCreate[level]" has a null value in JSON.');
-        assert(json[r'examCodes'] != null, 'Required key "DeskTopicCreate[examCodes]" has a null value in JSON.');
+        assert(json[r'subjectCode'] != null,
+            'Required key "DeskTopicCreate[subjectCode]" has a null value in JSON.');
+        assert(json[r'name'] != null,
+            'Required key "DeskTopicCreate[name]" has a null value in JSON.');
+        assert(json[r'level'] != null,
+            'Required key "DeskTopicCreate[level]" has a null value in JSON.');
+        assert(json[r'examCodes'] != null,
+            'Required key "DeskTopicCreate[examCodes]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,14 +89,19 @@ class DeskTopicCreate {
         name: mapValueOfType<String>(json, r'name')!,
         level: TopicLevel.fromJson(json[r'level'])!,
         examCodes: json[r'examCodes'] is Iterable
-            ? (json[r'examCodes'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'examCodes'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<DeskTopicCreate> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskTopicCreate> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskTopicCreate>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -116,13 +129,19 @@ class DeskTopicCreate {
   }
 
   // maps a json object with a list of DeskTopicCreate-objects as value to a dart map
-  static Map<String, List<DeskTopicCreate>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DeskTopicCreate>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DeskTopicCreate>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskTopicCreate.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DeskTopicCreate.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -136,4 +155,3 @@ class DeskTopicCreate {
     'examCodes',
   };
 }
-

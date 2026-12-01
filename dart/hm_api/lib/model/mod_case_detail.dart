@@ -31,32 +31,35 @@ class ModCaseDetail {
   List<String> guidelines;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ModCaseDetail &&
-    other.case_ == case_ &&
-    other.authorName == authorName &&
-    _deepEquality.equals(other.reports, reports) &&
-    _deepEquality.equals(other.previous, previous) &&
-    _deepEquality.equals(other.guidelines, guidelines);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ModCaseDetail &&
+          other.case_ == case_ &&
+          other.authorName == authorName &&
+          _deepEquality.equals(other.reports, reports) &&
+          _deepEquality.equals(other.previous, previous) &&
+          _deepEquality.equals(other.guidelines, guidelines);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (case_.hashCode) +
-    (authorName.hashCode) +
-    (reports.hashCode) +
-    (previous.hashCode) +
-    (guidelines.hashCode);
+      // ignore: unnecessary_parenthesis
+      (case_.hashCode) +
+      (authorName.hashCode) +
+      (reports.hashCode) +
+      (previous.hashCode) +
+      (guidelines.hashCode);
 
   @override
-  String toString() => 'ModCaseDetail[case_=$case_, authorName=$authorName, reports=$reports, previous=$previous, guidelines=$guidelines]';
+  String toString() =>
+      'ModCaseDetail[case_=$case_, authorName=$authorName, reports=$reports, previous=$previous, guidelines=$guidelines]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'case'] = this.case_;
-      json[r'authorName'] = this.authorName;
-      json[r'reports'] = this.reports;
-      json[r'previous'] = this.previous;
-      json[r'guidelines'] = this.guidelines;
+    json[r'case'] = this.case_;
+    json[r'authorName'] = this.authorName;
+    json[r'reports'] = this.reports;
+    json[r'previous'] = this.previous;
+    json[r'guidelines'] = this.guidelines;
     return json;
   }
 
@@ -73,13 +76,19 @@ class ModCaseDetail {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ModCaseDetail[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ModCaseDetail[$key]" is missing from JSON.');
         });
-        assert(json[r'case'] != null, 'Required key "ModCaseDetail[case]" has a null value in JSON.');
-        assert(json[r'authorName'] != null, 'Required key "ModCaseDetail[authorName]" has a null value in JSON.');
-        assert(json[r'reports'] != null, 'Required key "ModCaseDetail[reports]" has a null value in JSON.');
-        assert(json[r'previous'] != null, 'Required key "ModCaseDetail[previous]" has a null value in JSON.');
-        assert(json[r'guidelines'] != null, 'Required key "ModCaseDetail[guidelines]" has a null value in JSON.');
+        assert(json[r'case'] != null,
+            'Required key "ModCaseDetail[case]" has a null value in JSON.');
+        assert(json[r'authorName'] != null,
+            'Required key "ModCaseDetail[authorName]" has a null value in JSON.');
+        assert(json[r'reports'] != null,
+            'Required key "ModCaseDetail[reports]" has a null value in JSON.');
+        assert(json[r'previous'] != null,
+            'Required key "ModCaseDetail[previous]" has a null value in JSON.');
+        assert(json[r'guidelines'] != null,
+            'Required key "ModCaseDetail[guidelines]" has a null value in JSON.');
         return true;
       }());
 
@@ -89,14 +98,19 @@ class ModCaseDetail {
         reports: ModCaseDetailReportsInner.listFromJson(json[r'reports']),
         previous: ModCase.listFromJson(json[r'previous']),
         guidelines: json[r'guidelines'] is Iterable
-            ? (json[r'guidelines'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'guidelines'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<ModCaseDetail> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ModCaseDetail> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ModCaseDetail>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -124,13 +138,19 @@ class ModCaseDetail {
   }
 
   // maps a json object with a list of ModCaseDetail-objects as value to a dart map
-  static Map<String, List<ModCaseDetail>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ModCaseDetail>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ModCaseDetail>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModCaseDetail.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ModCaseDetail.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -145,4 +165,3 @@ class ModCaseDetail {
     'guidelines',
   };
 }
-

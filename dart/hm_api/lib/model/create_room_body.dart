@@ -38,32 +38,35 @@ class CreateRoomBody {
   int? maxPeople;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is CreateRoomBody &&
-    other.title == title &&
-    other.squadId == squadId &&
-    other.minutes == minutes &&
-    other.maxPeople == maxPeople;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CreateRoomBody &&
+          other.title == title &&
+          other.squadId == squadId &&
+          other.minutes == minutes &&
+          other.maxPeople == maxPeople;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (title.hashCode) +
-    (squadId == null ? 0 : squadId!.hashCode) +
-    (minutes.hashCode) +
-    (maxPeople == null ? 0 : maxPeople!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (title.hashCode) +
+      (squadId == null ? 0 : squadId!.hashCode) +
+      (minutes.hashCode) +
+      (maxPeople == null ? 0 : maxPeople!.hashCode);
 
   @override
-  String toString() => 'CreateRoomBody[title=$title, squadId=$squadId, minutes=$minutes, maxPeople=$maxPeople]';
+  String toString() =>
+      'CreateRoomBody[title=$title, squadId=$squadId, minutes=$minutes, maxPeople=$maxPeople]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'title'] = this.title;
+    json[r'title'] = this.title;
     if (this.squadId != null) {
       json[r'squadId'] = this.squadId;
     } else {
       json[r'squadId'] = null;
     }
-      json[r'minutes'] = this.minutes;
+    json[r'minutes'] = this.minutes;
     if (this.maxPeople != null) {
       json[r'maxPeople'] = this.maxPeople;
     } else {
@@ -85,10 +88,13 @@ class CreateRoomBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "CreateRoomBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "CreateRoomBody[$key]" is missing from JSON.');
         });
-        assert(json[r'title'] != null, 'Required key "CreateRoomBody[title]" has a null value in JSON.');
-        assert(json[r'minutes'] != null, 'Required key "CreateRoomBody[minutes]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "CreateRoomBody[title]" has a null value in JSON.');
+        assert(json[r'minutes'] != null,
+            'Required key "CreateRoomBody[minutes]" has a null value in JSON.');
         return true;
       }());
 
@@ -102,7 +108,10 @@ class CreateRoomBody {
     return null;
   }
 
-  static List<CreateRoomBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<CreateRoomBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <CreateRoomBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -130,13 +139,19 @@ class CreateRoomBody {
   }
 
   // maps a json object with a list of CreateRoomBody-objects as value to a dart map
-  static Map<String, List<CreateRoomBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<CreateRoomBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<CreateRoomBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CreateRoomBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = CreateRoomBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -148,4 +163,3 @@ class CreateRoomBody {
     'minutes',
   };
 }
-

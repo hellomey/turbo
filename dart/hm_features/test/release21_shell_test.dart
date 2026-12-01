@@ -111,47 +111,59 @@ void main() {
   });
 
   group('Avatars', () {
-    test('DiceBear thumbs SVG is the same for the same seed', () {
-      final a = DiceBearThumbs.svg('abc123');
-      expect(a, DiceBearThumbs.svg('abc123'));
-      expect(a, isNot(DiceBearThumbs.svg('zzz999')));
-      expect(a, startsWith('<svg'));
-      expect(a, contains('viewBox="0 0 100 100"'));
+    test('every avatar key is unique and its picture ships in the app', () {
+      final keys = HmAvatars.all.map((a) => a.key).toList();
+      expect(keys.toSet().length, keys.length);
+      expect(HmAvatars.all, hasLength(28));
+      expect(HmAvatars.inGroup('female'), hasLength(14));
+      expect(HmAvatars.inGroup('male'), hasLength(14));
     });
 
-    test('each colour set uses only its own colours', () {
-      final svg = DiceBearThumbs.svg('seed-1', style: 'thumbs-meadow');
-      final fills = RegExp(
-        r'fill="#([0-9a-f]{6})"',
-      ).allMatches(svg).map((m) => m[1]!).toSet();
-      final allowed = {
-        ...DiceBearThumbs.styles['thumbs-meadow']!,
-        '000000',
-        'ffffff',
-      };
-      expect(allowed.containsAll(fills), isTrue);
+    test(
+      'the default avatar is the same for the same account and follows the preference',
+      () {
+        const id = '0199f5a0-0000-7000-8000-000000000001';
+        expect(HmAvatars.defaultKey(id), HmAvatars.defaultKey(id));
+        expect(
+          HmAvatars.byKey(HmAvatars.defaultKey(id, group: 'male'))?.group,
+          'male',
+        );
+        expect(
+          HmAvatars.byKey(HmAvatars.defaultKey(id, group: 'female'))?.group,
+          'female',
+        );
+        final spread = {
+          for (var i = 0; i < 200; i++) HmAvatars.defaultKey('user-$i'),
+        };
+        expect(spread.length, greaterThan(15));
+      },
+    );
+
+    test('initials come from the name, with a question mark when empty', () {
+      expect(HmAvatar.initials('Asha K'), 'AK');
+      expect(HmAvatar.initials('priya'), 'P');
+      expect(HmAvatar.initials('  '), '?');
     });
 
-    testWidgets('the name screen saves a seed and a colour set', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(800, 2400);
+    testWidgets('the name screen saves the chosen avatar key', (tester) async {
+      tester.view.physicalSize = const Size(800, 3200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final h = Harness();
       await tester.pumpWidget(h.app(const NameScreen()));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('name-field')), 'Priya');
-      await tester.tap(find.byKey(const Key('avatar-style-thumbs-sunrise')));
-      await tester.tap(find.byKey(const Key('avatar-2')));
+      await tester.tap(find.byKey(const Key('avatar-pref-male')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('avatar-m_short_brown')));
       await tester.pump();
       await tester.tap(find.byKey(const Key('name-save')));
       await tester.pumpAndSettle();
       final call = h.profile.calls.firstWhere(
-        (c) => c.startsWith('avatarSeed:'),
+        (c) => c.startsWith('avatarKey:'),
       );
-      expect(call, endsWith(':thumbs-sunrise'));
-      expect(h.profile.user.avatarStyle, 'thumbs-sunrise');
+      expect(call, 'avatarKey:m_short_brown');
+      expect(h.profile.user.avatarKey, 'm_short_brown');
     });
   });
 

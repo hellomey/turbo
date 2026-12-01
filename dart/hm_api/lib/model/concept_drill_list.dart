@@ -22,23 +22,24 @@ class ConceptDrillList {
   bool locked;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ConceptDrillList &&
-    _deepEquality.equals(other.items, items) &&
-    other.locked == locked;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ConceptDrillList &&
+          _deepEquality.equals(other.items, items) &&
+          other.locked == locked;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (items.hashCode) +
-    (locked.hashCode);
+      // ignore: unnecessary_parenthesis
+      (items.hashCode) + (locked.hashCode);
 
   @override
   String toString() => 'ConceptDrillList[items=$items, locked=$locked]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'items'] = this.items;
-      json[r'locked'] = this.locked;
+    json[r'items'] = this.items;
+    json[r'locked'] = this.locked;
     return json;
   }
 
@@ -55,10 +56,13 @@ class ConceptDrillList {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ConceptDrillList[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ConceptDrillList[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null, 'Required key "ConceptDrillList[items]" has a null value in JSON.');
-        assert(json[r'locked'] != null, 'Required key "ConceptDrillList[locked]" has a null value in JSON.');
+        assert(json[r'items'] != null,
+            'Required key "ConceptDrillList[items]" has a null value in JSON.');
+        assert(json[r'locked'] != null,
+            'Required key "ConceptDrillList[locked]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +74,10 @@ class ConceptDrillList {
     return null;
   }
 
-  static List<ConceptDrillList> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ConceptDrillList> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ConceptDrillList>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +105,19 @@ class ConceptDrillList {
   }
 
   // maps a json object with a list of ConceptDrillList-objects as value to a dart map
-  static Map<String, List<ConceptDrillList>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ConceptDrillList>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ConceptDrillList>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ConceptDrillList.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ConceptDrillList.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +129,3 @@ class ConceptDrillList {
     'locked',
   };
 }
-

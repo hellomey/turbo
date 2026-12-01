@@ -25,23 +25,25 @@ class ChestPrize {
   num chancePercent;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ChestPrize &&
-    other.points == points &&
-    other.chancePercent == chancePercent;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChestPrize &&
+          other.points == points &&
+          other.chancePercent == chancePercent;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (points.hashCode) +
-    (chancePercent.hashCode);
+      // ignore: unnecessary_parenthesis
+      (points.hashCode) + (chancePercent.hashCode);
 
   @override
-  String toString() => 'ChestPrize[points=$points, chancePercent=$chancePercent]';
+  String toString() =>
+      'ChestPrize[points=$points, chancePercent=$chancePercent]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'points'] = this.points;
-      json[r'chancePercent'] = this.chancePercent;
+    json[r'points'] = this.points;
+    json[r'chancePercent'] = this.chancePercent;
     return json;
   }
 
@@ -58,10 +60,13 @@ class ChestPrize {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ChestPrize[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ChestPrize[$key]" is missing from JSON.');
         });
-        assert(json[r'points'] != null, 'Required key "ChestPrize[points]" has a null value in JSON.');
-        assert(json[r'chancePercent'] != null, 'Required key "ChestPrize[chancePercent]" has a null value in JSON.');
+        assert(json[r'points'] != null,
+            'Required key "ChestPrize[points]" has a null value in JSON.');
+        assert(json[r'chancePercent'] != null,
+            'Required key "ChestPrize[chancePercent]" has a null value in JSON.');
         return true;
       }());
 
@@ -73,7 +78,10 @@ class ChestPrize {
     return null;
   }
 
-  static List<ChestPrize> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ChestPrize> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ChestPrize>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -101,13 +109,19 @@ class ChestPrize {
   }
 
   // maps a json object with a list of ChestPrize-objects as value to a dart map
-  static Map<String, List<ChestPrize>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ChestPrize>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ChestPrize>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ChestPrize.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ChestPrize.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -119,4 +133,3 @@ class ChestPrize {
     'chancePercent',
   };
 }
-

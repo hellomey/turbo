@@ -31,32 +31,35 @@ class DeskGrowthSeries {
   DeskGrowthSeriesTotalKindEnum totalKind;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DeskGrowthSeries &&
-    other.key == key &&
-    other.label == label &&
-    _deepEquality.equals(other.points, points) &&
-    other.total == total &&
-    other.totalKind == totalKind;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeskGrowthSeries &&
+          other.key == key &&
+          other.label == label &&
+          _deepEquality.equals(other.points, points) &&
+          other.total == total &&
+          other.totalKind == totalKind;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (key.hashCode) +
-    (label.hashCode) +
-    (points.hashCode) +
-    (total.hashCode) +
-    (totalKind.hashCode);
+      // ignore: unnecessary_parenthesis
+      (key.hashCode) +
+      (label.hashCode) +
+      (points.hashCode) +
+      (total.hashCode) +
+      (totalKind.hashCode);
 
   @override
-  String toString() => 'DeskGrowthSeries[key=$key, label=$label, points=$points, total=$total, totalKind=$totalKind]';
+  String toString() =>
+      'DeskGrowthSeries[key=$key, label=$label, points=$points, total=$total, totalKind=$totalKind]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'key'] = this.key;
-      json[r'label'] = this.label;
-      json[r'points'] = this.points;
-      json[r'total'] = this.total;
-      json[r'totalKind'] = this.totalKind;
+    json[r'key'] = this.key;
+    json[r'label'] = this.label;
+    json[r'points'] = this.points;
+    json[r'total'] = this.total;
+    json[r'totalKind'] = this.totalKind;
     return json;
   }
 
@@ -73,13 +76,19 @@ class DeskGrowthSeries {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DeskGrowthSeries[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DeskGrowthSeries[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null, 'Required key "DeskGrowthSeries[key]" has a null value in JSON.');
-        assert(json[r'label'] != null, 'Required key "DeskGrowthSeries[label]" has a null value in JSON.');
-        assert(json[r'points'] != null, 'Required key "DeskGrowthSeries[points]" has a null value in JSON.');
-        assert(json[r'total'] != null, 'Required key "DeskGrowthSeries[total]" has a null value in JSON.');
-        assert(json[r'totalKind'] != null, 'Required key "DeskGrowthSeries[totalKind]" has a null value in JSON.');
+        assert(json[r'key'] != null,
+            'Required key "DeskGrowthSeries[key]" has a null value in JSON.');
+        assert(json[r'label'] != null,
+            'Required key "DeskGrowthSeries[label]" has a null value in JSON.');
+        assert(json[r'points'] != null,
+            'Required key "DeskGrowthSeries[points]" has a null value in JSON.');
+        assert(json[r'total'] != null,
+            'Required key "DeskGrowthSeries[total]" has a null value in JSON.');
+        assert(json[r'totalKind'] != null,
+            'Required key "DeskGrowthSeries[totalKind]" has a null value in JSON.');
         return true;
       }());
 
@@ -96,7 +105,10 @@ class DeskGrowthSeries {
     return null;
   }
 
-  static List<DeskGrowthSeries> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskGrowthSeries> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskGrowthSeries>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -124,13 +136,19 @@ class DeskGrowthSeries {
   }
 
   // maps a json object with a list of DeskGrowthSeries-objects as value to a dart map
-  static Map<String, List<DeskGrowthSeries>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DeskGrowthSeries>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DeskGrowthSeries>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskGrowthSeries.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DeskGrowthSeries.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -145,7 +163,6 @@ class DeskGrowthSeries {
     'totalKind',
   };
 }
-
 
 class DeskGrowthSeriesKeyEnum {
   /// Instantiate a new enum with the provided [value].
@@ -176,9 +193,13 @@ class DeskGrowthSeriesKeyEnum {
     proPurchases,
   ];
 
-  static DeskGrowthSeriesKeyEnum? fromJson(dynamic value) => DeskGrowthSeriesKeyEnumTypeTransformer().decode(value);
+  static DeskGrowthSeriesKeyEnum? fromJson(dynamic value) =>
+      DeskGrowthSeriesKeyEnumTypeTransformer().decode(value);
 
-  static List<DeskGrowthSeriesKeyEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskGrowthSeriesKeyEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskGrowthSeriesKeyEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -195,7 +216,8 @@ class DeskGrowthSeriesKeyEnum {
 /// Transformation class that can [encode] an instance of [DeskGrowthSeriesKeyEnum] to String,
 /// and [decode] dynamic data back to [DeskGrowthSeriesKeyEnum].
 class DeskGrowthSeriesKeyEnumTypeTransformer {
-  factory DeskGrowthSeriesKeyEnumTypeTransformer() => _instance ??= const DeskGrowthSeriesKeyEnumTypeTransformer._();
+  factory DeskGrowthSeriesKeyEnumTypeTransformer() =>
+      _instance ??= const DeskGrowthSeriesKeyEnumTypeTransformer._();
 
   const DeskGrowthSeriesKeyEnumTypeTransformer._();
 
@@ -212,12 +234,18 @@ class DeskGrowthSeriesKeyEnumTypeTransformer {
   DeskGrowthSeriesKeyEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'signups': return DeskGrowthSeriesKeyEnum.signups;
-        case r'activeLearners': return DeskGrowthSeriesKeyEnum.activeLearners;
-        case r'posts': return DeskGrowthSeriesKeyEnum.posts;
-        case r'comments': return DeskGrowthSeriesKeyEnum.comments;
-        case r'focusMinutes': return DeskGrowthSeriesKeyEnum.focusMinutes;
-        case r'proPurchases': return DeskGrowthSeriesKeyEnum.proPurchases;
+        case r'signups':
+          return DeskGrowthSeriesKeyEnum.signups;
+        case r'activeLearners':
+          return DeskGrowthSeriesKeyEnum.activeLearners;
+        case r'posts':
+          return DeskGrowthSeriesKeyEnum.posts;
+        case r'comments':
+          return DeskGrowthSeriesKeyEnum.comments;
+        case r'focusMinutes':
+          return DeskGrowthSeriesKeyEnum.focusMinutes;
+        case r'proPurchases':
+          return DeskGrowthSeriesKeyEnum.proPurchases;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -230,8 +258,6 @@ class DeskGrowthSeriesKeyEnumTypeTransformer {
   /// Singleton [DeskGrowthSeriesKeyEnumTypeTransformer] instance.
   static DeskGrowthSeriesKeyEnumTypeTransformer? _instance;
 }
-
-
 
 class DeskGrowthSeriesTotalKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -254,9 +280,13 @@ class DeskGrowthSeriesTotalKindEnum {
     peak,
   ];
 
-  static DeskGrowthSeriesTotalKindEnum? fromJson(dynamic value) => DeskGrowthSeriesTotalKindEnumTypeTransformer().decode(value);
+  static DeskGrowthSeriesTotalKindEnum? fromJson(dynamic value) =>
+      DeskGrowthSeriesTotalKindEnumTypeTransformer().decode(value);
 
-  static List<DeskGrowthSeriesTotalKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskGrowthSeriesTotalKindEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskGrowthSeriesTotalKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -273,7 +303,8 @@ class DeskGrowthSeriesTotalKindEnum {
 /// Transformation class that can [encode] an instance of [DeskGrowthSeriesTotalKindEnum] to String,
 /// and [decode] dynamic data back to [DeskGrowthSeriesTotalKindEnum].
 class DeskGrowthSeriesTotalKindEnumTypeTransformer {
-  factory DeskGrowthSeriesTotalKindEnumTypeTransformer() => _instance ??= const DeskGrowthSeriesTotalKindEnumTypeTransformer._();
+  factory DeskGrowthSeriesTotalKindEnumTypeTransformer() =>
+      _instance ??= const DeskGrowthSeriesTotalKindEnumTypeTransformer._();
 
   const DeskGrowthSeriesTotalKindEnumTypeTransformer._();
 
@@ -290,8 +321,10 @@ class DeskGrowthSeriesTotalKindEnumTypeTransformer {
   DeskGrowthSeriesTotalKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'sum': return DeskGrowthSeriesTotalKindEnum.sum;
-        case r'peak': return DeskGrowthSeriesTotalKindEnum.peak;
+        case r'sum':
+          return DeskGrowthSeriesTotalKindEnum.sum;
+        case r'peak':
+          return DeskGrowthSeriesTotalKindEnum.peak;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -304,5 +337,3 @@ class DeskGrowthSeriesTotalKindEnumTypeTransformer {
   /// Singleton [DeskGrowthSeriesTotalKindEnumTypeTransformer] instance.
   static DeskGrowthSeriesTotalKindEnumTypeTransformer? _instance;
 }
-
-

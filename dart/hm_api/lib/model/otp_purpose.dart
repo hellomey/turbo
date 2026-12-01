@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class OtpPurpose {
   /// Instantiate a new enum with the provided [value].
   const OtpPurpose._(this.value);
@@ -34,9 +33,13 @@ class OtpPurpose {
     guardianAction,
   ];
 
-  static OtpPurpose? fromJson(dynamic value) => OtpPurposeTypeTransformer().decode(value);
+  static OtpPurpose? fromJson(dynamic value) =>
+      OtpPurposeTypeTransformer().decode(value);
 
-  static List<OtpPurpose> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<OtpPurpose> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <OtpPurpose>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -53,7 +56,8 @@ class OtpPurpose {
 /// Transformation class that can [encode] an instance of [OtpPurpose] to String,
 /// and [decode] dynamic data back to [OtpPurpose].
 class OtpPurposeTypeTransformer {
-  factory OtpPurposeTypeTransformer() => _instance ??= const OtpPurposeTypeTransformer._();
+  factory OtpPurposeTypeTransformer() =>
+      _instance ??= const OtpPurposeTypeTransformer._();
 
   const OtpPurposeTypeTransformer._();
 
@@ -70,9 +74,12 @@ class OtpPurposeTypeTransformer {
   OtpPurpose? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'login': return OtpPurpose.login;
-        case r'delete_account': return OtpPurpose.deleteAccount;
-        case r'guardian_action': return OtpPurpose.guardianAction;
+        case r'login':
+          return OtpPurpose.login;
+        case r'delete_account':
+          return OtpPurpose.deleteAccount;
+        case r'guardian_action':
+          return OtpPurpose.guardianAction;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -85,4 +92,3 @@ class OtpPurposeTypeTransformer {
   /// Singleton [OtpPurposeTypeTransformer] instance.
   static OtpPurposeTypeTransformer? _instance;
 }
-

@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class InstitutionType {
   /// Instantiate a new enum with the provided [value].
   const InstitutionType._(this.value);
@@ -34,9 +33,13 @@ class InstitutionType {
     coaching,
   ];
 
-  static InstitutionType? fromJson(dynamic value) => InstitutionTypeTypeTransformer().decode(value);
+  static InstitutionType? fromJson(dynamic value) =>
+      InstitutionTypeTypeTransformer().decode(value);
 
-  static List<InstitutionType> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<InstitutionType> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <InstitutionType>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -53,7 +56,8 @@ class InstitutionType {
 /// Transformation class that can [encode] an instance of [InstitutionType] to String,
 /// and [decode] dynamic data back to [InstitutionType].
 class InstitutionTypeTypeTransformer {
-  factory InstitutionTypeTypeTransformer() => _instance ??= const InstitutionTypeTypeTransformer._();
+  factory InstitutionTypeTypeTransformer() =>
+      _instance ??= const InstitutionTypeTypeTransformer._();
 
   const InstitutionTypeTypeTransformer._();
 
@@ -70,9 +74,12 @@ class InstitutionTypeTypeTransformer {
   InstitutionType? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'school': return InstitutionType.school;
-        case r'college': return InstitutionType.college;
-        case r'coaching': return InstitutionType.coaching;
+        case r'school':
+          return InstitutionType.school;
+        case r'college':
+          return InstitutionType.college;
+        case r'coaching':
+          return InstitutionType.coaching;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -85,4 +92,3 @@ class InstitutionTypeTypeTransformer {
   /// Singleton [InstitutionTypeTypeTransformer] instance.
   static InstitutionTypeTypeTransformer? _instance;
 }
-

@@ -28,29 +28,32 @@ class DistractingApp {
   bool defaultBlocked;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DistractingApp &&
-    other.packageName == packageName &&
-    other.name == name &&
-    other.category == category &&
-    other.defaultBlocked == defaultBlocked;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DistractingApp &&
+          other.packageName == packageName &&
+          other.name == name &&
+          other.category == category &&
+          other.defaultBlocked == defaultBlocked;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (packageName.hashCode) +
-    (name.hashCode) +
-    (category.hashCode) +
-    (defaultBlocked.hashCode);
+      // ignore: unnecessary_parenthesis
+      (packageName.hashCode) +
+      (name.hashCode) +
+      (category.hashCode) +
+      (defaultBlocked.hashCode);
 
   @override
-  String toString() => 'DistractingApp[packageName=$packageName, name=$name, category=$category, defaultBlocked=$defaultBlocked]';
+  String toString() =>
+      'DistractingApp[packageName=$packageName, name=$name, category=$category, defaultBlocked=$defaultBlocked]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'packageName'] = this.packageName;
-      json[r'name'] = this.name;
-      json[r'category'] = this.category;
-      json[r'defaultBlocked'] = this.defaultBlocked;
+    json[r'packageName'] = this.packageName;
+    json[r'name'] = this.name;
+    json[r'category'] = this.category;
+    json[r'defaultBlocked'] = this.defaultBlocked;
     return json;
   }
 
@@ -67,12 +70,17 @@ class DistractingApp {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DistractingApp[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DistractingApp[$key]" is missing from JSON.');
         });
-        assert(json[r'packageName'] != null, 'Required key "DistractingApp[packageName]" has a null value in JSON.');
-        assert(json[r'name'] != null, 'Required key "DistractingApp[name]" has a null value in JSON.');
-        assert(json[r'category'] != null, 'Required key "DistractingApp[category]" has a null value in JSON.');
-        assert(json[r'defaultBlocked'] != null, 'Required key "DistractingApp[defaultBlocked]" has a null value in JSON.');
+        assert(json[r'packageName'] != null,
+            'Required key "DistractingApp[packageName]" has a null value in JSON.');
+        assert(json[r'name'] != null,
+            'Required key "DistractingApp[name]" has a null value in JSON.');
+        assert(json[r'category'] != null,
+            'Required key "DistractingApp[category]" has a null value in JSON.');
+        assert(json[r'defaultBlocked'] != null,
+            'Required key "DistractingApp[defaultBlocked]" has a null value in JSON.');
         return true;
       }());
 
@@ -86,7 +94,10 @@ class DistractingApp {
     return null;
   }
 
-  static List<DistractingApp> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DistractingApp> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DistractingApp>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,13 +125,19 @@ class DistractingApp {
   }
 
   // maps a json object with a list of DistractingApp-objects as value to a dart map
-  static Map<String, List<DistractingApp>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DistractingApp>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DistractingApp>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DistractingApp.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DistractingApp.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -134,4 +151,3 @@ class DistractingApp {
     'defaultBlocked',
   };
 }
-

@@ -25,24 +25,27 @@ class RoomIceServer {
   String? credential;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is RoomIceServer &&
-    _deepEquality.equals(other.urls, urls) &&
-    other.username == username &&
-    other.credential == credential;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RoomIceServer &&
+          _deepEquality.equals(other.urls, urls) &&
+          other.username == username &&
+          other.credential == credential;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (urls.hashCode) +
-    (username == null ? 0 : username!.hashCode) +
-    (credential == null ? 0 : credential!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (urls.hashCode) +
+      (username == null ? 0 : username!.hashCode) +
+      (credential == null ? 0 : credential!.hashCode);
 
   @override
-  String toString() => 'RoomIceServer[urls=$urls, username=$username, credential=$credential]';
+  String toString() =>
+      'RoomIceServer[urls=$urls, username=$username, credential=$credential]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'urls'] = this.urls;
+    json[r'urls'] = this.urls;
     if (this.username != null) {
       json[r'username'] = this.username;
     } else {
@@ -69,9 +72,11 @@ class RoomIceServer {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "RoomIceServer[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "RoomIceServer[$key]" is missing from JSON.');
         });
-        assert(json[r'urls'] != null, 'Required key "RoomIceServer[urls]" has a null value in JSON.');
+        assert(json[r'urls'] != null,
+            'Required key "RoomIceServer[urls]" has a null value in JSON.');
         return true;
       }());
 
@@ -86,7 +91,10 @@ class RoomIceServer {
     return null;
   }
 
-  static List<RoomIceServer> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<RoomIceServer> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <RoomIceServer>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,13 +122,19 @@ class RoomIceServer {
   }
 
   // maps a json object with a list of RoomIceServer-objects as value to a dart map
-  static Map<String, List<RoomIceServer>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<RoomIceServer>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<RoomIceServer>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RoomIceServer.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = RoomIceServer.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -133,4 +147,3 @@ class RoomIceServer {
     'credential',
   };
 }
-

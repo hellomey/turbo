@@ -18,8 +18,7 @@ class Me {
     required this.isGuest,
     required this.nickname,
     required this.avatarId,
-    required this.avatarSeed,
-    required this.avatarStyle,
+    required this.avatarKey,
     required this.district,
     required this.calmMode,
     required this.liteMode,
@@ -40,17 +39,14 @@ class Me {
 
   String? nickname;
 
-  /// Built-in avatar 1-12; null = initial
+  /// Legacy numbered avatar. No longer drawn; use avatarKey.
   ///
   /// Minimum value: 1
   /// Maximum value: 12
   int? avatarId;
 
-  /// DiceBear seed; the app draws the avatar on the device. null = use avatarId or the initial
-  String? avatarSeed;
-
-  /// Avatar colour set, e.g. thumbs or thumbs-sunrise
-  String? avatarStyle;
+  /// Catalogue key of the avatar picture, e.g. f_braids_diya. null = show the first letter of the name
+  String? avatarKey;
 
   District? district;
 
@@ -72,56 +68,57 @@ class Me {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is Me &&
-    other.id == id &&
-    other.email == email &&
-    other.isGuest == isGuest &&
-    other.nickname == nickname &&
-    other.avatarId == avatarId &&
-    other.avatarSeed == avatarSeed &&
-    other.avatarStyle == avatarStyle &&
-    other.district == district &&
-    other.calmMode == calmMode &&
-    other.liteMode == liteMode &&
-    other.hideFromLeaderboards == hideFromLeaderboards &&
-    other.isMinor == isMinor &&
-    other.profile == profile &&
-    _deepEquality.equals(other.roles, roles) &&
-    other.deletionScheduledFor == deletionScheduledFor &&
-    other.createdAt == createdAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Me &&
+          other.id == id &&
+          other.email == email &&
+          other.isGuest == isGuest &&
+          other.nickname == nickname &&
+          other.avatarId == avatarId &&
+          other.avatarKey == avatarKey &&
+          other.district == district &&
+          other.calmMode == calmMode &&
+          other.liteMode == liteMode &&
+          other.hideFromLeaderboards == hideFromLeaderboards &&
+          other.isMinor == isMinor &&
+          other.profile == profile &&
+          _deepEquality.equals(other.roles, roles) &&
+          other.deletionScheduledFor == deletionScheduledFor &&
+          other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (email == null ? 0 : email!.hashCode) +
-    (isGuest.hashCode) +
-    (nickname == null ? 0 : nickname!.hashCode) +
-    (avatarId == null ? 0 : avatarId!.hashCode) +
-    (avatarSeed == null ? 0 : avatarSeed!.hashCode) +
-    (avatarStyle == null ? 0 : avatarStyle!.hashCode) +
-    (district == null ? 0 : district!.hashCode) +
-    (calmMode.hashCode) +
-    (liteMode == null ? 0 : liteMode!.hashCode) +
-    (hideFromLeaderboards.hashCode) +
-    (isMinor.hashCode) +
-    (profile.hashCode) +
-    (roles.hashCode) +
-    (deletionScheduledFor == null ? 0 : deletionScheduledFor!.hashCode) +
-    (createdAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (email == null ? 0 : email!.hashCode) +
+      (isGuest.hashCode) +
+      (nickname == null ? 0 : nickname!.hashCode) +
+      (avatarId == null ? 0 : avatarId!.hashCode) +
+      (avatarKey == null ? 0 : avatarKey!.hashCode) +
+      (district == null ? 0 : district!.hashCode) +
+      (calmMode.hashCode) +
+      (liteMode == null ? 0 : liteMode!.hashCode) +
+      (hideFromLeaderboards.hashCode) +
+      (isMinor.hashCode) +
+      (profile.hashCode) +
+      (roles.hashCode) +
+      (deletionScheduledFor == null ? 0 : deletionScheduledFor!.hashCode) +
+      (createdAt.hashCode);
 
   @override
-  String toString() => 'Me[id=$id, email=$email, isGuest=$isGuest, nickname=$nickname, avatarId=$avatarId, avatarSeed=$avatarSeed, avatarStyle=$avatarStyle, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards, isMinor=$isMinor, profile=$profile, roles=$roles, deletionScheduledFor=$deletionScheduledFor, createdAt=$createdAt]';
+  String toString() =>
+      'Me[id=$id, email=$email, isGuest=$isGuest, nickname=$nickname, avatarId=$avatarId, avatarKey=$avatarKey, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards, isMinor=$isMinor, profile=$profile, roles=$roles, deletionScheduledFor=$deletionScheduledFor, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
+    json[r'id'] = this.id;
     if (this.email != null) {
       json[r'email'] = this.email;
     } else {
       json[r'email'] = null;
     }
-      json[r'isGuest'] = this.isGuest;
+    json[r'isGuest'] = this.isGuest;
     if (this.nickname != null) {
       json[r'nickname'] = this.nickname;
     } else {
@@ -132,37 +129,33 @@ class Me {
     } else {
       json[r'avatarId'] = null;
     }
-    if (this.avatarSeed != null) {
-      json[r'avatarSeed'] = this.avatarSeed;
+    if (this.avatarKey != null) {
+      json[r'avatarKey'] = this.avatarKey;
     } else {
-      json[r'avatarSeed'] = null;
-    }
-    if (this.avatarStyle != null) {
-      json[r'avatarStyle'] = this.avatarStyle;
-    } else {
-      json[r'avatarStyle'] = null;
+      json[r'avatarKey'] = null;
     }
     if (this.district != null) {
       json[r'district'] = this.district;
     } else {
       json[r'district'] = null;
     }
-      json[r'calmMode'] = this.calmMode;
+    json[r'calmMode'] = this.calmMode;
     if (this.liteMode != null) {
       json[r'liteMode'] = this.liteMode;
     } else {
       json[r'liteMode'] = null;
     }
-      json[r'hideFromLeaderboards'] = this.hideFromLeaderboards;
-      json[r'isMinor'] = this.isMinor;
-      json[r'profile'] = this.profile;
-      json[r'roles'] = this.roles;
+    json[r'hideFromLeaderboards'] = this.hideFromLeaderboards;
+    json[r'isMinor'] = this.isMinor;
+    json[r'profile'] = this.profile;
+    json[r'roles'] = this.roles;
     if (this.deletionScheduledFor != null) {
-      json[r'deletionScheduledFor'] = this.deletionScheduledFor!.toUtc().toIso8601String();
+      json[r'deletionScheduledFor'] =
+          this.deletionScheduledFor!.toUtc().toIso8601String();
     } else {
       json[r'deletionScheduledFor'] = null;
     }
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -179,16 +172,25 @@ class Me {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "Me[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "Me[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "Me[id]" has a null value in JSON.');
-        assert(json[r'isGuest'] != null, 'Required key "Me[isGuest]" has a null value in JSON.');
-        assert(json[r'calmMode'] != null, 'Required key "Me[calmMode]" has a null value in JSON.');
-        assert(json[r'hideFromLeaderboards'] != null, 'Required key "Me[hideFromLeaderboards]" has a null value in JSON.');
-        assert(json[r'isMinor'] != null, 'Required key "Me[isMinor]" has a null value in JSON.');
-        assert(json[r'profile'] != null, 'Required key "Me[profile]" has a null value in JSON.');
-        assert(json[r'roles'] != null, 'Required key "Me[roles]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "Me[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "Me[id]" has a null value in JSON.');
+        assert(json[r'isGuest'] != null,
+            'Required key "Me[isGuest]" has a null value in JSON.');
+        assert(json[r'calmMode'] != null,
+            'Required key "Me[calmMode]" has a null value in JSON.');
+        assert(json[r'hideFromLeaderboards'] != null,
+            'Required key "Me[hideFromLeaderboards]" has a null value in JSON.');
+        assert(json[r'isMinor'] != null,
+            'Required key "Me[isMinor]" has a null value in JSON.');
+        assert(json[r'profile'] != null,
+            'Required key "Me[profile]" has a null value in JSON.');
+        assert(json[r'roles'] != null,
+            'Required key "Me[roles]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "Me[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -198,12 +200,12 @@ class Me {
         isGuest: mapValueOfType<bool>(json, r'isGuest')!,
         nickname: mapValueOfType<String>(json, r'nickname'),
         avatarId: mapValueOfType<int>(json, r'avatarId'),
-        avatarSeed: mapValueOfType<String>(json, r'avatarSeed'),
-        avatarStyle: mapValueOfType<String>(json, r'avatarStyle'),
+        avatarKey: mapValueOfType<String>(json, r'avatarKey'),
         district: District.fromJson(json[r'district']),
         calmMode: mapValueOfType<bool>(json, r'calmMode')!,
         liteMode: mapValueOfType<bool>(json, r'liteMode'),
-        hideFromLeaderboards: mapValueOfType<bool>(json, r'hideFromLeaderboards')!,
+        hideFromLeaderboards:
+            mapValueOfType<bool>(json, r'hideFromLeaderboards')!,
         isMinor: mapValueOfType<bool>(json, r'isMinor')!,
         profile: ProfileAnswers.fromJson(json[r'profile'])!,
         roles: Role.listFromJson(json[r'roles']),
@@ -214,7 +216,10 @@ class Me {
     return null;
   }
 
-  static List<Me> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<Me> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <Me>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -242,13 +247,19 @@ class Me {
   }
 
   // maps a json object with a list of Me-objects as value to a dart map
-  static Map<String, List<Me>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<Me>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<Me>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = Me.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = Me.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -261,8 +272,7 @@ class Me {
     'isGuest',
     'nickname',
     'avatarId',
-    'avatarSeed',
-    'avatarStyle',
+    'avatarKey',
     'district',
     'calmMode',
     'liteMode',
@@ -274,4 +284,3 @@ class Me {
     'createdAt',
   };
 }
-

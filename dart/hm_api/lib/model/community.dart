@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class Community {
   /// Instantiate a new enum with the provided [value].
   const Community._(this.value);
@@ -42,9 +41,13 @@ class Community {
     ST,
   ];
 
-  static Community? fromJson(dynamic value) => CommunityTypeTransformer().decode(value);
+  static Community? fromJson(dynamic value) =>
+      CommunityTypeTransformer().decode(value);
 
-  static List<Community> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<Community> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <Community>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -61,7 +64,8 @@ class Community {
 /// Transformation class that can [encode] an instance of [Community] to String,
 /// and [decode] dynamic data back to [Community].
 class CommunityTypeTransformer {
-  factory CommunityTypeTransformer() => _instance ??= const CommunityTypeTransformer._();
+  factory CommunityTypeTransformer() =>
+      _instance ??= const CommunityTypeTransformer._();
 
   const CommunityTypeTransformer._();
 
@@ -78,13 +82,20 @@ class CommunityTypeTransformer {
   Community? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'OC': return Community.OC;
-        case r'BC': return Community.BC;
-        case r'BCM': return Community.BCM;
-        case r'MBC_DNC': return Community.MBC_DNC;
-        case r'SC': return Community.SC;
-        case r'SCA': return Community.SCA;
-        case r'ST': return Community.ST;
+        case r'OC':
+          return Community.OC;
+        case r'BC':
+          return Community.BC;
+        case r'BCM':
+          return Community.BCM;
+        case r'MBC_DNC':
+          return Community.MBC_DNC;
+        case r'SC':
+          return Community.SC;
+        case r'SCA':
+          return Community.SCA;
+        case r'ST':
+          return Community.ST;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -97,4 +108,3 @@ class CommunityTypeTransformer {
   /// Singleton [CommunityTypeTransformer] instance.
   static CommunityTypeTransformer? _instance;
 }
-

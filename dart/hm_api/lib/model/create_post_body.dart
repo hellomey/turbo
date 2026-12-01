@@ -25,26 +25,27 @@ class CreatePostBody {
   List<String> imageIds;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is CreatePostBody &&
-    other.kind == kind &&
-    other.body == body &&
-    _deepEquality.equals(other.imageIds, imageIds);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CreatePostBody &&
+          other.kind == kind &&
+          other.body == body &&
+          _deepEquality.equals(other.imageIds, imageIds);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (kind.hashCode) +
-    (body.hashCode) +
-    (imageIds.hashCode);
+      // ignore: unnecessary_parenthesis
+      (kind.hashCode) + (body.hashCode) + (imageIds.hashCode);
 
   @override
-  String toString() => 'CreatePostBody[kind=$kind, body=$body, imageIds=$imageIds]';
+  String toString() =>
+      'CreatePostBody[kind=$kind, body=$body, imageIds=$imageIds]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'kind'] = this.kind;
-      json[r'body'] = this.body;
-      json[r'imageIds'] = this.imageIds;
+    json[r'kind'] = this.kind;
+    json[r'body'] = this.body;
+    json[r'imageIds'] = this.imageIds;
     return json;
   }
 
@@ -61,10 +62,13 @@ class CreatePostBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "CreatePostBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "CreatePostBody[$key]" is missing from JSON.');
         });
-        assert(json[r'kind'] != null, 'Required key "CreatePostBody[kind]" has a null value in JSON.');
-        assert(json[r'body'] != null, 'Required key "CreatePostBody[body]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "CreatePostBody[kind]" has a null value in JSON.');
+        assert(json[r'body'] != null,
+            'Required key "CreatePostBody[body]" has a null value in JSON.');
         return true;
       }());
 
@@ -72,14 +76,19 @@ class CreatePostBody {
         kind: CreatePostBodyKindEnum.fromJson(json[r'kind'])!,
         body: mapValueOfType<String>(json, r'body')!,
         imageIds: json[r'imageIds'] is Iterable
-            ? (json[r'imageIds'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'imageIds'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<CreatePostBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<CreatePostBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <CreatePostBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -107,13 +116,19 @@ class CreatePostBody {
   }
 
   // maps a json object with a list of CreatePostBody-objects as value to a dart map
-  static Map<String, List<CreatePostBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<CreatePostBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<CreatePostBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CreatePostBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = CreatePostBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,7 +140,6 @@ class CreatePostBody {
     'body',
   };
 }
-
 
 class CreatePostBodyKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -150,9 +164,13 @@ class CreatePostBodyKindEnum {
     question,
   ];
 
-  static CreatePostBodyKindEnum? fromJson(dynamic value) => CreatePostBodyKindEnumTypeTransformer().decode(value);
+  static CreatePostBodyKindEnum? fromJson(dynamic value) =>
+      CreatePostBodyKindEnumTypeTransformer().decode(value);
 
-  static List<CreatePostBodyKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<CreatePostBodyKindEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <CreatePostBodyKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -169,7 +187,8 @@ class CreatePostBodyKindEnum {
 /// Transformation class that can [encode] an instance of [CreatePostBodyKindEnum] to String,
 /// and [decode] dynamic data back to [CreatePostBodyKindEnum].
 class CreatePostBodyKindEnumTypeTransformer {
-  factory CreatePostBodyKindEnumTypeTransformer() => _instance ??= const CreatePostBodyKindEnumTypeTransformer._();
+  factory CreatePostBodyKindEnumTypeTransformer() =>
+      _instance ??= const CreatePostBodyKindEnumTypeTransformer._();
 
   const CreatePostBodyKindEnumTypeTransformer._();
 
@@ -186,9 +205,12 @@ class CreatePostBodyKindEnumTypeTransformer {
   CreatePostBodyKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'text': return CreatePostBodyKindEnum.text;
-        case r'doubt': return CreatePostBodyKindEnum.doubt;
-        case r'question': return CreatePostBodyKindEnum.question;
+        case r'text':
+          return CreatePostBodyKindEnum.text;
+        case r'doubt':
+          return CreatePostBodyKindEnum.doubt;
+        case r'question':
+          return CreatePostBodyKindEnum.question;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -201,5 +223,3 @@ class CreatePostBodyKindEnumTypeTransformer {
   /// Singleton [CreatePostBodyKindEnumTypeTransformer] instance.
   static CreatePostBodyKindEnumTypeTransformer? _instance;
 }
-
-

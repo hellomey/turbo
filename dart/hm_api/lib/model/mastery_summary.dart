@@ -28,29 +28,32 @@ class MasterySummary {
   DateTime serverNow;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is MasterySummary &&
-    other.rank == rank &&
-    other.counts == counts &&
-    _deepEquality.equals(other.byExam, byExam) &&
-    other.serverNow == serverNow;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MasterySummary &&
+          other.rank == rank &&
+          other.counts == counts &&
+          _deepEquality.equals(other.byExam, byExam) &&
+          other.serverNow == serverNow;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (rank.hashCode) +
-    (counts.hashCode) +
-    (byExam.hashCode) +
-    (serverNow.hashCode);
+      // ignore: unnecessary_parenthesis
+      (rank.hashCode) +
+      (counts.hashCode) +
+      (byExam.hashCode) +
+      (serverNow.hashCode);
 
   @override
-  String toString() => 'MasterySummary[rank=$rank, counts=$counts, byExam=$byExam, serverNow=$serverNow]';
+  String toString() =>
+      'MasterySummary[rank=$rank, counts=$counts, byExam=$byExam, serverNow=$serverNow]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'rank'] = this.rank;
-      json[r'counts'] = this.counts;
-      json[r'byExam'] = this.byExam;
-      json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
+    json[r'rank'] = this.rank;
+    json[r'counts'] = this.counts;
+    json[r'byExam'] = this.byExam;
+    json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
     return json;
   }
 
@@ -67,12 +70,17 @@ class MasterySummary {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "MasterySummary[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "MasterySummary[$key]" is missing from JSON.');
         });
-        assert(json[r'rank'] != null, 'Required key "MasterySummary[rank]" has a null value in JSON.');
-        assert(json[r'counts'] != null, 'Required key "MasterySummary[counts]" has a null value in JSON.');
-        assert(json[r'byExam'] != null, 'Required key "MasterySummary[byExam]" has a null value in JSON.');
-        assert(json[r'serverNow'] != null, 'Required key "MasterySummary[serverNow]" has a null value in JSON.');
+        assert(json[r'rank'] != null,
+            'Required key "MasterySummary[rank]" has a null value in JSON.');
+        assert(json[r'counts'] != null,
+            'Required key "MasterySummary[counts]" has a null value in JSON.');
+        assert(json[r'byExam'] != null,
+            'Required key "MasterySummary[byExam]" has a null value in JSON.');
+        assert(json[r'serverNow'] != null,
+            'Required key "MasterySummary[serverNow]" has a null value in JSON.');
         return true;
       }());
 
@@ -86,7 +94,10 @@ class MasterySummary {
     return null;
   }
 
-  static List<MasterySummary> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<MasterySummary> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <MasterySummary>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,13 +125,19 @@ class MasterySummary {
   }
 
   // maps a json object with a list of MasterySummary-objects as value to a dart map
-  static Map<String, List<MasterySummary>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<MasterySummary>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<MasterySummary>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MasterySummary.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = MasterySummary.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -134,4 +151,3 @@ class MasterySummary {
     'serverNow',
   };
 }
-

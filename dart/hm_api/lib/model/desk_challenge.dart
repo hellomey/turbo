@@ -25,26 +25,27 @@ class DeskChallenge {
   bool totpEnrolled;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DeskChallenge &&
-    other.kind == kind &&
-    other.challengeToken == challengeToken &&
-    other.totpEnrolled == totpEnrolled;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeskChallenge &&
+          other.kind == kind &&
+          other.challengeToken == challengeToken &&
+          other.totpEnrolled == totpEnrolled;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (kind.hashCode) +
-    (challengeToken.hashCode) +
-    (totpEnrolled.hashCode);
+      // ignore: unnecessary_parenthesis
+      (kind.hashCode) + (challengeToken.hashCode) + (totpEnrolled.hashCode);
 
   @override
-  String toString() => 'DeskChallenge[kind=$kind, challengeToken=$challengeToken, totpEnrolled=$totpEnrolled]';
+  String toString() =>
+      'DeskChallenge[kind=$kind, challengeToken=$challengeToken, totpEnrolled=$totpEnrolled]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'kind'] = this.kind;
-      json[r'challengeToken'] = this.challengeToken;
-      json[r'totpEnrolled'] = this.totpEnrolled;
+    json[r'kind'] = this.kind;
+    json[r'challengeToken'] = this.challengeToken;
+    json[r'totpEnrolled'] = this.totpEnrolled;
     return json;
   }
 
@@ -61,11 +62,15 @@ class DeskChallenge {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DeskChallenge[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DeskChallenge[$key]" is missing from JSON.');
         });
-        assert(json[r'kind'] != null, 'Required key "DeskChallenge[kind]" has a null value in JSON.');
-        assert(json[r'challengeToken'] != null, 'Required key "DeskChallenge[challengeToken]" has a null value in JSON.');
-        assert(json[r'totpEnrolled'] != null, 'Required key "DeskChallenge[totpEnrolled]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "DeskChallenge[kind]" has a null value in JSON.');
+        assert(json[r'challengeToken'] != null,
+            'Required key "DeskChallenge[challengeToken]" has a null value in JSON.');
+        assert(json[r'totpEnrolled'] != null,
+            'Required key "DeskChallenge[totpEnrolled]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +83,10 @@ class DeskChallenge {
     return null;
   }
 
-  static List<DeskChallenge> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskChallenge> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskChallenge>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +114,19 @@ class DeskChallenge {
   }
 
   // maps a json object with a list of DeskChallenge-objects as value to a dart map
-  static Map<String, List<DeskChallenge>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DeskChallenge>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DeskChallenge>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskChallenge.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DeskChallenge.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,7 +139,6 @@ class DeskChallenge {
     'totpEnrolled',
   };
 }
-
 
 class DeskChallengeKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -146,9 +159,13 @@ class DeskChallengeKindEnum {
     desk2fa,
   ];
 
-  static DeskChallengeKindEnum? fromJson(dynamic value) => DeskChallengeKindEnumTypeTransformer().decode(value);
+  static DeskChallengeKindEnum? fromJson(dynamic value) =>
+      DeskChallengeKindEnumTypeTransformer().decode(value);
 
-  static List<DeskChallengeKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskChallengeKindEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskChallengeKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -165,7 +182,8 @@ class DeskChallengeKindEnum {
 /// Transformation class that can [encode] an instance of [DeskChallengeKindEnum] to String,
 /// and [decode] dynamic data back to [DeskChallengeKindEnum].
 class DeskChallengeKindEnumTypeTransformer {
-  factory DeskChallengeKindEnumTypeTransformer() => _instance ??= const DeskChallengeKindEnumTypeTransformer._();
+  factory DeskChallengeKindEnumTypeTransformer() =>
+      _instance ??= const DeskChallengeKindEnumTypeTransformer._();
 
   const DeskChallengeKindEnumTypeTransformer._();
 
@@ -182,7 +200,8 @@ class DeskChallengeKindEnumTypeTransformer {
   DeskChallengeKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'desk_2fa': return DeskChallengeKindEnum.desk2fa;
+        case r'desk_2fa':
+          return DeskChallengeKindEnum.desk2fa;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -195,5 +214,3 @@ class DeskChallengeKindEnumTypeTransformer {
   /// Singleton [DeskChallengeKindEnumTypeTransformer] instance.
   static DeskChallengeKindEnumTypeTransformer? _instance;
 }
-
-

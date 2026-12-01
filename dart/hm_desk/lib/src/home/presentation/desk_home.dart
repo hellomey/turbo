@@ -11,6 +11,7 @@ import '../../desk_finance/presentation/finance_screen.dart';
 import '../../desk_growth/presentation/growth_screen.dart';
 import '../../desk_institution/presentation/institutions_screen.dart';
 import '../../desk_ops/presentation/papers_desk_screen.dart';
+import '../../desk_ops/presentation/sparks_skins_screen.dart';
 import '../../desk_review/presentation/paper_questions_screen.dart';
 import '../../desk_ops/presentation/tracks_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
@@ -101,6 +102,12 @@ enum DeskSection {
     'ADMIN',
   }),
   finance('Money', 'Finance', Icons.payments_outlined, {'FINANCE', 'ADMIN'}),
+  sparksSkins('Money', 'Sparks and skins', Icons.palette_outlined, {
+    'OPS',
+    'FINANCE',
+    'SUPPORT_AGENT',
+    'ADMIN',
+  }),
   institutions('Money', 'Institutions', Icons.school_outlined, {
     'ADMIN',
     'INSTITUTION_ADMIN',
@@ -139,6 +146,7 @@ enum DeskSection {
     DeskSection.focusApps => const FocusAppsDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.finance => FinanceScreen(isAdmin: held.contains('ADMIN')),
+    DeskSection.sparksSkins => SparksSkinsScreen(roles: held),
     DeskSection.institutions => InstitutionsScreen(
       isAdmin: held.contains('ADMIN'),
     ),

@@ -13,6 +13,7 @@ import { JobsHttpModule } from "./http/jobs/jobs.http-module.js";
 import { TracksHttpModule } from "./http/tracks/tracks.http-module.js";
 import { ContentHttpModule } from "./http/content/content.http-module.js";
 import { EconomyHttpModule } from "./http/economy/economy.http-module.js";
+import { CosmeticsHttpModule } from "./http/economy/cosmetics.http-module.js";
 import { GamesHttpModule } from "./http/games/games.http-module.js";
 import { SupportHttpModule } from "./http/support/support.http-module.js";
 import { ModerationHttpModule } from "./http/moderation/moderation.http-module.js";
@@ -66,6 +67,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     PlanHttpModule, // BOLT-0012
     ExpoHttpModule, // BOLT-0112
     EconomyHttpModule, // BOLT-0113
+    CosmeticsHttpModule, // avatars and cosmetics
     GamesHttpModule, // BOLT-0115
     SupportHttpModule, // BOLT-0128
     ModerationHttpModule, // BOLT-0129

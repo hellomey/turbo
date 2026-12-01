@@ -109,3 +109,64 @@ export function createEconomyProgression(
 
 export { createSparksWallet, type SparksStore, type SparksWallet } from "./wallet/sparks.js";
 export { PrismaSparksStore } from "./wallet/prisma-sparks-store.js";
+
+// ---- Cosmetics store (avatars, frames, lamp skins, themes, Study Map skins). Kept in its own folder, apart from
+// economy/application, so the progression firewall test (FW-024) still proves progression never touches Sparks.
+import type { AuditApi } from "../audit/index.js";
+import type { Actor } from "../../shared/ports.js";
+import type { CosmeticInput } from "./domain/cosmetics.js";
+import * as cosmeticsSvc from "./cosmetics/cosmetics.js";
+import { PrismaCosmeticStore } from "./cosmetics/prisma-cosmetic-store.js";
+import { createSparksWallet as makeSparksWallet } from "./wallet/sparks.js";
+import { PrismaSparksStore as SparksPrisma } from "./wallet/prisma-sparks-store.js";
+
+export type { CosmeticStore, CosmeticsDeps, CosmeticViewRow, DeskFilter, SparksTotals, SparksEntry } from "./cosmetics/cosmetics.js";
+export {
+  COSMETIC_KINDS,
+  COSMETIC_RARITIES,
+  UNLOCK_RULES,
+  EQUIPPABLE_KINDS,
+  isSoldForMoney,
+  isAllowedArtworkUrl,
+  unlockState,
+  validateCosmetic,
+} from "./domain/cosmetics.js";
+export type { CosmeticItemRow, CosmeticInput, Holdings, UnlockState } from "./domain/cosmetics.js";
+
+export interface CosmeticsApi {
+  catalogue(userId: string, kind?: string): ReturnType<typeof cosmeticsSvc.catalogue>;
+  buy(userId: string, key: string): ReturnType<typeof cosmeticsSvc.buy>;
+  equip(userId: string, kind: string, key: string | null): ReturnType<typeof cosmeticsSvc.equip>;
+  /** Used by `users` (through the composition root) before an avatar key is stored on the account. */
+  canUseAvatar(userId: string, key: string): Promise<boolean>;
+  deskList(f: cosmeticsSvc.DeskFilter): ReturnType<typeof cosmeticsSvc.deskList>;
+  deskSave(actor: Actor, input: CosmeticInput): ReturnType<typeof cosmeticsSvc.deskSave>;
+  sparksOverview(): ReturnType<typeof cosmeticsSvc.sparksOverview>;
+  sparksLedgerFor(actor: Actor, userId: string, nickname: string | null, limit: number): ReturnType<typeof cosmeticsSvc.sparksLedgerFor>;
+}
+
+export function createCosmeticsModule(
+  deps: ({ prisma: PrismaClient } | { deps: cosmeticsSvc.CosmeticsDeps }) & { audit?: AuditApi; cloudName?: string | null; now?: () => Date },
+): CosmeticsApi {
+  const d: cosmeticsSvc.CosmeticsDeps =
+    "deps" in deps
+      ? deps.deps
+      : {
+          store: new PrismaCosmeticStore(deps.prisma),
+          repo: new PrismaEconomyRepository(deps.prisma),
+          sparks: makeSparksWallet(new SparksPrisma(deps.prisma)),
+          audit: deps.audit as AuditApi,
+          now: deps.now ?? (() => new Date()),
+          cloudName: deps.cloudName ?? null,
+        };
+  return {
+    catalogue: (u, kind) => cosmeticsSvc.catalogue(d, u, kind),
+    buy: (u, key) => cosmeticsSvc.buy(d, u, key),
+    equip: (u, kind, key) => cosmeticsSvc.equip(d, u, kind, key),
+    canUseAvatar: (u, key) => cosmeticsSvc.canUseAvatar(d, u, key),
+    deskList: (f) => cosmeticsSvc.deskList(d, f),
+    deskSave: (actor, input) => cosmeticsSvc.deskSave(d, actor, input),
+    sparksOverview: () => cosmeticsSvc.sparksOverview(d),
+    sparksLedgerFor: (actor, userId, nickname, limit) => cosmeticsSvc.sparksLedgerFor(d, actor, userId, nickname, limit),
+  };
+}

@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class FocusApi {
   FocusApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
@@ -25,7 +24,10 @@ class FocusApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [AddTaskBody] addTaskBody:
-  Future<Response> addFocusTaskWithHttpInfo(String idempotencyKey, { AddTaskBody? addTaskBody, }) async {
+  Future<Response> addFocusTaskWithHttpInfo(
+    String idempotencyKey, {
+    AddTaskBody? addTaskBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/focus/tasks';
 
@@ -39,7 +41,6 @@ class FocusApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
-
 
     return apiClient.invokeAPI(
       path,
@@ -59,17 +60,26 @@ class FocusApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [AddTaskBody] addTaskBody:
-  Future<StudyTask?> addFocusTask(String idempotencyKey, { AddTaskBody? addTaskBody, }) async {
-    final response = await addFocusTaskWithHttpInfo(idempotencyKey,  addTaskBody: addTaskBody, );
+  Future<StudyTask?> addFocusTask(
+    String idempotencyKey, {
+    AddTaskBody? addTaskBody,
+  }) async {
+    final response = await addFocusTaskWithHttpInfo(
+      idempotencyKey,
+      addTaskBody: addTaskBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudyTask',) as StudyTask;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'StudyTask',
+      ) as StudyTask;
     }
     return null;
   }
@@ -89,7 +99,6 @@ class FocusApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -111,9 +120,12 @@ class FocusApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CurrentFocus',) as CurrentFocus;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'CurrentFocus',
+      ) as CurrentFocus;
     }
     return null;
   }
@@ -127,10 +139,13 @@ class FocusApi {
   /// * [String] taskId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> deleteFocusTaskWithHttpInfo(String taskId, String idempotencyKey,) async {
+  Future<Response> deleteFocusTaskWithHttpInfo(
+    String taskId,
+    String idempotencyKey,
+  ) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/focus/tasks/{taskId}/delete'
-      .replaceAll('{taskId}', taskId);
+    final path =
+        r'/v1/focus/tasks/{taskId}/delete'.replaceAll('{taskId}', taskId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -142,7 +157,6 @@ class FocusApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -162,17 +176,26 @@ class FocusApi {
   /// * [String] taskId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Ok?> deleteFocusTask(String taskId, String idempotencyKey,) async {
-    final response = await deleteFocusTaskWithHttpInfo(taskId, idempotencyKey,);
+  Future<Ok?> deleteFocusTask(
+    String taskId,
+    String idempotencyKey,
+  ) async {
+    final response = await deleteFocusTaskWithHttpInfo(
+      taskId,
+      idempotencyKey,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'Ok',
+      ) as Ok;
     }
     return null;
   }
@@ -192,7 +215,6 @@ class FocusApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -214,9 +236,12 @@ class FocusApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DistractingAppList',) as DistractingAppList;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'DistractingAppList',
+      ) as DistractingAppList;
     }
     return null;
   }
@@ -232,10 +257,14 @@ class FocusApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [FinishFocusBody] finishFocusBody:
-  Future<Response> finishFocusWithHttpInfo(String sessionId, String idempotencyKey, { FinishFocusBody? finishFocusBody, }) async {
+  Future<Response> finishFocusWithHttpInfo(
+    String sessionId,
+    String idempotencyKey, {
+    FinishFocusBody? finishFocusBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/focus/sessions/{sessionId}/finish'
-      .replaceAll('{sessionId}', sessionId);
+        .replaceAll('{sessionId}', sessionId);
 
     // ignore: prefer_final_locals
     Object? postBody = finishFocusBody;
@@ -247,7 +276,6 @@ class FocusApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
-
 
     return apiClient.invokeAPI(
       path,
@@ -269,17 +297,28 @@ class FocusApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [FinishFocusBody] finishFocusBody:
-  Future<FocusSession?> finishFocus(String sessionId, String idempotencyKey, { FinishFocusBody? finishFocusBody, }) async {
-    final response = await finishFocusWithHttpInfo(sessionId, idempotencyKey,  finishFocusBody: finishFocusBody, );
+  Future<FocusSession?> finishFocus(
+    String sessionId,
+    String idempotencyKey, {
+    FinishFocusBody? finishFocusBody,
+  }) async {
+    final response = await finishFocusWithHttpInfo(
+      sessionId,
+      idempotencyKey,
+      finishFocusBody: finishFocusBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FocusSession',) as FocusSession;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'FocusSession',
+      ) as FocusSession;
     }
     return null;
   }
@@ -291,7 +330,9 @@ class FocusApi {
   /// Parameters:
   ///
   /// * [String] unit:
-  Future<Response> focusStatsWithHttpInfo({ String? unit, }) async {
+  Future<Response> focusStatsWithHttpInfo({
+    String? unit,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/focus/stats';
 
@@ -308,7 +349,6 @@ class FocusApi {
 
     const contentTypes = <String>[];
 
-
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -325,17 +365,24 @@ class FocusApi {
   /// Parameters:
   ///
   /// * [String] unit:
-  Future<FocusStats?> focusStats({ String? unit, }) async {
-    final response = await focusStatsWithHttpInfo( unit: unit, );
+  Future<FocusStats?> focusStats({
+    String? unit,
+  }) async {
+    final response = await focusStatsWithHttpInfo(
+      unit: unit,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FocusStats',) as FocusStats;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'FocusStats',
+      ) as FocusStats;
     }
     return null;
   }
@@ -347,7 +394,9 @@ class FocusApi {
   /// Parameters:
   ///
   /// * [DateTime] day:
-  Future<Response> focusTasksWithHttpInfo({ DateTime? day, }) async {
+  Future<Response> focusTasksWithHttpInfo({
+    DateTime? day,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/focus/tasks';
 
@@ -363,7 +412,6 @@ class FocusApi {
     }
 
     const contentTypes = <String>[];
-
 
     return apiClient.invokeAPI(
       path,
@@ -381,17 +429,24 @@ class FocusApi {
   /// Parameters:
   ///
   /// * [DateTime] day:
-  Future<TaskList?> focusTasks({ DateTime? day, }) async {
-    final response = await focusTasksWithHttpInfo( day: day, );
+  Future<TaskList?> focusTasks({
+    DateTime? day,
+  }) async {
+    final response = await focusTasksWithHttpInfo(
+      day: day,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TaskList',) as TaskList;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'TaskList',
+      ) as TaskList;
     }
     return null;
   }
@@ -405,7 +460,10 @@ class FocusApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [FocusGoalBody] focusGoalBody:
-  Future<Response> setFocusGoalWithHttpInfo(String idempotencyKey, { FocusGoalBody? focusGoalBody, }) async {
+  Future<Response> setFocusGoalWithHttpInfo(
+    String idempotencyKey, {
+    FocusGoalBody? focusGoalBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/focus/goal';
 
@@ -420,7 +478,6 @@ class FocusApi {
 
     const contentTypes = <String>['application/json'];
 
-
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -439,17 +496,26 @@ class FocusApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [FocusGoalBody] focusGoalBody:
-  Future<FocusGoal?> setFocusGoal(String idempotencyKey, { FocusGoalBody? focusGoalBody, }) async {
-    final response = await setFocusGoalWithHttpInfo(idempotencyKey,  focusGoalBody: focusGoalBody, );
+  Future<FocusGoal?> setFocusGoal(
+    String idempotencyKey, {
+    FocusGoalBody? focusGoalBody,
+  }) async {
+    final response = await setFocusGoalWithHttpInfo(
+      idempotencyKey,
+      focusGoalBody: focusGoalBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FocusGoal',) as FocusGoal;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'FocusGoal',
+      ) as FocusGoal;
     }
     return null;
   }
@@ -463,7 +529,10 @@ class FocusApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StartFocusBody] startFocusBody:
-  Future<Response> startFocusWithHttpInfo(String idempotencyKey, { StartFocusBody? startFocusBody, }) async {
+  Future<Response> startFocusWithHttpInfo(
+    String idempotencyKey, {
+    StartFocusBody? startFocusBody,
+  }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/focus/sessions';
 
@@ -478,7 +547,6 @@ class FocusApi {
 
     const contentTypes = <String>['application/json'];
 
-
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -497,17 +565,26 @@ class FocusApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [StartFocusBody] startFocusBody:
-  Future<FocusSession?> startFocus(String idempotencyKey, { StartFocusBody? startFocusBody, }) async {
-    final response = await startFocusWithHttpInfo(idempotencyKey,  startFocusBody: startFocusBody, );
+  Future<FocusSession?> startFocus(
+    String idempotencyKey, {
+    StartFocusBody? startFocusBody,
+  }) async {
+    final response = await startFocusWithHttpInfo(
+      idempotencyKey,
+      startFocusBody: startFocusBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FocusSession',) as FocusSession;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'FocusSession',
+      ) as FocusSession;
     }
     return null;
   }
@@ -523,10 +600,13 @@ class FocusApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateTaskBody] updateTaskBody:
-  Future<Response> updateFocusTaskWithHttpInfo(String taskId, String idempotencyKey, { UpdateTaskBody? updateTaskBody, }) async {
+  Future<Response> updateFocusTaskWithHttpInfo(
+    String taskId,
+    String idempotencyKey, {
+    UpdateTaskBody? updateTaskBody,
+  }) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/focus/tasks/{taskId}'
-      .replaceAll('{taskId}', taskId);
+    final path = r'/v1/focus/tasks/{taskId}'.replaceAll('{taskId}', taskId);
 
     // ignore: prefer_final_locals
     Object? postBody = updateTaskBody;
@@ -538,7 +618,6 @@ class FocusApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
-
 
     return apiClient.invokeAPI(
       path,
@@ -560,17 +639,28 @@ class FocusApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [UpdateTaskBody] updateTaskBody:
-  Future<StudyTask?> updateFocusTask(String taskId, String idempotencyKey, { UpdateTaskBody? updateTaskBody, }) async {
-    final response = await updateFocusTaskWithHttpInfo(taskId, idempotencyKey,  updateTaskBody: updateTaskBody, );
+  Future<StudyTask?> updateFocusTask(
+    String taskId,
+    String idempotencyKey, {
+    UpdateTaskBody? updateTaskBody,
+  }) async {
+    final response = await updateFocusTaskWithHttpInfo(
+      taskId,
+      idempotencyKey,
+      updateTaskBody: updateTaskBody,
+    );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudyTask',) as StudyTask;
-    
+    if (response.body.isNotEmpty &&
+        response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(
+        await _decodeBodyBytes(response),
+        'StudyTask',
+      ) as StudyTask;
     }
     return null;
   }

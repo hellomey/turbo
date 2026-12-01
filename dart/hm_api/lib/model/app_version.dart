@@ -31,32 +31,35 @@ class AppVersion {
   String downloadUrl;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is AppVersion &&
-    other.platform == platform &&
-    other.latestVersion == latestVersion &&
-    other.minVersion == minVersion &&
-    other.releaseNotes == releaseNotes &&
-    other.downloadUrl == downloadUrl;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppVersion &&
+          other.platform == platform &&
+          other.latestVersion == latestVersion &&
+          other.minVersion == minVersion &&
+          other.releaseNotes == releaseNotes &&
+          other.downloadUrl == downloadUrl;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (platform.hashCode) +
-    (latestVersion.hashCode) +
-    (minVersion.hashCode) +
-    (releaseNotes.hashCode) +
-    (downloadUrl.hashCode);
+      // ignore: unnecessary_parenthesis
+      (platform.hashCode) +
+      (latestVersion.hashCode) +
+      (minVersion.hashCode) +
+      (releaseNotes.hashCode) +
+      (downloadUrl.hashCode);
 
   @override
-  String toString() => 'AppVersion[platform=$platform, latestVersion=$latestVersion, minVersion=$minVersion, releaseNotes=$releaseNotes, downloadUrl=$downloadUrl]';
+  String toString() =>
+      'AppVersion[platform=$platform, latestVersion=$latestVersion, minVersion=$minVersion, releaseNotes=$releaseNotes, downloadUrl=$downloadUrl]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'platform'] = this.platform;
-      json[r'latestVersion'] = this.latestVersion;
-      json[r'minVersion'] = this.minVersion;
-      json[r'releaseNotes'] = this.releaseNotes;
-      json[r'downloadUrl'] = this.downloadUrl;
+    json[r'platform'] = this.platform;
+    json[r'latestVersion'] = this.latestVersion;
+    json[r'minVersion'] = this.minVersion;
+    json[r'releaseNotes'] = this.releaseNotes;
+    json[r'downloadUrl'] = this.downloadUrl;
     return json;
   }
 
@@ -73,13 +76,19 @@ class AppVersion {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "AppVersion[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "AppVersion[$key]" is missing from JSON.');
         });
-        assert(json[r'platform'] != null, 'Required key "AppVersion[platform]" has a null value in JSON.');
-        assert(json[r'latestVersion'] != null, 'Required key "AppVersion[latestVersion]" has a null value in JSON.');
-        assert(json[r'minVersion'] != null, 'Required key "AppVersion[minVersion]" has a null value in JSON.');
-        assert(json[r'releaseNotes'] != null, 'Required key "AppVersion[releaseNotes]" has a null value in JSON.');
-        assert(json[r'downloadUrl'] != null, 'Required key "AppVersion[downloadUrl]" has a null value in JSON.');
+        assert(json[r'platform'] != null,
+            'Required key "AppVersion[platform]" has a null value in JSON.');
+        assert(json[r'latestVersion'] != null,
+            'Required key "AppVersion[latestVersion]" has a null value in JSON.');
+        assert(json[r'minVersion'] != null,
+            'Required key "AppVersion[minVersion]" has a null value in JSON.');
+        assert(json[r'releaseNotes'] != null,
+            'Required key "AppVersion[releaseNotes]" has a null value in JSON.');
+        assert(json[r'downloadUrl'] != null,
+            'Required key "AppVersion[downloadUrl]" has a null value in JSON.');
         return true;
       }());
 
@@ -94,7 +103,10 @@ class AppVersion {
     return null;
   }
 
-  static List<AppVersion> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<AppVersion> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <AppVersion>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -122,13 +134,19 @@ class AppVersion {
   }
 
   // maps a json object with a list of AppVersion-objects as value to a dart map
-  static Map<String, List<AppVersion>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<AppVersion>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<AppVersion>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = AppVersion.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = AppVersion.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -143,7 +161,6 @@ class AppVersion {
     'downloadUrl',
   };
 }
-
 
 class AppVersionPlatformEnum {
   /// Instantiate a new enum with the provided [value].
@@ -168,9 +185,13 @@ class AppVersionPlatformEnum {
     web,
   ];
 
-  static AppVersionPlatformEnum? fromJson(dynamic value) => AppVersionPlatformEnumTypeTransformer().decode(value);
+  static AppVersionPlatformEnum? fromJson(dynamic value) =>
+      AppVersionPlatformEnumTypeTransformer().decode(value);
 
-  static List<AppVersionPlatformEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<AppVersionPlatformEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <AppVersionPlatformEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -187,7 +208,8 @@ class AppVersionPlatformEnum {
 /// Transformation class that can [encode] an instance of [AppVersionPlatformEnum] to String,
 /// and [decode] dynamic data back to [AppVersionPlatformEnum].
 class AppVersionPlatformEnumTypeTransformer {
-  factory AppVersionPlatformEnumTypeTransformer() => _instance ??= const AppVersionPlatformEnumTypeTransformer._();
+  factory AppVersionPlatformEnumTypeTransformer() =>
+      _instance ??= const AppVersionPlatformEnumTypeTransformer._();
 
   const AppVersionPlatformEnumTypeTransformer._();
 
@@ -204,9 +226,12 @@ class AppVersionPlatformEnumTypeTransformer {
   AppVersionPlatformEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'android': return AppVersionPlatformEnum.android;
-        case r'ios': return AppVersionPlatformEnum.ios;
-        case r'web': return AppVersionPlatformEnum.web;
+        case r'android':
+          return AppVersionPlatformEnum.android;
+        case r'ios':
+          return AppVersionPlatformEnum.ios;
+        case r'web':
+          return AppVersionPlatformEnum.web;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -219,5 +244,3 @@ class AppVersionPlatformEnumTypeTransformer {
   /// Singleton [AppVersionPlatformEnumTypeTransformer] instance.
   static AppVersionPlatformEnumTypeTransformer? _instance;
 }
-
-

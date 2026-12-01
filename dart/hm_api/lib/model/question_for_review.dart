@@ -58,63 +58,66 @@ class QuestionForReview {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is QuestionForReview &&
-    other.id == id &&
-    other.topicId == topicId &&
-    other.topicLabel == topicLabel &&
-    other.status == status &&
-    other.difficulty == difficulty &&
-    other.language == language &&
-    other.pyq == pyq &&
-    other.version == version &&
-    other.stem == stem &&
-    _deepEquality.equals(other.options, options) &&
-    _deepEquality.equals(other.correctOptionIds, correctOptionIds) &&
-    other.explanationMarkdown == explanationMarkdown &&
-    other.source_ == source_ &&
-    other.createdAt == createdAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is QuestionForReview &&
+          other.id == id &&
+          other.topicId == topicId &&
+          other.topicLabel == topicLabel &&
+          other.status == status &&
+          other.difficulty == difficulty &&
+          other.language == language &&
+          other.pyq == pyq &&
+          other.version == version &&
+          other.stem == stem &&
+          _deepEquality.equals(other.options, options) &&
+          _deepEquality.equals(other.correctOptionIds, correctOptionIds) &&
+          other.explanationMarkdown == explanationMarkdown &&
+          other.source_ == source_ &&
+          other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (topicId.hashCode) +
-    (topicLabel == null ? 0 : topicLabel!.hashCode) +
-    (status.hashCode) +
-    (difficulty.hashCode) +
-    (language.hashCode) +
-    (pyq.hashCode) +
-    (version.hashCode) +
-    (stem.hashCode) +
-    (options.hashCode) +
-    (correctOptionIds.hashCode) +
-    (explanationMarkdown.hashCode) +
-    (source_.hashCode) +
-    (createdAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (topicId.hashCode) +
+      (topicLabel == null ? 0 : topicLabel!.hashCode) +
+      (status.hashCode) +
+      (difficulty.hashCode) +
+      (language.hashCode) +
+      (pyq.hashCode) +
+      (version.hashCode) +
+      (stem.hashCode) +
+      (options.hashCode) +
+      (correctOptionIds.hashCode) +
+      (explanationMarkdown.hashCode) +
+      (source_.hashCode) +
+      (createdAt.hashCode);
 
   @override
-  String toString() => 'QuestionForReview[id=$id, topicId=$topicId, topicLabel=$topicLabel, status=$status, difficulty=$difficulty, language=$language, pyq=$pyq, version=$version, stem=$stem, options=$options, correctOptionIds=$correctOptionIds, explanationMarkdown=$explanationMarkdown, source_=$source_, createdAt=$createdAt]';
+  String toString() =>
+      'QuestionForReview[id=$id, topicId=$topicId, topicLabel=$topicLabel, status=$status, difficulty=$difficulty, language=$language, pyq=$pyq, version=$version, stem=$stem, options=$options, correctOptionIds=$correctOptionIds, explanationMarkdown=$explanationMarkdown, source_=$source_, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'topicId'] = this.topicId;
+    json[r'id'] = this.id;
+    json[r'topicId'] = this.topicId;
     if (this.topicLabel != null) {
       json[r'topicLabel'] = this.topicLabel;
     } else {
       json[r'topicLabel'] = null;
     }
-      json[r'status'] = this.status;
-      json[r'difficulty'] = this.difficulty;
-      json[r'language'] = this.language;
-      json[r'pyq'] = this.pyq;
-      json[r'version'] = this.version;
-      json[r'stem'] = this.stem;
-      json[r'options'] = this.options;
-      json[r'correctOptionIds'] = this.correctOptionIds;
-      json[r'explanationMarkdown'] = this.explanationMarkdown;
-      json[r'source'] = this.source_;
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'status'] = this.status;
+    json[r'difficulty'] = this.difficulty;
+    json[r'language'] = this.language;
+    json[r'pyq'] = this.pyq;
+    json[r'version'] = this.version;
+    json[r'stem'] = this.stem;
+    json[r'options'] = this.options;
+    json[r'correctOptionIds'] = this.correctOptionIds;
+    json[r'explanationMarkdown'] = this.explanationMarkdown;
+    json[r'source'] = this.source_;
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -131,20 +134,33 @@ class QuestionForReview {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "QuestionForReview[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "QuestionForReview[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "QuestionForReview[id]" has a null value in JSON.');
-        assert(json[r'topicId'] != null, 'Required key "QuestionForReview[topicId]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "QuestionForReview[status]" has a null value in JSON.');
-        assert(json[r'difficulty'] != null, 'Required key "QuestionForReview[difficulty]" has a null value in JSON.');
-        assert(json[r'language'] != null, 'Required key "QuestionForReview[language]" has a null value in JSON.');
-        assert(json[r'pyq'] != null, 'Required key "QuestionForReview[pyq]" has a null value in JSON.');
-        assert(json[r'version'] != null, 'Required key "QuestionForReview[version]" has a null value in JSON.');
-        assert(json[r'stem'] != null, 'Required key "QuestionForReview[stem]" has a null value in JSON.');
-        assert(json[r'options'] != null, 'Required key "QuestionForReview[options]" has a null value in JSON.');
-        assert(json[r'correctOptionIds'] != null, 'Required key "QuestionForReview[correctOptionIds]" has a null value in JSON.');
-        assert(json[r'explanationMarkdown'] != null, 'Required key "QuestionForReview[explanationMarkdown]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "QuestionForReview[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "QuestionForReview[id]" has a null value in JSON.');
+        assert(json[r'topicId'] != null,
+            'Required key "QuestionForReview[topicId]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "QuestionForReview[status]" has a null value in JSON.');
+        assert(json[r'difficulty'] != null,
+            'Required key "QuestionForReview[difficulty]" has a null value in JSON.');
+        assert(json[r'language'] != null,
+            'Required key "QuestionForReview[language]" has a null value in JSON.');
+        assert(json[r'pyq'] != null,
+            'Required key "QuestionForReview[pyq]" has a null value in JSON.');
+        assert(json[r'version'] != null,
+            'Required key "QuestionForReview[version]" has a null value in JSON.');
+        assert(json[r'stem'] != null,
+            'Required key "QuestionForReview[stem]" has a null value in JSON.');
+        assert(json[r'options'] != null,
+            'Required key "QuestionForReview[options]" has a null value in JSON.');
+        assert(json[r'correctOptionIds'] != null,
+            'Required key "QuestionForReview[correctOptionIds]" has a null value in JSON.');
+        assert(json[r'explanationMarkdown'] != null,
+            'Required key "QuestionForReview[explanationMarkdown]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "QuestionForReview[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -160,9 +176,12 @@ class QuestionForReview {
         stem: mapValueOfType<String>(json, r'stem')!,
         options: QuestionForReviewOptionsInner.listFromJson(json[r'options']),
         correctOptionIds: json[r'correctOptionIds'] is Iterable
-            ? (json[r'correctOptionIds'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'correctOptionIds'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
-        explanationMarkdown: mapValueOfType<String>(json, r'explanationMarkdown')!,
+        explanationMarkdown:
+            mapValueOfType<String>(json, r'explanationMarkdown')!,
         source_: QuestionForReviewSource.fromJson(json[r'source'])!,
         createdAt: mapDateTime(json, r'createdAt', r'')!,
       );
@@ -170,7 +189,10 @@ class QuestionForReview {
     return null;
   }
 
-  static List<QuestionForReview> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<QuestionForReview> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <QuestionForReview>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -198,13 +220,19 @@ class QuestionForReview {
   }
 
   // maps a json object with a list of QuestionForReview-objects as value to a dart map
-  static Map<String, List<QuestionForReview>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<QuestionForReview>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<QuestionForReview>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = QuestionForReview.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = QuestionForReview.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -228,4 +256,3 @@ class QuestionForReview {
     'createdAt',
   };
 }
-

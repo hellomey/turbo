@@ -245,3 +245,14 @@ export function loadLocalEnv(startDir: string = process.cwd()): string | null {
   }
   return null;
 }
+
+/**
+ * Cloudinary for Desk-uploaded cosmetic artwork. Optional: without it Desk shows "uploads are not set up" and staff
+ * paste an https artwork link instead. Format cloudinary://KEY:SECRET@CLOUD. The secret stays on the server.
+ */
+export const cloudinaryEnv = z.object({
+  CLOUDINARY_URL: z
+    .string()
+    .regex(/^cloudinary:\/\/[0-9]+:[^@\s]+@[A-Za-z0-9_-]+$/)
+    .optional(),
+});

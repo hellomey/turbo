@@ -41,36 +41,39 @@ class CreateSeatPlanBody {
   String invoiceRef;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is CreateSeatPlanBody &&
-    other.seats == seats &&
-    other.startsAt == startsAt &&
-    other.endsAt == endsAt &&
-    other.pricePaise == pricePaise &&
-    other.invoiceRef == invoiceRef;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CreateSeatPlanBody &&
+          other.seats == seats &&
+          other.startsAt == startsAt &&
+          other.endsAt == endsAt &&
+          other.pricePaise == pricePaise &&
+          other.invoiceRef == invoiceRef;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (seats.hashCode) +
-    (startsAt.hashCode) +
-    (endsAt.hashCode) +
-    (pricePaise == null ? 0 : pricePaise!.hashCode) +
-    (invoiceRef.hashCode);
+      // ignore: unnecessary_parenthesis
+      (seats.hashCode) +
+      (startsAt.hashCode) +
+      (endsAt.hashCode) +
+      (pricePaise == null ? 0 : pricePaise!.hashCode) +
+      (invoiceRef.hashCode);
 
   @override
-  String toString() => 'CreateSeatPlanBody[seats=$seats, startsAt=$startsAt, endsAt=$endsAt, pricePaise=$pricePaise, invoiceRef=$invoiceRef]';
+  String toString() =>
+      'CreateSeatPlanBody[seats=$seats, startsAt=$startsAt, endsAt=$endsAt, pricePaise=$pricePaise, invoiceRef=$invoiceRef]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'seats'] = this.seats;
-      json[r'startsAt'] = this.startsAt.toUtc().toIso8601String();
-      json[r'endsAt'] = this.endsAt.toUtc().toIso8601String();
+    json[r'seats'] = this.seats;
+    json[r'startsAt'] = this.startsAt.toUtc().toIso8601String();
+    json[r'endsAt'] = this.endsAt.toUtc().toIso8601String();
     if (this.pricePaise != null) {
       json[r'pricePaise'] = this.pricePaise;
     } else {
       json[r'pricePaise'] = null;
     }
-      json[r'invoiceRef'] = this.invoiceRef;
+    json[r'invoiceRef'] = this.invoiceRef;
     return json;
   }
 
@@ -87,12 +90,17 @@ class CreateSeatPlanBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "CreateSeatPlanBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "CreateSeatPlanBody[$key]" is missing from JSON.');
         });
-        assert(json[r'seats'] != null, 'Required key "CreateSeatPlanBody[seats]" has a null value in JSON.');
-        assert(json[r'startsAt'] != null, 'Required key "CreateSeatPlanBody[startsAt]" has a null value in JSON.');
-        assert(json[r'endsAt'] != null, 'Required key "CreateSeatPlanBody[endsAt]" has a null value in JSON.');
-        assert(json[r'invoiceRef'] != null, 'Required key "CreateSeatPlanBody[invoiceRef]" has a null value in JSON.');
+        assert(json[r'seats'] != null,
+            'Required key "CreateSeatPlanBody[seats]" has a null value in JSON.');
+        assert(json[r'startsAt'] != null,
+            'Required key "CreateSeatPlanBody[startsAt]" has a null value in JSON.');
+        assert(json[r'endsAt'] != null,
+            'Required key "CreateSeatPlanBody[endsAt]" has a null value in JSON.');
+        assert(json[r'invoiceRef'] != null,
+            'Required key "CreateSeatPlanBody[invoiceRef]" has a null value in JSON.');
         return true;
       }());
 
@@ -107,7 +115,10 @@ class CreateSeatPlanBody {
     return null;
   }
 
-  static List<CreateSeatPlanBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<CreateSeatPlanBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <CreateSeatPlanBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -135,13 +146,19 @@ class CreateSeatPlanBody {
   }
 
   // maps a json object with a list of CreateSeatPlanBody-objects as value to a dart map
-  static Map<String, List<CreateSeatPlanBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<CreateSeatPlanBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<CreateSeatPlanBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CreateSeatPlanBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = CreateSeatPlanBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -155,4 +172,3 @@ class CreateSeatPlanBody {
     'invoiceRef',
   };
 }
-

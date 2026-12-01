@@ -19,20 +19,20 @@ class ModLookup {
   String userId;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ModLookup &&
-    other.userId == userId;
+  bool operator ==(Object other) =>
+      identical(this, other) || other is ModLookup && other.userId == userId;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (userId.hashCode);
+      // ignore: unnecessary_parenthesis
+      (userId.hashCode);
 
   @override
   String toString() => 'ModLookup[userId=$userId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'userId'] = this.userId;
+    json[r'userId'] = this.userId;
     return json;
   }
 
@@ -49,9 +49,11 @@ class ModLookup {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ModLookup[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ModLookup[$key]" is missing from JSON.');
         });
-        assert(json[r'userId'] != null, 'Required key "ModLookup[userId]" has a null value in JSON.');
+        assert(json[r'userId'] != null,
+            'Required key "ModLookup[userId]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +64,10 @@ class ModLookup {
     return null;
   }
 
-  static List<ModLookup> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ModLookup> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ModLookup>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +95,19 @@ class ModLookup {
   }
 
   // maps a json object with a list of ModLookup-objects as value to a dart map
-  static Map<String, List<ModLookup>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ModLookup>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ModLookup>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModLookup.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ModLookup.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +118,3 @@ class ModLookup {
     'userId',
   };
 }
-

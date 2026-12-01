@@ -226,9 +226,7 @@ class _CommentTile extends ConsumerWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: HmAvatar(
-        id: comment.author.avatarId,
-        seed: comment.author.avatarSeed,
-        style: comment.author.avatarStyle,
+        avatarKey: comment.author.avatarKey,
         name: comment.author.name,
         size: 36,
         ring: false,
@@ -297,9 +295,7 @@ class PublicProfileScreen extends ConsumerWidget {
           children: [
             Center(
               child: HmAvatar(
-                id: pr.person.avatarId,
-                seed: pr.person.avatarSeed,
-                style: pr.person.avatarStyle,
+                avatarKey: pr.person.avatarKey,
                 name: pr.person.name,
                 size: 104,
               ),

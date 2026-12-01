@@ -19,20 +19,20 @@ class AppealBody {
   String message;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is AppealBody &&
-    other.message == message;
+  bool operator ==(Object other) =>
+      identical(this, other) || other is AppealBody && other.message == message;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (message.hashCode);
+      // ignore: unnecessary_parenthesis
+      (message.hashCode);
 
   @override
   String toString() => 'AppealBody[message=$message]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'message'] = this.message;
+    json[r'message'] = this.message;
     return json;
   }
 
@@ -49,9 +49,11 @@ class AppealBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "AppealBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "AppealBody[$key]" is missing from JSON.');
         });
-        assert(json[r'message'] != null, 'Required key "AppealBody[message]" has a null value in JSON.');
+        assert(json[r'message'] != null,
+            'Required key "AppealBody[message]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +64,10 @@ class AppealBody {
     return null;
   }
 
-  static List<AppealBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<AppealBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <AppealBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +95,19 @@ class AppealBody {
   }
 
   // maps a json object with a list of AppealBody-objects as value to a dart map
-  static Map<String, List<AppealBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<AppealBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<AppealBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = AppealBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = AppealBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +118,3 @@ class AppealBody {
     'message',
   };
 }
-

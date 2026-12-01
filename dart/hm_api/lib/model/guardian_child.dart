@@ -37,36 +37,39 @@ class GuardianChild {
   DateTime? adultOn;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is GuardianChild &&
-    other.childId == childId &&
-    other.displayName == displayName &&
-    other.status == status &&
-    other.consentVersion == consentVersion &&
-    other.consentedAt == consentedAt &&
-    other.pausedAt == pausedAt &&
-    other.adultOn == adultOn;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GuardianChild &&
+          other.childId == childId &&
+          other.displayName == displayName &&
+          other.status == status &&
+          other.consentVersion == consentVersion &&
+          other.consentedAt == consentedAt &&
+          other.pausedAt == pausedAt &&
+          other.adultOn == adultOn;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (childId.hashCode) +
-    (displayName.hashCode) +
-    (status.hashCode) +
-    (consentVersion.hashCode) +
-    (consentedAt.hashCode) +
-    (pausedAt == null ? 0 : pausedAt!.hashCode) +
-    (adultOn == null ? 0 : adultOn!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (childId.hashCode) +
+      (displayName.hashCode) +
+      (status.hashCode) +
+      (consentVersion.hashCode) +
+      (consentedAt.hashCode) +
+      (pausedAt == null ? 0 : pausedAt!.hashCode) +
+      (adultOn == null ? 0 : adultOn!.hashCode);
 
   @override
-  String toString() => 'GuardianChild[childId=$childId, displayName=$displayName, status=$status, consentVersion=$consentVersion, consentedAt=$consentedAt, pausedAt=$pausedAt, adultOn=$adultOn]';
+  String toString() =>
+      'GuardianChild[childId=$childId, displayName=$displayName, status=$status, consentVersion=$consentVersion, consentedAt=$consentedAt, pausedAt=$pausedAt, adultOn=$adultOn]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'childId'] = this.childId;
-      json[r'displayName'] = this.displayName;
-      json[r'status'] = this.status;
-      json[r'consentVersion'] = this.consentVersion;
-      json[r'consentedAt'] = this.consentedAt.toUtc().toIso8601String();
+    json[r'childId'] = this.childId;
+    json[r'displayName'] = this.displayName;
+    json[r'status'] = this.status;
+    json[r'consentVersion'] = this.consentVersion;
+    json[r'consentedAt'] = this.consentedAt.toUtc().toIso8601String();
     if (this.pausedAt != null) {
       json[r'pausedAt'] = this.pausedAt!.toUtc().toIso8601String();
     } else {
@@ -93,13 +96,19 @@ class GuardianChild {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "GuardianChild[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "GuardianChild[$key]" is missing from JSON.');
         });
-        assert(json[r'childId'] != null, 'Required key "GuardianChild[childId]" has a null value in JSON.');
-        assert(json[r'displayName'] != null, 'Required key "GuardianChild[displayName]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "GuardianChild[status]" has a null value in JSON.');
-        assert(json[r'consentVersion'] != null, 'Required key "GuardianChild[consentVersion]" has a null value in JSON.');
-        assert(json[r'consentedAt'] != null, 'Required key "GuardianChild[consentedAt]" has a null value in JSON.');
+        assert(json[r'childId'] != null,
+            'Required key "GuardianChild[childId]" has a null value in JSON.');
+        assert(json[r'displayName'] != null,
+            'Required key "GuardianChild[displayName]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "GuardianChild[status]" has a null value in JSON.');
+        assert(json[r'consentVersion'] != null,
+            'Required key "GuardianChild[consentVersion]" has a null value in JSON.');
+        assert(json[r'consentedAt'] != null,
+            'Required key "GuardianChild[consentedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -116,7 +125,10 @@ class GuardianChild {
     return null;
   }
 
-  static List<GuardianChild> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<GuardianChild> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <GuardianChild>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -144,13 +156,19 @@ class GuardianChild {
   }
 
   // maps a json object with a list of GuardianChild-objects as value to a dart map
-  static Map<String, List<GuardianChild>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<GuardianChild>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<GuardianChild>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GuardianChild.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = GuardianChild.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -167,7 +185,6 @@ class GuardianChild {
     'adultOn',
   };
 }
-
 
 class GuardianChildStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -194,9 +211,13 @@ class GuardianChildStatusEnum {
     ended,
   ];
 
-  static GuardianChildStatusEnum? fromJson(dynamic value) => GuardianChildStatusEnumTypeTransformer().decode(value);
+  static GuardianChildStatusEnum? fromJson(dynamic value) =>
+      GuardianChildStatusEnumTypeTransformer().decode(value);
 
-  static List<GuardianChildStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<GuardianChildStatusEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <GuardianChildStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -213,7 +234,8 @@ class GuardianChildStatusEnum {
 /// Transformation class that can [encode] an instance of [GuardianChildStatusEnum] to String,
 /// and [decode] dynamic data back to [GuardianChildStatusEnum].
 class GuardianChildStatusEnumTypeTransformer {
-  factory GuardianChildStatusEnumTypeTransformer() => _instance ??= const GuardianChildStatusEnumTypeTransformer._();
+  factory GuardianChildStatusEnumTypeTransformer() =>
+      _instance ??= const GuardianChildStatusEnumTypeTransformer._();
 
   const GuardianChildStatusEnumTypeTransformer._();
 
@@ -230,10 +252,14 @@ class GuardianChildStatusEnumTypeTransformer {
   GuardianChildStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'active': return GuardianChildStatusEnum.active;
-        case r'paused': return GuardianChildStatusEnum.paused;
-        case r'adult': return GuardianChildStatusEnum.adult;
-        case r'ended': return GuardianChildStatusEnum.ended;
+        case r'active':
+          return GuardianChildStatusEnum.active;
+        case r'paused':
+          return GuardianChildStatusEnum.paused;
+        case r'adult':
+          return GuardianChildStatusEnum.adult;
+        case r'ended':
+          return GuardianChildStatusEnum.ended;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -246,5 +272,3 @@ class GuardianChildStatusEnumTypeTransformer {
   /// Singleton [GuardianChildStatusEnumTypeTransformer] instance.
   static GuardianChildStatusEnumTypeTransformer? _instance;
 }
-
-

@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class TicketStatus {
   /// Instantiate a new enum with the provided [value].
   const TicketStatus._(this.value);
@@ -34,9 +33,13 @@ class TicketStatus {
     solved,
   ];
 
-  static TicketStatus? fromJson(dynamic value) => TicketStatusTypeTransformer().decode(value);
+  static TicketStatus? fromJson(dynamic value) =>
+      TicketStatusTypeTransformer().decode(value);
 
-  static List<TicketStatus> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<TicketStatus> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <TicketStatus>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -53,7 +56,8 @@ class TicketStatus {
 /// Transformation class that can [encode] an instance of [TicketStatus] to String,
 /// and [decode] dynamic data back to [TicketStatus].
 class TicketStatusTypeTransformer {
-  factory TicketStatusTypeTransformer() => _instance ??= const TicketStatusTypeTransformer._();
+  factory TicketStatusTypeTransformer() =>
+      _instance ??= const TicketStatusTypeTransformer._();
 
   const TicketStatusTypeTransformer._();
 
@@ -70,9 +74,12 @@ class TicketStatusTypeTransformer {
   TicketStatus? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'waiting_on_us': return TicketStatus.waitingOnUs;
-        case r'waiting_on_user': return TicketStatus.waitingOnUser;
-        case r'solved': return TicketStatus.solved;
+        case r'waiting_on_us':
+          return TicketStatus.waitingOnUs;
+        case r'waiting_on_user':
+          return TicketStatus.waitingOnUser;
+        case r'solved':
+          return TicketStatus.solved;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -85,4 +92,3 @@ class TicketStatusTypeTransformer {
   /// Singleton [TicketStatusTypeTransformer] instance.
   static TicketStatusTypeTransformer? _instance;
 }
-

@@ -22,23 +22,25 @@ class ApproveExamChangeBodyNewStageDate {
   DateTime date;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ApproveExamChangeBodyNewStageDate &&
-    other.stageCode == stageCode &&
-    other.date == date;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ApproveExamChangeBodyNewStageDate &&
+          other.stageCode == stageCode &&
+          other.date == date;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (stageCode.hashCode) +
-    (date.hashCode);
+      // ignore: unnecessary_parenthesis
+      (stageCode.hashCode) + (date.hashCode);
 
   @override
-  String toString() => 'ApproveExamChangeBodyNewStageDate[stageCode=$stageCode, date=$date]';
+  String toString() =>
+      'ApproveExamChangeBodyNewStageDate[stageCode=$stageCode, date=$date]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'stageCode'] = this.stageCode;
-      json[r'date'] = _dateFormatter.format(this.date.toUtc());
+    json[r'stageCode'] = this.stageCode;
+    json[r'date'] = _dateFormatter.format(this.date.toUtc());
     return json;
   }
 
@@ -55,10 +57,13 @@ class ApproveExamChangeBodyNewStageDate {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ApproveExamChangeBodyNewStageDate[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ApproveExamChangeBodyNewStageDate[$key]" is missing from JSON.');
         });
-        assert(json[r'stageCode'] != null, 'Required key "ApproveExamChangeBodyNewStageDate[stageCode]" has a null value in JSON.');
-        assert(json[r'date'] != null, 'Required key "ApproveExamChangeBodyNewStageDate[date]" has a null value in JSON.');
+        assert(json[r'stageCode'] != null,
+            'Required key "ApproveExamChangeBodyNewStageDate[stageCode]" has a null value in JSON.');
+        assert(json[r'date'] != null,
+            'Required key "ApproveExamChangeBodyNewStageDate[date]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +75,10 @@ class ApproveExamChangeBodyNewStageDate {
     return null;
   }
 
-  static List<ApproveExamChangeBodyNewStageDate> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ApproveExamChangeBodyNewStageDate> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ApproveExamChangeBodyNewStageDate>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -83,7 +91,8 @@ class ApproveExamChangeBodyNewStageDate {
     return result.toList(growable: growable);
   }
 
-  static Map<String, ApproveExamChangeBodyNewStageDate> mapFromJson(dynamic json) {
+  static Map<String, ApproveExamChangeBodyNewStageDate> mapFromJson(
+      dynamic json) {
     final map = <String, ApproveExamChangeBodyNewStageDate>{};
     if (json is Map && json.isNotEmpty) {
       json = json.cast<String, dynamic>(); // ignore: parameter_assignments
@@ -98,13 +107,19 @@ class ApproveExamChangeBodyNewStageDate {
   }
 
   // maps a json object with a list of ApproveExamChangeBodyNewStageDate-objects as value to a dart map
-  static Map<String, List<ApproveExamChangeBodyNewStageDate>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ApproveExamChangeBodyNewStageDate>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ApproveExamChangeBodyNewStageDate>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ApproveExamChangeBodyNewStageDate.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ApproveExamChangeBodyNewStageDate.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +131,3 @@ class ApproveExamChangeBodyNewStageDate {
     'date',
   };
 }
-

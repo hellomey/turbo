@@ -22,22 +22,21 @@ class SetSettingBody {
   Object? value;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SetSettingBody &&
-    other.key == key &&
-    other.value == value;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SetSettingBody && other.key == key && other.value == value;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (key.hashCode) +
-    (value == null ? 0 : value!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (key.hashCode) + (value == null ? 0 : value!.hashCode);
 
   @override
   String toString() => 'SetSettingBody[key=$key, value=$value]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'key'] = this.key;
+    json[r'key'] = this.key;
     if (this.value != null) {
       json[r'value'] = this.value;
     } else {
@@ -59,9 +58,11 @@ class SetSettingBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SetSettingBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SetSettingBody[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null, 'Required key "SetSettingBody[key]" has a null value in JSON.');
+        assert(json[r'key'] != null,
+            'Required key "SetSettingBody[key]" has a null value in JSON.');
         return true;
       }());
 
@@ -73,7 +74,10 @@ class SetSettingBody {
     return null;
   }
 
-  static List<SetSettingBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SetSettingBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SetSettingBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -101,13 +105,19 @@ class SetSettingBody {
   }
 
   // maps a json object with a list of SetSettingBody-objects as value to a dart map
-  static Map<String, List<SetSettingBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SetSettingBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SetSettingBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SetSettingBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SetSettingBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -118,4 +128,3 @@ class SetSettingBody {
     'key',
   };
 }
-

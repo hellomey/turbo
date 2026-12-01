@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class ReadinessLabel {
   /// Instantiate a new enum with the provided [value].
   const ReadinessLabel._(this.value);
@@ -36,9 +35,13 @@ class ReadinessLabel {
     mockReady,
   ];
 
-  static ReadinessLabel? fromJson(dynamic value) => ReadinessLabelTypeTransformer().decode(value);
+  static ReadinessLabel? fromJson(dynamic value) =>
+      ReadinessLabelTypeTransformer().decode(value);
 
-  static List<ReadinessLabel> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ReadinessLabel> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ReadinessLabel>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -55,7 +58,8 @@ class ReadinessLabel {
 /// Transformation class that can [encode] an instance of [ReadinessLabel] to String,
 /// and [decode] dynamic data back to [ReadinessLabel].
 class ReadinessLabelTypeTransformer {
-  factory ReadinessLabelTypeTransformer() => _instance ??= const ReadinessLabelTypeTransformer._();
+  factory ReadinessLabelTypeTransformer() =>
+      _instance ??= const ReadinessLabelTypeTransformer._();
 
   const ReadinessLabelTypeTransformer._();
 
@@ -72,10 +76,14 @@ class ReadinessLabelTypeTransformer {
   ReadinessLabel? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'not_yet': return ReadinessLabel.notYet;
-        case r'building': return ReadinessLabel.building;
-        case r'close': return ReadinessLabel.close;
-        case r'mock_ready': return ReadinessLabel.mockReady;
+        case r'not_yet':
+          return ReadinessLabel.notYet;
+        case r'building':
+          return ReadinessLabel.building;
+        case r'close':
+          return ReadinessLabel.close;
+        case r'mock_ready':
+          return ReadinessLabel.mockReady;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -88,4 +96,3 @@ class ReadinessLabelTypeTransformer {
   /// Singleton [ReadinessLabelTypeTransformer] instance.
   static ReadinessLabelTypeTransformer? _instance;
 }
-

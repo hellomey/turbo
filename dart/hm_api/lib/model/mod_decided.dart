@@ -25,26 +25,26 @@ class ModDecided {
   ModDecidedSanction? sanction;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ModDecided &&
-    other.id == id &&
-    other.status == status &&
-    other.sanction == sanction;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ModDecided &&
+          other.id == id &&
+          other.status == status &&
+          other.sanction == sanction;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (status.hashCode) +
-    (sanction.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) + (status.hashCode) + (sanction.hashCode);
 
   @override
   String toString() => 'ModDecided[id=$id, status=$status, sanction=$sanction]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'status'] = this.status;
-      json[r'sanction'] = this.sanction;
+    json[r'id'] = this.id;
+    json[r'status'] = this.status;
+    json[r'sanction'] = this.sanction;
     return json;
   }
 
@@ -61,10 +61,13 @@ class ModDecided {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ModDecided[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ModDecided[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "ModDecided[id]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "ModDecided[status]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "ModDecided[id]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "ModDecided[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -77,7 +80,10 @@ class ModDecided {
     return null;
   }
 
-  static List<ModDecided> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ModDecided> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ModDecided>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,13 +111,19 @@ class ModDecided {
   }
 
   // maps a json object with a list of ModDecided-objects as value to a dart map
-  static Map<String, List<ModDecided>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ModDecided>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ModDecided>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModDecided.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ModDecided.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -124,4 +136,3 @@ class ModDecided {
     'sanction',
   };
 }
-

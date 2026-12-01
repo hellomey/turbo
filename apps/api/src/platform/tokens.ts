@@ -59,3 +59,4 @@ export const EXPO_BANK_API = Symbol("EXPO_BANK_API"); // release 2.1: Desk Expo 
 export const SYLLABUS_DESK_API = Symbol("SYLLABUS_DESK_API"); // r21 bolt B
 export const SETTINGS = Symbol("SETTINGS"); // plan v2: runtime settings reader (liveops), SettingsPort for every module
 export const OTP_MAINTENANCE = Symbol("OTP_MAINTENANCE"); // plan v2: cleanup job
+export const COSMETICS_API = Symbol("COSMETICS_API"); // Avatars, skins, frames, themes and the Sparks reports for Desk

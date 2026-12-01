@@ -19,6 +19,8 @@ doc/AppVersion.md
 doc/AppealBody.md
 doc/ApproveExamChangeBody.md
 doc/ApproveExamChangeBodyNewStageDate.md
+doc/ArtworkTicket.md
+doc/ArtworkTicketBody.md
 doc/AuditApi.md
 doc/AuditEntryView.md
 doc/AuditPage.md
@@ -64,6 +66,14 @@ doc/ContentApi.md
 doc/ContentLanguage.md
 doc/ContentPack.md
 doc/ContentPackList.md
+doc/CosmeticBuyResult.md
+doc/CosmeticCatalogue.md
+doc/CosmeticEquipBody.md
+doc/CosmeticEquipResult.md
+doc/CosmeticKind.md
+doc/CosmeticRarity.md
+doc/CosmeticUnlockRule.md
+doc/CosmeticView.md
 doc/CreateBatchBody.md
 doc/CreateGuardianRequestBody.md
 doc/CreateInstitutionBody.md
@@ -83,6 +93,8 @@ doc/DeleteAccountResponse.md
 doc/Deleted.md
 doc/DeskApi.md
 doc/DeskChallenge.md
+doc/DeskCosmeticItem.md
+doc/DeskCosmeticPage.md
 doc/DeskDistractingApp.md
 doc/DeskDistractingAppList.md
 doc/DeskFeedHidden.md
@@ -458,6 +470,7 @@ doc/RoomSignalList.md
 doc/RoomState.md
 doc/RoomsApi.md
 doc/RotateInviteBody.md
+doc/SaveCosmeticBody.md
 doc/SaveDistractingAppBody.md
 doc/SaveLessonBody.md
 doc/SaveMockAnswersBody.md
@@ -490,6 +503,11 @@ doc/ShowStudyingBody.md
 doc/SignalSent.md
 doc/SiteChangeAck.md
 doc/SiteChangeWebhookBody.md
+doc/SparksLedger.md
+doc/SparksLedgerEntry.md
+doc/SparksOverview.md
+doc/SparksOverviewLast30Days.md
+doc/SparksOverviewTopItemsInner.md
 doc/SpecialCategory.md
 doc/SpinPrize.md
 doc/Squad.md
@@ -519,6 +537,7 @@ doc/StickerCodeLookup.md
 doc/StickerCodeLookupChallengeScore.md
 doc/StickerCodeLookupPost.md
 doc/StickerCodeRedeemed.md
+doc/StoreApi.md
 doc/StretchPhase.md
 doc/StudioCounts.md
 doc/StudioImportBody.md
@@ -623,6 +642,7 @@ lib/api/referrals_api.dart
 lib/api/roles_api.dart
 lib/api/rooms_api.dart
 lib/api/squads_api.dart
+lib/api/store_api.dart
 lib/api/support_api.dart
 lib/api/syllabus_api.dart
 lib/api/sync_api.dart
@@ -651,6 +671,8 @@ lib/model/app_version.dart
 lib/model/appeal_body.dart
 lib/model/approve_exam_change_body.dart
 lib/model/approve_exam_change_body_new_stage_date.dart
+lib/model/artwork_ticket.dart
+lib/model/artwork_ticket_body.dart
 lib/model/audit_entry_view.dart
 lib/model/audit_page.dart
 lib/model/autopay_view.dart
@@ -691,6 +713,14 @@ lib/model/consent_state_choices_inner.dart
 lib/model/content_language.dart
 lib/model/content_pack.dart
 lib/model/content_pack_list.dart
+lib/model/cosmetic_buy_result.dart
+lib/model/cosmetic_catalogue.dart
+lib/model/cosmetic_equip_body.dart
+lib/model/cosmetic_equip_result.dart
+lib/model/cosmetic_kind.dart
+lib/model/cosmetic_rarity.dart
+lib/model/cosmetic_unlock_rule.dart
+lib/model/cosmetic_view.dart
 lib/model/create_batch_body.dart
 lib/model/create_guardian_request_body.dart
 lib/model/create_institution_body.dart
@@ -709,6 +739,8 @@ lib/model/delete_account_body.dart
 lib/model/delete_account_response.dart
 lib/model/deleted.dart
 lib/model/desk_challenge.dart
+lib/model/desk_cosmetic_item.dart
+lib/model/desk_cosmetic_page.dart
 lib/model/desk_distracting_app.dart
 lib/model/desk_distracting_app_list.dart
 lib/model/desk_feed_hidden.dart
@@ -1063,6 +1095,7 @@ lib/model/room_signal_kind.dart
 lib/model/room_signal_list.dart
 lib/model/room_state.dart
 lib/model/rotate_invite_body.dart
+lib/model/save_cosmetic_body.dart
 lib/model/save_distracting_app_body.dart
 lib/model/save_lesson_body.dart
 lib/model/save_mock_answers_body.dart
@@ -1095,6 +1128,11 @@ lib/model/show_studying_body.dart
 lib/model/signal_sent.dart
 lib/model/site_change_ack.dart
 lib/model/site_change_webhook_body.dart
+lib/model/sparks_ledger.dart
+lib/model/sparks_ledger_entry.dart
+lib/model/sparks_overview.dart
+lib/model/sparks_overview_last30_days.dart
+lib/model/sparks_overview_top_items_inner.dart
 lib/model/special_category.dart
 lib/model/spin_prize.dart
 lib/model/squad.dart
@@ -1208,6 +1246,8 @@ test/app_version_test.dart
 test/appeal_body_test.dart
 test/approve_exam_change_body_new_stage_date_test.dart
 test/approve_exam_change_body_test.dart
+test/artwork_ticket_body_test.dart
+test/artwork_ticket_test.dart
 test/audit_api_test.dart
 test/audit_entry_view_test.dart
 test/audit_page_test.dart
@@ -1253,6 +1293,14 @@ test/content_api_test.dart
 test/content_language_test.dart
 test/content_pack_list_test.dart
 test/content_pack_test.dart
+test/cosmetic_buy_result_test.dart
+test/cosmetic_catalogue_test.dart
+test/cosmetic_equip_body_test.dart
+test/cosmetic_equip_result_test.dart
+test/cosmetic_kind_test.dart
+test/cosmetic_rarity_test.dart
+test/cosmetic_unlock_rule_test.dart
+test/cosmetic_view_test.dart
 test/create_batch_body_test.dart
 test/create_guardian_request_body_test.dart
 test/create_institution_body_test.dart
@@ -1272,6 +1320,8 @@ test/delete_account_response_test.dart
 test/deleted_test.dart
 test/desk_api_test.dart
 test/desk_challenge_test.dart
+test/desk_cosmetic_item_test.dart
+test/desk_cosmetic_page_test.dart
 test/desk_distracting_app_list_test.dart
 test/desk_distracting_app_test.dart
 test/desk_feed_hidden_test.dart
@@ -1647,6 +1697,7 @@ test/room_state_test.dart
 test/room_test.dart
 test/rooms_api_test.dart
 test/rotate_invite_body_test.dart
+test/save_cosmetic_body_test.dart
 test/save_distracting_app_body_test.dart
 test/save_lesson_body_test.dart
 test/save_mock_answers_body_answers_inner_test.dart
@@ -1679,6 +1730,11 @@ test/show_studying_body_test.dart
 test/signal_sent_test.dart
 test/site_change_ack_test.dart
 test/site_change_webhook_body_test.dart
+test/sparks_ledger_entry_test.dart
+test/sparks_ledger_test.dart
+test/sparks_overview_last30_days_test.dart
+test/sparks_overview_test.dart
+test/sparks_overview_top_items_inner_test.dart
 test/special_category_test.dart
 test/spin_prize_test.dart
 test/squad_detail_test.dart
@@ -1708,6 +1764,7 @@ test/sticker_code_lookup_challenge_score_test.dart
 test/sticker_code_lookup_post_test.dart
 test/sticker_code_lookup_test.dart
 test/sticker_code_redeemed_test.dart
+test/store_api_test.dart
 test/stretch_phase_test.dart
 test/studio_counts_test.dart
 test/studio_import_body_test.dart

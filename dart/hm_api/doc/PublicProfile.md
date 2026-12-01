@@ -11,8 +11,7 @@ Name | Type | Description | Notes
 **id** | **String** |  | 
 **displayName** | **String** |  | 
 **avatarId** | **int** |  | 
-**avatarSeed** | **String** |  | [optional] 
-**avatarStyle** | **String** |  | [optional] 
+**avatarKey** | **String** |  | [optional] 
 **trackCode** | **String** |  | 
 **followers** | **int** |  | 
 **following** | **int** |  | 

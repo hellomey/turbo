@@ -43,48 +43,51 @@ class PlanItem {
   PlanItemStatus status;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PlanItem &&
-    other.id == id &&
-    other.day == day &&
-    other.kind == kind &&
-    other.examCode == examCode &&
-    other.topicId == topicId &&
-    other.title == title &&
-    other.minutes == minutes &&
-    other.order == order &&
-    other.status == status;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PlanItem &&
+          other.id == id &&
+          other.day == day &&
+          other.kind == kind &&
+          other.examCode == examCode &&
+          other.topicId == topicId &&
+          other.title == title &&
+          other.minutes == minutes &&
+          other.order == order &&
+          other.status == status;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (day.hashCode) +
-    (kind.hashCode) +
-    (examCode.hashCode) +
-    (topicId == null ? 0 : topicId!.hashCode) +
-    (title.hashCode) +
-    (minutes.hashCode) +
-    (order.hashCode) +
-    (status.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (day.hashCode) +
+      (kind.hashCode) +
+      (examCode.hashCode) +
+      (topicId == null ? 0 : topicId!.hashCode) +
+      (title.hashCode) +
+      (minutes.hashCode) +
+      (order.hashCode) +
+      (status.hashCode);
 
   @override
-  String toString() => 'PlanItem[id=$id, day=$day, kind=$kind, examCode=$examCode, topicId=$topicId, title=$title, minutes=$minutes, order=$order, status=$status]';
+  String toString() =>
+      'PlanItem[id=$id, day=$day, kind=$kind, examCode=$examCode, topicId=$topicId, title=$title, minutes=$minutes, order=$order, status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'day'] = _dateFormatter.format(this.day.toUtc());
-      json[r'kind'] = this.kind;
-      json[r'examCode'] = this.examCode;
+    json[r'id'] = this.id;
+    json[r'day'] = _dateFormatter.format(this.day.toUtc());
+    json[r'kind'] = this.kind;
+    json[r'examCode'] = this.examCode;
     if (this.topicId != null) {
       json[r'topicId'] = this.topicId;
     } else {
       json[r'topicId'] = null;
     }
-      json[r'title'] = this.title;
-      json[r'minutes'] = this.minutes;
-      json[r'order'] = this.order;
-      json[r'status'] = this.status;
+    json[r'title'] = this.title;
+    json[r'minutes'] = this.minutes;
+    json[r'order'] = this.order;
+    json[r'status'] = this.status;
     return json;
   }
 
@@ -101,15 +104,23 @@ class PlanItem {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PlanItem[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PlanItem[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "PlanItem[id]" has a null value in JSON.');
-        assert(json[r'day'] != null, 'Required key "PlanItem[day]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "PlanItem[kind]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "PlanItem[title]" has a null value in JSON.');
-        assert(json[r'minutes'] != null, 'Required key "PlanItem[minutes]" has a null value in JSON.');
-        assert(json[r'order'] != null, 'Required key "PlanItem[order]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "PlanItem[status]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "PlanItem[id]" has a null value in JSON.');
+        assert(json[r'day'] != null,
+            'Required key "PlanItem[day]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "PlanItem[kind]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "PlanItem[title]" has a null value in JSON.');
+        assert(json[r'minutes'] != null,
+            'Required key "PlanItem[minutes]" has a null value in JSON.');
+        assert(json[r'order'] != null,
+            'Required key "PlanItem[order]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "PlanItem[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -128,7 +139,10 @@ class PlanItem {
     return null;
   }
 
-  static List<PlanItem> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PlanItem> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PlanItem>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -156,13 +170,19 @@ class PlanItem {
   }
 
   // maps a json object with a list of PlanItem-objects as value to a dart map
-  static Map<String, List<PlanItem>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PlanItem>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PlanItem>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PlanItem.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PlanItem.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -181,4 +201,3 @@ class PlanItem {
     'status',
   };
 }
-

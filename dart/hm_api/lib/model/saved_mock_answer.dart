@@ -25,26 +25,29 @@ class SavedMockAnswer {
   bool markedForReview;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SavedMockAnswer &&
-    other.questionId == questionId &&
-    _deepEquality.equals(other.chosenOptionIds, chosenOptionIds) &&
-    other.markedForReview == markedForReview;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SavedMockAnswer &&
+          other.questionId == questionId &&
+          _deepEquality.equals(other.chosenOptionIds, chosenOptionIds) &&
+          other.markedForReview == markedForReview;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (questionId.hashCode) +
-    (chosenOptionIds.hashCode) +
-    (markedForReview.hashCode);
+      // ignore: unnecessary_parenthesis
+      (questionId.hashCode) +
+      (chosenOptionIds.hashCode) +
+      (markedForReview.hashCode);
 
   @override
-  String toString() => 'SavedMockAnswer[questionId=$questionId, chosenOptionIds=$chosenOptionIds, markedForReview=$markedForReview]';
+  String toString() =>
+      'SavedMockAnswer[questionId=$questionId, chosenOptionIds=$chosenOptionIds, markedForReview=$markedForReview]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'questionId'] = this.questionId;
-      json[r'chosenOptionIds'] = this.chosenOptionIds;
-      json[r'markedForReview'] = this.markedForReview;
+    json[r'questionId'] = this.questionId;
+    json[r'chosenOptionIds'] = this.chosenOptionIds;
+    json[r'markedForReview'] = this.markedForReview;
     return json;
   }
 
@@ -61,18 +64,24 @@ class SavedMockAnswer {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SavedMockAnswer[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SavedMockAnswer[$key]" is missing from JSON.');
         });
-        assert(json[r'questionId'] != null, 'Required key "SavedMockAnswer[questionId]" has a null value in JSON.');
-        assert(json[r'chosenOptionIds'] != null, 'Required key "SavedMockAnswer[chosenOptionIds]" has a null value in JSON.');
-        assert(json[r'markedForReview'] != null, 'Required key "SavedMockAnswer[markedForReview]" has a null value in JSON.');
+        assert(json[r'questionId'] != null,
+            'Required key "SavedMockAnswer[questionId]" has a null value in JSON.');
+        assert(json[r'chosenOptionIds'] != null,
+            'Required key "SavedMockAnswer[chosenOptionIds]" has a null value in JSON.');
+        assert(json[r'markedForReview'] != null,
+            'Required key "SavedMockAnswer[markedForReview]" has a null value in JSON.');
         return true;
       }());
 
       return SavedMockAnswer(
         questionId: mapValueOfType<String>(json, r'questionId')!,
         chosenOptionIds: json[r'chosenOptionIds'] is Iterable
-            ? (json[r'chosenOptionIds'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'chosenOptionIds'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
         markedForReview: mapValueOfType<bool>(json, r'markedForReview')!,
       );
@@ -80,7 +89,10 @@ class SavedMockAnswer {
     return null;
   }
 
-  static List<SavedMockAnswer> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SavedMockAnswer> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SavedMockAnswer>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -108,13 +120,19 @@ class SavedMockAnswer {
   }
 
   // maps a json object with a list of SavedMockAnswer-objects as value to a dart map
-  static Map<String, List<SavedMockAnswer>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SavedMockAnswer>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SavedMockAnswer>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SavedMockAnswer.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SavedMockAnswer.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -127,4 +145,3 @@ class SavedMockAnswer {
     'markedForReview',
   };
 }
-

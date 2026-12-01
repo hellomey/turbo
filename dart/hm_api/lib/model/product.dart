@@ -43,40 +43,43 @@ class Product {
   bool recurring;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is Product &&
-    other.id == id &&
-    other.kind == kind &&
-    other.title == title &&
-    other.description == description &&
-    other.pricePaise == pricePaise &&
-    other.days == days &&
-    other.sparks == sparks &&
-    other.badge == badge &&
-    other.recurring == recurring;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Product &&
+          other.id == id &&
+          other.kind == kind &&
+          other.title == title &&
+          other.description == description &&
+          other.pricePaise == pricePaise &&
+          other.days == days &&
+          other.sparks == sparks &&
+          other.badge == badge &&
+          other.recurring == recurring;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (kind.hashCode) +
-    (title.hashCode) +
-    (description.hashCode) +
-    (pricePaise.hashCode) +
-    (days == null ? 0 : days!.hashCode) +
-    (sparks == null ? 0 : sparks!.hashCode) +
-    (badge == null ? 0 : badge!.hashCode) +
-    (recurring.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (kind.hashCode) +
+      (title.hashCode) +
+      (description.hashCode) +
+      (pricePaise.hashCode) +
+      (days == null ? 0 : days!.hashCode) +
+      (sparks == null ? 0 : sparks!.hashCode) +
+      (badge == null ? 0 : badge!.hashCode) +
+      (recurring.hashCode);
 
   @override
-  String toString() => 'Product[id=$id, kind=$kind, title=$title, description=$description, pricePaise=$pricePaise, days=$days, sparks=$sparks, badge=$badge, recurring=$recurring]';
+  String toString() =>
+      'Product[id=$id, kind=$kind, title=$title, description=$description, pricePaise=$pricePaise, days=$days, sparks=$sparks, badge=$badge, recurring=$recurring]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'kind'] = this.kind;
-      json[r'title'] = this.title;
-      json[r'description'] = this.description;
-      json[r'pricePaise'] = this.pricePaise;
+    json[r'id'] = this.id;
+    json[r'kind'] = this.kind;
+    json[r'title'] = this.title;
+    json[r'description'] = this.description;
+    json[r'pricePaise'] = this.pricePaise;
     if (this.days != null) {
       json[r'days'] = this.days;
     } else {
@@ -92,7 +95,7 @@ class Product {
     } else {
       json[r'badge'] = null;
     }
-      json[r'recurring'] = this.recurring;
+    json[r'recurring'] = this.recurring;
     return json;
   }
 
@@ -109,14 +112,21 @@ class Product {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "Product[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "Product[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "Product[id]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "Product[kind]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "Product[title]" has a null value in JSON.');
-        assert(json[r'description'] != null, 'Required key "Product[description]" has a null value in JSON.');
-        assert(json[r'pricePaise'] != null, 'Required key "Product[pricePaise]" has a null value in JSON.');
-        assert(json[r'recurring'] != null, 'Required key "Product[recurring]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "Product[id]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "Product[kind]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "Product[title]" has a null value in JSON.');
+        assert(json[r'description'] != null,
+            'Required key "Product[description]" has a null value in JSON.');
+        assert(json[r'pricePaise'] != null,
+            'Required key "Product[pricePaise]" has a null value in JSON.');
+        assert(json[r'recurring'] != null,
+            'Required key "Product[recurring]" has a null value in JSON.');
         return true;
       }());
 
@@ -135,7 +145,10 @@ class Product {
     return null;
   }
 
-  static List<Product> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<Product> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <Product>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -163,13 +176,19 @@ class Product {
   }
 
   // maps a json object with a list of Product-objects as value to a dart map
-  static Map<String, List<Product>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<Product>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<Product>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = Product.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = Product.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -188,7 +207,6 @@ class Product {
     'recurring',
   };
 }
-
 
 class ProductKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -217,9 +235,13 @@ class ProductKindEnum {
     trackAddon,
   ];
 
-  static ProductKindEnum? fromJson(dynamic value) => ProductKindEnumTypeTransformer().decode(value);
+  static ProductKindEnum? fromJson(dynamic value) =>
+      ProductKindEnumTypeTransformer().decode(value);
 
-  static List<ProductKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ProductKindEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ProductKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -236,7 +258,8 @@ class ProductKindEnum {
 /// Transformation class that can [encode] an instance of [ProductKindEnum] to String,
 /// and [decode] dynamic data back to [ProductKindEnum].
 class ProductKindEnumTypeTransformer {
-  factory ProductKindEnumTypeTransformer() => _instance ??= const ProductKindEnumTypeTransformer._();
+  factory ProductKindEnumTypeTransformer() =>
+      _instance ??= const ProductKindEnumTypeTransformer._();
 
   const ProductKindEnumTypeTransformer._();
 
@@ -253,11 +276,16 @@ class ProductKindEnumTypeTransformer {
   ProductKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'pro': return ProductKindEnum.pro;
-        case r'exam_pass': return ProductKindEnum.examPass;
-        case r'sparks': return ProductKindEnum.sparks;
-        case r'pro_sub': return ProductKindEnum.proSub;
-        case r'track_addon': return ProductKindEnum.trackAddon;
+        case r'pro':
+          return ProductKindEnum.pro;
+        case r'exam_pass':
+          return ProductKindEnum.examPass;
+        case r'sparks':
+          return ProductKindEnum.sparks;
+        case r'pro_sub':
+          return ProductKindEnum.proSub;
+        case r'track_addon':
+          return ProductKindEnum.trackAddon;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -270,5 +298,3 @@ class ProductKindEnumTypeTransformer {
   /// Singleton [ProductKindEnumTypeTransformer] instance.
   static ProductKindEnumTypeTransformer? _instance;
 }
-
-

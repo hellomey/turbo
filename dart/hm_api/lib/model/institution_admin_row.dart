@@ -25,30 +25,33 @@ class InstitutionAdminRow {
   DateTime grantedAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is InstitutionAdminRow &&
-    other.userId == userId &&
-    other.email == email &&
-    other.grantedAt == grantedAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InstitutionAdminRow &&
+          other.userId == userId &&
+          other.email == email &&
+          other.grantedAt == grantedAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (userId.hashCode) +
-    (email == null ? 0 : email!.hashCode) +
-    (grantedAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (userId.hashCode) +
+      (email == null ? 0 : email!.hashCode) +
+      (grantedAt.hashCode);
 
   @override
-  String toString() => 'InstitutionAdminRow[userId=$userId, email=$email, grantedAt=$grantedAt]';
+  String toString() =>
+      'InstitutionAdminRow[userId=$userId, email=$email, grantedAt=$grantedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'userId'] = this.userId;
+    json[r'userId'] = this.userId;
     if (this.email != null) {
       json[r'email'] = this.email;
     } else {
       json[r'email'] = null;
     }
-      json[r'grantedAt'] = this.grantedAt.toUtc().toIso8601String();
+    json[r'grantedAt'] = this.grantedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -65,10 +68,13 @@ class InstitutionAdminRow {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "InstitutionAdminRow[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "InstitutionAdminRow[$key]" is missing from JSON.');
         });
-        assert(json[r'userId'] != null, 'Required key "InstitutionAdminRow[userId]" has a null value in JSON.');
-        assert(json[r'grantedAt'] != null, 'Required key "InstitutionAdminRow[grantedAt]" has a null value in JSON.');
+        assert(json[r'userId'] != null,
+            'Required key "InstitutionAdminRow[userId]" has a null value in JSON.');
+        assert(json[r'grantedAt'] != null,
+            'Required key "InstitutionAdminRow[grantedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,7 +87,10 @@ class InstitutionAdminRow {
     return null;
   }
 
-  static List<InstitutionAdminRow> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<InstitutionAdminRow> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <InstitutionAdminRow>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -109,13 +118,19 @@ class InstitutionAdminRow {
   }
 
   // maps a json object with a list of InstitutionAdminRow-objects as value to a dart map
-  static Map<String, List<InstitutionAdminRow>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<InstitutionAdminRow>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<InstitutionAdminRow>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InstitutionAdminRow.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = InstitutionAdminRow.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -128,4 +143,3 @@ class InstitutionAdminRow {
     'grantedAt',
   };
 }
-

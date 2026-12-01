@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class MockMode {
   /// Instantiate a new enum with the provided [value].
   const MockMode._(this.value);
@@ -32,9 +31,13 @@ class MockMode {
     cbt,
   ];
 
-  static MockMode? fromJson(dynamic value) => MockModeTypeTransformer().decode(value);
+  static MockMode? fromJson(dynamic value) =>
+      MockModeTypeTransformer().decode(value);
 
-  static List<MockMode> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<MockMode> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <MockMode>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -51,7 +54,8 @@ class MockMode {
 /// Transformation class that can [encode] an instance of [MockMode] to String,
 /// and [decode] dynamic data back to [MockMode].
 class MockModeTypeTransformer {
-  factory MockModeTypeTransformer() => _instance ??= const MockModeTypeTransformer._();
+  factory MockModeTypeTransformer() =>
+      _instance ??= const MockModeTypeTransformer._();
 
   const MockModeTypeTransformer._();
 
@@ -68,8 +72,10 @@ class MockModeTypeTransformer {
   MockMode? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'omr': return MockMode.omr;
-        case r'cbt': return MockMode.cbt;
+        case r'omr':
+          return MockMode.omr;
+        case r'cbt':
+          return MockMode.cbt;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -82,4 +88,3 @@ class MockModeTypeTransformer {
   /// Singleton [MockModeTypeTransformer] instance.
   static MockModeTypeTransformer? _instance;
 }
-

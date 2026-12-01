@@ -19,20 +19,21 @@ class PlanDays {
   List<PlanDaysDaysInner> days;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PlanDays &&
-    _deepEquality.equals(other.days, days);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PlanDays && _deepEquality.equals(other.days, days);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (days.hashCode);
+      // ignore: unnecessary_parenthesis
+      (days.hashCode);
 
   @override
   String toString() => 'PlanDays[days=$days]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'days'] = this.days;
+    json[r'days'] = this.days;
     return json;
   }
 
@@ -49,9 +50,11 @@ class PlanDays {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PlanDays[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PlanDays[$key]" is missing from JSON.');
         });
-        assert(json[r'days'] != null, 'Required key "PlanDays[days]" has a null value in JSON.');
+        assert(json[r'days'] != null,
+            'Required key "PlanDays[days]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class PlanDays {
     return null;
   }
 
-  static List<PlanDays> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PlanDays> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PlanDays>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class PlanDays {
   }
 
   // maps a json object with a list of PlanDays-objects as value to a dart map
-  static Map<String, List<PlanDays>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PlanDays>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PlanDays>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PlanDays.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PlanDays.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class PlanDays {
     'days',
   };
 }
-

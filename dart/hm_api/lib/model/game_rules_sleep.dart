@@ -25,26 +25,26 @@ class GameRulesSleep {
   GameRulesSleepTimeZoneEnum timeZone;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is GameRulesSleep &&
-    other.from == from &&
-    other.to == to &&
-    other.timeZone == timeZone;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GameRulesSleep &&
+          other.from == from &&
+          other.to == to &&
+          other.timeZone == timeZone;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (from.hashCode) +
-    (to.hashCode) +
-    (timeZone.hashCode);
+      // ignore: unnecessary_parenthesis
+      (from.hashCode) + (to.hashCode) + (timeZone.hashCode);
 
   @override
   String toString() => 'GameRulesSleep[from=$from, to=$to, timeZone=$timeZone]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'from'] = this.from;
-      json[r'to'] = this.to;
-      json[r'timeZone'] = this.timeZone;
+    json[r'from'] = this.from;
+    json[r'to'] = this.to;
+    json[r'timeZone'] = this.timeZone;
     return json;
   }
 
@@ -61,11 +61,15 @@ class GameRulesSleep {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "GameRulesSleep[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "GameRulesSleep[$key]" is missing from JSON.');
         });
-        assert(json[r'from'] != null, 'Required key "GameRulesSleep[from]" has a null value in JSON.');
-        assert(json[r'to'] != null, 'Required key "GameRulesSleep[to]" has a null value in JSON.');
-        assert(json[r'timeZone'] != null, 'Required key "GameRulesSleep[timeZone]" has a null value in JSON.');
+        assert(json[r'from'] != null,
+            'Required key "GameRulesSleep[from]" has a null value in JSON.');
+        assert(json[r'to'] != null,
+            'Required key "GameRulesSleep[to]" has a null value in JSON.');
+        assert(json[r'timeZone'] != null,
+            'Required key "GameRulesSleep[timeZone]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +82,10 @@ class GameRulesSleep {
     return null;
   }
 
-  static List<GameRulesSleep> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<GameRulesSleep> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <GameRulesSleep>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +113,19 @@ class GameRulesSleep {
   }
 
   // maps a json object with a list of GameRulesSleep-objects as value to a dart map
-  static Map<String, List<GameRulesSleep>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<GameRulesSleep>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<GameRulesSleep>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GameRulesSleep.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = GameRulesSleep.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,7 +138,6 @@ class GameRulesSleep {
     'timeZone',
   };
 }
-
 
 class GameRulesSleepTimeZoneEnum {
   /// Instantiate a new enum with the provided [value].
@@ -146,9 +158,13 @@ class GameRulesSleepTimeZoneEnum {
     asiaSlashKolkata,
   ];
 
-  static GameRulesSleepTimeZoneEnum? fromJson(dynamic value) => GameRulesSleepTimeZoneEnumTypeTransformer().decode(value);
+  static GameRulesSleepTimeZoneEnum? fromJson(dynamic value) =>
+      GameRulesSleepTimeZoneEnumTypeTransformer().decode(value);
 
-  static List<GameRulesSleepTimeZoneEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<GameRulesSleepTimeZoneEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <GameRulesSleepTimeZoneEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -165,7 +181,8 @@ class GameRulesSleepTimeZoneEnum {
 /// Transformation class that can [encode] an instance of [GameRulesSleepTimeZoneEnum] to String,
 /// and [decode] dynamic data back to [GameRulesSleepTimeZoneEnum].
 class GameRulesSleepTimeZoneEnumTypeTransformer {
-  factory GameRulesSleepTimeZoneEnumTypeTransformer() => _instance ??= const GameRulesSleepTimeZoneEnumTypeTransformer._();
+  factory GameRulesSleepTimeZoneEnumTypeTransformer() =>
+      _instance ??= const GameRulesSleepTimeZoneEnumTypeTransformer._();
 
   const GameRulesSleepTimeZoneEnumTypeTransformer._();
 
@@ -182,7 +199,8 @@ class GameRulesSleepTimeZoneEnumTypeTransformer {
   GameRulesSleepTimeZoneEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'Asia/Kolkata': return GameRulesSleepTimeZoneEnum.asiaSlashKolkata;
+        case r'Asia/Kolkata':
+          return GameRulesSleepTimeZoneEnum.asiaSlashKolkata;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -195,5 +213,3 @@ class GameRulesSleepTimeZoneEnumTypeTransformer {
   /// Singleton [GameRulesSleepTimeZoneEnumTypeTransformer] instance.
   static GameRulesSleepTimeZoneEnumTypeTransformer? _instance;
 }
-
-

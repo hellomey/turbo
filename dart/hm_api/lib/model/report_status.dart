@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class ReportStatus {
   /// Instantiate a new enum with the provided [value].
   const ReportStatus._(this.value);
@@ -36,9 +35,13 @@ class ReportStatus {
     rejected,
   ];
 
-  static ReportStatus? fromJson(dynamic value) => ReportStatusTypeTransformer().decode(value);
+  static ReportStatus? fromJson(dynamic value) =>
+      ReportStatusTypeTransformer().decode(value);
 
-  static List<ReportStatus> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ReportStatus> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ReportStatus>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -55,7 +58,8 @@ class ReportStatus {
 /// Transformation class that can [encode] an instance of [ReportStatus] to String,
 /// and [decode] dynamic data back to [ReportStatus].
 class ReportStatusTypeTransformer {
-  factory ReportStatusTypeTransformer() => _instance ??= const ReportStatusTypeTransformer._();
+  factory ReportStatusTypeTransformer() =>
+      _instance ??= const ReportStatusTypeTransformer._();
 
   const ReportStatusTypeTransformer._();
 
@@ -72,10 +76,14 @@ class ReportStatusTypeTransformer {
   ReportStatus? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'received': return ReportStatus.received;
-        case r'triaged': return ReportStatus.triaged;
-        case r'fixed': return ReportStatus.fixed;
-        case r'rejected': return ReportStatus.rejected;
+        case r'received':
+          return ReportStatus.received;
+        case r'triaged':
+          return ReportStatus.triaged;
+        case r'fixed':
+          return ReportStatus.fixed;
+        case r'rejected':
+          return ReportStatus.rejected;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -88,4 +96,3 @@ class ReportStatusTypeTransformer {
   /// Singleton [ReportStatusTypeTransformer] instance.
   static ReportStatusTypeTransformer? _instance;
 }
-

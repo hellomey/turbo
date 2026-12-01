@@ -8,6 +8,7 @@ import '../../common/feedback.dart';
 import '../../common/ports.dart';
 import '../../progress/application/progress_controller.dart';
 import '../../study_map/application/study_providers.dart';
+import '../../store/application/cosmetics_controller.dart';
 import '../application/profile_controller.dart';
 import '../../feed/application/feed_controller.dart';
 import '../../guardian/presentation/guardian_screens.dart';
@@ -139,9 +140,8 @@ class ProfileTab extends ConsumerWidget {
           child: Row(
             children: [
               HmAvatar(
-                id: ref.watch(avatarProvider).value,
-                seed: user.avatarSeed,
-                style: user.avatarStyle,
+                avatarKey: user.avatarKey,
+                frame: ref.watch(myFrameColoursProvider),
                 name: name,
                 size: 84,
               ),

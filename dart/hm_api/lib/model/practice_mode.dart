@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class PracticeMode {
   /// Instantiate a new enum with the provided [value].
   const PracticeMode._(this.value);
@@ -36,9 +35,13 @@ class PracticeMode {
     drill,
   ];
 
-  static PracticeMode? fromJson(dynamic value) => PracticeModeTypeTransformer().decode(value);
+  static PracticeMode? fromJson(dynamic value) =>
+      PracticeModeTypeTransformer().decode(value);
 
-  static List<PracticeMode> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PracticeMode> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PracticeMode>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -55,7 +58,8 @@ class PracticeMode {
 /// Transformation class that can [encode] an instance of [PracticeMode] to String,
 /// and [decode] dynamic data back to [PracticeMode].
 class PracticeModeTypeTransformer {
-  factory PracticeModeTypeTransformer() => _instance ??= const PracticeModeTypeTransformer._();
+  factory PracticeModeTypeTransformer() =>
+      _instance ??= const PracticeModeTypeTransformer._();
 
   const PracticeModeTypeTransformer._();
 
@@ -72,10 +76,14 @@ class PracticeModeTypeTransformer {
   PracticeMode? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'practice': return PracticeMode.practice;
-        case r'pyq': return PracticeMode.pyq;
-        case r'mistakes': return PracticeMode.mistakes;
-        case r'drill': return PracticeMode.drill;
+        case r'practice':
+          return PracticeMode.practice;
+        case r'pyq':
+          return PracticeMode.pyq;
+        case r'mistakes':
+          return PracticeMode.mistakes;
+        case r'drill':
+          return PracticeMode.drill;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -88,4 +96,3 @@ class PracticeModeTypeTransformer {
   /// Singleton [PracticeModeTypeTransformer] instance.
   static PracticeModeTypeTransformer? _instance;
 }
-

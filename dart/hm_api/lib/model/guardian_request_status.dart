@@ -22,22 +22,24 @@ class GuardianRequestStatus {
   DateTime? expiresAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is GuardianRequestStatus &&
-    other.status == status &&
-    other.expiresAt == expiresAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GuardianRequestStatus &&
+          other.status == status &&
+          other.expiresAt == expiresAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (status.hashCode) +
-    (expiresAt == null ? 0 : expiresAt!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (status.hashCode) + (expiresAt == null ? 0 : expiresAt!.hashCode);
 
   @override
-  String toString() => 'GuardianRequestStatus[status=$status, expiresAt=$expiresAt]';
+  String toString() =>
+      'GuardianRequestStatus[status=$status, expiresAt=$expiresAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'status'] = this.status;
+    json[r'status'] = this.status;
     if (this.expiresAt != null) {
       json[r'expiresAt'] = this.expiresAt!.toUtc().toIso8601String();
     } else {
@@ -59,9 +61,11 @@ class GuardianRequestStatus {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "GuardianRequestStatus[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "GuardianRequestStatus[$key]" is missing from JSON.');
         });
-        assert(json[r'status'] != null, 'Required key "GuardianRequestStatus[status]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "GuardianRequestStatus[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -73,7 +77,10 @@ class GuardianRequestStatus {
     return null;
   }
 
-  static List<GuardianRequestStatus> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<GuardianRequestStatus> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <GuardianRequestStatus>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -101,13 +108,19 @@ class GuardianRequestStatus {
   }
 
   // maps a json object with a list of GuardianRequestStatus-objects as value to a dart map
-  static Map<String, List<GuardianRequestStatus>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<GuardianRequestStatus>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<GuardianRequestStatus>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GuardianRequestStatus.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = GuardianRequestStatus.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -119,7 +132,6 @@ class GuardianRequestStatus {
     'expiresAt',
   };
 }
-
 
 class GuardianRequestStatusStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -144,9 +156,13 @@ class GuardianRequestStatusStatusEnum {
     expired,
   ];
 
-  static GuardianRequestStatusStatusEnum? fromJson(dynamic value) => GuardianRequestStatusStatusEnumTypeTransformer().decode(value);
+  static GuardianRequestStatusStatusEnum? fromJson(dynamic value) =>
+      GuardianRequestStatusStatusEnumTypeTransformer().decode(value);
 
-  static List<GuardianRequestStatusStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<GuardianRequestStatusStatusEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <GuardianRequestStatusStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -163,7 +179,8 @@ class GuardianRequestStatusStatusEnum {
 /// Transformation class that can [encode] an instance of [GuardianRequestStatusStatusEnum] to String,
 /// and [decode] dynamic data back to [GuardianRequestStatusStatusEnum].
 class GuardianRequestStatusStatusEnumTypeTransformer {
-  factory GuardianRequestStatusStatusEnumTypeTransformer() => _instance ??= const GuardianRequestStatusStatusEnumTypeTransformer._();
+  factory GuardianRequestStatusStatusEnumTypeTransformer() =>
+      _instance ??= const GuardianRequestStatusStatusEnumTypeTransformer._();
 
   const GuardianRequestStatusStatusEnumTypeTransformer._();
 
@@ -177,12 +194,16 @@ class GuardianRequestStatusStatusEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  GuardianRequestStatusStatusEnum? decode(dynamic data, {bool allowNull = true}) {
+  GuardianRequestStatusStatusEnum? decode(dynamic data,
+      {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'pending': return GuardianRequestStatusStatusEnum.pending;
-        case r'approved': return GuardianRequestStatusStatusEnum.approved;
-        case r'expired': return GuardianRequestStatusStatusEnum.expired;
+        case r'pending':
+          return GuardianRequestStatusStatusEnum.pending;
+        case r'approved':
+          return GuardianRequestStatusStatusEnum.approved;
+        case r'expired':
+          return GuardianRequestStatusStatusEnum.expired;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -195,5 +216,3 @@ class GuardianRequestStatusStatusEnumTypeTransformer {
   /// Singleton [GuardianRequestStatusStatusEnumTypeTransformer] instance.
   static GuardianRequestStatusStatusEnumTypeTransformer? _instance;
 }
-
-

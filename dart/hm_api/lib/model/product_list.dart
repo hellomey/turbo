@@ -28,29 +28,32 @@ class ProductList {
   bool live;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ProductList &&
-    _deepEquality.equals(other.items, items) &&
-    other.currency == currency &&
-    other.gstNote == gstNote &&
-    other.live == live;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProductList &&
+          _deepEquality.equals(other.items, items) &&
+          other.currency == currency &&
+          other.gstNote == gstNote &&
+          other.live == live;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (items.hashCode) +
-    (currency.hashCode) +
-    (gstNote.hashCode) +
-    (live.hashCode);
+      // ignore: unnecessary_parenthesis
+      (items.hashCode) +
+      (currency.hashCode) +
+      (gstNote.hashCode) +
+      (live.hashCode);
 
   @override
-  String toString() => 'ProductList[items=$items, currency=$currency, gstNote=$gstNote, live=$live]';
+  String toString() =>
+      'ProductList[items=$items, currency=$currency, gstNote=$gstNote, live=$live]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'items'] = this.items;
-      json[r'currency'] = this.currency;
-      json[r'gstNote'] = this.gstNote;
-      json[r'live'] = this.live;
+    json[r'items'] = this.items;
+    json[r'currency'] = this.currency;
+    json[r'gstNote'] = this.gstNote;
+    json[r'live'] = this.live;
     return json;
   }
 
@@ -67,12 +70,17 @@ class ProductList {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ProductList[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ProductList[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null, 'Required key "ProductList[items]" has a null value in JSON.');
-        assert(json[r'currency'] != null, 'Required key "ProductList[currency]" has a null value in JSON.');
-        assert(json[r'gstNote'] != null, 'Required key "ProductList[gstNote]" has a null value in JSON.');
-        assert(json[r'live'] != null, 'Required key "ProductList[live]" has a null value in JSON.');
+        assert(json[r'items'] != null,
+            'Required key "ProductList[items]" has a null value in JSON.');
+        assert(json[r'currency'] != null,
+            'Required key "ProductList[currency]" has a null value in JSON.');
+        assert(json[r'gstNote'] != null,
+            'Required key "ProductList[gstNote]" has a null value in JSON.');
+        assert(json[r'live'] != null,
+            'Required key "ProductList[live]" has a null value in JSON.');
         return true;
       }());
 
@@ -86,7 +94,10 @@ class ProductList {
     return null;
   }
 
-  static List<ProductList> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ProductList> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ProductList>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,13 +125,19 @@ class ProductList {
   }
 
   // maps a json object with a list of ProductList-objects as value to a dart map
-  static Map<String, List<ProductList>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ProductList>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ProductList>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ProductList.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ProductList.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -134,7 +151,6 @@ class ProductList {
     'live',
   };
 }
-
 
 class ProductListCurrencyEnum {
   /// Instantiate a new enum with the provided [value].
@@ -155,9 +171,13 @@ class ProductListCurrencyEnum {
     INR,
   ];
 
-  static ProductListCurrencyEnum? fromJson(dynamic value) => ProductListCurrencyEnumTypeTransformer().decode(value);
+  static ProductListCurrencyEnum? fromJson(dynamic value) =>
+      ProductListCurrencyEnumTypeTransformer().decode(value);
 
-  static List<ProductListCurrencyEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ProductListCurrencyEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ProductListCurrencyEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -174,7 +194,8 @@ class ProductListCurrencyEnum {
 /// Transformation class that can [encode] an instance of [ProductListCurrencyEnum] to String,
 /// and [decode] dynamic data back to [ProductListCurrencyEnum].
 class ProductListCurrencyEnumTypeTransformer {
-  factory ProductListCurrencyEnumTypeTransformer() => _instance ??= const ProductListCurrencyEnumTypeTransformer._();
+  factory ProductListCurrencyEnumTypeTransformer() =>
+      _instance ??= const ProductListCurrencyEnumTypeTransformer._();
 
   const ProductListCurrencyEnumTypeTransformer._();
 
@@ -191,7 +212,8 @@ class ProductListCurrencyEnumTypeTransformer {
   ProductListCurrencyEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'INR': return ProductListCurrencyEnum.INR;
+        case r'INR':
+          return ProductListCurrencyEnum.INR;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -204,5 +226,3 @@ class ProductListCurrencyEnumTypeTransformer {
   /// Singleton [ProductListCurrencyEnumTypeTransformer] instance.
   static ProductListCurrencyEnumTypeTransformer? _instance;
 }
-
-

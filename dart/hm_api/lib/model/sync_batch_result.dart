@@ -25,26 +25,27 @@ class SyncBatchResult {
   DateTime serverNow;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SyncBatchResult &&
-    _deepEquality.equals(other.results, results) &&
-    _deepEquality.equals(other.topicStates, topicStates) &&
-    other.serverNow == serverNow;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SyncBatchResult &&
+          _deepEquality.equals(other.results, results) &&
+          _deepEquality.equals(other.topicStates, topicStates) &&
+          other.serverNow == serverNow;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (results.hashCode) +
-    (topicStates.hashCode) +
-    (serverNow.hashCode);
+      // ignore: unnecessary_parenthesis
+      (results.hashCode) + (topicStates.hashCode) + (serverNow.hashCode);
 
   @override
-  String toString() => 'SyncBatchResult[results=$results, topicStates=$topicStates, serverNow=$serverNow]';
+  String toString() =>
+      'SyncBatchResult[results=$results, topicStates=$topicStates, serverNow=$serverNow]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'results'] = this.results;
-      json[r'topicStates'] = this.topicStates;
-      json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
+    json[r'results'] = this.results;
+    json[r'topicStates'] = this.topicStates;
+    json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
     return json;
   }
 
@@ -61,11 +62,15 @@ class SyncBatchResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SyncBatchResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SyncBatchResult[$key]" is missing from JSON.');
         });
-        assert(json[r'results'] != null, 'Required key "SyncBatchResult[results]" has a null value in JSON.');
-        assert(json[r'topicStates'] != null, 'Required key "SyncBatchResult[topicStates]" has a null value in JSON.');
-        assert(json[r'serverNow'] != null, 'Required key "SyncBatchResult[serverNow]" has a null value in JSON.');
+        assert(json[r'results'] != null,
+            'Required key "SyncBatchResult[results]" has a null value in JSON.');
+        assert(json[r'topicStates'] != null,
+            'Required key "SyncBatchResult[topicStates]" has a null value in JSON.');
+        assert(json[r'serverNow'] != null,
+            'Required key "SyncBatchResult[serverNow]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +83,10 @@ class SyncBatchResult {
     return null;
   }
 
-  static List<SyncBatchResult> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SyncBatchResult> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SyncBatchResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +114,19 @@ class SyncBatchResult {
   }
 
   // maps a json object with a list of SyncBatchResult-objects as value to a dart map
-  static Map<String, List<SyncBatchResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SyncBatchResult>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SyncBatchResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SyncBatchResult.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SyncBatchResult.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,4 +139,3 @@ class SyncBatchResult {
     'serverNow',
   };
 }
-

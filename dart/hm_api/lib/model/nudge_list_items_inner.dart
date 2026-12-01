@@ -28,29 +28,32 @@ class NudgeListItemsInner {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is NudgeListItemsInner &&
-    other.id == id &&
-    other.from == from &&
-    other.squadName == squadName &&
-    other.createdAt == createdAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NudgeListItemsInner &&
+          other.id == id &&
+          other.from == from &&
+          other.squadName == squadName &&
+          other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (from.hashCode) +
-    (squadName.hashCode) +
-    (createdAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (from.hashCode) +
+      (squadName.hashCode) +
+      (createdAt.hashCode);
 
   @override
-  String toString() => 'NudgeListItemsInner[id=$id, from=$from, squadName=$squadName, createdAt=$createdAt]';
+  String toString() =>
+      'NudgeListItemsInner[id=$id, from=$from, squadName=$squadName, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'from'] = this.from;
-      json[r'squadName'] = this.squadName;
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'id'] = this.id;
+    json[r'from'] = this.from;
+    json[r'squadName'] = this.squadName;
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -67,12 +70,17 @@ class NudgeListItemsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "NudgeListItemsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "NudgeListItemsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "NudgeListItemsInner[id]" has a null value in JSON.');
-        assert(json[r'from'] != null, 'Required key "NudgeListItemsInner[from]" has a null value in JSON.');
-        assert(json[r'squadName'] != null, 'Required key "NudgeListItemsInner[squadName]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "NudgeListItemsInner[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "NudgeListItemsInner[id]" has a null value in JSON.');
+        assert(json[r'from'] != null,
+            'Required key "NudgeListItemsInner[from]" has a null value in JSON.');
+        assert(json[r'squadName'] != null,
+            'Required key "NudgeListItemsInner[squadName]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "NudgeListItemsInner[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -86,7 +94,10 @@ class NudgeListItemsInner {
     return null;
   }
 
-  static List<NudgeListItemsInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<NudgeListItemsInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <NudgeListItemsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,13 +125,19 @@ class NudgeListItemsInner {
   }
 
   // maps a json object with a list of NudgeListItemsInner-objects as value to a dart map
-  static Map<String, List<NudgeListItemsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<NudgeListItemsInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<NudgeListItemsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = NudgeListItemsInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = NudgeListItemsInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -134,4 +151,3 @@ class NudgeListItemsInner {
     'createdAt',
   };
 }
-

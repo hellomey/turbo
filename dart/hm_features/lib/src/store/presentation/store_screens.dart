@@ -9,6 +9,7 @@ import '../../common/ports.dart';
 import '../application/pro_progress.dart';
 import '../application/store_controller.dart';
 import '../domain/store_models.dart';
+import 'cosmetics_screen.dart';
 
 /// What Pro adds. Plain facts, no pressure words (dark-pattern guidelines 2023).
 const proBenefits = [
@@ -159,6 +160,15 @@ class _StoreBody extends ConsumerWidget {
                 ),
               ),
           ],
+        ),
+        const SizedBox(height: HmSpace.md),
+        HmSecondaryButton(
+          key: const Key('open-cosmetics'),
+          label: 'Browse skins and frames',
+          icon: Icons.palette_outlined,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const CosmeticsScreen()),
+          ),
         ),
         const SizedBox(height: HmSpace.lg),
         Text(

@@ -22,23 +22,22 @@ class SwitchSet {
   bool on_;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SwitchSet &&
-    other.key == key &&
-    other.on_ == on_;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SwitchSet && other.key == key && other.on_ == on_;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (key.hashCode) +
-    (on_.hashCode);
+      // ignore: unnecessary_parenthesis
+      (key.hashCode) + (on_.hashCode);
 
   @override
   String toString() => 'SwitchSet[key=$key, on_=$on_]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'key'] = this.key;
-      json[r'on'] = this.on_;
+    json[r'key'] = this.key;
+    json[r'on'] = this.on_;
     return json;
   }
 
@@ -55,10 +54,13 @@ class SwitchSet {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SwitchSet[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SwitchSet[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null, 'Required key "SwitchSet[key]" has a null value in JSON.');
-        assert(json[r'on'] != null, 'Required key "SwitchSet[on]" has a null value in JSON.');
+        assert(json[r'key'] != null,
+            'Required key "SwitchSet[key]" has a null value in JSON.');
+        assert(json[r'on'] != null,
+            'Required key "SwitchSet[on]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +72,10 @@ class SwitchSet {
     return null;
   }
 
-  static List<SwitchSet> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SwitchSet> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SwitchSet>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,13 +103,19 @@ class SwitchSet {
   }
 
   // maps a json object with a list of SwitchSet-objects as value to a dart map
-  static Map<String, List<SwitchSet>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SwitchSet>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SwitchSet>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SwitchSet.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SwitchSet.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,4 +127,3 @@ class SwitchSet {
     'on',
   };
 }
-

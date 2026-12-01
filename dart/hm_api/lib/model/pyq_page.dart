@@ -22,22 +22,23 @@ class PyqPage {
   String? nextCursor;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PyqPage &&
-    _deepEquality.equals(other.items, items) &&
-    other.nextCursor == nextCursor;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PyqPage &&
+          _deepEquality.equals(other.items, items) &&
+          other.nextCursor == nextCursor;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (items.hashCode) +
-    (nextCursor == null ? 0 : nextCursor!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (items.hashCode) + (nextCursor == null ? 0 : nextCursor!.hashCode);
 
   @override
   String toString() => 'PyqPage[items=$items, nextCursor=$nextCursor]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'items'] = this.items;
+    json[r'items'] = this.items;
     if (this.nextCursor != null) {
       json[r'nextCursor'] = this.nextCursor;
     } else {
@@ -59,9 +60,11 @@ class PyqPage {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PyqPage[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PyqPage[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null, 'Required key "PyqPage[items]" has a null value in JSON.');
+        assert(json[r'items'] != null,
+            'Required key "PyqPage[items]" has a null value in JSON.');
         return true;
       }());
 
@@ -73,7 +76,10 @@ class PyqPage {
     return null;
   }
 
-  static List<PyqPage> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PyqPage> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PyqPage>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -101,13 +107,19 @@ class PyqPage {
   }
 
   // maps a json object with a list of PyqPage-objects as value to a dart map
-  static Map<String, List<PyqPage>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PyqPage>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PyqPage>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PyqPage.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PyqPage.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -119,4 +131,3 @@ class PyqPage {
     'nextCursor',
   };
 }
-

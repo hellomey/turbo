@@ -25,25 +25,28 @@ class StateMockInfo {
   DateTime? rankPublishAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is StateMockInfo &&
-    other.mock == mock &&
-    other.nextSunday == nextSunday &&
-    other.rankPublishAt == rankPublishAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StateMockInfo &&
+          other.mock == mock &&
+          other.nextSunday == nextSunday &&
+          other.rankPublishAt == rankPublishAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (mock.hashCode) +
-    (nextSunday.hashCode) +
-    (rankPublishAt == null ? 0 : rankPublishAt!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (mock.hashCode) +
+      (nextSunday.hashCode) +
+      (rankPublishAt == null ? 0 : rankPublishAt!.hashCode);
 
   @override
-  String toString() => 'StateMockInfo[mock=$mock, nextSunday=$nextSunday, rankPublishAt=$rankPublishAt]';
+  String toString() =>
+      'StateMockInfo[mock=$mock, nextSunday=$nextSunday, rankPublishAt=$rankPublishAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'mock'] = this.mock;
-      json[r'nextSunday'] = _dateFormatter.format(this.nextSunday.toUtc());
+    json[r'mock'] = this.mock;
+    json[r'nextSunday'] = _dateFormatter.format(this.nextSunday.toUtc());
     if (this.rankPublishAt != null) {
       json[r'rankPublishAt'] = this.rankPublishAt!.toUtc().toIso8601String();
     } else {
@@ -65,9 +68,11 @@ class StateMockInfo {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "StateMockInfo[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "StateMockInfo[$key]" is missing from JSON.');
         });
-        assert(json[r'nextSunday'] != null, 'Required key "StateMockInfo[nextSunday]" has a null value in JSON.');
+        assert(json[r'nextSunday'] != null,
+            'Required key "StateMockInfo[nextSunday]" has a null value in JSON.');
         return true;
       }());
 
@@ -80,7 +85,10 @@ class StateMockInfo {
     return null;
   }
 
-  static List<StateMockInfo> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<StateMockInfo> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <StateMockInfo>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -108,13 +116,19 @@ class StateMockInfo {
   }
 
   // maps a json object with a list of StateMockInfo-objects as value to a dart map
-  static Map<String, List<StateMockInfo>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<StateMockInfo>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<StateMockInfo>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StateMockInfo.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = StateMockInfo.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -127,4 +141,3 @@ class StateMockInfo {
     'rankPublishAt',
   };
 }
-

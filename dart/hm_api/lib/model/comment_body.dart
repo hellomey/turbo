@@ -19,20 +19,20 @@ class CommentBody {
   String body;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is CommentBody &&
-    other.body == body;
+  bool operator ==(Object other) =>
+      identical(this, other) || other is CommentBody && other.body == body;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (body.hashCode);
+      // ignore: unnecessary_parenthesis
+      (body.hashCode);
 
   @override
   String toString() => 'CommentBody[body=$body]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'body'] = this.body;
+    json[r'body'] = this.body;
     return json;
   }
 
@@ -49,9 +49,11 @@ class CommentBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "CommentBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "CommentBody[$key]" is missing from JSON.');
         });
-        assert(json[r'body'] != null, 'Required key "CommentBody[body]" has a null value in JSON.');
+        assert(json[r'body'] != null,
+            'Required key "CommentBody[body]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +64,10 @@ class CommentBody {
     return null;
   }
 
-  static List<CommentBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<CommentBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <CommentBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +95,19 @@ class CommentBody {
   }
 
   // maps a json object with a list of CommentBody-objects as value to a dart map
-  static Map<String, List<CommentBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<CommentBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<CommentBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CommentBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = CommentBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +118,3 @@ class CommentBody {
     'body',
   };
 }
-

@@ -43,48 +43,51 @@ class TodayScreen {
   DateTime serverNow;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is TodayScreen &&
-    other.day == day &&
-    other.rank == rank &&
-    other.todayCard == todayCard &&
-    other.relight == relight &&
-    _deepEquality.equals(other.pocketSessions, pocketSessions) &&
-    other.stretch == stretch &&
-    other.welcomeBack == welcomeBack &&
-    other.hasPlan == hasPlan &&
-    other.serverNow == serverNow;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TodayScreen &&
+          other.day == day &&
+          other.rank == rank &&
+          other.todayCard == todayCard &&
+          other.relight == relight &&
+          _deepEquality.equals(other.pocketSessions, pocketSessions) &&
+          other.stretch == stretch &&
+          other.welcomeBack == welcomeBack &&
+          other.hasPlan == hasPlan &&
+          other.serverNow == serverNow;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (day.hashCode) +
-    (rank.hashCode) +
-    (todayCard.hashCode) +
-    (relight.hashCode) +
-    (pocketSessions.hashCode) +
-    (stretch.hashCode) +
-    (welcomeBack == null ? 0 : welcomeBack!.hashCode) +
-    (hasPlan.hashCode) +
-    (serverNow.hashCode);
+      // ignore: unnecessary_parenthesis
+      (day.hashCode) +
+      (rank.hashCode) +
+      (todayCard.hashCode) +
+      (relight.hashCode) +
+      (pocketSessions.hashCode) +
+      (stretch.hashCode) +
+      (welcomeBack == null ? 0 : welcomeBack!.hashCode) +
+      (hasPlan.hashCode) +
+      (serverNow.hashCode);
 
   @override
-  String toString() => 'TodayScreen[day=$day, rank=$rank, todayCard=$todayCard, relight=$relight, pocketSessions=$pocketSessions, stretch=$stretch, welcomeBack=$welcomeBack, hasPlan=$hasPlan, serverNow=$serverNow]';
+  String toString() =>
+      'TodayScreen[day=$day, rank=$rank, todayCard=$todayCard, relight=$relight, pocketSessions=$pocketSessions, stretch=$stretch, welcomeBack=$welcomeBack, hasPlan=$hasPlan, serverNow=$serverNow]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'day'] = _dateFormatter.format(this.day.toUtc());
-      json[r'rank'] = this.rank;
-      json[r'todayCard'] = this.todayCard;
-      json[r'relight'] = this.relight;
-      json[r'pocketSessions'] = this.pocketSessions;
-      json[r'stretch'] = this.stretch;
+    json[r'day'] = _dateFormatter.format(this.day.toUtc());
+    json[r'rank'] = this.rank;
+    json[r'todayCard'] = this.todayCard;
+    json[r'relight'] = this.relight;
+    json[r'pocketSessions'] = this.pocketSessions;
+    json[r'stretch'] = this.stretch;
     if (this.welcomeBack != null) {
       json[r'welcomeBack'] = this.welcomeBack;
     } else {
       json[r'welcomeBack'] = null;
     }
-      json[r'hasPlan'] = this.hasPlan;
-      json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
+    json[r'hasPlan'] = this.hasPlan;
+    json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
     return json;
   }
 
@@ -101,16 +104,25 @@ class TodayScreen {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "TodayScreen[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "TodayScreen[$key]" is missing from JSON.');
         });
-        assert(json[r'day'] != null, 'Required key "TodayScreen[day]" has a null value in JSON.');
-        assert(json[r'rank'] != null, 'Required key "TodayScreen[rank]" has a null value in JSON.');
-        assert(json[r'todayCard'] != null, 'Required key "TodayScreen[todayCard]" has a null value in JSON.');
-        assert(json[r'relight'] != null, 'Required key "TodayScreen[relight]" has a null value in JSON.');
-        assert(json[r'pocketSessions'] != null, 'Required key "TodayScreen[pocketSessions]" has a null value in JSON.');
-        assert(json[r'stretch'] != null, 'Required key "TodayScreen[stretch]" has a null value in JSON.');
-        assert(json[r'hasPlan'] != null, 'Required key "TodayScreen[hasPlan]" has a null value in JSON.');
-        assert(json[r'serverNow'] != null, 'Required key "TodayScreen[serverNow]" has a null value in JSON.');
+        assert(json[r'day'] != null,
+            'Required key "TodayScreen[day]" has a null value in JSON.');
+        assert(json[r'rank'] != null,
+            'Required key "TodayScreen[rank]" has a null value in JSON.');
+        assert(json[r'todayCard'] != null,
+            'Required key "TodayScreen[todayCard]" has a null value in JSON.');
+        assert(json[r'relight'] != null,
+            'Required key "TodayScreen[relight]" has a null value in JSON.');
+        assert(json[r'pocketSessions'] != null,
+            'Required key "TodayScreen[pocketSessions]" has a null value in JSON.');
+        assert(json[r'stretch'] != null,
+            'Required key "TodayScreen[stretch]" has a null value in JSON.');
+        assert(json[r'hasPlan'] != null,
+            'Required key "TodayScreen[hasPlan]" has a null value in JSON.');
+        assert(json[r'serverNow'] != null,
+            'Required key "TodayScreen[serverNow]" has a null value in JSON.');
         return true;
       }());
 
@@ -120,7 +132,9 @@ class TodayScreen {
         todayCard: PlanItem.fromJson(json[r'todayCard'])!,
         relight: TodayScreenRelight.fromJson(json[r'relight'])!,
         pocketSessions: json[r'pocketSessions'] is Iterable
-            ? (json[r'pocketSessions'] as Iterable).cast<int>().toList(growable: false)
+            ? (json[r'pocketSessions'] as Iterable)
+                .cast<int>()
+                .toList(growable: false)
             : const [],
         stretch: StretchPhase.fromJson(json[r'stretch'])!,
         welcomeBack: mapValueOfType<String>(json, r'welcomeBack'),
@@ -131,7 +145,10 @@ class TodayScreen {
     return null;
   }
 
-  static List<TodayScreen> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<TodayScreen> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <TodayScreen>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -159,13 +176,19 @@ class TodayScreen {
   }
 
   // maps a json object with a list of TodayScreen-objects as value to a dart map
-  static Map<String, List<TodayScreen>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<TodayScreen>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<TodayScreen>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = TodayScreen.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = TodayScreen.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -184,4 +207,3 @@ class TodayScreen {
     'serverNow',
   };
 }
-

@@ -40,43 +40,46 @@ class PurchaseView {
   String? paymentRef;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PurchaseView &&
-    other.id == id &&
-    other.productId == productId &&
-    other.title == title &&
-    other.amountPaise == amountPaise &&
-    other.status == status &&
-    other.createdAt == createdAt &&
-    other.paidAt == paidAt &&
-    other.paymentRef == paymentRef;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PurchaseView &&
+          other.id == id &&
+          other.productId == productId &&
+          other.title == title &&
+          other.amountPaise == amountPaise &&
+          other.status == status &&
+          other.createdAt == createdAt &&
+          other.paidAt == paidAt &&
+          other.paymentRef == paymentRef;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (productId.hashCode) +
-    (title.hashCode) +
-    (amountPaise == null ? 0 : amountPaise!.hashCode) +
-    (status.hashCode) +
-    (createdAt.hashCode) +
-    (paidAt == null ? 0 : paidAt!.hashCode) +
-    (paymentRef == null ? 0 : paymentRef!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (productId.hashCode) +
+      (title.hashCode) +
+      (amountPaise == null ? 0 : amountPaise!.hashCode) +
+      (status.hashCode) +
+      (createdAt.hashCode) +
+      (paidAt == null ? 0 : paidAt!.hashCode) +
+      (paymentRef == null ? 0 : paymentRef!.hashCode);
 
   @override
-  String toString() => 'PurchaseView[id=$id, productId=$productId, title=$title, amountPaise=$amountPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, paymentRef=$paymentRef]';
+  String toString() =>
+      'PurchaseView[id=$id, productId=$productId, title=$title, amountPaise=$amountPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, paymentRef=$paymentRef]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'productId'] = this.productId;
-      json[r'title'] = this.title;
+    json[r'id'] = this.id;
+    json[r'productId'] = this.productId;
+    json[r'title'] = this.title;
     if (this.amountPaise != null) {
       json[r'amountPaise'] = this.amountPaise;
     } else {
       json[r'amountPaise'] = null;
     }
-      json[r'status'] = this.status;
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'status'] = this.status;
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     if (this.paidAt != null) {
       json[r'paidAt'] = this.paidAt!.toUtc().toIso8601String();
     } else {
@@ -103,13 +106,19 @@ class PurchaseView {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PurchaseView[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PurchaseView[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "PurchaseView[id]" has a null value in JSON.');
-        assert(json[r'productId'] != null, 'Required key "PurchaseView[productId]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "PurchaseView[title]" has a null value in JSON.');
-        assert(json[r'status'] != null, 'Required key "PurchaseView[status]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "PurchaseView[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "PurchaseView[id]" has a null value in JSON.');
+        assert(json[r'productId'] != null,
+            'Required key "PurchaseView[productId]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "PurchaseView[title]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "PurchaseView[status]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "PurchaseView[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -127,7 +136,10 @@ class PurchaseView {
     return null;
   }
 
-  static List<PurchaseView> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PurchaseView> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PurchaseView>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -155,13 +167,19 @@ class PurchaseView {
   }
 
   // maps a json object with a list of PurchaseView-objects as value to a dart map
-  static Map<String, List<PurchaseView>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PurchaseView>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PurchaseView>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PurchaseView.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PurchaseView.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -179,7 +197,6 @@ class PurchaseView {
     'paymentRef',
   };
 }
-
 
 class PurchaseViewStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -206,9 +223,13 @@ class PurchaseViewStatusEnum {
     failed,
   ];
 
-  static PurchaseViewStatusEnum? fromJson(dynamic value) => PurchaseViewStatusEnumTypeTransformer().decode(value);
+  static PurchaseViewStatusEnum? fromJson(dynamic value) =>
+      PurchaseViewStatusEnumTypeTransformer().decode(value);
 
-  static List<PurchaseViewStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PurchaseViewStatusEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PurchaseViewStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -225,7 +246,8 @@ class PurchaseViewStatusEnum {
 /// Transformation class that can [encode] an instance of [PurchaseViewStatusEnum] to String,
 /// and [decode] dynamic data back to [PurchaseViewStatusEnum].
 class PurchaseViewStatusEnumTypeTransformer {
-  factory PurchaseViewStatusEnumTypeTransformer() => _instance ??= const PurchaseViewStatusEnumTypeTransformer._();
+  factory PurchaseViewStatusEnumTypeTransformer() =>
+      _instance ??= const PurchaseViewStatusEnumTypeTransformer._();
 
   const PurchaseViewStatusEnumTypeTransformer._();
 
@@ -242,10 +264,14 @@ class PurchaseViewStatusEnumTypeTransformer {
   PurchaseViewStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'pending': return PurchaseViewStatusEnum.pending;
-        case r'paid': return PurchaseViewStatusEnum.paid;
-        case r'refunded': return PurchaseViewStatusEnum.refunded;
-        case r'failed': return PurchaseViewStatusEnum.failed;
+        case r'pending':
+          return PurchaseViewStatusEnum.pending;
+        case r'paid':
+          return PurchaseViewStatusEnum.paid;
+        case r'refunded':
+          return PurchaseViewStatusEnum.refunded;
+        case r'failed':
+          return PurchaseViewStatusEnum.failed;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -258,5 +284,3 @@ class PurchaseViewStatusEnumTypeTransformer {
   /// Singleton [PurchaseViewStatusEnumTypeTransformer] instance.
   static PurchaseViewStatusEnumTypeTransformer? _instance;
 }
-
-

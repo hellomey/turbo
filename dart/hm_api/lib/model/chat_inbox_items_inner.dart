@@ -31,32 +31,35 @@ class ChatInboxItemsInner {
   ChatInboxItemsInnerLast? last;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ChatInboxItemsInner &&
-    other.squadId == squadId &&
-    other.name == name &&
-    other.examCode == examCode &&
-    other.unread == unread &&
-    other.last == last;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChatInboxItemsInner &&
+          other.squadId == squadId &&
+          other.name == name &&
+          other.examCode == examCode &&
+          other.unread == unread &&
+          other.last == last;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (squadId.hashCode) +
-    (name.hashCode) +
-    (examCode.hashCode) +
-    (unread.hashCode) +
-    (last.hashCode);
+      // ignore: unnecessary_parenthesis
+      (squadId.hashCode) +
+      (name.hashCode) +
+      (examCode.hashCode) +
+      (unread.hashCode) +
+      (last.hashCode);
 
   @override
-  String toString() => 'ChatInboxItemsInner[squadId=$squadId, name=$name, examCode=$examCode, unread=$unread, last=$last]';
+  String toString() =>
+      'ChatInboxItemsInner[squadId=$squadId, name=$name, examCode=$examCode, unread=$unread, last=$last]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'squadId'] = this.squadId;
-      json[r'name'] = this.name;
-      json[r'examCode'] = this.examCode;
-      json[r'unread'] = this.unread;
-      json[r'last'] = this.last;
+    json[r'squadId'] = this.squadId;
+    json[r'name'] = this.name;
+    json[r'examCode'] = this.examCode;
+    json[r'unread'] = this.unread;
+    json[r'last'] = this.last;
     return json;
   }
 
@@ -73,12 +76,17 @@ class ChatInboxItemsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ChatInboxItemsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ChatInboxItemsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'squadId'] != null, 'Required key "ChatInboxItemsInner[squadId]" has a null value in JSON.');
-        assert(json[r'name'] != null, 'Required key "ChatInboxItemsInner[name]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "ChatInboxItemsInner[examCode]" has a null value in JSON.');
-        assert(json[r'unread'] != null, 'Required key "ChatInboxItemsInner[unread]" has a null value in JSON.');
+        assert(json[r'squadId'] != null,
+            'Required key "ChatInboxItemsInner[squadId]" has a null value in JSON.');
+        assert(json[r'name'] != null,
+            'Required key "ChatInboxItemsInner[name]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "ChatInboxItemsInner[examCode]" has a null value in JSON.');
+        assert(json[r'unread'] != null,
+            'Required key "ChatInboxItemsInner[unread]" has a null value in JSON.');
         return true;
       }());
 
@@ -93,7 +101,10 @@ class ChatInboxItemsInner {
     return null;
   }
 
-  static List<ChatInboxItemsInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ChatInboxItemsInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ChatInboxItemsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -121,13 +132,19 @@ class ChatInboxItemsInner {
   }
 
   // maps a json object with a list of ChatInboxItemsInner-objects as value to a dart map
-  static Map<String, List<ChatInboxItemsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ChatInboxItemsInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ChatInboxItemsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ChatInboxItemsInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ChatInboxItemsInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -142,4 +159,3 @@ class ChatInboxItemsInner {
     'last',
   };
 }
-

@@ -22,12 +22,11 @@ import { FeedController } from "./feed.controller.js";
       provide: FEED_API,
       inject: [PRISMA, MODERATION_API, USERS_API, EXAMS_API, SETTINGS, ENV],
       useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, exams: ExamsApi, settings: SettingsPort, env: ApiEnv) => {
-        const person = (u: { id: string; nickname: string | null; avatarId: number | null; avatarSeed?: string | null; avatarStyle?: string | null }): Person => ({
+        const person = (u: { id: string; nickname: string | null; avatarId: number | null; avatarKey?: string | null }): Person => ({
           id: u.id,
           displayName: u.nickname?.trim() || "Learner",
           avatarId: u.avatarId,
-          avatarSeed: u.avatarSeed ?? null,
-          avatarStyle: u.avatarStyle ?? null,
+          avatarKey: u.avatarKey ?? null,
         });
         return createFeedModule({
           prisma,

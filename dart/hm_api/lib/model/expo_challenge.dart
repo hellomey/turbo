@@ -34,28 +34,31 @@ class ExpoChallenge {
   String? examCode;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ExpoChallenge &&
-    other.challengeId == challengeId &&
-    _deepEquality.equals(other.questions, questions) &&
-    other.secondsPerQuestion == secondsPerQuestion &&
-    other.examCode == examCode;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExpoChallenge &&
+          other.challengeId == challengeId &&
+          _deepEquality.equals(other.questions, questions) &&
+          other.secondsPerQuestion == secondsPerQuestion &&
+          other.examCode == examCode;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (challengeId.hashCode) +
-    (questions.hashCode) +
-    (secondsPerQuestion.hashCode) +
-    (examCode == null ? 0 : examCode!.hashCode);
+      // ignore: unnecessary_parenthesis
+      (challengeId.hashCode) +
+      (questions.hashCode) +
+      (secondsPerQuestion.hashCode) +
+      (examCode == null ? 0 : examCode!.hashCode);
 
   @override
-  String toString() => 'ExpoChallenge[challengeId=$challengeId, questions=$questions, secondsPerQuestion=$secondsPerQuestion, examCode=$examCode]';
+  String toString() =>
+      'ExpoChallenge[challengeId=$challengeId, questions=$questions, secondsPerQuestion=$secondsPerQuestion, examCode=$examCode]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'challengeId'] = this.challengeId;
-      json[r'questions'] = this.questions;
-      json[r'secondsPerQuestion'] = this.secondsPerQuestion;
+    json[r'challengeId'] = this.challengeId;
+    json[r'questions'] = this.questions;
+    json[r'secondsPerQuestion'] = this.secondsPerQuestion;
     if (this.examCode != null) {
       json[r'examCode'] = this.examCode;
     } else {
@@ -77,11 +80,15 @@ class ExpoChallenge {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ExpoChallenge[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ExpoChallenge[$key]" is missing from JSON.');
         });
-        assert(json[r'challengeId'] != null, 'Required key "ExpoChallenge[challengeId]" has a null value in JSON.');
-        assert(json[r'questions'] != null, 'Required key "ExpoChallenge[questions]" has a null value in JSON.');
-        assert(json[r'secondsPerQuestion'] != null, 'Required key "ExpoChallenge[secondsPerQuestion]" has a null value in JSON.');
+        assert(json[r'challengeId'] != null,
+            'Required key "ExpoChallenge[challengeId]" has a null value in JSON.');
+        assert(json[r'questions'] != null,
+            'Required key "ExpoChallenge[questions]" has a null value in JSON.');
+        assert(json[r'secondsPerQuestion'] != null,
+            'Required key "ExpoChallenge[secondsPerQuestion]" has a null value in JSON.');
         return true;
       }());
 
@@ -95,7 +102,10 @@ class ExpoChallenge {
     return null;
   }
 
-  static List<ExpoChallenge> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExpoChallenge> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExpoChallenge>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -123,13 +133,19 @@ class ExpoChallenge {
   }
 
   // maps a json object with a list of ExpoChallenge-objects as value to a dart map
-  static Map<String, List<ExpoChallenge>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ExpoChallenge>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ExpoChallenge>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExpoChallenge.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ExpoChallenge.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -142,4 +158,3 @@ class ExpoChallenge {
     'secondsPerQuestion',
   };
 }
-

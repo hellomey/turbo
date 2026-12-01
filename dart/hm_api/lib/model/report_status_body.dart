@@ -19,20 +19,21 @@ class ReportStatusBody {
   ReportStatus status;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ReportStatusBody &&
-    other.status == status;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReportStatusBody && other.status == status;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (status.hashCode);
+      // ignore: unnecessary_parenthesis
+      (status.hashCode);
 
   @override
   String toString() => 'ReportStatusBody[status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'status'] = this.status;
+    json[r'status'] = this.status;
     return json;
   }
 
@@ -49,9 +50,11 @@ class ReportStatusBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ReportStatusBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ReportStatusBody[$key]" is missing from JSON.');
         });
-        assert(json[r'status'] != null, 'Required key "ReportStatusBody[status]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "ReportStatusBody[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class ReportStatusBody {
     return null;
   }
 
-  static List<ReportStatusBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ReportStatusBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ReportStatusBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class ReportStatusBody {
   }
 
   // maps a json object with a list of ReportStatusBody-objects as value to a dart map
-  static Map<String, List<ReportStatusBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ReportStatusBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ReportStatusBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ReportStatusBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ReportStatusBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class ReportStatusBody {
     'status',
   };
 }
-

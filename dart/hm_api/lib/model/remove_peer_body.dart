@@ -19,20 +19,21 @@ class RemovePeerBody {
   String userId;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is RemovePeerBody &&
-    other.userId == userId;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemovePeerBody && other.userId == userId;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (userId.hashCode);
+      // ignore: unnecessary_parenthesis
+      (userId.hashCode);
 
   @override
   String toString() => 'RemovePeerBody[userId=$userId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'userId'] = this.userId;
+    json[r'userId'] = this.userId;
     return json;
   }
 
@@ -49,9 +50,11 @@ class RemovePeerBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "RemovePeerBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "RemovePeerBody[$key]" is missing from JSON.');
         });
-        assert(json[r'userId'] != null, 'Required key "RemovePeerBody[userId]" has a null value in JSON.');
+        assert(json[r'userId'] != null,
+            'Required key "RemovePeerBody[userId]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class RemovePeerBody {
     return null;
   }
 
-  static List<RemovePeerBody> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<RemovePeerBody> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <RemovePeerBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class RemovePeerBody {
   }
 
   // maps a json object with a list of RemovePeerBody-objects as value to a dart map
-  static Map<String, List<RemovePeerBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<RemovePeerBody>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<RemovePeerBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RemovePeerBody.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = RemovePeerBody.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class RemovePeerBody {
     'userId',
   };
 }
-

@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class ExamChangeStatus {
   /// Instantiate a new enum with the provided [value].
   const ExamChangeStatus._(this.value);
@@ -34,9 +33,13 @@ class ExamChangeStatus {
     rejected,
   ];
 
-  static ExamChangeStatus? fromJson(dynamic value) => ExamChangeStatusTypeTransformer().decode(value);
+  static ExamChangeStatus? fromJson(dynamic value) =>
+      ExamChangeStatusTypeTransformer().decode(value);
 
-  static List<ExamChangeStatus> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExamChangeStatus> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExamChangeStatus>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -53,7 +56,8 @@ class ExamChangeStatus {
 /// Transformation class that can [encode] an instance of [ExamChangeStatus] to String,
 /// and [decode] dynamic data back to [ExamChangeStatus].
 class ExamChangeStatusTypeTransformer {
-  factory ExamChangeStatusTypeTransformer() => _instance ??= const ExamChangeStatusTypeTransformer._();
+  factory ExamChangeStatusTypeTransformer() =>
+      _instance ??= const ExamChangeStatusTypeTransformer._();
 
   const ExamChangeStatusTypeTransformer._();
 
@@ -70,9 +74,12 @@ class ExamChangeStatusTypeTransformer {
   ExamChangeStatus? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'pending': return ExamChangeStatus.pending;
-        case r'approved': return ExamChangeStatus.approved;
-        case r'rejected': return ExamChangeStatus.rejected;
+        case r'pending':
+          return ExamChangeStatus.pending;
+        case r'approved':
+          return ExamChangeStatus.approved;
+        case r'rejected':
+          return ExamChangeStatus.rejected;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -85,4 +92,3 @@ class ExamChangeStatusTypeTransformer {
   /// Singleton [ExamChangeStatusTypeTransformer] instance.
   static ExamChangeStatusTypeTransformer? _instance;
 }
-

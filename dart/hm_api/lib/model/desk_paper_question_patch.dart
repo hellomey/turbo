@@ -34,22 +34,25 @@ class DeskPaperQuestionPatch {
   List<String> imageUrls;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DeskPaperQuestionPatch &&
-    other.stem == stem &&
-    _deepEquality.equals(other.options, options) &&
-    other.correctOptionId == correctOptionId &&
-    _deepEquality.equals(other.imageUrls, imageUrls);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeskPaperQuestionPatch &&
+          other.stem == stem &&
+          _deepEquality.equals(other.options, options) &&
+          other.correctOptionId == correctOptionId &&
+          _deepEquality.equals(other.imageUrls, imageUrls);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (stem == null ? 0 : stem!.hashCode) +
-    (options.hashCode) +
-    (correctOptionId == null ? 0 : correctOptionId!.hashCode) +
-    (imageUrls.hashCode);
+      // ignore: unnecessary_parenthesis
+      (stem == null ? 0 : stem!.hashCode) +
+      (options.hashCode) +
+      (correctOptionId == null ? 0 : correctOptionId!.hashCode) +
+      (imageUrls.hashCode);
 
   @override
-  String toString() => 'DeskPaperQuestionPatch[stem=$stem, options=$options, correctOptionId=$correctOptionId, imageUrls=$imageUrls]';
+  String toString() =>
+      'DeskPaperQuestionPatch[stem=$stem, options=$options, correctOptionId=$correctOptionId, imageUrls=$imageUrls]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -58,13 +61,13 @@ class DeskPaperQuestionPatch {
     } else {
       json[r'stem'] = null;
     }
-      json[r'options'] = this.options;
+    json[r'options'] = this.options;
     if (this.correctOptionId != null) {
       json[r'correctOptionId'] = this.correctOptionId;
     } else {
       json[r'correctOptionId'] = null;
     }
-      json[r'imageUrls'] = this.imageUrls;
+    json[r'imageUrls'] = this.imageUrls;
     return json;
   }
 
@@ -81,24 +84,32 @@ class DeskPaperQuestionPatch {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DeskPaperQuestionPatch[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DeskPaperQuestionPatch[$key]" is missing from JSON.');
         });
         return true;
       }());
 
       return DeskPaperQuestionPatch(
         stem: mapValueOfType<String>(json, r'stem'),
-        options: PaperQuestionIngestItemOptionsInner.listFromJson(json[r'options']),
-        correctOptionId: DeskPaperQuestionPatchCorrectOptionIdEnum.fromJson(json[r'correctOptionId']),
+        options:
+            PaperQuestionIngestItemOptionsInner.listFromJson(json[r'options']),
+        correctOptionId: DeskPaperQuestionPatchCorrectOptionIdEnum.fromJson(
+            json[r'correctOptionId']),
         imageUrls: json[r'imageUrls'] is Iterable
-            ? (json[r'imageUrls'] as Iterable).cast<String>().toList(growable: false)
+            ? (json[r'imageUrls'] as Iterable)
+                .cast<String>()
+                .toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<DeskPaperQuestionPatch> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskPaperQuestionPatch> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskPaperQuestionPatch>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -126,23 +137,27 @@ class DeskPaperQuestionPatch {
   }
 
   // maps a json object with a list of DeskPaperQuestionPatch-objects as value to a dart map
-  static Map<String, List<DeskPaperQuestionPatch>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DeskPaperQuestionPatch>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DeskPaperQuestionPatch>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskPaperQuestionPatch.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DeskPaperQuestionPatch.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
   }
 
   /// The list of required keys that must be present in a JSON.
-  static const requiredKeys = <String>{
-  };
+  static const requiredKeys = <String>{};
 }
-
 
 class DeskPaperQuestionPatchCorrectOptionIdEnum {
   /// Instantiate a new enum with the provided [value].
@@ -169,9 +184,13 @@ class DeskPaperQuestionPatchCorrectOptionIdEnum {
     D,
   ];
 
-  static DeskPaperQuestionPatchCorrectOptionIdEnum? fromJson(dynamic value) => DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer().decode(value);
+  static DeskPaperQuestionPatchCorrectOptionIdEnum? fromJson(dynamic value) =>
+      DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer().decode(value);
 
-  static List<DeskPaperQuestionPatchCorrectOptionIdEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskPaperQuestionPatchCorrectOptionIdEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskPaperQuestionPatchCorrectOptionIdEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -188,7 +207,9 @@ class DeskPaperQuestionPatchCorrectOptionIdEnum {
 /// Transformation class that can [encode] an instance of [DeskPaperQuestionPatchCorrectOptionIdEnum] to String,
 /// and [decode] dynamic data back to [DeskPaperQuestionPatchCorrectOptionIdEnum].
 class DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer {
-  factory DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer() => _instance ??= const DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer._();
+  factory DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer() =>
+      _instance ??=
+          const DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer._();
 
   const DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer._();
 
@@ -202,13 +223,18 @@ class DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  DeskPaperQuestionPatchCorrectOptionIdEnum? decode(dynamic data, {bool allowNull = true}) {
+  DeskPaperQuestionPatchCorrectOptionIdEnum? decode(dynamic data,
+      {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'A': return DeskPaperQuestionPatchCorrectOptionIdEnum.A;
-        case r'B': return DeskPaperQuestionPatchCorrectOptionIdEnum.B;
-        case r'C': return DeskPaperQuestionPatchCorrectOptionIdEnum.C;
-        case r'D': return DeskPaperQuestionPatchCorrectOptionIdEnum.D;
+        case r'A':
+          return DeskPaperQuestionPatchCorrectOptionIdEnum.A;
+        case r'B':
+          return DeskPaperQuestionPatchCorrectOptionIdEnum.B;
+        case r'C':
+          return DeskPaperQuestionPatchCorrectOptionIdEnum.C;
+        case r'D':
+          return DeskPaperQuestionPatchCorrectOptionIdEnum.D;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -221,5 +247,3 @@ class DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer {
   /// Singleton [DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer] instance.
   static DeskPaperQuestionPatchCorrectOptionIdEnumTypeTransformer? _instance;
 }
-
-

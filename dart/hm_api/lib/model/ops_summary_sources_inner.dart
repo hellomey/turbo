@@ -28,29 +28,32 @@ class OpsSummarySourcesInner {
   int pending;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is OpsSummarySourcesInner &&
-    other.url == url &&
-    other.lastChangeAt == lastChangeAt &&
-    other.changes == changes &&
-    other.pending == pending;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsSummarySourcesInner &&
+          other.url == url &&
+          other.lastChangeAt == lastChangeAt &&
+          other.changes == changes &&
+          other.pending == pending;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (url.hashCode) +
-    (lastChangeAt.hashCode) +
-    (changes.hashCode) +
-    (pending.hashCode);
+      // ignore: unnecessary_parenthesis
+      (url.hashCode) +
+      (lastChangeAt.hashCode) +
+      (changes.hashCode) +
+      (pending.hashCode);
 
   @override
-  String toString() => 'OpsSummarySourcesInner[url=$url, lastChangeAt=$lastChangeAt, changes=$changes, pending=$pending]';
+  String toString() =>
+      'OpsSummarySourcesInner[url=$url, lastChangeAt=$lastChangeAt, changes=$changes, pending=$pending]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'url'] = this.url;
-      json[r'lastChangeAt'] = this.lastChangeAt.toUtc().toIso8601String();
-      json[r'changes'] = this.changes;
-      json[r'pending'] = this.pending;
+    json[r'url'] = this.url;
+    json[r'lastChangeAt'] = this.lastChangeAt.toUtc().toIso8601String();
+    json[r'changes'] = this.changes;
+    json[r'pending'] = this.pending;
     return json;
   }
 
@@ -67,12 +70,17 @@ class OpsSummarySourcesInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "OpsSummarySourcesInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "OpsSummarySourcesInner[$key]" is missing from JSON.');
         });
-        assert(json[r'url'] != null, 'Required key "OpsSummarySourcesInner[url]" has a null value in JSON.');
-        assert(json[r'lastChangeAt'] != null, 'Required key "OpsSummarySourcesInner[lastChangeAt]" has a null value in JSON.');
-        assert(json[r'changes'] != null, 'Required key "OpsSummarySourcesInner[changes]" has a null value in JSON.');
-        assert(json[r'pending'] != null, 'Required key "OpsSummarySourcesInner[pending]" has a null value in JSON.');
+        assert(json[r'url'] != null,
+            'Required key "OpsSummarySourcesInner[url]" has a null value in JSON.');
+        assert(json[r'lastChangeAt'] != null,
+            'Required key "OpsSummarySourcesInner[lastChangeAt]" has a null value in JSON.');
+        assert(json[r'changes'] != null,
+            'Required key "OpsSummarySourcesInner[changes]" has a null value in JSON.');
+        assert(json[r'pending'] != null,
+            'Required key "OpsSummarySourcesInner[pending]" has a null value in JSON.');
         return true;
       }());
 
@@ -86,7 +94,10 @@ class OpsSummarySourcesInner {
     return null;
   }
 
-  static List<OpsSummarySourcesInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<OpsSummarySourcesInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <OpsSummarySourcesInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,13 +125,19 @@ class OpsSummarySourcesInner {
   }
 
   // maps a json object with a list of OpsSummarySourcesInner-objects as value to a dart map
-  static Map<String, List<OpsSummarySourcesInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<OpsSummarySourcesInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<OpsSummarySourcesInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = OpsSummarySourcesInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = OpsSummarySourcesInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -134,4 +151,3 @@ class OpsSummarySourcesInner {
     'pending',
   };
 }
-

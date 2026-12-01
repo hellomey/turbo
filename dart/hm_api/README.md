@@ -134,6 +134,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**approveAlertDraft**](doc//DeskApi.md#approvealertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/approve | Publish a draft to everyone following the exam. The author cannot approve. Role OPS or ADMIN. Audited.
 *DeskApi* | [**approveExamChange**](doc//DeskApi.md#approveexamchange) | **POST** /v1/desk/exam-changes/{changeId}/approve | Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
 *DeskApi* | [**cancelDeskSeatPlan**](doc//DeskApi.md#canceldeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel | Role ADMIN. Cancel a seat plan: its seats are removed and their Pro from the seat is revoked. Audited.
+*DeskApi* | [**cosmeticArtworkTicket**](doc//DeskApi.md#cosmeticartworkticket) | **POST** /v1/desk/cosmetics/artwork-ticket | A short-lived signed upload for one artwork image on Cloudinary. 503 ARTWORK_UPLOADS_DISABLED when uploads are not set up. Role OPS or ADMIN.
 *DeskApi* | [**createAlertDraft**](doc//DeskApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
 *DeskApi* | [**createDeskBatch**](doc//DeskApi.md#createdeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches | Create a batch with its first invite code. ADMIN, or an INSTITUTION_ADMIN of this institution. Audited.
 *DeskApi* | [**createDeskInstitution**](doc//DeskApi.md#createdeskinstitution) | **POST** /v1/desk/institutions | Role ADMIN. Create an institution. Audited.
@@ -143,10 +144,13 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**decideDeskPaperQuestion**](doc//DeskApi.md#decidedeskpaperquestion) | **POST** /v1/desk/paper-questions/{id}/decision | Approve or reject a pending question. Only approved questions reach learners. Audited.
 *DeskApi* | [**deleteSavedReply**](doc//DeskApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**deskCloseRoom**](doc//DeskApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+*DeskApi* | [**deskCosmetics**](doc//DeskApi.md#deskcosmetics) | **GET** /v1/desk/cosmetics | The whole catalogue, hidden items too, filtered and paged. Role OPS or ADMIN.
 *DeskApi* | [**deskDistractingApps**](doc//DeskApi.md#deskdistractingapps) | **GET** /v1/desk/ops/distracting-apps | Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
 *DeskApi* | [**deskGuardianLink**](doc//DeskApi.md#deskguardianlink) | **GET** /v1/desk/guardian/{childId} | Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
 *DeskApi* | [**deskGuardianRevoke**](doc//DeskApi.md#deskguardianrevoke) | **POST** /v1/desk/guardian/{childId}/revoke | Revoke a guardian link on the guardian's request: the child's account is closed and scheduled for deletion. Audited with the reason.
 *DeskApi* | [**deskPapers**](doc//DeskApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
+*DeskApi* | [**deskSparksLedger**](doc//DeskApi.md#desksparksledger) | **GET** /v1/desk/sparks/ledger | One learner's Sparks ledger by user id or email, for support. Read-only. Every lookup is audited. Role SUPPORT_AGENT, FINANCE or ADMIN.
+*DeskApi* | [**deskSparksOverview**](doc//DeskApi.md#desksparksoverview) | **GET** /v1/desk/sparks/overview | Read-only Sparks totals: sold, spent, reversed, outstanding, and the items bought with Sparks. Role FINANCE or ADMIN.
 *DeskApi* | [**discardAlertDraft**](doc//DeskApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 *DeskApi* | [**draftDeskLesson**](doc//DeskApi.md#draftdesklesson) | **POST** /v1/desk/syllabus/topics/{topicId}/lesson-draft | Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.
 *DeskApi* | [**enrollDeskTotp**](doc//DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
@@ -196,6 +200,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**revokeStaffRole**](doc//DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
 *DeskApi* | [**rotateDeskBatchInvite**](doc//DeskApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
 *DeskApi* | [**runPapersService**](doc//DeskApi.md#runpapersservice) | **POST** /v1/desk/papers/run | Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
+*DeskApi* | [**saveCosmetic**](doc//DeskApi.md#savecosmetic) | **POST** /v1/desk/cosmetics | Add or edit one item, including its unlock rule, price and artwork. Disable an item with active=false. Role OPS or ADMIN. Audited.
 *DeskApi* | [**saveDistractingApp**](doc//DeskApi.md#savedistractingapp) | **POST** /v1/desk/ops/distracting-apps | Add or edit one entry. Essential apps (phone, messages, maps, banking, HeyMey) are refused. Role OPS or ADMIN. Audited.
 *DeskApi* | [**saveExpoQuestion**](doc//DeskApi.md#saveexpoquestion) | **POST** /v1/desk/expo/questions | Create or edit one Expo Challenge question (audited). Saving publishes it when active; inactive questions are never drawn.
 *DeskApi* | [**saveSavedReply**](doc//DeskApi.md#savesavedreply) | **POST** /v1/desk/support/saved-replies | Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
@@ -437,6 +442,14 @@ Class | Method | HTTP request | Description
 *SquadsApi* | [**squadDetail**](doc//SquadsApi.md#squaddetail) | **GET** /v1/squads/{squadId} | A squad I am in: members, who is studying now, and weekly hours of members who share them.
 *SquadsApi* | [**squadMessages**](doc//SquadsApi.md#squadmessages) | **GET** /v1/squads/{squadId}/messages | Chat messages, newest 50, or those after a time (polling). Moderated messages come back hidden.
 *SquadsApi* | [**squadRanking**](doc//SquadsApi.md#squadranking) | **GET** /v1/squads/ranking | This week: squads of my main exam ranked by the study hours members chose to share.
+*StoreApi* | [**buyCosmetic**](doc//StoreApi.md#buycosmetic) | **POST** /v1/cosmetics/{key}/buy | Buy one item with the Points or Sparks its rule asks for. Free, level and trophy items are never bought. Safe to retry.
+*StoreApi* | [**cosmeticArtworkTicket**](doc//StoreApi.md#cosmeticartworkticket) | **POST** /v1/desk/cosmetics/artwork-ticket | A short-lived signed upload for one artwork image on Cloudinary. 503 ARTWORK_UPLOADS_DISABLED when uploads are not set up. Role OPS or ADMIN.
+*StoreApi* | [**deskCosmetics**](doc//StoreApi.md#deskcosmetics) | **GET** /v1/desk/cosmetics | The whole catalogue, hidden items too, filtered and paged. Role OPS or ADMIN.
+*StoreApi* | [**deskSparksLedger**](doc//StoreApi.md#desksparksledger) | **GET** /v1/desk/sparks/ledger | One learner's Sparks ledger by user id or email, for support. Read-only. Every lookup is audited. Role SUPPORT_AGENT, FINANCE or ADMIN.
+*StoreApi* | [**deskSparksOverview**](doc//StoreApi.md#desksparksoverview) | **GET** /v1/desk/sparks/overview | Read-only Sparks totals: sold, spent, reversed, outstanding, and the items bought with Sparks. Role FINANCE or ADMIN.
+*StoreApi* | [**equipCosmetic**](doc//StoreApi.md#equipcosmetic) | **POST** /v1/cosmetics/equip | Put on, or take off, an owned frame, skin, theme or Map skin. Avatars are changed with PATCH /v1/me.
+*StoreApi* | [**listCosmetics**](doc//StoreApi.md#listcosmetics) | **GET** /v1/cosmetics | The cosmetics catalogue with what the learner owns, has on, and can buy, plus their Points and Sparks.
+*StoreApi* | [**saveCosmetic**](doc//StoreApi.md#savecosmetic) | **POST** /v1/desk/cosmetics | Add or edit one item, including its unlock rule, price and artwork. Disable an item with active=false. Role OPS or ADMIN. Audited.
 *SupportApi* | [**deleteSavedReply**](doc//SupportApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 *SupportApi* | [**myTicket**](doc//SupportApi.md#myticket) | **GET** /v1/support/tickets/{ticketId} | One of my help requests with replies (internal notes are never included).
 *SupportApi* | [**myTickets**](doc//SupportApi.md#mytickets) | **GET** /v1/support/tickets | My help requests, newest first.
@@ -486,6 +499,8 @@ Class | Method | HTTP request | Description
  - [AppealBody](doc//AppealBody.md)
  - [ApproveExamChangeBody](doc//ApproveExamChangeBody.md)
  - [ApproveExamChangeBodyNewStageDate](doc//ApproveExamChangeBodyNewStageDate.md)
+ - [ArtworkTicket](doc//ArtworkTicket.md)
+ - [ArtworkTicketBody](doc//ArtworkTicketBody.md)
  - [AuditEntryView](doc//AuditEntryView.md)
  - [AuditPage](doc//AuditPage.md)
  - [AutopayView](doc//AutopayView.md)
@@ -526,6 +541,14 @@ Class | Method | HTTP request | Description
  - [ContentLanguage](doc//ContentLanguage.md)
  - [ContentPack](doc//ContentPack.md)
  - [ContentPackList](doc//ContentPackList.md)
+ - [CosmeticBuyResult](doc//CosmeticBuyResult.md)
+ - [CosmeticCatalogue](doc//CosmeticCatalogue.md)
+ - [CosmeticEquipBody](doc//CosmeticEquipBody.md)
+ - [CosmeticEquipResult](doc//CosmeticEquipResult.md)
+ - [CosmeticKind](doc//CosmeticKind.md)
+ - [CosmeticRarity](doc//CosmeticRarity.md)
+ - [CosmeticUnlockRule](doc//CosmeticUnlockRule.md)
+ - [CosmeticView](doc//CosmeticView.md)
  - [CreateBatchBody](doc//CreateBatchBody.md)
  - [CreateGuardianRequestBody](doc//CreateGuardianRequestBody.md)
  - [CreateInstitutionBody](doc//CreateInstitutionBody.md)
@@ -544,6 +567,8 @@ Class | Method | HTTP request | Description
  - [DeleteAccountResponse](doc//DeleteAccountResponse.md)
  - [Deleted](doc//Deleted.md)
  - [DeskChallenge](doc//DeskChallenge.md)
+ - [DeskCosmeticItem](doc//DeskCosmeticItem.md)
+ - [DeskCosmeticPage](doc//DeskCosmeticPage.md)
  - [DeskDistractingApp](doc//DeskDistractingApp.md)
  - [DeskDistractingAppList](doc//DeskDistractingAppList.md)
  - [DeskFeedHidden](doc//DeskFeedHidden.md)
@@ -898,6 +923,7 @@ Class | Method | HTTP request | Description
  - [RoomSignalList](doc//RoomSignalList.md)
  - [RoomState](doc//RoomState.md)
  - [RotateInviteBody](doc//RotateInviteBody.md)
+ - [SaveCosmeticBody](doc//SaveCosmeticBody.md)
  - [SaveDistractingAppBody](doc//SaveDistractingAppBody.md)
  - [SaveLessonBody](doc//SaveLessonBody.md)
  - [SaveMockAnswersBody](doc//SaveMockAnswersBody.md)
@@ -930,6 +956,11 @@ Class | Method | HTTP request | Description
  - [SignalSent](doc//SignalSent.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
  - [SiteChangeWebhookBody](doc//SiteChangeWebhookBody.md)
+ - [SparksLedger](doc//SparksLedger.md)
+ - [SparksLedgerEntry](doc//SparksLedgerEntry.md)
+ - [SparksOverview](doc//SparksOverview.md)
+ - [SparksOverviewLast30Days](doc//SparksOverviewLast30Days.md)
+ - [SparksOverviewTopItemsInner](doc//SparksOverviewTopItemsInner.md)
  - [SpecialCategory](doc//SpecialCategory.md)
  - [SpinPrize](doc//SpinPrize.md)
  - [Squad](doc//Squad.md)

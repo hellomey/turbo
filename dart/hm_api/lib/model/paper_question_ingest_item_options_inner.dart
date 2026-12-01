@@ -22,23 +22,25 @@ class PaperQuestionIngestItemOptionsInner {
   String text;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PaperQuestionIngestItemOptionsInner &&
-    other.id == id &&
-    other.text == text;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PaperQuestionIngestItemOptionsInner &&
+          other.id == id &&
+          other.text == text;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (text.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) + (text.hashCode);
 
   @override
-  String toString() => 'PaperQuestionIngestItemOptionsInner[id=$id, text=$text]';
+  String toString() =>
+      'PaperQuestionIngestItemOptionsInner[id=$id, text=$text]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'text'] = this.text;
+    json[r'id'] = this.id;
+    json[r'text'] = this.text;
     return json;
   }
 
@@ -55,10 +57,13 @@ class PaperQuestionIngestItemOptionsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PaperQuestionIngestItemOptionsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PaperQuestionIngestItemOptionsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "PaperQuestionIngestItemOptionsInner[id]" has a null value in JSON.');
-        assert(json[r'text'] != null, 'Required key "PaperQuestionIngestItemOptionsInner[text]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "PaperQuestionIngestItemOptionsInner[id]" has a null value in JSON.');
+        assert(json[r'text'] != null,
+            'Required key "PaperQuestionIngestItemOptionsInner[text]" has a null value in JSON.');
         return true;
       }());
 
@@ -70,7 +75,10 @@ class PaperQuestionIngestItemOptionsInner {
     return null;
   }
 
-  static List<PaperQuestionIngestItemOptionsInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PaperQuestionIngestItemOptionsInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PaperQuestionIngestItemOptionsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -83,7 +91,8 @@ class PaperQuestionIngestItemOptionsInner {
     return result.toList(growable: growable);
   }
 
-  static Map<String, PaperQuestionIngestItemOptionsInner> mapFromJson(dynamic json) {
+  static Map<String, PaperQuestionIngestItemOptionsInner> mapFromJson(
+      dynamic json) {
     final map = <String, PaperQuestionIngestItemOptionsInner>{};
     if (json is Map && json.isNotEmpty) {
       json = json.cast<String, dynamic>(); // ignore: parameter_assignments
@@ -98,13 +107,19 @@ class PaperQuestionIngestItemOptionsInner {
   }
 
   // maps a json object with a list of PaperQuestionIngestItemOptionsInner-objects as value to a dart map
-  static Map<String, List<PaperQuestionIngestItemOptionsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PaperQuestionIngestItemOptionsInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PaperQuestionIngestItemOptionsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PaperQuestionIngestItemOptionsInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PaperQuestionIngestItemOptionsInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -116,7 +131,6 @@ class PaperQuestionIngestItemOptionsInner {
     'text',
   };
 }
-
 
 class PaperQuestionIngestItemOptionsInnerIdEnum {
   /// Instantiate a new enum with the provided [value].
@@ -143,9 +157,13 @@ class PaperQuestionIngestItemOptionsInnerIdEnum {
     D,
   ];
 
-  static PaperQuestionIngestItemOptionsInnerIdEnum? fromJson(dynamic value) => PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer().decode(value);
+  static PaperQuestionIngestItemOptionsInnerIdEnum? fromJson(dynamic value) =>
+      PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer().decode(value);
 
-  static List<PaperQuestionIngestItemOptionsInnerIdEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PaperQuestionIngestItemOptionsInnerIdEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PaperQuestionIngestItemOptionsInnerIdEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -162,7 +180,9 @@ class PaperQuestionIngestItemOptionsInnerIdEnum {
 /// Transformation class that can [encode] an instance of [PaperQuestionIngestItemOptionsInnerIdEnum] to String,
 /// and [decode] dynamic data back to [PaperQuestionIngestItemOptionsInnerIdEnum].
 class PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer {
-  factory PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer() => _instance ??= const PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer._();
+  factory PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer() =>
+      _instance ??=
+          const PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer._();
 
   const PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer._();
 
@@ -176,13 +196,18 @@ class PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  PaperQuestionIngestItemOptionsInnerIdEnum? decode(dynamic data, {bool allowNull = true}) {
+  PaperQuestionIngestItemOptionsInnerIdEnum? decode(dynamic data,
+      {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'A': return PaperQuestionIngestItemOptionsInnerIdEnum.A;
-        case r'B': return PaperQuestionIngestItemOptionsInnerIdEnum.B;
-        case r'C': return PaperQuestionIngestItemOptionsInnerIdEnum.C;
-        case r'D': return PaperQuestionIngestItemOptionsInnerIdEnum.D;
+        case r'A':
+          return PaperQuestionIngestItemOptionsInnerIdEnum.A;
+        case r'B':
+          return PaperQuestionIngestItemOptionsInnerIdEnum.B;
+        case r'C':
+          return PaperQuestionIngestItemOptionsInnerIdEnum.C;
+        case r'D':
+          return PaperQuestionIngestItemOptionsInnerIdEnum.D;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -195,5 +220,3 @@ class PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer {
   /// Singleton [PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer] instance.
   static PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer? _instance;
 }
-
-

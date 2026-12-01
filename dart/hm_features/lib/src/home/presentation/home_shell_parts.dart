@@ -8,6 +8,7 @@ import '../../feed/presentation/feed_screens.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../progress/application/progress_controller.dart';
 import '../../shell/shell_chrome.dart';
+import '../../store/application/cosmetics_controller.dart';
 import '../../store/application/store_controller.dart';
 
 /// This week's study time, for the side sheet.
@@ -51,9 +52,7 @@ class HomeTopBar extends ConsumerWidget {
               customBorder: const CircleBorder(),
               onTap: onOpenSheet,
               child: HmAvatar(
-                id: ref.watch(_avatarOf(me)),
-                seed: me?.avatarSeed,
-                style: me?.avatarStyle,
+                avatarKey: me?.avatarKey,
                 name: me?.nickname ?? '',
                 size: 40,
                 ring: false,
@@ -113,9 +112,6 @@ class HomeTopBar extends ConsumerWidget {
     );
   }
 }
-
-/// The avatar shown for me: from the account (it follows me across devices).
-final _avatarOf = Provider.family<int?, MeInfo?>((ref, me) => me?.avatarId);
 
 /// Where the side sheet's links go. Null hides a link.
 class SideSheetLinks {
@@ -209,11 +205,10 @@ class ProfileSideSheet extends ConsumerWidget {
                     Row(
                       children: [
                         HmAvatar(
-                          id: me?.avatarId,
-                          seed: me?.avatarSeed,
-                          style: me?.avatarStyle,
+                          avatarKey: me?.avatarKey,
                           name: name,
                           size: 64,
+                          frame: ref.watch(myFrameColoursProvider),
                         ),
                         const Spacer(),
                         if (isPro)

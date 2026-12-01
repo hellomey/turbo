@@ -70,66 +70,69 @@ class InvoiceView {
   InvoiceViewCreditNote? creditNote;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is InvoiceView &&
-    other.id == id &&
-    other.purchaseId == purchaseId &&
-    other.number == number &&
-    other.issuedAt == issuedAt &&
-    other.title == title &&
-    other.sac == sac &&
-    other.gstRatePct == gstRatePct &&
-    other.totalPaise == totalPaise &&
-    other.taxablePaise == taxablePaise &&
-    other.cgstPaise == cgstPaise &&
-    other.sgstPaise == sgstPaise &&
-    other.igstPaise == igstPaise &&
-    other.sellerName == sellerName &&
-    other.sellerGstin == sellerGstin &&
-    other.sellerAddress == sellerAddress &&
-    other.buyerState == buyerState &&
-    other.paymentRef == paymentRef &&
-    other.creditNote == creditNote;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InvoiceView &&
+          other.id == id &&
+          other.purchaseId == purchaseId &&
+          other.number == number &&
+          other.issuedAt == issuedAt &&
+          other.title == title &&
+          other.sac == sac &&
+          other.gstRatePct == gstRatePct &&
+          other.totalPaise == totalPaise &&
+          other.taxablePaise == taxablePaise &&
+          other.cgstPaise == cgstPaise &&
+          other.sgstPaise == sgstPaise &&
+          other.igstPaise == igstPaise &&
+          other.sellerName == sellerName &&
+          other.sellerGstin == sellerGstin &&
+          other.sellerAddress == sellerAddress &&
+          other.buyerState == buyerState &&
+          other.paymentRef == paymentRef &&
+          other.creditNote == creditNote;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (purchaseId.hashCode) +
-    (number.hashCode) +
-    (issuedAt.hashCode) +
-    (title.hashCode) +
-    (sac.hashCode) +
-    (gstRatePct.hashCode) +
-    (totalPaise.hashCode) +
-    (taxablePaise.hashCode) +
-    (cgstPaise.hashCode) +
-    (sgstPaise.hashCode) +
-    (igstPaise.hashCode) +
-    (sellerName.hashCode) +
-    (sellerGstin == null ? 0 : sellerGstin!.hashCode) +
-    (sellerAddress == null ? 0 : sellerAddress!.hashCode) +
-    (buyerState == null ? 0 : buyerState!.hashCode) +
-    (paymentRef == null ? 0 : paymentRef!.hashCode) +
-    (creditNote.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (purchaseId.hashCode) +
+      (number.hashCode) +
+      (issuedAt.hashCode) +
+      (title.hashCode) +
+      (sac.hashCode) +
+      (gstRatePct.hashCode) +
+      (totalPaise.hashCode) +
+      (taxablePaise.hashCode) +
+      (cgstPaise.hashCode) +
+      (sgstPaise.hashCode) +
+      (igstPaise.hashCode) +
+      (sellerName.hashCode) +
+      (sellerGstin == null ? 0 : sellerGstin!.hashCode) +
+      (sellerAddress == null ? 0 : sellerAddress!.hashCode) +
+      (buyerState == null ? 0 : buyerState!.hashCode) +
+      (paymentRef == null ? 0 : paymentRef!.hashCode) +
+      (creditNote.hashCode);
 
   @override
-  String toString() => 'InvoiceView[id=$id, purchaseId=$purchaseId, number=$number, issuedAt=$issuedAt, title=$title, sac=$sac, gstRatePct=$gstRatePct, totalPaise=$totalPaise, taxablePaise=$taxablePaise, cgstPaise=$cgstPaise, sgstPaise=$sgstPaise, igstPaise=$igstPaise, sellerName=$sellerName, sellerGstin=$sellerGstin, sellerAddress=$sellerAddress, buyerState=$buyerState, paymentRef=$paymentRef, creditNote=$creditNote]';
+  String toString() =>
+      'InvoiceView[id=$id, purchaseId=$purchaseId, number=$number, issuedAt=$issuedAt, title=$title, sac=$sac, gstRatePct=$gstRatePct, totalPaise=$totalPaise, taxablePaise=$taxablePaise, cgstPaise=$cgstPaise, sgstPaise=$sgstPaise, igstPaise=$igstPaise, sellerName=$sellerName, sellerGstin=$sellerGstin, sellerAddress=$sellerAddress, buyerState=$buyerState, paymentRef=$paymentRef, creditNote=$creditNote]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'purchaseId'] = this.purchaseId;
-      json[r'number'] = this.number;
-      json[r'issuedAt'] = this.issuedAt.toUtc().toIso8601String();
-      json[r'title'] = this.title;
-      json[r'sac'] = this.sac;
-      json[r'gstRatePct'] = this.gstRatePct;
-      json[r'totalPaise'] = this.totalPaise;
-      json[r'taxablePaise'] = this.taxablePaise;
-      json[r'cgstPaise'] = this.cgstPaise;
-      json[r'sgstPaise'] = this.sgstPaise;
-      json[r'igstPaise'] = this.igstPaise;
-      json[r'sellerName'] = this.sellerName;
+    json[r'id'] = this.id;
+    json[r'purchaseId'] = this.purchaseId;
+    json[r'number'] = this.number;
+    json[r'issuedAt'] = this.issuedAt.toUtc().toIso8601String();
+    json[r'title'] = this.title;
+    json[r'sac'] = this.sac;
+    json[r'gstRatePct'] = this.gstRatePct;
+    json[r'totalPaise'] = this.totalPaise;
+    json[r'taxablePaise'] = this.taxablePaise;
+    json[r'cgstPaise'] = this.cgstPaise;
+    json[r'sgstPaise'] = this.sgstPaise;
+    json[r'igstPaise'] = this.igstPaise;
+    json[r'sellerName'] = this.sellerName;
     if (this.sellerGstin != null) {
       json[r'sellerGstin'] = this.sellerGstin;
     } else {
@@ -150,7 +153,7 @@ class InvoiceView {
     } else {
       json[r'paymentRef'] = null;
     }
-      json[r'creditNote'] = this.creditNote;
+    json[r'creditNote'] = this.creditNote;
     return json;
   }
 
@@ -167,21 +170,35 @@ class InvoiceView {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "InvoiceView[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "InvoiceView[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "InvoiceView[id]" has a null value in JSON.');
-        assert(json[r'purchaseId'] != null, 'Required key "InvoiceView[purchaseId]" has a null value in JSON.');
-        assert(json[r'number'] != null, 'Required key "InvoiceView[number]" has a null value in JSON.');
-        assert(json[r'issuedAt'] != null, 'Required key "InvoiceView[issuedAt]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "InvoiceView[title]" has a null value in JSON.');
-        assert(json[r'sac'] != null, 'Required key "InvoiceView[sac]" has a null value in JSON.');
-        assert(json[r'gstRatePct'] != null, 'Required key "InvoiceView[gstRatePct]" has a null value in JSON.');
-        assert(json[r'totalPaise'] != null, 'Required key "InvoiceView[totalPaise]" has a null value in JSON.');
-        assert(json[r'taxablePaise'] != null, 'Required key "InvoiceView[taxablePaise]" has a null value in JSON.');
-        assert(json[r'cgstPaise'] != null, 'Required key "InvoiceView[cgstPaise]" has a null value in JSON.');
-        assert(json[r'sgstPaise'] != null, 'Required key "InvoiceView[sgstPaise]" has a null value in JSON.');
-        assert(json[r'igstPaise'] != null, 'Required key "InvoiceView[igstPaise]" has a null value in JSON.');
-        assert(json[r'sellerName'] != null, 'Required key "InvoiceView[sellerName]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "InvoiceView[id]" has a null value in JSON.');
+        assert(json[r'purchaseId'] != null,
+            'Required key "InvoiceView[purchaseId]" has a null value in JSON.');
+        assert(json[r'number'] != null,
+            'Required key "InvoiceView[number]" has a null value in JSON.');
+        assert(json[r'issuedAt'] != null,
+            'Required key "InvoiceView[issuedAt]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "InvoiceView[title]" has a null value in JSON.');
+        assert(json[r'sac'] != null,
+            'Required key "InvoiceView[sac]" has a null value in JSON.');
+        assert(json[r'gstRatePct'] != null,
+            'Required key "InvoiceView[gstRatePct]" has a null value in JSON.');
+        assert(json[r'totalPaise'] != null,
+            'Required key "InvoiceView[totalPaise]" has a null value in JSON.');
+        assert(json[r'taxablePaise'] != null,
+            'Required key "InvoiceView[taxablePaise]" has a null value in JSON.');
+        assert(json[r'cgstPaise'] != null,
+            'Required key "InvoiceView[cgstPaise]" has a null value in JSON.');
+        assert(json[r'sgstPaise'] != null,
+            'Required key "InvoiceView[sgstPaise]" has a null value in JSON.');
+        assert(json[r'igstPaise'] != null,
+            'Required key "InvoiceView[igstPaise]" has a null value in JSON.');
+        assert(json[r'sellerName'] != null,
+            'Required key "InvoiceView[sellerName]" has a null value in JSON.');
         return true;
       }());
 
@@ -209,7 +226,10 @@ class InvoiceView {
     return null;
   }
 
-  static List<InvoiceView> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<InvoiceView> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <InvoiceView>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -237,13 +257,19 @@ class InvoiceView {
   }
 
   // maps a json object with a list of InvoiceView-objects as value to a dart map
-  static Map<String, List<InvoiceView>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<InvoiceView>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<InvoiceView>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InvoiceView.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = InvoiceView.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -271,4 +297,3 @@ class InvoiceView {
     'creditNote',
   };
 }
-

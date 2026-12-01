@@ -49,50 +49,53 @@ class FocusStats {
   List<FocusStatsExamsInner> exams;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is FocusStats &&
-    other.unit == unit &&
-    other.focusSeconds == focusSeconds &&
-    other.breakSeconds == breakSeconds &&
-    other.sessions == sessions &&
-    other.completed == completed &&
-    _deepEquality.equals(other.subjects, subjects) &&
-    _deepEquality.equals(other.days, days) &&
-    _deepEquality.equals(other.hours, hours) &&
-    other.todaySeconds == todaySeconds &&
-    other.goalMinutes == goalMinutes &&
-    _deepEquality.equals(other.exams, exams);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FocusStats &&
+          other.unit == unit &&
+          other.focusSeconds == focusSeconds &&
+          other.breakSeconds == breakSeconds &&
+          other.sessions == sessions &&
+          other.completed == completed &&
+          _deepEquality.equals(other.subjects, subjects) &&
+          _deepEquality.equals(other.days, days) &&
+          _deepEquality.equals(other.hours, hours) &&
+          other.todaySeconds == todaySeconds &&
+          other.goalMinutes == goalMinutes &&
+          _deepEquality.equals(other.exams, exams);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (unit.hashCode) +
-    (focusSeconds.hashCode) +
-    (breakSeconds.hashCode) +
-    (sessions.hashCode) +
-    (completed.hashCode) +
-    (subjects.hashCode) +
-    (days.hashCode) +
-    (hours.hashCode) +
-    (todaySeconds.hashCode) +
-    (goalMinutes.hashCode) +
-    (exams.hashCode);
+      // ignore: unnecessary_parenthesis
+      (unit.hashCode) +
+      (focusSeconds.hashCode) +
+      (breakSeconds.hashCode) +
+      (sessions.hashCode) +
+      (completed.hashCode) +
+      (subjects.hashCode) +
+      (days.hashCode) +
+      (hours.hashCode) +
+      (todaySeconds.hashCode) +
+      (goalMinutes.hashCode) +
+      (exams.hashCode);
 
   @override
-  String toString() => 'FocusStats[unit=$unit, focusSeconds=$focusSeconds, breakSeconds=$breakSeconds, sessions=$sessions, completed=$completed, subjects=$subjects, days=$days, hours=$hours, todaySeconds=$todaySeconds, goalMinutes=$goalMinutes, exams=$exams]';
+  String toString() =>
+      'FocusStats[unit=$unit, focusSeconds=$focusSeconds, breakSeconds=$breakSeconds, sessions=$sessions, completed=$completed, subjects=$subjects, days=$days, hours=$hours, todaySeconds=$todaySeconds, goalMinutes=$goalMinutes, exams=$exams]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'unit'] = this.unit;
-      json[r'focusSeconds'] = this.focusSeconds;
-      json[r'breakSeconds'] = this.breakSeconds;
-      json[r'sessions'] = this.sessions;
-      json[r'completed'] = this.completed;
-      json[r'subjects'] = this.subjects;
-      json[r'days'] = this.days;
-      json[r'hours'] = this.hours;
-      json[r'todaySeconds'] = this.todaySeconds;
-      json[r'goalMinutes'] = this.goalMinutes;
-      json[r'exams'] = this.exams;
+    json[r'unit'] = this.unit;
+    json[r'focusSeconds'] = this.focusSeconds;
+    json[r'breakSeconds'] = this.breakSeconds;
+    json[r'sessions'] = this.sessions;
+    json[r'completed'] = this.completed;
+    json[r'subjects'] = this.subjects;
+    json[r'days'] = this.days;
+    json[r'hours'] = this.hours;
+    json[r'todaySeconds'] = this.todaySeconds;
+    json[r'goalMinutes'] = this.goalMinutes;
+    json[r'exams'] = this.exams;
     return json;
   }
 
@@ -109,19 +112,31 @@ class FocusStats {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "FocusStats[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "FocusStats[$key]" is missing from JSON.');
         });
-        assert(json[r'unit'] != null, 'Required key "FocusStats[unit]" has a null value in JSON.');
-        assert(json[r'focusSeconds'] != null, 'Required key "FocusStats[focusSeconds]" has a null value in JSON.');
-        assert(json[r'breakSeconds'] != null, 'Required key "FocusStats[breakSeconds]" has a null value in JSON.');
-        assert(json[r'sessions'] != null, 'Required key "FocusStats[sessions]" has a null value in JSON.');
-        assert(json[r'completed'] != null, 'Required key "FocusStats[completed]" has a null value in JSON.');
-        assert(json[r'subjects'] != null, 'Required key "FocusStats[subjects]" has a null value in JSON.');
-        assert(json[r'days'] != null, 'Required key "FocusStats[days]" has a null value in JSON.');
-        assert(json[r'hours'] != null, 'Required key "FocusStats[hours]" has a null value in JSON.');
-        assert(json[r'todaySeconds'] != null, 'Required key "FocusStats[todaySeconds]" has a null value in JSON.');
-        assert(json[r'goalMinutes'] != null, 'Required key "FocusStats[goalMinutes]" has a null value in JSON.');
-        assert(json[r'exams'] != null, 'Required key "FocusStats[exams]" has a null value in JSON.');
+        assert(json[r'unit'] != null,
+            'Required key "FocusStats[unit]" has a null value in JSON.');
+        assert(json[r'focusSeconds'] != null,
+            'Required key "FocusStats[focusSeconds]" has a null value in JSON.');
+        assert(json[r'breakSeconds'] != null,
+            'Required key "FocusStats[breakSeconds]" has a null value in JSON.');
+        assert(json[r'sessions'] != null,
+            'Required key "FocusStats[sessions]" has a null value in JSON.');
+        assert(json[r'completed'] != null,
+            'Required key "FocusStats[completed]" has a null value in JSON.');
+        assert(json[r'subjects'] != null,
+            'Required key "FocusStats[subjects]" has a null value in JSON.');
+        assert(json[r'days'] != null,
+            'Required key "FocusStats[days]" has a null value in JSON.');
+        assert(json[r'hours'] != null,
+            'Required key "FocusStats[hours]" has a null value in JSON.');
+        assert(json[r'todaySeconds'] != null,
+            'Required key "FocusStats[todaySeconds]" has a null value in JSON.');
+        assert(json[r'goalMinutes'] != null,
+            'Required key "FocusStats[goalMinutes]" has a null value in JSON.');
+        assert(json[r'exams'] != null,
+            'Required key "FocusStats[exams]" has a null value in JSON.');
         return true;
       }());
 
@@ -144,7 +159,10 @@ class FocusStats {
     return null;
   }
 
-  static List<FocusStats> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<FocusStats> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <FocusStats>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -172,13 +190,19 @@ class FocusStats {
   }
 
   // maps a json object with a list of FocusStats-objects as value to a dart map
-  static Map<String, List<FocusStats>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<FocusStats>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<FocusStats>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = FocusStats.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = FocusStats.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -199,4 +223,3 @@ class FocusStats {
     'exams',
   };
 }
-

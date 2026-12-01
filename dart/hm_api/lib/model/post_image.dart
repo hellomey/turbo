@@ -25,26 +25,26 @@ class PostImage {
   int height;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is PostImage &&
-    other.url == url &&
-    other.width == width &&
-    other.height == height;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PostImage &&
+          other.url == url &&
+          other.width == width &&
+          other.height == height;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (url.hashCode) +
-    (width.hashCode) +
-    (height.hashCode);
+      // ignore: unnecessary_parenthesis
+      (url.hashCode) + (width.hashCode) + (height.hashCode);
 
   @override
   String toString() => 'PostImage[url=$url, width=$width, height=$height]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'url'] = this.url;
-      json[r'width'] = this.width;
-      json[r'height'] = this.height;
+    json[r'url'] = this.url;
+    json[r'width'] = this.width;
+    json[r'height'] = this.height;
     return json;
   }
 
@@ -61,11 +61,15 @@ class PostImage {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "PostImage[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "PostImage[$key]" is missing from JSON.');
         });
-        assert(json[r'url'] != null, 'Required key "PostImage[url]" has a null value in JSON.');
-        assert(json[r'width'] != null, 'Required key "PostImage[width]" has a null value in JSON.');
-        assert(json[r'height'] != null, 'Required key "PostImage[height]" has a null value in JSON.');
+        assert(json[r'url'] != null,
+            'Required key "PostImage[url]" has a null value in JSON.');
+        assert(json[r'width'] != null,
+            'Required key "PostImage[width]" has a null value in JSON.');
+        assert(json[r'height'] != null,
+            'Required key "PostImage[height]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +82,10 @@ class PostImage {
     return null;
   }
 
-  static List<PostImage> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<PostImage> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <PostImage>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +113,19 @@ class PostImage {
   }
 
   // maps a json object with a list of PostImage-objects as value to a dart map
-  static Map<String, List<PostImage>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<PostImage>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<PostImage>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PostImage.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = PostImage.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,4 +138,3 @@ class PostImage {
     'height',
   };
 }
-

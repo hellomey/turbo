@@ -40,41 +40,44 @@ class ExamAlert {
   String confirmLine;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is ExamAlert &&
-    other.id == id &&
-    other.examCode == examCode &&
-    other.kind == kind &&
-    other.title == title &&
-    other.summary == summary &&
-    other.officialUrl == officialUrl &&
-    other.publishedAt == publishedAt &&
-    other.confirmLine == confirmLine;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExamAlert &&
+          other.id == id &&
+          other.examCode == examCode &&
+          other.kind == kind &&
+          other.title == title &&
+          other.summary == summary &&
+          other.officialUrl == officialUrl &&
+          other.publishedAt == publishedAt &&
+          other.confirmLine == confirmLine;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (examCode.hashCode) +
-    (kind.hashCode) +
-    (title.hashCode) +
-    (summary.hashCode) +
-    (officialUrl.hashCode) +
-    (publishedAt.hashCode) +
-    (confirmLine.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (examCode.hashCode) +
+      (kind.hashCode) +
+      (title.hashCode) +
+      (summary.hashCode) +
+      (officialUrl.hashCode) +
+      (publishedAt.hashCode) +
+      (confirmLine.hashCode);
 
   @override
-  String toString() => 'ExamAlert[id=$id, examCode=$examCode, kind=$kind, title=$title, summary=$summary, officialUrl=$officialUrl, publishedAt=$publishedAt, confirmLine=$confirmLine]';
+  String toString() =>
+      'ExamAlert[id=$id, examCode=$examCode, kind=$kind, title=$title, summary=$summary, officialUrl=$officialUrl, publishedAt=$publishedAt, confirmLine=$confirmLine]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'examCode'] = this.examCode;
-      json[r'kind'] = this.kind;
-      json[r'title'] = this.title;
-      json[r'summary'] = this.summary;
-      json[r'officialUrl'] = this.officialUrl;
-      json[r'publishedAt'] = this.publishedAt.toUtc().toIso8601String();
-      json[r'confirmLine'] = this.confirmLine;
+    json[r'id'] = this.id;
+    json[r'examCode'] = this.examCode;
+    json[r'kind'] = this.kind;
+    json[r'title'] = this.title;
+    json[r'summary'] = this.summary;
+    json[r'officialUrl'] = this.officialUrl;
+    json[r'publishedAt'] = this.publishedAt.toUtc().toIso8601String();
+    json[r'confirmLine'] = this.confirmLine;
     return json;
   }
 
@@ -91,16 +94,25 @@ class ExamAlert {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "ExamAlert[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "ExamAlert[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "ExamAlert[id]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "ExamAlert[examCode]" has a null value in JSON.');
-        assert(json[r'kind'] != null, 'Required key "ExamAlert[kind]" has a null value in JSON.');
-        assert(json[r'title'] != null, 'Required key "ExamAlert[title]" has a null value in JSON.');
-        assert(json[r'summary'] != null, 'Required key "ExamAlert[summary]" has a null value in JSON.');
-        assert(json[r'officialUrl'] != null, 'Required key "ExamAlert[officialUrl]" has a null value in JSON.');
-        assert(json[r'publishedAt'] != null, 'Required key "ExamAlert[publishedAt]" has a null value in JSON.');
-        assert(json[r'confirmLine'] != null, 'Required key "ExamAlert[confirmLine]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "ExamAlert[id]" has a null value in JSON.');
+        assert(json[r'examCode'] != null,
+            'Required key "ExamAlert[examCode]" has a null value in JSON.');
+        assert(json[r'kind'] != null,
+            'Required key "ExamAlert[kind]" has a null value in JSON.');
+        assert(json[r'title'] != null,
+            'Required key "ExamAlert[title]" has a null value in JSON.');
+        assert(json[r'summary'] != null,
+            'Required key "ExamAlert[summary]" has a null value in JSON.');
+        assert(json[r'officialUrl'] != null,
+            'Required key "ExamAlert[officialUrl]" has a null value in JSON.');
+        assert(json[r'publishedAt'] != null,
+            'Required key "ExamAlert[publishedAt]" has a null value in JSON.');
+        assert(json[r'confirmLine'] != null,
+            'Required key "ExamAlert[confirmLine]" has a null value in JSON.');
         return true;
       }());
 
@@ -118,7 +130,10 @@ class ExamAlert {
     return null;
   }
 
-  static List<ExamAlert> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExamAlert> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExamAlert>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -146,13 +161,19 @@ class ExamAlert {
   }
 
   // maps a json object with a list of ExamAlert-objects as value to a dart map
-  static Map<String, List<ExamAlert>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<ExamAlert>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<ExamAlert>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExamAlert.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = ExamAlert.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -170,7 +191,6 @@ class ExamAlert {
     'confirmLine',
   };
 }
-
 
 class ExamAlertKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -201,9 +221,13 @@ class ExamAlertKindEnum {
     other,
   ];
 
-  static ExamAlertKindEnum? fromJson(dynamic value) => ExamAlertKindEnumTypeTransformer().decode(value);
+  static ExamAlertKindEnum? fromJson(dynamic value) =>
+      ExamAlertKindEnumTypeTransformer().decode(value);
 
-  static List<ExamAlertKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<ExamAlertKindEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <ExamAlertKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -220,7 +244,8 @@ class ExamAlertKindEnum {
 /// Transformation class that can [encode] an instance of [ExamAlertKindEnum] to String,
 /// and [decode] dynamic data back to [ExamAlertKindEnum].
 class ExamAlertKindEnumTypeTransformer {
-  factory ExamAlertKindEnumTypeTransformer() => _instance ??= const ExamAlertKindEnumTypeTransformer._();
+  factory ExamAlertKindEnumTypeTransformer() =>
+      _instance ??= const ExamAlertKindEnumTypeTransformer._();
 
   const ExamAlertKindEnumTypeTransformer._();
 
@@ -237,12 +262,18 @@ class ExamAlertKindEnumTypeTransformer {
   ExamAlertKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'notification': return ExamAlertKindEnum.notification;
-        case r'date_change': return ExamAlertKindEnum.dateChange;
-        case r'admit_card': return ExamAlertKindEnum.admitCard;
-        case r'result': return ExamAlertKindEnum.result;
-        case r'answer_key': return ExamAlertKindEnum.answerKey;
-        case r'other': return ExamAlertKindEnum.other;
+        case r'notification':
+          return ExamAlertKindEnum.notification;
+        case r'date_change':
+          return ExamAlertKindEnum.dateChange;
+        case r'admit_card':
+          return ExamAlertKindEnum.admitCard;
+        case r'result':
+          return ExamAlertKindEnum.result;
+        case r'answer_key':
+          return ExamAlertKindEnum.answerKey;
+        case r'other':
+          return ExamAlertKindEnum.other;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -255,5 +286,3 @@ class ExamAlertKindEnumTypeTransformer {
   /// Singleton [ExamAlertKindEnumTypeTransformer] instance.
   static ExamAlertKindEnumTypeTransformer? _instance;
 }
-
-

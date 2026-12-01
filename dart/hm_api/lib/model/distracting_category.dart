@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class DistractingCategory {
   /// Instantiate a new enum with the provided [value].
   const DistractingCategory._(this.value);
@@ -38,9 +37,13 @@ class DistractingCategory {
     chat,
   ];
 
-  static DistractingCategory? fromJson(dynamic value) => DistractingCategoryTypeTransformer().decode(value);
+  static DistractingCategory? fromJson(dynamic value) =>
+      DistractingCategoryTypeTransformer().decode(value);
 
-  static List<DistractingCategory> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DistractingCategory> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DistractingCategory>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -57,7 +60,8 @@ class DistractingCategory {
 /// Transformation class that can [encode] an instance of [DistractingCategory] to String,
 /// and [decode] dynamic data back to [DistractingCategory].
 class DistractingCategoryTypeTransformer {
-  factory DistractingCategoryTypeTransformer() => _instance ??= const DistractingCategoryTypeTransformer._();
+  factory DistractingCategoryTypeTransformer() =>
+      _instance ??= const DistractingCategoryTypeTransformer._();
 
   const DistractingCategoryTypeTransformer._();
 
@@ -74,11 +78,16 @@ class DistractingCategoryTypeTransformer {
   DistractingCategory? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'social': return DistractingCategory.social;
-        case r'games': return DistractingCategory.games;
-        case r'video': return DistractingCategory.video;
-        case r'shopping': return DistractingCategory.shopping;
-        case r'chat': return DistractingCategory.chat;
+        case r'social':
+          return DistractingCategory.social;
+        case r'games':
+          return DistractingCategory.games;
+        case r'video':
+          return DistractingCategory.video;
+        case r'shopping':
+          return DistractingCategory.shopping;
+        case r'chat':
+          return DistractingCategory.chat;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -91,4 +100,3 @@ class DistractingCategoryTypeTransformer {
   /// Singleton [DistractingCategoryTypeTransformer] instance.
   static DistractingCategoryTypeTransformer? _instance;
 }
-

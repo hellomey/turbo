@@ -25,26 +25,27 @@ class MyReferralInvitesInner {
   DateTime joinedAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is MyReferralInvitesInner &&
-    other.status == status &&
-    other.studyDays == studyDays &&
-    other.joinedAt == joinedAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MyReferralInvitesInner &&
+          other.status == status &&
+          other.studyDays == studyDays &&
+          other.joinedAt == joinedAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (status.hashCode) +
-    (studyDays.hashCode) +
-    (joinedAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (status.hashCode) + (studyDays.hashCode) + (joinedAt.hashCode);
 
   @override
-  String toString() => 'MyReferralInvitesInner[status=$status, studyDays=$studyDays, joinedAt=$joinedAt]';
+  String toString() =>
+      'MyReferralInvitesInner[status=$status, studyDays=$studyDays, joinedAt=$joinedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'status'] = this.status;
-      json[r'studyDays'] = this.studyDays;
-      json[r'joinedAt'] = this.joinedAt.toUtc().toIso8601String();
+    json[r'status'] = this.status;
+    json[r'studyDays'] = this.studyDays;
+    json[r'joinedAt'] = this.joinedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -61,11 +62,15 @@ class MyReferralInvitesInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "MyReferralInvitesInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "MyReferralInvitesInner[$key]" is missing from JSON.');
         });
-        assert(json[r'status'] != null, 'Required key "MyReferralInvitesInner[status]" has a null value in JSON.');
-        assert(json[r'studyDays'] != null, 'Required key "MyReferralInvitesInner[studyDays]" has a null value in JSON.');
-        assert(json[r'joinedAt'] != null, 'Required key "MyReferralInvitesInner[joinedAt]" has a null value in JSON.');
+        assert(json[r'status'] != null,
+            'Required key "MyReferralInvitesInner[status]" has a null value in JSON.');
+        assert(json[r'studyDays'] != null,
+            'Required key "MyReferralInvitesInner[studyDays]" has a null value in JSON.');
+        assert(json[r'joinedAt'] != null,
+            'Required key "MyReferralInvitesInner[joinedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,7 +83,10 @@ class MyReferralInvitesInner {
     return null;
   }
 
-  static List<MyReferralInvitesInner> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<MyReferralInvitesInner> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <MyReferralInvitesInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,13 +114,19 @@ class MyReferralInvitesInner {
   }
 
   // maps a json object with a list of MyReferralInvitesInner-objects as value to a dart map
-  static Map<String, List<MyReferralInvitesInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<MyReferralInvitesInner>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<MyReferralInvitesInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MyReferralInvitesInner.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = MyReferralInvitesInner.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -125,4 +139,3 @@ class MyReferralInvitesInner {
     'joinedAt',
   };
 }
-

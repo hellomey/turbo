@@ -10,7 +10,6 @@
 
 part of openapi.api;
 
-
 class TopicLevel {
   /// Instantiate a new enum with the provided [value].
   const TopicLevel._(this.value);
@@ -36,9 +35,13 @@ class TopicLevel {
     practice,
   ];
 
-  static TopicLevel? fromJson(dynamic value) => TopicLevelTypeTransformer().decode(value);
+  static TopicLevel? fromJson(dynamic value) =>
+      TopicLevelTypeTransformer().decode(value);
 
-  static List<TopicLevel> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<TopicLevel> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <TopicLevel>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -55,7 +58,8 @@ class TopicLevel {
 /// Transformation class that can [encode] an instance of [TopicLevel] to String,
 /// and [decode] dynamic data back to [TopicLevel].
 class TopicLevelTypeTransformer {
-  factory TopicLevelTypeTransformer() => _instance ??= const TopicLevelTypeTransformer._();
+  factory TopicLevelTypeTransformer() =>
+      _instance ??= const TopicLevelTypeTransformer._();
 
   const TopicLevelTypeTransformer._();
 
@@ -72,10 +76,14 @@ class TopicLevelTypeTransformer {
   TopicLevel? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'basics': return TopicLevel.basics;
-        case r'core': return TopicLevel.core;
-        case r'advanced': return TopicLevel.advanced;
-        case r'practice': return TopicLevel.practice;
+        case r'basics':
+          return TopicLevel.basics;
+        case r'core':
+          return TopicLevel.core;
+        case r'advanced':
+          return TopicLevel.advanced;
+        case r'practice':
+          return TopicLevel.practice;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -88,4 +96,3 @@ class TopicLevelTypeTransformer {
   /// Singleton [TopicLevelTypeTransformer] instance.
   static TopicLevelTypeTransformer? _instance;
 }
-

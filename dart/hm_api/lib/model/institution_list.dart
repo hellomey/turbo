@@ -19,20 +19,21 @@ class InstitutionList {
   List<InstitutionSummary> items;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is InstitutionList &&
-    _deepEquality.equals(other.items, items);
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InstitutionList && _deepEquality.equals(other.items, items);
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (items.hashCode);
+      // ignore: unnecessary_parenthesis
+      (items.hashCode);
 
   @override
   String toString() => 'InstitutionList[items=$items]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'items'] = this.items;
+    json[r'items'] = this.items;
     return json;
   }
 
@@ -49,9 +50,11 @@ class InstitutionList {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "InstitutionList[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "InstitutionList[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null, 'Required key "InstitutionList[items]" has a null value in JSON.');
+        assert(json[r'items'] != null,
+            'Required key "InstitutionList[items]" has a null value in JSON.');
         return true;
       }());
 
@@ -62,7 +65,10 @@ class InstitutionList {
     return null;
   }
 
-  static List<InstitutionList> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<InstitutionList> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <InstitutionList>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -90,13 +96,19 @@ class InstitutionList {
   }
 
   // maps a json object with a list of InstitutionList-objects as value to a dart map
-  static Map<String, List<InstitutionList>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<InstitutionList>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<InstitutionList>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InstitutionList.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = InstitutionList.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -107,4 +119,3 @@ class InstitutionList {
     'items',
   };
 }
-

@@ -28,29 +28,32 @@ class SundayReportSummary {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is SundayReportSummary &&
-    other.id == id &&
-    other.weekStart == weekStart &&
-    other.tier == tier &&
-    other.createdAt == createdAt;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SundayReportSummary &&
+          other.id == id &&
+          other.weekStart == weekStart &&
+          other.tier == tier &&
+          other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (weekStart.hashCode) +
-    (tier.hashCode) +
-    (createdAt.hashCode);
+      // ignore: unnecessary_parenthesis
+      (id.hashCode) +
+      (weekStart.hashCode) +
+      (tier.hashCode) +
+      (createdAt.hashCode);
 
   @override
-  String toString() => 'SundayReportSummary[id=$id, weekStart=$weekStart, tier=$tier, createdAt=$createdAt]';
+  String toString() =>
+      'SundayReportSummary[id=$id, weekStart=$weekStart, tier=$tier, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
-      json[r'weekStart'] = _dateFormatter.format(this.weekStart.toUtc());
-      json[r'tier'] = this.tier;
-      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    json[r'id'] = this.id;
+    json[r'weekStart'] = _dateFormatter.format(this.weekStart.toUtc());
+    json[r'tier'] = this.tier;
+    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -67,12 +70,17 @@ class SundayReportSummary {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "SundayReportSummary[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "SundayReportSummary[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null, 'Required key "SundayReportSummary[id]" has a null value in JSON.');
-        assert(json[r'weekStart'] != null, 'Required key "SundayReportSummary[weekStart]" has a null value in JSON.');
-        assert(json[r'tier'] != null, 'Required key "SundayReportSummary[tier]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null, 'Required key "SundayReportSummary[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null,
+            'Required key "SundayReportSummary[id]" has a null value in JSON.');
+        assert(json[r'weekStart'] != null,
+            'Required key "SundayReportSummary[weekStart]" has a null value in JSON.');
+        assert(json[r'tier'] != null,
+            'Required key "SundayReportSummary[tier]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null,
+            'Required key "SundayReportSummary[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -86,7 +94,10 @@ class SundayReportSummary {
     return null;
   }
 
-  static List<SundayReportSummary> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SundayReportSummary> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SundayReportSummary>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,13 +125,19 @@ class SundayReportSummary {
   }
 
   // maps a json object with a list of SundayReportSummary-objects as value to a dart map
-  static Map<String, List<SundayReportSummary>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<SundayReportSummary>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<SundayReportSummary>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SundayReportSummary.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = SundayReportSummary.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -134,7 +151,6 @@ class SundayReportSummary {
     'createdAt',
   };
 }
-
 
 class SundayReportSummaryTierEnum {
   /// Instantiate a new enum with the provided [value].
@@ -157,9 +173,13 @@ class SundayReportSummaryTierEnum {
     full,
   ];
 
-  static SundayReportSummaryTierEnum? fromJson(dynamic value) => SundayReportSummaryTierEnumTypeTransformer().decode(value);
+  static SundayReportSummaryTierEnum? fromJson(dynamic value) =>
+      SundayReportSummaryTierEnumTypeTransformer().decode(value);
 
-  static List<SundayReportSummaryTierEnum> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<SundayReportSummaryTierEnum> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <SundayReportSummaryTierEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -176,7 +196,8 @@ class SundayReportSummaryTierEnum {
 /// Transformation class that can [encode] an instance of [SundayReportSummaryTierEnum] to String,
 /// and [decode] dynamic data back to [SundayReportSummaryTierEnum].
 class SundayReportSummaryTierEnumTypeTransformer {
-  factory SundayReportSummaryTierEnumTypeTransformer() => _instance ??= const SundayReportSummaryTierEnumTypeTransformer._();
+  factory SundayReportSummaryTierEnumTypeTransformer() =>
+      _instance ??= const SundayReportSummaryTierEnumTypeTransformer._();
 
   const SundayReportSummaryTierEnumTypeTransformer._();
 
@@ -193,8 +214,10 @@ class SundayReportSummaryTierEnumTypeTransformer {
   SundayReportSummaryTierEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'short': return SundayReportSummaryTierEnum.short;
-        case r'full': return SundayReportSummaryTierEnum.full;
+        case r'short':
+          return SundayReportSummaryTierEnum.short;
+        case r'full':
+          return SundayReportSummaryTierEnum.full;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -207,5 +230,3 @@ class SundayReportSummaryTierEnumTypeTransformer {
   /// Singleton [SundayReportSummaryTierEnumTypeTransformer] instance.
   static SundayReportSummaryTierEnumTypeTransformer? _instance;
 }
-
-

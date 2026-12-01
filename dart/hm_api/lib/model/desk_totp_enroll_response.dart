@@ -24,23 +24,25 @@ class DeskTotpEnrollResponse {
   String secret;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is DeskTotpEnrollResponse &&
-    other.otpauthUri == otpauthUri &&
-    other.secret == secret;
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeskTotpEnrollResponse &&
+          other.otpauthUri == otpauthUri &&
+          other.secret == secret;
 
   @override
   int get hashCode =>
-    // ignore: unnecessary_parenthesis
-    (otpauthUri.hashCode) +
-    (secret.hashCode);
+      // ignore: unnecessary_parenthesis
+      (otpauthUri.hashCode) + (secret.hashCode);
 
   @override
-  String toString() => 'DeskTotpEnrollResponse[otpauthUri=$otpauthUri, secret=$secret]';
+  String toString() =>
+      'DeskTotpEnrollResponse[otpauthUri=$otpauthUri, secret=$secret]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'otpauthUri'] = this.otpauthUri;
-      json[r'secret'] = this.secret;
+    json[r'otpauthUri'] = this.otpauthUri;
+    json[r'secret'] = this.secret;
     return json;
   }
 
@@ -57,10 +59,13 @@ class DeskTotpEnrollResponse {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "DeskTotpEnrollResponse[$key]" is missing from JSON.');
+          assert(json.containsKey(key),
+              'Required key "DeskTotpEnrollResponse[$key]" is missing from JSON.');
         });
-        assert(json[r'otpauthUri'] != null, 'Required key "DeskTotpEnrollResponse[otpauthUri]" has a null value in JSON.');
-        assert(json[r'secret'] != null, 'Required key "DeskTotpEnrollResponse[secret]" has a null value in JSON.');
+        assert(json[r'otpauthUri'] != null,
+            'Required key "DeskTotpEnrollResponse[otpauthUri]" has a null value in JSON.');
+        assert(json[r'secret'] != null,
+            'Required key "DeskTotpEnrollResponse[secret]" has a null value in JSON.');
         return true;
       }());
 
@@ -72,7 +77,10 @@ class DeskTotpEnrollResponse {
     return null;
   }
 
-  static List<DeskTotpEnrollResponse> listFromJson(dynamic json, {bool growable = false,}) {
+  static List<DeskTotpEnrollResponse> listFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final result = <DeskTotpEnrollResponse>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -100,13 +108,19 @@ class DeskTotpEnrollResponse {
   }
 
   // maps a json object with a list of DeskTotpEnrollResponse-objects as value to a dart map
-  static Map<String, List<DeskTotpEnrollResponse>> mapListFromJson(dynamic json, {bool growable = false,}) {
+  static Map<String, List<DeskTotpEnrollResponse>> mapListFromJson(
+    dynamic json, {
+    bool growable = false,
+  }) {
     final map = <String, List<DeskTotpEnrollResponse>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskTotpEnrollResponse.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = DeskTotpEnrollResponse.listFromJson(
+          entry.value,
+          growable: growable,
+        );
       }
     }
     return map;
@@ -118,4 +132,3 @@ class DeskTotpEnrollResponse {
     'secret',
   };
 }
-
