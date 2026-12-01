@@ -35,6 +35,7 @@ export function actorOf(req: HmRequest): Actor {
     userId: req.auth?.userId ?? null,
     role: req.auth ? (req.auth.roles[0] ?? "ASPIRANT") : "VISITOR",
     ip: req.ip,
+    ...(typeof req.headers["user-agent"] === "string" ? { userAgent: req.headers["user-agent"] } : {}),
     requestId: String(req.id),
   };
 }

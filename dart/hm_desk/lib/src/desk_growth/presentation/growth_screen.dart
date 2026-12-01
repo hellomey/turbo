@@ -25,14 +25,6 @@ const growthHelp = {
   'proPurchases': 'Paid and verified Pro orders.',
 };
 
-const _icons = {
-  'signups': Icons.person_add_alt_1_outlined,
-  'activeLearners': Icons.local_fire_department_outlined,
-  'posts': Icons.dynamic_feed_outlined,
-  'comments': Icons.chat_bubble_outline_rounded,
-  'focusMinutes': Icons.timer_outlined,
-  'proPurchases': Icons.workspace_premium_outlined,
-};
 
 class GrowthSeries {
   GrowthSeries(Map<String, dynamic> m)
@@ -53,61 +45,71 @@ class GrowthSeries {
   String get totalLabel => peak ? 'Busiest day' : '30-day total';
 }
 
-class GrowthScreen extends ConsumerWidget {
+/// Growth cards for a date range. Each card loads on its own result: a card the server could not read says so and the
+/// rest stay usable. Rates are blank, never zero, when there is nothing to divide by.
+final deskGrowthInsightsProvider = FutureProvider.autoDispose
+    .family<Map<String, dynamic>, int>(
+      (ref, days) => ref.watch(hmApiProvider).deskGrowthInsights(days: days),
+    );
+
+class GrowthScreen extends ConsumerStatefulWidget {
   const GrowthScreen({super.key});
+  @override
+  ConsumerState<GrowthScreen> createState() => _GrowthScreenState();
+}
+
+class _GrowthScreenState extends ConsumerState<GrowthScreen> {
+  int _days = 30;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(deskGrowthProvider);
-    final days = [
-      for (final d in (data.value?['days'] as List? ?? const [])) '$d',
-    ];
-    final series = [
-      for (final s in (data.value?['series'] as List? ?? const []))
-        if (s is Map) GrowthSeries(s.cast<String, dynamic>()),
-    ];
-    GrowthSeries? find(String k) {
-      for (final s in series) {
-        if (s.key == k) return s;
-      }
-      return null;
+  Widget build(BuildContext context) {
+    final data = ref.watch(deskGrowthInsightsProvider(_days));
+    final cards = <String, Map<String, dynamic>>{
+      for (final c in (data.value?['cards'] as List? ?? const []))
+        if (c is Map) '${c['key']}': c.cast<String, dynamic>(),
+    };
+    Map<String, dynamic>? d(String k) {
+      final c = cards[k];
+      return c != null && c['ok'] == true
+          ? (c['data'] as Map?)?.cast<String, dynamic>()
+          : null;
     }
 
-    String v(String k, int Function(GrowthSeries) f) {
-      final s = find(k);
-      return s == null ? '–' : '${f(s)}';
-    }
-
-    final hero = find('activeLearners');
-    final rest = [
-      for (final s in series)
-        if (s.key != 'activeLearners') s,
-    ];
+    String pct(Object? v) => v is num ? '${v.round()}%' : '–';
     return DeskPage(
       title: 'Growth',
       subtitle:
-          'Real daily counts for the last 30 days, India time. Totals only; no person is named.',
+          'Real counts from the app, India time. Totals only; no person is named.',
       pic: HmPic.meyCheer,
-      onRefresh: () async => ref.invalidate(deskGrowthProvider),
+      onRefresh: () async => ref.invalidate(deskGrowthInsightsProvider(_days)),
+      actions: [
+        for (final n in const [7, 30, 90])
+          ChoiceChip(
+            key: Key('growth-range-$n'),
+            label: Text('$n days'),
+            selected: _days == n,
+            onSelected: (_) => setState(() => _days = n),
+          ),
+      ],
       stats: [
         DeskStat(
-          label: 'Active today',
-          value: v('activeLearners', (s) => s.today),
-          icon: Icons.local_fire_department_outlined,
-        ),
-        DeskStat(
-          label: 'Sign-ups, 30 days',
-          value: v('signups', (s) => s.total),
+          label: 'Sign-ups',
+          value: '${d('signups')?['total'] ?? '–'}',
           icon: Icons.person_add_alt_1_outlined,
         ),
         DeskStat(
-          label: 'Posts, 30 days',
-          value: v('posts', (s) => s.total),
-          icon: Icons.dynamic_feed_outlined,
+          label: 'Studied within 7 days',
+          value: pct(d('activation')?['ratePct']),
+          icon: Icons.local_fire_department_outlined,
         ),
         DeskStat(
-          label: 'Pro purchases, 30 days',
-          value: v('proPurchases', (s) => s.total),
+          label: 'Mocks finished',
+          value: pct(d('mocks')?['completionPct']),
+          icon: Icons.fact_check_outlined,
+        ),
+        DeskStat(
+          label: 'Pro conversion',
+          value: pct(d('proConversion')?['ratePct']),
           icon: Icons.workspace_premium_outlined,
         ),
       ],
@@ -116,82 +118,216 @@ class GrowthScreen extends ConsumerWidget {
           loading: () => const DeskLoading(),
           error: (e, _) => DeskState.error(
             message: _err(e),
-            onAction: () => ref.invalidate(deskGrowthProvider),
+            onAction: () => ref.invalidate(deskGrowthInsightsProvider(_days)),
           ),
-          data: (_) => series.isEmpty
-              ? const DeskCard(
-                  child: DeskState(message: 'No numbers to show yet.'),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (hero != null)
-                      _SeriesCard(s: hero, days: days, chartHeight: 140),
-                    for (var i = 0; i < rest.length; i += 2) ...[
-                      const SizedBox(height: 20),
-                      DeskGrid(
-                        children: [
-                          _SeriesCard(s: rest[i], days: days),
-                          if (i + 1 < rest.length)
-                            _SeriesCard(s: rest[i + 1], days: days),
-                        ],
-                      ),
+          data: (r) {
+            final days = [for (final x in (r['days'] as List? ?? const [])) '$x'];
+            final order = const [
+              ('signups', 'Sign-ups', 'New accounts with an email. Guests are not counted.'),
+              ('activation', 'Activation', 'New learners who studied within 7 days of signing up.'),
+              ('activeByTrack', 'Active learners by track', 'Learners who started a practice session, by exam.'),
+              ('mocks', 'Mocks', 'Mocks started and submitted.'),
+              ('retention', 'Retention by sign-up week', 'Share of each week\'s learners who studied in week 1, 2 and 4 after signing up.'),
+              ('referrals', 'Referrals', 'Invite codes claimed, and those that qualified.'),
+              ('proConversion', 'Pro conversion', 'Learners who signed up in this range and paid for Pro.'),
+              ('feed', 'Feed activity', 'Posts and comments written.'),
+            ];
+            return Column(
+              children: [
+                for (var i = 0; i < order.length; i += 2) ...[
+                  if (i > 0) const SizedBox(height: 20),
+                  DeskGrid(
+                    children: [
+                      for (final o in order.skip(i).take(2))
+                        _GrowthCardView(
+                          title: o.$2,
+                          help: o.$3,
+                          card: cards[o.$1],
+                          days: days,
+                          onRetry: () => ref.invalidate(
+                            deskGrowthInsightsProvider(_days),
+                          ),
+                        ),
                     ],
-                  ],
-                ),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
       ],
     );
   }
 }
 
-class _SeriesCard extends StatelessWidget {
-  const _SeriesCard({
-    required this.s,
+class _GrowthCardView extends StatelessWidget {
+  const _GrowthCardView({
+    required this.title,
+    required this.help,
+    required this.card,
     required this.days,
-    this.chartHeight = 72,
+    required this.onRetry,
   });
-  final GrowthSeries s;
+  final String title;
+  final String help;
+  final Map<String, dynamic>? card;
   final List<String> days;
-  final double chartHeight;
+  final VoidCallback onRetry;
+
+  String _p(Object? v) => v is num ? '${v.round()}%' : 'Not enough yet';
 
   @override
   Widget build(BuildContext context) {
-    final empty = s.points.every((p) => p == 0);
-    return DeskCard(
-      key: Key('growth-${s.key}'),
-      title: s.label,
-      subtitle: growthHelp[s.key],
-      trailing: Icon(
-        _icons[s.key] ?? Icons.insights_outlined,
-        color: DeskColors.muted,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final c = card;
+    final key = c == null ? title : '${c['key']}';
+    final ok = c != null && c['ok'] == true;
+    final data = (c?['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+    Widget body;
+    if (!ok) {
+      body = Row(
         children: [
-          Wrap(
-            spacing: 24,
-            runSpacing: 8,
-            children: [
-              _Figure(label: s.totalLabel, value: '${s.total}'),
-              _Figure(label: 'Today', value: '${s.today}'),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (empty)
-            const Text(
-              'Nothing yet in these 30 days.',
-              style: TextStyle(color: DeskColors.muted),
-            )
-          else
-            GrowthBars(
-              points: s.points,
-              days: days,
-              height: chartHeight,
-              label: s.label,
+          Expanded(
+            child: Text(
+              '${c?['reason'] ?? 'No numbers came back for this card.'}',
+              style: const TextStyle(color: DeskColors.muted),
             ),
+          ),
+          TextButton(onPressed: onRetry, child: const Text('Try again')),
         ],
-      ),
+      );
+    } else {
+      body = switch (key) {
+        'signups' => _signups(data),
+        'activation' => _lines([
+          ('New learners', '${data['signups']}'),
+          ('Studied within 7 days', '${data['activated']}'),
+          ('Rate', _p(data['ratePct'])),
+        ], empty: (data['signups'] ?? 0) == 0),
+        'activeByTrack' => _tracks(data),
+        'mocks' => _lines([
+          ('Started', '${data['started']}'),
+          ('Submitted', '${data['completed']}'),
+          ('Completion', _p(data['completionPct'])),
+        ], empty: (data['started'] ?? 0) == 0),
+        'retention' => _retention(data),
+        'referrals' => _lines([
+          ('Claimed', '${data['claimed']}'),
+          ('Qualified', '${data['qualified']}'),
+          ('Qualified share', _p(data['qualifiedPct'])),
+        ], empty: (data['claimed'] ?? 0) == 0),
+        'proConversion' => _lines([
+          ('New learners', '${data['signups']}'),
+          ('Paid for Pro', '${data['payers']}'),
+          ('Rate', _p(data['ratePct'])),
+        ], empty: (data['signups'] ?? 0) == 0),
+        'feed' => _lines([
+          ('Posts', '${data['posts']}'),
+          ('Comments', '${data['comments']}'),
+          ('People who posted', '${data['authors']}'),
+        ], empty: (data['posts'] ?? 0) == 0 && (data['comments'] ?? 0) == 0),
+        _ => const SizedBox.shrink(),
+      };
+    }
+    return DeskCard(
+      key: Key('growth-$key'),
+      title: title,
+      subtitle: help,
+      child: body,
+    );
+  }
+
+  Widget _none() => const Text(
+    'Nothing yet in this range.',
+    style: TextStyle(color: DeskColors.muted),
+  );
+
+  Widget _signups(Map<String, dynamic> d) {
+    final pts = [for (final p in (d['series'] as List? ?? const [])) (p as num).toInt()];
+    if (pts.every((p) => p == 0)) return _none();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Figure(label: 'Total', value: '${d['total']}'),
+        const SizedBox(height: 12),
+        GrowthBars(points: pts, days: days, label: 'Sign-ups', height: 72),
+      ],
+    );
+  }
+
+  Widget _lines(List<(String, String)> rows, {required bool empty}) {
+    if (empty) return _none();
+    return Column(
+      children: [
+        for (final r in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                Expanded(child: Text(r.$1, style: const TextStyle(color: DeskColors.muted))),
+                Text(r.$2, style: const TextStyle(color: DeskColors.text, fontWeight: FontWeight.w800)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _tracks(Map<String, dynamic> d) {
+    final rows = [for (final r in (d['rows'] as List? ?? const [])) if (r is Map) r.cast<String, dynamic>()];
+    if (rows.isEmpty) return _none();
+    final max = rows.fold<num>(1, (a, r) => (r['value'] as num) > a ? r['value'] as num : a);
+    return Column(
+      children: [
+        for (final r in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                SizedBox(width: 110, child: Text('${r['label']}', overflow: TextOverflow.ellipsis, style: const TextStyle(color: DeskColors.text))),
+                Expanded(
+                  child: LinearProgressIndicator(
+                    value: (r['value'] as num) / max,
+                    color: DeskColors.amber,
+                    backgroundColor: DeskColors.raised,
+                    minHeight: 8,
+                  ),
+                ),
+                SizedBox(width: 44, child: Text('${r['value']}', textAlign: TextAlign.end, style: const TextStyle(color: DeskColors.text, fontWeight: FontWeight.w800))),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _retention(Map<String, dynamic> d) {
+    final rows = [for (final r in (d['cohorts'] as List? ?? const [])) if (r is Map) r.cast<String, dynamic>()];
+    if (rows.isEmpty) return _none();
+    String c(Object? v) => v is num ? '${v.round()}%' : '–';
+    const h = TextStyle(color: DeskColors.muted, fontSize: 12);
+    return Column(
+      children: [
+        const Row(children: [
+          Expanded(flex: 3, child: Text('Week of', style: h)),
+          Expanded(child: Text('Size', style: h)),
+          Expanded(child: Text('Wk 1', style: h)),
+          Expanded(child: Text('Wk 2', style: h)),
+          Expanded(child: Text('Wk 4', style: h)),
+        ]),
+        for (final r in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(children: [
+              Expanded(flex: 3, child: Text('${r['weekStart']}', style: const TextStyle(color: DeskColors.text))),
+              Expanded(child: Text('${r['size']}', style: const TextStyle(color: DeskColors.text))),
+              Expanded(child: Text(c(r['w1Pct']), style: const TextStyle(color: DeskColors.text))),
+              Expanded(child: Text(c(r['w2Pct']), style: const TextStyle(color: DeskColors.text))),
+              Expanded(child: Text(c(r['w4Pct']), style: const TextStyle(color: DeskColors.text))),
+            ]),
+          ),
+        const SizedBox(height: 6),
+        const Text('A dash means that week has not finished for everyone in the group yet.', style: h),
+      ],
     );
   }
 }

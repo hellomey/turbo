@@ -23,6 +23,12 @@ export const ExpoChallenge = z
     secondsPerQuestion: z.number().int().positive(),
     /** The exam the questions were drawn for (the learner's main exam when it has its own set); absent = general set. */
     examCode: ExamCode.optional(),
+    /** The running challenge's own settings, set by management in Desk (r22). The app shows these, never fixed wording. */
+    title: z.string().max(80).optional(),
+    venueTag: z.string().max(40).optional(),
+    blockScreenshots: z.boolean().optional(),
+    maxLeaves: z.number().int().min(0).max(10).optional(),
+    timeLimitSeconds: z.number().int().positive().optional(),
   })
   .openapi("ExpoChallenge");
 

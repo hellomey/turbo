@@ -767,6 +767,7 @@ class AuditLogScreen extends ConsumerStatefulWidget {
 
 class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
   final _action = TextEditingController();
+  String? _severity;
   final _rows = <Map<String, dynamic>>[];
   String? _next;
   bool _loading = false;
@@ -795,7 +796,8 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
       final page = await ref
           .read(hmApiProvider)
           .searchAudit(
-            action: _action.text.trim().isEmpty ? null : _action.text.trim(),
+            q: _action.text.trim().isEmpty ? null : _action.text.trim(),
+            severity: _severity,
             before: reset ? null : _next,
           );
       setState(() {
@@ -813,22 +815,6 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     }
   }
 
-  String _csv() {
-    String q(Object? v) => '"${'${v ?? ''}'.replaceAll('"', '""')}"';
-    return [
-      'id,at,actor,role,action,target',
-      for (final r in _rows)
-        [
-          r['id'],
-          r['at'],
-          r['actorEmail'] ?? r['actorId'] ?? 'system',
-          r['actorRole'],
-          r['action'],
-          r['target'],
-        ].map(q).join(','),
-    ].join('\n');
-  }
-
   @override
   Widget build(BuildContext context) {
     ref.watch(deskExamsProvider); // every track, not only TNPSC
@@ -842,17 +828,23 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
       actions: [
         DeskButton(
           key: const Key('audit-export'),
-          label: 'Copy as CSV',
+          label: 'Export CSV',
           icon: Icons.copy_rounded,
           primary: false,
           onPressed: _rows.isEmpty
               ? null
               : () async {
                   final messenger = ScaffoldMessenger.of(context);
-                  await Clipboard.setData(ClipboardData(text: _csv()));
-                  messenger.showSnackBar(
-                    SnackBar(content: Text('Copied ${_rows.length} rows.')),
-                  );
+                  try {
+                    final out = await ref.read(hmApiProvider).exportAudit(
+                      q: _action.text.trim().isEmpty ? null : _action.text.trim(),
+                      severity: _severity,
+                    );
+                    await Clipboard.setData(ClipboardData(text: '${out['csv']}'));
+                    messenger.showSnackBar(SnackBar(content: Text('Copied ${out['rows']} rows${out['truncated'] == true ? ' (the newest 5,000)' : ''}. The export is in the log.')));
+                  } on Object catch (e) {
+                    messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+                  }
                 },
         ),
       ],
@@ -869,12 +861,28 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                 controller: _action,
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.search_rounded),
-                  hintText: 'Action starts with… (role., review., support.)',
+                  hintText: 'Search action, target or request id',
                   isDense: true,
                 ),
                 onSubmitted: (_) => _load(reset: true),
               ),
             ),
+            for (final sv in [
+              (null, 'All'),
+              ('critical', 'Critical'),
+              ('warning', 'Warning'),
+              ('notice', 'Notice'),
+              ('info', 'Info'),
+            ])
+              ChoiceChip(
+                key: Key('audit-sev-${sv.$1}'),
+                label: Text(sv.$2),
+                selected: _severity == sv.$1,
+                onSelected: (_) {
+                  _severity = sv.$1;
+                  _load(reset: true);
+                },
+              ),
             for (final p in [
               'role.',
               'auth.',
@@ -968,6 +976,18 @@ class _AuditRow extends StatelessWidget {
                     ),
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: DeskChip(
+                    '${r['severity'] ?? 'info'}',
+                    color: switch (r['severity']) {
+                      'critical' => DeskColors.danger,
+                      'warning' => DeskColors.warning,
+                      'notice' => DeskColors.info,
+                      _ => DeskColors.muted,
+                    },
+                  ),
+                ),
                 Flexible(
                   child: Text(
                     '${r['actorEmail'] ?? (r['actorId'] == null ? 'system' : 'user')} · ${r['actorRole']}',
@@ -991,7 +1011,7 @@ class _AuditRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: SelectableText(
-                  'before: ${enc.convert(r['before'])}\nafter: ${enc.convert(r['after'])}',
+                  'device: ${r['userAgent'] ?? 'unknown'} · network ${r['ipHash'] ?? 'unknown'} · request ${r['requestId'] ?? '–'}\nbefore: ${enc.convert(r['before'])}\nafter: ${enc.convert(r['after'])}',
                   style: const TextStyle(
                     color: DeskColors.text,
                     fontFamily: 'monospace',

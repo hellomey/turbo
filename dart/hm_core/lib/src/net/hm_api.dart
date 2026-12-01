@@ -2283,11 +2283,235 @@ class HmApi {
   Future<Map<String, dynamic>> searchAudit({
     String? action,
     String? target,
+    String? actorId,
+    String? entityType,
+    String? severity,
+    String? q,
+    String? from,
+    String? to,
     String? before,
     int limit = 50,
   }) async => _map(
     await _get(
-      '/v1/desk/admin/audit${_query({'action': action, 'target': target, 'before': before, 'limit': limit})}',
+      '/v1/desk/admin/audit${_query({'action': action, 'target': target, 'actorId': actorId, 'entityType': entityType, 'severity': severity, 'q': q, 'from': from, 'to': to, 'before': before, 'limit': limit})}',
+    ),
+  );
+
+  // ---------------------------------------------------------- Desk operations (r22)
+
+  /// `GET /v1/desk/growth/insights` (contract `DeskGrowthInsights`): cards for 7, 30 or 90 days. Each card has `ok`.
+  Future<Map<String, dynamic>> deskGrowthInsights({int days = 30}) async =>
+      _map(await _get('/v1/desk/growth/insights?days=$days'));
+
+  /// `GET /v1/desk/finance/payments` (contract `FinancePaymentPage`), newest first, cursor-paged.
+  Future<Map<String, dynamic>> financePayments({
+    String? status,
+    String? plan,
+    String? from,
+    String? to,
+    String? before,
+    int limit = 25,
+  }) async => _map(
+    await _get(
+      '/v1/desk/finance/payments${_query({'status': status, 'plan': plan, 'from': from, 'to': to, 'before': before, 'limit': limit})}',
+    ),
+  );
+
+  /// `GET /v1/desk/finance/payments/{id}` (contract `FinanceDetail`).
+  Future<Map<String, dynamic>> financePayment(String id) async => _map(
+    await _get('/v1/desk/finance/payments/${Uri.encodeComponent(id)}'),
+  );
+
+  /// `POST /v1/desk/finance/payments/{id}/refund`: asks Razorpay from the server. Omit [amountPaise] for the whole rest.
+  Future<Map<String, dynamic>> refundFinancePayment(
+    String id, {
+    required String reason,
+    required String note,
+    int? amountPaise,
+  }) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/finance/payments/${Uri.encodeComponent(id)}/refund',
+      {'reason': reason, 'note': note, 'amountPaise': ?amountPaise},
+    ),
+  );
+
+  /// `GET /v1/desk/finance/summary` (contract `FinanceSummary`).
+  Future<Map<String, dynamic>> financeSummary({String? from, String? to}) async =>
+      _map(
+        await _get('/v1/desk/finance/summary${_query({'from': from, 'to': to})}'),
+      );
+
+  /// `GET /v1/desk/finance/attention` (contract `FinanceAttention`).
+  Future<Map<String, dynamic>> financeAttention() async =>
+      _map(await _get('/v1/desk/finance/attention'));
+
+  /// `GET /v1/desk/finance/reconciliation` (contract `FinanceReconciliation`).
+  Future<Map<String, dynamic>> financeReconciliation({
+    String? from,
+    String? to,
+  }) async => _map(
+    await _get(
+      '/v1/desk/finance/reconciliation${_query({'from': from, 'to': to})}',
+    ),
+  );
+
+  /// `GET /v1/desk/finance/export` (contract `FinanceExport`): `filename`, `rows`, `csv`.
+  Future<Map<String, dynamic>> exportFinancePayments({
+    String? from,
+    String? to,
+  }) async => _map(
+    await _get('/v1/desk/finance/export${_query({'from': from, 'to': to})}'),
+  );
+
+  /// `POST /v1/desk/institutions/onboard` (contract `OnboardInstitutionBody`), ADMIN only.
+  Future<Map<String, dynamic>> onboardDeskInstitution(
+    Map<String, dynamic> body,
+  ) async => _map(await _write('POST', '/v1/desk/institutions/onboard', body));
+
+  /// `GET /v1/desk/institutions/{id}/onboarding` (contract `InstitutionOnboarding`).
+  Future<Map<String, dynamic>> deskInstitutionOnboarding(String id) async =>
+      _map(
+        await _get(
+          '/v1/desk/institutions/${Uri.encodeComponent(id)}/onboarding',
+        ),
+      );
+
+  /// `POST /v1/desk/institutions/{id}/invites`: invite an administrator or a mentor by email.
+  Future<Map<String, dynamic>> inviteDeskInstitutionPerson(
+    String id, {
+    required String email,
+    required String role,
+    String? contactName,
+  }) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/invites',
+      {'email': email, 'role': role, 'contactName': contactName},
+    ),
+  );
+
+  /// `POST /v1/desk/institutions/{id}/invites/{inviteId}/resend`: a fresh link; the old one stops working.
+  Future<Map<String, dynamic>> resendDeskInstitutionInvite(
+    String id,
+    String inviteId,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/invites/${Uri.encodeComponent(inviteId)}/resend',
+      const {},
+    ),
+  );
+
+  /// `POST /v1/desk/institutions/{id}/invites/{inviteId}/revoke`.
+  Future<Map<String, dynamic>> revokeDeskInstitutionInvite(
+    String id,
+    String inviteId,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/institutions/${Uri.encodeComponent(id)}/invites/${Uri.encodeComponent(inviteId)}/revoke',
+      const {},
+    ),
+  );
+
+  /// `POST /v1/institution-invites/preview` (public): the token travels in the body, never the URL.
+  Future<Map<String, dynamic>> previewInstitutionInvite(String token) async =>
+      _map(
+        await _write('POST', '/v1/institution-invites/preview', {
+          'token': token,
+        }),
+      );
+
+  /// `POST /v1/institution-invites/accept`: the signed-in invitee accepts. Works once.
+  Future<Map<String, dynamic>> acceptInstitutionInvite(String token) async =>
+      _map(
+        await _write('POST', '/v1/institution-invites/accept', {
+          'token': token,
+        }),
+      );
+
+  /// `GET /v1/desk/admin/role-permissions` (contract `RoleMatrix`). ADMIN only.
+  Future<Map<String, dynamic>> roleMatrix() async =>
+      _map(await _get('/v1/desk/admin/role-permissions'));
+
+  /// `POST /v1/desk/admin/role-permissions`: replaces what one role may do. Audited with before and after.
+  Future<Map<String, dynamic>> setRolePermissions(
+    String role,
+    List<String> permissions,
+  ) async => _map(
+    await _write('POST', '/v1/desk/admin/role-permissions', {
+      'role': role,
+      'permissions': permissions,
+    }),
+  );
+
+  /// `POST /v1/desk/admin/staff/status`: switch a staff member off or on. Never yourself, never the last Admin.
+  Future<bool> setStaffEnabled(
+    String userId,
+    bool enabled, {
+    String? reason,
+  }) async =>
+      _map(
+        await _write('POST', '/v1/desk/admin/staff/status', {
+          'userId': userId,
+          'enabled': enabled,
+          'reason': reason,
+        }),
+      )['changed'] ==
+      true;
+
+  /// `GET /v1/desk/admin/audit/export` (contract `AuditExport`): `filename`, `rows`, `truncated`, `csv`.
+  Future<Map<String, dynamic>> exportAudit({
+    String? action,
+    String? actorId,
+    String? entityType,
+    String? severity,
+    String? q,
+    String? from,
+    String? to,
+  }) async => _map(
+    await _get(
+      '/v1/desk/admin/audit/export${_query({'action': action, 'actorId': actorId, 'entityType': entityType, 'severity': severity, 'q': q, 'from': from, 'to': to})}',
+    ),
+  );
+
+  /// `GET /v1/desk/challenges` (contract `SeasonChallengeList`): seasonal challenges with live counts.
+  Future<Map<String, dynamic>> deskChallenges() async =>
+      _map(await _get('/v1/desk/challenges'));
+
+  /// `POST /v1/desk/challenges` (contract `ChallengeBody`).
+  Future<Map<String, dynamic>> createDeskChallenge(
+    Map<String, dynamic> body,
+  ) async => _map(await _write('POST', '/v1/desk/challenges', body));
+
+  /// `POST /v1/desk/challenges/{id}` (contract `ChallengePatchBody`).
+  Future<Map<String, dynamic>> updateDeskChallenge(
+    String id,
+    Map<String, dynamic> body,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/challenges/${Uri.encodeComponent(id)}',
+      body,
+    ),
+  );
+
+  /// `POST /v1/desk/challenges/{id}/publish`: needs enough active questions in its set.
+  Future<Map<String, dynamic>> publishDeskChallenge(String id) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/challenges/${Uri.encodeComponent(id)}/publish',
+      const {},
+    ),
+  );
+
+  /// `POST /v1/desk/challenges/{id}/archive`.
+  Future<Map<String, dynamic>> archiveDeskChallenge(String id) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/challenges/${Uri.encodeComponent(id)}/archive',
+      const {},
     ),
   );
 

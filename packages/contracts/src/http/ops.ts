@@ -101,6 +101,10 @@ export const AuditQuery = z.object({
   action: z.string().max(64).optional(),
   actorId: z.uuid().optional(),
   target: z.string().max(100).optional(),
+  entityType: z.string().max(40).optional(),
+  severity: z.enum(["info", "notice", "warning", "critical"]).optional(),
+  /** Free text over the action, the target and the request id. */
+  q: z.string().max(80).optional(),
   from: z.iso.datetime().optional(),
   to: z.iso.datetime().optional(),
   before: z.string().regex(/^[0-9]{1,19}$/).optional(),
@@ -118,6 +122,14 @@ export const AuditEntryView = z
     target: z.string().nullable(),
     before: z.unknown().nullable(),
     after: z.unknown().nullable(),
+    severity: z.string(),
+    entityType: z.string().nullable(),
+    entityId: z.string().nullable(),
+    /** Coarse hash of the caller network, never the address. */
+    ipHash: z.string().nullable(),
+    /** Browser and system summary, e.g. Chrome 131 on Windows. */
+    userAgent: z.string().nullable(),
+    requestId: z.string().nullable(),
   })
   .openapi("AuditEntryView");
 

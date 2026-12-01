@@ -142,3 +142,22 @@ model DocumentCounter {
   series String @id
   last   Int    @default(0)
 }
+
+/// A refund staff asked Razorpay for. The webhook still marks the purchase refunded; this row is the staff-side record.
+model Refund {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  purchaseId       String   @db.Uuid
+  razorpayRefundId String?
+  amountPaise      Int
+  /// duplicate_charge | not_delivered | legal | other
+  reason           String
+  note             String
+  /// requested | processed | failed
+  status           String   @default("requested")
+  error            String?
+  requestedBy      String   @db.Uuid
+  createdAt        DateTime @default(now())
+
+  @@index([purchaseId])
+  @@index([status, createdAt])
+}

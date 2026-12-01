@@ -28,10 +28,10 @@ class StallScreen extends ConsumerWidget {
         ? '–'
         : '${(n(s, 'challengesPassed') * 100 / n(s, 'challengesSubmitted')).round()}%';
     return DeskPage(
-      title: 'Stall A130 · CODISSIA',
+      title: 'Challenge activity',
       subtitle:
-          'Products of PSG Products expo, Hall A · Dec 9–13. A code is issued only for a pass '
-          'without leaving the app. One code per person, one sticker per code.',
+          'The live challenge: how many started, finished and passed, and its redeem codes. A code is issued only for a clean pass '
+          'under that challenge\x27s own rules. One code per person per challenge.',
       pic: HmPic.expoStall,
       onRefresh: () async => ref.invalidate(stallStatsProvider),
       actions: [

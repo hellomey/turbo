@@ -8,7 +8,7 @@ type MailEnv = Pick<
   | "BREVO_API_KEY" | "RESEND_API_KEY" | "EMAIL_FROM" | "EMAIL_FROM_NAME"
 >;
 type Provider = "smtp" | "brevo" | "resend";
-type Message = { to: string; subject: string; text: string };
+type Message = { to: string; subject: string; text: string; html?: string };
 
 /** Never put the address or the code in an error: only which provider failed and why in general terms. */
 async function viaSmtp(env: MailEnv, m: Message): Promise<void> {
@@ -23,7 +23,7 @@ async function viaSmtp(env: MailEnv, m: Message): Promise<void> {
     socketTimeout: 8000,
   });
   try {
-    await transport.sendMail({ from: `${env.EMAIL_FROM_NAME} <${env.EMAIL_FROM}>`, to: m.to, subject: m.subject, text: m.text });
+    await transport.sendMail({ from: `${env.EMAIL_FROM_NAME} <${env.EMAIL_FROM}>`, to: m.to, subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}) });
   } finally {
     transport.close();
   }
@@ -34,7 +34,7 @@ async function viaBrevo(env: MailEnv, m: Message, fetchImpl: typeof fetch): Prom
   const res = await fetchImpl("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { email: env.EMAIL_FROM, name: env.EMAIL_FROM_NAME }, to: [{ email: m.to }], subject: m.subject, textContent: m.text }),
+    body: JSON.stringify({ sender: { email: env.EMAIL_FROM, name: env.EMAIL_FROM_NAME }, to: [{ email: m.to }], subject: m.subject, textContent: m.text, ...(m.html ? { htmlContent: m.html } : {}) }),
   });
   if (!res.ok) throw new Error(`mailer: brevo responded ${res.status}`);
 }
@@ -44,7 +44,7 @@ async function viaResend(env: MailEnv, m: Message, fetchImpl: typeof fetch): Pro
   const res = await fetchImpl("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: `${env.EMAIL_FROM_NAME} <${env.EMAIL_FROM}>`, to: [m.to], subject: m.subject, text: m.text }),
+    body: JSON.stringify({ from: `${env.EMAIL_FROM_NAME} <${env.EMAIL_FROM}>`, to: [m.to], subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}) }),
   });
   if (!res.ok) throw new Error(`mailer: resend responded ${res.status}`);
 }
@@ -63,7 +63,7 @@ export function httpOtpMailer(env: MailEnv, fetchImpl?: typeof fetch): OtpMailer
   };
 }
 
-/** Any plain-text message (guardian approval emails) through the same primary and fallback providers. */
+/** Any message (guardian approval emails, institution invitations) with an optional HTML part, through the same primary and fallback providers. */
 export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch): { send(m: Message): Promise<void> } {
   const order: Provider[] = [env.EMAIL_PROVIDER, ...(env.EMAIL_FALLBACK_PROVIDER === "none" || env.EMAIL_FALLBACK_PROVIDER === env.EMAIL_PROVIDER ? [] : [env.EMAIL_FALLBACK_PROVIDER])];
   return {

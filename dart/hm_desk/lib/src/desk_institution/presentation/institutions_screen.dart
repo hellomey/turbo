@@ -308,6 +308,8 @@ class _DetailView extends ConsumerWidget {
                 isAdmin: isAdmin,
                 onChanged: refresh,
               ),
+              const SizedBox(height: 20),
+              _InvitesCard(id: id, isAdmin: isAdmin),
               if (isAdmin) ...[
                 const SizedBox(height: 20),
                 _AdminsCard(
@@ -916,11 +918,17 @@ class _NewInstitution extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => _Form(
     title: 'New institution',
+    hint:
+        'The contact is emailed a set-up link as the institution administrator. The link works once and expires in 7 days.',
     fields: const [
       ('name', 'Name'),
-      ('contactName', 'Contact person'),
-      ('contactEmail', 'Contact email'),
+      ('contactName', 'Administrator contact'),
+      ('contactEmail', 'Administrator email'),
       ('contactPhone', 'Contact phone (optional)'),
+      ('seats', 'Seats (optional)'),
+      ('seatsEnd', 'Plan ends, YYYY-MM-DD (needed with seats)'),
+      ('invoiceRef', 'Invoice reference (needed with seats)'),
+      ('mentorEmail', 'Teacher or mentor email (optional)'),
     ],
     type: (set, value, change) => DropdownButtonFormField<String>(
       key: const Key('form-type'),
@@ -939,13 +947,36 @@ class _NewInstitution extends ConsumerWidget {
           'Choose school, college or coaching.',
         );
       }
-      await ref.read(hmApiProvider).createDeskInstitution({
+      final seats = int.tryParse(v['seats'] ?? '');
+      DateTime? end;
+      if (seats != null) {
+        end = DateTime.tryParse(v['seatsEnd'] ?? '');
+        if (end == null || (v['invoiceRef'] ?? '').length < 2) {
+          throw const HmApiException(
+            'VALIDATION_FAILED',
+            'For seats, add an end date like 2027-11-30 and an invoice reference.',
+          );
+        }
+      }
+      final today = DateTime.now().toUtc();
+      await ref.read(hmApiProvider).onboardDeskInstitution({
         'name': v['name'],
         'type': v['type'],
         'contactName': v['contactName'],
         'contactEmail': v['contactEmail'],
         if ((v['contactPhone'] ?? '').isNotEmpty)
           'contactPhone': v['contactPhone'],
+        if (seats != null && end != null)
+          'seatPlan': {
+            'seats': seats,
+            'startsAt': DateTime.utc(today.year, today.month, today.day).toIso8601String(),
+            'endsAt': end.toUtc().toIso8601String(),
+            'invoiceRef': v['invoiceRef'],
+          },
+        if ((v['mentorEmail'] ?? '').isNotEmpty)
+          'mentors': [
+            {'email': v['mentorEmail']},
+          ],
       });
     },
   );
@@ -1026,4 +1057,113 @@ class _AddAdmin extends ConsumerWidget {
         .read(hmApiProvider)
         .addDeskInstitutionAdmin(institutionId, '${v['email']}'),
   );
+}
+
+// ---------------------------------------------------------------- onboarding invitations (r22)
+
+final _onboardingProvider = FutureProvider.autoDispose
+    .family<Map<String, dynamic>, String>(
+      (ref, id) => ref.watch(hmApiProvider).deskInstitutionOnboarding(id),
+    );
+
+class _InvitesCard extends ConsumerWidget {
+  const _InvitesCard({required this.id, required this.isAdmin});
+  final String id;
+  final bool isAdmin;
+
+  static const _status = {
+    'not_invited': 'Nobody invited yet',
+    'invited': 'Invited',
+    'accepted': 'Accepted',
+    'active': 'Active',
+  };
+
+  Future<void> _act(BuildContext context, WidgetRef ref, Future<Map<String, dynamic>> Function() run, String done) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final r = await run();
+      ref.invalidate(_onboardingProvider(id));
+      messenger.showSnackBar(SnackBar(content: Text(r['delivered'] == false ? 'Saved, but the email could not be sent. Try Resend.' : done)));
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(_msg(e))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(_onboardingProvider(id));
+    final api = ref.read(hmApiProvider);
+    return DeskCard(
+      key: const Key('inst-invites'),
+      title: 'Onboarding',
+      subtitle: 'Invitations are emailed with a single-use link that expires in 7 days.',
+      trailing: data.hasValue
+          ? DeskChip(_status['${data.value!['status']}'] ?? '${data.value!['status']}')
+          : null,
+      child: data.when(
+        loading: () => const DeskLoading(),
+        error: (e, _) => DeskState.error(message: _msg(e), onAction: () => ref.invalidate(_onboardingProvider(id))),
+        data: (d) {
+          final invites = [for (final i in (d['invites'] as List? ?? const [])) if (i is Map) i.cast<String, dynamic>()];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (invites.isEmpty) const Text('No invitations yet.', style: TextStyle(color: DeskColors.muted)),
+              for (final i in invites)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('${i['email']}'),
+                  subtitle: Text('${i['role'] == 'MENTOR' ? 'Mentor' : 'Administrator'} · ${i['status']} · sent ${i['sendCount']}× · expires ${_day('${i['expiresAt']}')}'),
+                  trailing: Wrap(
+                    children: [
+                      if (i['status'] == 'invited' || i['status'] == 'expired')
+                        TextButton(
+                          key: Key('invite-${i['id']}-resend'),
+                          onPressed: () => _act(context, ref, () => api.resendDeskInstitutionInvite(id, '${i['id']}'), 'Sent again with a fresh link.'),
+                          child: const Text('Resend'),
+                        ),
+                      if (i['status'] == 'invited' || i['status'] == 'expired')
+                        TextButton(
+                          key: Key('invite-${i['id']}-revoke'),
+                          onPressed: () => _act(context, ref, () => api.revokeDeskInstitutionInvite(id, '${i['id']}'), 'Invitation cancelled.'),
+                          child: const Text('Revoke'),
+                        ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 8),
+              DeskButton(
+                key: const Key('invite-new'),
+                label: 'Invite someone',
+                icon: Icons.mail_outline_rounded,
+                primary: false,
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => _Form(
+                    title: 'Invite someone',
+                    fields: const [('email', 'Email'), ('name', 'Name (optional)')],
+                    type: (set, value, change) => DropdownButtonFormField<String>(
+                      initialValue: value,
+                      decoration: const InputDecoration(labelText: 'Role'),
+                      items: [
+                        if (isAdmin) const DropdownMenuItem(value: 'INSTITUTION_ADMIN', child: Text('Administrator')),
+                        const DropdownMenuItem(value: 'MENTOR', child: Text('Teacher or mentor')),
+                      ],
+                      onChanged: (v) => set(() => change(v)),
+                    ),
+                    submit: (v) async {
+                      if (v['type'] == null) {
+                        throw const HmApiException('VALIDATION_FAILED', 'Choose a role.');
+                      }
+                      await api.inviteDeskInstitutionPerson(id, email: '${v['email']}', role: '${v['type']}', contactName: (v['name'] ?? '').isEmpty ? null : v['name']);
+                    },
+                  ),
+                ).then((_) => ref.invalidate(_onboardingProvider(id))),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }

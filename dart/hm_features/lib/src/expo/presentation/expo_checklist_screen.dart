@@ -166,7 +166,7 @@ class _ChecklistView extends ConsumerWidget {
                 ? 'Shows here once both steps are done.'
                 : list.redeemed
                 ? 'Used. You already collected your sticker.'
-                : 'Show this at stall A130',
+                : 'Show this to the staff',
             done: code != null,
             current: code != null && !list.redeemed,
             locked: code == null,
@@ -327,7 +327,7 @@ class _CodeBlock extends StatelessWidget {
         ),
         if (!list.redeemed) ...[
           Text(
-            'Hall A, CODISSIA. One code per person; staff check it once.',
+            'One code per person; staff check it once.',
             textAlign: TextAlign.center,
             style: text.bodyMedium?.copyWith(color: p.textMuted),
           ),

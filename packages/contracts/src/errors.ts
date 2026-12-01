@@ -174,6 +174,20 @@ export const ERROR_CODES = {
   AI_DRAFTS_OFF: "AI lesson drafts are switched off. Write the lesson in Studio instead.",
   // r21 bolt D: questions read from official papers.
   PAPER_QUESTION_DECIDED: "This question was already approved or rejected.",
+  // r22 Desk operations.
+  SELF_LOCKOUT: "You cannot remove or switch off your own Admin access. Ask another Admin.",
+  PERMISSION_INVALID: "That permission set is not allowed.",
+  PAYMENT_NOT_FOUND: "We couldn't find that payment.",
+  REFUND_NOT_ALLOWED: "This payment cannot be refunded that way.",
+  REFUND_FAILED: "Razorpay did not accept the refund. Nothing was changed. Please try again or use the Razorpay dashboard.",
+  INVITE_INVALID: "This set-up link is not valid. Ask HeyMey to send a new one.",
+  INVITE_EXPIRED: "This set-up link has expired. Ask HeyMey to send a new one.",
+  INVITE_EMAIL_MISMATCH: "Sign in with the email address this invitation was sent to.",
+  INVITE_ALREADY_USED: "This invitation was already used.",
+  CHALLENGE_NOT_FOUND: "We couldn't find that challenge.",
+  CHALLENGE_NOT_READY: "Add enough active questions before publishing this challenge.",
+  CHALLENGE_PREFIX_TAKEN: "Another challenge already uses that code prefix.",
+  CHALLENGE_LOCKED: "This challenge is archived and cannot be changed.",
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

@@ -33,7 +33,17 @@ void main() {
 }
 
 final deskRouter = GoRouter(
-  routes: [GoRoute(path: '/', builder: (_, _) => const DeskSignInFlow())],
+  routes: [
+    GoRoute(path: '/', builder: (_, _) => const DeskSignInFlow()),
+    // Emailed set-up link: /invite#<token>. The token stays in the fragment, out of server logs.
+    GoRoute(
+      path: '/invite',
+      builder: (context, _) => InviteAcceptScreen(
+        token: Uri.base.fragment,
+        onDone: () => context.go('/'),
+      ),
+    ),
+  ],
 );
 
 class HeyMeyDesk extends ConsumerWidget {

@@ -9,6 +9,7 @@ All URIs are relative to *https://api.heymey.app*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**acceptInstitutionInvite**](InstitutionsApi.md#acceptinstitutioninvite) | **POST** /v1/institution-invites/accept | The signed-in invitee accepts. The signed-in email must be the invited one. Works once.
 [**addDeskInstitutionAdmin**](InstitutionsApi.md#adddeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins | Role ADMIN. Make a person an admin of this institution only. Audited.
 [**cancelDeskSeatPlan**](InstitutionsApi.md#canceldeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel | Role ADMIN. Cancel a seat plan: its seats are removed and their Pro from the seat is revoked. Audited.
 [**checkoutSeatPlan**](InstitutionsApi.md#checkoutseatplan) | **POST** /v1/institutes/{institutionId}/seat-plans/checkout | INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.
@@ -18,17 +19,72 @@ Method | HTTP request | Description
 [**exportDeskBatchProgress**](InstitutionsApi.md#exportdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/export | The same progress as plain-text CSV: consenting learners only, display names only. Audited.
 [**getDeskBatchProgress**](InstitutionsApi.md#getdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/progress | This week's batch totals and one row per learner who agreed to share. Display names only. Audited.
 [**getDeskInstitution**](InstitutionsApi.md#getdeskinstitution) | **GET** /v1/desk/institutions/{institutionId} | Batches, seat plans, seat usage and admins. ADMIN, or an INSTITUTION_ADMIN of this institution.
+[**getDeskInstitutionOnboarding**](InstitutionsApi.md#getdeskinstitutiononboarding) | **GET** /v1/desk/institutions/{institutionId}/onboarding | Onboarding status (invited, accepted, active) and the invitations of one institution.
 [**getMyInstitute**](InstitutionsApi.md#getmyinstitute) | **GET** /v1/me/institute | My institute batch and what it can see, or null when I am not in one.
+[**inviteDeskInstitutionPerson**](InstitutionsApi.md#invitedeskinstitutionperson) | **POST** /v1/desk/institutions/{institutionId}/invites | Invite an administrator (ADMIN only) or a mentor by email. Audited.
 [**joinInstitute**](InstitutionsApi.md#joininstitute) | **POST** /v1/institutes/join | Join a batch with an institute code. Needs consent = true and the current notice version. Sharing starts only now.
 [**leaveInstitute**](InstitutionsApi.md#leaveinstitute) | **POST** /v1/me/institute/leave | Leave my institute batch. Sharing stops at once and the institute seat's Pro ends.
 [**listDeskInstitutions**](InstitutionsApi.md#listdeskinstitutions) | **GET** /v1/desk/institutions | ADMIN: every institution. INSTITUTION_ADMIN: only the institutions they administer.
+[**onboardDeskInstitution**](InstitutionsApi.md#onboarddeskinstitution) | **POST** /v1/desk/institutions/onboard | Role ADMIN. Create an institution with its administrator contact, optional first seat plan and mentors, and email each invitation with a single-use, expiring set-up link. Audited.
 [**previewInstituteCode**](InstitutionsApi.md#previewinstitutecode) | **POST** /v1/institutes/preview | Look up an institute code: which institute and batch it is for, and exactly what would be shared. Nothing is joined.
+[**previewInstitutionInvite**](InstitutionsApi.md#previewinstitutioninvite) | **POST** /v1/institution-invites/preview | What the set-up page shows before sign-in: the institution, the role and a masked email. The token is in the body, never the URL.
 [**removeDeskInstitutionAdmin**](InstitutionsApi.md#removedeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins/{userId}/remove | Role ADMIN. Take away a person's admin access to this institution. Audited.
 [**removeDeskSeat**](InstitutionsApi.md#removedeskseat) | **POST** /v1/desk/institutions/{institutionId}/seats/{seatId}/remove | Remove a learner's seat. ADMIN, or an INSTITUTION_ADMIN of this institution. Sharing stops and the seat's Pro is revoked. Audited.
+[**resendDeskInstitutionInvite**](InstitutionsApi.md#resenddeskinstitutioninvite) | **POST** /v1/desk/institutions/{institutionId}/invites/{inviteId}/resend | Send the invitation again with a fresh link. The earlier link stops working. Audited.
+[**revokeDeskInstitutionInvite**](InstitutionsApi.md#revokedeskinstitutioninvite) | **POST** /v1/desk/institutions/{institutionId}/invites/{inviteId}/revoke | Cancel an invitation; its link stops working. Audited.
 [**rotateDeskBatchInvite**](InstitutionsApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
 [**updateDeskBatch**](InstitutionsApi.md#updatedeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId} | Rename, change the exam date, or archive a batch. Archiving revokes its invite code. Audited.
 [**updateDeskInstitution**](InstitutionsApi.md#updatedeskinstitution) | **POST** /v1/desk/institutions/{institutionId} | Role ADMIN. Edit contact details or suspend or reactivate. Suspending ends no seat; it stops new joins. Audited.
 
+
+# **acceptInstitutionInvite**
+> InviteAccepted acceptInstitutionInvite(idempotencyKey, invitePreviewBody)
+
+The signed-in invitee accepts. The signed-in email must be the invited one. Works once.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = InstitutionsApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final invitePreviewBody = InvitePreviewBody(); // InvitePreviewBody | 
+
+try {
+    final result = api_instance.acceptInstitutionInvite(idempotencyKey, invitePreviewBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling InstitutionsApi->acceptInstitutionInvite: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **invitePreviewBody** | [**InvitePreviewBody**](InvitePreviewBody.md)|  | [optional] 
+
+### Return type
+
+[**InviteAccepted**](InviteAccepted.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **addDeskInstitutionAdmin**
 > InstitutionOk addDeskInstitutionAdmin(institutionId, idempotencyKey, addInstitutionAdminBody)
@@ -479,6 +535,53 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **getDeskInstitutionOnboarding**
+> InstitutionOnboarding getDeskInstitutionOnboarding(institutionId)
+
+Onboarding status (invited, accepted, active) and the invitations of one institution.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = InstitutionsApi();
+final institutionId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.getDeskInstitutionOnboarding(institutionId);
+    print(result);
+} catch (e) {
+    print('Exception when calling InstitutionsApi->getDeskInstitutionOnboarding: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **institutionId** | **String**|  | 
+
+### Return type
+
+[**InstitutionOnboarding**](InstitutionOnboarding.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **getMyInstitute**
 > MyInstituteResponse getMyInstitute()
 
@@ -518,6 +621,57 @@ This endpoint does not need any parameter.
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **inviteDeskInstitutionPerson**
+> InstitutionInviteSent inviteDeskInstitutionPerson(institutionId, idempotencyKey, institutionInviteBody)
+
+Invite an administrator (ADMIN only) or a mentor by email. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = InstitutionsApi();
+final institutionId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final institutionInviteBody = InstitutionInviteBody(); // InstitutionInviteBody | 
+
+try {
+    final result = api_instance.inviteDeskInstitutionPerson(institutionId, idempotencyKey, institutionInviteBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling InstitutionsApi->inviteDeskInstitutionPerson: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **institutionId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **institutionInviteBody** | [**InstitutionInviteBody**](InstitutionInviteBody.md)|  | [optional] 
+
+### Return type
+
+[**InstitutionInviteSent**](InstitutionInviteSent.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -661,6 +815,55 @@ This endpoint does not need any parameter.
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **onboardDeskInstitution**
+> OnboardInstitutionResult onboardDeskInstitution(idempotencyKey, onboardInstitutionBody)
+
+Role ADMIN. Create an institution with its administrator contact, optional first seat plan and mentors, and email each invitation with a single-use, expiring set-up link. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = InstitutionsApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final onboardInstitutionBody = OnboardInstitutionBody(); // OnboardInstitutionBody | 
+
+try {
+    final result = api_instance.onboardDeskInstitution(idempotencyKey, onboardInstitutionBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling InstitutionsApi->onboardDeskInstitution: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **onboardInstitutionBody** | [**OnboardInstitutionBody**](OnboardInstitutionBody.md)|  | [optional] 
+
+### Return type
+
+[**OnboardInstitutionResult**](OnboardInstitutionResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **previewInstituteCode**
 > InstitutePreview previewInstituteCode(instituteCodeBody)
 
@@ -700,6 +903,47 @@ Name | Type | Description  | Notes
 ### Authorization
 
 [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **previewInstitutionInvite**
+> InvitePreview previewInstitutionInvite(invitePreviewBody)
+
+What the set-up page shows before sign-in: the institution, the role and a masked email. The token is in the body, never the URL.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+
+final api_instance = InstitutionsApi();
+final invitePreviewBody = InvitePreviewBody(); // InvitePreviewBody | 
+
+try {
+    final result = api_instance.previewInstitutionInvite(invitePreviewBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling InstitutionsApi->previewInstitutionInvite: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **invitePreviewBody** | [**InvitePreviewBody**](InvitePreviewBody.md)|  | [optional] 
+
+### Return type
+
+[**InvitePreview**](InvitePreview.md)
+
+### Authorization
+
+No authorization required
 
 ### HTTP request headers
 
@@ -798,6 +1042,108 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**InstitutionOk**](InstitutionOk.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **resendDeskInstitutionInvite**
+> InstitutionInviteSent resendDeskInstitutionInvite(institutionId, inviteId, idempotencyKey)
+
+Send the invitation again with a fresh link. The earlier link stops working. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = InstitutionsApi();
+final institutionId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final inviteId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.resendDeskInstitutionInvite(institutionId, inviteId, idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling InstitutionsApi->resendDeskInstitutionInvite: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **institutionId** | **String**|  | 
+ **inviteId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**InstitutionInviteSent**](InstitutionInviteSent.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **revokeDeskInstitutionInvite**
+> InstitutionInviteRevoked revokeDeskInstitutionInvite(institutionId, inviteId, idempotencyKey)
+
+Cancel an invitation; its link stops working. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = InstitutionsApi();
+final institutionId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final inviteId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.revokeDeskInstitutionInvite(institutionId, inviteId, idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling InstitutionsApi->revokeDeskInstitutionInvite: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **institutionId** | **String**|  | 
+ **inviteId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**InstitutionInviteRevoked**](InstitutionInviteRevoked.md)
 
 ### Authorization
 

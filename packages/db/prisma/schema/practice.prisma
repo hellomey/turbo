@@ -95,17 +95,24 @@ model ExpoChallenge {
   leftApp        Int?
   /// Screenshots or recordings the phone reported during the attempt (release 2.1). Any withholds the sticker.
   screenCaptures Int?
+  /// The seasonal challenge this attempt belongs to (liveops.Challenge).
+  challengeId    String?   @db.Uuid
 
   @@index([userId, createdAt])
+  @@index([challengeId])
 }
 
 /// One sticker code per user (BOLT-0112), earned by finishing the stall checklist: a clean challenge pass, then a feed post (D-2026-11-30-10).
 /// Staff redeem it on Desk for one physical sticker.
 model StickerCode {
-  userId     String    @id @db.Uuid
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @db.Uuid
+  challengeId String?  @db.Uuid
   code       String    @unique
   reason     String // expo_challenge | first_lamp
   createdAt  DateTime
   redeemedAt DateTime?
   redeemedBy String?   @db.Uuid
+
+  @@unique([userId, challengeId])
 }

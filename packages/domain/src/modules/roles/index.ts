@@ -17,6 +17,13 @@ import {
   type RoleRepository,
 } from "./application/roles-service.js";
 import { PrismaRoleRepository } from "./infrastructure/prisma-role-repository.js";
+import { PrismaStaffAccess } from "./infrastructure/prisma-staff-access.js";
+import { hasPermission, type PermissionKey } from "./domain/permissions.js";
+import * as access from "./application/staff-access.js";
+
+export { PERMISSIONS, MATRIX_ROLES, permissionProblem, hasPermission, assertAdminSurvives } from "./domain/permissions.js";
+export type { PermissionKey } from "./domain/permissions.js";
+export type { StaffAccessRepository } from "./application/staff-access.js";
 
 export const RolesModule = { name: "roles" } as const;
 
@@ -33,18 +40,37 @@ export interface RolesApi {
   listStaff(): ReturnType<typeof listStaff>;
   grantByEmail(actor: Actor, email: string, role: Role): Promise<boolean>;
   revoke(actor: Actor, userId: string, role: Role): Promise<boolean>;
+  /** Role definitions: the catalogue and what each role may do. */
+  matrix(): ReturnType<typeof access.roleMatrix>;
+  setPermissions(actor: Actor, role: Role, keys: readonly string[]): ReturnType<typeof access.setRolePermissions>;
+  setStaffEnabled(actor: Actor, userId: string, enabled: boolean, reason: string | null): ReturnType<typeof access.setStaffEnabled>;
+  /** Which of these staff are switched off. */
+  disabledAmong(userIds: readonly string[]): ReturnType<access.StaffAccessRepository["disabledAmong"]>;
+  /** Server-side permission check from the editable matrix. */
+  can(roles: readonly Role[], key: PermissionKey): Promise<boolean>;
 }
 
 export function createRolesModule(
-  deps: ({ prisma: PrismaClient } | { repository: RoleRepository }) & { audit: AuditApi; now?: () => Date },
+  deps: ({ prisma: PrismaClient } | { repository: RoleRepository }) & { audit: AuditApi; now?: () => Date; access?: access.StaffAccessRepository },
 ): RolesApi {
   const repo = "repository" in deps ? deps.repository : new PrismaRoleRepository(deps.prisma);
+  const acc = deps.access ?? ("prisma" in deps ? new PrismaStaffAccess(deps.prisma) : undefined);
+  const need = (): access.StaffAccessRepository => {
+    if (!acc) throw new Error("roles: staff access repository not configured");
+    return acc;
+  };
+  const now = deps.now ?? (() => new Date());
   return {
     rolesOf: (userId) => rolesOf(repo, userId),
     grant: (input) => grantRole(repo, deps.audit, input),
     canUseDesk: (userId) => userCanUseDesk(repo, userId),
     listStaff: () => listStaff(repo),
     grantByEmail: (actor, email, role) => grantStaffRole(repo, deps.audit, actor, email, role),
-    revoke: (actor, userId, role) => revokeStaffRole(repo, deps.audit, actor, userId, role, (deps.now ?? (() => new Date()))()),
+    revoke: (actor, userId, role) => revokeStaffRole(repo, deps.audit, actor, userId, role, now()),
+    matrix: () => access.roleMatrix(need()),
+    setPermissions: (actor, role, keys) => access.setRolePermissions(need(), deps.audit, actor, role, keys, now()),
+    setStaffEnabled: (actor, userId, enabled, reason) => access.setStaffEnabled(need(), deps.audit, actor, userId, enabled, reason, now()),
+    disabledAmong: (ids) => need().disabledAmong(ids),
+    can: async (roles, key) => hasPermission(await need().matrix(), roles, key),
   };
 }

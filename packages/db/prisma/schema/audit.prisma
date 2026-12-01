@@ -11,7 +11,17 @@ model AuditLog {
   after     Json?
   ip        String?
   requestId String?
+  /// Salted, truncated hash of the caller network address: enough to spot a pattern, never the address itself.
+  ipHash     String?
+  /// Browser and device summary only, for example Chrome 131 on Windows.
+  userAgent  String?
+  /// info | notice | warning | critical
+  severity   String  @default("info")
+  entityType String?
+  entityId   String?
 
+  @@index([entityType, entityId])
+  @@index([severity, at])
   @@index([actorId, at])
   @@index([action, at])
 }

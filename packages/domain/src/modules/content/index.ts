@@ -258,6 +258,8 @@ export type { ExpoBankStore, ExpoQuestionDto, ExpoQuestionInputDto, ExpoQuestion
 
 export interface ExpoBankApi {
   list(setName?: string): Promise<expoBank.ExpoQuestionListDto>;
+  /** Active question counts per set, without loading the questions. */
+  sets(): Promise<{ setName: string; active: number }[]>;
   save(input: expoBank.ExpoQuestionInputDto, reviewerId: string, at: Date): Promise<expoBank.ExpoQuestionDto>;
 }
 
@@ -265,6 +267,7 @@ export function createExpoBank(deps: { prisma: PrismaClient } | { store: expoBan
   const store = "store" in deps ? deps.store : new PrismaExpoBank(deps.prisma);
   return {
     list: (setName) => expoBank.listExpoBank(store, setName),
+    sets: () => store.setCounts(),
     save: (input, reviewerId, at) => expoBank.saveExpoQuestion(store, input, reviewerId, at),
   };
 }
