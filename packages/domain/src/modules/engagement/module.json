@@ -13,7 +13,7 @@
   ],
   "dependsOn": [],
   "publishes": [],
-  "buildWeek": 5,
+  "buildWeek": 4,
   "coverageTarget": 90,
   "founderApprovalRequired": false
 }

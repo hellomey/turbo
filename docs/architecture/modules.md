@@ -45,6 +45,7 @@ graph LR
   games --> liveops
   squads --> moderation
   analytics
+  engagement
   feed --> moderation
   focus --> audit
   guardian --> audit
@@ -67,7 +68,6 @@ graph LR
   support --> users
   support --> billing
   support --> audit
-  engagement
   style audit stroke-width:3px
   style auth stroke-width:3px
   style exams stroke-width:3px
@@ -106,6 +106,7 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`games`](../../packages/domain/src/modules/games/MODULE.md) | 3 | 90% | yes | GameRoom, GameResult, OddsConfig (versioned), League, Trophy, DailySpin, ConfidenceDuel | content, economy, liveops |
 | [`squads`](../../packages/domain/src/modules/squads/MODULE.md) | 3 | 70% | — | Squad, SquadMember, ChatMessage, SquadNudge | moderation |
 | [`analytics`](../../packages/domain/src/modules/analytics/MODULE.md) | 4 | 80% | — | AnalyticsEvent, AnalyticsActiveDay, AnalyticsCohort, AnalyticsDaily | — |
+| [`engagement`](../../packages/domain/src/modules/engagement/MODULE.md) | 4 | 90% | — | NotifyTemplate, EngagementProfile, Milestone | — |
 | [`feed`](../../packages/domain/src/modules/feed/MODULE.md) | 4 | 80% | — | Post, PostComment, PostLike, PostSave, Follow, PostReaction, PostUpload, PostImage, PostView | moderation |
 | [`focus`](../../packages/domain/src/modules/focus/MODULE.md) | 4 | 80% | — | FocusSession, StudyTask, FocusSettings, Room, RoomPeer, RoomSignal, CalendarFeed, DistractingApp | audit |
 | [`guardian`](../../packages/domain/src/modules/guardian/MODULE.md) | 4 | 90% | yes | GuardianRequest, GuardianLink | audit, auth, users |
@@ -115,4 +116,3 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`moderation`](../../packages/domain/src/modules/moderation/MODULE.md) | 4 | 70% | yes | ModerationCase, CaseReport, Sanction, Appeal | users, ai, audit |
 | [`referrals`](../../packages/domain/src/modules/referrals/MODULE.md) | 4 | 80% | — | ReferralCode, Referral | economy, users |
 | [`support`](../../packages/domain/src/modules/support/MODULE.md) | 4 | 70% | — | Ticket, TicketMessage, SavedReply | users, billing, audit |
-| [`engagement`](../../packages/domain/src/modules/engagement/MODULE.md) | 5 | 90% | — | NotifyTemplate, EngagementProfile, Milestone | — |
