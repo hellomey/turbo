@@ -10,3 +10,8 @@ beautifulsoup4==4.12.3
 cloudinary==1.42.1
 pytest==9.0.3
 pygments==2.20.0
+pdfplumber==0.11.11
+pdfminer.six==20260107
+pypdfium2==5.15.2
+pillow==13.0.0
+cryptography==50.0.2

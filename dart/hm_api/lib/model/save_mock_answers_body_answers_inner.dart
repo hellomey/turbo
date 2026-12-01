@@ -17,6 +17,7 @@ class SaveMockAnswersBodyAnswersInner {
     this.chosenOptionIds = const [],
     required this.markedForReview,
     required this.clientAt,
+    this.timeSpentSeconds,
   });
 
   String questionId;
@@ -27,12 +28,23 @@ class SaveMockAnswersBodyAnswersInner {
 
   DateTime clientAt;
 
+  /// Minimum value: 0
+  /// Maximum value: 36000
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  int? timeSpentSeconds;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is SaveMockAnswersBodyAnswersInner &&
     other.questionId == questionId &&
     _deepEquality.equals(other.chosenOptionIds, chosenOptionIds) &&
     other.markedForReview == markedForReview &&
-    other.clientAt == clientAt;
+    other.clientAt == clientAt &&
+    other.timeSpentSeconds == timeSpentSeconds;
 
   @override
   int get hashCode =>
@@ -40,10 +52,11 @@ class SaveMockAnswersBodyAnswersInner {
     (questionId.hashCode) +
     (chosenOptionIds.hashCode) +
     (markedForReview.hashCode) +
-    (clientAt.hashCode);
+    (clientAt.hashCode) +
+    (timeSpentSeconds == null ? 0 : timeSpentSeconds!.hashCode);
 
   @override
-  String toString() => 'SaveMockAnswersBodyAnswersInner[questionId=$questionId, chosenOptionIds=$chosenOptionIds, markedForReview=$markedForReview, clientAt=$clientAt]';
+  String toString() => 'SaveMockAnswersBodyAnswersInner[questionId=$questionId, chosenOptionIds=$chosenOptionIds, markedForReview=$markedForReview, clientAt=$clientAt, timeSpentSeconds=$timeSpentSeconds]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -51,6 +64,11 @@ class SaveMockAnswersBodyAnswersInner {
       json[r'chosenOptionIds'] = this.chosenOptionIds;
       json[r'markedForReview'] = this.markedForReview;
       json[r'clientAt'] = this.clientAt.toUtc().toIso8601String();
+    if (this.timeSpentSeconds != null) {
+      json[r'timeSpentSeconds'] = this.timeSpentSeconds;
+    } else {
+      json[r'timeSpentSeconds'] = null;
+    }
     return json;
   }
 
@@ -83,6 +101,7 @@ class SaveMockAnswersBodyAnswersInner {
             : const [],
         markedForReview: mapValueOfType<bool>(json, r'markedForReview')!,
         clientAt: mapDateTime(json, r'clientAt', r'')!,
+        timeSpentSeconds: mapValueOfType<int>(json, r'timeSpentSeconds'),
       );
     }
     return null;

@@ -15,30 +15,62 @@ class ExpoChallengeQuestionsInnerOptionsInner {
   ExpoChallengeQuestionsInnerOptionsInner({
     required this.id,
     required this.text,
+    this.imageUrl,
+    this.imageAlt,
   });
 
   String id;
 
   String text;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? imageUrl;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? imageAlt;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is ExpoChallengeQuestionsInnerOptionsInner &&
     other.id == id &&
-    other.text == text;
+    other.text == text &&
+    other.imageUrl == imageUrl &&
+    other.imageAlt == imageAlt;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (id.hashCode) +
-    (text.hashCode);
+    (text.hashCode) +
+    (imageUrl == null ? 0 : imageUrl!.hashCode) +
+    (imageAlt == null ? 0 : imageAlt!.hashCode);
 
   @override
-  String toString() => 'ExpoChallengeQuestionsInnerOptionsInner[id=$id, text=$text]';
+  String toString() => 'ExpoChallengeQuestionsInnerOptionsInner[id=$id, text=$text, imageUrl=$imageUrl, imageAlt=$imageAlt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'id'] = this.id;
       json[r'text'] = this.text;
+    if (this.imageUrl != null) {
+      json[r'imageUrl'] = this.imageUrl;
+    } else {
+      json[r'imageUrl'] = null;
+    }
+    if (this.imageAlt != null) {
+      json[r'imageAlt'] = this.imageAlt;
+    } else {
+      json[r'imageAlt'] = null;
+    }
     return json;
   }
 
@@ -65,6 +97,8 @@ class ExpoChallengeQuestionsInnerOptionsInner {
       return ExpoChallengeQuestionsInnerOptionsInner(
         id: mapValueOfType<String>(json, r'id')!,
         text: mapValueOfType<String>(json, r'text')!,
+        imageUrl: mapValueOfType<String>(json, r'imageUrl'),
+        imageAlt: mapValueOfType<String>(json, r'imageAlt'),
       );
     }
     return null;

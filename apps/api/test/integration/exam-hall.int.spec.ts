@@ -114,7 +114,7 @@ describe("Exam Hall over HTTP", () => {
     const q = attempt.questions.map((x: { id: string }) => x.id) as string[];
     const save = await call("PUT", `/v1/mock-attempts/${attempt.attemptId}/answers`, {
       token,
-      body: { answers: [{ questionId: q[0], chosenOptionIds: ["A"], markedForReview: false, clientAt: new Date().toISOString() }, { questionId: q[1], chosenOptionIds: ["B"], markedForReview: true, clientAt: new Date().toISOString() }] },
+      body: { answers: [{ questionId: q[0], chosenOptionIds: ["A"], markedForReview: false, clientAt: new Date().toISOString(), timeSpentSeconds: 42 }, { questionId: q[1], chosenOptionIds: ["B"], markedForReview: true, clientAt: new Date().toISOString() }] },
     });
     expect(save.statusCode).toBe(200);
     expect(save.json()).toMatchObject({ saved: 2, ignoredAfterDeadline: 0 });
@@ -130,7 +130,7 @@ describe("Exam Hall over HTTP", () => {
 
     const submit = await call("POST", `/v1/mock-attempts/${attempt.attemptId}/submit`, { token });
     expect(submit.statusCode).toBe(200);
-    expect(submit.json()).toMatchObject({ correct: 1, wrong: 1, unanswered: 8, scoreDisplay: "1.00", fullReportLocked: true, ranked: false });
+    expect(submit.json()).toMatchObject({ correct: 1, wrong: 1, unanswered: 8, scoreDisplay: "1.00", fullReportLocked: true, ranked: false, sections: [], analysis: null });
     const again = await call("POST", `/v1/mock-attempts/${attempt.attemptId}/submit`, { token });
     expect(again.json()).toEqual(submit.json());
     expect((await call("GET", `/v1/mock-attempts/${attempt.attemptId}/report`, { token })).json()).toEqual(submit.json());
@@ -149,7 +149,7 @@ describe("Exam Hall over HTTP", () => {
     const g2 = (await call("GET", "/v1/mocks?examCode=tnpsc-group-2", { token })).json().items[0].id as string;
     const limit = await call("POST", `/v1/mocks/${g2}/attempts`, { token, body: { mode: "omr" } });
     expect(limit.statusCode).toBe(409);
-    expect(limit.json().error.code).toBe("MOCK_MONTHLY_LIMIT");
+    expect(limit.json().error.code).toBe("MOCK_FREE_LIMIT");
   });
 
   it("State Mock Sunday info is public; statewide rank 409 before publish", async () => {

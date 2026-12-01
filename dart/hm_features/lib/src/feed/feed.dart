@@ -2,7 +2,12 @@
 library;
 
 export 'application/feed_controller.dart';
+export 'application/post_images.dart';
 export 'domain/feed_models.dart';
+export 'presentation/composer_screen.dart';
 export 'presentation/feed_screens.dart';
 export 'presentation/post_card.dart';
+export 'presentation/post_media.dart';
+export 'presentation/reaction_picker.dart';
+export 'presentation/search_screen.dart';
 export 'presentation/share_with_mates.dart';

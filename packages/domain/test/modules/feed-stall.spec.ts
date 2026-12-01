@@ -9,7 +9,7 @@ const LONG = "Two hours of Group 4 polity today";
 function post(id: string, authorId: string, minute: number, extra: Partial<PostRow> = {}): PostRow {
   return {
     id, authorId, trackCode: null, kind: "text", body: LONG, imageUrl: null, repostOfId: null,
-    likeCount: 0, commentCount: 0, repostCount: 0, hiddenAt: null, createdAt: new Date(Date.UTC(2026, 11, 9, 10, minute)), ...extra,
+    likeCount: 0, commentCount: 0, repostCount: 0, viewerCount: 0, hiddenAt: null, createdAt: new Date(Date.UTC(2026, 11, 9, 10, minute)), ...extra,
   };
 }
 
@@ -20,12 +20,14 @@ function setup(rows: PostRow[], opts: { actioned?: string[]; restricted?: boolea
     authorPostsSince: async (authors: string[], since: Date, kinds: readonly string[]) =>
       rows.filter((r) => authors.includes(r.authorId) && !r.hiddenAt && kinds.includes(r.kind) && r.createdAt >= since),
     create: async (p: Omit<PostRow, "id" | "likeCount" | "commentCount" | "repostCount" | "hiddenAt">) => {
-      const row = { ...p, id: `new${created.length}`, likeCount: 0, commentCount: 0, repostCount: 0, hiddenAt: null };
+      const row = { ...p, id: `new${created.length}`, likeCount: 0, commentCount: 0, repostCount: 0, viewerCount: 0, hiddenAt: null };
       created.push(row);
       return row;
     },
     byIds: async () => [],
-    likedBy: async () => new Set(),
+    reactionsOf: async () => new Map(),
+    reactionCounts: async () => new Map(),
+    images: async () => [],
     savedBy: async () => new Set(),
     repostedBy: async () => new Set(),
     isFollowing: async () => false,

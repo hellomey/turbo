@@ -9,7 +9,9 @@ library;
 
 export 'presentation/exam_changes_screen.dart';
 export 'presentation/sticker_codes_screen.dart';
+export 'presentation/expo_bank_screen.dart';
 export 'presentation/stall_screen.dart';
 export 'presentation/ops_screens.dart';
 export 'presentation/papers_desk_screen.dart';
 export 'presentation/settings_card.dart';
+export 'presentation/focus_apps_screen.dart';

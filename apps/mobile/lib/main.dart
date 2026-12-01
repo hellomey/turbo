@@ -40,15 +40,19 @@ class HeyMeyApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'HeyMey',
       theme: HmTheme.light(),
-      // Warm light only (BOLT-0117): the approved design has no dark mode, so the phone's dark
-      // setting no longer changes the app.
-      themeMode: ThemeMode.light,
+      darkTheme: HmTheme.dark(),
+      // Warm light by default (BOLT-0117); the learner can pick dark or "follow the phone" in Settings.
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
       // Calm Mode (§10.7) and Lite Mode (§10.8) switch off celebrations and decorative motion.
       builder: (context, child) => HmModes(
         calm: ref.watch(meProvider).value?.calmMode ?? false,
         lite: ref.watch(liteModeProvider),
-        child: updateRequired ? const UpdateRequiredView() : child!,
+        child: HmToaster(
+          child: updateRequired
+              ? const UpdateRequiredView()
+              : UpdateGate(navigatorKey: rootNavigatorKey, child: child!),
+        ),
       ),
     );
   }

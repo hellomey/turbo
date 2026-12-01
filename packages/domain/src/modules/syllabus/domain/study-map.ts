@@ -9,6 +9,7 @@ export interface TopicRow {
   code: string;
   name: string;
   order: number;
+  level?: "basics" | "core" | "advanced" | "practice";
   subject: { code: string; name: string; order: number };
   examCodes: string[];
   /** BOLT-0012: TopicExamTag.priority per exam code (2 = critical, Final Stretch §17.3). Absent = 0. */
@@ -18,6 +19,8 @@ export interface TopicRow {
 /** Phase 1: every lamp is unlit. Per-user rings arrive with `mastery` in Phase 2 (D-2026-10-20-14). */
 export const UNLIT_RING: LampRingDto = Object.freeze({ lit: false, steadyLevel: 0, gold: false, dim: "bright" }) as LampRingDto;
 
+const LEVEL_RANK = { basics: 0, core: 1, advanced: 2, practice: 3 } as const;
+const byLevel = (a: TopicRow, b: TopicRow) => LEVEL_RANK[a.level ?? "core"] - LEVEL_RANK[b.level ?? "core"] || a.order - b.order || a.code.localeCompare(b.code);
 const byOrder = (a: { order: number; code: string }, b: { order: number; code: string }) =>
   a.order - b.order || a.code.localeCompare(b.code);
 
@@ -34,7 +37,7 @@ export function buildStudyMap(
   topicsWithLesson: ReadonlySet<string>,
 ): StudyMapDto {
   const subjects = new Map<string, StudyMapDto["subjects"][number]>();
-  const mine = topics.filter((t) => t.examCodes.includes(examCode)).sort(byOrder);
+  const mine = topics.filter((t) => t.examCodes.includes(examCode)).sort(byLevel);
   for (const t of mine) {
     let subject = subjects.get(t.subject.code);
     if (!subject) {
@@ -46,6 +49,7 @@ export function buildStudyMap(
       code: t.code,
       name: t.name,
       order: t.order,
+      level: t.level ?? "core",
       examCodes: [...new Set(t.examCodes)].filter((c) => publishedExamCodes.has(c)).sort(),
       hasLesson: topicsWithLesson.has(t.id),
       ring: { ...UNLIT_RING },

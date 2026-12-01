@@ -1,5 +1,6 @@
 import type { z, MockAttemptListItem, MockAttemptState, MockReport, MockSummary, StatewideRank, StateMockInfo, MockList, MockAnswersSaved } from "@heymey/contracts";
 import type { Clock } from "../../../shared/clock.js";
+import type { SettingsPort } from "../../../shared/settings.js";
 import type { EventPublisher } from "../../../shared/ports.js";
 import type { QuestionWithKey } from "../../content/index.js";
 import type { Fraction } from "../domain/fraction.js";
@@ -23,10 +24,12 @@ export interface StartAttemptInput {
   startedAt: Date;
   deadlineAt: Date;
   schemeVersion: number;
+  /** Stored on the attempt (legacy name): the IST week start of the attempt. */
   istMonth: string;
   /** Ranked only if the start is inside the live window AND this is the user's first attempt of the mock. */
   rankedIfFirst: boolean;
-  useAllowance: boolean;
+  /** Free full mock: count it against the weekly allowance (MOCK_FREE_LIMIT once `limit` are used). null = not counted. */
+  allowance: { weekStart: string; limit: number } | null;
 }
 
 export interface FinishInput {
@@ -49,10 +52,12 @@ export interface ExamHallRepository {
   nextStateMock(examCode: string, now: Date): Promise<MockRecord | null>;
   findInProgress(userId: string, mockId: string): Promise<AttemptRecord | null>;
   lastAttemptIds(userId: string, mockIds: string[]): Promise<Map<string, string>>;
-  allowanceUsed(userId: string, istMonth: string): Promise<boolean>;
+  /** Free full mocks started in the IST week that starts on `weekStart`. */
+  allowanceUsed(userId: string, weekStart: string): Promise<number>;
   /**
-   * ONE transaction, serialised per (user, mock): returns the in-progress attempt if there is one (resume),
-   * otherwise records the allowance use (unique per user+month: MOCK_MONTHLY_LIMIT on conflict) and creates the attempt.
+   * ONE transaction, serialised per (user, mock) and per user for the allowance: returns the in-progress attempt if there
+   * is one (resume), otherwise records the allowance use (MOCK_FREE_LIMIT when the week's limit is reached) and creates
+   * the attempt.
    */
   startAttempt(input: StartAttemptInput): Promise<{ attempt: AttemptRecord; resumed: boolean }>;
   findAttempt(id: string): Promise<AttemptRecord | null>;
@@ -64,6 +69,8 @@ export interface ExamHallRepository {
   saveAnswers(attemptId: string, answers: SavedAnswer[], unrank: boolean): Promise<number | null>;
   /** Finish once: only an in-progress attempt changes; returns the stored record either way. */
   finishAttempt(attemptId: string, input: FinishInput): Promise<{ attempt: AttemptRecord; changed: boolean }>;
+  /** The user's latest finished attempts of this exam's mocks (newest first), for the Pro accuracy trend. */
+  recentFinished(userId: string, examCode: string, limit: number): Promise<AttemptRecord[]>;
   history(userId: string, cursor: string | null, limit: number): Promise<{ rows: HistoryRow[]; nextCursor: string | null }>;
   /** In-progress attempts whose deadline is before `before` (oldest first). */
   overdueAttemptIds(before: Date, limit: number): Promise<string[]>;
@@ -100,5 +107,7 @@ export interface ExamHallDeps {
   questions: QuestionSource;
   entitlements: Entitlements;
   clock: Clock;
+  /** Desk settings (free weekly limit). */
+  settings: SettingsPort;
   events?: EventPublisher;
 }

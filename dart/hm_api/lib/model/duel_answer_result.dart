@@ -30,7 +30,7 @@ class DuelAnswerResult {
 
   String? chosenOptionId;
 
-  int confidence;
+  int? confidence;
 
   String explanationMarkdown;
 
@@ -95,7 +95,6 @@ class DuelAnswerResult {
         assert(json[r'questionId'] != null, 'Required key "DuelAnswerResult[questionId]" has a null value in JSON.');
         assert(json[r'correct'] != null, 'Required key "DuelAnswerResult[correct]" has a null value in JSON.');
         assert(json[r'correctOptionIds'] != null, 'Required key "DuelAnswerResult[correctOptionIds]" has a null value in JSON.');
-        assert(json[r'confidence'] != null, 'Required key "DuelAnswerResult[confidence]" has a null value in JSON.');
         assert(json[r'explanationMarkdown'] != null, 'Required key "DuelAnswerResult[explanationMarkdown]" has a null value in JSON.');
         assert(json[r'points'] != null, 'Required key "DuelAnswerResult[points]" has a null value in JSON.');
         return true;
@@ -108,7 +107,7 @@ class DuelAnswerResult {
             ? (json[r'correctOptionIds'] as Iterable).cast<String>().toList(growable: false)
             : const [],
         chosenOptionId: mapValueOfType<String>(json, r'chosenOptionId'),
-        confidence: mapValueOfType<int>(json, r'confidence')!,
+        confidence: mapValueOfType<int>(json, r'confidence'),
         explanationMarkdown: mapValueOfType<String>(json, r'explanationMarkdown')!,
         points: mapValueOfType<int>(json, r'points')!,
       );

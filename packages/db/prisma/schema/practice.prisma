@@ -84,15 +84,17 @@ model ConceptDrill {
 
 /// Stall challenge (BOLT-0112): 10 server-picked questions from the expo set, graded once, expires after 15 minutes.
 model ExpoChallenge {
-  id          String    @id @default(uuid(7)) @db.Uuid
-  userId      String    @db.Uuid
-  questionIds String[]  @db.Uuid
-  createdAt   DateTime
-  expiresAt   DateTime
-  submittedAt DateTime?
-  score       Int?
+  id             String    @id @default(uuid(7)) @db.Uuid
+  userId         String    @db.Uuid
+  questionIds    String[]  @db.Uuid
+  createdAt      DateTime
+  expiresAt      DateTime
+  submittedAt    DateTime?
+  score          Int?
   /// Times the app went to the background during the attempt (D-2026-11-30-10 checklist: a clean pass is at most 1).
-  leftApp     Int?
+  leftApp        Int?
+  /// Screenshots or recordings the phone reported during the attempt (release 2.1). Any withholds the sticker.
+  screenCaptures Int?
 
   @@index([userId, createdAt])
 }

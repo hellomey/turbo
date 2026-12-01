@@ -83,6 +83,8 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   SEAT_PLAN_INVALID: 400,
   SUBSCRIPTION_EXISTS: 409,
   FEED_RESTRICTED: 403,
+  IMAGE_UPLOADS_DISABLED: 503,
+  IMAGE_UPLOAD_INVALID: 422,
   MINOR_RESTRICTED: 403,
   PROFILE_REQUIRED: 403,
   ACCOUNT_PAUSED: 403,
@@ -123,6 +125,7 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   ROOM_SIGNAL_TOO_LARGE: 413,
   ROOM_SIGNAL_RATE: 429,
   CALENDAR_FEED_NOT_FOUND: 404,
+  ESSENTIAL_APP: 409,
   // BOLT-0129 Moderation
   CASE_NOT_FOUND: 404,
   CASE_ALREADY_DECIDED: 409,
@@ -139,6 +142,7 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   MOCK_NOT_OPEN: 409,
   MOCK_CLOSED: 409,
   MOCK_MONTHLY_LIMIT: 409,
+  MOCK_FREE_LIMIT: 409,
   MOCK_DEADLINE_PASSED: 409,
   MOCK_ALREADY_SUBMITTED: 409,
   PAPER_TYPE_NOT_SUPPORTED: 409,
@@ -159,6 +163,12 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   INTERNAL_ERROR: 500,
   FEATURE_PAUSED: 503,
   AI_BUSY: 503,
+  PAPER_QUESTION_DECIDED: 409,
+  // r21 bolt B: Desk syllabus editor
+  SUBJECT_NOT_FOUND: 404,
+  SUBJECT_CODE_TAKEN: 409,
+  TOPIC_CODE_TAKEN: 409,
+  AI_DRAFTS_OFF: 409,
 };
 
 /** Every error leaves the API in the one envelope format (blueprint §37). Unknown errors never leak details. */

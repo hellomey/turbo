@@ -73,6 +73,9 @@ String parameterToString(dynamic value) {
   if (value is ContentLanguage) {
     return ContentLanguageTypeTransformer().encode(value).toString();
   }
+  if (value is DistractingCategory) {
+    return DistractingCategoryTypeTransformer().encode(value).toString();
+  }
   if (value is District) {
     return DistrictTypeTransformer().encode(value).toString();
   }
@@ -100,6 +103,9 @@ String parameterToString(dynamic value) {
   if (value is OtpPurpose) {
     return OtpPurposeTypeTransformer().encode(value).toString();
   }
+  if (value is PaperQuestionStatus) {
+    return PaperQuestionStatusTypeTransformer().encode(value).toString();
+  }
   if (value is PaperType) {
     return PaperTypeTypeTransformer().encode(value).toString();
   }
@@ -117,6 +123,9 @@ String parameterToString(dynamic value) {
   }
   if (value is QuestionKind) {
     return QuestionKindTypeTransformer().encode(value).toString();
+  }
+  if (value is ReactionType) {
+    return ReactionTypeTypeTransformer().encode(value).toString();
   }
   if (value is ReadinessLabel) {
     return ReadinessLabelTypeTransformer().encode(value).toString();
@@ -159,6 +168,9 @@ String parameterToString(dynamic value) {
   }
   if (value is TicketStatus) {
     return TicketStatusTypeTransformer().encode(value).toString();
+  }
+  if (value is TopicLevel) {
+    return TopicLevelTypeTransformer().encode(value).toString();
   }
   if (value is TrophyCode) {
     return TrophyCodeTypeTransformer().encode(value).toString();

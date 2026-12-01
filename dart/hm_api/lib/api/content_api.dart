@@ -16,6 +16,69 @@ class ContentApi {
 
   final ApiClient apiClient;
 
+  /// Approve or reject a pending question. Only approved questions reach learners. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperQuestionDecision] deskPaperQuestionDecision:
+  Future<Response> decideDeskPaperQuestionWithHttpInfo(String id, String idempotencyKey, { DeskPaperQuestionDecision? deskPaperQuestionDecision, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/paper-questions/{id}/decision'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskPaperQuestionDecision;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Approve or reject a pending question. Only approved questions reach learners. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperQuestionDecision] deskPaperQuestionDecision:
+  Future<DeskPaperQuestion?> decideDeskPaperQuestion(String id, String idempotencyKey, { DeskPaperQuestionDecision? deskPaperQuestionDecision, }) async {
+    final response = await decideDeskPaperQuestionWithHttpInfo(id, idempotencyKey,  deskPaperQuestionDecision: deskPaperQuestionDecision, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperQuestion',) as DeskPaperQuestion;
+    
+    }
+    return null;
+  }
+
   /// All fetched papers with their status. Role OPS or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -115,6 +178,122 @@ class ContentApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Lesson',) as Lesson;
+    
+    }
+    return null;
+  }
+
+  /// Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] xHeymeyPapersSecret (required):
+  ///
+  /// * [PaperNoticeIngestBody] paperNoticeIngestBody:
+  Future<Response> ingestPaperNoticesWithHttpInfo(String xHeymeyPapersSecret, { PaperNoticeIngestBody? paperNoticeIngestBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/internal/papers/notices';
+
+    // ignore: prefer_final_locals
+    Object? postBody = paperNoticeIngestBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'x-heymey-papers-secret'] = parameterToString(xHeymeyPapersSecret);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] xHeymeyPapersSecret (required):
+  ///
+  /// * [PaperNoticeIngestBody] paperNoticeIngestBody:
+  Future<PaperNoticeIngestResult?> ingestPaperNotices(String xHeymeyPapersSecret, { PaperNoticeIngestBody? paperNoticeIngestBody, }) async {
+    final response = await ingestPaperNoticesWithHttpInfo(xHeymeyPapersSecret,  paperNoticeIngestBody: paperNoticeIngestBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PaperNoticeIngestResult',) as PaperNoticeIngestResult;
+    
+    }
+    return null;
+  }
+
+  /// Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] xHeymeyPapersSecret (required):
+  ///
+  /// * [PaperQuestionIngestBody] paperQuestionIngestBody:
+  Future<Response> ingestPaperQuestionsWithHttpInfo(String xHeymeyPapersSecret, { PaperQuestionIngestBody? paperQuestionIngestBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/internal/papers/questions';
+
+    // ignore: prefer_final_locals
+    Object? postBody = paperQuestionIngestBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'x-heymey-papers-secret'] = parameterToString(xHeymeyPapersSecret);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] xHeymeyPapersSecret (required):
+  ///
+  /// * [PaperQuestionIngestBody] paperQuestionIngestBody:
+  Future<PaperQuestionIngestResult?> ingestPaperQuestions(String xHeymeyPapersSecret, { PaperQuestionIngestBody? paperQuestionIngestBody, }) async {
+    final response = await ingestPaperQuestionsWithHttpInfo(xHeymeyPapersSecret,  paperQuestionIngestBody: paperQuestionIngestBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PaperQuestionIngestResult',) as PaperQuestionIngestResult;
     
     }
     return null;
@@ -334,6 +513,151 @@ class ContentApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ContentPackList',) as ContentPackList;
+    
+    }
+    return null;
+  }
+
+  /// Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [PaperQuestionStatus] status:
+  ///
+  /// * [String] examCode:
+  ///
+  /// * [int] limit:
+  ///
+  /// * [String] cursor:
+  Future<Response> listDeskPaperQuestionsWithHttpInfo({ PaperQuestionStatus? status, String? examCode, int? limit, String? cursor, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/paper-questions';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (status != null) {
+      queryParams.addAll(_queryParams('', 'status', status));
+    }
+    if (examCode != null) {
+      queryParams.addAll(_queryParams('', 'examCode', examCode));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+    if (cursor != null) {
+      queryParams.addAll(_queryParams('', 'cursor', cursor));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [PaperQuestionStatus] status:
+  ///
+  /// * [String] examCode:
+  ///
+  /// * [int] limit:
+  ///
+  /// * [String] cursor:
+  Future<DeskPaperQuestionList?> listDeskPaperQuestions({ PaperQuestionStatus? status, String? examCode, int? limit, String? cursor, }) async {
+    final response = await listDeskPaperQuestionsWithHttpInfo( status: status, examCode: examCode, limit: limit, cursor: cursor, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperQuestionList',) as DeskPaperQuestionList;
+    
+    }
+    return null;
+  }
+
+  /// Approved questions read from official papers for an exam. Pictures appear only when the setting papers.publish_figures is on.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] examCode (required):
+  ///
+  /// * [int] year:
+  ///
+  /// * [int] limit:
+  Future<Response> listPaperQuestionsWithHttpInfo(String examCode, { int? year, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/papers/questions';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+      queryParams.addAll(_queryParams('', 'examCode', examCode));
+    if (year != null) {
+      queryParams.addAll(_queryParams('', 'year', year));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Approved questions read from official papers for an exam. Pictures appear only when the setting papers.publish_figures is on.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] examCode (required):
+  ///
+  /// * [int] year:
+  ///
+  /// * [int] limit:
+  Future<PaperQuestionList?> listPaperQuestions(String examCode, { int? year, int? limit, }) async {
+    final response = await listPaperQuestionsWithHttpInfo(examCode,  year: year, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PaperQuestionList',) as PaperQuestionList;
     
     }
     return null;
@@ -1499,6 +1823,69 @@ class ContentApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StudioTopics',) as StudioTopics;
+    
+    }
+    return null;
+  }
+
+  /// Fix the text, options, answer or pictures of a pending question. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperQuestionPatch] deskPaperQuestionPatch:
+  Future<Response> updateDeskPaperQuestionWithHttpInfo(String id, String idempotencyKey, { DeskPaperQuestionPatch? deskPaperQuestionPatch, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/paper-questions/{id}'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskPaperQuestionPatch;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PATCH',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Fix the text, options, answer or pictures of a pending question. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperQuestionPatch] deskPaperQuestionPatch:
+  Future<DeskPaperQuestion?> updateDeskPaperQuestion(String id, String idempotencyKey, { DeskPaperQuestionPatch? deskPaperQuestionPatch, }) async {
+    final response = await updateDeskPaperQuestionWithHttpInfo(id, idempotencyKey,  deskPaperQuestionPatch: deskPaperQuestionPatch, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperQuestion',) as DeskPaperQuestion;
     
     }
     return null;

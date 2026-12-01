@@ -6,6 +6,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../home/presentation/desk_ui.dart';
+import 'syllabus_editor.dart';
 
 final deskTracksProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
   (ref) => ref.watch(hmApiProvider).deskTracks(),
@@ -132,6 +133,15 @@ class _TrackRow extends ConsumerWidget {
           if (!published) const DeskChip('Hidden', color: Color(0xFF6B6B6B)),
           if (track['fullPrep'] == true)
             const DeskChip('Full course', color: Color(0xFF1565C0)),
+          IconButton(
+            tooltip: 'Syllabus: subjects, levels and topics',
+            icon: const Icon(Icons.account_tree_outlined),
+            onPressed: () => showSyllabusEditor(
+              context,
+              '${track['code']}',
+              '${track['name']}',
+            ),
+          ),
           IconButton(
             tooltip: 'Edit',
             icon: const Icon(Icons.edit_outlined),

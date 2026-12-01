@@ -24,6 +24,7 @@ Name | Type | Description | Notes
 **weakTopicIds** | **List<String>** |  | [default to const []]
 **ranked** | **bool** |  | 
 **fullReportLocked** | **bool** |  | 
+**analysis** | [**MockAnalysis**](MockAnalysis.md) |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

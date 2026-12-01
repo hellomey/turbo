@@ -6,6 +6,8 @@ model User {
   isGuest              Boolean   @default(false) // guest mode (D-2026-11-27): no email, 30-day session, cleaned up when inactive
   nickname             String?
   avatarId             Int? // 1-12, one of the built-in avatars (v2: kept on the account, not the device)
+  avatarSeed           String?   @default(dbgenerated("substr(md5((random())::text || (clock_timestamp())::text), 1, 12)")) // DiceBear seed, drawn on the device (release 2.1)
+  avatarStyle          String? // avatar colour set, e.g. thumbs; null = default
   district             String? // one of the 38 TN districts; chosen by the user, we never collect location (§23)
   calmMode             Boolean   @default(false)
   liteMode             Boolean? // null = auto (<= 3 GB RAM)

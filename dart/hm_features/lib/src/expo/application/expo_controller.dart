@@ -82,12 +82,26 @@ class ExpoController extends Notifier<ExpoState> {
     return leftApp;
   }
 
+  /// Screenshots or recordings the phone reported during the challenge (sent with the answers; any one means
+  /// no sticker for this attempt).
+  int screenCaptures = 0;
+
+  /// Called when the phone reports a capture. Returns the new count.
+  int noteScreenCapture() {
+    if (state.phase == ExpoPhase.question ||
+        state.phase == ExpoPhase.submitting) {
+      screenCaptures++;
+    }
+    return screenCaptures;
+  }
+
   @override
   ExpoState build() => const ExpoState();
 
   Future<void> start() async {
     _submitKey = null;
     leftApp = 0;
+    screenCaptures = 0;
     state = const ExpoState();
     try {
       final c = await _repo.fetchChallenge();
@@ -134,6 +148,7 @@ class ExpoController extends Notifier<ExpoState> {
         state.answers,
         idempotencyKey: _submitKey!,
         leftApp: leftApp,
+        screenCaptures: screenCaptures,
       );
       state = state.copyWith(phase: ExpoPhase.result, result: r);
     } on Exception catch (e) {

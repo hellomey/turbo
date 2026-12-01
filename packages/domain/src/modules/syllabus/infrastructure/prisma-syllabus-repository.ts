@@ -8,7 +8,7 @@ export class PrismaSyllabusRepository implements SyllabusRepository {
 
   async topicsForExam(examCode: string): Promise<TopicRow[]> {
     const rows = await this.prisma.topic.findMany({
-      where: { examTags: { some: { examCode } } },
+      where: { retiredAt: null, examTags: { some: { examCode } } },
       include: { subject: true, examTags: true },
       orderBy: [{ order: "asc" }, { code: "asc" }],
     });
@@ -17,6 +17,7 @@ export class PrismaSyllabusRepository implements SyllabusRepository {
       code: t.code,
       name: t.name,
       order: t.order,
+      level: t.level as TopicRow["level"],
       subject: { code: t.subject.code, name: t.subject.name, order: t.subject.order },
       examCodes: t.examTags.map((tag) => tag.examCode),
       priorities: Object.fromEntries(t.examTags.map((tag) => [tag.examCode, tag.priority])),
@@ -48,6 +49,7 @@ export class PrismaSyllabusRepository implements SyllabusRepository {
       code: t.code,
       name: t.name,
       order: t.order,
+      level: t.level as TopicRow["level"],
       subject: { code: t.subject.code, name: t.subject.name, order: t.subject.order },
       examCodes: t.examTags.map((tag) => tag.examCode),
       priorities: Object.fromEntries(t.examTags.map((tag) => [tag.examCode, tag.priority])),

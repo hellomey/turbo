@@ -1,5 +1,6 @@
 // Help (BOLT-0132): ask the HeyMey team for help, follow replies, and see or appeal any warning or limit.
 import 'package:material_ui/material_ui.dart';
+import '../../common/feedback.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
@@ -337,14 +338,14 @@ class _TicketThreadScreenState extends ConsumerState<TicketThreadScreen> {
     final body = _reply.text.trim();
     if (body.length < 2 || _busy) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref.read(hmApiProvider).replyToMyTicket(widget.id, body);
       _reply.clear();
       ref.invalidate(myTicketProvider(widget.id));
       ref.invalidate(myTicketsProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+      messenger.failure(e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -496,17 +497,13 @@ class MyLimitsScreen extends ConsumerWidget {
       builder: (_) => const _AppealDialog(),
     );
     if (message == null || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref.read(hmApiProvider).appealSanction('${s['id']}', message);
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Appeal sent. A different moderator will decide.'),
-        ),
-      );
+      messenger.success('Appeal sent. A different moderator will decide.');
       ref.invalidate(mySanctionsProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+      messenger.failure(e);
     }
   }
 

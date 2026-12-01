@@ -17,3 +17,4 @@ export 'src/home/presentation/desk_global.dart';
 export 'src/sign_in/application/desk_sign_in_controller.dart';
 export 'src/sign_in/data/desk_auth_repository.dart';
 export 'src/sign_in/presentation/desk_sign_in_flow.dart';
+export 'src/common/desk_exams.dart';

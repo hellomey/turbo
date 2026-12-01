@@ -37,9 +37,7 @@ class _StudyMapBodyState extends State<StudyMapBody> {
 
   void _tap(BuildContext context, TopicView topic) {
     if (!topic.hasLesson) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Lesson coming soon.')));
+      HmToast.of(context).show('Lesson coming soon.');
       return;
     }
     widget.onOpenTopic?.call(topic);
@@ -138,6 +136,7 @@ class _StudyMapBodyState extends State<StudyMapBody> {
             ),
             const SizedBox(height: HmSpace.lg),
             ?widget.header,
+            if (shown.isNotEmpty) LevelStrip(topics: shown),
             if (shown.isEmpty)
               const HmEmptyView(title: 'No topics here yet.')
             else
@@ -469,6 +468,57 @@ class StudyActionsRow extends StatelessWidget {
               actions.onSyllabus!,
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Where the learner is on the path from Basics to Exam practice, and which level comes next.
+class LevelStrip extends StatelessWidget {
+  const LevelStrip({super.key, required this.topics});
+  final List<TopicView> topics;
+
+  @override
+  Widget build(BuildContext context) {
+    final levels = levelProgress(topics);
+    if (levels.length < 2) return const SizedBox.shrink();
+    final p = context.hm;
+    final text = Theme.of(context).textTheme;
+    final now = levels.indexWhere((l) => !l.done);
+    final next = now >= 0 && now + 1 < levels.length ? levels[now + 1] : null;
+    return Padding(
+      key: const Key('level-strip'),
+      padding: const EdgeInsets.only(bottom: HmSpace.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: HmSpace.xs,
+            runSpacing: HmSpace.xs,
+            children: [
+              for (var i = 0; i < levels.length; i++)
+                Chip(
+                  label: Text(
+                    '${topicLevels[levels[i].level]}  ${levels[i].lit}/${levels[i].total}',
+                  ),
+                  backgroundColor: levels[i].done
+                      ? p.primary.withValues(alpha: 0.18)
+                      : null,
+                  side: i == now
+                      ? BorderSide(color: p.primary, width: 2)
+                      : null,
+                ),
+            ],
+          ),
+          if (next != null)
+            Padding(
+              padding: const EdgeInsets.only(top: HmSpace.xs),
+              child: Text(
+                'Up next after ${topicLevels[levels[now].level]}: ${topicLevels[next.level]}',
+                style: text.bodyMedium?.copyWith(color: p.textMuted),
+              ),
+            ),
         ],
       ),
     );

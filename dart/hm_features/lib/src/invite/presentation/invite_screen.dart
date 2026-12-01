@@ -54,9 +54,7 @@ class _InviteBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
-    void toast(String msg) => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg)));
+    void toast(String msg) => HmToast.of(context).show(msg);
 
     final shareText =
         'I am preparing for my exam on HeyMey. Join with my invite code '

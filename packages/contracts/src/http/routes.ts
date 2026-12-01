@@ -26,6 +26,10 @@ import {
   ExpoChallenge,
   ExpoChallengeResult,
   ExpoChecklist,
+  ExpoQuestion,
+  ExpoQuestionInput,
+  ExpoQuestionList,
+  ExpoQuestionQuery,
   MyStickerCode,
   RedeemStickerCodeBody,
   ShareExpoResultBody,
@@ -37,10 +41,13 @@ import {
 import { gamesRoutes } from "./routes-games.js";
 import { billingRoutes } from "./routes-billing.js";
 import { feedRoutes } from "./routes-feed.js";
+import { AppVersion, AppVersionQuery } from "./app.js";
 import { referralRoutes } from "./routes-referrals.js";
 import { institutionRoutes } from "./routes-institutions.js";
 import { guardianRoutes } from "./routes-guardian.js";
 import { roomRoutes } from "./routes-rooms.js";
+import { focusAppRoutes } from "./routes-focus-apps.js";
+import { syllabusDeskRoutes } from "./routes-syllabus.js";
 import {
   LessonForReview,
   QuestionForReview,
@@ -164,8 +171,19 @@ import {
   DeskPaperList,
   DeskPapersQuery,
   KnownPapers,
+  DeskPaperQuestion,
+  DeskPaperQuestionDecision,
+  DeskPaperQuestionList,
+  DeskPaperQuestionPatch,
+  DeskPaperQuestionQuery,
   PaperIngestBody,
   PaperIngestResult,
+  PaperQuestionIngestBody,
+  PaperQuestionIngestResult,
+  PaperQuestionList,
+  PaperQuestionsQuery,
+  PaperNoticeIngestBody,
+  PaperNoticeIngestResult,
   PaperList,
   PapersQuery,
   PapersRunResult,
@@ -271,6 +289,14 @@ export const routes: HmRoute[] = [
   },
 
   // ---------------------------------------------------------------- users (§16, §23, §30)
+  {
+    method: "get", path: "/v1/app/version", tags: ["platform"], operationId: "getAppVersion",
+    auth: "public", idempotent: false,
+    rateLimit: [{ scope: "ip", limit: 120, windowSeconds: 3600 }],
+    summary: "Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.",
+    request: { query: AppVersionQuery },
+    responses: { 200: { description: "Version info", ...json(AppVersion) }, 400: err("Validation failed"), 429: err("Rate limited (see Retry-After)") },
+  },
   {
     method: "get", path: "/v1/me", tags: ["users"], operationId: "getMe",
     auth: "user", idempotent: false, security: bearer,
@@ -1113,6 +1139,68 @@ export const routes: HmRoute[] = [
     responses: { 200: { description: "Stored", ...json(PaperIngestResult) }, 401: err("Bad secret"), 400: err("Validation failed") },
   },
   {
+    method: "post", path: "/v1/internal/papers/questions", tags: ["content", "internal"], operationId: "ingestPaperQuestions",
+    // Machine caller (papers service): shared-secret header; upserts by (paper address, question number); reviewed rows are never overwritten.
+    auth: "public", idempotent: false,
+    rateLimit: [{ scope: "ip", limit: 120, windowSeconds: 600 }],
+    summary: "Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.",
+    request: { headers: z.object({ "x-heymey-papers-secret": z.string().min(32) }), body: json(PaperQuestionIngestBody) },
+    responses: { 200: { description: "Stored", ...json(PaperQuestionIngestResult) }, 401: err("Bad secret"), 400: err("Validation failed") },
+  },
+  {
+    method: "get", path: "/v1/desk/paper-questions", tags: ["content", "desk"], operationId: "listDeskPaperQuestions",
+    auth: "desk", idempotent: false, security: bearer, rateLimit: [{ scope: "user", limit: 240, windowSeconds: 600 }],
+    summary: "Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.",
+    request: { query: DeskPaperQuestionQuery },
+    responses: { 200: { description: "Questions", ...json(DeskPaperQuestionList) }, ...authErrors },
+  },
+  {
+    method: "patch", path: "/v1/desk/paper-questions/{id}", tags: ["content", "desk"], operationId: "updateDeskPaperQuestion",
+    auth: "desk", idempotent: true, security: bearer, rateLimit: [{ scope: "user", limit: 240, windowSeconds: 600 }],
+    summary: "Fix the text, options, answer or pictures of a pending question. Audited.",
+    request: { headers: idempotency, params: z.object({ id: z.uuid() }), body: json(DeskPaperQuestionPatch) },
+    responses: { 200: { description: "Updated", ...json(DeskPaperQuestion) }, ...authErrors, 404: err("NOT_FOUND"), 409: err("PAPER_QUESTION_DECIDED") },
+  },
+  {
+    method: "post", path: "/v1/desk/paper-questions/{id}/decision", tags: ["content", "desk"], operationId: "decideDeskPaperQuestion",
+    auth: "desk", idempotent: true, security: bearer, rateLimit: [{ scope: "user", limit: 240, windowSeconds: 600 }],
+    summary: "Approve or reject a pending question. Only approved questions reach learners. Audited.",
+    request: { headers: idempotency, params: z.object({ id: z.uuid() }), body: json(DeskPaperQuestionDecision) },
+    responses: { 200: { description: "Decided", ...json(DeskPaperQuestion) }, ...authErrors, 404: err("NOT_FOUND"), 409: err("PAPER_QUESTION_DECIDED") },
+  },
+  {
+    method: "get", path: "/v1/papers/questions", tags: ["content"], operationId: "listPaperQuestions",
+    auth: "user", idempotent: false, security: bearer, rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
+    summary: "Approved questions read from official papers for an exam. Pictures appear only when the setting papers.publish_figures is on.",
+    request: { query: PaperQuestionsQuery },
+    responses: { 200: { description: "Questions", ...json(PaperQuestionList) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/internal/papers/notices", tags: ["content", "internal"], operationId: "ingestPaperNotices",
+    // Machine caller (papers service): shared-secret header. Items land in the Desk Exam changes queue as pending; nothing reaches learners before a person approves.
+    auth: "public", idempotent: false,
+    rateLimit: [{ scope: "ip", limit: 60, windowSeconds: 600 }],
+    summary: "Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.",
+    request: { headers: z.object({ "x-heymey-papers-secret": z.string().min(32) }), body: json(PaperNoticeIngestBody) },
+    responses: { 200: { description: "Queued", ...json(PaperNoticeIngestResult) }, 401: err("Bad secret"), 400: err("Validation failed") },
+  },
+  {
+    method: "get", path: "/v1/desk/expo/questions", tags: ["expo", "desk"], operationId: "listExpoQuestions",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 240, windowSeconds: 600 }],
+    summary: "Expo Challenge question bank, newest first, with active counts per set. Role OPS, ADMIN or PUBLISHER.",
+    request: { query: ExpoQuestionQuery },
+    responses: { 200: { description: "Questions", ...json(ExpoQuestionList) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/expo/questions", tags: ["expo", "desk"], operationId: "saveExpoQuestion",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
+    summary: "Create or edit one Expo Challenge question (audited). Saving publishes it when active; inactive questions are never drawn.",
+    request: { headers: idempotency, body: json(ExpoQuestionInput) },
+    responses: { 200: { description: "Saved", ...json(ExpoQuestion) }, 404: err("No such question"), ...authErrors },
+  },
+  {
     method: "get", path: "/v1/desk/stall", tags: ["expo", "desk"], operationId: "getStallStats",
     auth: "desk", idempotent: false, security: bearer,
     rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
@@ -1155,4 +1243,6 @@ export const routes: HmRoute[] = [
   ...guardianRoutes,
   // cam study rooms and calendar feed (ADR 0016)
   ...roomRoutes,
+  ...focusAppRoutes,
+  ...syllabusDeskRoutes,
 ];

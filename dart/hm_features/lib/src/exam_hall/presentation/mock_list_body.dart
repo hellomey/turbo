@@ -80,14 +80,12 @@ class MockListBody extends StatelessWidget {
             onStart: () => onOpenMock(sunday.asMock),
           ),
         ],
-        if (list.allowanceLine != null) ...[
-          const SizedBox(height: 16),
-          Text(
-            list.allowanceLine!,
-            key: const Key('exam-allowance'),
-            style: text.bodyMedium,
-          ),
-        ],
+        const SizedBox(height: 16),
+        Text(
+          list.allowanceLine,
+          key: const Key('exam-allowance'),
+          style: text.bodyMedium,
+        ),
         const SizedBox(height: 8),
         if (regular.isEmpty)
           Padding(

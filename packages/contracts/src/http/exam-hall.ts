@@ -26,17 +26,23 @@ export const MockSummary = z
     lateJoinUntil: z.iso.datetime().nullable(),
     closesAt: z.iso.datetime().nullable(),
     free: z.boolean(),
-    /** Free user who used this month's full mock: true (shows "Not now", §13). */
+    /** Free user who used this week's full mocks: true (shows "Not now", §13). */
     locked: z.boolean(),
     myLastAttemptId: z.uuid().nullable(),
   })
   .openapi("MockSummary");
 
+/** Free plan: a set number of full mocks per IST week (Desk setting exam_hall.free_full_mocks_per_week); Pro: no limit. */
 export const MockAllowance = z
   .object({
-    istMonth: z.string().regex(/^\d{4}-\d{2}$/),
+    /** Monday (IST) of the current week. */
+    weekStart: z.iso.date(),
+    /** When the weekly count starts again (next Monday 00:00 IST). */
+    resetsAt: z.iso.datetime(),
     freeFullMocksUsed: z.number().int().nonnegative(),
+    /** null = no limit (Pro). */
     freeFullMocksLimit: z.number().int().nonnegative().nullable(),
+    pro: z.boolean(),
   })
   .openapi("MockAllowance");
 
@@ -86,7 +92,13 @@ export const MockAttemptState = z
 export const SaveMockAnswersBody = z
   .object({
     answers: z
-      .array(SavedMockAnswer.extend({ clientAt: z.iso.datetime() }))
+      .array(
+        SavedMockAnswer.extend({
+          clientAt: z.iso.datetime(),
+          /** Total seconds the learner spent on this question so far (Pro report). Capped by the server. */
+          timeSpentSeconds: z.number().int().min(0).max(36_000).optional(),
+        }),
+      )
       .min(1)
       .max(200),
   })
@@ -113,6 +125,28 @@ export const SectionResult = z
   })
   .openapi("SectionResult");
 
+export const QuestionTime = z
+  .object({
+    questionId: z.uuid(),
+    seconds: z.number().int().nonnegative(),
+    outcome: z.enum(["correct", "wrong", "unanswered"]),
+  })
+  .openapi("QuestionTime");
+
+export const AccuracyPoint = z
+  .object({
+    attemptId: z.uuid(),
+    submittedAt: z.iso.datetime(),
+    /** Right answers out of attempted ones, 0-100. */
+    accuracyPercent: z.number().int().min(0).max(100),
+  })
+  .openapi("AccuracyPoint");
+
+/** Pro analysis: time per question in paper order, and accuracy over the learner's recent mocks of this exam (oldest first). */
+export const MockAnalysis = z
+  .object({ timePerQuestion: z.array(QuestionTime), accuracyTrend: z.array(AccuracyPoint) })
+  .openapi("MockAnalysis");
+
 export const MockReport = z
   .object({
     attemptId: z.uuid(),
@@ -128,13 +162,17 @@ export const MockReport = z
     correct: z.number().int().nonnegative(),
     wrong: z.number().int().nonnegative(),
     unanswered: z.number().int().nonnegative(),
+    /** Section-wise results (Pro). Empty on the free short report. */
     sections: z.array(SectionResult),
     /** Mistakes linked to lamps (§19.4 Q38). */
     mistakes: z.array(GradedAnswer),
     weakTopicIds: z.array(z.uuid()),
     ranked: z.boolean(),
-    /** Free users: the full Pro report is shown blurred (§13 "Proof before payment"). */
+    /** Free users get the short report; the full Pro analysis is locked (§13 "Proof before payment"). */
     fullReportLocked: z.boolean(),
+    /** null on the free short report. */
+    // `.or(z.null())`, not `.nullable()`: zod-to-openapi drops null from a nullable registered schema ref.
+    analysis: MockAnalysis.or(z.null()),
   })
   .openapi("MockReport");
 

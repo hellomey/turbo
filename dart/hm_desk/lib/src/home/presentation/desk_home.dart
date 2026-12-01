@@ -5,17 +5,20 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
+import '../../desk_ops/presentation/focus_apps_screen.dart';
 import '../../desk_ops/presentation/ops_screens.dart';
 import '../../desk_finance/presentation/finance_screen.dart';
 import '../../desk_growth/presentation/growth_screen.dart';
 import '../../desk_institution/presentation/institutions_screen.dart';
 import '../../desk_ops/presentation/papers_desk_screen.dart';
+import '../../desk_review/presentation/paper_questions_screen.dart';
 import '../../desk_ops/presentation/tracks_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
 import '../../desk_moderation/presentation/feed_screen.dart';
 import '../../desk_moderation/presentation/moderation_screens.dart';
 import '../../desk_studio/presentation/studio_screens.dart';
 import '../../desk_support/presentation/support_screens.dart';
+import '../../desk_ops/presentation/expo_bank_screen.dart';
 import '../../desk_ops/presentation/stall_screen.dart';
 import '../../desk_ops/presentation/sticker_codes_screen.dart';
 import '../../sign_in/application/desk_sign_in_controller.dart';
@@ -44,6 +47,11 @@ enum DeskSection {
     'SUPPORT_AGENT',
   }),
   stickers('Stall', 'Sticker codes', Icons.verified_outlined, stickerCodeRoles),
+  expoBank('Stall', 'Challenge questions', Icons.quiz_outlined, {
+    'OPS',
+    'ADMIN',
+    'PUBLISHER',
+  }),
   support('People', 'Support', Icons.support_agent_rounded, {
     'SUPPORT_AGENT',
     'ADMIN',
@@ -60,6 +68,11 @@ enum DeskSection {
     Icons.report_gmailerrorred_outlined,
     {'REVIEWER', 'ADMIN'},
   ),
+  paperQuestions('Content', 'Paper questions', Icons.quiz_outlined, {
+    'REVIEWER',
+    'OPS',
+    'ADMIN',
+  }),
   studio('Content', 'Studio', Icons.edit_note_rounded, {'CREATOR', 'ADMIN'}),
   opsHome('Operations', 'Ops', Icons.dashboard_customize_outlined, {
     'OPS',
@@ -76,6 +89,10 @@ enum DeskSection {
   growth('Operations', 'Growth', Icons.insights_outlined, {'OPS', 'ADMIN'}),
   tracks('Operations', 'Tracks', Icons.layers_outlined, {'OPS', 'ADMIN'}),
   papers('Operations', 'Question papers', Icons.description_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
+  focusApps('Operations', 'Distracting apps', Icons.app_blocking_outlined, {
     'OPS',
     'ADMIN',
   }),
@@ -105,11 +122,13 @@ enum DeskSection {
     DeskSection.home => const DeskDashboard(),
     DeskSection.stall => const StallScreen(),
     DeskSection.stickers => const StickerCodesScreen(),
+    DeskSection.expoBank => const ExpoBankScreen(),
     DeskSection.support => const SupportScreen(),
     DeskSection.moderation => const ModerationScreen(),
     DeskSection.feed => const DeskFeedScreen(),
     DeskSection.review => const _ReviewHost(),
     DeskSection.corrections => const CorrectionLogScreen(),
+    DeskSection.paperQuestions => const PaperQuestionsScreen(),
     DeskSection.studio => const StudioScreen(),
     DeskSection.opsHome => const _OpsHost(),
     DeskSection.examChanges => const ExamChangesScreen(),
@@ -117,6 +136,7 @@ enum DeskSection {
     DeskSection.growth => const GrowthScreen(),
     DeskSection.tracks => const TracksScreen(),
     DeskSection.papers => const PapersDeskScreen(),
+    DeskSection.focusApps => const FocusAppsDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.finance => FinanceScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.institutions => InstitutionsScreen(

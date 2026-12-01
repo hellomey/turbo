@@ -30,7 +30,7 @@ class PlanItem {
 
   PlanItemKind kind;
 
-  String examCode;
+  String? examCode;
 
   String? topicId;
 
@@ -106,7 +106,6 @@ class PlanItem {
         assert(json[r'id'] != null, 'Required key "PlanItem[id]" has a null value in JSON.');
         assert(json[r'day'] != null, 'Required key "PlanItem[day]" has a null value in JSON.');
         assert(json[r'kind'] != null, 'Required key "PlanItem[kind]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "PlanItem[examCode]" has a null value in JSON.');
         assert(json[r'title'] != null, 'Required key "PlanItem[title]" has a null value in JSON.');
         assert(json[r'minutes'] != null, 'Required key "PlanItem[minutes]" has a null value in JSON.');
         assert(json[r'order'] != null, 'Required key "PlanItem[order]" has a null value in JSON.');
@@ -118,7 +117,7 @@ class PlanItem {
         id: mapValueOfType<String>(json, r'id')!,
         day: mapDateTime(json, r'day', r'')!,
         kind: PlanItemKind.fromJson(json[r'kind'])!,
-        examCode: mapValueOfType<String>(json, r'examCode')!,
+        examCode: mapValueOfType<String>(json, r'examCode'),
         topicId: mapValueOfType<String>(json, r'topicId'),
         title: mapValueOfType<String>(json, r'title')!,
         minutes: mapValueOfType<int>(json, r'minutes')!,

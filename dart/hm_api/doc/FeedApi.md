@@ -10,7 +10,8 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**addComment**](FeedApi.md#addcomment) | **POST** /v1/posts/{postId}/comments | 
-[**createPost**](FeedApi.md#createpost) | **POST** /v1/posts | Write a post, a doubt or a question. No phone numbers, emails or off-app handles.
+[**createPost**](FeedApi.md#createpost) | **POST** /v1/posts | Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.
+[**createPostUpload**](FeedApi.md#createpostupload) | **POST** /v1/posts/uploads | Ask for a short-lived signed URL to upload one post image (JPEG, PNG or WebP, at most 5 MB). The app strips EXIF and resizes first.
 [**deleteComment**](FeedApi.md#deletecomment) | **DELETE** /v1/comments/{commentId} | 
 [**deletePost**](FeedApi.md#deletepost) | **DELETE** /v1/posts/{postId} | 
 [**followPerson**](FeedApi.md#followperson) | **POST** /v1/people/{userId}/follow | 
@@ -22,10 +23,12 @@ Method | HTTP request | Description
 [**listComments**](FeedApi.md#listcomments) | **GET** /v1/posts/{postId}/comments | 
 [**listDeskFeed**](FeedApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
 [**mySavedPosts**](FeedApi.md#mysavedposts) | **GET** /v1/me/saved-posts | 
+[**reactToPost**](FeedApi.md#reacttopost) | **POST** /v1/posts/{postId}/react | Set my reaction (like, support, love, insightful, funny, sad), change it, or remove it with null.
+[**recordPostViews**](FeedApi.md#recordpostviews) | **POST** /v1/posts/views | Posts that stayed on my screen for at least a second. Counted once per viewer per day; only authors see the totals.
 [**reportPost**](FeedApi.md#reportpost) | **POST** /v1/posts/report | Report a post or comment to Desk Moderation.
 [**repost**](FeedApi.md#repost) | **POST** /v1/posts/{postId}/repost | 
 [**savePost**](FeedApi.md#savepost) | **POST** /v1/posts/{postId}/save | 
-[**search**](FeedApi.md#search) | **GET** /v1/search | Find learners by display name.
+[**search**](FeedApi.md#search) | **GET** /v1/search | Find learners by display name and posts by words or exam (at most 20 of each).
 [**sharePost**](FeedApi.md#sharepost) | **POST** /v1/posts/share | Share a real study moment (a session, a lamp, a mock score) after the learner taps Share.
 
 
@@ -83,7 +86,7 @@ Name | Type | Description  | Notes
 # **createPost**
 > FeedPost createPost(idempotencyKey, createPostBody)
 
-Write a post, a doubt or a question. No phone numbers, emails or off-app handles.
+Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.
 
 ### Example
 ```dart
@@ -117,6 +120,55 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**FeedPost**](FeedPost.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **createPostUpload**
+> PostUploadTicket createPostUpload(idempotencyKey, postUploadBody)
+
+Ask for a short-lived signed URL to upload one post image (JPEG, PNG or WebP, at most 5 MB). The app strips EXIF and resizes first.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final postUploadBody = PostUploadBody(); // PostUploadBody | 
+
+try {
+    final result = api_instance.createPostUpload(idempotencyKey, postUploadBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->createPostUpload: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **postUploadBody** | [**PostUploadBody**](PostUploadBody.md)|  | [optional] 
+
+### Return type
+
+[**PostUploadTicket**](PostUploadTicket.md)
 
 ### Authorization
 
@@ -654,6 +706,106 @@ This endpoint does not need any parameter.
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **reactToPost**
+> FeedPost reactToPost(postId, idempotencyKey, reactBody)
+
+Set my reaction (like, support, love, insightful, funny, sad), change it, or remove it with null.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final postId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final reactBody = ReactBody(); // ReactBody | 
+
+try {
+    final result = api_instance.reactToPost(postId, idempotencyKey, reactBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->reactToPost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **postId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **reactBody** | [**ReactBody**](ReactBody.md)|  | [optional] 
+
+### Return type
+
+[**FeedPost**](FeedPost.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **recordPostViews**
+> PostViewsRecorded recordPostViews(idempotencyKey, postViewsBody)
+
+Posts that stayed on my screen for at least a second. Counted once per viewer per day; only authors see the totals.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final postViewsBody = PostViewsBody(); // PostViewsBody | 
+
+try {
+    final result = api_instance.recordPostViews(idempotencyKey, postViewsBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->recordPostViews: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **postViewsBody** | [**PostViewsBody**](PostViewsBody.md)|  | [optional] 
+
+### Return type
+
+[**PostViewsRecorded**](PostViewsRecorded.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **reportPost**
 > ReportedResult reportPost(idempotencyKey, reportPostBody)
 
@@ -804,9 +956,9 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **search**
-> SearchResult search()
+> SearchResult search(q, type)
 
-Find learners by display name.
+Find learners by display name and posts by words or exam (at most 20 of each).
 
 ### Example
 ```dart
@@ -819,9 +971,11 @@ import 'package:hm_api/api.dart';
 //defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
 
 final api_instance = FeedApi();
+final q = q_example; // String | 
+final type = type_example; // String | 
 
 try {
-    final result = api_instance.search();
+    final result = api_instance.search(q, type);
     print(result);
 } catch (e) {
     print('Exception when calling FeedApi->search: $e\n');
@@ -829,7 +983,11 @@ try {
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **q** | **String**|  | 
+ **type** | **String**|  | [optional] [default to 'all']
 
 ### Return type
 

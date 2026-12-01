@@ -50,7 +50,7 @@ class Rankings {
 
   List<RankingEntry> entries;
 
-  RankingsMe me;
+  RankingsMe? me;
 
   int total;
 
@@ -143,7 +143,6 @@ class Rankings {
         assert(json[r'squads'] != null, 'Required key "Rankings[squads]" has a null value in JSON.');
         assert(json[r'optedIn'] != null, 'Required key "Rankings[optedIn]" has a null value in JSON.');
         assert(json[r'entries'] != null, 'Required key "Rankings[entries]" has a null value in JSON.');
-        assert(json[r'me'] != null, 'Required key "Rankings[me]" has a null value in JSON.');
         assert(json[r'total'] != null, 'Required key "Rankings[total]" has a null value in JSON.');
         return true;
       }());
@@ -160,7 +159,7 @@ class Rankings {
         squads: RankingsSquadsInner.listFromJson(json[r'squads']),
         optedIn: mapValueOfType<bool>(json, r'optedIn')!,
         entries: RankingEntry.listFromJson(json[r'entries']),
-        me: RankingsMe.fromJson(json[r'me'])!,
+        me: RankingsMe.fromJson(json[r'me']),
         total: mapValueOfType<int>(json, r'total')!,
       );
     }

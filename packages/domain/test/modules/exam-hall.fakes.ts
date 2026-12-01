@@ -13,7 +13,8 @@ export class FakeExamHallRepo implements ExamHallRepository {
   mocks = new Map<string, MockRecord>();
   attempts = new Map<string, AttemptRecord>();
   answerRows = new Map<string, Map<string, SavedAnswer>>();
-  allowance = new Set<string>();
+  /** "user|weekStart" -> free full mocks started that week. */
+  allowance = new Map<string, number>();
   ranks = new Map<string, Map<string, RankRow & { publishedAt: Date }>>();
 
   async listPublishedMocks(examCode: string) {
@@ -37,14 +38,14 @@ export class FakeExamHallRepo implements ExamHallRepository {
     for (const a of this.attempts.values()) if (a.userId === userId && mockIds.includes(a.mockId)) m.set(a.mockId, a.id);
     return m;
   }
-  async allowanceUsed(userId: string, istMonth: string) {
-    return this.allowance.has(`${userId}|${istMonth}`);
+  async allowanceUsed(userId: string, weekStart: string) {
+    return this.allowance.get(`${userId}|${weekStart}`) ?? 0;
   }
   async startAttempt(input: StartAttemptInput) {
     const open = await this.findInProgress(input.userId, input.mockId);
     if (open) return { attempt: open, resumed: true };
-    const key = `${input.userId}|${input.istMonth}`;
-    if (input.useAllowance && this.allowance.has(key)) throw new DomainError("MOCK_MONTHLY_LIMIT");
+    const key = input.allowance ? `${input.userId}|${input.allowance.weekStart}` : "";
+    if (input.allowance && (this.allowance.get(key) ?? 0) >= input.allowance.limit) throw new DomainError("MOCK_FREE_LIMIT");
     const before = [...this.attempts.values()].some((a) => a.userId === input.userId && a.mockId === input.mockId);
     const attempt: AttemptRecord = {
       id: uuid(),
@@ -61,7 +62,7 @@ export class FakeExamHallRepo implements ExamHallRepository {
       result: null,
     };
     this.attempts.set(attempt.id, attempt);
-    if (input.useAllowance) this.allowance.add(key);
+    if (input.allowance) this.allowance.set(key, (this.allowance.get(key) ?? 0) + 1);
     return { attempt, resumed: false };
   }
   async findAttempt(id: string) {
@@ -93,6 +94,13 @@ export class FakeExamHallRepo implements ExamHallRepository {
     if (a.status !== "in_progress") return { attempt: { ...a }, changed: false };
     Object.assign(a, { status: input.status, submittedAt: input.submittedAt, result: input.result });
     return { attempt: { ...a }, changed: true };
+  }
+  async recentFinished(userId: string, examCode: string, limit: number) {
+    return [...this.attempts.values()]
+      .filter((a) => a.userId === userId && a.status !== "in_progress" && this.mocks.get(a.mockId)?.examCode === examCode)
+      .sort((x, y) => (y.submittedAt?.getTime() ?? 0) - (x.submittedAt?.getTime() ?? 0))
+      .slice(0, limit)
+      .map((a) => ({ ...a }));
   }
   async history(userId: string, cursor: string | null, limit: number) {
     const all = [...this.attempts.values()].filter((a) => a.userId === userId).sort((x, y) => y.startedAt.getTime() - x.startedAt.getTime());

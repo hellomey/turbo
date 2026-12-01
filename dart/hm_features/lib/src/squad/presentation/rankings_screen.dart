@@ -1,6 +1,7 @@
 // Rankings (plan v2 §4 Social): study hours or Points, this week or month, for my exam, district, a squad or
 // everyone. Only real people who opted in appear, by display name; an empty board says so plainly.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../common/feedback.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,12 +26,16 @@ class RankingRow {
     required this.value,
     required this.isMe,
     this.avatarId,
+    this.avatarSeed,
+    this.avatarStyle,
   });
 
   factory RankingRow.fromJson(Map<String, dynamic> j) => RankingRow(
     rank: (j['rank'] as num?)?.toInt() ?? 0,
     displayName: '${j['displayName'] ?? ''}',
     avatarId: (j['avatarId'] as num?)?.toInt(),
+    avatarSeed: j['avatarSeed'] as String?,
+    avatarStyle: j['avatarStyle'] as String?,
     value: (j['value'] as num?)?.toInt() ?? 0,
     isMe: j['isMe'] == true,
   );
@@ -38,6 +43,8 @@ class RankingRow {
   final int rank;
   final String displayName;
   final int? avatarId;
+  final String? avatarSeed;
+  final String? avatarStyle;
   final int value;
   final bool isMe;
 }
@@ -138,21 +145,17 @@ class _RankingsScreenState extends ConsumerState<RankingsScreen> {
   );
 
   Future<void> _optIn(bool on) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final listed = await setLeaderboardOptIn(ref, on);
       ref.invalidate(rankingsProvider);
       if (on && !listed) {
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Set a nickname in your profile so boards can show you.',
-            ),
-          ),
+        messenger.show(
+          'Set a nickname in your profile so boards can show you.',
         );
       }
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+      messenger.failure(e);
     }
   }
 
@@ -429,6 +432,8 @@ class _Podium extends StatelessWidget {
               if (place == 1) const HmMey(HmPic.meyCheer, size: 72),
               HmAvatar(
                 id: e.avatarId,
+                seed: e.avatarSeed,
+                style: e.avatarStyle,
                 name: e.displayName,
                 size: place == 1 ? 64 : 52,
               ),
@@ -511,6 +516,8 @@ class _Row extends StatelessWidget {
               ),
               HmAvatar(
                 id: e.avatarId,
+                seed: e.avatarSeed,
+                style: e.avatarStyle,
                 name: e.displayName,
                 size: 40,
                 ring: false,

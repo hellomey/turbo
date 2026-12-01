@@ -11,6 +11,8 @@ Name | Type | Description | Notes
 **id** | **String** |  | 
 **kind** | **String** |  | 
 **body** | **String** |  | 
+**imageCount** | **int** |  | 
+**images** | [**List<PostImage>**](PostImage.md) |  | [default to const []]
 **trackCode** | **String** |  | 
 **authorName** | **String** |  | 
 **likeCount** | **int** |  | 

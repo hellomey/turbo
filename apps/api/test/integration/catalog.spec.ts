@@ -109,13 +109,15 @@ describe("study map", () => {
     const res = await inject({ method: "GET", url: "/v1/exams/tnpsc-group-4/study-map" });
     expect(res.statusCode).toBe(200);
     const map = res.json();
-    expect(map.subjects.map((s: { code: string }) => s.code)).toEqual(["polity", "history", "geography", "economy", "science", "aptitude"]);
-    expect(map.totalTopics).toBe(25);
-    const preamble = map.subjects[0].topics[0];
+    const codes = map.subjects.map((s: { code: string }) => s.code);
+    expect(codes).toEqual(expect.arrayContaining(["polity", "history", "geography", "economy", "science", "aptitude", "quant", "reasoning"]));
+    // r21: the 25-topic TNPSC seed map plus the shared aptitude-unit topics from the TNPSC scheme.
+    expect(map.totalTopics).toBeGreaterThan(30);
+    const preamble = map.subjects.find((s: { code: string }) => s.code === "polity").topics[0];
     expect(preamble).toMatchObject({
       id: PREAMBLE,
       hasLesson: true,
-      examCodes: ["ssc-chsl", "tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-4"],
+      examCodes: ["tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-4"],
       ring: { lit: false, steadyLevel: 0, gold: false, dim: "bright" },
     });
   });

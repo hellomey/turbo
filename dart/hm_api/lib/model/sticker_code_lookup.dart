@@ -30,11 +30,11 @@ class StickerCodeLookup {
 
   bool challengeDone;
 
-  StickerCodeLookupChallengeScore challengeScore;
+  StickerCodeLookupChallengeScore? challengeScore;
 
   bool postDone;
 
-  StickerCodeLookupPost post;
+  StickerCodeLookupPost? post;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is StickerCodeLookup &&
@@ -97,9 +97,7 @@ class StickerCodeLookup {
         });
         assert(json[r'redeemed'] != null, 'Required key "StickerCodeLookup[redeemed]" has a null value in JSON.');
         assert(json[r'challengeDone'] != null, 'Required key "StickerCodeLookup[challengeDone]" has a null value in JSON.');
-        assert(json[r'challengeScore'] != null, 'Required key "StickerCodeLookup[challengeScore]" has a null value in JSON.');
         assert(json[r'postDone'] != null, 'Required key "StickerCodeLookup[postDone]" has a null value in JSON.');
-        assert(json[r'post'] != null, 'Required key "StickerCodeLookup[post]" has a null value in JSON.');
         return true;
       }());
 
@@ -108,9 +106,9 @@ class StickerCodeLookup {
         redeemed: mapValueOfType<bool>(json, r'redeemed')!,
         redeemedAt: mapDateTime(json, r'redeemedAt', r''),
         challengeDone: mapValueOfType<bool>(json, r'challengeDone')!,
-        challengeScore: StickerCodeLookupChallengeScore.fromJson(json[r'challengeScore'])!,
+        challengeScore: StickerCodeLookupChallengeScore.fromJson(json[r'challengeScore']),
         postDone: mapValueOfType<bool>(json, r'postDone')!,
-        post: StickerCodeLookupPost.fromJson(json[r'post'])!,
+        post: StickerCodeLookupPost.fromJson(json[r'post']),
       );
     }
     return null;

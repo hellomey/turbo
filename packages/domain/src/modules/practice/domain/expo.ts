@@ -25,12 +25,25 @@ export interface ExpoAttempt {
   total: number;
   /** null on attempts from before the column existed: never counted as clean. */
   leftApp: number | null;
+  /** Screenshots or recordings reported during the attempt (release 2.1); null on older attempts. */
+  screenCaptures: number | null;
   submittedAt: Date;
 }
 
-/** A pass that counts for the sticker: pass mark reached, app left at most `leftAppAllowed` times. */
-export function isCleanPass(a: Pick<ExpoAttempt, "score" | "total" | "leftApp">): boolean {
-  return a.total > 0 && a.score >= passMarkFor(a.total) && a.leftApp !== null && a.leftApp <= EXPO_CONFIG.leftAppAllowed;
+/** A pass that counts for the sticker: pass mark reached, app left at most `leftAppAllowed` times, no screen capture. */
+export function isCleanPass(a: Pick<ExpoAttempt, "score" | "total" | "leftApp"> & { screenCaptures?: number | null }): boolean {
+  return (
+    a.total > 0 &&
+    a.score >= passMarkFor(a.total) &&
+    a.leftApp !== null &&
+    a.leftApp <= EXPO_CONFIG.leftAppAllowed &&
+    (a.screenCaptures ?? 0) === 0
+  );
+}
+
+/** The set drawn for a learner of `examCode` (Desk fills it); null when there is no exam. */
+export function expoSetFor(examCode: string | null): string | null {
+  return examCode ? `expo-challenge-${examCode}` : null;
 }
 
 /** Step 1 of the checklist. `since` is the first clean pass (posts after it count); `best` is the best clean score. */

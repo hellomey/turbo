@@ -47,6 +47,10 @@ describe("contract", () => {
       "/v1/internal/jobs/{name}",
       // BOLT-0136: machine caller (papers service) upserts by official URL, so a repeat changes nothing.
       "/v1/internal/papers",
+      // r21 bolt D: same caller; drafts upsert by (paper address, question number), so a repeat changes nothing.
+      "/v1/internal/papers/questions",
+      // r21 bolt C: same papers-service caller; each notice is deduplicated by a hash of its link and title.
+      "/v1/internal/papers/notices",
       // Plan v2 Phase 1: Razorpay webhooks are signed over the raw body and keyed by order id; a repeat changes nothing.
       "/v1/webhooks/razorpay",
       // Plan v2 Phase 8: read-only lookup of an institute code (POST so the code stays out of URLs and logs); joins nothing.

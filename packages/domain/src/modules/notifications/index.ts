@@ -7,6 +7,7 @@ import type { PrismaClient } from "@heymey/db";
 import type { RegisterPushTokenBody, z } from "@heymey/contracts";
 import type { Clock } from "../../shared/clock.js";
 import * as svc from "./application/notifications-service.js";
+import * as badgeSvc from "./application/badges.js";
 import type {
   AlertPreferenceRepository,
   OffersConsentReader,
@@ -18,6 +19,7 @@ import type {
 import type { SendStatus } from "./domain/policy.js";
 import {
   LogOnlyPushSender,
+  PrismaBadgeSeenStore,
   PrismaAlertPreferenceRepository,
   PrismaPushTokenRepository,
   PrismaSendLogRepository,
@@ -121,4 +123,30 @@ export function createNotificationsModule(deps: NotificationsModuleDeps): Notifi
     sendStudyReminders: (o) => svc.sendStudyReminders(d, o),
     forgetUser: (u) => svc.forgetUser(d, u),
   };
+}
+
+// ------------------------------------------------------------------ Badges (release 2.1 app shell)
+
+export { BADGE_CAP, type BadgeDeps, type BadgeKind, type BadgeSeenStore } from "./application/badges.js";
+
+export interface BadgesApi {
+  get(userId: string): Promise<{ alerts: number; chats: number; notifications: number }>;
+  markSeen(userId: string, kind: badgeSvc.BadgeKind): Promise<{ alerts: number; chats: number; notifications: number }>;
+}
+
+/** Counts come from their owning modules through ports (wired in the API composition root). */
+export function createBadges(
+  deps: ({ prisma: PrismaClient } | { seen: badgeSvc.BadgeSeenStore }) & Omit<badgeSvc.BadgeDeps, "seen" | "now"> & { clock?: Clock },
+): BadgesApi {
+  const d: badgeSvc.BadgeDeps = {
+    seen: "prisma" in deps ? new PrismaBadgeSeenStore(deps.prisma) : deps.seen,
+    recentAlerts: deps.recentAlerts,
+    chatsUnread: deps.chatsUnread,
+    notificationsUnseen: deps.notificationsUnseen,
+    now: (() => {
+      const clock = deps.clock;
+      return clock ? () => clock.now() : () => new Date();
+    })(),
+  };
+  return { get: (u) => badgeSvc.badges(d, u), markSeen: (u, k) => badgeSvc.markSeen(d, u, k) };
 }

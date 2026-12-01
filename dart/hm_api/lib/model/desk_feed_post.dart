@@ -16,6 +16,8 @@ class DeskFeedPost {
     required this.id,
     required this.kind,
     required this.body,
+    required this.imageCount,
+    this.images = const [],
     required this.trackCode,
     required this.authorName,
     required this.likeCount,
@@ -29,6 +31,10 @@ class DeskFeedPost {
   String kind;
 
   String body;
+
+  int imageCount;
+
+  List<PostImage> images;
 
   String? trackCode;
 
@@ -47,6 +53,8 @@ class DeskFeedPost {
     other.id == id &&
     other.kind == kind &&
     other.body == body &&
+    other.imageCount == imageCount &&
+    _deepEquality.equals(other.images, images) &&
     other.trackCode == trackCode &&
     other.authorName == authorName &&
     other.likeCount == likeCount &&
@@ -60,6 +68,8 @@ class DeskFeedPost {
     (id.hashCode) +
     (kind.hashCode) +
     (body.hashCode) +
+    (imageCount.hashCode) +
+    (images.hashCode) +
     (trackCode == null ? 0 : trackCode!.hashCode) +
     (authorName.hashCode) +
     (likeCount.hashCode) +
@@ -68,13 +78,15 @@ class DeskFeedPost {
     (createdAt.hashCode);
 
   @override
-  String toString() => 'DeskFeedPost[id=$id, kind=$kind, body=$body, trackCode=$trackCode, authorName=$authorName, likeCount=$likeCount, commentCount=$commentCount, hidden=$hidden, createdAt=$createdAt]';
+  String toString() => 'DeskFeedPost[id=$id, kind=$kind, body=$body, imageCount=$imageCount, images=$images, trackCode=$trackCode, authorName=$authorName, likeCount=$likeCount, commentCount=$commentCount, hidden=$hidden, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'id'] = this.id;
       json[r'kind'] = this.kind;
       json[r'body'] = this.body;
+      json[r'imageCount'] = this.imageCount;
+      json[r'images'] = this.images;
     if (this.trackCode != null) {
       json[r'trackCode'] = this.trackCode;
     } else {
@@ -106,6 +118,8 @@ class DeskFeedPost {
         assert(json[r'id'] != null, 'Required key "DeskFeedPost[id]" has a null value in JSON.');
         assert(json[r'kind'] != null, 'Required key "DeskFeedPost[kind]" has a null value in JSON.');
         assert(json[r'body'] != null, 'Required key "DeskFeedPost[body]" has a null value in JSON.');
+        assert(json[r'imageCount'] != null, 'Required key "DeskFeedPost[imageCount]" has a null value in JSON.');
+        assert(json[r'images'] != null, 'Required key "DeskFeedPost[images]" has a null value in JSON.');
         assert(json[r'authorName'] != null, 'Required key "DeskFeedPost[authorName]" has a null value in JSON.');
         assert(json[r'likeCount'] != null, 'Required key "DeskFeedPost[likeCount]" has a null value in JSON.');
         assert(json[r'commentCount'] != null, 'Required key "DeskFeedPost[commentCount]" has a null value in JSON.');
@@ -118,6 +132,8 @@ class DeskFeedPost {
         id: mapValueOfType<String>(json, r'id')!,
         kind: mapValueOfType<String>(json, r'kind')!,
         body: mapValueOfType<String>(json, r'body')!,
+        imageCount: mapValueOfType<int>(json, r'imageCount')!,
+        images: PostImage.listFromJson(json[r'images']),
         trackCode: mapValueOfType<String>(json, r'trackCode'),
         authorName: mapValueOfType<String>(json, r'authorName')!,
         likeCount: mapValueOfType<int>(json, r'likeCount')!,
@@ -174,6 +190,8 @@ class DeskFeedPost {
     'id',
     'kind',
     'body',
+    'imageCount',
+    'images',
     'trackCode',
     'authorName',
     'likeCount',
