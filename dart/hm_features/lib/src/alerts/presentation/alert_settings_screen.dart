@@ -101,6 +101,22 @@ class AlertSettingsBody extends StatelessWidget {
                   ],
                 ),
                 _Group(
+                  title: 'People',
+                  children: [
+                    _Toggle(
+                      tileKey: const Key('alerts-social'),
+                      icon: Icons.person_add_alt_outlined,
+                      title: 'New followers',
+                      subtitle:
+                          'A message when someone follows you. These count toward your daily limit and stay quiet at night.',
+                      value: s.socialAlerts,
+                      onChanged: enabled
+                          ? (v) => onChanged(s.copyWith(socialAlerts: v))
+                          : null,
+                    ),
+                  ],
+                ),
+                _Group(
                   title: 'Daily reminders',
                   children: [
                     _Toggle(

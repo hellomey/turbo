@@ -2,6 +2,8 @@ import type { PrismaClient } from "@heymey/db";
 import { COUNTED_STATUSES, type AlertCategory, type AlertPrefs, type SendStatus } from "../domain/policy.js";
 import type {
   AlertPreferenceRepository,
+  NoticeRepository,
+  NoticeRow,
   PushSender,
   PushTokenRepository,
   PushTokenRow,
@@ -58,6 +60,7 @@ export class PrismaAlertPreferenceRepository implements AlertPreferenceRepositor
       studyReminders: r.studyReminders,
       examAlerts: r.examAlerts,
       offers: r.offers,
+      socialAlerts: r.socialAlerts,
       quietEnabled: r.quietEnabled,
       quietStartMinute: r.quietStartMinute,
       quietEndMinute: r.quietEndMinute,
@@ -148,5 +151,34 @@ export class PrismaBadgeSeenStore {
 
   async markSeen(userId: string, kind: string, at: Date): Promise<void> {
     await this.prisma.badgeSeen.upsert({ where: { userId_kind: { userId, kind } }, create: { userId, kind, seenAt: at }, update: { seenAt: at } });
+  }
+}
+
+export class PrismaNoticeRepository implements NoticeRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async create(n: Omit<NoticeRow, "id" | "readAt">): Promise<boolean> {
+    const r = await this.prisma.userNotice.createMany({ data: [n], skipDuplicates: true });
+    return r.count === 1;
+  }
+
+  async page(userId: string, before: { at: Date; id: string } | null, limit: number): Promise<NoticeRow[]> {
+    return this.prisma.userNotice.findMany({
+      where: { userId, ...(before ? { OR: [{ createdAt: { lt: before.at } }, { createdAt: before.at, id: { lt: before.id } }] } : {}) },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: limit,
+    });
+  }
+
+  async unread(userId: string): Promise<number> {
+    return this.prisma.userNotice.count({ where: { userId, readAt: null } });
+  }
+
+  async markRead(userId: string, at: Date): Promise<number> {
+    return (await this.prisma.userNotice.updateMany({ where: { userId, readAt: null }, data: { readAt: at } })).count;
+  }
+
+  async forgetUser(userId: string): Promise<number> {
+    return (await this.prisma.userNotice.deleteMany({ where: { OR: [{ userId }, { actorId: userId }] } })).count;
   }
 }

@@ -752,6 +752,12 @@ class ApiClient {
           return MyTicketThread.fromJson(value);
         case 'MyTickets':
           return MyTickets.fromJson(value);
+        case 'Notice':
+          return Notice.fromJson(value);
+        case 'NoticePage':
+          return NoticePage.fromJson(value);
+        case 'NoticesRead':
+          return NoticesRead.fromJson(value);
         case 'NudgeBody':
           return NudgeBody.fromJson(value);
         case 'NudgeList':
@@ -818,6 +824,10 @@ class ApiClient {
           return PapersServiceStatus.fromJson(value);
         case 'PastPaper':
           return PastPaper.fromJson(value);
+        case 'PersonPage':
+          return PersonPage.fromJson(value);
+        case 'PersonRow':
+          return PersonRow.fromJson(value);
         case 'Plan':
           return Plan.fromJson(value);
         case 'PlanDays':
@@ -1266,8 +1276,16 @@ class ApiClient {
           return TopicState.fromJson(value);
         case 'TopicStatePage':
           return TopicStatePage.fromJson(value);
-        case 'TrophyCode':
-          return TrophyCodeTypeTransformer().decode(value);
+        case 'TrophiesSeen':
+          return TrophiesSeen.fromJson(value);
+        case 'TrophyItem':
+          return TrophyItem.fromJson(value);
+        case 'TrophyItemProgress':
+          return TrophyItemProgress.fromJson(value);
+        case 'TrophyList':
+          return TrophyList.fromJson(value);
+        case 'TrophyTier':
+          return TrophyTierTypeTransformer().decode(value);
         case 'UpdateBatchBody':
           return UpdateBatchBody.fromJson(value);
         case 'UpdateInstitutionBody':

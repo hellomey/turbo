@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@heymey/db";
 import type { EconomyRepository } from "../application/progression.js";
+import type { TrophyDefRow } from "../domain/trophies.js";
 
 const checkInKey = (userId: string, day: string) => `check_in:${userId}:${day}`;
 
@@ -62,12 +63,45 @@ export class PrismaEconomyRepository implements EconomyRepository {
     return (await this.prisma.pointsLedger.aggregate({ where: { userId }, _sum: { delta: true } }))._sum.delta ?? 0;
   }
 
-  async trophiesOf(userId: string): Promise<{ code: string; earnedAt: Date }[]> {
-    return this.prisma.userTrophy.findMany({ where: { userId }, select: { code: true, earnedAt: true }, orderBy: { earnedAt: "asc" } });
+  async trophiesOf(userId: string): Promise<{ code: string; earnedAt: Date; celebrated: boolean }[]> {
+    const rows = await this.prisma.userTrophy.findMany({ where: { userId }, select: { code: true, earnedAt: true, celebratedAt: true }, orderBy: { earnedAt: "asc" } });
+    return rows.map((r) => ({ code: r.code, earnedAt: r.earnedAt, celebrated: r.celebratedAt !== null }));
   }
 
-  async awardTrophy(userId: string, code: string, at: Date): Promise<boolean> {
-    return (await this.prisma.userTrophy.createMany({ data: [{ userId, code, earnedAt: at }], skipDuplicates: true })).count === 1;
+  async awardTrophy(userId: string, code: string, at: Date, reward?: { points: number }): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const r = await tx.userTrophy.createMany({ data: [{ userId, code, earnedAt: at }], skipDuplicates: true });
+      if (r.count === 0) return false;
+      if (reward && reward.points > 0) {
+        await tx.pointsLedger.createMany({
+          data: [{ userId, delta: reward.points, reason: `trophy:${code}`, idempotencyKey: `trophy:${code}:${userId}`, createdAt: at }],
+          skipDuplicates: true,
+        });
+      }
+      return true;
+    });
+  }
+
+  async trophyCatalogue(): Promise<TrophyDefRow[]> {
+    return this.prisma.trophyDef.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { code: "asc" }] });
+  }
+
+  async countXp(userId: string, reason: string): Promise<number> {
+    return this.prisma.xpAward.count({ where: { userId, reason } });
+  }
+
+  async metric(userId: string, key: string): Promise<number> {
+    return (await this.prisma.userMetric.findUnique({ where: { userId_key: { userId, key } }, select: { value: true } }))?.value ?? 0;
+  }
+
+  async bumpMetric(userId: string, key: string, value: number, at: Date): Promise<void> {
+    await this.prisma.$executeRaw`
+      INSERT INTO "UserMetric" ("userId", "key", "value", "updatedAt") VALUES (${userId}::uuid, ${key}, ${value}, ${at})
+      ON CONFLICT ("userId", "key") DO UPDATE SET "value" = GREATEST("UserMetric"."value", EXCLUDED."value"), "updatedAt" = EXCLUDED."updatedAt"`;
+  }
+
+  async markTrophiesCelebrated(userId: string, at: Date): Promise<number> {
+    return (await this.prisma.userTrophy.updateMany({ where: { userId, celebratedAt: null }, data: { celebratedAt: at } })).count;
   }
 
   async studyDays(userId: string): Promise<number> {

@@ -4,22 +4,40 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
 import '../../exam_hall/domain/exam_hall_models.dart' show formatIst;
+import '../../shell/shell_chrome.dart' show badgesProvider;
 import '../application/alerts_controller.dart';
 import '../domain/alert_models.dart';
 
 /// Exam Alerts (INT-002-S17): human-checked official news, each with a link to the official notice and the
 /// server's "Always confirm with the official notification." line.
 class ExamAlertsScreen extends ConsumerWidget {
-  const ExamAlertsScreen({super.key, this.onOpenSettings});
+  const ExamAlertsScreen({super.key, this.onOpenSettings, this.onOpenActivity});
 
   final VoidCallback? onOpenSettings;
+
+  /// Opens the in-app inbox (new followers). Hidden when null.
+  final VoidCallback? onOpenActivity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final alerts = ref.watch(examAlertsProvider);
     final links = ref.read(linkOpenerProvider);
+    final unread = onOpenActivity == null
+        ? 0
+        : ref.watch(badgesProvider.select((b) => b.notifications));
     return HmScreen(
       actions: [
+        if (onOpenActivity != null)
+          IconButton(
+            key: const Key('alerts-open-activity'),
+            tooltip: unread > 0 ? 'Activity, $unread new' : 'Activity',
+            icon: Badge(
+              isLabelVisible: unread > 0,
+              label: Text(unread > 99 ? '99+' : '$unread'),
+              child: const Icon(Icons.people_alt_outlined),
+            ),
+            onPressed: onOpenActivity,
+          ),
         if (onOpenSettings != null)
           IconButton(
             key: const Key('alerts-open-settings'),

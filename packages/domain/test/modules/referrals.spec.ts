@@ -129,6 +129,18 @@ describe("referrals", () => {
     expect(s.trophies).toEqual([A]);
   });
 
+  it("counts only friends who qualified, without creating a code or paying anyone (for trophies)", async () => {
+    const s = setup({ days: { [B]: 2 } });
+    expect(await s.api.qualifiedCount(A)).toBe(0);
+    const { code } = await s.api.mine(A);
+    await s.api.claim(B, code);
+    expect(await s.api.qualifiedCount(A)).toBe(0);
+    s.days[B] = 3;
+    await s.api.mine(A);
+    expect(await s.api.qualifiedCount(A)).toBe(1);
+    expect(await s.api.qualifiedCount(B)).toBe(0);
+  });
+
   it("a friend who already studied 3 days is rewarded on claim", async () => {
     const s = setup({ days: { [B]: 4 } });
     const { code } = await s.api.mine(A);

@@ -1,4 +1,4 @@
-# hm_api.model.TrophyCode
+# hm_api.model.TrophyTier
 
 ## Load the model package
 ```dart

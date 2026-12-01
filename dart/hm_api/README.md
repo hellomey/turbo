@@ -234,6 +234,8 @@ Class | Method | HTTP request | Description
 *EconomyApi* | [**getChest**](doc//EconomyApi.md#getchest) | **GET** /v1/me/chest | Today's daily chest: status and the public odds. Points only, never Sparks or money.
 *EconomyApi* | [**getMyProgress**](doc//EconomyApi.md#getmyprogress) | **GET** /v1/me/progress | XP and level (from learning only), Points (never bought) and trophies.
 *EconomyApi* | [**getWeeklyLeaderboard**](doc//EconomyApi.md#getweeklyleaderboard) | **GET** /v1/leaderboard/weekly | This IST week's XP. Only real users who opted in, by nickname. Guests never appear.
+*EconomyApi* | [**listMyTrophies**](doc//EconomyApi.md#listmytrophies) | **GET** /v1/me/trophies | The trophy catalogue with my real progress: locked (hint and progress) and unlocked. Rewards are Points only.
+*EconomyApi* | [**markTrophiesSeen**](doc//EconomyApi.md#marktrophiesseen) | **POST** /v1/me/trophies/seen | The app has shown the unlock celebration for everything unlocked so far. Safe to repeat.
 *EconomyApi* | [**openChest**](doc//EconomyApi.md#openchest) | **POST** /v1/me/chest/open | Open today's chest once per IST day after a check-in or a study task. The server draws the Points from the published odds. CHEST_LOCKED before that.
 *EconomyApi* | [**putLeaderboardOptIn**](doc//EconomyApi.md#putleaderboardoptin) | **PUT** /v1/me/leaderboard-opt-in | Join or leave the weekly leaderboard (off by default). Guests get GUEST_NOT_ALLOWED when joining.
 *ExamHallApi* | [**getMockAttempt**](doc//ExamHallApi.md#getmockattempt) | **GET** /v1/mock-attempts/{attemptId} | Resume exactly where I left off, with server remaining time (§19.8 Q76).
@@ -281,6 +283,8 @@ Class | Method | HTTP request | Description
 *FeedApi* | [**likePost**](doc//FeedApi.md#likepost) | **POST** /v1/posts/{postId}/like | 
 *FeedApi* | [**listComments**](doc//FeedApi.md#listcomments) | **GET** /v1/posts/{postId}/comments | 
 *FeedApi* | [**listDeskFeed**](doc//FeedApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
+*FeedApi* | [**listFollowers**](doc//FeedApi.md#listfollowers) | **GET** /v1/people/{userId}/followers | Who follows this learner, newest first, 20 at a time. Display names only. People under 18 never appear.
+*FeedApi* | [**listFollowing**](doc//FeedApi.md#listfollowing) | **GET** /v1/people/{userId}/following | Who this learner follows, newest first, 20 at a time. Display names only. People under 18 never appear.
 *FeedApi* | [**mySavedPosts**](doc//FeedApi.md#mysavedposts) | **GET** /v1/me/saved-posts | 
 *FeedApi* | [**reactToPost**](doc//FeedApi.md#reacttopost) | **POST** /v1/posts/{postId}/react | Set my reaction (like, support, love, insightful, funny, sad), change it, or remove it with null.
 *FeedApi* | [**recordPostViews**](doc//FeedApi.md#recordpostviews) | **POST** /v1/posts/views | Posts that stayed on my screen for at least a second. Counted once per viewer per day; only authors see the totals.
@@ -365,7 +369,9 @@ Class | Method | HTTP request | Description
 *NotificationsApi* | [**deletePushToken**](doc//NotificationsApi.md#deletepushtoken) | **DELETE** /v1/me/push-tokens/{deviceId} | 
 *NotificationsApi* | [**getAlertSettings**](doc//NotificationsApi.md#getalertsettings) | **GET** /v1/me/alert-settings | 
 *NotificationsApi* | [**getMyBadges**](doc//NotificationsApi.md#getmybadges) | **GET** /v1/me/badges | Unread counts for the app shell: Exam Alerts, squad chats and notifications. Poll about once a minute while open.
+*NotificationsApi* | [**listMyNotices**](doc//NotificationsApi.md#listmynotices) | **GET** /v1/me/notices | The in-app inbox, newest first (for example a new follower), with the unread count.
 *NotificationsApi* | [**markBadgesSeen**](doc//NotificationsApi.md#markbadgesseen) | **POST** /v1/me/badges/seen | I opened Alerts: clear its unread count.
+*NotificationsApi* | [**markNoticesRead**](doc//NotificationsApi.md#marknoticesread) | **POST** /v1/me/notices/read | Mark the whole inbox read. Safe to repeat.
 *NotificationsApi* | [**putAlertSettings**](doc//NotificationsApi.md#putalertsettings) | **PUT** /v1/me/alert-settings | Offers can be on only with the offers consent; dailyLimit is capped at 3.
 *NotificationsApi* | [**registerPushToken**](doc//NotificationsApi.md#registerpushtoken) | **POST** /v1/me/push-tokens | 
 *OpsApi* | [**alertDrafts**](doc//OpsApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
@@ -756,6 +762,9 @@ Class | Method | HTTP request | Description
  - [MySubscription](doc//MySubscription.md)
  - [MyTicketThread](doc//MyTicketThread.md)
  - [MyTickets](doc//MyTickets.md)
+ - [Notice](doc//Notice.md)
+ - [NoticePage](doc//NoticePage.md)
+ - [NoticesRead](doc//NoticesRead.md)
  - [NudgeBody](doc//NudgeBody.md)
  - [NudgeList](doc//NudgeList.md)
  - [NudgeListItemsInner](doc//NudgeListItemsInner.md)
@@ -789,6 +798,8 @@ Class | Method | HTTP request | Description
  - [PapersRunResult](doc//PapersRunResult.md)
  - [PapersServiceStatus](doc//PapersServiceStatus.md)
  - [PastPaper](doc//PastPaper.md)
+ - [PersonPage](doc//PersonPage.md)
+ - [PersonRow](doc//PersonRow.md)
  - [Plan](doc//Plan.md)
  - [PlanDays](doc//PlanDays.md)
  - [PlanDaysDaysInner](doc//PlanDaysDaysInner.md)
@@ -1013,7 +1024,11 @@ Class | Method | HTTP request | Description
  - [TopicLevel](doc//TopicLevel.md)
  - [TopicState](doc//TopicState.md)
  - [TopicStatePage](doc//TopicStatePage.md)
- - [TrophyCode](doc//TrophyCode.md)
+ - [TrophiesSeen](doc//TrophiesSeen.md)
+ - [TrophyItem](doc//TrophyItem.md)
+ - [TrophyItemProgress](doc//TrophyItemProgress.md)
+ - [TrophyList](doc//TrophyList.md)
+ - [TrophyTier](doc//TrophyTier.md)
  - [UpdateBatchBody](doc//UpdateBatchBody.md)
  - [UpdateInstitutionBody](doc//UpdateInstitutionBody.md)
  - [UpdateMeBody](doc//UpdateMeBody.md)

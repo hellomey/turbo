@@ -243,6 +243,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   steps: Stories.alerts,
                   child: ExamAlertsScreen(
                     onOpenSettings: () => context.push('/alert-settings'),
+                    onOpenActivity: () => context.push('/notices'),
                   ),
                 ),
               ),
@@ -341,6 +342,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/leaderboard',
         builder: (_, _) => const LeaderboardScreen(),
       ),
+      GoRoute(path: '/trophies', builder: (_, _) => const TrophiesScreen()),
+      GoRoute(path: '/notices', builder: (_, _) => const NoticesScreen()),
       GoRoute(
         path: '/lesson/:topicId',
         builder: (context, state) {

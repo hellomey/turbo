@@ -728,6 +728,142 @@ class FeedApi {
     return null;
   }
 
+  /// Who follows this learner, newest first, 20 at a time. Display names only. People under 18 never appear.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<Response> listFollowersWithHttpInfo(String userId, { String? cursor, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/people/{userId}/followers'
+      .replaceAll('{userId}', userId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (cursor != null) {
+      queryParams.addAll(_queryParams('', 'cursor', cursor));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Who follows this learner, newest first, 20 at a time. Display names only. People under 18 never appear.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<PersonPage?> listFollowers(String userId, { String? cursor, int? limit, }) async {
+    final response = await listFollowersWithHttpInfo(userId,  cursor: cursor, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PersonPage',) as PersonPage;
+    
+    }
+    return null;
+  }
+
+  /// Who this learner follows, newest first, 20 at a time. Display names only. People under 18 never appear.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<Response> listFollowingWithHttpInfo(String userId, { String? cursor, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/people/{userId}/following'
+      .replaceAll('{userId}', userId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (cursor != null) {
+      queryParams.addAll(_queryParams('', 'cursor', cursor));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Who this learner follows, newest first, 20 at a time. Display names only. People under 18 never appear.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<PersonPage?> listFollowing(String userId, { String? cursor, int? limit, }) async {
+    final response = await listFollowingWithHttpInfo(userId,  cursor: cursor, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PersonPage',) as PersonPage;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'GET /v1/me/saved-posts' operation and returns the [Response].
   Future<Response> mySavedPostsWithHttpInfo() async {
     // ignore: prefer_const_declarations

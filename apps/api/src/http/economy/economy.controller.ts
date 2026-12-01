@@ -18,6 +18,17 @@ export class EconomyController {
     return this.economy.progress(requireAuth(req).userId);
   }
 
+  @Get("v1/me/trophies")
+  trophies(@Req() req: HmRequest) {
+    return this.economy.trophies(requireAuth(req).userId);
+  }
+
+  @Post("v1/me/trophies/seen")
+  @HttpCode(200)
+  trophiesSeen(@Req() req: HmRequest) {
+    return this.economy.markTrophiesSeen(requireAuth(req).userId);
+  }
+
   @Post("v1/me/check-in")
   @HttpCode(200)
   checkIn(@Req() req: HmRequest) {

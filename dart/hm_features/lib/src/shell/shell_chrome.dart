@@ -6,6 +6,8 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../social/application/notices_controller.dart' show noticeAlerterProvider;
+
 // ------------------------------------------------------------------ unread badges (release 2.1)
 
 /// How often the badges refresh while the app is in the foreground.
@@ -34,6 +36,7 @@ class BadgeCounts {
 class BadgesController extends Notifier<BadgeCounts> {
   Timer? _timer;
   AppLifecycleListener? _life;
+  var _looked = false;
 
   @override
   BadgeCounts build() {
@@ -64,7 +67,23 @@ class BadgesController extends Notifier<BadgeCounts> {
   Future<void> refresh() async {
     try {
       final j = await ref.read(hmApiProvider).myBadges();
-      if (ref.mounted) state = BadgeCounts.fromJson(j);
+      if (!ref.mounted) return;
+      final next = BadgeCounts.fromJson(j);
+      final before = state.notifications;
+      state = next;
+      // The first poll records what is already unread; later, a higher count means something new arrived while the
+      // app is open, so show it as a notification on the phone.
+      final alerter = ref.read(noticeAlerterProvider);
+      if (!_looked) {
+        _looked = true;
+        if (next.notifications > 0) {
+          unawaited(alerter.check());
+        } else {
+          alerter.primeEmpty();
+        }
+      } else if (next.notifications > before) {
+        unawaited(alerter.check());
+      }
     } on Object {
       // Keep the last counts; the next poll tries again.
     }

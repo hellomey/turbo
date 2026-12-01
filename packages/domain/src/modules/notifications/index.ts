@@ -10,6 +10,8 @@ import * as svc from "./application/notifications-service.js";
 import * as badgeSvc from "./application/badges.js";
 import type {
   AlertPreferenceRepository,
+  NoticeRepository,
+  NoticeRow,
   OffersConsentReader,
   PushSender,
   PushTokenRepository,
@@ -21,6 +23,7 @@ import {
   LogOnlyPushSender,
   PrismaBadgeSeenStore,
   PrismaAlertPreferenceRepository,
+  PrismaNoticeRepository,
   PrismaPushTokenRepository,
   PrismaSendLogRepository,
 } from "./infrastructure/prisma-notifications.js";
@@ -42,6 +45,8 @@ export {
 } from "./domain/policy.js";
 export type {
   AlertPreferenceRepository,
+  NoticeRepository,
+  NoticeRow,
   OffersConsentReader,
   PushSender,
   PushTokenRepository,
@@ -50,7 +55,7 @@ export type {
   SendLogRepository,
   SendLogRow,
 } from "./application/ports.js";
-export type { AlertSettingsDto, EnqueueInput } from "./application/notifications-service.js";
+export type { AlertSettingsDto, EnqueueInput, NoticeItem } from "./application/notifications-service.js";
 
 export interface NotificationsApi {
   /** `sessionDeviceId`: the device the caller's session is bound to (proof for moving a token, SEC-P2-L1). */
@@ -66,11 +71,18 @@ export interface NotificationsApi {
   /** Job `study-reminders`: the morning reminder for this 10-minute IST window (idempotent per user per IST day). */
   sendStudyReminders(opts: { maxUsers: number }): ReturnType<typeof svc.sendStudyReminders>;
   forgetUser(userId: string): Promise<number>;
+  /** The in-app inbox (r22): newest first, with the unread count. */
+  notices(userId: string, q: { cursor?: string | null | undefined; limit: number }): ReturnType<typeof svc.notices>;
+  unreadNotices(userId: string): Promise<number>;
+  /** Marks the whole inbox read. Safe to repeat. */
+  markNoticesRead(userId: string): ReturnType<typeof svc.markNoticesRead>;
+  /** A new follower: inbox row plus push, once per follower pair. */
+  notifyNewFollower(a: { followerId: string; followeeId: string; followerName: string }): ReturnType<typeof svc.notifyNewFollower>;
 }
 
 export type NotificationsModuleDeps = (
   | { prisma: PrismaClient }
-  | { repositories: { tokens: PushTokenRepository; prefs: AlertPreferenceRepository; sendLog: SendLogRepository } }
+  | { repositories: { tokens: PushTokenRepository; prefs: AlertPreferenceRepository; sendLog: SendLogRepository; notices?: NoticeRepository } }
 ) & {
   clock: Clock;
   consent: OffersConsentReader;
@@ -90,6 +102,7 @@ export function createNotificationsModule(deps: NotificationsModuleDeps): Notifi
           tokens: new PrismaPushTokenRepository(deps.prisma),
           prefs: new PrismaAlertPreferenceRepository(deps.prisma),
           sendLog: new PrismaSendLogRepository(deps.prisma),
+          notices: new PrismaNoticeRepository(deps.prisma),
         };
   const d: svc.NotificationsDeps = {
     ...repos,
@@ -122,6 +135,10 @@ export function createNotificationsModule(deps: NotificationsModuleDeps): Notifi
     releaseHeld: (limit) => svc.releaseHeld(d, limit),
     sendStudyReminders: (o) => svc.sendStudyReminders(d, o),
     forgetUser: (u) => svc.forgetUser(d, u),
+    notices: (u, q) => svc.notices(d, u, q),
+    unreadNotices: (u) => svc.unreadNotices(d, u),
+    markNoticesRead: (u) => svc.markNoticesRead(d, u),
+    notifyNewFollower: (a) => svc.notifyNewFollower(d, a),
   };
 }
 

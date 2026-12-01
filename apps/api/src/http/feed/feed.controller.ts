@@ -151,6 +151,18 @@ export class FeedController {
     return this.feed.removeComment(requireAuth(req).userId, parse(Uuid, id));
   }
 
+  @Get("v1/people/:userId/followers")
+  followers(@Req() req: HmRequest, @Param("userId") id: string, @Query() query: unknown) {
+    const q = parse(PageQuery, query);
+    return this.feed.followers(requireAuth(req).userId, parse(Uuid, id), { cursor: q.cursor ?? null, limit: q.limit });
+  }
+
+  @Get("v1/people/:userId/following")
+  following(@Req() req: HmRequest, @Param("userId") id: string, @Query() query: unknown) {
+    const q = parse(PageQuery, query);
+    return this.feed.following(requireAuth(req).userId, parse(Uuid, id), { cursor: q.cursor ?? null, limit: q.limit });
+  }
+
   @Post("v1/people/:userId/follow")
   @HttpCode(200)
   follow(@Req() req: HmRequest, @Param("userId") id: string, @Body() body: unknown) {

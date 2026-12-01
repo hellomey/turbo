@@ -1,7 +1,12 @@
 package app.heymey.heymey_mobile
 
+import android.Manifest
 import android.app.Activity
 import android.app.AppOpsManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -131,6 +136,21 @@ class MainActivity : FlutterActivity() {
                 result.success(false)
             }
         }
+        // Notices while the app is open (r22): a plain system notification, such as "Kavi started following you".
+        // With the app closed the push does this job, so nothing runs in the background here.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NOTIFY_CHANNEL).setMethodCallHandler { call, result ->
+            if (call.method != "show") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            result.success(
+                showNotice(
+                    call.argument<Number>("id")?.toInt() ?: 0,
+                    call.argument<String>("title") ?: "",
+                    call.argument<String>("body") ?: "",
+                ),
+            )
+        }
         // Expo Challenge (release 2.1): FLAG_SECURE blocks screenshots and screen recording while the challenge is
         // open; on Android 14+ a capture attempt is also reported to Flutter, which counts it for the server.
         val secure = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SECURE_CHANNEL)
@@ -152,6 +172,41 @@ class MainActivity : FlutterActivity() {
             }
         }
         reportBlocked(intent)
+    }
+
+    /** Shows one notification. Returns false when the phone has not allowed notifications (Android 13+ is asked once). */
+    private fun showNotice(id: Int, title: String, body: String): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFY_PERMISSION_REQUEST)
+            return false
+        }
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!manager.areNotificationsEnabled()) return false
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(
+                NotificationChannel(NOTICE_CHANNEL_ID, "People", NotificationManager.IMPORTANCE_DEFAULT)
+                    .apply { description = "New followers" },
+            )
+            Notification.Builder(this, NOTICE_CHANNEL_ID)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }
+        val open = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        builder.setSmallIcon(applicationInfo.icon)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+        manager.notify(id, builder.build())
+        return true
     }
 
     private fun setCaptureCallback(on: Boolean) {
@@ -295,6 +350,9 @@ class MainActivity : FlutterActivity() {
         const val CHANNEL = "app.heymey/focus"
         const val CALENDAR_CHANNEL = "app.heymey/calendar"
         const val SECURE_CHANNEL = "app.heymey/secure"
+        const val NOTIFY_CHANNEL = "app.heymey/notify"
+        private const val NOTICE_CHANNEL_ID = "people"
+        private const val NOTIFY_PERMISSION_REQUEST = 4101
         private const val ICON_PX = 96
 
         /** Never blocked, whatever the list says. Kept in step with ESSENTIAL_PACKAGES in the focus module. */

@@ -172,8 +172,8 @@ String parameterToString(dynamic value) {
   if (value is TopicLevel) {
     return TopicLevelTypeTransformer().encode(value).toString();
   }
-  if (value is TrophyCode) {
-    return TrophyCodeTypeTransformer().encode(value).toString();
+  if (value is TrophyTier) {
+    return TrophyTierTypeTransformer().encode(value).toString();
   }
   return value.toString();
 }
