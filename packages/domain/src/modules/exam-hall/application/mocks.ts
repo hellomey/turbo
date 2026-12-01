@@ -80,12 +80,13 @@ export async function mockBrief(deps: ExamHallDeps, userId: string, mockId: stri
     freeWeeklyLimit(deps),
     deps.repo.lastAttemptIds(userId, [mock.id]),
   ]);
-  let live = false;
-  try {
-    live = checkWindow(mock, now).live;
-  } catch {
-    live = false; // not open yet or closed: the summary carries opensAt / closesAt for the screen
-  }
+  const live = (() => {
+    try {
+      return checkWindow(mock, now).live;
+    } catch {
+      return false; // not open yet or closed: the summary carries opensAt / closesAt for the screen
+    }
+  })();
   const sectionsInMock = new Set(mock.sections.map((s) => s.sectionCode));
   return {
     mock: toSummary(mock, paper, !pro && used >= limit && usesAllowance(mock), last.get(mock.id) ?? null),
