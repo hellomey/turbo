@@ -15,6 +15,7 @@ doc/AlertKind.md
 doc/AlertSettings.md
 doc/AlertSettingsQuietHours.md
 doc/AnalyticsApi.md
+doc/AnalyticsConsent.md
 doc/AnalyticsEventsAck.md
 doc/AnalyticsEventsBody.md
 doc/AnalyticsEventsBodyEventsInner.md
@@ -486,6 +487,7 @@ doc/PublicProfile.md
 doc/PurchaseView.md
 doc/PushTokenAck.md
 doc/PutAlertSettingsBody.md
+doc/PutAnalyticsConsentBody.md
 doc/PutPlanBody.md
 doc/PyqFacets.md
 doc/PyqFacetsSubjectsInner.md
@@ -784,6 +786,7 @@ lib/model/alert_drafts.dart
 lib/model/alert_kind.dart
 lib/model/alert_settings.dart
 lib/model/alert_settings_quiet_hours.dart
+lib/model/analytics_consent.dart
 lib/model/analytics_events_ack.dart
 lib/model/analytics_events_body.dart
 lib/model/analytics_events_body_events_inner.dart
@@ -1231,6 +1234,7 @@ lib/model/public_profile.dart
 lib/model/purchase_view.dart
 lib/model/push_token_ack.dart
 lib/model/put_alert_settings_body.dart
+lib/model/put_analytics_consent_body.dart
 lib/model/put_plan_body.dart
 lib/model/pyq_facets.dart
 lib/model/pyq_facets_subjects_inner.dart
@@ -1474,6 +1478,7 @@ test/alert_kind_test.dart
 test/alert_settings_quiet_hours_test.dart
 test/alert_settings_test.dart
 test/analytics_api_test.dart
+test/analytics_consent_test.dart
 test/analytics_events_ack_test.dart
 test/analytics_events_body_events_inner_props_value_test.dart
 test/analytics_events_body_events_inner_test.dart
@@ -1945,6 +1950,7 @@ test/public_profile_test.dart
 test/purchase_view_test.dart
 test/push_token_ack_test.dart
 test/put_alert_settings_body_test.dart
+test/put_analytics_consent_body_test.dart
 test/put_plan_body_test.dart
 test/pyq_facets_subjects_inner_test.dart
 test/pyq_facets_test.dart

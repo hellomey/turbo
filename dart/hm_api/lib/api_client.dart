@@ -202,6 +202,8 @@ class ApiClient {
           return AlertSettings.fromJson(value);
         case 'AlertSettingsQuietHours':
           return AlertSettingsQuietHours.fromJson(value);
+        case 'AnalyticsConsent':
+          return AnalyticsConsent.fromJson(value);
         case 'AnalyticsEventsAck':
           return AnalyticsEventsAck.fromJson(value);
         case 'AnalyticsEventsBody':
@@ -1096,6 +1098,8 @@ class ApiClient {
           return PushTokenAck.fromJson(value);
         case 'PutAlertSettingsBody':
           return PutAlertSettingsBody.fromJson(value);
+        case 'PutAnalyticsConsentBody':
+          return PutAnalyticsConsentBody.fromJson(value);
         case 'PutPlanBody':
           return PutPlanBody.fromJson(value);
         case 'PyqFacets':

@@ -67,7 +67,9 @@ All URIs are relative to *https://api.heymey.app*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *AiApi* | [**draftDeskLesson**](doc//AiApi.md#draftdesklesson) | **POST** /v1/desk/syllabus/topics/{topicId}/lesson-draft | Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.
+*AnalyticsApi* | [**getAnalyticsConsent**](doc//AnalyticsApi.md#getanalyticsconsent) | **GET** /v1/me/analytics-consent | Whether I allow first-party product analytics, with the text to show. Off unless turned on.
 *AnalyticsApi* | [**ingestAnalyticsEvents**](doc//AnalyticsApi.md#ingestanalyticsevents) | **POST** /v1/me/events | First-party product events, up to 50 per batch. Stored only for adults who gave analytics consent; otherwise every event is dropped. Unknown names and personal-data props are dropped.
+*AnalyticsApi* | [**putAnalyticsConsent**](doc//AnalyticsApi.md#putanalyticsconsent) | **PUT** /v1/me/analytics-consent | Turn product analytics on or off (recorded as a consent row). Under-18 accounts cannot turn it on (MINOR_RESTRICTED).
 *AuditApi* | [**exportAudit**](doc//AuditApi.md#exportaudit) | **GET** /v1/desk/admin/audit/export | CSV of audit entries matching the filters (up to 5,000, newest first). Role ADMIN. The export itself is audited.
 *AuditApi* | [**searchAudit**](doc//AuditApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
 *AuthApi* | [**deleteAccount**](doc//AuthApi.md#deleteaccount) | **POST** /v1/auth/delete-account | Confirm account deletion with a `delete_account` code. 7-day grace period (§38.7).
@@ -581,6 +583,7 @@ Class | Method | HTTP request | Description
  - [AlertKind](doc//AlertKind.md)
  - [AlertSettings](doc//AlertSettings.md)
  - [AlertSettingsQuietHours](doc//AlertSettingsQuietHours.md)
+ - [AnalyticsConsent](doc//AnalyticsConsent.md)
  - [AnalyticsEventsAck](doc//AnalyticsEventsAck.md)
  - [AnalyticsEventsBody](doc//AnalyticsEventsBody.md)
  - [AnalyticsEventsBodyEventsInner](doc//AnalyticsEventsBodyEventsInner.md)
@@ -1028,6 +1031,7 @@ Class | Method | HTTP request | Description
  - [PurchaseView](doc//PurchaseView.md)
  - [PushTokenAck](doc//PushTokenAck.md)
  - [PutAlertSettingsBody](doc//PutAlertSettingsBody.md)
+ - [PutAnalyticsConsentBody](doc//PutAnalyticsConsentBody.md)
  - [PutPlanBody](doc//PutPlanBody.md)
  - [PyqFacets](doc//PyqFacets.md)
  - [PyqFacetsSubjectsInner](doc//PyqFacetsSubjectsInner.md)
