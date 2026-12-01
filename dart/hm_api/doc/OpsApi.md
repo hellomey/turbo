@@ -12,11 +12,14 @@ Method | HTTP request | Description
 [**alertDrafts**](OpsApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
 [**approveAlertDraft**](OpsApi.md#approvealertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/approve | Publish a draft to everyone following the exam. The author cannot approve. Role OPS or ADMIN. Audited.
 [**createAlertDraft**](OpsApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
+[**deskDistractingApps**](OpsApi.md#deskdistractingapps) | **GET** /v1/desk/ops/distracting-apps | Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
 [**discardAlertDraft**](OpsApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 [**listFlags**](OpsApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
 [**listSettings**](OpsApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
 [**opsSummary**](OpsApi.md#opssummary) | **GET** /v1/desk/ops/summary | Ops home: exam changes waiting, alert drafts waiting, alerts sent this week, flags on, watched official pages. Role OPS or ADMIN.
+[**removeDistractingApp**](OpsApi.md#removedistractingapp) | **POST** /v1/desk/ops/distracting-apps/remove | Remove one entry. Role OPS or ADMIN. Audited.
 [**runJob**](OpsApi.md#runjob) | **POST** /v1/internal/jobs/{name} | Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
+[**saveDistractingApp**](OpsApi.md#savedistractingapp) | **POST** /v1/desk/ops/distracting-apps | Add or edit one entry. Essential apps (phone, messages, maps, banking, HeyMey) are refused. Role OPS or ADMIN. Audited.
 [**sentAlerts**](OpsApi.md#sentalerts) | **GET** /v1/desk/ops/alerts | Exam Alerts already sent, newest first. Role OPS or ADMIN.
 [**setFlag**](OpsApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
 [**setSetting**](OpsApi.md#setsetting) | **POST** /v1/desk/ops/settings | Change one setting inside its range. Unknown keys are refused. Role ADMIN. Audited with before and after.
@@ -164,6 +167,49 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deskDistractingApps**
+> DeskDistractingAppList deskDistractingApps()
+
+Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = OpsApi();
+
+try {
+    final result = api_instance.deskDistractingApps();
+    print(result);
+} catch (e) {
+    print('Exception when calling OpsApi->deskDistractingApps: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**DeskDistractingAppList**](DeskDistractingAppList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -346,6 +392,55 @@ This endpoint does not need any parameter.
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **removeDistractingApp**
+> DistractingAppRemoved removeDistractingApp(idempotencyKey, removeDistractingAppBody)
+
+Remove one entry. Role OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = OpsApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final removeDistractingAppBody = RemoveDistractingAppBody(); // RemoveDistractingAppBody | 
+
+try {
+    final result = api_instance.removeDistractingApp(idempotencyKey, removeDistractingAppBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling OpsApi->removeDistractingApp: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **removeDistractingAppBody** | [**RemoveDistractingAppBody**](RemoveDistractingAppBody.md)|  | [optional] 
+
+### Return type
+
+[**DistractingAppRemoved**](DistractingAppRemoved.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **runJob**
 > JobResult runJob(name, xHeymeyJobsSecret)
 
@@ -385,6 +480,55 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **saveDistractingApp**
+> DeskDistractingApp saveDistractingApp(idempotencyKey, saveDistractingAppBody)
+
+Add or edit one entry. Essential apps (phone, messages, maps, banking, HeyMey) are refused. Role OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = OpsApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final saveDistractingAppBody = SaveDistractingAppBody(); // SaveDistractingAppBody | 
+
+try {
+    final result = api_instance.saveDistractingApp(idempotencyKey, saveDistractingAppBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling OpsApi->saveDistractingApp: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **saveDistractingAppBody** | [**SaveDistractingAppBody**](SaveDistractingAppBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskDistractingApp**](DeskDistractingApp.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

@@ -9,6 +9,10 @@ import { randomBytes } from "node:crypto";
 import * as rooms from "./application/rooms-service.js";
 import * as feed from "./application/calendar-feed.js";
 import { PrismaCalendarFeedStore, PrismaRoomStore } from "./infrastructure/prisma-rooms-store.js";
+import * as apps from "./application/distracting-apps.js";
+import { PrismaDistractingAppStore } from "./infrastructure/prisma-distracting-app-store.js";
+import type { AuditApi } from "../audit/index.js";
+import type { Actor } from "../../shared/index.js";
 
 export const FocusModule = { name: "focus" } as const;
 
@@ -144,5 +148,34 @@ export function createCalendarFeedModule(
       const r = feed.feedRange(d.now());
       return d.store.tasksBetween(u, r.from, r.to);
     },
+  };
+}
+
+// ------------------------------------------------------------------ Distracting apps list (CLAUDE.md 10a, item 10)
+
+export type { DistractingAppRow, DistractingAppStore, DistractingCategory } from "./application/distracting-apps.js";
+export { DISTRACTING_CATEGORIES, ESSENTIAL_PACKAGES, isEssentialPackage } from "./application/distracting-apps.js";
+
+export interface DistractingAppsApi {
+  /** Active entries for the app, and when the list last changed. */
+  list(): ReturnType<typeof apps.publicList>;
+  /** Every entry, hidden ones too (Desk). */
+  deskList(): Promise<apps.DistractingAppRow[]>;
+  save(actor: Actor, input: Parameters<typeof apps.save>[2]): Promise<apps.DistractingAppRow>;
+  remove(actor: Actor, packageName: string): Promise<{ removed: boolean }>;
+}
+
+export function createDistractingAppsModule(
+  deps: ({ prisma: PrismaClient } | { store: apps.DistractingAppStore }) & { audit: AuditApi },
+): DistractingAppsApi {
+  const d: apps.DistractingAppDeps = {
+    store: "store" in deps ? deps.store : new PrismaDistractingAppStore(deps.prisma),
+    audit: deps.audit,
+  };
+  return {
+    list: () => apps.publicList(d),
+    deskList: () => apps.deskList(d),
+    save: (a, i) => apps.save(d, a, i),
+    remove: (a, p) => apps.remove(d, a, p),
   };
 }

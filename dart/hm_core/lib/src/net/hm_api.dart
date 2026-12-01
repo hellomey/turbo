@@ -2047,6 +2047,34 @@ class HmApi {
       if (a is Map) a.cast<String, dynamic>(),
   ];
 
+  /// `GET /v1/desk/ops/distracting-apps`: every entry of the Focus blocking list, hidden ones too.
+  Future<List<Map<String, dynamic>>> deskDistractingApps() async =>
+      _items(await _get('/v1/desk/ops/distracting-apps'));
+
+  /// `POST /v1/desk/ops/distracting-apps`: add or edit one entry (audited).
+  Future<Map<String, dynamic>> saveDistractingApp({
+    required String packageName,
+    required String name,
+    required String category,
+    required bool defaultBlocked,
+    bool? active,
+  }) async => _map(
+    await _write('POST', '/v1/desk/ops/distracting-apps', {
+      'packageName': packageName,
+      'name': name,
+      'category': category,
+      'defaultBlocked': defaultBlocked,
+      'active': ?active,
+    }),
+  );
+
+  /// `POST /v1/desk/ops/distracting-apps/remove` (audited).
+  Future<void> removeDistractingApp(String packageName) => _write(
+    'POST',
+    '/v1/desk/ops/distracting-apps/remove',
+    {'packageName': packageName},
+  );
+
   /// `GET /v1/desk/ops/flags`
   Future<Map<String, dynamic>> listFlags() async =>
       _map(await _get('/v1/desk/ops/flags'));
@@ -2279,6 +2307,10 @@ class HmApi {
   /// `POST /v1/focus/tasks/{id}/delete`
   Future<void> deleteFocusTask(String id) =>
       _write('POST', '/v1/focus/tasks/$id/delete', null);
+
+  /// `GET /v1/focus/distracting-apps`: known distracting apps with category and default block.
+  Future<List<Map<String, dynamic>>> distractingApps() async =>
+      _items(await _get('/v1/focus/distracting-apps'));
 
   /// `POST /v1/focus/goal`
   Future<void> setFocusGoal(int minutes) =>

@@ -158,6 +158,9 @@ export const ERROR_CODES = {
   ROOM_REMOVED: "The person who started this room removed you from it.",
   ROOM_SIGNAL_TOO_LARGE: "That connection message is too large.",
   ROOM_SIGNAL_RATE: "Too many connection messages. Please wait a moment.",
+
+  // Focus blocking: the distracting apps list (CLAUDE.md section 10a, item 10).
+  ESSENTIAL_APP: "Phone, messages, maps, banking and HeyMey can never be blocked, so they cannot go on this list.",
   CALENDAR_FEED_NOT_FOUND: "This calendar link is not valid any more. Make a new one in HeyMey.",
   SUBSCRIPTION_EXISTS: "You already have this plan on auto-renew. Manage it in Subscription.",} as const;
 
