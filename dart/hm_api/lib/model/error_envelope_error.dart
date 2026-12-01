@@ -183,6 +183,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const MOCK_NOT_OPEN = ErrorEnvelopeErrorCodeEnum._(r'MOCK_NOT_OPEN');
   static const MOCK_CLOSED = ErrorEnvelopeErrorCodeEnum._(r'MOCK_CLOSED');
   static const MOCK_MONTHLY_LIMIT = ErrorEnvelopeErrorCodeEnum._(r'MOCK_MONTHLY_LIMIT');
+  static const MOCK_FREE_LIMIT = ErrorEnvelopeErrorCodeEnum._(r'MOCK_FREE_LIMIT');
   static const MOCK_DEADLINE_PASSED = ErrorEnvelopeErrorCodeEnum._(r'MOCK_DEADLINE_PASSED');
   static const MOCK_ALREADY_SUBMITTED = ErrorEnvelopeErrorCodeEnum._(r'MOCK_ALREADY_SUBMITTED');
   static const PAPER_TYPE_NOT_SUPPORTED = ErrorEnvelopeErrorCodeEnum._(r'PAPER_TYPE_NOT_SUPPORTED');
@@ -207,6 +208,8 @@ class ErrorEnvelopeErrorCodeEnum {
   static const NOT_ENOUGH_SPARKS = ErrorEnvelopeErrorCodeEnum._(r'NOT_ENOUGH_SPARKS');
   static const POST_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'POST_NOT_FOUND');
   static const FEED_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'FEED_RESTRICTED');
+  static const IMAGE_UPLOADS_DISABLED = ErrorEnvelopeErrorCodeEnum._(r'IMAGE_UPLOADS_DISABLED');
+  static const IMAGE_UPLOAD_INVALID = ErrorEnvelopeErrorCodeEnum._(r'IMAGE_UPLOAD_INVALID');
   static const SQUAD_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_FOUND');
   static const SQUAD_NOT_MEMBER = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_MEMBER');
   static const SQUAD_FULL = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_FULL');
@@ -281,6 +284,10 @@ class ErrorEnvelopeErrorCodeEnum {
   static const ESSENTIAL_APP = ErrorEnvelopeErrorCodeEnum._(r'ESSENTIAL_APP');
   static const CALENDAR_FEED_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CALENDAR_FEED_NOT_FOUND');
   static const SUBSCRIPTION_EXISTS = ErrorEnvelopeErrorCodeEnum._(r'SUBSCRIPTION_EXISTS');
+  static const SUBJECT_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'SUBJECT_NOT_FOUND');
+  static const SUBJECT_CODE_TAKEN = ErrorEnvelopeErrorCodeEnum._(r'SUBJECT_CODE_TAKEN');
+  static const TOPIC_CODE_TAKEN = ErrorEnvelopeErrorCodeEnum._(r'TOPIC_CODE_TAKEN');
+  static const AI_DRAFTS_OFF = ErrorEnvelopeErrorCodeEnum._(r'AI_DRAFTS_OFF');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -330,6 +337,7 @@ class ErrorEnvelopeErrorCodeEnum {
     MOCK_NOT_OPEN,
     MOCK_CLOSED,
     MOCK_MONTHLY_LIMIT,
+    MOCK_FREE_LIMIT,
     MOCK_DEADLINE_PASSED,
     MOCK_ALREADY_SUBMITTED,
     PAPER_TYPE_NOT_SUPPORTED,
@@ -354,6 +362,8 @@ class ErrorEnvelopeErrorCodeEnum {
     NOT_ENOUGH_SPARKS,
     POST_NOT_FOUND,
     FEED_RESTRICTED,
+    IMAGE_UPLOADS_DISABLED,
+    IMAGE_UPLOAD_INVALID,
     SQUAD_NOT_FOUND,
     SQUAD_NOT_MEMBER,
     SQUAD_FULL,
@@ -428,6 +438,10 @@ class ErrorEnvelopeErrorCodeEnum {
     ESSENTIAL_APP,
     CALENDAR_FEED_NOT_FOUND,
     SUBSCRIPTION_EXISTS,
+    SUBJECT_NOT_FOUND,
+    SUBJECT_CODE_TAKEN,
+    TOPIC_CODE_TAKEN,
+    AI_DRAFTS_OFF,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -512,6 +526,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'MOCK_NOT_OPEN': return ErrorEnvelopeErrorCodeEnum.MOCK_NOT_OPEN;
         case r'MOCK_CLOSED': return ErrorEnvelopeErrorCodeEnum.MOCK_CLOSED;
         case r'MOCK_MONTHLY_LIMIT': return ErrorEnvelopeErrorCodeEnum.MOCK_MONTHLY_LIMIT;
+        case r'MOCK_FREE_LIMIT': return ErrorEnvelopeErrorCodeEnum.MOCK_FREE_LIMIT;
         case r'MOCK_DEADLINE_PASSED': return ErrorEnvelopeErrorCodeEnum.MOCK_DEADLINE_PASSED;
         case r'MOCK_ALREADY_SUBMITTED': return ErrorEnvelopeErrorCodeEnum.MOCK_ALREADY_SUBMITTED;
         case r'PAPER_TYPE_NOT_SUPPORTED': return ErrorEnvelopeErrorCodeEnum.PAPER_TYPE_NOT_SUPPORTED;
@@ -536,6 +551,8 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'NOT_ENOUGH_SPARKS': return ErrorEnvelopeErrorCodeEnum.NOT_ENOUGH_SPARKS;
         case r'POST_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.POST_NOT_FOUND;
         case r'FEED_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.FEED_RESTRICTED;
+        case r'IMAGE_UPLOADS_DISABLED': return ErrorEnvelopeErrorCodeEnum.IMAGE_UPLOADS_DISABLED;
+        case r'IMAGE_UPLOAD_INVALID': return ErrorEnvelopeErrorCodeEnum.IMAGE_UPLOAD_INVALID;
         case r'SQUAD_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_FOUND;
         case r'SQUAD_NOT_MEMBER': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_MEMBER;
         case r'SQUAD_FULL': return ErrorEnvelopeErrorCodeEnum.SQUAD_FULL;
@@ -610,6 +627,10 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'ESSENTIAL_APP': return ErrorEnvelopeErrorCodeEnum.ESSENTIAL_APP;
         case r'CALENDAR_FEED_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CALENDAR_FEED_NOT_FOUND;
         case r'SUBSCRIPTION_EXISTS': return ErrorEnvelopeErrorCodeEnum.SUBSCRIPTION_EXISTS;
+        case r'SUBJECT_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.SUBJECT_NOT_FOUND;
+        case r'SUBJECT_CODE_TAKEN': return ErrorEnvelopeErrorCodeEnum.SUBJECT_CODE_TAKEN;
+        case r'TOPIC_CODE_TAKEN': return ErrorEnvelopeErrorCodeEnum.TOPIC_CODE_TAKEN;
+        case r'AI_DRAFTS_OFF': return ErrorEnvelopeErrorCodeEnum.AI_DRAFTS_OFF;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

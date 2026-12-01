@@ -55,6 +55,7 @@ export const ERROR_CODES = {
   MOCK_NOT_OPEN: "This mock opens at the scheduled time.",
   MOCK_CLOSED: "This mock is closed.",
   MOCK_MONTHLY_LIMIT: "You've used this month's free full mock. State Mock Sunday is free for everyone.",
+  MOCK_FREE_LIMIT: "You've used this week's free full mocks. Sectional tests stay free, and Pro has no limit.",
   MOCK_DEADLINE_PASSED: "Time is up. Answers saved before the end time are kept.",
   MOCK_ALREADY_SUBMITTED: "This mock is already submitted.",
   PAPER_TYPE_NOT_SUPPORTED: "This type of paper is coming later.",
@@ -79,6 +80,8 @@ export const ERROR_CODES = {
   NOT_ENOUGH_SPARKS: "You need more Sparks for this.",
   POST_NOT_FOUND: "This post is no longer available.",
   FEED_RESTRICTED: "You can read posts but cannot post right now. See Help for details.",
+  IMAGE_UPLOADS_DISABLED: "Photo posts are switched off for now. You can still post text.",
+  IMAGE_UPLOAD_INVALID: "One of the photos did not upload properly. Remove it and add it again.",
   SQUAD_NOT_FOUND: "We couldn't find that squad.",
   SQUAD_NOT_MEMBER: "Join this squad first.",
   SQUAD_FULL: "This squad is full. Try another one.",
@@ -162,7 +165,14 @@ export const ERROR_CODES = {
   // Focus blocking: the distracting apps list (CLAUDE.md section 10a, item 10).
   ESSENTIAL_APP: "Phone, messages, maps, banking and HeyMey can never be blocked, so they cannot go on this list.",
   CALENDAR_FEED_NOT_FOUND: "This calendar link is not valid any more. Make a new one in HeyMey.",
-  SUBSCRIPTION_EXISTS: "You already have this plan on auto-renew. Manage it in Subscription.",} as const;
+  SUBSCRIPTION_EXISTS: "You already have this plan on auto-renew. Manage it in Subscription.",
+
+  // r21 bolt B: Desk syllabus editor.
+  SUBJECT_NOT_FOUND: "We couldn't find that subject.",
+  SUBJECT_CODE_TAKEN: "A subject with this code already exists.",
+  TOPIC_CODE_TAKEN: "A topic with this name already exists in this subject.",
+  AI_DRAFTS_OFF: "AI lesson drafts are switched off. Write the lesson in Studio instead.",
+} as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
 

@@ -1,12 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/feedback.dart';
 import '../../common/ports.dart';
-import '../../profile/application/profile_controller.dart';
 import '../application/feed_controller.dart';
 import '../domain/feed_models.dart';
 import 'post_card.dart';
@@ -84,126 +82,6 @@ class FeedSliver extends ConsumerWidget {
   }
 }
 
-/// Write a post, a doubt or a question.
-class ComposerScreen extends ConsumerStatefulWidget {
-  const ComposerScreen({super.key, this.kind = 'text'});
-
-  final String kind;
-
-  @override
-  ConsumerState<ComposerScreen> createState() => _ComposerScreenState();
-}
-
-class _ComposerScreenState extends ConsumerState<ComposerScreen> {
-  final _body = TextEditingController();
-  late String _kind = widget.kind;
-  bool _busy = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _body.dispose();
-    super.dispose();
-  }
-
-  Future<void> _post() async {
-    if (_body.text.trim().isEmpty) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final json = await ref
-          .read(hmApiProvider)
-          .createPost(_kind, _body.text.trim());
-      final post = PostView.fromJson(json);
-      for (final t in FeedTab.values) {
-        ref.read(feedControllerProvider(t).notifier).prepend(post);
-      }
-      if (mounted) Navigator.of(context).pop(true);
-    } on Object catch (e) {
-      if (mounted) setState(() => _error = messageOf(e));
-    }
-    if (mounted) setState(() => _busy = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final me = ref.watch(meProvider).value;
-    return HmScreen(
-      title: 'New post',
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: HmSpace.md),
-          child: FilledButton(
-            key: const Key('composer-post'),
-            onPressed: _busy ? null : _post,
-            child: Text(_busy ? 'Posting' : 'Post'),
-          ),
-        ),
-      ],
-      body: ListView(
-        padding: const EdgeInsets.all(HmSpace.lg),
-        children: [
-          Row(
-            children: [
-              HmAvatar(
-                id: me?.avatarId,
-                name: me?.nickname ?? '',
-                size: 44,
-                ring: false,
-              ),
-              const SizedBox(width: HmSpace.md),
-              Expanded(
-                child: SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: 'text', label: Text('Post')),
-                    ButtonSegment(value: 'doubt', label: Text('Doubt')),
-                    ButtonSegment(value: 'question', label: Text('Question')),
-                  ],
-                  selected: {_kind},
-                  onSelectionChanged: (v) => setState(() => _kind = v.first),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: HmSpace.md),
-          TextField(
-            key: const Key('composer-body'),
-            controller: _body,
-            autofocus: true,
-            minLines: 6,
-            maxLines: 14,
-            maxLength: 1500,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              hintText: switch (_kind) {
-                'doubt' => 'What are you stuck on? Mates and Mey can help.',
-                'question' => 'Post a question for your mates to solve.',
-                _ => 'Share what you studied, a tip, or a win.',
-              },
-              border: InputBorder.none,
-            ),
-          ),
-          if (_error != null)
-            Text(
-              _error!,
-              style: text.bodyMedium?.copyWith(color: context.hm.error),
-            ),
-          const SizedBox(height: HmSpace.md),
-          Text(
-            'Be kind. No phone numbers, emails or links to other apps. Posts '
-            'are public to learners on HeyMey.',
-            style: text.bodySmall?.copyWith(color: context.hm.textMuted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// One post with its comments.
 class PostScreen extends ConsumerStatefulWidget {
   const PostScreen({super.key, required this.postId});
@@ -236,9 +114,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
         ..invalidate(postProvider(widget.postId));
     } on Object catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(messageOf(e))));
+        HmToast.of(context).failure(e);
       }
     }
     if (mounted) setState(() => _sending = false);
@@ -351,6 +227,8 @@ class _CommentTile extends ConsumerWidget {
       contentPadding: EdgeInsets.zero,
       leading: HmAvatar(
         id: comment.author.avatarId,
+        seed: comment.author.avatarSeed,
+        style: comment.author.avatarStyle,
         name: comment.author.name,
         size: 36,
         ring: false,
@@ -389,9 +267,7 @@ class _CommentTile extends ConsumerWidget {
                 .report('post_comment', comment.id, reason);
           }
           if (msg != null && context.mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(msg)));
+            HmToast.of(context).show(msg);
           }
         },
       ),
@@ -422,6 +298,8 @@ class PublicProfileScreen extends ConsumerWidget {
             Center(
               child: HmAvatar(
                 id: pr.person.avatarId,
+                seed: pr.person.avatarSeed,
+                style: pr.person.avatarStyle,
                 name: pr.person.name,
                 size: 104,
               ),
@@ -470,9 +348,7 @@ class PublicProfileScreen extends ConsumerWidget {
                         ..invalidate(feedControllerProvider(FeedTab.mates));
                     } on Object catch (e) {
                       if (context.mounted) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(messageOf(e))));
+                        HmToast.of(context).failure(e);
                       }
                     }
                   },
@@ -515,103 +391,6 @@ class _Count extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Find learners by name. Results appear as you type.
-class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key});
-
-  @override
-  ConsumerState<SearchScreen> createState() => _SearchScreenState();
-}
-
-class _SearchScreenState extends ConsumerState<SearchScreen> {
-  final _q = TextEditingController();
-  Timer? _debounce;
-  List<PersonView> _people = const [];
-  bool _busy = false;
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _q.dispose();
-    super.dispose();
-  }
-
-  void _changed(String v) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 350), () async {
-      if (v.trim().length < 2) {
-        setState(() => _people = const []);
-        return;
-      }
-      setState(() => _busy = true);
-      try {
-        final r = await ref.read(hmApiProvider).search(v.trim());
-        if (!mounted) return;
-        setState(() {
-          _people = [
-            for (final p in (r['people'] as List? ?? const []))
-              PersonView.fromJson(Map<String, dynamic>.from(p as Map)),
-          ];
-        });
-      } on Object {
-        // Keep the last results.
-      }
-      if (mounted) setState(() => _busy = false);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: TextField(
-        key: const Key('search-input'),
-        controller: _q,
-        autofocus: true,
-        onChanged: _changed,
-        decoration: const InputDecoration(
-          hintText: 'Search learners',
-          border: InputBorder.none,
-        ),
-      ),
-    ),
-    body: Column(
-      children: [
-        if (_busy) const LinearProgressIndicator(),
-        Expanded(
-          child: _people.isEmpty
-              ? HmEmptyView(
-                  title: _q.text.trim().length < 2
-                      ? 'Find your mates'
-                      : 'No one found',
-                  message: _q.text.trim().length < 2
-                      ? 'Type at least 2 letters of a display name.'
-                      : 'Try another spelling.',
-                )
-              : ListView(
-                  children: [
-                    for (final p in _people)
-                      ListTile(
-                        leading: HmAvatar(
-                          id: p.avatarId,
-                          name: p.name,
-                          size: 40,
-                          ring: false,
-                        ),
-                        title: Text(p.name),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => PublicProfileScreen(userId: p.id),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-        ),
-      ],
-    ),
-  );
 }
 
 class SavedPostsScreen extends ConsumerWidget {

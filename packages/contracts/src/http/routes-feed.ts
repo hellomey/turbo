@@ -3,6 +3,14 @@ import { ErrorEnvelope } from "../errors.js";
 import type { HmRoute } from "./common.js";
 import { DeskTrack, DeskTrackList, DeskTrackPatch } from "./exams.js";
 import {
+  BadgesSeenBody,
+  MeBadges,
+  PostUploadBody,
+  PostUploadTicket,
+  PostViewsBody,
+  PostViewsRecorded,
+  ReactBody,
+  SearchQuery,
   CommentBody,
   CommentPage,
   DeskFeedHidden,
@@ -43,9 +51,52 @@ export const feedRoutes: HmRoute[] = [
   {
     method: "post", path: "/v1/posts", tags: ["feed"], operationId: "createPost",
     auth: "user", idempotent: true, security: bearer, rateLimit: perUser(30, 3600),
-    summary: "Write a post, a doubt or a question. No phone numbers, emails or off-app handles.",
+    summary: "Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.",
     request: { headers: idempotency, body: json(CreatePostBody) },
-    responses: { 200: { description: "Posted", ...json(FeedPost) }, ...authErrors },
+    responses: {
+      200: { description: "Posted", ...json(FeedPost) },
+      ...authErrors,
+      422: err("IMAGE_UPLOAD_INVALID"),
+      503: err("IMAGE_UPLOADS_DISABLED"),
+    },
+  },
+  {
+    method: "post", path: "/v1/posts/uploads", tags: ["feed"], operationId: "createPostUpload",
+    auth: "user", idempotent: true, security: bearer, rateLimit: perUser(40, 3600),
+    summary: "Ask for a short-lived signed URL to upload one post image (JPEG, PNG or WebP, at most 5 MB). The app strips EXIF and resizes first.",
+    request: { headers: idempotency, body: json(PostUploadBody) },
+    responses: {
+      200: { description: "Upload ticket", ...json(PostUploadTicket) },
+      ...authErrors,
+      503: err("IMAGE_UPLOADS_DISABLED"),
+    },
+  },
+  {
+    method: "post", path: "/v1/posts/views", tags: ["feed"], operationId: "recordPostViews",
+    auth: "user", idempotent: true, security: bearer, rateLimit: perUser(600, 3600),
+    summary: "Posts that stayed on my screen for at least a second. Counted once per viewer per day; only authors see the totals.",
+    request: { headers: idempotency, body: json(PostViewsBody) },
+    responses: { 200: { description: "Recorded", ...json(PostViewsRecorded) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/posts/{postId}/react", tags: ["feed"], operationId: "reactToPost",
+    auth: "user", idempotent: true, security: bearer, rateLimit: perUser(300, 3600),
+    summary: "Set my reaction (like, support, love, insightful, funny, sad), change it, or remove it with null.",
+    request: { headers: idempotency, params: postId, body: json(ReactBody) },
+    responses: { 200: { description: "Post", ...json(FeedPost) }, ...authErrors, ...notFound },
+  },
+  {
+    method: "get", path: "/v1/me/badges", tags: ["notifications"], operationId: "getMyBadges",
+    auth: "user", idempotent: false, security: bearer, rateLimit: perUser(240, 3600),
+    summary: "Unread counts for the app shell: Exam Alerts, squad chats and notifications. Poll about once a minute while open.",
+    responses: { 200: { description: "Counts", ...json(MeBadges) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/me/badges/seen", tags: ["notifications"], operationId: "markBadgesSeen",
+    auth: "user", idempotent: true, security: bearer, rateLimit: perUser(240, 3600),
+    summary: "I opened Alerts: clear its unread count.",
+    request: { headers: idempotency, body: json(BadgesSeenBody) },
+    responses: { 200: { description: "Counts", ...json(MeBadges) }, ...authErrors },
   },
   {
     method: "post", path: "/v1/posts/share", tags: ["feed"], operationId: "sharePost",
@@ -130,7 +181,8 @@ export const feedRoutes: HmRoute[] = [
   {
     method: "get", path: "/v1/search", tags: ["feed"], operationId: "search",
     auth: "user", idempotent: false, security: bearer, rateLimit: perUser(120, 600),
-    summary: "Find learners by display name.",
+    summary: "Find learners by display name and posts by words or exam (at most 20 of each).",
+    request: { query: SearchQuery },
     responses: { 200: { description: "Results", ...json(SearchResult) }, ...authErrors },
   },
   {

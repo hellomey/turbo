@@ -8,6 +8,9 @@ import 'package:hm_features/hm_features.dart';
 import 'shell.dart';
 
 /// Routes (§10.5): onboarding when signed out, the five tabs when signed in, lessons on top.
+/// The root navigator, so app-wide dialogs (the update prompt) can open above every route.
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
 final routerProvider = Provider<GoRouter>((ref) {
   final session = ValueNotifier<SessionStatus>(ref.read(sessionProvider));
   ref.listen(sessionProvider, (_, next) {
@@ -23,6 +26,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(session.dispose);
 
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/today',
     refreshListenable: session,
     redirect: (context, state) {
@@ -182,11 +186,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     id: 'today',
                     steps: Stories.today,
                     child: TodayTab(
-                      topBar: HomeTopBar(
-                        onOpenSheet: () => Scaffold.of(context).openDrawer(),
-                        onOpenSearch: () => context.push('/search'),
-                        onOpenChat: () => context.push('/chats'),
-                      ),
+                      // The shell draws the top bar (fixed, hides on scroll); Today keeps its feed layout.
+                      topBar: const SizedBox.shrink(),
                       onWritePost: () => context.push('/compose'),
                       onOpenStudyMap: () => context.go('/map'),
                       onOpenExamHall: () => context.push('/exam-hall'),
@@ -281,7 +282,22 @@ final routerProvider = Provider<GoRouter>((ref) {
             onOpenHelp: () => context.push('/help'),
             onOpenLimits: () => context.push('/limits'),
             onOpenPapers: () => context.push('/papers'),
+            onOpenSettings: () => context.push('/settings'),
           ),
+        ),
+      ),
+      // Release 2.1 item 8: every control lives in Settings.
+      GoRoute(
+        path: '/settings',
+        builder: (context, _) => SettingsScreen(
+          onEditProfile: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const NameScreen())),
+          onOpenExams: () => context.push('/my-exams'),
+          onOpenAlertSettings: () => context.push('/alert-settings'),
+          onOpenFocus: () => context.push('/focus'),
+          onOpenAllowedApps: () => context.push('/focus/apps'),
+          onOpenHelp: () => context.push('/help'),
         ),
       ),
       GoRoute(
@@ -450,18 +466,19 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// Where a Today Card item opens (§10.6 Today). Navigation only; the server chose the item.
 String planItemRoute(PlanItemView item) {
   final topic = item.topicId;
-  final exam = Uri.encodeComponent(item.examCode);
+  final code = item.examCode;
+  final exam = code == null ? null : Uri.encodeComponent(code);
   return switch (item.kind) {
     PlanItemKindView.lesson when topic != null => '/lesson/$topic',
     PlanItemKindView.litCheck when topic != null => '/check/$topic/lit',
     PlanItemKindView.gold when topic != null => '/check/$topic/gold',
     PlanItemKindView.relight when topic != null => '/check/$topic/relight',
     PlanItemKindView.relight => '/relight',
-    PlanItemKindView.practice => Uri(
+    PlanItemKindView.practice when exam != null => Uri(
       path: '/practice/$exam',
       queryParameters: {'topicId': ?topic},
     ).toString(),
-    PlanItemKindView.pyq => '/pyq/$exam',
+    PlanItemKindView.pyq when exam != null => '/pyq/$exam',
     PlanItemKindView.mock => '/exam-hall',
     PlanItemKindView.mistakeReview => '/mistakes',
     _ => '/map',

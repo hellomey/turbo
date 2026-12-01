@@ -71,9 +71,14 @@ class MeInfo {
     this.isGuest = false,
     this.nickname,
     this.avatarId,
+    this.avatarSeed,
+    this.avatarStyle,
     this.liteMode,
     this.hasProfile = false,
     this.deletionScheduledFor,
+    this.hideFromLeaderboards = false,
+    this.isMinor = false,
+    this.createdAt,
   });
 
   final String id;
@@ -87,7 +92,18 @@ class MeInfo {
 
   /// Built-in avatar 1-12 saved on the account; null = initial.
   final int? avatarId;
+
+  /// DiceBear seed drawn on the device; wins over [avatarId] when set.
+  final String? avatarSeed;
+
+  /// DiceBear colour set; null = default.
+  final String? avatarStyle;
   final bool calmMode;
+  final bool hideFromLeaderboards;
+
+  /// An approved under-18 account (leaderboards stay hidden).
+  final bool isMinor;
+  final DateTime? createdAt;
 
   /// null = automatic.
   final bool? liteMode;
@@ -101,6 +117,11 @@ class MeInfo {
     isGuest: json['isGuest'] == true,
     nickname: json['nickname'] as String?,
     avatarId: (json['avatarId'] as num?)?.toInt(),
+    avatarSeed: json['avatarSeed'] as String?,
+    avatarStyle: json['avatarStyle'] as String?,
+    hideFromLeaderboards: json['hideFromLeaderboards'] == true,
+    isMinor: json['isMinor'] == true,
+    createdAt: DateTime.tryParse('${json['createdAt']}'),
     calmMode: json['calmMode'] as bool? ?? false,
     liteMode: json['liteMode'] as bool?,
     hasProfile: json['profile'] != null,
@@ -207,7 +228,8 @@ class HmApi {
     void Function()? onSignedOut,
     String Function()? newIdempotencyKey,
   }) : _tokens = tokens,
-       _newKey = newIdempotencyKey ?? (() => const Uuid().v4()) {
+       _newKey = newIdempotencyKey ?? (() => const Uuid().v4()),
+       _plain = httpClient ?? http.Client() {
     _http = HmHttpClient(
       inner: httpClient ?? http.Client(),
       tokens: tokens,
@@ -223,6 +245,9 @@ class HmApi {
   final TokenStore _tokens;
   final String Function() _newKey;
   late final HmHttpClient _http;
+
+  /// For signed storage URLs only: never carries our bearer token or app headers.
+  final http.Client _plain;
 
   /// True once the server says this app version is too old (§37).
   final ValueNotifier<bool> updateRequired = ValueNotifier(false);
@@ -473,6 +498,44 @@ class HmApi {
   Future<Map<String, dynamic>> deskTracks() async =>
       _map(await _get('/v1/desk/tracks'));
 
+  /// `GET /v1/desk/syllabus/{examCode}` (contract `DeskSyllabus`).
+  Future<Map<String, dynamic>> deskSyllabus(String examCode) async =>
+      _map(await _get('/v1/desk/syllabus/${Uri.encodeComponent(examCode)}'));
+
+  /// `POST /v1/desk/syllabus/subjects` (contract `DeskSubject`).
+  Future<Map<String, dynamic>> createDeskSubject(
+    Map<String, Object?> body,
+  ) async => _map(await _write('POST', '/v1/desk/syllabus/subjects', body));
+
+  /// `POST /v1/desk/syllabus/topics` (contract `DeskSyllabusTopic`).
+  Future<Map<String, dynamic>> createDeskTopic(
+    Map<String, Object?> body,
+  ) async => _map(await _write('POST', '/v1/desk/syllabus/topics', body));
+
+  /// `PATCH /v1/desk/syllabus/topics/{topicId}` (contract `DeskSyllabusTopic`).
+  Future<Map<String, dynamic>> updateDeskTopic(
+    String topicId,
+    Map<String, Object?> patch,
+  ) async => _map(
+    await _write(
+      'PATCH',
+      '/v1/desk/syllabus/topics/${Uri.encodeComponent(topicId)}',
+      patch,
+    ),
+  );
+
+  /// `PATCH /v1/desk/syllabus/subjects/{code}` (contract `DeskSubject`).
+  Future<Map<String, dynamic>> updateDeskSubject(
+    String code,
+    Map<String, Object?> patch,
+  ) async => _map(
+    await _write(
+      'PATCH',
+      '/v1/desk/syllabus/subjects/${Uri.encodeComponent(code)}',
+      patch,
+    ),
+  );
+
   /// `PATCH /v1/desk/tracks/{code}` (contract `DeskTrack`).
   Future<Map<String, dynamic>> updateDeskTrack(
     String code,
@@ -494,9 +557,85 @@ class HmApi {
     ),
   );
 
-  /// `POST /v1/posts` (contract `FeedPost`). kind: text | doubt | question.
-  Future<Map<String, dynamic>> createPost(String kind, String body) async =>
-      _map(await _write('POST', '/v1/posts', {'kind': kind, 'body': body}));
+  /// `POST /v1/posts` (contract `FeedPost`). kind: text | doubt | question. [imageIds] come from
+  /// [createPostUpload], in display order (max 4); the caption may be empty only when there are images.
+  Future<Map<String, dynamic>> createPost(
+    String kind,
+    String body, {
+    List<String> imageIds = const [],
+  }) async => _map(
+    await _write('POST', '/v1/posts', {
+      'kind': kind,
+      'body': body,
+      if (imageIds.isNotEmpty) 'imageIds': imageIds,
+    }),
+  );
+
+  /// `POST /v1/posts/uploads` (contract `PostUploadTicket`): a short-lived signed URL for one image.
+  /// Throws `IMAGE_UPLOADS_DISABLED` when the server has no storage set up.
+  Future<Map<String, dynamic>> createPostUpload({
+    required String contentType,
+    required int bytes,
+    required int width,
+    required int height,
+  }) async => _map(
+    await _write('POST', '/v1/posts/uploads', {
+      'contentType': contentType,
+      'bytes': bytes,
+      'width': width,
+      'height': height,
+    }),
+  );
+
+  /// PUTs image bytes to a signed upload URL from [createPostUpload]. Uses a plain client: the signed URL is
+  /// the only credential, and our session token never goes to the storage host.
+  Future<void> putSignedUpload(
+    String uploadUrl,
+    Uint8List bytes,
+    String contentType,
+  ) async {
+    final http.Response res;
+    try {
+      res = await _plain
+          .put(
+            Uri.parse(uploadUrl),
+            headers: {'content-type': contentType, 'x-upsert': 'false'},
+            body: bytes,
+          )
+          .timeout(const Duration(seconds: 60));
+    } on Exception {
+      throw HmApiException.network();
+    }
+    if (res.statusCode >= 400) {
+      throw HmApiException(
+        'IMAGE_UPLOAD_INVALID',
+        res.statusCode == 413
+            ? 'This photo is too large. Pick a smaller one.'
+            : 'The photo did not upload. Please try again.',
+        statusCode: res.statusCode,
+      );
+    }
+  }
+
+  /// `POST /v1/posts/{id}/react`: set, change, or (null) remove my reaction.
+  Future<Map<String, dynamic>> reactToPost(String id, String? type) async =>
+      _map(
+        await _write('POST', '/v1/posts/${Uri.encodeComponent(id)}/react', {
+          'type': type,
+        }),
+      );
+
+  /// `POST /v1/posts/views`: posts that stayed on screen for a second (max 30 per call).
+  Future<void> recordPostViews(List<String> postIds) async =>
+      _write('POST', '/v1/posts/views', {'postIds': postIds});
+
+  /// `GET /v1/me/badges` (contract `MeBadges`): unread alerts, chats and notifications.
+  Future<Map<String, dynamic>> myBadges() async =>
+      _map(await _get('/v1/me/badges'));
+
+  /// `POST /v1/me/badges/seen`: I opened [kind] (alerts); returns fresh counts.
+  Future<Map<String, dynamic>> markBadgesSeen(String kind) async =>
+      _map(await _write('POST', '/v1/me/badges/seen', {'kind': kind}));
 
   /// `POST /v1/posts/share`: a real study moment the learner chose to share.
   Future<Map<String, dynamic>> sharePost(String kind, String body) async =>
@@ -959,10 +1098,26 @@ class HmApi {
   Future<Map<String, dynamic>> publicProfile(String userId) async =>
       _map(await _get('/v1/people/${Uri.encodeComponent(userId)}'));
 
-  Future<Map<String, dynamic>> search(String q) async =>
-      _map(await _get('/v1/search?q=${Uri.encodeQueryComponent(q)}'));
+  /// `GET /v1/search` (contract `SearchResult`). [type]: all | people | posts.
+  Future<Map<String, dynamic>> search(
+    String q, {
+    String type = 'all',
+  }) async => _map(
+    await _get(
+      '/v1/search?q=${Uri.encodeQueryComponent(q)}&type=${Uri.encodeQueryComponent(type)}',
+    ),
+  );
 
   // ------------------------------------------------------------------ users
+
+  /// `GET /v1/app/version` (public): latest release, minimum version, notes and the download link.
+  Future<Map<String, dynamic>> appVersion({
+    String platform = 'android',
+  }) async => _map(
+    await _get(
+      '/v1/app/version?platform=${Uri.encodeQueryComponent(platform)}',
+    ),
+  );
 
   Future<MeInfo> getMe() async => MeInfo.fromJson(_map(await _get('/v1/me')));
 
@@ -971,10 +1126,18 @@ class HmApi {
     bool? hideFromLeaderboards,
     String? nickname,
     int? avatarId,
+    String? avatarSeed,
+    String? avatarStyle,
+    bool? liteMode,
+    bool clearLiteMode = false,
   }) async {
     final json = await _write('PATCH', '/v1/me', {
       'nickname': ?nickname,
       'avatarId': ?avatarId,
+      'avatarSeed': ?avatarSeed,
+      'avatarStyle': ?avatarStyle,
+      'liteMode': ?liteMode,
+      if (clearLiteMode) 'liteMode': null,
       'calmMode': ?calmMode,
       'hideFromLeaderboards': ?hideFromLeaderboards,
     });
@@ -1519,11 +1682,16 @@ class HmApi {
     List<Map<String, Object?>> answers, {
     String? idempotencyKey,
     int? leftApp,
+    int? screenCaptures,
   }) async => _map(
     await _call(
       'POST',
       '/v1/expo/challenge/${Uri.encodeComponent(challengeId)}/submit',
-      body: {'answers': answers, 'leftApp': ?leftApp},
+      body: {
+        'answers': answers,
+        'leftApp': ?leftApp,
+        'screenCaptures': ?screenCaptures,
+      },
       idempotent: true,
       idempotencyKey: idempotencyKey,
     ),
@@ -1587,6 +1755,19 @@ class HmApi {
         }),
       )['changed'] ==
       true;
+
+  /// `GET /v1/desk/expo/questions` (contract `ExpoQuestionList`): the Expo Challenge bank, optionally one set.
+  /// OPS, ADMIN or PUBLISHER.
+  Future<Map<String, dynamic>> listExpoQuestions({String? setName}) async =>
+      _map(
+        await _get('/v1/desk/expo/questions${_query({'setName': setName})}'),
+      );
+
+  /// `POST /v1/desk/expo/questions` (contract `ExpoQuestionInput` -> `ExpoQuestion`): create or edit one
+  /// question. Throws `VALIDATION_FAILED` with the field that needs fixing.
+  Future<Map<String, dynamic>> saveExpoQuestion(
+    Map<String, Object?> body,
+  ) async => _map(await _write('POST', '/v1/desk/expo/questions', body));
 
   /// `GET /v1/desk/stall` (contract `StallStats`): stall counts and this week's board. OPS, ADMIN, SUPPORT_AGENT.
   Future<Map<String, dynamic>> getStallStats() async =>

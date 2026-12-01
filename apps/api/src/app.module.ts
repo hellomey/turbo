@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { HealthController } from "./health/health.controller.js";
+import { AppVersionController } from "./health/app-version.controller.js";
 import { AuditHttpModule } from "./http/audit/audit.http-module.js";
 import { AuthHttpModule } from "./http/auth/auth.http-module.js";
 import { BillingHttpModule } from "./http/billing/billing.http-module.js";
@@ -72,7 +73,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     OpsHttpModule, // BOLT-0130
     JobsHttpModule, // plan v2 §8: scheduled jobs
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, AppVersionController],
   providers: [
     { provide: APP_GUARD, useClass: PlatformGuard },
     { provide: APP_FILTER, useClass: DomainErrorFilter },

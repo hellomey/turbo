@@ -43,7 +43,10 @@ void main() {
     test('marks and allowance text', () {
       expect(formatMarks(51, 3), '17');
       expect(formatMarks(103, 3), '34.33');
-      expect(mockList.allowanceLine, 'Free full mocks this month: 0 of 1 used');
+      expect(
+        mockList.allowanceLine,
+        'Free full mocks this week: 0 of 1 used. They come back on Monday. Sectional tests are always free.',
+      );
       expect(mockFull.accessLabel, 'Free');
       expect(mockPro.accessLabel, 'Pro');
     });
@@ -131,10 +134,10 @@ void main() {
       );
     });
 
-    test('second free mock in a month: limit with Not now', () async {
+    test('second free mock in a week: limit with Not now', () async {
       final f = ExamHallFakes()
         ..repo.startError = const HmApiException(
-          'MOCK_MONTHLY_LIMIT',
+          'MOCK_FREE_LIMIT',
           'limit',
           statusCode: 409,
         );
@@ -144,7 +147,7 @@ void main() {
           .start(mockFull);
       final state = h.container.read(examHallControllerProvider);
       expect(state.blockedWithNotNow, isTrue);
-      expect(state.message, ExamHallCopy.monthlyLimit);
+      expect(state.message, ExamHallCopy.freeLimit);
     });
 
     test(
@@ -279,7 +282,9 @@ void main() {
       expect(find.text('Pro'), findsOneWidget);
       expect(find.byIcon(Icons.lock_outline), findsOneWidget);
       expect(
-        find.text('Free full mocks this month: 0 of 1 used'),
+        find.text(
+          'Free full mocks this week: 0 of 1 used. They come back on Monday. Sectional tests are always free.',
+        ),
         findsOneWidget,
       );
       expect(

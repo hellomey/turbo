@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../common/feedback.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 
@@ -13,20 +14,16 @@ class LeaderboardScreen extends ConsumerWidget {
   const LeaderboardScreen({super.key});
 
   Future<void> _toggle(BuildContext context, WidgetRef ref, bool on) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final listed = await setLeaderboardOptIn(ref, on);
       if (on && !listed) {
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Set a nickname in your profile so the board can show you.',
-            ),
-          ),
+        messenger.show(
+          'Set a nickname in your profile so the board can show you.',
         );
       }
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+      messenger.failure(e);
     }
   }
 

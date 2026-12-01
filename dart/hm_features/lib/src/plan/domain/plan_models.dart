@@ -38,7 +38,9 @@ class PlanItemView {
   /// IST calendar day (date only).
   final DateTime day;
   final PlanItemKindView kind;
-  final String examCode;
+
+  /// Null for a plan item that is not tied to one exam.
+  final String? examCode;
   final String? topicId;
   final String title;
   final int minutes;

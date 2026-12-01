@@ -28,7 +28,7 @@ class ExamChange {
 
   String watchUrl;
 
-  String examCode;
+  String? examCode;
 
   String? title;
 
@@ -117,7 +117,6 @@ class ExamChange {
         });
         assert(json[r'id'] != null, 'Required key "ExamChange[id]" has a null value in JSON.');
         assert(json[r'watchUrl'] != null, 'Required key "ExamChange[watchUrl]" has a null value in JSON.');
-        assert(json[r'examCode'] != null, 'Required key "ExamChange[examCode]" has a null value in JSON.');
         assert(json[r'receivedAt'] != null, 'Required key "ExamChange[receivedAt]" has a null value in JSON.');
         assert(json[r'status'] != null, 'Required key "ExamChange[status]" has a null value in JSON.');
         return true;
@@ -126,7 +125,7 @@ class ExamChange {
       return ExamChange(
         id: mapValueOfType<String>(json, r'id')!,
         watchUrl: mapValueOfType<String>(json, r'watchUrl')!,
-        examCode: mapValueOfType<String>(json, r'examCode')!,
+        examCode: mapValueOfType<String>(json, r'examCode'),
         title: mapValueOfType<String>(json, r'title'),
         diffSummary: mapValueOfType<String>(json, r'diffSummary'),
         receivedAt: mapDateTime(json, r'receivedAt', r'')!,

@@ -1,5 +1,6 @@
 import { z } from "../zod.js";
 import { ExamCode } from "./exams.js";
+import { TopicLevel } from "./syllabus-desk.js";
 
 /** A lamp's three rings (§5.1). Phase 1 serves the map; per-user ring state arrives with `mastery` (Phase 2). */
 export const LampRing = z
@@ -17,6 +18,8 @@ export const StudyMapTopic = z
     code: z.string(),
     name: z.string(),
     order: z.number().int(),
+    /** basics, core, advanced or practice (r21): the Study Map groups lamps by level within a subject. */
+    level: TopicLevel,
     /** Other exams that share this lamp (one lamp, many exam colours). */
     examCodes: z.array(ExamCode),
     hasLesson: z.boolean(),

@@ -112,6 +112,9 @@ class ExamHallController extends Notifier<ExamHallState> {
   bool _flushing = false;
   DateTime? _lastFlush;
 
+  /// Seconds on each question while the attempt is open (sent with saves for the Pro report). In memory only.
+  final Map<String, int> _secondsOn = {};
+
   /// Sent at least this often while answers are waiting (U-exam-hall logical design: every change / 10 s).
   static const flushEvery = Duration(seconds: 10);
 
@@ -172,8 +175,8 @@ class ExamHallController extends Notifier<ExamHallState> {
       return true;
     } on HmApiException catch (e) {
       switch (e.code) {
-        case 'MOCK_MONTHLY_LIMIT':
-          _fail(ExamHallCopy.monthlyLimit, notNow: true);
+        case 'MOCK_FREE_LIMIT' || 'MOCK_MONTHLY_LIMIT':
+          _fail(ExamHallCopy.freeLimit, notNow: true);
         case 'PAPER_TYPE_NOT_SUPPORTED':
           _fail(ExamHallCopy.descriptiveLater);
         default:
@@ -183,6 +186,10 @@ class ExamHallController extends Notifier<ExamHallState> {
                 : messageOf(e),
           );
       }
+      return false;
+    } catch (_) {
+      // Anything else (storage on this phone, a bad reply): a reason and a way back, never a stuck button.
+      _fail(ExamHallCopy.unexpected);
       return false;
     }
   }
@@ -204,6 +211,9 @@ class ExamHallController extends Notifier<ExamHallState> {
       return true;
     } on HmApiException catch (e) {
       _fail(messageOf(e));
+      return false;
+    } catch (_) {
+      _fail(ExamHallCopy.unexpected);
       return false;
     }
   }
@@ -306,6 +316,7 @@ class ExamHallController extends Notifier<ExamHallState> {
         s.attemptId,
         batch,
         idempotencyKey: ref.read(idempotencyKeyFactoryProvider)(),
+        timeSpent: Map.of(_secondsOn),
       );
       await _store.markSynced(batch);
       state = state.copyWith(
@@ -324,6 +335,11 @@ class ExamHallController extends Notifier<ExamHallState> {
   /// Called once a second by the screen. Retries queued answers and handles time up.
   Future<void> tick() async {
     if (state.phase != ExamPhase.active) return;
+    final s = state.session;
+    if (s != null && state.index < s.questions.length) {
+      final id = s.questions[state.index].id;
+      _secondsOn[id] = (_secondsOn[id] ?? 0) + 1;
+    }
     if (timeLeftNow == Duration.zero) {
       if (!state.timeUp) {
         state = state.copyWith(
@@ -363,6 +379,7 @@ class ExamHallController extends Notifier<ExamHallState> {
         report = await _repo.report(s.attemptId);
       }
       await _store.clear(s.attemptId);
+      _secondsOn.clear();
       state = ExamHallState(
         phase: ExamPhase.finished,
         session: s,
@@ -376,6 +393,12 @@ class ExamHallController extends Notifier<ExamHallState> {
             ? 'Could not submit. You are offline. Your answers are saved on this phone. Try again when you are online.'
             : messageOf(e),
       );
+    } catch (_) {
+      // Answers stay on the phone; the learner can submit again.
+      state = state.copyWith(
+        phase: ExamPhase.active,
+        message: () => ExamHallCopy.unexpected,
+      );
     }
   }
 
@@ -387,6 +410,8 @@ class ExamHallController extends Notifier<ExamHallState> {
       state = ExamHallState(phase: ExamPhase.finished, report: report);
     } on HmApiException catch (e) {
       _fail(messageOf(e));
+    } catch (_) {
+      _fail(ExamHallCopy.unexpected);
     }
   }
 }

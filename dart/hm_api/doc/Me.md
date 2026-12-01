@@ -13,6 +13,8 @@ Name | Type | Description | Notes
 **isGuest** | **bool** |  | 
 **nickname** | **String** |  | 
 **avatarId** | **int** | Built-in avatar 1-12; null = initial | 
+**avatarSeed** | **String** | DiceBear seed; the app draws the avatar on the device. null = use avatarId or the initial | 
+**avatarStyle** | **String** | Avatar colour set, e.g. thumbs or thumbs-sunrise | 
 **district** | [**District**](District.md) |  | 
 **calmMode** | **bool** |  | 
 **liteMode** | **bool** | null = automatic (3 GB RAM or less) | 

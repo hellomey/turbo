@@ -111,6 +111,108 @@ class NotificationsApi {
     return null;
   }
 
+  /// Unread counts for the app shell: Exam Alerts, squad chats and notifications. Poll about once a minute while open.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getMyBadgesWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/badges';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Unread counts for the app shell: Exam Alerts, squad chats and notifications. Poll about once a minute while open.
+  Future<MeBadges?> getMyBadges() async {
+    final response = await getMyBadgesWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MeBadges',) as MeBadges;
+    
+    }
+    return null;
+  }
+
+  /// I opened Alerts: clear its unread count.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [BadgesSeenBody] badgesSeenBody:
+  Future<Response> markBadgesSeenWithHttpInfo(String idempotencyKey, { BadgesSeenBody? badgesSeenBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/badges/seen';
+
+    // ignore: prefer_final_locals
+    Object? postBody = badgesSeenBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// I opened Alerts: clear its unread count.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [BadgesSeenBody] badgesSeenBody:
+  Future<MeBadges?> markBadgesSeen(String idempotencyKey, { BadgesSeenBody? badgesSeenBody, }) async {
+    final response = await markBadgesSeenWithHttpInfo(idempotencyKey,  badgesSeenBody: badgesSeenBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MeBadges',) as MeBadges;
+    
+    }
+    return null;
+  }
+
   /// Offers can be on only with the offers consent; dailyLimit is capped at 3.
   ///
   /// Note: This method returns the HTTP [Response].

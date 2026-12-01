@@ -68,6 +68,7 @@ class MockListView {
     required this.items,
     required this.freeFullMocksUsed,
     this.freeFullMocksLimit,
+    this.pro = false,
   });
 
   final List<MockItem> items;
@@ -76,20 +77,34 @@ class MockListView {
   /// Null = no limit.
   final int? freeFullMocksLimit;
 
-  /// "Free full mocks this month: 0 of 1 used" (§11, D-2026-10-22-22: IST calendar month).
-  String? get allowanceLine {
+  /// Pro: unlimited full mocks and the full analysis (release 2.1).
+  final bool pro;
+
+  /// Free: "Free full mocks this week: 0 of 1 used. Sectional tests are always free." (IST week, Monday to Sunday).
+  String get allowanceLine {
     final limit = freeFullMocksLimit;
-    if (limit == null) return null;
+    if (pro || limit == null) {
+      return 'Pro: unlimited full mocks, with time per question and your accuracy trend in every report.';
+    }
     final used = freeFullMocksUsed.clamp(0, limit);
-    return 'Free full mocks this month: $used of $limit used';
+    return 'Free full mocks this week: $used of $limit used. They come back on Monday. Sectional tests are always free.';
   }
 }
 
 @immutable
 class ExamOption {
-  const ExamOption({required this.id, required this.text});
+  const ExamOption({
+    required this.id,
+    required this.text,
+    this.imageUrl,
+    this.imageAlt,
+  });
   final String id;
   final String text;
+
+  /// A picture or diagram for this option, with its description (release 2.1).
+  final String? imageUrl;
+  final String? imageAlt;
 }
 
 @immutable
@@ -98,11 +113,17 @@ class ExamQuestion {
     required this.id,
     required this.stem,
     required this.options,
+    this.imageUrl,
+    this.imageAlt,
   });
 
   final String id;
   final String stem;
   final List<ExamOption> options;
+
+  /// A figure, table or diagram for the question (release 2.1).
+  final String? imageUrl;
+  final String? imageAlt;
 }
 
 @immutable
@@ -299,6 +320,7 @@ class ReportView {
     required this.weakTopicIds,
     required this.ranked,
     required this.fullReportLocked,
+    this.analysis,
   });
 
   final String attemptId;
@@ -312,8 +334,66 @@ class ReportView {
   final List<String> weakTopicIds;
   final bool ranked;
 
-  /// Free users see the score and sections; the full report is a blurred preview (§13, D-2026-10-22-22).
+  /// Free users get the short report (score, counts, mistakes); Pro adds sections and the analysis (release 2.1).
   final bool fullReportLocked;
+
+  /// Pro only: time per question and the accuracy trend. Null on the short report.
+  final ReportAnalysisView? analysis;
+}
+
+enum QuestionOutcome { correct, wrong, unanswered }
+
+@immutable
+class QuestionTimeView {
+  const QuestionTimeView({
+    required this.number,
+    required this.seconds,
+    required this.outcome,
+  });
+
+  /// 1-based position in the paper.
+  final int number;
+  final int seconds;
+  final QuestionOutcome outcome;
+}
+
+@immutable
+class AccuracyPointView {
+  const AccuracyPointView({required this.submittedAt, required this.percent});
+  final DateTime submittedAt;
+  final int percent;
+}
+
+@immutable
+class ReportAnalysisView {
+  const ReportAnalysisView({
+    required this.timePerQuestion,
+    required this.accuracyTrend,
+  });
+
+  final List<QuestionTimeView> timePerQuestion;
+
+  /// Oldest first; the last point is this attempt.
+  final List<AccuracyPointView> accuracyTrend;
+
+  /// Average seconds on the questions you answered; null when none were answered.
+  int? get averageAnsweredSeconds {
+    final answered = timePerQuestion.where(
+      (t) => t.outcome != QuestionOutcome.unanswered,
+    );
+    if (answered.isEmpty) return null;
+    return (answered.fold<int>(0, (n, t) => n + t.seconds) / answered.length)
+        .round();
+  }
+
+  /// The slowest answered questions first (at most [count]).
+  List<QuestionTimeView> slowest([int count = 3]) {
+    final answered = [
+      for (final t in timePerQuestion)
+        if (t.outcome != QuestionOutcome.unanswered && t.seconds > 0) t,
+    ]..sort((a, b) => b.seconds.compareTo(a.seconds));
+    return answered.take(count).toList();
+  }
 }
 
 /// Where the State Mock Sunday is right now (D-2026-10-22-23).
@@ -406,8 +486,12 @@ abstract final class ExamHallCopy {
   static const timeUp =
       'Time is up. Answers saved before the end time are kept.';
   static const lockedReport =
-      'The full report, with every explanation, is part of Pro. Pro is not on sale yet.';
-  static const monthlyLimit =
-      'You have used your free full mock for this month. You can still take every State Mock Sunday.';
+      'Pro adds section-wise results, the time you spent on each question and your accuracy across mocks.';
+  static const freeLimit =
+      'You have used this week\'s free full mocks. They come back on Monday. Sectional tests and State Mock Sunday stay free, and Pro has no weekly limit.';
+  static const badReply =
+      'The app could not read the reply from HeyMey. Update the app to the latest version, then try again.';
+  static const unexpected =
+      'This did not work, and nothing was lost. Check your connection and try again.';
   static const notNow = 'Not now';
 }

@@ -1,5 +1,7 @@
 // Desk Feed (plan v2 Phase 4): the newest learner posts, read-only, for moderators. Hide goes through moderation:
 // the server files a case decided as "hide", the author sees the guideline reason, and the decision is audited.
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
@@ -170,6 +172,11 @@ class _PostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const muted = TextStyle(color: DeskColors.muted);
+    final images = [
+      for (final i in (p['images'] as List? ?? const []))
+        if (i is Map && i['url'] is String) '${i['url']}',
+    ];
+    final imageCount = (p['imageCount'] as num?)?.toInt() ?? 0;
     return DeskCard(
       key: Key('desk-post-${p['id']}'),
       child: Column(
@@ -196,18 +203,25 @@ class _PostCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            '${p['body']}',
-            style: TextStyle(
-              color: hidden ? DeskColors.muted : DeskColors.text,
-              height: 1.45,
+          if ('${p['body']}'.isEmpty)
+            const Text('(Photo post, no caption)', style: muted)
+          else
+            Text(
+              '${p['body']}',
+              style: TextStyle(
+                color: hidden ? DeskColors.muted : DeskColors.text,
+                height: 1.45,
+              ),
             ),
-          ),
+          if (images.isNotEmpty || imageCount > 0) ...[
+            const SizedBox(height: 12),
+            _Photos(images: images, expected: imageCount, hidden: hidden),
+          ],
           const SizedBox(height: 12),
           Row(
             children: [
               Text(
-                '${p['likeCount']} likes · ${p['commentCount']} comments',
+                '${p['likeCount']} reactions · ${p['commentCount']} comments',
                 style: muted,
               ),
               const Spacer(),
@@ -222,6 +236,70 @@ class _PostCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A photo post's images for the moderator (signed links valid for 15 minutes; reload the list for fresh ones).
+/// Hidden posts are blurred so staff are not shown removed content again by accident; tap to look.
+class _Photos extends StatefulWidget {
+  const _Photos({
+    required this.images,
+    required this.expected,
+    required this.hidden,
+  });
+  final List<String> images;
+  final int expected;
+  final bool hidden;
+
+  @override
+  State<_Photos> createState() => _PhotosState();
+}
+
+class _PhotosState extends State<_Photos> {
+  bool _reveal = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.images.isEmpty) {
+      return Text(
+        '${widget.expected} photo${widget.expected == 1 ? '' : 's'}. Could not load them; reload the list.',
+        style: const TextStyle(color: DeskColors.muted),
+      );
+    }
+    final blur = widget.hidden && !_reveal;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final (i, url) in widget.images.indexed)
+          Semantics(
+            image: true,
+            label: 'Photo ${i + 1} of ${widget.images.length}',
+            child: InkWell(
+              onTap: blur ? () => setState(() => _reveal = true) : null,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox.square(
+                  dimension: 160,
+                  child: ImageFiltered(
+                    enabled: blur,
+                    imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    child: Image.network(
+                      url,
+                      fit: BoxFit.cover,
+                      cacheWidth: 320,
+                      errorBuilder: (_, _, _) => const ColoredBox(
+                        color: DeskColors.muted,
+                        child: Center(child: Icon(Icons.broken_image_outlined)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

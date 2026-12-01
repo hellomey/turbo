@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +6,8 @@ import '../../common/ports.dart';
 import '../application/feed_controller.dart';
 import '../domain/feed_models.dart';
 import 'feed_screens.dart';
+import 'post_media.dart';
+import 'reaction_picker.dart';
 
 const _kindLabel = {
   'doubt': ('Doubt', Icons.help_outline_rounded),
@@ -16,7 +17,9 @@ const _kindLabel = {
   'mock_score': ('Mock score', Icons.fact_check_outlined),
 };
 
-/// One post: author, kind, text, and Like · Comment · Repost · Save · Share. A repost shows the original inside.
+/// One post: author, kind, text, photos, and React · Comment · Repost · Save · Share. A repost shows the original
+/// inside. My own posts also show how many learners saw them (only to me). A post that stays on screen for a
+/// second counts as seen.
 class PostCard extends ConsumerWidget {
   const PostCard({super.key, required this.post, this.openable = true});
 
@@ -34,97 +37,134 @@ class PostCard extends ConsumerWidget {
     void open() => Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => PostScreen(postId: t.id)));
-    return HmCard(
-      key: Key('post-${post.id}'),
-      onTap: openable ? open : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (post.repostOf != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: HmSpace.sm),
-              child: Row(
+    void say(String? msg) {
+      if (msg != null && context.mounted) _snack(context, msg);
+    }
+
+    return SeenOnScreen(
+      onSeen: () => ref.read(postViewReporterProvider).seen(t),
+      child: HmCard(
+        key: Key('post-${post.id}'),
+        onTap: openable ? open : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (post.repostOf != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: HmSpace.sm),
+                child: Row(
+                  children: [
+                    Icon(Icons.repeat_rounded, size: 16, color: p.textMuted),
+                    const SizedBox(width: HmSpace.xs),
+                    Text(
+                      '${post.isMine ? 'You' : post.author.name} reposted',
+                      style: text.labelMedium?.copyWith(color: p.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+            _Header(post: t, onMenu: () => _menu(context, ref, post)),
+            const SizedBox(height: HmSpace.sm),
+            if (_kindLabel[t.kind] case (final label, final icon))
+              Padding(
+                padding: const EdgeInsets.only(bottom: HmSpace.xs),
+                child: HmTag(label: label, icon: icon, dense: true),
+              ),
+            if (t.body.isNotEmpty) Text(t.body, style: text.bodyLarge),
+            if (t.images.isNotEmpty) ...[
+              if (t.body.isNotEmpty) const SizedBox(height: HmSpace.sm),
+              PostImages(images: t.images),
+            ],
+            if (t.likeCount > 0 || t.impressions != null) ...[
+              const SizedBox(height: HmSpace.sm),
+              Row(
                 children: [
-                  Icon(Icons.repeat_rounded, size: 16, color: p.textMuted),
-                  const SizedBox(width: HmSpace.xs),
-                  Text(
-                    '${post.isMine ? 'You' : post.author.name} reposted',
-                    style: text.labelMedium?.copyWith(color: p.textMuted),
-                  ),
+                  ReactionSummary(post: t),
+                  const Spacer(),
+                  if (t.impressions case final seen?)
+                    Semantics(
+                      label:
+                          'Seen by $seen ${seen == 1 ? 'learner' : 'learners'}. Only you can see this.',
+                      excludeSemantics: true,
+                      child: Tooltip(
+                        message: 'Only you can see this',
+                        child: Row(
+                          key: Key('impressions-${t.id}'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.visibility_outlined,
+                              size: 16,
+                              color: p.textMuted,
+                            ),
+                            const SizedBox(width: HmSpace.xs),
+                            Text(
+                              'Seen by $seen',
+                              style: text.bodySmall?.copyWith(
+                                color: p.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                 ],
               ),
-            ),
-          _Header(post: t, onMenu: () => _menu(context, ref, post)),
-          const SizedBox(height: HmSpace.sm),
-          if (_kindLabel[t.kind] case (final label, final icon))
-            Padding(
-              padding: const EdgeInsets.only(bottom: HmSpace.xs),
-              child: HmTag(label: label, icon: icon, dense: true),
-            ),
-          Text(t.body, style: text.bodyLarge),
-          const SizedBox(height: HmSpace.sm),
-          Row(
-            children: [
-              _Action(
-                key: Key('like-${post.id}'),
-                icon: t.likedByMe
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
-                color: t.likedByMe ? p.flame : null,
-                count: t.likeCount,
-                label: t.likedByMe ? 'Unlike' : 'Like',
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  actions.like(post);
-                },
-              ),
-              _Action(
-                icon: Icons.mode_comment_outlined,
-                count: t.commentCount,
-                label: 'Comment',
-                onTap: open,
-              ),
-              _Action(
-                icon: Icons.repeat_rounded,
-                color: t.repostedByMe ? p.primaryText : null,
-                count: t.repostCount,
-                label: 'Repost',
-                onTap: () async {
-                  final msg = await actions.repost(post);
-                  if (msg != null && context.mounted) _snack(context, msg);
-                },
-              ),
-              const Spacer(),
-              IconButton(
-                tooltip: t.savedByMe ? 'Remove from saved' : 'Save',
-                icon: Icon(
-                  t.savedByMe
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                ),
-                onPressed: () => actions.save(post),
-              ),
-              IconButton(
-                tooltip: 'Share',
-                icon: const Icon(Icons.share_outlined),
-                onPressed: () => ref
-                    .read(shareServiceProvider)
-                    .shareText(
-                      '${t.author.name} on HeyMey: "${t.body.length > 200 ? '${t.body.substring(0, 200)}…' : t.body}" '
-                      'Study with your mates: https://heymey.app/try?src=share',
-                    ),
-              ),
             ],
-          ),
-        ],
+            const SizedBox(height: HmSpace.xs),
+            Row(
+              children: [
+                ReactionButton(
+                  key: Key('like-${post.id}'),
+                  mine: t.myReaction,
+                  total: t.likeCount,
+                  onReact: (r) async => say(await actions.react(post, r)),
+                ),
+                _Action(
+                  icon: Icons.mode_comment_outlined,
+                  count: t.commentCount,
+                  label: 'Comment',
+                  onTap: open,
+                ),
+                _Action(
+                  icon: Icons.repeat_rounded,
+                  color: t.repostedByMe ? p.primaryText : null,
+                  count: t.repostCount,
+                  label: 'Repost',
+                  onTap: () async => say(await actions.repost(post)),
+                ),
+                const Spacer(),
+                IconButton(
+                  tooltip: t.savedByMe ? 'Remove from saved' : 'Save',
+                  icon: Icon(
+                    t.savedByMe
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                  ),
+                  onPressed: () => actions.save(post),
+                ),
+                IconButton(
+                  tooltip: 'Share',
+                  icon: const Icon(Icons.share_outlined),
+                  onPressed: () => ref
+                      .read(shareServiceProvider)
+                      .shareText(
+                        t.body.isEmpty
+                            ? '${t.author.name} shared a photo on HeyMey. Study with your mates: https://heymey.app/try?src=share'
+                            : '${t.author.name} on HeyMey: "${t.body.length > 200 ? '${t.body.substring(0, 200)}…' : t.body}" '
+                                  'Study with your mates: https://heymey.app/try?src=share',
+                      ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-void _snack(BuildContext context, String msg) => ScaffoldMessenger.of(context)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(msg)));
+void _snack(BuildContext context, String msg) => HmToast.of(context).show(msg);
 
 Future<void> _menu(BuildContext context, WidgetRef ref, PostView post) async {
   final actions = ref.read(postActionsProvider);
@@ -223,6 +263,8 @@ class _Header extends StatelessWidget {
           ),
           child: HmAvatar(
             id: post.author.avatarId,
+            seed: post.author.avatarSeed,
+            style: post.author.avatarStyle,
             name: post.author.name,
             size: 40,
             ring: false,
@@ -260,7 +302,6 @@ class _Header extends StatelessWidget {
 
 class _Action extends StatelessWidget {
   const _Action({
-    super.key,
     required this.icon,
     required this.count,
     required this.label,

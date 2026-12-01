@@ -46,7 +46,7 @@ class MyReferral {
 
   List<MyReferralInvitesInner> invites;
 
-  MyReferralInvitedBy invitedBy;
+  MyReferralInvitedBy? invitedBy;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is MyReferral &&
@@ -121,7 +121,6 @@ class MyReferral {
         assert(json[r'qualified'] != null, 'Required key "MyReferral[qualified]" has a null value in JSON.');
         assert(json[r'pointsEarned'] != null, 'Required key "MyReferral[pointsEarned]" has a null value in JSON.');
         assert(json[r'invites'] != null, 'Required key "MyReferral[invites]" has a null value in JSON.');
-        assert(json[r'invitedBy'] != null, 'Required key "MyReferral[invitedBy]" has a null value in JSON.');
         return true;
       }());
 
@@ -136,7 +135,7 @@ class MyReferral {
         qualified: mapValueOfType<int>(json, r'qualified')!,
         pointsEarned: mapValueOfType<int>(json, r'pointsEarned')!,
         invites: MyReferralInvitesInner.listFromJson(json[r'invites']),
-        invitedBy: MyReferralInvitedBy.fromJson(json[r'invitedBy'])!,
+        invitedBy: MyReferralInvitedBy.fromJson(json[r'invitedBy']),
       );
     }
     return null;

@@ -17,7 +17,7 @@ class UserExams {
     this.others = const [],
   });
 
-  UserExamsMain main;
+  UserExamsMain? main;
 
   List<ExamSummary> others;
 
@@ -57,13 +57,12 @@ class UserExams {
         requiredKeys.forEach((key) {
           assert(json.containsKey(key), 'Required key "UserExams[$key]" is missing from JSON.');
         });
-        assert(json[r'main'] != null, 'Required key "UserExams[main]" has a null value in JSON.');
         assert(json[r'others'] != null, 'Required key "UserExams[others]" has a null value in JSON.');
         return true;
       }());
 
       return UserExams(
-        main: UserExamsMain.fromJson(json[r'main'])!,
+        main: UserExamsMain.fromJson(json[r'main']),
         others: ExamSummary.listFromJson(json[r'others']),
       );
     }

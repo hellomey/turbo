@@ -8,6 +8,55 @@ import type { SettingsPort } from "../../../shared/settings.js";
 export type PostKind = "text" | "doubt" | "question" | "study_log" | "milestone" | "mock_score" | "repost";
 export const USER_POST_KINDS = ["text", "doubt", "question"] as const;
 
+export const REACTION_TYPES = ["like", "support", "love", "insightful", "funny", "sad"] as const;
+export type ReactionType = (typeof REACTION_TYPES)[number];
+export type ReactionCounts = Record<ReactionType, number>;
+
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const IMAGE_MAX_COUNT = 4;
+/** An upload ticket must be claimed by a post within this long. */
+const UPLOAD_CLAIM_WINDOW_MS = 60 * 60 * 1000;
+/** Signed read links for post images. */
+const IMAGE_READ_TTL_S = 60 * 60;
+
+export interface ImageRow {
+  postId: string;
+  position: number;
+  path: string;
+  contentType: string;
+  bytes: number;
+  width: number;
+  height: number;
+}
+
+export interface UploadRow {
+  id: string;
+  userId: string;
+  path: string;
+  contentType: string;
+  bytes: number;
+  width: number;
+  height: number;
+  createdAt: Date;
+  usedAt: Date | null;
+}
+
+/**
+ * Private object storage for post images (Supabase Storage, bucket post-images). Null in FeedDeps when the server has
+ * no storage configured: image posting is then refused with IMAGE_UPLOADS_DISABLED and the app says so.
+ */
+export interface ImageStorage {
+  /** A short-lived URL the app PUTs one object to, at exactly this path. */
+  signUpload(path: string): Promise<{ url: string; expiresAt: Date }>;
+  /** What actually landed at the path, or null when nothing did. */
+  stat(path: string): Promise<{ bytes: number; contentType: string } | null>;
+  /** Short-lived read links, by path. Paths that fail are left out. */
+  signRead(paths: string[], ttlSeconds: number): Promise<Map<string, string>>;
+  /** Deletes objects; missing ones are fine. */
+  remove(paths: string[]): Promise<void>;
+}
+
 export interface PostRow {
   id: string;
   authorId: string;
@@ -19,6 +68,7 @@ export interface PostRow {
   likeCount: number;
   commentCount: number;
   repostCount: number;
+  viewerCount: number;
   hiddenAt: Date | null;
   createdAt: Date;
 }
@@ -38,7 +88,11 @@ export interface Cursor {
 }
 
 export interface FeedStore {
-  create(p: Omit<PostRow, "id" | "likeCount" | "commentCount" | "repostCount" | "hiddenAt">): Promise<PostRow>;
+  /** Creates the post; with images, also claims those uploads (marks them used) in the same transaction. */
+  create(
+    p: Omit<PostRow, "id" | "likeCount" | "commentCount" | "repostCount" | "viewerCount" | "hiddenAt">,
+    images?: { uploadId: string; position: number; bytes: number; contentType: string }[],
+  ): Promise<PostRow>;
   get(id: string): Promise<PostRow | null>;
   hide(id: string, at: Date): Promise<void>;
   /** Visible posts, newest first, before the cursor. `authors` limits to those people; `track` puts nothing first, it filters. */
@@ -46,11 +100,27 @@ export interface FeedStore {
   byIds(ids: string[]): Promise<PostRow[]>;
   /** Not hidden posts of these kinds by these authors created at or after `since`, newest first. */
   authorPostsSince(authorIds: string[], since: Date, kinds: readonly string[]): Promise<PostRow[]>;
-  like(postId: string, userId: string): Promise<boolean>;
-  unlike(postId: string, userId: string): Promise<boolean>;
+  /** Set, change or (null) remove my reaction. Keeps Post.likeCount equal to the number of reactions. */
+  react(postId: string, userId: string, type: ReactionType | null): Promise<void>;
+  reactionsOf(userId: string, postIds: string[]): Promise<Map<string, ReactionType>>;
+  reactionCounts(postIds: string[]): Promise<Map<string, Partial<ReactionCounts>>>;
+  images(postIds: string[]): Promise<ImageRow[]>;
+  createUpload(u: Omit<UploadRow, "usedAt">): Promise<UploadRow>;
+  uploads(userId: string, ids: string[]): Promise<UploadRow[]>;
+  /** One row per (post, viewer, IST day); bumps viewerCount the first time a viewer ever sees a post. Returns new rows. */
+  recordViews(viewerId: string, postIds: string[], day: string, at: Date): Promise<number>;
+  /** Visible, non-repost posts since a date whose body contains the term (any case) or whose track is the term. Newest first. */
+  searchPosts(term: string, limit: number, since: Date): Promise<PostRow[]>;
+  /** Uploads never claimed by a post and created before `before`, oldest first. */
+  staleUploads(before: Date, limit: number): Promise<UploadRow[]>;
+  deleteUploads(ids: string[]): Promise<void>;
+  /**
+   * Account erasure: hides the person's posts and comments, removes their reactions and views (fixing counts), and
+   * deletes their image and upload rows. Returns the storage paths to delete.
+   */
+  forgetUser(userId: string, at: Date): Promise<string[]>;
   save(postId: string, userId: string): Promise<boolean>;
   unsave(postId: string, userId: string): Promise<boolean>;
-  likedBy(userId: string, postIds: string[]): Promise<Set<string>>;
   savedBy(userId: string, postIds: string[]): Promise<Set<string>>;
   repostedBy(userId: string, postIds: string[]): Promise<Set<string>>;
   saved(userId: string, before: Cursor | null, limit: number): Promise<PostRow[]>;
@@ -69,6 +139,8 @@ export interface Person {
   id: string;
   displayName: string;
   avatarId: number | null;
+  avatarSeed?: string | null;
+  avatarStyle?: string | null;
 }
 
 export interface FeedDeps {
@@ -96,6 +168,9 @@ export interface FeedDeps {
   };
   now: () => Date;
   settings: SettingsPort;
+  images: ImageStorage | null;
+  /** New ids for uploads (uuid v7 in production). */
+  newId: () => string;
 }
 
 const MAX_POST = 1500;
@@ -148,26 +223,41 @@ async function present(d: FeedDeps, viewer: string, rows: PostRow[]) {
   const originals = await d.store.byIds([...new Set(rows.map((r) => r.repostOfId).filter((x): x is string => !!x))]);
   const all = [...rows, ...originals];
   const ids = all.map((r) => r.id);
-  const [people, liked, saved, reposted, actioned] = await Promise.all([
+  const [people, mine, counts, imageRows, saved, reposted, actioned] = await Promise.all([
     d.people.people([...new Set(all.map((r) => r.authorId))]),
-    d.store.likedBy(viewer, ids),
+    d.store.reactionsOf(viewer, ids),
+    d.store.reactionCounts(ids),
+    d.store.images(ids),
     d.store.savedBy(viewer, ids),
     d.store.repostedBy(viewer, ids),
     d.moderation.actionedTargets("post", ids),
   ]);
+  const urls = d.images && imageRows.length ? await d.images.signRead(imageRows.map((i) => i.path), IMAGE_READ_TTL_S) : new Map<string, string>();
+  const imagesOf = new Map<string, { url: string; width: number; height: number }[]>();
+  for (const i of [...imageRows].sort((a, b) => a.position - b.position)) {
+    const url = urls.get(i.path);
+    if (!url) continue;
+    imagesOf.set(i.postId, [...(imagesOf.get(i.postId) ?? []), { url, width: i.width, height: i.height }]);
+  }
   const one = (r: PostRow) => {
     const a = people.get(r.authorId);
+    const c = counts.get(r.id) ?? {};
     return {
       id: r.id,
       kind: r.kind,
       body: r.body,
       imageUrl: r.imageUrl,
+      images: imagesOf.get(r.id) ?? [],
       trackCode: r.trackCode,
-      author: { id: r.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null },
+      author: { id: r.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
       likeCount: r.likeCount,
+      reactions: Object.fromEntries(REACTION_TYPES.map((t) => [t, c[t] ?? 0])) as ReactionCounts,
+      myReaction: mine.get(r.id) ?? null,
+      // Impressions are private to the author (release 2.1): nobody else ever gets the number.
+      impressions: r.authorId === viewer ? r.viewerCount : null,
       commentCount: r.commentCount,
       repostCount: r.repostCount,
-      likedByMe: liked.has(r.id),
+      likedByMe: mine.has(r.id),
       savedByMe: saved.has(r.id),
       repostedByMe: reposted.has(r.id),
       isMine: r.authorId === viewer,
@@ -201,22 +291,87 @@ export async function feed(d: FeedDeps, viewer: string, q: { tab: "for_you" | "m
   return {
     items: await present(d, viewer, page),
     nextCursor: rows.length > q.limit && last ? encodeCursor({ at: last.createdAt, id: last.id }) : null,
+    imageUploads: d.images !== null,
   };
 }
 
-export async function createPost(d: FeedDeps, userId: string, input: { kind: string; body: string }) {
-  if (!(USER_POST_KINDS as readonly string[]).includes(input.kind)) throw new DomainError("VALIDATION_FAILED", { field: "kind" });
-  check(input.body, await d.settings.int("feed.post_max_length", MAX_POST));
+const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+/**
+ * A signed URL for one image upload. The server picks the object path (the user's folder and a fresh id), so a
+ * client can never write over someone else's file. The app strips EXIF and resizes before it uploads.
+ */
+export async function requestUpload(
+  d: FeedDeps,
+  userId: string,
+  input: { contentType: string; bytes: number; width: number; height: number },
+) {
+  if (!d.images) throw new DomainError("IMAGE_UPLOADS_DISABLED");
+  if (!(IMAGE_TYPES as readonly string[]).includes(input.contentType)) throw new DomainError("VALIDATION_FAILED", { field: "contentType" });
+  if (!Number.isInteger(input.bytes) || input.bytes < 1 || input.bytes > IMAGE_MAX_BYTES) throw new DomainError("VALIDATION_FAILED", { field: "bytes" });
+  for (const f of ["width", "height"] as const) {
+    if (!Number.isInteger(input[f]) || input[f] < 1 || input[f] > 8000) throw new DomainError("VALIDATION_FAILED", { field: f });
+  }
   await assertCanPost(d, userId);
-  const row = await d.store.create({
-    authorId: userId,
-    trackCode: await d.people.trackOf(userId),
-    kind: input.kind as PostKind,
-    body: input.body.trim(),
-    imageUrl: null,
-    repostOfId: null,
-    createdAt: d.now(),
-  });
+  const id = d.newId();
+  const path = `${userId}/${id}.${EXT[input.contentType]}`;
+  const signed = await d.images.signUpload(path);
+  await d.store.createUpload({ id, userId, path, contentType: input.contentType, bytes: input.bytes, width: input.width, height: input.height, createdAt: d.now() });
+  return { uploadId: id, uploadUrl: signed.url, expiresAt: signed.expiresAt.toISOString() };
+}
+
+/** Checks each upload is mine, unused and recent, and that what landed in storage is an allowed type and size. */
+async function claimImages(d: FeedDeps, userId: string, imageIds: readonly string[]) {
+  if (!imageIds.length) return [];
+  if (!d.images) throw new DomainError("IMAGE_UPLOADS_DISABLED");
+  const ids = [...new Set(imageIds)];
+  if (ids.length !== imageIds.length || ids.length > IMAGE_MAX_COUNT) throw new DomainError("VALIDATION_FAILED", { field: "imageIds" });
+  const rows = new Map((await d.store.uploads(userId, ids)).map((u) => [u.id, u]));
+  const now = d.now().getTime();
+  const out: { uploadId: string; position: number; bytes: number; contentType: string }[] = [];
+  for (const [position, id] of ids.entries()) {
+    const u = rows.get(id);
+    if (!u || u.userId !== userId || u.usedAt || now - u.createdAt.getTime() > UPLOAD_CLAIM_WINDOW_MS) {
+      throw new DomainError("IMAGE_UPLOAD_INVALID", { field: "imageIds", index: position });
+    }
+    const st = await d.images.stat(u.path);
+    if (
+      !st ||
+      st.bytes < 1 ||
+      st.bytes > IMAGE_MAX_BYTES ||
+      !(IMAGE_TYPES as readonly string[]).includes(st.contentType) ||
+      st.contentType !== u.contentType
+    ) {
+      throw new DomainError("IMAGE_UPLOAD_INVALID", { field: "imageIds", index: position });
+    }
+    out.push({ uploadId: id, position, bytes: st.bytes, contentType: st.contentType });
+  }
+  return out;
+}
+
+export async function createPost(
+  d: FeedDeps,
+  userId: string,
+  input: { kind: string; body: string; imageIds?: readonly string[] | undefined },
+) {
+  if (!(USER_POST_KINDS as readonly string[]).includes(input.kind)) throw new DomainError("VALIDATION_FAILED", { field: "kind" });
+  const imageIds = input.imageIds ?? [];
+  // A photo post may go without a caption; a caption, when written, follows the usual rules.
+  if (input.body.trim().length > 0 || imageIds.length === 0) check(input.body, await d.settings.int("feed.post_max_length", MAX_POST));
+  await assertCanPost(d, userId);
+  const images = await claimImages(d, userId, imageIds);
+  const row = await d.store.create(
+    {
+      authorId: userId,
+      trackCode: await d.people.trackOf(userId),
+      kind: input.kind as PostKind,
+      body: input.body.trim(),
+      imageUrl: null,
+      repostOfId: null,
+      createdAt: d.now(),
+    },
+    images,
+  );
   return (await present(d, userId, [row]))[0];
 }
 
@@ -244,6 +399,14 @@ export async function shareActivity(
   return (await present(d, userId, [row]))[0];
 }
 
+/** What a moderator reads for a post: the caption plus the stored image paths (the case keeps them after a hide). */
+async function postSnapshot(d: FeedDeps, p: PostRow): Promise<string> {
+  const imgs = await d.store.images([p.id]);
+  if (!imgs.length) return p.body;
+  const list = [...imgs].sort((a, b) => a.position - b.position).map((i) => `post-images/${i.path}`).join(", ");
+  return `${p.body || "(photo post, no caption)"}\n[${imgs.length} image${imgs.length === 1 ? "" : "s"}: ${list}]`;
+}
+
 async function visible(d: FeedDeps, postId: string) {
   const p = await d.store.get(postId);
   if (!p || p.hiddenAt) throw new DomainError("POST_NOT_FOUND");
@@ -263,12 +426,36 @@ export async function deletePost(d: FeedDeps, userId: string, postId: string) {
   return { deleted: true };
 }
 
+/** The older like toggle: on sets a "like" reaction, off removes whatever reaction I had. */
 export async function setLike(d: FeedDeps, userId: string, postId: string, on: boolean) {
+  return setReaction(d, userId, postId, on ? "like" : null);
+}
+
+export async function setReaction(d: FeedDeps, userId: string, postId: string, type: ReactionType | null) {
+  if (type !== null && !(REACTION_TYPES as readonly string[]).includes(type)) throw new DomainError("VALIDATION_FAILED", { field: "type" });
   await visible(d, postId);
-  if (on) await assertNotSuspended(d, userId);
-  if (on) await d.store.like(postId, userId);
-  else await d.store.unlike(postId, userId);
+  if (type) await assertNotSuspended(d, userId);
+  await d.store.react(postId, userId, type);
   return getPost(d, userId, postId);
+}
+
+/** IST calendar day, yyyy-mm-dd (blueprint §37: days are Asia/Kolkata). */
+export function istDay(at: Date): string {
+  return new Date(at.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Posts that stayed on the viewer's screen for a second. Own posts, hidden posts and unknown ids are skipped.
+ * Counted once per viewer per IST day; the post's number is unique viewers, shown only to its author.
+ */
+export async function recordViews(d: FeedDeps, viewerId: string, postIds: readonly string[]) {
+  const ids = [...new Set(postIds)].slice(0, 30);
+  if (!ids.length) return { recorded: 0 };
+  const rows = await d.store.byIds(ids);
+  const countable = rows.filter((r) => !r.hiddenAt && r.authorId !== viewerId).map((r) => r.id);
+  if (!countable.length) return { recorded: 0 };
+  const now = d.now();
+  return { recorded: await d.store.recordViews(viewerId, countable, istDay(now), now) };
 }
 
 export async function setSave(d: FeedDeps, userId: string, postId: string, on: boolean) {
@@ -321,7 +508,7 @@ export async function comments(d: FeedDeps, viewer: string, postId: string, q: {
         return {
           id: c.id,
           body: c.body,
-          author: { id: c.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null },
+          author: { id: c.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
           isMine: c.authorId === viewer,
           createdAt: c.createdAt.toISOString(),
         };
@@ -340,7 +527,7 @@ export async function addComment(d: FeedDeps, userId: string, postId: string, bo
   return {
     id: c.id,
     body: c.body,
-    author: { id: userId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null },
+    author: { id: userId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
     isMine: true,
     createdAt: c.createdAt.toISOString(),
   };
@@ -367,7 +554,7 @@ export async function report(
   let author: string;
   if (target.kind === "post") {
     const p = await visible(d, target.id);
-    snapshot = p.body;
+    snapshot = await postSnapshot(d, p);
     author = p.authorId;
   } else {
     const c = await d.store.comment(target.id);
@@ -415,6 +602,8 @@ export async function profile(d: FeedDeps, viewer: string, userId: string) {
     id: p.id,
     displayName: p.displayName,
     avatarId: p.avatarId,
+    avatarSeed: p.avatarSeed ?? null,
+    avatarStyle: p.avatarStyle ?? null,
     trackCode: track,
     followers: counts.followers,
     following: counts.following,
@@ -425,11 +614,31 @@ export async function profile(d: FeedDeps, viewer: string, userId: string) {
   };
 }
 
-export async function search(d: FeedDeps, viewer: string, q: string) {
-  const term = q.trim();
-  if (term.length < 2) return { people: [] };
-  const found = (await d.people.search(term, 20)).filter((p) => p.id !== viewer);
-  return { people: found.map((p) => ({ id: p.id, displayName: p.displayName, avatarId: p.avatarId })) };
+export const SEARCH_LIMIT = 20;
+/** Post search looks back this far, so a short word never scans the whole table. */
+const SEARCH_POSTS_DAYS = 365;
+
+/** LIKE wildcards and the escape character are dropped, so a search for "%" is not "everything". */
+export function searchTerm(q: string): string {
+  return q.replace(/[%_\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+}
+
+export async function search(d: FeedDeps, viewer: string, q: string, type: "all" | "people" | "posts" = "all") {
+  const term = searchTerm(q);
+  if (term.length < 2) return { people: [], posts: [] };
+  const [found, posts] = await Promise.all([
+    type === "posts" ? Promise.resolve([]) : d.people.search(term, SEARCH_LIMIT),
+    type === "people"
+      ? Promise.resolve([])
+      : d.store.searchPosts(term, SEARCH_LIMIT, new Date(d.now().getTime() - SEARCH_POSTS_DAYS * 86_400_000)),
+  ]);
+  return {
+    people: found
+      .filter((p) => p.id !== viewer)
+      .slice(0, SEARCH_LIMIT)
+      .map((p) => ({ id: p.id, displayName: p.displayName, avatarId: p.avatarId, avatarSeed: p.avatarSeed ?? null, avatarStyle: p.avatarStyle ?? null })),
+    posts: await present(d, viewer, posts.filter((r) => !r.hiddenAt && r.kind !== "repost").slice(0, SEARCH_LIMIT)),
+  };
 }
 
 // ------------------------------------------------------------------ Desk (moderators, read-only)
@@ -444,16 +653,24 @@ export async function deskRecent(d: FeedDeps, q: { cursor?: string | null; limit
   const page = rows.slice(0, q.limit);
   const posts = page.filter((r) => r.kind !== "repost");
   const ids = posts.map((r) => r.id);
-  const [people, actioned] = await Promise.all([
+  const [people, actioned, imageRows] = await Promise.all([
     d.people.people([...new Set(posts.map((r) => r.authorId))]),
     d.moderation.actionedTargets("post", ids),
+    d.store.images(ids),
   ]);
+  // Moderators see the images too, so a photo post can be judged and hidden like any other.
+  const urls = d.images && imageRows.length ? await d.images.signRead(imageRows.map((i) => i.path), 15 * 60) : new Map<string, string>();
   const last = page.at(-1);
   return {
     items: posts.map((r) => ({
       id: r.id,
       kind: r.kind,
       body: r.body,
+      imageCount: imageRows.filter((i) => i.postId === r.id).length,
+      images: imageRows
+        .filter((i) => i.postId === r.id && urls.has(i.path))
+        .sort((a, b) => a.position - b.position)
+        .map((i) => ({ url: urls.get(i.path) ?? "", width: i.width, height: i.height })),
       trackCode: r.trackCode,
       authorName: people.get(r.authorId)?.displayName ?? "Learner",
       likeCount: r.likeCount,
@@ -470,7 +687,7 @@ export async function moderationTarget(d: FeedDeps, kind: "post" | "post_comment
   if (kind === "post") {
     const p = await d.store.get(id);
     if (!p || p.hiddenAt) throw new DomainError("POST_NOT_FOUND");
-    return { targetKind: kind, targetId: p.id, targetUserId: p.authorId, snapshot: p.body };
+    return { targetKind: kind, targetId: p.id, targetUserId: p.authorId, snapshot: await postSnapshot(d, p) };
   }
   const c = await d.store.comment(id);
   if (!c || c.hiddenAt) throw new DomainError("POST_NOT_FOUND");
@@ -511,4 +728,25 @@ export async function latestPostsSince(
     }
   }
   return out;
+}
+
+// ------------------------------------------------------------------ Housekeeping
+
+/** Unclaimed uploads are deleted (object and row) after this long. */
+export const STALE_UPLOAD_MS = 24 * 60 * 60 * 1000;
+
+/** Cleanup job: photos picked but never posted. Returns how many were removed. */
+export async function sweepUploads(d: FeedDeps, limit: number) {
+  const stale = await d.store.staleUploads(new Date(d.now().getTime() - STALE_UPLOAD_MS), limit);
+  if (!stale.length) return 0;
+  if (d.images) await d.images.remove(stale.map((u) => u.path));
+  await d.store.deleteUploads(stale.map((u) => u.id));
+  return stale.length;
+}
+
+/** Deletion flow: the person's posts disappear and their photos are deleted from storage. */
+export async function forgetUser(d: FeedDeps, userId: string) {
+  const paths = await d.store.forgetUser(userId, d.now());
+  if (paths.length && d.images) await d.images.remove(paths);
+  return { imagesRemoved: paths.length };
 }

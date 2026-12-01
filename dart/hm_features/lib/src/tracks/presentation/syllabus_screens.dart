@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../common/feedback.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
@@ -191,9 +192,7 @@ class _ChangeExamsScreenState extends ConsumerState<ChangeExamsScreen> {
       if (mounted) Navigator.of(context).pop(true);
     } on Object catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(messageOf(e))));
+        HmToast.of(context).failure(e);
       }
     }
     if (mounted) setState(() => _saving = false);

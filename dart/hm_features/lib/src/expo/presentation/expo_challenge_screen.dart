@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../common/question_image.dart';
 import '../application/expo_controller.dart';
+import '../application/screen_guard.dart';
 import '../domain/expo_models.dart';
 import 'expo_checklist_screen.dart';
 import 'sticker_screen.dart';
@@ -27,14 +30,47 @@ class _ExpoChallengeScreenState extends ConsumerState<ExpoChallengeScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => ref.read(expoControllerProvider.notifier).start());
     // Switching away mid-question (to search or another app) is counted and sent with the answers; leaving more
-    // than once withholds the sticker. A screenshot itself cannot be detected, so it is never counted.
-    _life = AppLifecycleListener(onHide: _onHide);
+    // than once withholds the sticker. While the app is not in front the question is blurred (web tab switch,
+    // Android recents). On Android, screenshots and recording are blocked and Android 14+ reports attempts.
+    _life = AppLifecycleListener(
+      onHide: _onHide,
+      onInactive: () => _setAway(true),
+      onResume: () => _setAway(false),
+    );
+    _guard = ref.read(screenGuardProvider)..onCapture = _onCapture;
+    unawaited(_guard.protect(true));
   }
 
   late final AppLifecycleListener _life;
+  late final ScreenGuard _guard;
   int _hides = 0;
+  bool _started = false;
+  bool _away = false;
+
+  void _setAway(bool away) {
+    if (mounted && _away != away) setState(() => _away = away);
+  }
+
+  void _start() {
+    setState(() => _started = true);
+    unawaited(ref.read(expoControllerProvider.notifier).start());
+  }
+
+  void _onCapture() {
+    if (!mounted) return;
+    final n = ref.read(expoControllerProvider.notifier).noteScreenCapture();
+    if (n == 0) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(
+            'A screenshot or screen recording was detected. This attempt will not earn a sticker.',
+          ),
+        ),
+      );
+  }
 
   void _onHide() {
     final n = ref.read(expoControllerProvider.notifier).noteLeftApp();
@@ -42,23 +78,20 @@ class _ExpoChallengeScreenState extends ConsumerState<ExpoChallengeScreen> {
     _hides = n;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              n <= 1
-                  ? 'You left the challenge. Stay in the app: leaving again means no sticker.'
-                  : 'You left the challenge again. This attempt will not earn a sticker.',
-            ),
-          ),
-        );
+      HmToast.of(context).show(
+        n <= 1
+            ? 'You left the challenge. Stay in the app: leaving again means no sticker.'
+            : 'You left the challenge again. This attempt will not earn a sticker.',
+        kind: HmToastKind.warning,
+      );
     });
   }
 
   @override
   void dispose() {
     _life.dispose();
+    _guard.onCapture = null;
+    unawaited(_guard.protect(false));
     super.dispose();
   }
 
@@ -74,34 +107,117 @@ class _ExpoChallengeScreenState extends ConsumerState<ExpoChallengeScreen> {
         ..invalidate(expoChecklistProvider)
         ..invalidate(stickerCodeProvider);
     });
+    final hideQuestion = _away && state.phase == ExpoPhase.question;
     return HmScreen(
       title: 'Expo Challenge',
       body: SafeArea(
-        child: switch (state.phase) {
-          ExpoPhase.loading => const HmLoadingView(label: 'Getting questions'),
-          ExpoPhase.error => HmErrorView(
-            message: state.error ?? 'Something went wrong.',
-            onRetry: c.start,
-          ),
-          ExpoPhase.question => _QuestionView(
-            key: ValueKey(state.current?.id),
-            state: state,
-          ),
-          ExpoPhase.submitting =>
-            state.error == null
-                ? const HmLoadingView(label: 'Checking your answers')
-                : HmErrorView(
-                    message: state.error!,
-                    retryLabel: 'Send again',
-                    onRetry: c.submit,
-                  ),
-          ExpoPhase.result => _ResultView(
-            challenge: state.challenge!,
-            answers: state.answers,
-            result: state.result!,
-          ),
-        },
+        child: !_started
+            ? _RulesView(onStart: _start)
+            : Stack(
+                children: [
+                  _phaseView(state, c),
+                  if (hideQuestion)
+                    Positioned.fill(
+                      child: ClipRect(
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                          child: const ColoredBox(color: Color(0x33000000)),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
       ),
+    );
+  }
+
+  Widget _phaseView(ExpoState state, ExpoController c) => switch (state.phase) {
+    ExpoPhase.loading => const HmLoadingView(label: 'Getting questions'),
+    ExpoPhase.error => HmErrorView(
+      message: state.error ?? 'Something went wrong.',
+      onRetry: c.start,
+    ),
+    ExpoPhase.question => _QuestionView(
+      key: ValueKey(state.current?.id),
+      state: state,
+    ),
+    ExpoPhase.submitting =>
+      state.error == null
+          ? const HmLoadingView(label: 'Checking your answers')
+          : HmErrorView(
+              message: state.error!,
+              retryLabel: 'Send again',
+              onRetry: c.submit,
+            ),
+    ExpoPhase.result => _ResultView(
+      challenge: state.challenge!,
+      answers: state.answers,
+      result: state.result!,
+    ),
+  };
+}
+
+/// The rules, before the first question (release 2.1): the learner knows what counts before it counts.
+class _RulesView extends StatelessWidget {
+  const _RulesView({required this.onStart});
+
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    const rules = [
+      '10 questions, 20 seconds each. An unanswered question counts as wrong.',
+      'Get 6 right to pass.',
+      'Stay in HeyMey until the end. Leaving the app more than once means no sticker for this attempt.',
+      'Screenshots and screen recording are blocked. If the phone reports one, this attempt earns no sticker.',
+      'You can try again with new questions. One sticker per person.',
+    ];
+    return ListView(
+      padding: const EdgeInsets.all(HmSpace.lg),
+      children: [
+        const HmMey(HmPic.meyHandsUp, size: 120, float: false),
+        const SizedBox(height: HmSpace.md),
+        Semantics(
+          header: true,
+          child: Text(
+            'Before you start',
+            textAlign: TextAlign.center,
+            style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+          ),
+        ),
+        const SizedBox(height: HmSpace.md),
+        HmCard(
+          key: const Key('expo-rules'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final r in rules)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: HmSpace.sm),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const ExcludeSemantics(
+                        child: Padding(
+                          padding: EdgeInsets.only(top: 2, right: 8),
+                          child: Icon(Icons.check_rounded, size: 20),
+                        ),
+                      ),
+                      Expanded(child: Text(r, style: text.bodyLarge)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: HmSpace.lg),
+        HmPrimaryButton(
+          key: const Key('expo-start'),
+          label: 'Start the challenge',
+          onPressed: onStart,
+        ),
+      ],
     );
   }
 }
@@ -315,12 +431,18 @@ class _QuestionViewState extends ConsumerState<_QuestionView>
                   style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
                 ),
               ),
+              if (q.imageUrl case final url?) ...[
+                const SizedBox(height: HmSpace.md),
+                QuestionImage(url: url, alt: q.imageAlt),
+              ],
               const SizedBox(height: HmSpace.lg),
               for (var i = 0; i < q.options.length; i++) ...[
                 _OptionButton(
                   key: Key('expo-option-${q.options[i].id}'),
                   letter: String.fromCharCode(65 + i),
                   label: q.options[i].text,
+                  imageUrl: q.options[i].imageUrl,
+                  imageAlt: q.options[i].imageAlt,
                   picked: picked == q.options[i].id,
                   locked: answered,
                   onTap: () => _record(q.options[i].id),
@@ -395,10 +517,14 @@ class _OptionButton extends StatelessWidget {
     required this.picked,
     required this.locked,
     required this.onTap,
+    this.imageUrl,
+    this.imageAlt,
   });
 
   final String letter;
   final String label;
+  final String? imageUrl;
+  final String? imageAlt;
   final bool picked;
   final bool locked;
   final VoidCallback onTap;
@@ -448,7 +574,23 @@ class _OptionButton extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: HmSpace.md),
-              Expanded(child: Text(label, style: text.titleMedium)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (label.isNotEmpty) Text(label, style: text.titleMedium),
+                    if (imageUrl case final url?)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: QuestionImage(
+                          url: url,
+                          alt: imageAlt,
+                          maxHeight: 120,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               if (picked)
                 HmPop(
                   child: Icon(Icons.check_circle_rounded, color: p.primary),
@@ -551,20 +693,23 @@ class _ResultView extends StatelessWidget {
             child: Row(
               children: [
                 HmPicture(
-                  result.stickerWithheld == 'left_app'
-                      ? HmPic.meyWorried
-                      : HmPic.meyOops,
+                  result.stickerWithheld == 'low_score'
+                      ? HmPic.meyOops
+                      : HmPic.meyWorried,
                   height: 72,
                 ),
                 const SizedBox(width: HmSpace.md),
                 Expanded(
-                  child: Text(
-                    result.stickerWithheld == 'left_app'
-                        ? 'You left the app during the challenge, so this attempt does not earn a sticker. '
-                              'Try again and stay in the app.'
-                        : 'A sticker needs ${result.passMark} right answers. You can try again with new questions.',
-                    style: text.bodyLarge,
-                  ),
+                  child: Text(switch (result.stickerWithheld) {
+                    'left_app' =>
+                      'You left the app during the challenge, so this attempt does not earn a sticker. '
+                          'Try again and stay in the app.',
+                    'screen_capture' =>
+                      'A screenshot or screen recording was detected, so this attempt does not earn a sticker. '
+                          'Try again without capturing the screen.',
+                    _ =>
+                      'A sticker needs ${result.passMark} right answers. You can try again with new questions.',
+                  }, style: text.bodyLarge),
                 ),
               ],
             ),

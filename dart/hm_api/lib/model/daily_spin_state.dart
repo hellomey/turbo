@@ -27,7 +27,7 @@ class DailySpinState {
 
   bool spunToday;
 
-  DailySpinStateTodaysPrize todaysPrize;
+  DailySpinStateTodaysPrize? todaysPrize;
 
   DateTime nextSpinAt;
 
@@ -84,7 +84,6 @@ class DailySpinState {
         assert(json[r'oddsVersion'] != null, 'Required key "DailySpinState[oddsVersion]" has a null value in JSON.');
         assert(json[r'prizes'] != null, 'Required key "DailySpinState[prizes]" has a null value in JSON.');
         assert(json[r'spunToday'] != null, 'Required key "DailySpinState[spunToday]" has a null value in JSON.');
-        assert(json[r'todaysPrize'] != null, 'Required key "DailySpinState[todaysPrize]" has a null value in JSON.');
         assert(json[r'nextSpinAt'] != null, 'Required key "DailySpinState[nextSpinAt]" has a null value in JSON.');
         assert(json[r'asleep'] != null, 'Required key "DailySpinState[asleep]" has a null value in JSON.');
         return true;
@@ -94,7 +93,7 @@ class DailySpinState {
         oddsVersion: mapValueOfType<int>(json, r'oddsVersion')!,
         prizes: SpinPrize.listFromJson(json[r'prizes']),
         spunToday: mapValueOfType<bool>(json, r'spunToday')!,
-        todaysPrize: DailySpinStateTodaysPrize.fromJson(json[r'todaysPrize'])!,
+        todaysPrize: DailySpinStateTodaysPrize.fromJson(json[r'todaysPrize']),
         nextSpinAt: mapDateTime(json, r'nextSpinAt', r'')!,
         asleep: mapValueOfType<bool>(json, r'asleep')!,
       );

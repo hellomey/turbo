@@ -67,7 +67,7 @@ class InvoiceView {
 
   String? paymentRef;
 
-  InvoiceViewCreditNote creditNote;
+  InvoiceViewCreditNote? creditNote;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is InvoiceView &&
@@ -182,7 +182,6 @@ class InvoiceView {
         assert(json[r'sgstPaise'] != null, 'Required key "InvoiceView[sgstPaise]" has a null value in JSON.');
         assert(json[r'igstPaise'] != null, 'Required key "InvoiceView[igstPaise]" has a null value in JSON.');
         assert(json[r'sellerName'] != null, 'Required key "InvoiceView[sellerName]" has a null value in JSON.');
-        assert(json[r'creditNote'] != null, 'Required key "InvoiceView[creditNote]" has a null value in JSON.');
         return true;
       }());
 
@@ -204,7 +203,7 @@ class InvoiceView {
         sellerAddress: mapValueOfType<String>(json, r'sellerAddress'),
         buyerState: mapValueOfType<String>(json, r'buyerState'),
         paymentRef: mapValueOfType<String>(json, r'paymentRef'),
-        creditNote: InvoiceViewCreditNote.fromJson(json[r'creditNote'])!,
+        creditNote: InvoiceViewCreditNote.fromJson(json[r'creditNote']),
       );
     }
     return null;

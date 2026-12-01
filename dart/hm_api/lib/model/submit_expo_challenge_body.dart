@@ -15,6 +15,7 @@ class SubmitExpoChallengeBody {
   SubmitExpoChallengeBody({
     this.answers = const [],
     this.leftApp,
+    this.screenCaptures,
   });
 
   List<SubmitExpoChallengeBodyAnswersInner> answers;
@@ -29,19 +30,31 @@ class SubmitExpoChallengeBody {
   ///
   int? leftApp;
 
+  /// Minimum value: 0
+  /// Maximum value: 100
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  int? screenCaptures;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is SubmitExpoChallengeBody &&
     _deepEquality.equals(other.answers, answers) &&
-    other.leftApp == leftApp;
+    other.leftApp == leftApp &&
+    other.screenCaptures == screenCaptures;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (answers.hashCode) +
-    (leftApp == null ? 0 : leftApp!.hashCode);
+    (leftApp == null ? 0 : leftApp!.hashCode) +
+    (screenCaptures == null ? 0 : screenCaptures!.hashCode);
 
   @override
-  String toString() => 'SubmitExpoChallengeBody[answers=$answers, leftApp=$leftApp]';
+  String toString() => 'SubmitExpoChallengeBody[answers=$answers, leftApp=$leftApp, screenCaptures=$screenCaptures]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -50,6 +63,11 @@ class SubmitExpoChallengeBody {
       json[r'leftApp'] = this.leftApp;
     } else {
       json[r'leftApp'] = null;
+    }
+    if (this.screenCaptures != null) {
+      json[r'screenCaptures'] = this.screenCaptures;
+    } else {
+      json[r'screenCaptures'] = null;
     }
     return json;
   }
@@ -76,6 +94,7 @@ class SubmitExpoChallengeBody {
       return SubmitExpoChallengeBody(
         answers: SubmitExpoChallengeBodyAnswersInner.listFromJson(json[r'answers']),
         leftApp: mapValueOfType<int>(json, r'leftApp'),
+        screenCaptures: mapValueOfType<int>(json, r'screenCaptures'),
       );
     }
     return null;

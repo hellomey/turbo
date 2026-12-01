@@ -29,7 +29,7 @@ class _ShareWithMatesButtonState extends ConsumerState<ShareWithMatesButton> {
   Future<void> _share() async {
     if (_busy || _done) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     var msg = 'Shared to your mates';
     try {
       final body = widget.body.length > 280
@@ -42,9 +42,7 @@ class _ShareWithMatesButtonState extends ConsumerState<ShareWithMatesButton> {
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg)));
+    messenger.show(msg);
   }
 
   @override

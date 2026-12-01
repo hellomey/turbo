@@ -41,3 +41,12 @@ model SendLog {
 
   @@index([userId, istDay, category])
 }
+
+/// When a learner last opened a badged place (release 2.1). kind: alerts. Unread = newer than seenAt.
+model BadgeSeen {
+  userId String   @db.Uuid
+  kind   String
+  seenAt DateTime
+
+  @@id([userId, kind])
+}

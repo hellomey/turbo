@@ -17,6 +17,13 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "referrals.claim_window_days": { kind: "int", description: "Days after joining in which a friend can still use an invite code.", default: 14, min: 1, max: 90 },
   "economy.check_in_points": { kind: "int", description: "Points for the daily check-in.", default: 10, min: 0, max: 100 },
   "economy.check_in_xp": { kind: "int", description: "XP for the daily check-in.", default: 5, min: 0, max: 100 },
+  "exam_hall.free_full_mocks_per_week": {
+    kind: "int",
+    description: "Full mocks a free learner can start each week (Monday to Sunday, IST). Sectional tests and State Mock Sunday are always free; Pro has no limit.",
+    default: 1,
+    min: 0,
+    max: 7,
+  },
   "chest.odds": { kind: "text", description: "Daily chest prizes as JSON, e.g. [{\"points\":5,\"weight\":50}]. Points only (1-100 each); a bad value falls back to the default.", default: '[{"points":5,"weight":50},{"points":10,"weight":30},{"points":20,"weight":15},{"points":50,"weight":5}]', maxLength: 500 },
   "feed.post_max_length": { kind: "int", description: "Longest feed post, in characters.", default: 1500, min: 200, max: 1500 },
   "feed.comment_max_length": { kind: "int", description: "Longest feed comment, in characters.", default: 600, min: 100, max: 600 },
@@ -42,7 +49,12 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "billing.autopay_enabled": { kind: "int", description: "1 lets learners start auto-renewing plans (UPI Autopay or card). 0 stops new ones; running ones are untouched.", default: 1, min: 0, max: 1 },
   "billing.track_addon_required": { kind: "int", description: "1 makes Pro features on a 2nd or 3rd track need the extra-tracks add-on. 0: Pro covers every track. Turn on together with the add-on product.", default: 0, min: 0, max: 1 },
   "billing.pre_debit_notice": { kind: "text", description: "Pre-debit notice text shown under auto-renewing plans.", default: "Before each auto-renew charge, your bank or UPI app sends you a pre-debit notice at least 24 hours ahead with the amount and date. Stop auto-renew here any time; the time you have paid for stays.", maxLength: 400 },
+  // In-app update check (release 2.1). 0.0.0 means no release is published, so the app shows no prompt.
+  "app.android.latest_version": { kind: "text", description: "Newest Android APK version on heymey.app/download/android, e.g. 2.1.0. The app offers an update when it is older.", default: "0.0.0", maxLength: 20 },
+  "app.android.min_version": { kind: "text", description: "Oldest Android version that may still run. Older apps must update before they continue. Raise only for a breaking change.", default: "0.0.0", maxLength: 20 },
+  "app.android.release_notes": { kind: "text", description: "What changed in the latest version, in plain words. Shown in the update dialog.", default: "Fixes and small improvements.", maxLength: 600 },
   "institutions.max_checkout_paise": { kind: "int", description: "Most one online seat-plan checkout may charge, in paise.", default: 50000000, min: 100, max: 1000000000 },
+  "ai.lesson_drafts_enabled": { kind: "int", description: "1 lets Studio ask the AI gateway for lesson drafts (free models first). Drafts are never shown to learners until a reviewer approves them. 0 turns it off.", default: 0, min: 0, max: 1 },
 };
 
 export interface SettingRow {

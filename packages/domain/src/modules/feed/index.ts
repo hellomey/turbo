@@ -1,6 +1,7 @@
 /**
  * Public API of the `feed` module (plan v2 Phase 2). Export use cases and types only.
  */
+import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "@heymey/db";
 import { codeDefaults, type SettingsPort } from "../../shared/index.js";
 import * as svc from "./application/feed-service.js";
@@ -8,12 +9,44 @@ import { PrismaFeedStore } from "./infrastructure/prisma-feed-store.js";
 
 export const FeedModule = { name: "feed" } as const;
 
-export type { FeedDeps, FeedStore, Person, PostKind, PostRow, CommentRow } from "./application/feed-service.js";
-export { textProblem, USER_POST_KINDS } from "./application/feed-service.js";
+export type {
+  CommentRow,
+  FeedDeps,
+  FeedStore,
+  ImageRow,
+  ImageStorage,
+  Person,
+  PostKind,
+  PostRow,
+  ReactionCounts,
+  ReactionType,
+  UploadRow,
+} from "./application/feed-service.js";
+export {
+  IMAGE_MAX_BYTES,
+  IMAGE_MAX_COUNT,
+  IMAGE_TYPES,
+  istDay,
+  REACTION_TYPES,
+  SEARCH_LIMIT,
+  searchTerm,
+  textProblem,
+  USER_POST_KINDS,
+} from "./application/feed-service.js";
 
 export interface FeedApi {
   feed(viewer: string, q: { tab: "for_you" | "mates"; cursor?: string | null; limit: number }): ReturnType<typeof svc.feed>;
-  create(userId: string, input: { kind: string; body: string }): ReturnType<typeof svc.createPost>;
+  create(userId: string, input: { kind: string; body: string; imageIds?: readonly string[] | undefined }): ReturnType<typeof svc.createPost>;
+  /** A signed URL for one image upload (release 2.1). */
+  requestUpload(userId: string, input: { contentType: string; bytes: number; width: number; height: number }): ReturnType<typeof svc.requestUpload>;
+  /** Whether image posting is configured on this server. */
+  imageUploadsEnabled(): boolean;
+  react(userId: string, postId: string, type: svc.ReactionType | null): ReturnType<typeof svc.setReaction>;
+  recordViews(viewerId: string, postIds: readonly string[]): ReturnType<typeof svc.recordViews>;
+  /** Cleanup job: deletes photos uploaded but never posted (older than a day). */
+  sweepUploads(limit: number): Promise<number>;
+  /** Deletion flow: hides the person's posts and comments and deletes their photos. */
+  forgetUser(userId: string): Promise<{ imagesRemoved: number }>;
   share(userId: string, input: { kind: "study_log" | "milestone" | "mock_score"; body: string }): ReturnType<typeof svc.shareActivity>;
   /** A server-written milestone post (e.g. the stall result) with a longer limit for the user's optional own line. */
   shareComposed(userId: string, body: string): ReturnType<typeof svc.shareActivity>;
@@ -34,7 +67,7 @@ export interface FeedApi {
   report(userId: string, target: { kind: "post" | "post_comment"; id: string }, reason: string, note: string | null): ReturnType<typeof svc.report>;
   follow(userId: string, targetId: string, on: boolean): ReturnType<typeof svc.setFollow>;
   profile(viewer: string, userId: string): ReturnType<typeof svc.profile>;
-  search(viewer: string, q: string): ReturnType<typeof svc.search>;
+  search(viewer: string, q: string, type?: "all" | "people" | "posts"): ReturnType<typeof svc.search>;
   /** Desk (MODERATOR, ADMIN): newest posts, read-only, with whether a moderator hid each. */
   deskRecent(q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.deskRecent>;
   /** Desk: trusted snapshot and author for a moderator hide. */
@@ -42,7 +75,14 @@ export interface FeedApi {
 }
 
 export function createFeedModule(
-  deps: ({ prisma: PrismaClient } | { store: svc.FeedStore }) & Omit<svc.FeedDeps, "store" | "now" | "settings"> & { now?: () => Date; settings?: SettingsPort },
+  deps: ({ prisma: PrismaClient } | { store: svc.FeedStore }) &
+    Omit<svc.FeedDeps, "store" | "now" | "settings" | "images" | "newId"> & {
+      now?: () => Date;
+      settings?: SettingsPort;
+      /** Post image storage; omit or null to switch image posting off. */
+      images?: svc.ImageStorage | null;
+      newId?: () => string;
+    },
 ): FeedApi {
   const d: svc.FeedDeps = {
     store: "prisma" in deps ? new PrismaFeedStore(deps.prisma) : deps.store,
@@ -50,10 +90,18 @@ export function createFeedModule(
     moderation: deps.moderation,
     now: deps.now ?? (() => new Date()),
     settings: deps.settings ?? codeDefaults,
+    images: deps.images ?? null,
+    newId: deps.newId ?? randomUUID,
   };
   return {
     feed: (v, q) => svc.feed(d, v, q),
     create: (u, i) => svc.createPost(d, u, i),
+    requestUpload: (u, i) => svc.requestUpload(d, u, i),
+    imageUploadsEnabled: () => d.images !== null,
+    react: (u, id, t) => svc.setReaction(d, u, id, t),
+    recordViews: (v, ids) => svc.recordViews(d, v, ids),
+    sweepUploads: (n) => svc.sweepUploads(d, n),
+    forgetUser: (u) => svc.forgetUser(d, u),
     share: (u, i) => svc.shareActivity(d, u, i),
     shareComposed: (u, body) => svc.shareActivity(d, u, { kind: "milestone", body }, 500),
     latestPostsSince: (pairs, rule) => svc.latestPostsSince(d, pairs, rule),
@@ -69,7 +117,7 @@ export function createFeedModule(
     report: (u, t, r, n) => svc.report(d, u, t, r, n),
     follow: (u, t, on) => svc.setFollow(d, u, t, on),
     profile: (v, u) => svc.profile(d, v, u),
-    search: (v, q) => svc.search(d, v, q),
+    search: (v, q, t) => svc.search(d, v, q, t),
     deskRecent: (q) => svc.deskRecent(d, q),
     moderationTarget: (k, id) => svc.moderationTarget(d, k, id),
   };

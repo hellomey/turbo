@@ -120,6 +120,7 @@
                   "MOCK_NOT_OPEN",
                   "MOCK_CLOSED",
                   "MOCK_MONTHLY_LIMIT",
+                  "MOCK_FREE_LIMIT",
                   "MOCK_DEADLINE_PASSED",
                   "MOCK_ALREADY_SUBMITTED",
                   "PAPER_TYPE_NOT_SUPPORTED",
@@ -144,6 +145,8 @@
                   "NOT_ENOUGH_SPARKS",
                   "POST_NOT_FOUND",
                   "FEED_RESTRICTED",
+                  "IMAGE_UPLOADS_DISABLED",
+                  "IMAGE_UPLOAD_INVALID",
                   "SQUAD_NOT_FOUND",
                   "SQUAD_NOT_MEMBER",
                   "SQUAD_FULL",
@@ -217,7 +220,11 @@
                   "ROOM_SIGNAL_RATE",
                   "ESSENTIAL_APP",
                   "CALENDAR_FEED_NOT_FOUND",
-                  "SUBSCRIPTION_EXISTS"
+                  "SUBSCRIPTION_EXISTS",
+                  "SUBJECT_NOT_FOUND",
+                  "SUBJECT_CODE_TAKEN",
+                  "TOPIC_CODE_TAKEN",
+                  "AI_DRAFTS_OFF"
                 ]
               },
               "message": {
@@ -539,6 +546,39 @@
           "code"
         ]
       },
+      "AppVersion": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "web"
+            ]
+          },
+          "latestVersion": {
+            "type": "string"
+          },
+          "minVersion": {
+            "type": "string"
+          },
+          "releaseNotes": {
+            "type": "string"
+          },
+          "downloadUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "platform",
+          "latestVersion",
+          "minVersion",
+          "releaseNotes",
+          "downloadUrl"
+        ]
+      },
       "Me": {
         "type": "object",
         "properties": {
@@ -571,6 +611,20 @@
             "minimum": 1,
             "maximum": 12,
             "description": "Built-in avatar 1-12; null = initial"
+          },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "DiceBear seed; the app draws the avatar on the device. null = use avatarId or the initial"
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Avatar colour set, e.g. thumbs or thumbs-sunrise"
           },
           "district": {
             "$ref": "#/components/schemas/District"
@@ -618,6 +672,8 @@
           "isGuest",
           "nickname",
           "avatarId",
+          "avatarSeed",
+          "avatarStyle",
           "district",
           "calmMode",
           "liteMode",
@@ -786,6 +842,14 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 12
+          },
+          "avatarSeed": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{4,40}$"
+          },
+          "avatarStyle": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,23}$"
           },
           "district": {
             "$ref": "#/components/schemas/District"
@@ -1351,6 +1415,9 @@
           "order": {
             "type": "integer"
           },
+          "level": {
+            "$ref": "#/components/schemas/TopicLevel"
+          },
           "examCodes": {
             "type": "array",
             "items": {
@@ -1369,9 +1436,19 @@
           "code",
           "name",
           "order",
+          "level",
           "examCodes",
           "hasLesson",
           "ring"
+        ]
+      },
+      "TopicLevel": {
+        "type": "string",
+        "enum": [
+          "basics",
+          "core",
+          "advanced",
+          "practice"
         ]
       },
       "LampRing": {
@@ -2508,6 +2585,15 @@
           "stem": {
             "type": "string"
           },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "imageAlt": {
+            "type": "string",
+            "maxLength": 300
+          },
           "options": {
             "type": "array",
             "items": {
@@ -2570,6 +2656,15 @@
           },
           "text": {
             "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "imageAlt": {
+            "type": "string",
+            "maxLength": 300
           }
         },
         "required": [
@@ -3749,9 +3844,13 @@
       "MockAllowance": {
         "type": "object",
         "properties": {
-          "istMonth": {
+          "weekStart": {
             "type": "string",
-            "pattern": "^\\d{4}-\\d{2}$"
+            "format": "date"
+          },
+          "resetsAt": {
+            "type": "string",
+            "format": "date-time"
           },
           "freeFullMocksUsed": {
             "type": "integer",
@@ -3763,12 +3862,17 @@
               "null"
             ],
             "minimum": 0
+          },
+          "pro": {
+            "type": "boolean"
           }
         },
         "required": [
-          "istMonth",
+          "weekStart",
+          "resetsAt",
           "freeFullMocksUsed",
-          "freeFullMocksLimit"
+          "freeFullMocksLimit",
+          "pro"
         ]
       },
       "MockAttemptState": {
@@ -3955,6 +4059,11 @@
                     "clientAt": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "timeSpentSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 36000
                     }
                   },
                   "required": [
@@ -4038,6 +4147,16 @@
           },
           "fullReportLocked": {
             "type": "boolean"
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MockAnalysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4056,7 +4175,8 @@
           "mistakes",
           "weakTopicIds",
           "ranked",
-          "fullReportLocked"
+          "fullReportLocked",
+          "analysis"
         ]
       },
       "SectionResult": {
@@ -4095,6 +4215,76 @@
           "unanswered",
           "score",
           "maxScore"
+        ]
+      },
+      "MockAnalysis": {
+        "type": "object",
+        "properties": {
+          "timePerQuestion": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionTime"
+            }
+          },
+          "accuracyTrend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccuracyPoint"
+            }
+          }
+        },
+        "required": [
+          "timePerQuestion",
+          "accuracyTrend"
+        ]
+      },
+      "QuestionTime": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "wrong",
+              "unanswered"
+            ]
+          }
+        },
+        "required": [
+          "questionId",
+          "seconds",
+          "outcome"
+        ]
+      },
+      "AccuracyPoint": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accuracyPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "attemptId",
+          "submittedAt",
+          "accuracyPercent"
         ]
       },
       "MockAttemptPage": {
@@ -5281,6 +5471,15 @@
                 "stem": {
                   "type": "string"
                 },
+                "imageUrl": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "format": "uri"
+                },
+                "imageAlt": {
+                  "type": "string",
+                  "maxLength": 300
+                },
                 "options": {
                   "type": "array",
                   "items": {
@@ -5291,6 +5490,15 @@
                       },
                       "text": {
                         "type": "string"
+                      },
+                      "imageUrl": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "format": "uri"
+                      },
+                      "imageAlt": {
+                        "type": "string",
+                        "maxLength": 300
                       }
                     },
                     "required": [
@@ -5310,6 +5518,9 @@
           "secondsPerQuestion": {
             "type": "integer",
             "exclusiveMinimum": 0
+          },
+          "examCode": {
+            "$ref": "#/components/schemas/ExamCode"
           }
         },
         "required": [
@@ -5367,6 +5578,7 @@
             "enum": [
               "low_score",
               "left_app",
+              "screen_capture",
               "needs_post",
               null
             ]
@@ -5427,6 +5639,11 @@
             "maxItems": 50
           },
           "leftApp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "screenCaptures": {
             "type": "integer",
             "minimum": 0,
             "maximum": 100
@@ -8867,6 +9084,18 @@
               "null"
             ]
           },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "value": {
             "type": "integer"
           },
@@ -9650,6 +9879,180 @@
           "sourcePage",
           "pdfUrl",
           "dates"
+        ],
+        "additionalProperties": false
+      },
+      "ExpoQuestionList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpoQuestion"
+            }
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpoSetCount"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "sets"
+        ]
+      },
+      "ExpoQuestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "setName": {
+            "$ref": "#/components/schemas/ExpoSetName"
+          },
+          "stem": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "imageAlt": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpoQuestionOption"
+            }
+          },
+          "correctOptionId": {
+            "type": "string"
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "setName",
+          "stem",
+          "options",
+          "correctOptionId",
+          "explanation",
+          "active",
+          "updatedAt"
+        ]
+      },
+      "ExpoSetName": {
+        "type": "string",
+        "pattern": "^expo-challenge-[a-z0-9-]{1,40}$"
+      },
+      "ExpoQuestionOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-F]$"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "imageAlt": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      },
+      "ExpoSetCount": {
+        "type": "object",
+        "properties": {
+          "setName": {
+            "$ref": "#/components/schemas/ExpoSetName"
+          },
+          "active": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "setName",
+          "active"
+        ]
+      },
+      "ExpoQuestionInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "setName": {
+            "$ref": "#/components/schemas/ExpoSetName"
+          },
+          "stem": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "imageAlt": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpoQuestionOption"
+            },
+            "minItems": 2,
+            "maxItems": 6
+          },
+          "correctOptionId": {
+            "type": "string",
+            "pattern": "^[A-F]$"
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "setName",
+          "stem",
+          "options",
+          "correctOptionId",
+          "explanation",
+          "active"
         ],
         "additionalProperties": false
       },
@@ -11064,11 +11467,15 @@
               "string",
               "null"
             ]
+          },
+          "imageUploads": {
+            "type": "boolean"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "nextCursor",
+          "imageUploads"
         ]
       },
       "FeedPost": {
@@ -11099,6 +11506,12 @@
               "null"
             ]
           },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostImage"
+            }
+          },
           "trackCode": {
             "type": [
               "string",
@@ -11110,6 +11523,18 @@
           },
           "likeCount": {
             "type": "integer"
+          },
+          "reactions": {
+            "$ref": "#/components/schemas/ReactionCounts"
+          },
+          "myReaction": {
+            "$ref": "#/components/schemas/ReactionType"
+          },
+          "impressions": {
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "commentCount": {
             "type": "integer"
@@ -11164,6 +11589,12 @@
                   "null"
                 ]
               },
+              "images": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PostImage"
+                }
+              },
               "trackCode": {
                 "type": [
                   "string",
@@ -11175,6 +11606,18 @@
               },
               "likeCount": {
                 "type": "integer"
+              },
+              "reactions": {
+                "$ref": "#/components/schemas/ReactionCounts"
+              },
+              "myReaction": {
+                "$ref": "#/components/schemas/ReactionType"
+              },
+              "impressions": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "commentCount": {
                 "type": "integer"
@@ -11204,9 +11647,13 @@
               "kind",
               "body",
               "imageUrl",
+              "images",
               "trackCode",
               "author",
               "likeCount",
+              "reactions",
+              "myReaction",
+              "impressions",
               "commentCount",
               "repostCount",
               "likedByMe",
@@ -11222,9 +11669,13 @@
           "kind",
           "body",
           "imageUrl",
+          "images",
           "trackCode",
           "author",
           "likeCount",
+          "reactions",
+          "myReaction",
+          "impressions",
           "commentCount",
           "repostCount",
           "likedByMe",
@@ -11233,6 +11684,25 @@
           "isMine",
           "createdAt",
           "repostOf"
+        ]
+      },
+      "PostImage": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "url",
+          "width",
+          "height"
         ]
       },
       "PostAuthor": {
@@ -11250,12 +11720,70 @@
               "integer",
               "null"
             ]
+          },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "id",
           "displayName",
           "avatarId"
+        ]
+      },
+      "ReactionCounts": {
+        "type": "object",
+        "properties": {
+          "like": {
+            "type": "integer"
+          },
+          "support": {
+            "type": "integer"
+          },
+          "love": {
+            "type": "integer"
+          },
+          "insightful": {
+            "type": "integer"
+          },
+          "funny": {
+            "type": "integer"
+          },
+          "sad": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "like",
+          "support",
+          "love",
+          "insightful",
+          "funny",
+          "sad"
+        ]
+      },
+      "ReactionType": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "like",
+          "support",
+          "love",
+          "insightful",
+          "funny",
+          "sad",
+          null
         ]
       },
       "CreatePostBody": {
@@ -11271,13 +11799,151 @@
           },
           "body": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 1500
+          },
+          "imageIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 4
           }
         },
         "required": [
           "kind",
           "body"
+        ],
+        "additionalProperties": false
+      },
+      "PostUploadTicket": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploadUrl": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "uploadId",
+          "uploadUrl",
+          "expiresAt"
+        ]
+      },
+      "PostUploadBody": {
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5242880
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8000
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8000
+          }
+        },
+        "required": [
+          "contentType",
+          "bytes",
+          "width",
+          "height"
+        ],
+        "additionalProperties": false
+      },
+      "PostViewsRecorded": {
+        "type": "object",
+        "properties": {
+          "recorded": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recorded"
+        ]
+      },
+      "PostViewsBody": {
+        "type": "object",
+        "properties": {
+          "postIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 30
+          }
+        },
+        "required": [
+          "postIds"
+        ],
+        "additionalProperties": false
+      },
+      "ReactBody": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ReactionType"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "MeBadges": {
+        "type": "object",
+        "properties": {
+          "alerts": {
+            "type": "integer"
+          },
+          "chats": {
+            "type": "integer"
+          },
+          "notifications": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alerts",
+          "chats",
+          "notifications"
+        ]
+      },
+      "BadgesSeenBody": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "alerts"
+            ]
+          }
+        },
+        "required": [
+          "kind"
         ],
         "additionalProperties": false
       },
@@ -11460,6 +12126,18 @@
               "null"
             ]
           },
+          "avatarSeed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatarStyle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "trackCode": {
             "type": [
               "string",
@@ -11509,10 +12187,17 @@
             "items": {
               "$ref": "#/components/schemas/PostAuthor"
             }
+          },
+          "posts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedPost"
+            }
           }
         },
         "required": [
-          "people"
+          "people",
+          "posts"
         ]
       },
       "DeskTrackList": {
@@ -11726,6 +12411,15 @@
           "body": {
             "type": "string"
           },
+          "imageCount": {
+            "type": "integer"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostImage"
+            }
+          },
           "trackCode": {
             "type": [
               "string",
@@ -11753,6 +12447,8 @@
           "id",
           "kind",
           "body",
+          "imageCount",
+          "images",
           "trackCode",
           "authorName",
           "likeCount",
@@ -13786,6 +14482,238 @@
         "required": [
           "packageName"
         ]
+      },
+      "DeskSyllabus": {
+        "type": "object",
+        "properties": {
+          "examCode": {
+            "$ref": "#/components/schemas/ExamCode"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskSyllabusSubject"
+            }
+          }
+        },
+        "required": [
+          "examCode",
+          "subjects"
+        ]
+      },
+      "DeskSyllabusSubject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskSyllabusTopic"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "order",
+          "topics"
+        ]
+      },
+      "DeskSyllabusTopic": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/TopicLevel"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "retired": {
+            "type": "boolean"
+          },
+          "examCodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamCode"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "level",
+          "order",
+          "retired",
+          "examCodes"
+        ]
+      },
+      "DeskSubject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "order"
+        ]
+      },
+      "DeskSubjectCreate": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{2,40}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "DeskSubjectPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeskTopicCreate": {
+        "type": "object",
+        "properties": {
+          "subjectCode": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{2,40}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "level": {
+            "$ref": "#/components/schemas/TopicLevel"
+          },
+          "examCodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamCode"
+            },
+            "minItems": 1,
+            "maxItems": 60
+          }
+        },
+        "required": [
+          "subjectCode",
+          "name",
+          "level",
+          "examCodes"
+        ],
+        "additionalProperties": false
+      },
+      "DeskTopicPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "level": {
+            "$ref": "#/components/schemas/TopicLevel"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "retired": {
+            "type": "boolean"
+          },
+          "examCodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamCode"
+            },
+            "minItems": 1,
+            "maxItems": 60
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeskLessonDraft": {
+        "type": "object",
+        "properties": {
+          "topicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lessonId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft"
+            ]
+          },
+          "model": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "topicId",
+          "lessonId",
+          "status",
+          "model"
+        ]
       }
     },
     "parameters": {}
@@ -14573,6 +15501,72 @@
           },
           "403": {
             "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/app/version": {
+      "get": {
+        "tags": [
+          "platform"
+        ],
+        "operationId": "getAppVersion",
+        "summary": "Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.",
+        "x-heymey-auth": "public",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "ip",
+            "limit": 120,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "android",
+                "ios",
+                "web"
+              ],
+              "default": "android"
+            },
+            "required": false,
+            "name": "platform",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Version info",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppVersion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
             "content": {
               "application/json": {
                 "schema": {
@@ -29595,6 +30589,196 @@
         }
       }
     },
+    "/v1/desk/expo/questions": {
+      "get": {
+        "tags": [
+          "expo",
+          "desk"
+        ],
+        "operationId": "listExpoQuestions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Expo Challenge question bank, newest first, with active counts per set. Role OPS, ADMIN or PUBLISHER.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/ExpoSetName"
+            },
+            "required": false,
+            "name": "setName",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Questions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpoQuestionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "expo",
+          "desk"
+        ],
+        "operationId": "saveExpoQuestion",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create or edit one Expo Challenge question (audited). Saving publishes it when active; inactive questions are never drawn.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpoQuestionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpoQuestion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such question",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/desk/stall": {
       "get": {
         "tags": [
@@ -31708,7 +32892,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Write a post, a doubt or a question. No phone numbers, emails or off-app handles.",
+        "summary": "Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": true,
         "x-heymey-rate-limit": [
@@ -31745,6 +32929,510 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FeedPost"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IMAGE_UPLOAD_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "IMAGE_UPLOADS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts/uploads": {
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "operationId": "createPostUpload",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ask for a short-lived signed URL to upload one post image (JPEG, PNG or WebP, at most 5 MB). The app strips EXIF and resizes first.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 40,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostUploadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostUploadTicket"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "IMAGE_UPLOADS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts/views": {
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "operationId": "recordPostViews",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Posts that stayed on my screen for at least a second. Counted once per viewer per day; only authors see the totals.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 600,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostViewsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostViewsRecorded"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts/{postId}/react": {
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "operationId": "reactToPost",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set my reaction (like, support, love, insightful, funny, sad), change it, or remove it with null.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "postId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedPost"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "POST_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/badges": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "getMyBadges",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Unread counts for the app shell: Exam Alerts, squad chats and notifications. Poll about once a minute while open.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 3600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeBadges"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/badges/seen": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "markBadgesSeen",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "I opened Alerts: clear its unread count.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BadgesSeenBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeBadges"
                 }
               }
             }
@@ -33081,7 +34769,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Find learners by display name.",
+        "summary": "Find learners by display name and posts by words or exam (at most 20 of each).",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [
@@ -33089,6 +34777,31 @@
             "scope": "user",
             "limit": 120,
             "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "required": true,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "people",
+                "posts"
+              ],
+              "default": "all"
+            },
+            "required": false,
+            "name": "type",
+            "in": "query"
           }
         ],
         "responses": {
@@ -38860,6 +40573,682 @@
           },
           "429": {
             "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/{examCode}": {
+      "get": {
+        "tags": [
+          "syllabus",
+          "desk"
+        ],
+        "operationId": "getDeskSyllabus",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One exam's syllabus by subject and level, retired topics included.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{2,40}$"
+            },
+            "required": true,
+            "name": "examCode",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Syllabus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskSyllabus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "EXAM_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/subjects": {
+      "post": {
+        "tags": [
+          "syllabus",
+          "desk"
+        ],
+        "operationId": "createDeskSubject",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add a subject. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskSubjectCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskSubject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SUBJECT_CODE_TAKEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/subjects/{code}": {
+      "patch": {
+        "tags": [
+          "syllabus",
+          "desk"
+        ],
+        "operationId": "updateDeskSubject",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rename or reorder a subject. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{2,40}$"
+            },
+            "required": true,
+            "name": "code",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskSubjectPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskSubject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SUBJECT_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/topics": {
+      "post": {
+        "tags": [
+          "syllabus",
+          "desk"
+        ],
+        "operationId": "createDeskTopic",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add a topic to a subject at a level, tagged to one or more exams. It goes to the end of its level. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskTopicCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskSyllabusTopic"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SUBJECT_NOT_FOUND or EXAM_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TOPIC_CODE_TAKEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/topics/{topicId}": {
+      "patch": {
+        "tags": [
+          "syllabus",
+          "desk"
+        ],
+        "operationId": "updateDeskTopic",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rename, move to another level, reorder, retire or restore a topic, or change its exams. The id never changes. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "topicId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskTopicPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskSyllabusTopic"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TOPIC_NOT_FOUND or EXAM_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/syllabus/topics/{topicId}/lesson-draft": {
+      "post": {
+        "tags": [
+          "syllabus",
+          "desk",
+          "ai"
+        ],
+        "operationId": "draftDeskLesson",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 20,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "topicId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Draft saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskLessonDraft"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TOPIC_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI_DRAFTS_OFF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI_BUSY",
             "content": {
               "application/json": {
                 "schema": {
