@@ -5,7 +5,6 @@
  * progress) or free. A game may pay out only items that are not sold for money (FW-005).
  */
 import { DomainError } from "../../../shared/errors.js";
-import { TROPHY_CODES, trophyTitle, type TrophyCode } from "./progression.js";
 
 export const COSMETIC_KINDS = ["avatar", "frame", "skin", "theme", "map_skin"] as const;
 export type CosmeticKind = (typeof COSMETIC_KINDS)[number];
@@ -44,6 +43,8 @@ export interface Holdings {
   trophies: ReadonlySet<string>;
   /** Keys bought with Points or Sparks. */
   bought: ReadonlySet<string>;
+  /** Trophy code to title, from the database catalogue. */
+  trophyTitles?: ReadonlyMap<string, string>;
 }
 
 export interface UnlockState {
@@ -70,7 +71,7 @@ export function unlockState(item: CosmeticItemRow, h: Holdings): UnlockState {
     }
     case "trophy": {
       const code = item.trophyCode ?? "";
-      const title = TROPHY_CODES.includes(code as TrophyCode) ? trophyTitle(code as TrophyCode) : code;
+      const title = h.trophyTitles?.get(code) ?? code;
       return h.trophies.has(code)
         ? { owned: true, canBuy: false, lockedReason: null }
         : { owned: false, canBuy: false, lockedReason: `Earn the trophy: ${title}` };
@@ -136,7 +137,6 @@ export function validateCosmetic(i: CosmeticInput, cloudName?: string | null): v
   if (wantsLevel !== (i.minLevel !== null)) bad("minLevel", wantsLevel ? "Set the level" : "Only a level item has a level");
   const wantsTrophy = i.unlockRule === "trophy";
   if (wantsTrophy !== (i.trophyCode !== null)) bad("trophyCode", wantsTrophy ? "Pick a trophy" : "Only a trophy item has a trophy");
-  if (i.trophyCode !== null && !TROPHY_CODES.includes(i.trophyCode as TrophyCode)) bad("trophyCode", "Unknown trophy");
   if (i.unlockRule === "season_pass" && !i.seasonTag) bad("seasonTag", "A Season Pass item needs a season tag");
   if (i.kind === "avatar" && !i.collection) bad("collection", "An avatar belongs to male or female");
   if (i.kind === "avatar" && i.collection !== null && !["male", "female"].includes(i.collection)) bad("collection", "Use male or female");

@@ -23,7 +23,7 @@ function setup(o: { restricted?: string; gone?: string[] } = {}) {
     },
     moderation: {
       activeRestrictions: async (u) => (u === A && o.restricted ? [{ kind: o.restricted }] : []),
-      actionedTargets: async () => new Set<string>(),
+      actionedTargets: async () => new Set<string>(), targetsWithStatus: async () => [],
       fileReport: async () => ({ caseId: "c", isNew: true }),
     },
     hooks: {
@@ -125,7 +125,7 @@ describe("following a person", () => {
       store: s.store,
       now: () => NOW,
       people: { people: async (ids) => new Map(ids.map((i): [string, Person] => [i, { id: i, displayName: "N", avatarId: null }])), search: async () => [], trackOf: async () => null },
-      moderation: { activeRestrictions: async () => [], actionedTargets: async () => new Set<string>(), fileReport: async () => ({ caseId: "c", isNew: true }) },
+      moderation: { activeRestrictions: async () => [], actionedTargets: async () => new Set<string>(), targetsWithStatus: async () => [], fileReport: async () => ({ caseId: "c", isNew: true }) },
       hooks: { onFollowed: async () => { throw new Error("push is down"); } },
     });
     await expect(feed.follow(A, B, true)).resolves.toMatchObject({ followedByMe: true });

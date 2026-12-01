@@ -107,7 +107,8 @@ function setup(o: { xp?: number; points?: number; sparks?: number; trophies?: st
     repo: {
       xpTotal: async () => o.xp ?? 0,
       pointsBalance: async () => ledger.reduce((n, r) => n + r.delta, 0),
-      trophiesOf: async () => (o.trophies ?? []).map((code) => ({ code, earnedAt: new Date() })),
+      trophiesOf: async () => (o.trophies ?? []).map((code) => ({ code, earnedAt: new Date(), celebrated: true })),
+      trophyCatalogue: async () => [],
       awardPoints: async (a) => {
         if (ledger.some((r) => r.key === a.key)) return false;
         ledger.push({ delta: a.delta, reason: a.reason, key: a.key });
@@ -122,7 +123,7 @@ function setup(o: { xp?: number; points?: number; sparks?: number; trophies?: st
 }
 
 describe("unlock rules", () => {
-  const h = { level: 3, trophies: new Set(["first_lamp"]), bought: new Set<string>() };
+  const h = { level: 3, trophies: new Set(["first_lamp"]), bought: new Set<string>(), trophyTitles: new Map([["first_gold", "First Gold"]]) };
 
   it("free items are owned; points and sparks items can be bought; season items are locked", () => {
     expect(unlockState(item({ key: "a" }), h)).toEqual({ owned: true, canBuy: false, lockedReason: null });
@@ -172,7 +173,6 @@ describe("catalogue validation", () => {
     expect(() => validateCosmetic({ ...base, unlockRule: "free" })).toThrow();
     expect(() => validateCosmetic({ ...base, unlockRule: "sparks", pricePoints: null, priceSparks: 30 })).not.toThrow();
     expect(() => validateCosmetic({ ...base, unlockRule: "xp_level", pricePoints: null, minLevel: 4 })).not.toThrow();
-    expect(() => validateCosmetic({ ...base, unlockRule: "trophy", pricePoints: null, trophyCode: "nope" })).toThrow();
     expect(() => validateCosmetic({ ...base, unlockRule: "season_pass", pricePoints: null })).toThrow();
   });
 

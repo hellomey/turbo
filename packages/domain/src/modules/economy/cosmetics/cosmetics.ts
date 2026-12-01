@@ -16,7 +16,7 @@ import {
   type CosmeticItemRow,
   type Holdings,
 } from "../domain/cosmetics.js";
-import { levelFor, TROPHY_CODES, trophyTitle, type TrophyCode } from "../domain/progression.js";
+import { levelFor } from "../domain/progression.js";
 import type { EconomyRepository } from "../application/progression.js";
 
 export interface DeskFilter {
@@ -64,7 +64,7 @@ export interface CosmeticStore {
 
 export interface CosmeticsDeps {
   store: CosmeticStore;
-  repo: Pick<EconomyRepository, "xpTotal" | "pointsBalance" | "trophiesOf" | "awardPoints" | "pointsByKey">;
+  repo: Pick<EconomyRepository, "xpTotal" | "pointsBalance" | "trophiesOf" | "trophyCatalogue" | "awardPoints" | "pointsByKey">;
   sparks: SparksWallet;
   audit: AuditApi;
   now: () => Date;
@@ -81,21 +81,22 @@ export interface CosmeticViewRow extends CosmeticItemRow {
 }
 
 async function holdings(d: CosmeticsDeps, userId: string): Promise<Holdings & { points: number; sparks: number }> {
-  const [xp, bought, trophies, points, sparks] = await Promise.all([
+  const [xp, bought, trophies, points, sparks, catalogue] = await Promise.all([
     d.repo.xpTotal(userId),
     d.store.bought(userId),
     d.repo.trophiesOf(userId),
     d.repo.pointsBalance(userId),
     d.sparks.balance(userId),
+    d.repo.trophyCatalogue(),
   ]);
-  return { level: levelFor(xp).level, trophies: new Set(trophies.map((t) => t.code)), bought: new Set(bought), points, sparks };
+  return { level: levelFor(xp).level, trophies: new Set(trophies.map((t) => t.code)), bought: new Set(bought), trophyTitles: new Map(catalogue.map((t) => [t.code, t.title])), points, sparks };
 }
 
 function view(item: CosmeticItemRow, h: Holdings, equipped: Record<string, string>): CosmeticViewRow {
   const s = unlockState(item, h);
   return {
     ...item,
-    trophyTitle: item.trophyCode ? (TROPHY_CODES.includes(item.trophyCode as TrophyCode) ? trophyTitle(item.trophyCode as TrophyCode) : item.trophyCode) : null,
+    trophyTitle: item.trophyCode ? (h.trophyTitles?.get(item.trophyCode) ?? item.trophyCode) : null,
     owned: s.owned,
     equipped: equipped[item.kind] === item.key,
     canBuy: s.canBuy,
