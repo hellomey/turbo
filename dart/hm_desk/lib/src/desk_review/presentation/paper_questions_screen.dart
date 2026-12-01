@@ -315,12 +315,13 @@ class _PaperQuestionCardState extends ConsumerState<PaperQuestionCard> {
 
   Future<void> _decide(String decision) => _run(() async {
     if (decision == 'approve') await _saveQuiet();
-    await ref
-        .read(hmApiProvider)
-        .decideDeskPaperQuestion('${widget.question['id']}', {
-          'decision': decision,
-          if (_note.text.trim().isNotEmpty) 'note': _note.text.trim(),
-        });
+    await ref.read(hmApiProvider).decideDeskPaperQuestion(
+      '${widget.question['id']}',
+      {
+        'decision': decision,
+        if (_note.text.trim().isNotEmpty) 'note': _note.text.trim(),
+      },
+    );
   });
 
   Future<void> _saveQuiet() => ref.read(hmApiProvider).updateDeskPaperQuestion(

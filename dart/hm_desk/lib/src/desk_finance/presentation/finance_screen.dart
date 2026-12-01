@@ -130,8 +130,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   Widget build(BuildContext context) {
     return DeskPage(
       title: 'Finance',
-      subtitle:
-          'Razorpay payments, GST included in each amount. Refunds follow the published refund rule and go through Razorpay from the server.',
+      subtitle: 'Razorpay payments, GST included in each amount. Refunds follow the published refund rule and go through Razorpay from the server.',
       pic: HmPic.coin,
       onRefresh: () async {
         ref.invalidate(financeRevenueProvider);
@@ -315,8 +314,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     final data = ref.watch(financeRevenueProvider);
     return DeskCard(
       title: 'Revenue, last 30 days',
-      subtitle:
-          'Net of GST is what is left after the 18% GST included in each price.',
+      subtitle: 'Net of GST is what is left after the 18% GST included in each price.',
       child: data.when(
         loading: () => const DeskLoading(),
         error: (e, _) => DeskState.error(
@@ -523,9 +521,8 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
     } on Object catch (e) {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_err(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(_err(e))));
       }
     }
   }

@@ -95,9 +95,8 @@ void main() {
               child: MaterialApp(
                 theme: theme,
                 builder: (c, child) => MediaQuery(
-                  data: MediaQuery.of(
-                    c,
-                  ).copyWith(textScaler: TextScaler.linear(scale)),
+                  data: MediaQuery.of(c)
+                      .copyWith(textScaler: TextScaler.linear(scale)),
                   child: child!,
                 ),
                 home: Scaffold(body: SparksSkinsScreen(roles: roles)),

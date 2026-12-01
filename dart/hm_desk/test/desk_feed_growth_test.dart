@@ -80,6 +80,8 @@ void main() {
     tester,
   ) async {
     await _pump(tester, const GrowthScreen(), [
+      deskGrowthEngagementProvider(30)
+          .overrideWith((_) async => {'cards': <Object>[]}),
       deskGrowthInsightsProvider(30).overrideWith(
         (_) async => {
           'range': 30,
@@ -119,5 +121,58 @@ void main() {
     );
     expect(find.text('Nothing yet in this range.'), findsWidgets);
     expect(find.byKey(const Key('growth-range-90')), findsOneWidget);
+  });
+
+  testWidgets('Growth: engagement cards show rates, dashes and empty states', (
+    tester,
+  ) async {
+    await _pump(tester, const GrowthScreen(), [
+      deskGrowthInsightsProvider(30).overrideWith(
+        (_) async => {'range': 30, 'days': <String>[], 'cards': <Object>[]},
+      ),
+      deskGrowthEngagementProvider(30).overrideWith(
+        (_) async => {
+          'cards': [
+            {
+              'key': 'engagement_retention',
+              'ok': true,
+              'reason': null,
+              'data': {'d1': 0.4, 'd3': null, 'd7': null, 'd30': null},
+            },
+            {
+              'key': 'engagement_notifications',
+              'ok': true,
+              'reason': null,
+              'data': {
+                'templates': [
+                  {
+                    'templateKey': 'nudge.recall_due',
+                    'sent': 20,
+                    'opened': 5,
+                    'openRate': 0.25,
+                  },
+                ],
+              },
+            },
+            {
+              'key': 'engagement_features',
+              'ok': false,
+              'reason': 'These numbers could not be read just now.',
+              'data': null,
+            },
+          ],
+        },
+      ),
+    ]);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('growth-engagement_retention')),
+      300,
+    );
+    expect(find.text('40%'), findsOneWidget);
+    expect(find.text('5 of 20 (25%)'), findsOneWidget);
+    expect(
+      find.text('These numbers could not be read just now.'),
+      findsOneWidget,
+    );
   });
 }

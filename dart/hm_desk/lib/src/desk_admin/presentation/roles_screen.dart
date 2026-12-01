@@ -63,8 +63,7 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
     final data = ref.watch(roleMatrixProvider);
     return DeskPage(
       title: 'Role definitions',
-      subtitle:
-          'What each role may do in Desk. Changes apply at once and are written to the audit log with before and after. Admin always holds everything.',
+      subtitle: 'What each role may do in Desk. Changes apply at once and are written to the audit log with before and after. Admin always holds everything.',
       pic: HmPic.meyReading,
       onRefresh: () async => ref.invalidate(roleMatrixProvider),
       children: [

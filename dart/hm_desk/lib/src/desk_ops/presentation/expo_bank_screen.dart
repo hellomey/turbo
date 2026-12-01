@@ -299,8 +299,7 @@ class _ExpoQuestionEditorState extends ConsumerState<ExpoQuestionEditor> {
             'expo-q-alt',
             _alt,
             'What the picture shows',
-            helper:
-                'Needed with a picture: read aloud and shown when it cannot load.',
+            helper: 'Needed with a picture: read aloud and shown when it cannot load.',
           ),
           Text('Options', style: text.titleMedium),
           const SizedBox(height: 8),

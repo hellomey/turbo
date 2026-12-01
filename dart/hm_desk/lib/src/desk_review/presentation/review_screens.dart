@@ -149,8 +149,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         ref.read(reviewFilterProvider.notifier).set(n);
     return DeskPage(
       title: 'Review queue',
-      subtitle:
-          'Check each question and lesson against its source. Only verified items reach aspirants.',
+      subtitle: 'Check each question and lesson against its source. Only verified items reach aspirants.',
       pic: HmPic.meyThink,
       onRefresh: () async => _refresh(),
       actions: [
@@ -1191,8 +1190,7 @@ class _CorrectionLogScreenState extends ConsumerState<CorrectionLogScreen> {
     final wide = MediaQuery.sizeOf(context).width >= 1100;
     final list = DeskCard(
       title: 'Correction log',
-      subtitle:
-          'Reports from aspirants through "Report a mistake". Fix the item in Studio, then mark it fixed.',
+      subtitle: 'Reports from aspirants through "Report a mistake". Fix the item in Studio, then mark it fixed.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1249,8 +1247,7 @@ class _CorrectionLogScreenState extends ConsumerState<CorrectionLogScreen> {
           );
     return DeskPage(
       title: 'Correction log',
-      subtitle:
-          'Every reported mistake is checked, and fixes are recorded in the item history.',
+      subtitle: 'Every reported mistake is checked, and fixes are recorded in the item history.',
       pic: HmPic.meyPuzzled,
       onRefresh: () async => ref.invalidate(reviewReportsProvider),
       children: [
