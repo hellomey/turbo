@@ -377,3 +377,13 @@ Decided by: Claude (design), pending founder approval of the notice text. Record
   after the 7-day grace. Desk Support can see the link state and revoke on request, audited. Awaiting the lawyer: whether
   email OTP of a self-declared adult is enough verification (see docs/security/guardian-dpdp.md).
 Decided by: founder (design default). Recorded by: Claude.
+
+## 2026-12-02
+
+- D-2026-12-02-01. Official previous-year questions may be shown to learners and used to build mocks; the per-exam
+  lawyer check in CLAUDE.md section 6 no longer gates this. All questions from official papers are extracted into the
+  database (deduplicated, compact text, images on Cloudinary, indexes for read paths only). Admin or Ops approval in
+  Desk remains the publish gate. Priority bodies: ICAI, ICSI, TNPSC, UPSC, CTET, TN TRB (TN TET).
+Decided by: founder (relayed by the orchestrator on 2026-12-02). Recorded by: Claude (Thedal, r23/papers2).
+Pending: the matching edit to the lawyer sentence in CLAUDE.md section 6 is left to the founder or Kural; a sub-agent
+does not edit CLAUDE.md.

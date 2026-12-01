@@ -7,6 +7,7 @@ When the database is not configured (local runs, tests) the crawler falls back t
 Allowed sources only (CLAUDE.md section 6): exam bodies' own sites, government textbook and board portals, official
 government sources. No coaching sites, apps, YouTube, Telegram or paid books. Seed URLs are starting points: robots.txt
 is read before every host, and a page that no longer exists is recorded as a failure, not guessed around.
+Priority sources (r23: ICAI, ICSI, TNPSC, UPSC, CTET, TN TRB) have site-specific adapters in adapters.py.
 Sources whose terms usually forbid copying (study-abroad test makers, ACCA) are seeded OFF until the founder's lawyer
 has confirmed what may be stored.
 """
@@ -73,11 +74,33 @@ SEED: tuple[Source, ...] = (
     ),
     _src("ssc", ("https://ssc.gov.in/",), adapter="ssc", body="Staff Selection Commission"),
     _src("ibps", ("https://www.ibps.in/",), adapter="ibps", body="IBPS"),
-    _src("ctet", ("https://ctet.nic.in/",), exam="ctet", body="CBSE"),
+    _src(
+        "ctet",
+        ("https://ctet.nic.in/previous-year-final-answer-key/", "https://ctet.nic.in/archive/"),
+        exam="ctet",
+        adapter="ctet",
+        body="CBSE",
+        extra_hosts=("cdnbbsr.s3waas.gov.in",),
+    ),
     _src("ugcnet", ("https://ugcnet.nta.ac.in/",), exam="ugc-net", body="NTA"),
     _src("csirnet", ("https://csirnet.nta.ac.in/",), exam="ugc-net", body="NTA"),
     _src("cuet", ("https://cuet.nta.nic.in/",), exam="cuet-ug", body="NTA"),
-    _src("icai", ("https://www.icai.org/",), exam="ca", body="ICAI"),
+    _src(
+        "icai",
+        (
+            "https://www.icai.org/post/question-papers",
+            "https://boslive.icai.org/education_content.php?p=Suggested%20Answers",
+            "https://boslive.icai.org/education_content.php?p=Question%20Papers%20New%20Scheme",
+            "https://boslive.icai.org/education_content.php?p=Mock%20Test%20Papers",
+            "https://boslive.icai.org/education_content_rtp.php",
+        ),
+        exam="ca",
+        adapter="icai",
+        max_pages=150,
+        body="ICAI",
+        notes="BoS pages filter by course in the browser; suggested answers are icai.org posts with PDFs on resource.cdn.icai.org.",
+        extra_hosts=("resource.cdn.icai.org",),
+    ),
     # Entrance exams.
     _src("jee-main", ("https://jeemain.nta.nic.in/",), exam="jee", body="NTA"),
     _src("jee-advanced", ("https://jeeadv.ac.in/",), exam="jee", body="IITs", notes="Past papers page is published yearly."),
@@ -88,7 +111,8 @@ SEED: tuple[Source, ...] = (
     # Government exams.
     _src(
         "upsc",
-        ("https://upsc.gov.in/examinations/previous-question-papers",),
+        ("https://upsc.gov.in/examinations/previous-question-papers", "https://upsc.gov.in/examinations/answer-keys"),
+        adapter="upsc",
         body="UPSC",
         notes="Often refuses bots (403 on robots.txt); recorded as skipped, Ops adds papers by hand.",
         exam_rules=(
@@ -110,7 +134,18 @@ SEED: tuple[Source, ...] = (
             (r"\balp\b|assistant loco|technician", "rrb-alp"),
         ),
     ),
-    _src("trb-tn", ("https://www.trb.tn.gov.in/",), exam="ctet", body="Teachers Recruitment Board, Tamil Nadu"),
+    _src(
+        "trb-tn",
+        (
+            "https://www.trb.tn.gov.in/answer-keys.php?language=LG-1&status=Active",
+            "https://www.trb.tn.gov.in/tntet.php?language=LG-1&status=Active",
+            "https://www.trb.tn.gov.in/model-paper.php?language=LG-1&status=Active",
+        ),
+        exam="trb-tn-other",
+        adapter="trb-tn",
+        body="Teachers Recruitment Board, Tamil Nadu",
+        notes="Answer-key table: exam carried across rows of one notification number; TN TET lives here too.",
+    ),
     _src("madras-hc", ("https://www.mhc.tn.gov.in/",), exam="judicial-services", body="Madras High Court"),
     # State public service commissions. Codes follow the body name; tracks for them are added in Desk Tracks.
     _src("kpsc", ("https://kpsc.kar.nic.in/",), exam="kpsc", body="Karnataka PSC"),
@@ -129,7 +164,15 @@ SEED: tuple[Source, ...] = (
     _src("opsc", ("https://www.opsc.gov.in/",), exam="opsc", body="Odisha PSC"),
     _src("jpsc", ("https://www.jpsc.gov.in/",), exam="jpsc", body="Jharkhand PSC"),
     # Professional exams.
-    _src("icsi", ("https://www.icsi.edu/",), exam="cs", body="ICSI"),
+    _src(
+        "icsi",
+        ("https://www.icsi.edu/examination/previous-sessions-qps",),
+        exam="cs",
+        adapter="icsi",
+        body="ICSI",
+        notes="Single-page app; papers come from the site's own JSON (/api/question-papers/). PDFs on icsis3-console.icsi.edu:9002.",
+        extra_hosts=("icsis3-console.icsi.edu:9002",),
+    ),
     _src("icmai", ("https://icmai.in/",), exam="cma", body="ICMAI"),
     _src("natboard", ("https://natboard.edu.in/",), exam="neet-pg", body="NBEMS"),
     _src("aiims", ("https://aiimsexams.ac.in/",), exam="neet-pg", body="AIIMS"),
