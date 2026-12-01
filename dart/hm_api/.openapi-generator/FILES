@@ -13,6 +13,7 @@ doc/AlertKind.md
 doc/AlertSettings.md
 doc/AlertSettingsQuietHours.md
 doc/AnswerInput.md
+doc/AppVersion.md
 doc/AppealBody.md
 doc/ApproveExamChangeBody.md
 doc/ApproveExamChangeBodyNewStageDate.md
@@ -599,6 +600,7 @@ lib/model/alert_kind.dart
 lib/model/alert_settings.dart
 lib/model/alert_settings_quiet_hours.dart
 lib/model/answer_input.dart
+lib/model/app_version.dart
 lib/model/appeal_body.dart
 lib/model/approve_exam_change_body.dart
 lib/model/approve_exam_change_body_new_stage_date.dart
@@ -1110,6 +1112,7 @@ test/alert_kind_test.dart
 test/alert_settings_quiet_hours_test.dart
 test/alert_settings_test.dart
 test/answer_input_test.dart
+test/app_version_test.dart
 test/appeal_body_test.dart
 test/approve_exam_change_body_new_stage_date_test.dart
 test/approve_exam_change_body_test.dart

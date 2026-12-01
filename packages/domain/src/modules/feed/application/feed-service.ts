@@ -69,6 +69,8 @@ export interface Person {
   id: string;
   displayName: string;
   avatarId: number | null;
+  avatarSeed?: string | null;
+  avatarStyle?: string | null;
 }
 
 export interface FeedDeps {
@@ -163,7 +165,7 @@ async function present(d: FeedDeps, viewer: string, rows: PostRow[]) {
       body: r.body,
       imageUrl: r.imageUrl,
       trackCode: r.trackCode,
-      author: { id: r.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null },
+      author: { id: r.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
       likeCount: r.likeCount,
       commentCount: r.commentCount,
       repostCount: r.repostCount,
@@ -321,7 +323,7 @@ export async function comments(d: FeedDeps, viewer: string, postId: string, q: {
         return {
           id: c.id,
           body: c.body,
-          author: { id: c.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null },
+          author: { id: c.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
           isMine: c.authorId === viewer,
           createdAt: c.createdAt.toISOString(),
         };
@@ -340,7 +342,7 @@ export async function addComment(d: FeedDeps, userId: string, postId: string, bo
   return {
     id: c.id,
     body: c.body,
-    author: { id: userId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null },
+    author: { id: userId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
     isMine: true,
     createdAt: c.createdAt.toISOString(),
   };
@@ -415,6 +417,8 @@ export async function profile(d: FeedDeps, viewer: string, userId: string) {
     id: p.id,
     displayName: p.displayName,
     avatarId: p.avatarId,
+    avatarSeed: p.avatarSeed ?? null,
+    avatarStyle: p.avatarStyle ?? null,
     trackCode: track,
     followers: counts.followers,
     following: counts.following,
@@ -429,7 +433,7 @@ export async function search(d: FeedDeps, viewer: string, q: string) {
   const term = q.trim();
   if (term.length < 2) return { people: [] };
   const found = (await d.people.search(term, 20)).filter((p) => p.id !== viewer);
-  return { people: found.map((p) => ({ id: p.id, displayName: p.displayName, avatarId: p.avatarId })) };
+  return { people: found.map((p) => ({ id: p.id, displayName: p.displayName, avatarId: p.avatarId, avatarSeed: p.avatarSeed ?? null, avatarStyle: p.avatarStyle ?? null })) };
 }
 
 // ------------------------------------------------------------------ Desk (moderators, read-only)

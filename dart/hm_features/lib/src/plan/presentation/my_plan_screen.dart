@@ -21,9 +21,7 @@ class MyPlanScreen extends ConsumerWidget {
     final controller = ref.read(planControllerProvider.notifier);
     ref.listen(planControllerProvider.select((s) => s.message), (_, msg) {
       if (msg == null) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(msg)));
+      HmToast.of(context).show(msg);
       controller.clearMessage();
     });
     return HmScreen(
@@ -49,11 +47,7 @@ class MyPlanScreen extends ConsumerWidget {
           onMark: (item, status) async {
             final ok = await controller.mark(item, status);
             if (ok && context.mounted) {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(
-                  const SnackBar(content: Text(PlanCopy.savedOffline)),
-                );
+              HmToast.of(context).show(PlanCopy.savedOffline);
             }
           },
           onRebalance: controller.rebalance,

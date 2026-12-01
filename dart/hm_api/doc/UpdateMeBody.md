@@ -10,6 +10,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **nickname** | **String** |  | [optional] 
 **avatarId** | **int** |  | [optional] 
+**avatarSeed** | **String** |  | [optional] 
+**avatarStyle** | **String** |  | [optional] 
 **district** | [**District**](District.md) |  | [optional] 
 **calmMode** | **bool** |  | [optional] 
 **liteMode** | **bool** |  | [optional] 

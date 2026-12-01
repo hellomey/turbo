@@ -71,9 +71,14 @@ class MeInfo {
     this.isGuest = false,
     this.nickname,
     this.avatarId,
+    this.avatarSeed,
+    this.avatarStyle,
     this.liteMode,
     this.hasProfile = false,
     this.deletionScheduledFor,
+    this.hideFromLeaderboards = false,
+    this.isMinor = false,
+    this.createdAt,
   });
 
   final String id;
@@ -87,7 +92,18 @@ class MeInfo {
 
   /// Built-in avatar 1-12 saved on the account; null = initial.
   final int? avatarId;
+
+  /// DiceBear seed drawn on the device; wins over [avatarId] when set.
+  final String? avatarSeed;
+
+  /// DiceBear colour set; null = default.
+  final String? avatarStyle;
   final bool calmMode;
+  final bool hideFromLeaderboards;
+
+  /// An approved under-18 account (leaderboards stay hidden).
+  final bool isMinor;
+  final DateTime? createdAt;
 
   /// null = automatic.
   final bool? liteMode;
@@ -101,6 +117,11 @@ class MeInfo {
     isGuest: json['isGuest'] == true,
     nickname: json['nickname'] as String?,
     avatarId: (json['avatarId'] as num?)?.toInt(),
+    avatarSeed: json['avatarSeed'] as String?,
+    avatarStyle: json['avatarStyle'] as String?,
+    hideFromLeaderboards: json['hideFromLeaderboards'] == true,
+    isMinor: json['isMinor'] == true,
+    createdAt: DateTime.tryParse('${json['createdAt']}'),
     calmMode: json['calmMode'] as bool? ?? false,
     liteMode: json['liteMode'] as bool?,
     hasProfile: json['profile'] != null,
@@ -964,6 +985,15 @@ class HmApi {
 
   // ------------------------------------------------------------------ users
 
+  /// `GET /v1/app/version` (public): latest release, minimum version, notes and the download link.
+  Future<Map<String, dynamic>> appVersion({
+    String platform = 'android',
+  }) async => _map(
+    await _get(
+      '/v1/app/version?platform=${Uri.encodeQueryComponent(platform)}',
+    ),
+  );
+
   Future<MeInfo> getMe() async => MeInfo.fromJson(_map(await _get('/v1/me')));
 
   Future<MeInfo> updateMe({
@@ -971,10 +1001,18 @@ class HmApi {
     bool? hideFromLeaderboards,
     String? nickname,
     int? avatarId,
+    String? avatarSeed,
+    String? avatarStyle,
+    bool? liteMode,
+    bool clearLiteMode = false,
   }) async {
     final json = await _write('PATCH', '/v1/me', {
       'nickname': ?nickname,
       'avatarId': ?avatarId,
+      'avatarSeed': ?avatarSeed,
+      'avatarStyle': ?avatarStyle,
+      'liteMode': ?liteMode,
+      if (clearLiteMode) 'liteMode': null,
       'calmMode': ?calmMode,
       'hideFromLeaderboards': ?hideFromLeaderboards,
     });

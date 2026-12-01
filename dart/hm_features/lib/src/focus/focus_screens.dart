@@ -1,6 +1,7 @@
 // Study Timer (BOLT-0134): focus sessions with Pomodoro or stopwatch, app blocking on Android, subject stats,
 // a daily planner, exam countdowns, and squad accountability.
 import 'dart:async';
+import '../common/feedback.dart';
 import '../tracks/application/tracks_provider.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -127,7 +128,7 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
     final block = prefs.blockApps && ref.read(focusBlockerProvider).isSupported;
     if (block && !await _ensureBlocking()) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final s = await ref
           .read(hmApiProvider)
@@ -136,7 +137,7 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
       widget.onStartSession(s, block);
       _refresh();
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+      messenger.failure(e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -482,12 +483,8 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
     );
     _blockedSub = blocker.blocked.listen((label) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            '$label is closed during focus. Back to ${widget.session['subject']}!',
-          ),
-        ),
+      HmToast.of(context).show(
+        '$label is closed during focus. Back to ${widget.session['subject']}!',
       );
     });
     if (mounted) setState(() {});
@@ -524,7 +521,7 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
     if (_camBusy) return;
     if (!await explainCamFocus(context) || !mounted) return;
     setState(() => _camBusy = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final c = await ref.read(studyMirrorCameraProvider).open();
       if (!mounted) {
@@ -532,18 +529,16 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
         return;
       }
       if (c == null) {
-        messenger.showSnackBar(
-          const SnackBar(content: Text('No camera found on this device.')),
+        messenger.show(
+          'No camera found on this device.',
+          kind: HmToastKind.warning,
         );
       }
       setState(() => _cam = c);
     } on Object {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'The camera could not start. Check that HeyMey may use the camera.',
-          ),
-        ),
+      messenger.show(
+        'The camera could not start. Check that HeyMey may use the camera.',
+        kind: HmToastKind.permission,
       );
     } finally {
       if (mounted) setState(() => _camBusy = false);
@@ -579,7 +574,7 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
       await ref.read(focusBlockerProvider).stop();
       _blocking = false;
     }
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final r = await ref
           .read(hmApiProvider)
@@ -618,7 +613,7 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
       );
       widget.onDone();
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+      messenger.failure(e);
       _finishing = false;
       widget.onDone();
     }
@@ -856,7 +851,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   Future<void> _add() async {
     final t = _title.text.trim();
     if (t.length < 2) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
@@ -865,7 +860,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       ref.invalidate(focusTasksProvider(_key));
       ref.invalidate(focusTasksProvider(null));
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(messageOf(e))));
+      messenger.failure(e);
     }
   }
 

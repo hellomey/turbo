@@ -50,14 +50,33 @@ class _NameScreenState extends ConsumerState<NameScreen> {
   late final _name = TextEditingController(
     text: ref.read(meProvider).value?.nickname ?? '',
   );
-  int? _avatar;
+  late String _seed;
+  late String _style;
+  late List<String> _options;
+  int _shuffles = 0;
   bool _busy = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _avatar = ref.read(avatarProvider).value ?? 1;
+    final me = ref.read(meProvider).value;
+    _seed = me?.avatarSeed ?? DiceBearThumbs.newSeed();
+    _style = DiceBearThumbs.isStyle(me?.avatarStyle)
+        ? me!.avatarStyle!
+        : DiceBearThumbs.defaultStyle;
+    _options = _freshOptions();
+  }
+
+  /// Eight new faces to pick from. Seeds are random letters made on this phone, never the name or email.
+  List<String> _freshOptions() {
+    final base = DateTime.now().microsecondsSinceEpoch;
+    _shuffles++;
+    return [
+      _seed,
+      for (var i = 1; i < 8; i++)
+        DiceBearThumbs.newSeed(base + i * 7919 + _shuffles * 104729),
+    ];
   }
 
   @override
@@ -81,7 +100,7 @@ class _NameScreenState extends ConsumerState<NameScreen> {
     });
     try {
       await ref.read(meProvider.notifier).setNickname(name);
-      await ref.read(avatarProvider.notifier).pick(_avatar ?? 1);
+      await ref.read(meProvider.notifier).setAvatarSeed(_seed, _style);
       await ref.read(secureKeyValueProvider).write(_askedKey, '1');
       if (mounted) Navigator.of(context).maybePop();
     } on Object catch (e) {
@@ -117,7 +136,16 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                   ),
                 ),
                 Center(
-                  child: HmAvatar(id: _avatar, name: _name.text, size: 112),
+                  child: Semantics(
+                    label: 'Your avatar',
+                    child: HmAvatar(
+                      key: const Key('avatar-preview'),
+                      seed: _seed,
+                      style: _style,
+                      name: _name.text,
+                      size: 112,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: HmSpace.lg),
                 Text(
@@ -153,40 +181,85 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                   ),
                 ),
                 const SizedBox(height: HmSpace.md),
-                Text(
-                  'Pick an avatar',
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Pick an avatar',
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      key: const Key('avatar-shuffle'),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      onPressed: () => setState(() {
+                        _seed = DiceBearThumbs.newSeed();
+                        _options = _freshOptions();
+                      }),
+                      icon: const Icon(Icons.shuffle_rounded),
+                      label: const Text('Shuffle'),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: HmSpace.sm),
                 Wrap(
                   spacing: HmSpace.sm,
                   runSpacing: HmSpace.sm,
                   children: [
-                    for (var i = 1; i <= HmAvatars.count; i++)
+                    for (final (i, seed) in _options.indexed)
                       Semantics(
                         button: true,
-                        selected: _avatar == i,
-                        label: 'Avatar $i',
-                        child: GestureDetector(
+                        selected: _seed == seed,
+                        label: 'Avatar ${i + 1} of ${_options.length}',
+                        child: InkWell(
                           key: Key('avatar-$i'),
-                          onTap: () => setState(() => _avatar = i),
+                          customBorder: const CircleBorder(),
+                          onTap: () => setState(() => _seed = seed),
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 160),
+                            duration: HmModes.reduceMotion(context)
+                                ? Duration.zero
+                                : HmMotion.fast,
                             padding: const EdgeInsets.all(3),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: _avatar == i
+                                color: _seed == seed
                                     ? p.primary
                                     : Colors.transparent,
                                 width: 3,
                               ),
                             ),
-                            child: HmAvatar(id: i, size: 56, ring: false),
+                            child: HmAvatar(
+                              seed: seed,
+                              style: _style,
+                              size: 56,
+                              ring: false,
+                            ),
                           ),
                         ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: HmSpace.md),
+                Text(
+                  'Colours',
+                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: HmSpace.xs),
+                Wrap(
+                  spacing: HmSpace.sm,
+                  runSpacing: HmSpace.xs,
+                  children: [
+                    for (final style in DiceBearThumbs.styles.keys)
+                      ChoiceChip(
+                        key: Key('avatar-style-$style'),
+                        label: Text(DiceBearThumbs.labels[style] ?? style),
+                        selected: _style == style,
+                        onSelected: (_) => setState(() => _style = style),
                       ),
                   ],
                 ),
@@ -200,7 +273,7 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                 ),
                 const SizedBox(height: HmSpace.sm),
                 Text(
-                  'Avatars: DiceBear "Lorelei" by Lisa Wischofsky (CC0).',
+                  'Avatars: DiceBear "Thumbs" (CC0), drawn on your phone.',
                   textAlign: TextAlign.center,
                   style: text.bodySmall?.copyWith(color: p.textMuted),
                 ),

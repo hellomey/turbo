@@ -48,6 +48,8 @@ describe("users: Me", () => {
       isGuest: false,
       nickname: null,
       avatarId: null,
+      avatarSeed: null,
+      avatarStyle: null,
       district: null,
       calmMode: false,
       liteMode: null,
