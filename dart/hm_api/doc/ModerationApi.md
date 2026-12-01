@@ -10,6 +10,7 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**appealSanction**](ModerationApi.md#appealsanction) | **POST** /v1/me/sanctions/{sanctionId}/appeal | Appeal a warning or limit once. Another moderator decides.
+[**bulkDeskFeed**](ModerationApi.md#bulkdeskfeed) | **POST** /v1/desk/feed/bulk | Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
 [**deskCloseRoom**](ModerationApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
 [**hideDeskFeedItem**](ModerationApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 [**moderationAppeals**](ModerationApi.md#moderationappeals) | **GET** /v1/desk/moderation/appeals | Appeals, oldest first. Role MODERATOR or ADMIN.
@@ -64,6 +65,55 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ModAppeal**](ModAppeal.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkDeskFeed**
+> DeskFeedBulkResult bulkDeskFeed(idempotencyKey, deskFeedBulkBody)
+
+Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ModerationApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskFeedBulkBody = DeskFeedBulkBody(); // DeskFeedBulkBody | 
+
+try {
+    final result = api_instance.bulkDeskFeed(idempotencyKey, deskFeedBulkBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ModerationApi->bulkDeskFeed: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskFeedBulkBody** | [**DeskFeedBulkBody**](DeskFeedBulkBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskFeedBulkResult**](DeskFeedBulkResult.md)
 
 ### Authorization
 

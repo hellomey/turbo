@@ -16,6 +16,50 @@ class RolesApi {
 
   final ApiClient apiClient;
 
+  /// Role definitions: the catalogue of permissions and what each role holds. Role ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getRoleMatrixWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/admin/role-permissions';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Role definitions: the catalogue of permissions and what each role holds. Role ADMIN.
+  Future<RoleMatrix?> getRoleMatrix() async {
+    final response = await getRoleMatrixWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoleMatrix',) as RoleMatrix;
+    
+    }
+    return null;
+  }
+
   /// Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -229,6 +273,122 @@ class RolesApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffRoleChanged',) as StaffRoleChanged;
+    
+    }
+    return null;
+  }
+
+  /// Replace what one role may do. Admin always keeps staff management and audit access. Role ADMIN. Audited with before and after.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetRolePermissionsBody] setRolePermissionsBody:
+  Future<Response> setRolePermissionsWithHttpInfo(String idempotencyKey, { SetRolePermissionsBody? setRolePermissionsBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/admin/role-permissions';
+
+    // ignore: prefer_final_locals
+    Object? postBody = setRolePermissionsBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Replace what one role may do. Admin always keeps staff management and audit access. Role ADMIN. Audited with before and after.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetRolePermissionsBody] setRolePermissionsBody:
+  Future<RolePermissionsSet?> setRolePermissions(String idempotencyKey, { SetRolePermissionsBody? setRolePermissionsBody, }) async {
+    final response = await setRolePermissionsWithHttpInfo(idempotencyKey,  setRolePermissionsBody: setRolePermissionsBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RolePermissionsSet',) as RolePermissionsSet;
+    
+    }
+    return null;
+  }
+
+  /// Switch a staff member off or on. Switching off ends their Desk sessions. Never yourself, never the last Admin. Role ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetStaffEnabledBody] setStaffEnabledBody:
+  Future<Response> setStaffEnabledWithHttpInfo(String idempotencyKey, { SetStaffEnabledBody? setStaffEnabledBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/admin/staff/status';
+
+    // ignore: prefer_final_locals
+    Object? postBody = setStaffEnabledBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Switch a staff member off or on. Switching off ends their Desk sessions. Never yourself, never the last Admin. Role ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetStaffEnabledBody] setStaffEnabledBody:
+  Future<StaffEnabledSet?> setStaffEnabled(String idempotencyKey, { SetStaffEnabledBody? setStaffEnabledBody, }) async {
+    final response = await setStaffEnabledWithHttpInfo(idempotencyKey,  setStaffEnabledBody: setStaffEnabledBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffEnabledSet',) as StaffEnabledSet;
     
     }
     return null;

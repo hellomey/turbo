@@ -19,6 +19,8 @@ export const PastPaper = z
     bytes: z.int(),
     status: z.string(),
     fetchedAt: z.iso.datetime(),
+    /** Who checked the file before it went live (Desk only; null on learner lists). */
+    reviewedAt: z.iso.datetime().nullish(),
   })
   .openapi("PastPaper");
 
@@ -29,10 +31,28 @@ export const PapersQuery = z.object({
 
 export const PaperList = z.object({ items: z.array(PastPaper) }).openapi("PaperList");
 
-export const DeskPapersQuery = z.object({ status: z.enum(["hidden", "published"]).optional() });
+export const DeskPapersQuery = z.object({
+  status: z.enum(["hidden", "published"]).optional(),
+  examCode: z.string().max(64).optional(),
+  year: z.coerce.number().int().min(1990).max(2100).optional(),
+  kind: z.enum(["question_paper", "answer_key", "final_key"]).optional(),
+  q: z.string().max(100).optional(),
+  offset: z.coerce.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
 
 export const DeskPaperList = z
-  .object({ items: z.array(PastPaper), counts: z.object({ published: z.int(), hidden: z.int() }) })
+  .object({
+    items: z.array(PastPaper),
+    /** Papers matching the filters, before paging. */
+    total: z.int(),
+    counts: z.object({ published: z.int(), hidden: z.int() }),
+    /** Every track and year that has papers, so the filters never offer an empty choice. */
+    facets: z.object({
+      examCodes: z.array(z.object({ code: z.string(), count: z.int() })),
+      years: z.array(z.int()),
+    }),
+  })
   .openapi("DeskPaperList");
 
 export const PaperStatusBody = z.object({ status: z.enum(["hidden", "published"]) }).strict().openapi("PaperStatusBody");

@@ -23,19 +23,38 @@ export interface AuditApi {
   record(entry: AuditEntry): Promise<void>;
   /** Append inside the caller's transaction, so the action and its audit row commit or roll back together (SEC-P2-M1). */
   recordIn(tx: Prisma.TransactionClient, entry: AuditEntry): Promise<void>;
+  /** True when this request already wrote an audit row in this process (used by the Desk write safety net). */
+  wasRecorded?(requestId: string): boolean;
 }
 
-export function createAuditModule(deps: { prisma: PrismaClient } | { repository: AuditRepository }): AuditApi {
-  const repo = "repository" in deps ? deps.repository : new PrismaAuditRepository(deps.prisma);
+export function createAuditModule(deps: ({ prisma: PrismaClient } | { repository: AuditRepository }) & { ipSalt?: string }): AuditApi {
+  const salt = deps.ipSalt;
+  const repo = "repository" in deps ? deps.repository : new PrismaAuditRepository(deps.prisma, salt);
+  /** Request ids that already have an audit row, so the Desk write safety net does not add a duplicate. */
+  const seen = new Set<string>();
+  const mark = (e: AuditEntry) => {
+    const id = e.actor.requestId;
+    if (!id) return;
+    seen.add(id);
+    if (seen.size > 2000) seen.delete(seen.values().next().value as string);
+  };
   return {
-    record: (entry) => recordAudit(repo, entry),
-    recordIn: (tx, entry) => recordAudit(new PrismaAuditRepository(tx), entry),
+    record: async (entry) => {
+      await recordAudit(repo, entry);
+      mark(entry);
+    },
+    recordIn: async (tx, entry) => {
+      await recordAudit(new PrismaAuditRepository(tx, salt), entry);
+      mark(entry);
+    },
+    wasRecorded: (requestId) => seen.has(requestId),
   };
 }
 
 // ---- BOLT-0130 (Admin Desk): read-only search over the append-only log.
 import { searchAudit, type AuditFilter, type AuditRow } from "./application/search-audit.js";
 export type { AuditFilter, AuditRow } from "./application/search-audit.js";
+export { csvCell, csvLine, coarseIpHash, entityOf, severityOf, summarizeUserAgent, type AuditSeverity } from "./domain/audit-meta.js";
 
 export interface AuditReader {
   search(f: AuditFilter): Promise<{ items: AuditRow[]; nextBeforeId: bigint | null }>;

@@ -12,7 +12,9 @@ Method | HTTP request | Description
 [**deletePushToken**](NotificationsApi.md#deletepushtoken) | **DELETE** /v1/me/push-tokens/{deviceId} | 
 [**getAlertSettings**](NotificationsApi.md#getalertsettings) | **GET** /v1/me/alert-settings | 
 [**getMyBadges**](NotificationsApi.md#getmybadges) | **GET** /v1/me/badges | Unread counts for the app shell: Exam Alerts, squad chats and notifications. Poll about once a minute while open.
+[**listMyNotices**](NotificationsApi.md#listmynotices) | **GET** /v1/me/notices | The in-app inbox, newest first (for example a new follower), with the unread count.
 [**markBadgesSeen**](NotificationsApi.md#markbadgesseen) | **POST** /v1/me/badges/seen | I opened Alerts: clear its unread count.
+[**markNoticesRead**](NotificationsApi.md#marknoticesread) | **POST** /v1/me/notices/read | Mark the whole inbox read. Safe to repeat.
 [**putAlertSettings**](NotificationsApi.md#putalertsettings) | **PUT** /v1/me/alert-settings | Offers can be on only with the offers consent; dailyLimit is capped at 3.
 [**registerPushToken**](NotificationsApi.md#registerpushtoken) | **POST** /v1/me/push-tokens | 
 
@@ -152,6 +154,55 @@ This endpoint does not need any parameter.
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **listMyNotices**
+> NoticePage listMyNotices(cursor, limit)
+
+The in-app inbox, newest first (for example a new follower), with the unread count.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = NotificationsApi();
+final cursor = cursor_example; // String | 
+final limit = 56; // int | 
+
+try {
+    final result = api_instance.listMyNotices(cursor, limit);
+    print(result);
+} catch (e) {
+    print('Exception when calling NotificationsApi->listMyNotices: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **cursor** | **String**|  | [optional] 
+ **limit** | **int**|  | [optional] [default to 20]
+
+### Return type
+
+[**NoticePage**](NoticePage.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **markBadgesSeen**
 > MeBadges markBadgesSeen(idempotencyKey, badgesSeenBody)
 
@@ -197,6 +248,53 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **markNoticesRead**
+> NoticesRead markNoticesRead(idempotencyKey)
+
+Mark the whole inbox read. Safe to repeat.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = NotificationsApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.markNoticesRead(idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling NotificationsApi->markNoticesRead: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**NoticesRead**](NoticesRead.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

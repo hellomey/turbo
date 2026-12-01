@@ -41,12 +41,15 @@ import {
 import { gamesRoutes } from "./routes-games.js";
 import { billingRoutes } from "./routes-billing.js";
 import { feedRoutes } from "./routes-feed.js";
+import { deskContentRoutes } from "./routes-desk-content.js";
+import { deskOpsRoutes } from "./routes-desk-ops.js";
 import { AppVersion, AppVersionQuery } from "./app.js";
 import { referralRoutes } from "./routes-referrals.js";
 import { institutionRoutes } from "./routes-institutions.js";
 import { guardianRoutes } from "./routes-guardian.js";
 import { roomRoutes } from "./routes-rooms.js";
 import { focusAppRoutes } from "./routes-focus-apps.js";
+import { cosmeticRoutes } from "./routes-cosmetics.js";
 import { syllabusDeskRoutes } from "./routes-syllabus.js";
 import {
   LessonForReview,
@@ -1244,5 +1247,8 @@ export const routes: HmRoute[] = [
   // cam study rooms and calendar feed (ADR 0016)
   ...roomRoutes,
   ...focusAppRoutes,
+  ...cosmeticRoutes,
   ...syllabusDeskRoutes,
+  ...deskContentRoutes,
+  ...deskOpsRoutes,
 ];

@@ -39,6 +39,8 @@ class _WebCheckout implements CheckoutPort {
   }) async {
     await _loadScript();
     final done = Completer<CheckoutSuccess>();
+    // Razorpay keeps the modal open after a failed attempt so the learner can retry. If they then close it, say why.
+    String? lastFailure;
     final options =
         <String, Object?>{
               'key': keyId,
@@ -82,13 +84,21 @@ class _WebCheckout implements CheckoutPort {
           'ondismiss'.toJS,
           (() {
             if (!done.isCompleted) {
-              done.completeError(const CheckoutCancelled());
+              done.completeError(CheckoutCancelled(lastFailure));
             }
           }).toJS,
         ),
       );
     final ctor = globalContext.getProperty<JSFunction>('Razorpay'.toJS);
     final rp = ctor.callAsConstructor<JSObject>(options);
+    rp.callMethod<JSAny?>(
+      'on'.toJS,
+      'payment.failed'.toJS,
+      ((JSObject r) {
+        final error = r.getProperty<JSObject?>('error'.toJS);
+        lastFailure = error?.getProperty<JSString?>('description'.toJS)?.toDart;
+      }).toJS,
+    );
     rp.callMethod<JSAny?>('open'.toJS);
     return done.future;
   }

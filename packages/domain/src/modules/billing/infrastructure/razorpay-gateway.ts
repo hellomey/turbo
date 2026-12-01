@@ -121,6 +121,17 @@ export class RazorpayGateway implements PaymentGateway, SubscriptionGateway {
     return { status: r.status ?? "", amountPaise: r.amount ?? 0, currency: r.currency ?? "" };
   }
 
+  /** Refund through Razorpay (server side only). The refund then arrives again as a webhook, which marks the purchase refunded. */
+  async refundPayment(a: { paymentId: string; amountPaise: number; notes: Record<string, string> }) {
+    const r = await this.call<{ id?: string; status?: string }>("POST", `/payments/${encodeURIComponent(a.paymentId)}/refund`, {
+      amount: a.amountPaise,
+      speed: "normal",
+      notes: a.notes,
+    });
+    if (!r.id) throw new Error("razorpay refund without id");
+    return { id: r.id, status: r.status ?? "created" };
+  }
+
   verifySubscriptionPayment(subscriptionId: string, paymentId: string, signature: string) {
     if (!this.cfg.keySecret) return false;
     const expected = createHmac("sha256", this.cfg.keySecret).update(`${paymentId}|${subscriptionId}`).digest("hex");

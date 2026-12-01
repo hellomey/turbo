@@ -19,10 +19,10 @@ Widget _app(TokenStore tokens) => ProviderScope(
   child: const HeyMeyApp(),
 );
 
-/// The one-time story card explains Today on first open (plan v2 §4); it must be skipped before the bar is usable.
+/// R22: the "How HeyMey works" guide owns the first visit and marks Today's story as seen, so only the guide has to be skipped.
 Future<void> _skipStory(WidgetTester tester) async {
-  expect(find.text("This is Today"), findsOneWidget);
-  await tester.tap(find.byKey(const Key("story-skip")));
+  expect(find.byKey(const Key("guide-skip")), findsOneWidget);
+  await tester.tap(find.byKey(const Key("guide-skip")));
   await tester.pumpAndSettle();
   expect(find.text("This is Today"), findsNothing);
 }

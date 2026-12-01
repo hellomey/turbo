@@ -11,6 +11,10 @@ export const StaffMember = z
     userId: z.uuid(),
     email: z.string().nullable(),
     roles: z.array(z.object({ role: Role, grantedAt: z.iso.datetime() })),
+    /** Switched off in Desk: the account stays, the Desk roles stop counting. */
+    disabled: z.boolean(),
+    disabledAt: z.iso.datetime().nullable(),
+    disabledReason: z.string().nullable(),
   })
   .openapi("StaffMember");
 

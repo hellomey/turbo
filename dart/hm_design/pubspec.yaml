@@ -22,6 +22,8 @@ flutter:
   assets:
     - assets/svg/
     - assets/avatars/
+    - assets/avatars/male/
+    - assets/avatars/female/
     # Mascot and illustrations cut from the design/ui/ mock-ups by tools/design/crop-ui.mjs (BOLT-0117).
     - assets/img/
   # Bundled so the app works offline; never fetched at runtime (BOLT-0021). Licence: assets/fonts/OFL.txt.

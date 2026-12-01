@@ -25,10 +25,12 @@ import cloudinary.api
 import cloudinary.uploader
 import requests
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.encoders import jsonable_encoder
 
+from . import jobs, storage
 from .crawler import Paper, PoliteSession, describe, discover, download, prioritise
-from .questions import extract, key_text, parse_key
 from .notices import discover_notices
+from .questions import extract, key_text, parse_key
 
 MAX_NEW_PER_RUN = int(os.environ.get("PAPERS_MAX_NEW_PER_RUN", "150"))
 
@@ -279,6 +281,97 @@ def run_once() -> None:
         _state["finishedAt"] = _now()
 
 
+# ---------------------------------------------------------------- r22 pipeline (jobs, status)
+
+JOBS_HEADER = "x-heymey-jobs-secret"
+_tick_lock = threading.Lock()
+_tick_state: dict = {"running": False, "startedAt": None, "finishedAt": None, "last": None}
+
+
+def _check_jobs(jobs_secret: str | None, papers_secret: str | None) -> None:
+    """The pg_cron jobs send JOBS_SECRET (as the API's jobs do); Desk sends PAPERS_SERVICE_SECRET. Either opens these routes."""
+    expected = os.environ.get("JOBS_SECRET", "")
+    if len(expected) >= 32 and jobs_secret and hmac.compare_digest(jobs_secret, expected):
+        return
+    _check(papers_secret)
+
+
+def _env() -> jobs.Env:
+    from .store import Store
+
+    storage.configure()
+    return jobs.Env(
+        store=Store(),
+        upload_pdf=storage.upload_pdf,
+        upload_figure=storage.upload_figure,
+        fetch_stored=storage.fetch_stored,
+        report_files=storage.report_files,
+        report_questions=storage.report_questions,
+        log=log,
+    )
+
+
+def _need_db() -> None:
+    for name in ("DATABASE_URL", "CLOUDINARY_URL", "HEYMEY_API_URL"):
+        if not os.environ.get(name):
+            raise HTTPException(status_code=503, detail=f"{name} is not set")
+
+
+def _tick_thread(budget: float) -> None:
+    env = _env()
+    try:
+        _tick_state["last"] = jobs.tick(env, budget)
+    except Exception as e:
+        log(f"tick stopped: {e.__class__.__name__}: {str(e)[:200]}")
+        _tick_state["last"] = {"error": e.__class__.__name__}
+    finally:
+        env.store.close()
+        _tick_state.update(running=False, finishedAt=_now())
+        _tick_lock.release()
+
+
+def _start_tick() -> bool:
+    if not _tick_lock.acquire(blocking=False):
+        return False
+    _tick_state.update(running=True, startedAt=_now(), finishedAt=None)
+    threading.Thread(target=_tick_thread, args=(float(os.environ.get("PAPERS_TICK_SECONDS", "420")),), daemon=True).start()
+    return True
+
+
+@app.post("/internal/jobs/enqueue-crawls")
+def enqueue_crawls(x_heymey_jobs_secret: str | None = Header(default=None), x_heymey_papers_secret: str | None = Header(default=None)) -> dict:
+    _check_jobs(x_heymey_jobs_secret, x_heymey_papers_secret)
+    _need_db()
+    env = _env()
+    try:
+        return {"enqueued": jobs.enqueue_due_crawls(env)}
+    finally:
+        env.store.close()
+
+
+@app.post("/internal/jobs/tick")
+def tick(x_heymey_jobs_secret: str | None = Header(default=None), x_heymey_papers_secret: str | None = Header(default=None)) -> dict:
+    """Start one bounded chunk of queue work in the background (at most PAPERS_TICK_SECONDS) and answer at once."""
+    _check_jobs(x_heymey_jobs_secret, x_heymey_papers_secret)
+    _need_db()
+    return {"started": _start_tick()}
+
+
+@app.get("/internal/pipeline/status")
+def pipeline_status(x_heymey_jobs_secret: str | None = Header(default=None), x_heymey_papers_secret: str | None = Header(default=None)) -> dict:
+    """Queue, file, draft and source counts for Desk."""
+    _check_jobs(x_heymey_jobs_secret, x_heymey_papers_secret)
+    from .store import Store
+
+    if not os.environ.get("DATABASE_URL"):
+        raise HTTPException(status_code=503, detail="DATABASE_URL is not set")
+    store = Store()
+    try:
+        return jsonable_encoder({**store.counts(), "tick": _tick_state, "log": list(_log)[-20:]})
+    finally:
+        store.close()
+
+
 @app.get("/")
 def health() -> dict:
     return {"ok": True, "service": "heymey-papers"}
@@ -290,6 +383,15 @@ def run(x_heymey_papers_secret: str | None = Header(default=None)) -> dict:
     for name in ("CLOUDINARY_URL", "HEYMEY_API_URL"):
         if not os.environ.get(name):
             raise HTTPException(status_code=503, detail=f"{name} is not set")
+    if os.environ.get("DATABASE_URL"):
+        # The queue-based pipeline: queue a crawl of every enabled source, then work the queue.
+        env = _env()
+        try:
+            queued = jobs.enqueue_due_crawls(env, force=True)
+        finally:
+            env.store.close()
+        started = _start_tick()
+        return {"started": started, "message": f"Queued {queued} source crawls. New papers appear in Desk as hidden within a few minutes."}
     with _lock:
         if _state["running"]:
             return {"started": False, "message": "A fetch is already running. Check back in a few minutes."}

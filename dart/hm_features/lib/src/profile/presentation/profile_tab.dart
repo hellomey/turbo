@@ -7,7 +7,11 @@ import '../../tracks/application/tracks_provider.dart';
 import '../../common/feedback.dart';
 import '../../common/ports.dart';
 import '../../progress/application/progress_controller.dart';
+import '../../progress/application/trophies_controller.dart';
+import '../../progress/presentation/trophies_screen.dart';
+import '../../social/presentation/follow_counts.dart';
 import '../../study_map/application/study_providers.dart';
+import '../../store/application/cosmetics_controller.dart';
 import '../application/profile_controller.dart';
 import '../../feed/application/feed_controller.dart';
 import '../../guardian/presentation/guardian_screens.dart';
@@ -117,6 +121,7 @@ class ProfileTab extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
     final progress = ref.watch(myProgressProvider).value;
+    final trophyCount = ref.watch(trophyListProvider).value?.items.length;
     final exam = ref.watch(mainExamCodeProvider).value;
     final map = exam == null ? null : ref.watch(studyMapProvider(exam)).value;
     final lit = map?.subjects
@@ -139,9 +144,8 @@ class ProfileTab extends ConsumerWidget {
           child: Row(
             children: [
               HmAvatar(
-                id: ref.watch(avatarProvider).value,
-                seed: user.avatarSeed,
-                style: user.avatarStyle,
+                avatarKey: user.avatarKey,
+                frame: ref.watch(myFrameColoursProvider),
                 name: name,
                 size: 84,
               ),
@@ -207,7 +211,9 @@ class ProfileTab extends ConsumerWidget {
 
         final trophies = HmCard(
           key: const Key('profile-trophies'),
-          onTap: onOpenLeaderboard,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const TrophiesScreen()),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -215,6 +221,11 @@ class ProfileTab extends ConsumerWidget {
                 'Trophies',
                 style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
               ),
+              if (trophyCount != null)
+                Text(
+                  '${progress?.trophies.length ?? 0} of $trophyCount unlocked',
+                  style: text.bodySmall?.copyWith(color: p.textMuted),
+                ),
               const SizedBox(height: HmSpace.sm),
               if (progress == null || progress.trophies.isEmpty)
                 Text(
@@ -357,6 +368,11 @@ class ProfileTab extends ConsumerWidget {
                           ],
                         ),
                       ),
+                    ],
+                    const SizedBox(height: HmSpace.md),
+                    if (!user.isGuest && !user.isMinor) ...[
+                      const SizedBox(height: HmSpace.sm),
+                      MyFollowCounts(userId: user.id),
                     ],
                     const SizedBox(height: HmSpace.md),
                     HmEnter(

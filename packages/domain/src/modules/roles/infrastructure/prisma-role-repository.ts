@@ -1,4 +1,4 @@
-import type { Role } from "@heymey/contracts";
+import { DESK_ROLES, type Role } from "@heymey/contracts";
 import type { PrismaClient } from "@heymey/db";
 import type { RoleRepository } from "../application/roles-service.js";
 import { isRole } from "../domain/roles.js";
@@ -8,7 +8,11 @@ export class PrismaRoleRepository implements RoleRepository {
 
   async activeRoles(userId: string): Promise<Role[]> {
     const rows = await this.prisma.roleAssignment.findMany({ where: { userId, revokedAt: null }, select: { role: true } });
-    return rows.map((r) => String(r.role)).filter(isRole);
+    const roles = rows.map((r) => String(r.role)).filter(isRole);
+    // A staff member switched off in Desk keeps their account but none of their Desk roles.
+    if (!roles.some((r) => DESK_ROLES.includes(r))) return roles;
+    const off = await this.prisma.staffAccess.findUnique({ where: { userId }, select: { userId: true } });
+    return off ? roles.filter((r) => !DESK_ROLES.includes(r)) : roles;
   }
 
   async grantIfAbsent(input: { userId: string; role: Role; grantedBy: string; scopeId?: string | null }): Promise<boolean> {
@@ -58,7 +62,11 @@ export class PrismaRoleRepository implements RoleRepository {
     return r.count > 0;
   }
 
-  countActive(role: Role): Promise<number> {
-    return this.prisma.roleAssignment.count({ where: { role, revokedAt: null } });
+  async countActive(role: Role): Promise<number> {
+    const rows = await this.prisma.roleAssignment.findMany({ where: { role, revokedAt: null }, select: { userId: true } });
+    const ids = [...new Set(rows.map((r) => r.userId))];
+    if (!ids.length) return 0;
+    const off = await this.prisma.staffAccess.count({ where: { userId: { in: ids } } });
+    return ids.length - off;
   }
 }

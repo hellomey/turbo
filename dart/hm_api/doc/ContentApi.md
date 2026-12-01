@@ -9,6 +9,8 @@ All URIs are relative to *https://api.heymey.app*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**bulkDeskPapers**](ContentApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
+[**bulkDeskQuestions**](ContentApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
 [**decideDeskPaperQuestion**](ContentApi.md#decidedeskpaperquestion) | **POST** /v1/desk/paper-questions/{id}/decision | Approve or reject a pending question. Only approved questions reach learners. Audited.
 [**deskPapers**](ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 [**getLesson**](ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
@@ -19,6 +21,7 @@ Method | HTTP request | Description
 [**lessonForReview**](ContentApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
 [**listContentPacks**](ContentApi.md#listcontentpacks) | **GET** /v1/content/packs | Offline packs for an exam with SHA-256 checksums (§39). Free users: free packs only.
 [**listDeskPaperQuestions**](ContentApi.md#listdeskpaperquestions) | **GET** /v1/desk/paper-questions | Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
+[**listDeskQuestions**](ContentApi.md#listdeskquestions) | **GET** /v1/desk/questions | Every question in the bank with filters (track, subject, topic, status, difficulty, language, source, year, picture, text) and paging. Content editors see their own. Roles CREATOR, REVIEWER, OPS, ADMIN.
 [**listPaperQuestions**](ContentApi.md#listpaperquestions) | **GET** /v1/papers/questions | Approved questions read from official papers for an exam. Pictures appear only when the setting papers.publish_figures is on.
 [**listPapers**](ContentApi.md#listpapers) | **GET** /v1/papers | Previous year question papers and answer keys from tnpsc.gov.in, newest year first. Published papers only.
 [**papersServiceStatus**](ContentApi.md#papersservicestatus) | **GET** /v1/desk/papers/service | Whether the papers service is set up and awake, and its last run. Role OPS or ADMIN.
@@ -31,6 +34,7 @@ Method | HTTP request | Description
 [**runPapersService**](ContentApi.md#runpapersservice) | **POST** /v1/desk/papers/run | Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
 [**setPaperStatus**](ContentApi.md#setpaperstatus) | **POST** /v1/desk/papers/{paperId}/status | Publish or hide a paper. Role OPS or ADMIN. Audited.
 [**setReportStatus**](ContentApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
+[**signDeskMediaUpload**](ContentApi.md#signdeskmediaupload) | **POST** /v1/desk/media/sign | A short-lived signed Cloudinary upload for a question or option picture (compressed to WebP, longest side 1280). The API secret never leaves the server. Roles CREATOR, REVIEWER, OPS, ADMIN.
 [**studioImport**](ContentApi.md#studioimport) | **POST** /v1/desk/studio/import | Bulk import up to 200 questions as drafts. Invalid rows are skipped and reported. Never publishes. Role CREATOR or ADMIN. Audited.
 [**studioItems**](ContentApi.md#studioitems) | **GET** /v1/desk/studio/items | My questions and lessons, newest first. Role CREATOR or ADMIN.
 [**studioLesson**](ContentApi.md#studiolesson) | **GET** /v1/desk/studio/lessons/{lessonId} | One of my lessons for editing. Role CREATOR or ADMIN.
@@ -42,6 +46,104 @@ Method | HTTP request | Description
 [**studioTopics**](ContentApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
 [**updateDeskPaperQuestion**](ContentApi.md#updatedeskpaperquestion) | **PATCH** /v1/desk/paper-questions/{id} | Fix the text, options, answer or pictures of a pending question. Audited.
 
+
+# **bulkDeskPapers**
+> BulkResult bulkDeskPapers(idempotencyKey, deskPaperBulkBody)
+
+Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskPaperBulkBody = DeskPaperBulkBody(); // DeskPaperBulkBody | 
+
+try {
+    final result = api_instance.bulkDeskPapers(idempotencyKey, deskPaperBulkBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->bulkDeskPapers: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskPaperBulkBody** | [**DeskPaperBulkBody**](DeskPaperBulkBody.md)|  | [optional] 
+
+### Return type
+
+[**BulkResult**](BulkResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkDeskQuestions**
+> BulkResult bulkDeskQuestions(idempotencyKey, deskQuestionBulkBody)
+
+Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskQuestionBulkBody = DeskQuestionBulkBody(); // DeskQuestionBulkBody | 
+
+try {
+    final result = api_instance.bulkDeskQuestions(idempotencyKey, deskQuestionBulkBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->bulkDeskQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskQuestionBulkBody** | [**DeskQuestionBulkBody**](DeskQuestionBulkBody.md)|  | [optional] 
+
+### Return type
+
+[**BulkResult**](BulkResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **decideDeskPaperQuestion**
 > DeskPaperQuestion decideDeskPaperQuestion(id, idempotencyKey, deskPaperQuestionDecision)
@@ -95,7 +197,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **deskPapers**
-> DeskPaperList deskPapers(status)
+> DeskPaperList deskPapers(status, examCode, year, kind, q, offset, limit)
 
 All fetched papers with their status. Role OPS or ADMIN.
 
@@ -111,9 +213,15 @@ import 'package:hm_api/api.dart';
 
 final api_instance = ContentApi();
 final status = status_example; // String | 
+final examCode = examCode_example; // String | 
+final year = 56; // int | 
+final kind = kind_example; // String | 
+final q = q_example; // String | 
+final offset = 56; // int | 
+final limit = 56; // int | 
 
 try {
-    final result = api_instance.deskPapers(status);
+    final result = api_instance.deskPapers(status, examCode, year, kind, q, offset, limit);
     print(result);
 } catch (e) {
     print('Exception when calling ContentApi->deskPapers: $e\n');
@@ -125,6 +233,12 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **status** | **String**|  | [optional] 
+ **examCode** | **String**|  | [optional] 
+ **year** | **int**|  | [optional] 
+ **kind** | **String**|  | [optional] 
+ **q** | **String**|  | [optional] 
+ **offset** | **int**|  | [optional] [default to 0]
+ **limit** | **int**|  | [optional] [default to 25]
 
 ### Return type
 
@@ -487,6 +601,75 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**DeskPaperQuestionList**](DeskPaperQuestionList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listDeskQuestions**
+> DeskQuestionPage listDeskQuestions(examCode, subjectCode, topicId, status, difficulty, language, sourceKind, year, hasImage, q, offset, limit)
+
+Every question in the bank with filters (track, subject, topic, status, difficulty, language, source, year, picture, text) and paging. Content editors see their own. Roles CREATOR, REVIEWER, OPS, ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final examCode = examCode_example; // String | 
+final subjectCode = subjectCode_example; // String | 
+final topicId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final status = ; // DeskQuestionStatus | 
+final difficulty = 56; // int | 
+final language = language_example; // String | 
+final sourceKind = sourceKind_example; // String | 
+final year = 56; // int | 
+final hasImage = hasImage_example; // String | 
+final q = q_example; // String | 
+final offset = 56; // int | 
+final limit = 56; // int | 
+
+try {
+    final result = api_instance.listDeskQuestions(examCode, subjectCode, topicId, status, difficulty, language, sourceKind, year, hasImage, q, offset, limit);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->listDeskQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **examCode** | **String**|  | [optional] 
+ **subjectCode** | **String**|  | [optional] 
+ **topicId** | **String**|  | [optional] 
+ **status** | [**DeskQuestionStatus**](.md)|  | [optional] 
+ **difficulty** | **int**|  | [optional] 
+ **language** | **String**|  | [optional] 
+ **sourceKind** | **String**|  | [optional] 
+ **year** | **int**|  | [optional] 
+ **hasImage** | **String**|  | [optional] 
+ **q** | **String**|  | [optional] 
+ **offset** | **int**|  | [optional] [default to 0]
+ **limit** | **int**|  | [optional] [default to 25]
+
+### Return type
+
+[**DeskQuestionPage**](DeskQuestionPage.md)
 
 ### Authorization
 
@@ -1075,6 +1258,55 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ReportStatusResult**](ReportStatusResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **signDeskMediaUpload**
+> MediaSignature signDeskMediaUpload(idempotencyKey, mediaSignBody)
+
+A short-lived signed Cloudinary upload for a question or option picture (compressed to WebP, longest side 1280). The API secret never leaves the server. Roles CREATOR, REVIEWER, OPS, ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final mediaSignBody = MediaSignBody(); // MediaSignBody | 
+
+try {
+    final result = api_instance.signDeskMediaUpload(idempotencyKey, mediaSignBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->signDeskMediaUpload: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **mediaSignBody** | [**MediaSignBody**](MediaSignBody.md)|  | [optional] 
+
+### Return type
+
+[**MediaSignature**](MediaSignature.md)
 
 ### Authorization
 

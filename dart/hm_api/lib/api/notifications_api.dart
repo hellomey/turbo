@@ -155,6 +155,69 @@ class NotificationsApi {
     return null;
   }
 
+  /// The in-app inbox, newest first (for example a new follower), with the unread count.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<Response> listMyNoticesWithHttpInfo({ String? cursor, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/notices';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (cursor != null) {
+      queryParams.addAll(_queryParams('', 'cursor', cursor));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// The in-app inbox, newest first (for example a new follower), with the unread count.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<NoticePage?> listMyNotices({ String? cursor, int? limit, }) async {
+    final response = await listMyNoticesWithHttpInfo( cursor: cursor, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'NoticePage',) as NoticePage;
+    
+    }
+    return null;
+  }
+
   /// I opened Alerts: clear its unread count.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -208,6 +271,60 @@ class NotificationsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MeBadges',) as MeBadges;
+    
+    }
+    return null;
+  }
+
+  /// Mark the whole inbox read. Safe to repeat.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> markNoticesReadWithHttpInfo(String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/notices/read';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Mark the whole inbox read. Safe to repeat.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<NoticesRead?> markNoticesRead(String idempotencyKey,) async {
+    final response = await markNoticesReadWithHttpInfo(idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'NoticesRead',) as NoticesRead;
     
     }
     return null;

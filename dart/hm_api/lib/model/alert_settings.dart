@@ -16,6 +16,7 @@ class AlertSettings {
     required this.studyReminders,
     required this.examAlerts,
     required this.offers,
+    this.socialAlerts = true,
     required this.quietHours,
     required this.morningAlertMinute,
     required this.dailyLimit,
@@ -26,6 +27,8 @@ class AlertSettings {
   bool examAlerts;
 
   bool offers;
+
+  bool socialAlerts;
 
   AlertSettingsQuietHours quietHours;
 
@@ -42,6 +45,7 @@ class AlertSettings {
     other.studyReminders == studyReminders &&
     other.examAlerts == examAlerts &&
     other.offers == offers &&
+    other.socialAlerts == socialAlerts &&
     other.quietHours == quietHours &&
     other.morningAlertMinute == morningAlertMinute &&
     other.dailyLimit == dailyLimit;
@@ -52,18 +56,20 @@ class AlertSettings {
     (studyReminders.hashCode) +
     (examAlerts.hashCode) +
     (offers.hashCode) +
+    (socialAlerts.hashCode) +
     (quietHours.hashCode) +
     (morningAlertMinute.hashCode) +
     (dailyLimit.hashCode);
 
   @override
-  String toString() => 'AlertSettings[studyReminders=$studyReminders, examAlerts=$examAlerts, offers=$offers, quietHours=$quietHours, morningAlertMinute=$morningAlertMinute, dailyLimit=$dailyLimit]';
+  String toString() => 'AlertSettings[studyReminders=$studyReminders, examAlerts=$examAlerts, offers=$offers, socialAlerts=$socialAlerts, quietHours=$quietHours, morningAlertMinute=$morningAlertMinute, dailyLimit=$dailyLimit]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'studyReminders'] = this.studyReminders;
       json[r'examAlerts'] = this.examAlerts;
       json[r'offers'] = this.offers;
+      json[r'socialAlerts'] = this.socialAlerts;
       json[r'quietHours'] = this.quietHours;
       json[r'morningAlertMinute'] = this.morningAlertMinute;
       json[r'dailyLimit'] = this.dailyLimit;
@@ -98,6 +104,7 @@ class AlertSettings {
         studyReminders: mapValueOfType<bool>(json, r'studyReminders')!,
         examAlerts: mapValueOfType<bool>(json, r'examAlerts')!,
         offers: mapValueOfType<bool>(json, r'offers')!,
+        socialAlerts: mapValueOfType<bool>(json, r'socialAlerts') ?? true,
         quietHours: AlertSettingsQuietHours.fromJson(json[r'quietHours'])!,
         morningAlertMinute: mapValueOfType<int>(json, r'morningAlertMinute')!,
         dailyLimit: mapValueOfType<int>(json, r'dailyLimit')!,

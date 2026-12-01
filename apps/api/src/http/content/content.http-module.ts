@@ -1,10 +1,10 @@
 import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
-import { createContentModule, createPaperQuestions, createPapers, createReviewDesk, createStudio } from "@heymey/domain/modules/content";
+import { createContentModule, createPaperQuestions, createPapers, createQuestionAdmin, createReviewDesk, createStudio } from "@heymey/domain/modules/content";
 import type { AuditApi } from "@heymey/domain/modules/audit";
 import type { SettingsPort } from "@heymey/domain/shared";
 import type { SyllabusApi } from "@heymey/domain/modules/syllabus";
-import { AUDIT_API, CONTENT_API, PRISMA, PAPERS_API, PAPER_QUESTIONS_API, SETTINGS, REVIEW_API, STUDIO_API, SYLLABUS_API } from "../../platform/tokens.js";
+import { AUDIT_API, CONTENT_API, PRISMA, PAPERS_API, PAPER_QUESTIONS_API, SETTINGS, REVIEW_API, STUDIO_API, SYLLABUS_API, QUESTION_ADMIN_API } from "../../platform/tokens.js";
 import { ReviewController } from "./review.controller.js";
 import { StudioController } from "./studio.controller.js";
 import { PaperQuestionsController } from "./paper-questions.controller.js";
@@ -35,6 +35,11 @@ import { ContentController } from "./content.controller.js";
       useFactory: (prisma: PrismaClient, audit: AuditApi, syllabus: SyllabusApi) => createStudio({ prisma, audit, syllabus }),
     },
     {
+      provide: QUESTION_ADMIN_API,
+      inject: [PRISMA, AUDIT_API, SYLLABUS_API],
+      useFactory: (prisma: PrismaClient, audit: AuditApi, syllabus: SyllabusApi) => createQuestionAdmin({ prisma, audit, syllabus }),
+    },
+    {
       provide: PAPERS_API,
       inject: [PRISMA, AUDIT_API],
       useFactory: (prisma: PrismaClient, audit: AuditApi) => createPapers({ prisma, audit }),
@@ -45,6 +50,6 @@ import { ContentController } from "./content.controller.js";
       useFactory: (prisma: PrismaClient, audit: AuditApi, settings: SettingsPort) => createPaperQuestions({ prisma, audit, settings }),
     },
   ],
-  exports: [CONTENT_API],
+  exports: [CONTENT_API, REVIEW_API, PAPERS_API, QUESTION_ADMIN_API],
 })
 export class ContentHttpModule {}

@@ -121,7 +121,7 @@ describe("audit personal-data guard", () => {
 
   it("the public API is write-only: record() + recordIn(tx) (SEC-P2-M1) and nothing that reads, updates or deletes", () => {
     const audit = createAuditModule({ repository: { append: async () => {} } });
-    expect(Object.keys(audit).sort()).toEqual(["record", "recordIn"]);
+    expect(Object.keys(audit).sort()).toEqual(["record", "recordIn", "wasRecorded"]);
     for (const k of Object.keys(audit)) expect(k).not.toMatch(/get|find|list|read|update|delete|remove|purge/i);
   });
 

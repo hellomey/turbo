@@ -59,10 +59,14 @@ export const QuestionForReview = z
     }),
     version: z.int(),
     stem: z.string(),
-    options: z.array(z.object({ id: z.string(), text: z.string() })),
+    imageUrl: z.string().nullable(),
+    imageAlt: z.string().nullable(),
+    options: z.array(z.object({ id: z.string(), text: z.string(), imageUrl: z.string().nullable(), imageAlt: z.string().nullable() })),
     correctOptionIds: z.array(z.string()),
     explanationMarkdown: z.string(),
-    source: z.object({ citation: z.string(), url: z.string().nullable(), kind: z.string() }).nullable(),
+    source: z
+      .object({ citation: z.string(), url: z.string().nullable(), kind: z.string(), answerKeySource: z.string().nullable() })
+      .nullable(),
     createdAt: z.iso.datetime(),
   })
   .openapi("QuestionForReview");

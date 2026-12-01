@@ -262,9 +262,7 @@ class _Header extends StatelessWidget {
             ),
           ),
           child: HmAvatar(
-            id: post.author.avatarId,
-            seed: post.author.avatarSeed,
-            style: post.author.avatarStyle,
+            avatarKey: post.author.avatarKey,
             name: post.author.name,
             size: 40,
             ring: false,

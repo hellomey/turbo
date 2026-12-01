@@ -20,6 +20,8 @@ export const MINOR_BLOCKED_OPERATIONS = {
   followPerson: "feed_write",
   search: "no_name_search",
   getPublicProfile: "no_public_profile",
+  listFollowers: "no_public_profile",
+  listFollowing: "no_public_profile",
   // Nearby discovery and public groups.
   discoverSquads: "no_discovery",
   createSquad: "no_group_creation",

@@ -26,6 +26,8 @@ export interface UsersDeps {
   roles: RolesReader;
   audit: AuditApi;
   clock: Clock;
+  /** Avatar catalogue check, supplied by the composition root (economy owns the catalogue). Absent in unit tests that do not need it. */
+  avatars?: { canUse(userId: string, key: string): Promise<boolean> };
 }
 
 const SYSTEM: Actor = { userId: null, role: "SYSTEM" };
@@ -45,8 +47,7 @@ export async function getMe(deps: UsersDeps, userId: string): Promise<MeView> {
     isGuest: user.isGuest,
     nickname: user.nickname,
     avatarId: user.avatarId,
-    avatarSeed: user.avatarSeed ?? null,
-    avatarStyle: user.avatarStyle ?? null,
+    avatarKey: user.avatarKey ?? null,
     district: user.district,
     calmMode: user.calmMode,
     liteMode: user.liteMode,
@@ -62,8 +63,11 @@ export async function getMe(deps: UsersDeps, userId: string): Promise<MeView> {
 export async function updateMe(deps: UsersDeps, userId: string, patch: SettingsPatch): Promise<MeView> {
   const user = await load(deps, userId);
   const clean: SettingsPatch = {};
-  for (const k of ["nickname", "avatarId", "avatarSeed", "avatarStyle", "district", "calmMode", "liteMode", "hideFromLeaderboards"] as const) {
+  for (const k of ["nickname", "avatarId", "avatarKey", "district", "calmMode", "liteMode", "hideFromLeaderboards"] as const) {
     if (patch[k] !== undefined) (clean as Record<string, unknown>)[k] = patch[k];
+  }
+  if (clean.avatarKey !== undefined && deps.avatars && !(await deps.avatars.canUse(userId, clean.avatarKey))) {
+    throw new DomainError("VALIDATION_FAILED", { field: "avatarKey", reason: "unknown or not unlocked" });
   }
   // A minor is never on a public leaderboard: the setting cannot be turned off (plan v2 section 3).
   if (clean.hideFromLeaderboards === false && isMinorOn(user.minorUntil, istDayKey(deps.clock.now()))) {

@@ -55,6 +55,7 @@ class AlertSettingsView {
     required this.quietEndMinute,
     required this.morningAlertMinute,
     required this.dailyLimit,
+    this.socialAlerts = true,
   });
 
   final bool studyReminders;
@@ -62,6 +63,9 @@ class AlertSettingsView {
 
   /// Opt-in only; the server refuses it without offers consent (U-notifications invariant 8).
   final bool offers;
+
+  /// Pushes when someone follows me. On by default.
+  final bool socialAlerts;
   final bool quietEnabled;
 
   /// Minutes after IST midnight (0..1439).
@@ -78,6 +82,7 @@ class AlertSettingsView {
     bool? studyReminders,
     bool? examAlerts,
     bool? offers,
+    bool? socialAlerts,
     bool? quietEnabled,
     int? quietStartMinute,
     int? quietEndMinute,
@@ -87,6 +92,7 @@ class AlertSettingsView {
     studyReminders: studyReminders ?? this.studyReminders,
     examAlerts: examAlerts ?? this.examAlerts,
     offers: offers ?? this.offers,
+    socialAlerts: socialAlerts ?? this.socialAlerts,
     quietEnabled: quietEnabled ?? this.quietEnabled,
     quietStartMinute: quietStartMinute ?? this.quietStartMinute,
     quietEndMinute: quietEndMinute ?? this.quietEndMinute,
@@ -98,6 +104,7 @@ class AlertSettingsView {
     'studyReminders': studyReminders,
     'examAlerts': examAlerts,
     'offers': offers,
+    'socialAlerts': socialAlerts,
     'quietHours': {
       'enabled': quietEnabled,
       'startMinute': quietStartMinute,

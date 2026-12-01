@@ -35,19 +35,6 @@ export function levelFor(xp: number): { level: number; levelStartXp: number; nex
   return { level, levelStartXp: startOf(level), nextLevelXp: startOf(level + 1) };
 }
 
-export const TROPHIES = [
-  { code: "first_lamp", title: "First lamp lit" },
-  { code: "first_gold", title: "First Gold" },
-  { code: "subject_lit", title: "A whole subject lit" },
-  { code: "first_mock", title: "First mock finished" },
-  { code: "five_study_days", title: "Five study days" },
-  { code: "expo_challenge", title: "Expo Challenge finished" },
-  { code: "first_referral", title: "First friend invited" },
-] as const;
-export type TrophyCode = (typeof TROPHIES)[number]["code"];
-export const TROPHY_CODES: readonly TrophyCode[] = TROPHIES.map((t) => t.code);
-export const trophyTitle = (code: TrophyCode): string => TROPHIES.find((t) => t.code === code)?.title ?? code;
-
 /** Study days needed for `five_study_days`. Any five days count; they do not have to be in a row. */
 export const STUDY_DAYS_FOR_TROPHY = 5;
 

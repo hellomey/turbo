@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FakeClock } from "@heymey/testing";
 import {
   CATALOGUE,
+  DEFAULT_PRO_FEATURES,
   createBilling,
   type BillingStore,
   type PaymentGateway,
@@ -59,7 +60,7 @@ const gateway: PaymentGateway & { amounts: number[] } = {
   verifyWebhook: () => true,
 };
 
-function setup() {
+function setup(proFeatures?: string) {
   const store = fakeStore();
   const clock = new FakeClock("2026-11-30T06:00:00.000Z");
   const audit: { action: string; target?: string; before?: unknown; after?: unknown }[] = [];
@@ -70,7 +71,7 @@ function setup() {
     audit: { record: async (e) => void audit.push(e) },
     clock,
     live: false,
-    settings: { int: async (_k, f) => f, text: async (k, f) => (k === "billing.gst_note" ? "GST from settings" : f) },
+    settings: { int: async (_k, f) => f, text: async (k, f) => (k === "billing.gst_note" ? "GST from settings" : k === "billing.pro_features" && proFeatures !== undefined ? proFeatures : f) },
   });
   return { billing, store, clock, audit };
 }
@@ -84,6 +85,14 @@ describe("product catalogue from the database", () => {
     const list = await billing.products();
     expect(list.items.map((p) => p.id)).toEqual(["pro_1m", "pro_12m", "exam_pass", "sparks_100", "sparks_300", "sparks_800"]);
     expect(list.gstNote).toBe("GST from settings");
+  });
+
+  it("lists what Pro gives from the pro_features setting, one per line, and falls back to the code default", async () => {
+    expect((await setup().billing.products()).proFeatures).toEqual(DEFAULT_PRO_FEATURES);
+    const custom = await setup("  Unlimited mocks \n\nAI doubt help\n   \n").billing.products();
+    expect(custom.proFeatures).toEqual(["Unlimited mocks", "AI doubt help"]);
+    const many = await setup(Array.from({ length: 12 }, (_, i) => `Feature ${i}`).join("\n")).billing.products();
+    expect(many.proFeatures).toHaveLength(8);
   });
 
   it("an order takes its amount from the stored price", async () => {

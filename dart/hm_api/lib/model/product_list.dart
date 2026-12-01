@@ -16,6 +16,7 @@ class ProductList {
     this.items = const [],
     required this.currency,
     required this.gstNote,
+    this.proFeatures = const [],
     required this.live,
   });
 
@@ -25,6 +26,8 @@ class ProductList {
 
   String gstNote;
 
+  List<String> proFeatures;
+
   bool live;
 
   @override
@@ -32,6 +35,7 @@ class ProductList {
     _deepEquality.equals(other.items, items) &&
     other.currency == currency &&
     other.gstNote == gstNote &&
+    _deepEquality.equals(other.proFeatures, proFeatures) &&
     other.live == live;
 
   @override
@@ -40,16 +44,18 @@ class ProductList {
     (items.hashCode) +
     (currency.hashCode) +
     (gstNote.hashCode) +
+    (proFeatures.hashCode) +
     (live.hashCode);
 
   @override
-  String toString() => 'ProductList[items=$items, currency=$currency, gstNote=$gstNote, live=$live]';
+  String toString() => 'ProductList[items=$items, currency=$currency, gstNote=$gstNote, proFeatures=$proFeatures, live=$live]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'items'] = this.items;
       json[r'currency'] = this.currency;
       json[r'gstNote'] = this.gstNote;
+      json[r'proFeatures'] = this.proFeatures;
       json[r'live'] = this.live;
     return json;
   }
@@ -72,6 +78,7 @@ class ProductList {
         assert(json[r'items'] != null, 'Required key "ProductList[items]" has a null value in JSON.');
         assert(json[r'currency'] != null, 'Required key "ProductList[currency]" has a null value in JSON.');
         assert(json[r'gstNote'] != null, 'Required key "ProductList[gstNote]" has a null value in JSON.');
+        assert(json[r'proFeatures'] != null, 'Required key "ProductList[proFeatures]" has a null value in JSON.');
         assert(json[r'live'] != null, 'Required key "ProductList[live]" has a null value in JSON.');
         return true;
       }());
@@ -80,6 +87,9 @@ class ProductList {
         items: Product.listFromJson(json[r'items']),
         currency: ProductListCurrencyEnum.fromJson(json[r'currency'])!,
         gstNote: mapValueOfType<String>(json, r'gstNote')!,
+        proFeatures: json[r'proFeatures'] is Iterable
+            ? (json[r'proFeatures'] as Iterable).cast<String>().toList(growable: false)
+            : const [],
         live: mapValueOfType<bool>(json, r'live')!,
       );
     }
@@ -131,6 +141,7 @@ class ProductList {
     'items',
     'currency',
     'gstNote',
+    'proFeatures',
     'live',
   };
 }

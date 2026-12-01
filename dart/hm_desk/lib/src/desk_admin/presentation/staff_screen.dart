@@ -68,6 +68,35 @@ class StaffScreen extends ConsumerWidget {
     }
   }
 
+  /// Switch a staff member off or on. The server refuses yourself and the last Admin.
+  Future<void> _toggle(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> member,
+  ) async {
+    final off = member['disabled'] == true;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref
+          .read(hmApiProvider)
+          .setStaffEnabled(
+            '${member['userId']}',
+            off,
+            reason: off ? null : 'Switched off in Desk',
+          );
+      ref.invalidate(staffListProvider);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            off ? 'Switched on.' : 'Switched off. Their sessions have ended.',
+          ),
+        ),
+      );
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(_message(e))));
+    }
+  }
+
   /// For a lost or new phone: the person sets up a new authenticator the next time they sign in.
   Future<void> _resetAuthenticator(
     BuildContext context,
@@ -265,6 +294,22 @@ class StaffScreen extends ConsumerWidget {
                                             'Remove this role',
                                       ),
                                 ],
+                              ),
+                              if (m['disabled'] == true)
+                                const Chip(label: Text('Switched off')),
+                              TextButton.icon(
+                                key: Key('staff-${m['userId']}-toggle'),
+                                icon: Icon(
+                                  m['disabled'] == true
+                                      ? Icons.toggle_off_outlined
+                                      : Icons.toggle_on_outlined,
+                                ),
+                                label: Text(
+                                  m['disabled'] == true
+                                      ? 'Switch on'
+                                      : 'Switch off',
+                                ),
+                                onPressed: () => _toggle(context, ref, m),
                               ),
                               TextButton.icon(
                                 key: Key('staff-${m['userId']}-reset-2fa'),

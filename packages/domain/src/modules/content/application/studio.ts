@@ -6,6 +6,7 @@
 import type { AuditApi } from "../../audit/index.js";
 import { DomainError, type Actor } from "../../../shared/index.js";
 import type { ReviewKind } from "./review.js";
+import { isCloudinaryUrl } from "./past-papers.js";
 
 export const SOURCE_KINDS = ["pyq", "textbook", "official", "original"] as const;
 export type SourceKind = (typeof SOURCE_KINDS)[number];
@@ -13,12 +14,15 @@ export type SourceKind = (typeof SOURCE_KINDS)[number];
 export interface QuestionDraftInput {
   topicId: string;
   stem: string;
-  options: { id: string; text: string }[];
+  /** Cloudinary picture for the question, with alt text. */
+  imageUrl?: string | null;
+  imageAlt?: string | null;
+  options: { id: string; text: string; imageUrl?: string | null; imageAlt?: string | null }[];
   correctOptionIds: string[];
   explanationMarkdown: string;
   difficulty: number;
   language: "en" | "ta";
-  source: { citation: string; url?: string | null; kind: SourceKind };
+  source: { citation: string; url?: string | null; kind: SourceKind; answerKeySource?: string | null };
   pyq?: { examCode?: string | null; paperCode?: string | null; year?: number | null; number?: number | null } | null;
 }
 
@@ -73,8 +77,9 @@ export function questionProblems(q: QuestionDraftInput): string[] {
   if (q.stem.trim().length < 10) p.push("Write the question (at least 10 characters).");
   const texts = q.options.map((o) => o.text.trim());
   if (q.options.length < 2 || q.options.length > 6) p.push("Give between 2 and 6 options.");
-  if (texts.some((t) => t.length === 0)) p.push("Every option needs text.");
-  if (new Set(texts.map((t) => t.toLowerCase())).size !== texts.length) p.push("Options must be different from each other.");
+  if (q.options.some((o) => o.text.trim().length === 0 && !o.imageUrl)) p.push("Every option needs text or a picture.");
+  const written = texts.filter((t) => t.length > 0).map((t) => t.toLowerCase());
+  if (new Set(written).size !== written.length) p.push("Options must be different from each other.");
   const ids = new Set(q.options.map((o) => o.id));
   if (ids.size !== q.options.length) p.push("Option ids must be unique.");
   if (q.correctOptionIds.length !== 1) p.push("Mark exactly one correct option.");
@@ -84,6 +89,16 @@ export function questionProblems(q: QuestionDraftInput): string[] {
   if (q.source.citation.trim().length < 3) p.push("Cite the source (title of the paper, textbook or page).");
   if (q.source.url && !/^https:\/\//.test(q.source.url)) p.push("The source link must start with https://.");
   if (q.source.kind === "pyq" && (!q.pyq?.examCode || !q.pyq?.year)) p.push("A past-paper question needs the exam and year.");
+  if (q.source.kind === "pyq" && !q.pyq?.number) p.push("A past-paper question needs its question number.");
+  if (q.source.kind === "pyq" && !q.source.answerKeySource?.trim()) p.push("A past-paper question needs the official answer key it was checked against.");
+  if (q.source.answerKeySource && !q.source.answerKeySource.trim().startsWith("https://")) p.push("The answer key link must start with https://.");
+  if ((q.source.kind === "pyq" || q.source.kind === "official") && !q.source.url?.trim()) p.push("Add the link to the official page or paper.");
+  if (q.imageUrl && !isCloudinaryUrl(q.imageUrl)) p.push("The question picture must be uploaded through Desk.");
+  if (q.imageUrl && !q.imageAlt?.trim()) p.push("Describe the question picture for screen readers.");
+  for (const o of q.options) {
+    if (o.imageUrl && !isCloudinaryUrl(o.imageUrl)) p.push(`Option ${o.id.toUpperCase()} picture must be uploaded through Desk.`);
+    if (o.imageUrl && !o.imageAlt?.trim()) p.push(`Describe the picture on option ${o.id.toUpperCase()}.`);
+  }
   return p;
 }
 

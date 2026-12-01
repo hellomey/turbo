@@ -17,6 +17,8 @@ Name | Type | Description | Notes
 **pyq** | [**QuestionForReviewPyq**](QuestionForReviewPyq.md) |  | 
 **version** | **int** |  | 
 **stem** | **String** |  | 
+**imageUrl** | **String** |  | 
+**imageAlt** | **String** |  | 
 **options** | [**List<QuestionForReviewOptionsInner>**](QuestionForReviewOptionsInner.md) |  | [default to const []]
 **correctOptionIds** | **List<String>** |  | [default to const []]
 **explanationMarkdown** | **String** |  | 

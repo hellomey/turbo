@@ -2,13 +2,44 @@ import { z } from "../zod.js";
 
 /** `economy`: XP, levels, Points, daily check-in, trophies, opt-in weekly leaderboard (BOLT-0113). */
 
-export const TrophyCode = z
-  .enum(["first_lamp", "first_gold", "subject_lit", "first_mock", "five_study_days", "expo_challenge", "first_referral"])
-  .openapi("TrophyCode");
+/** A trophy code from the catalogue in the database (staff can add trophies without a release). */
+export const TrophyCode = z.string().min(1).max(60).openapi("TrophyCode");
 
 export const EarnedTrophy = z
-  .object({ code: TrophyCode, title: z.string(), earnedAt: z.iso.datetime() })
+  .object({
+    code: TrophyCode,
+    title: z.string(),
+    earnedAt: z.iso.datetime(),
+    /** false = the app has not shown the unlock celebration yet. */
+    celebrated: z.boolean(),
+  })
   .openapi("EarnedTrophy");
+
+export const TrophyTier = z.enum(["bronze", "silver", "gold"]).openapi("TrophyTier");
+
+export const TrophyItem = z
+  .object({
+    code: TrophyCode,
+    title: z.string(),
+    description: z.string(),
+    /** What to do next. Shown while the trophy is locked. */
+    hint: z.string(),
+    tier: TrophyTier,
+    /** Points paid once when it unlocks. 0 = badge only. Never Sparks or anything worth money. */
+    rewardPoints: z.number().int().min(0),
+    /** Real progress toward the target; null when the trophy is awarded for a single event. */
+    progress: z.object({ current: z.number().int().min(0), target: z.number().int().positive() }).nullable(),
+    unlockedAt: z.iso.datetime().nullable(),
+    /** false = the app has not shown the unlock celebration yet. */
+    celebrated: z.boolean(),
+  })
+  .openapi("TrophyItem");
+
+export const TrophyList = z
+  .object({ items: z.array(TrophyItem), unlocked: z.number().int().min(0), total: z.number().int().min(0) })
+  .openapi("TrophyList");
+
+export const TrophiesSeen = z.object({ marked: z.number().int().min(0) }).openapi("TrophiesSeen");
 
 export const MyProgress = z
   .object({

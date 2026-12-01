@@ -18,6 +18,8 @@ import type {
   PushSender,
   PushTokenRepository,
   SendDispatcher,
+  NoticeRepository,
+  NoticeRow,
   SendLogRepository,
 } from "./ports.js";
 
@@ -27,6 +29,7 @@ export interface NotificationsDeps {
   tokens: PushTokenRepository;
   prefs: AlertPreferenceRepository;
   sendLog: SendLogRepository;
+  notices?: NoticeRepository;
   consent: OffersConsentReader;
   clock: Clock;
   sender?: PushSender;
@@ -56,6 +59,7 @@ function toDto(p: AlertPrefs): AlertSettingsDto {
     studyReminders: p.studyReminders,
     examAlerts: p.examAlerts,
     offers: p.offers,
+    socialAlerts: p.socialAlerts,
     quietHours: { enabled: p.quietEnabled, startMinute: p.quietStartMinute, endMinute: p.quietEndMinute },
     morningAlertMinute: p.morningAlertMinute,
     dailyLimit: clampDailyLimit(p.dailyLimit),
@@ -73,6 +77,7 @@ export async function putSettings(d: NotificationsDeps, userId: string, body: Al
     studyReminders: body.studyReminders,
     examAlerts: body.examAlerts,
     offers: body.offers,
+    socialAlerts: body.socialAlerts,
     quietEnabled: body.quietHours.enabled,
     quietStartMinute: body.quietHours.startMinute,
     quietEndMinute: body.quietHours.endMinute,
@@ -170,5 +175,79 @@ export async function releaseHeld(d: NotificationsDeps, limit = 500): Promise<nu
 
 /** Account erasure: no token survives (invariant 7). */
 export async function forgetUser(d: NotificationsDeps, userId: string): Promise<number> {
-  return d.tokens.removeAllForUser(userId);
+  return (await d.tokens.removeAllForUser(userId)) + ((await d.notices?.forgetUser(userId)) ?? 0);
+}
+
+// ------------------------------------------------------------------ in-app inbox (r22)
+
+const NAME_MAX = 40;
+
+export interface NoticeItem {
+  id: string;
+  kind: string;
+  actorId: string | null;
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+}
+
+function inbox(d: NotificationsDeps): NoticeRepository {
+  if (!d.notices) throw new Error("notifications: the inbox needs a NoticeRepository");
+  return d.notices;
+}
+
+const encodeNoticeCursor = (r: Pick<NoticeRow, "createdAt" | "id">) => Buffer.from(`${r.createdAt.toISOString()}|${r.id}`).toString("base64url");
+
+function decodeNoticeCursor(c: string | null | undefined): { at: Date; id: string } | null {
+  if (!c) return null;
+  const [at, id] = Buffer.from(c, "base64url").toString("utf8").split("|");
+  const date = new Date(at ?? "");
+  if (!id || Number.isNaN(date.getTime())) throw new DomainError("VALIDATION_FAILED", { field: "cursor" });
+  return { at: date, id };
+}
+
+export async function notices(d: NotificationsDeps, userId: string, q: { cursor?: string | null | undefined; limit: number }) {
+  const repo = inbox(d);
+  const before = decodeNoticeCursor(q.cursor);
+  const rows = await repo.page(userId, before, q.limit + 1);
+  const page = rows.slice(0, q.limit);
+  const last = page.at(-1);
+  const items: NoticeItem[] = page.map((r) => ({
+    id: r.id,
+    kind: r.kind,
+    actorId: r.actorId,
+    title: r.title,
+    body: r.body,
+    createdAt: r.createdAt.toISOString(),
+    read: r.readAt !== null,
+  }));
+  return { items, nextCursor: rows.length > q.limit && last ? encodeNoticeCursor(last) : null, unread: await repo.unread(userId) };
+}
+
+export const unreadNotices = (d: NotificationsDeps, userId: string) => inbox(d).unread(userId);
+
+export async function markNoticesRead(d: NotificationsDeps, userId: string) {
+  return { marked: await inbox(d).markRead(userId, d.clock.now()) };
+}
+
+/**
+ * Someone followed userId: one inbox row and one push (through the send log, so settings, quiet hours and the daily
+ * budget apply). The dedupe key is the pair, so follow, unfollow, follow again tells the person once.
+ */
+export async function notifyNewFollower(d: NotificationsDeps, a: { followerId: string; followeeId: string; followerName: string }) {
+  const name = a.followerName.trim().slice(0, NAME_MAX) || "A learner";
+  const key = `new_follower:${a.followerId}:${a.followeeId}`;
+  const created = await inbox(d).create({
+    userId: a.followeeId,
+    kind: "new_follower",
+    actorId: a.followerId,
+    title: "New follower",
+    body: `${name} started following you.`,
+    dedupeKey: key,
+    createdAt: d.clock.now(),
+  });
+  if (!created) return { notice: false, push: "skipped" as const };
+  const r = await enqueue(d, { userId: a.followeeId, category: "social", templateKey: "social.new_follower", dedupeKey: key });
+  return { notice: true, push: r.status };
 }

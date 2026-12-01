@@ -16,8 +16,7 @@ class RankingsMe {
     required this.rank,
     required this.displayName,
     required this.avatarId,
-    this.avatarSeed,
-    this.avatarStyle,
+    this.avatarKey,
     required this.value,
     required this.isMe,
   });
@@ -34,15 +33,7 @@ class RankingsMe {
   /// source code must fall back to having a nullable type.
   /// Consider adding a "default:" property in the specification file to hide this note.
   ///
-  String? avatarSeed;
-
-  ///
-  /// Please note: This property should have been non-nullable! Since the specification file
-  /// does not include a default value (using the "default:" property), however, the generated
-  /// source code must fall back to having a nullable type.
-  /// Consider adding a "default:" property in the specification file to hide this note.
-  ///
-  String? avatarStyle;
+  String? avatarKey;
 
   int value;
 
@@ -53,8 +44,7 @@ class RankingsMe {
     other.rank == rank &&
     other.displayName == displayName &&
     other.avatarId == avatarId &&
-    other.avatarSeed == avatarSeed &&
-    other.avatarStyle == avatarStyle &&
+    other.avatarKey == avatarKey &&
     other.value == value &&
     other.isMe == isMe;
 
@@ -64,28 +54,22 @@ class RankingsMe {
     (rank.hashCode) +
     (displayName.hashCode) +
     (avatarId.hashCode) +
-    (avatarSeed == null ? 0 : avatarSeed!.hashCode) +
-    (avatarStyle == null ? 0 : avatarStyle!.hashCode) +
+    (avatarKey == null ? 0 : avatarKey!.hashCode) +
     (value.hashCode) +
     (isMe.hashCode);
 
   @override
-  String toString() => 'RankingsMe[rank=$rank, displayName=$displayName, avatarId=$avatarId, avatarSeed=$avatarSeed, avatarStyle=$avatarStyle, value=$value, isMe=$isMe]';
+  String toString() => 'RankingsMe[rank=$rank, displayName=$displayName, avatarId=$avatarId, avatarKey=$avatarKey, value=$value, isMe=$isMe]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'rank'] = this.rank;
       json[r'displayName'] = this.displayName;
       json[r'avatarId'] = this.avatarId;
-    if (this.avatarSeed != null) {
-      json[r'avatarSeed'] = this.avatarSeed;
+    if (this.avatarKey != null) {
+      json[r'avatarKey'] = this.avatarKey;
     } else {
-      json[r'avatarSeed'] = null;
-    }
-    if (this.avatarStyle != null) {
-      json[r'avatarStyle'] = this.avatarStyle;
-    } else {
-      json[r'avatarStyle'] = null;
+      json[r'avatarKey'] = null;
     }
       json[r'value'] = this.value;
       json[r'isMe'] = this.isMe;
@@ -119,8 +103,7 @@ class RankingsMe {
         rank: mapValueOfType<int>(json, r'rank')!,
         displayName: mapValueOfType<String>(json, r'displayName')!,
         avatarId: mapValueOfType<int>(json, r'avatarId')!,
-        avatarSeed: mapValueOfType<String>(json, r'avatarSeed'),
-        avatarStyle: mapValueOfType<String>(json, r'avatarStyle'),
+        avatarKey: mapValueOfType<String>(json, r'avatarKey'),
         value: mapValueOfType<int>(json, r'value')!,
         isMe: mapValueOfType<bool>(json, r'isMe')!,
       );

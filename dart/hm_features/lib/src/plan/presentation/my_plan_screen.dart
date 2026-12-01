@@ -79,106 +79,172 @@ class MyPlanBody extends StatelessWidget {
     final items = [for (final d in days) ...d.items];
     final done = items.where((i) => i.status == PlanItemStatusView.done).length;
     final minutes = days.fold<int>(0, (sum, d) => sum + d.minutes);
+    final next = items.where((i) => i.canMark).firstOrNull;
+    final nextId = next?.id;
     // Bento hero (BOLT-0110): the plan at a glance, with Rebalance as its one action.
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        HmSpace.lg,
-        HmSpace.lg,
-        HmSpace.lg,
-        HmSpace.xxl,
-      ),
-      children: [
-        HmBentoHero(
-          eyebrow: 'My Plan',
-          title: items.isEmpty
-              ? 'Your next days'
-              : '$done of ${items.length} steps done',
-          message: items.isEmpty
-              ? null
-              : '$minutes min planned. Missed a day? Rebalance spreads the work over the next days.',
-          art: HmArtName.scenePlanBoard,
+    return HmContentColumn(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          HmSpace.lg,
+          HmSpace.lg,
+          HmSpace.lg,
+          HmSpace.xxl,
         ),
-        if (items.isEmpty) ...[
-          const SizedBox(height: HmSpace.md),
-          Text(
-            'Missed a day? Rebalance spreads the work over the next days.',
-            style: text.bodyLarge?.copyWith(color: p.textMuted),
+        children: [
+          HmBentoHero(
+            eyebrow: 'My Plan',
+            title: items.isEmpty
+                ? 'Your next days'
+                : '$done of ${items.length} steps done',
+            message: items.isEmpty
+                ? null
+                : next == null
+                ? '$minutes min planned. Every step is marked.'
+                : 'Next: ${next.title}, ${next.minutes} min. Do it, then tap Done.',
+            art: HmArtName.scenePlanBoard,
           ),
-        ],
-        const SizedBox(height: HmSpace.lg),
-        HmSecondaryButton(
-          key: const Key('plan-rebalance'),
-          label: rebalancing ? 'Rebalancing…' : 'Rebalance my plan',
-          semanticLabel: 'Rebalance my plan. Needs a connection.',
-          icon: Icons.sync,
-          onPressed: rebalancing ? null : onRebalance,
-        ),
-        const SizedBox(height: 16),
-        if (days.isEmpty)
-          const HmEmptyView(
-            kind: HmIllustrationKind.soon,
-            title: 'Nothing planned yet',
-            message: 'No study is planned for these days.',
+          if (items.isEmpty) ...[
+            const SizedBox(height: HmSpace.md),
+            Text(
+              'Missed a day? Rebalance spreads the work over the next days.',
+              style: text.bodyLarge?.copyWith(color: p.textMuted),
+            ),
+          ],
+          const SizedBox(height: HmSpace.lg),
+          HmSecondaryButton(
+            key: const Key('plan-rebalance'),
+            label: rebalancing ? 'Rebalancing…' : 'Rebalance my plan',
+            semanticLabel: 'Rebalance my plan. Needs a connection.',
+            icon: Icons.sync,
+            onPressed: rebalancing ? null : onRebalance,
           ),
-        for (final (i, d) in days.indexed) ...[
-          Semantics(
-            header: true,
-            child: Padding(
-              padding: const EdgeInsets.only(
-                top: HmSpace.lg,
-                bottom: HmSpace.sm,
+          const SizedBox(height: 16),
+          if (days.isEmpty)
+            const HmEmptyView(
+              kind: HmIllustrationKind.soon,
+              title: 'Nothing planned yet',
+              message: 'No study is planned for these days.',
+            ),
+          if (days.isNotEmpty) ...[
+            // Linear flow: today first, then the next two days, the rest behind See all.
+            _DaySection(
+              index: 0,
+              day: days.first,
+              onMark: onMark,
+              nextId: nextId,
+            ),
+            if (days.length > 1) ...[
+              const SizedBox(height: HmSpace.lg),
+              Semantics(
+                header: true,
+                child: Text('Coming up', style: text.titleLarge),
               ),
-              child: Row(
+              HmShowMore(
+                key: const Key('plan-later-days'),
+                visible: 2,
+                moreLabel: 'See all ${days.length - 1} days',
                 children: [
-                  // A Bauhaus day marker: a red square for today, yellow for later days.
-                  ExcludeSemantics(
-                    child: Container(
-                      width: 14,
-                      height: 14,
-                      margin: const EdgeInsets.only(right: HmSpace.sm),
-                      decoration: BoxDecoration(
-                        color: i == 0 ? p.primary : p.gold,
-                        border: Border.all(
-                          color: p.outline,
-                          width: HmBauhaus.strokeSmall,
-                        ),
+                  for (final (i, d) in days.indexed.skip(1))
+                    _DaySection(
+                      index: i,
+                      day: d,
+                      onMark: onMark,
+                      nextId: nextId,
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One day: a marker and total, then its steps. The first pending step of the plan carries a "Next" label.
+class _DaySection extends StatelessWidget {
+  const _DaySection({
+    required this.index,
+    required this.day,
+    required this.onMark,
+    required this.nextId,
+  });
+
+  final int index;
+  final PlanDayView day;
+  final void Function(PlanItemView item, PlanItemStatusView status) onMark;
+  final String? nextId;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final p = context.hm;
+    final d = day;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Padding(
+            padding: const EdgeInsets.only(top: HmSpace.lg, bottom: HmSpace.sm),
+            child: Row(
+              children: [
+                // A Bauhaus day marker: a red square for today, yellow for later days.
+                ExcludeSemantics(
+                  child: Container(
+                    width: 14,
+                    height: 14,
+                    margin: const EdgeInsets.only(right: HmSpace.sm),
+                    decoration: BoxDecoration(
+                      color: index == 0 ? p.primary : p.gold,
+                      border: Border.all(
+                        color: p.outline,
+                        width: HmBauhaus.strokeSmall,
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Text(
-                      '${i == 0 ? 'Today, ' : ''}${formatDay(d.day)} · ${d.minutes} min',
-                      style: text.titleMedium,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (d.items.isEmpty)
-            Row(
-              children: [
-                Icon(
-                  Icons.self_improvement_rounded,
-                  size: 20,
-                  color: context.hm.textMuted,
                 ),
-                const SizedBox(width: HmSpace.sm),
-                Text(
-                  'Rest day',
-                  style: text.bodyMedium?.copyWith(color: context.hm.textMuted),
+                Expanded(
+                  child: Text(
+                    '${index == 0 ? 'Today, ' : ''}${formatDay(d.day)} · ${d.minutes} min',
+                    style: text.titleMedium,
+                  ),
                 ),
               ],
             ),
-          for (final item in d.items) _ItemTile(item: item, onMark: onMark),
-        ],
+          ),
+        ),
+        if (d.items.isEmpty)
+          Row(
+            children: [
+              Icon(
+                Icons.self_improvement_rounded,
+                size: 20,
+                color: context.hm.textMuted,
+              ),
+              const SizedBox(width: HmSpace.sm),
+              Text(
+                'Rest day',
+                style: text.bodyMedium?.copyWith(color: context.hm.textMuted),
+              ),
+            ],
+          ),
+        for (final item in d.items)
+          _ItemTile(item: item, onMark: onMark, isNext: item.id == nextId),
       ],
     );
   }
 }
 
 class _ItemTile extends StatelessWidget {
-  const _ItemTile({required this.item, required this.onMark});
+  const _ItemTile({
+    required this.item,
+    required this.onMark,
+    this.isNext = false,
+  });
+
+  /// The first pending step of the plan. It gets a "Next" label so the order is clear.
+  final bool isNext;
 
   final PlanItemView item;
   final void Function(PlanItemView item, PlanItemStatusView status) onMark;
@@ -217,6 +283,14 @@ class _ItemTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (isNext)
+                          Text(
+                            'Next',
+                            key: const Key('plan-next-label'),
+                            style: text.labelLarge?.copyWith(
+                              color: context.hm.primaryText,
+                            ),
+                          ),
                         Text(item.title, style: text.titleSmall),
                         Text(
                           '${PlanCopy.kind(item.kind)} · ${item.minutes} min · $status',

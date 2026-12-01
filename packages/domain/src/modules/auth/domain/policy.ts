@@ -105,14 +105,4 @@ export function candidateSteps(at: Date): number[] {
   return out;
 }
 
-/** Plain text only: no links, no images (§38 step 2). */
-export function composeOtpEmail(purpose: Purpose, code: string): { subject: string; text: string } {
-  const ignore = "Never share this code with anyone. If you did not ask for this, ignore this email.";
-  const text =
-    purpose === "delete_account"
-      ? `Your HeyMey code is ${code}. It confirms deleting your HeyMey account. It expires in 10 minutes. ${ignore}`
-      : purpose === "guardian_action"
-        ? `Your HeyMey code is ${code}. It confirms an action on the HeyMey account of the young person you look after, such as deleting it. It expires in 10 minutes. ${ignore}`
-        : `Your HeyMey code is ${code}. It expires in 10 minutes. ${ignore}`;
-  return { subject: "Your HeyMey code", text };
-}
+export { composeOtpEmail } from "./otp-email.js";

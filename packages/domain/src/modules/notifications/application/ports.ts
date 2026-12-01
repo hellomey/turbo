@@ -72,3 +72,28 @@ export interface PushSender {
 export interface SendDispatcher {
   dispatch(sendLogId: string): Promise<void>;
 }
+
+export interface NoticeRow {
+  id: string;
+  userId: string;
+  kind: string;
+  actorId: string | null;
+  title: string;
+  body: string;
+  dedupeKey: string;
+  createdAt: Date;
+  readAt: Date | null;
+}
+
+/** Port: the in-app inbox. One row per dedupeKey. */
+export interface NoticeRepository {
+  /** false = this dedupeKey already exists (nothing written). */
+  create(n: Omit<NoticeRow, "id" | "readAt">): Promise<boolean>;
+  /** Newest first, keyset on (createdAt, id). */
+  page(userId: string, before: { at: Date; id: string } | null, limit: number): Promise<NoticeRow[]>;
+  unread(userId: string): Promise<number>;
+  /** Marks every unread row read. Returns how many changed. */
+  markRead(userId: string, at: Date): Promise<number>;
+  /** Account erasure: the person's inbox and the rows other people got because of them. */
+  forgetUser(userId: string): Promise<number>;
+}

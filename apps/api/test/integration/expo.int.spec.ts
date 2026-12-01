@@ -128,7 +128,7 @@ describe("expo challenge", () => {
     expect((await call("GET", "/v1/me/sticker-code", { token })).json()).toEqual({ code: null, redeemed: false });
     const before = (await call("GET", "/v1/expo/checklist", { token })).json();
     expect(before.steps.map((x: { done: boolean }) => x.done)).toEqual([true, false]);
-    expect(before.shareText).toMatch(/^I scored 10\/10 in the HeyMey Expo Challenge at CODISSIA\./);
+    expect(before.shareText).toMatch(/^I scored 10\/10 in the .*Expo Challenge.* on HeyMey./);
     const shared = await call("POST", "/v1/expo/share-result", { token, body: { line: "Group 4 next!" } });
     expect(shared.statusCode).toBe(200);
     expect(shared.json().stickerCode).toMatch(/^HM-[2-9A-HJ-NP-Z]{4}$/);

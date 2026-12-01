@@ -1,0 +1,107 @@
+import 'package:flutter/foundation.dart';
+
+import '../../feed/domain/feed_models.dart' show PersonView;
+
+/// Followers and following lists, and the in-app inbox (r22). Display names only.
+
+enum FollowKind { followers, following }
+
+/// One person in a followers or following list.
+@immutable
+class FollowRowView {
+  const FollowRowView({
+    required this.person,
+    required this.followedByMe,
+    required this.isMe,
+    this.trackCode,
+  });
+
+  factory FollowRowView.fromJson(Map<String, dynamic> j) => FollowRowView(
+    person: PersonView.fromJson(j),
+    followedByMe: j['followedByMe'] == true,
+    isMe: j['isMe'] == true,
+    trackCode: j['trackCode'] as String?,
+  );
+
+  final PersonView person;
+  final bool followedByMe;
+  final bool isMe;
+  final String? trackCode;
+
+  FollowRowView withFollowing(bool on) => FollowRowView(
+    person: person,
+    followedByMe: on,
+    isMe: isMe,
+    trackCode: trackCode,
+  );
+}
+
+@immutable
+class FollowPageView {
+  const FollowPageView({required this.items, this.nextCursor});
+
+  factory FollowPageView.fromJson(Map<String, dynamic> j) => FollowPageView(
+    items: [
+      for (final r in (j['items'] as List? ?? const []))
+        FollowRowView.fromJson(Map<String, dynamic>.from(r as Map)),
+    ],
+    nextCursor: j['nextCursor'] as String?,
+  );
+
+  final List<FollowRowView> items;
+  final String? nextCursor;
+}
+
+/// One thing in the inbox. [kind] is `new_follower` today.
+@immutable
+class NoticeView {
+  const NoticeView({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.body,
+    required this.createdAt,
+    required this.read,
+    this.actorId,
+  });
+
+  factory NoticeView.fromJson(Map<String, dynamic> j) => NoticeView(
+    id: j['id'] as String,
+    kind: j['kind'] as String,
+    actorId: j['actorId'] as String?,
+    title: j['title'] as String,
+    body: j['body'] as String,
+    createdAt: DateTime.parse(j['createdAt'] as String),
+    read: j['read'] == true,
+  );
+
+  final String id;
+  final String kind;
+  final String? actorId;
+  final String title;
+  final String body;
+  final DateTime createdAt;
+  final bool read;
+}
+
+@immutable
+class NoticePageView {
+  const NoticePageView({
+    required this.items,
+    required this.unread,
+    this.nextCursor,
+  });
+
+  factory NoticePageView.fromJson(Map<String, dynamic> j) => NoticePageView(
+    items: [
+      for (final r in (j['items'] as List? ?? const []))
+        NoticeView.fromJson(Map<String, dynamic>.from(r as Map)),
+    ],
+    nextCursor: j['nextCursor'] as String?,
+    unread: (j['unread'] as num?)?.toInt() ?? 0,
+  );
+
+  final List<NoticeView> items;
+  final String? nextCursor;
+  final int unread;
+}

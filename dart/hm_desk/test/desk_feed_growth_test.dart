@@ -76,39 +76,48 @@ void main() {
     },
   );
 
-  testWidgets('Growth: real totals, zero series say nothing yet', (
+  testWidgets('Growth: a card that failed says so, the rest still show', (
     tester,
   ) async {
-    Map<String, Object?> s(
-      String key,
-      String label,
-      List<int> p, {
-      bool peak = false,
-    }) => {
-      'key': key,
-      'label': label,
-      'points': p,
-      'total': peak
-          ? p.reduce((a, b) => a > b ? a : b)
-          : p.reduce((a, b) => a + b),
-      'totalKind': peak ? 'peak' : 'sum',
-    };
     await _pump(tester, const GrowthScreen(), [
-      deskGrowthProvider.overrideWith(
+      deskGrowthInsightsProvider(30).overrideWith(
         (_) async => {
+          'range': 30,
           'days': ['2026-11-29', '2026-11-30'],
-          'series': [
-            s('signups', 'Sign-ups', [3, 4]),
-            s('activeLearners', 'Active learners', [5, 7], peak: true),
-            s('posts', 'Posts', [0, 0]),
-          ],
           'generatedAt': '2026-11-30T10:00:00Z',
+          'cards': [
+            {
+              'key': 'signups',
+              'ok': true,
+              'reason': null,
+              'data': {
+                'series': [3, 4],
+                'total': 7,
+              },
+            },
+            {
+              'key': 'mocks',
+              'ok': false,
+              'reason': 'These numbers could not be read just now.',
+              'data': null,
+            },
+            {
+              'key': 'activation',
+              'ok': true,
+              'reason': null,
+              'data': {'signups': 0, 'activated': 0, 'ratePct': null},
+            },
+          ],
         },
       ),
     ]);
-    expect(find.byKey(const Key('growth-activeLearners')), findsOneWidget);
-    expect(find.text('Busiest day'), findsOneWidget);
-    expect(find.text('Nothing yet in these 30 days.'), findsOneWidget);
-    expect(find.byType(GrowthBars), findsNWidgets(2));
+    expect(find.byKey(const Key('growth-signups')), findsOneWidget);
+    expect(find.byType(GrowthBars), findsOneWidget);
+    expect(
+      find.text('These numbers could not be read just now.'),
+      findsOneWidget,
+    );
+    expect(find.text('Nothing yet in this range.'), findsWidgets);
+    expect(find.byKey(const Key('growth-range-90')), findsOneWidget);
   });
 }

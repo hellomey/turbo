@@ -16,6 +16,7 @@ class StudioTopicsTopicsInner {
     required this.id,
     required this.name,
     required this.subject,
+    required this.subjectCode,
   });
 
   String id;
@@ -24,27 +25,32 @@ class StudioTopicsTopicsInner {
 
   String subject;
 
+  String subjectCode;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is StudioTopicsTopicsInner &&
     other.id == id &&
     other.name == name &&
-    other.subject == subject;
+    other.subject == subject &&
+    other.subjectCode == subjectCode;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (id.hashCode) +
     (name.hashCode) +
-    (subject.hashCode);
+    (subject.hashCode) +
+    (subjectCode.hashCode);
 
   @override
-  String toString() => 'StudioTopicsTopicsInner[id=$id, name=$name, subject=$subject]';
+  String toString() => 'StudioTopicsTopicsInner[id=$id, name=$name, subject=$subject, subjectCode=$subjectCode]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'id'] = this.id;
       json[r'name'] = this.name;
       json[r'subject'] = this.subject;
+      json[r'subjectCode'] = this.subjectCode;
     return json;
   }
 
@@ -66,6 +72,7 @@ class StudioTopicsTopicsInner {
         assert(json[r'id'] != null, 'Required key "StudioTopicsTopicsInner[id]" has a null value in JSON.');
         assert(json[r'name'] != null, 'Required key "StudioTopicsTopicsInner[name]" has a null value in JSON.');
         assert(json[r'subject'] != null, 'Required key "StudioTopicsTopicsInner[subject]" has a null value in JSON.');
+        assert(json[r'subjectCode'] != null, 'Required key "StudioTopicsTopicsInner[subjectCode]" has a null value in JSON.');
         return true;
       }());
 
@@ -73,6 +80,7 @@ class StudioTopicsTopicsInner {
         id: mapValueOfType<String>(json, r'id')!,
         name: mapValueOfType<String>(json, r'name')!,
         subject: mapValueOfType<String>(json, r'subject')!,
+        subjectCode: mapValueOfType<String>(json, r'subjectCode')!,
       );
     }
     return null;
@@ -123,6 +131,7 @@ class StudioTopicsTopicsInner {
     'id',
     'name',
     'subject',
+    'subjectCode',
   };
 }
 

@@ -5,7 +5,7 @@ extendZodWithOpenApi(z);
 
 /** The learners' feed (plan v2 Phase 2). Display names and built-in avatars only. */
 export const PostAuthor = z
-  .object({ id: z.uuid(), displayName: z.string(), avatarId: z.int().nullable(), avatarSeed: z.string().nullable().optional(), avatarStyle: z.string().nullable().optional() })
+  .object({ id: z.uuid(), displayName: z.string(), avatarId: z.int().nullable(), avatarKey: z.string().nullable().optional() })
   .openapi("PostAuthor");
 
 /** Reactions (release 2.1). One per person per post; changing it replaces the old one. */
@@ -152,8 +152,7 @@ export const PublicProfile = z
     id: z.uuid(),
     displayName: z.string(),
     avatarId: z.int().nullable(),
-    avatarSeed: z.string().nullable().optional(),
-    avatarStyle: z.string().nullable().optional(),
+    avatarKey: z.string().nullable().optional(),
     trackCode: z.string().nullable(),
     followers: z.int(),
     following: z.int(),
@@ -163,6 +162,23 @@ export const PublicProfile = z
     recentPosts: z.array(FeedPost),
   })
   .openapi("PublicProfile");
+
+/** One person in a followers or following list. Display name and avatar only. */
+export const PersonRow = z
+  .object({
+    id: z.uuid(),
+    displayName: z.string(),
+    avatarId: z.int().nullable(),
+    avatarSeed: z.string().nullable().optional(),
+    avatarStyle: z.string().nullable().optional(),
+    /** Their exam, when they have chosen one. */
+    trackCode: z.string().nullable(),
+    followedByMe: z.boolean(),
+    isMe: z.boolean(),
+  })
+  .openapi("PersonRow");
+
+export const PersonPage = z.object({ items: z.array(PersonRow), nextCursor: z.string().nullable() }).openapi("PersonPage");
 
 export const SearchQuery = z.object({
   q: z.string().max(60),
@@ -182,6 +198,16 @@ export const ReportedResult = z.object({ reported: z.boolean(), caseId: z.uuid()
 export const DeskFeedQuery = z.object({
   cursor: z.string().max(200).nullish(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
+  /** Page by position (with filters). When set, the page also reports the total. */
+  offset: z.coerce.number().int().min(0).optional(),
+  from: z.iso.datetime().optional(),
+  to: z.iso.datetime().optional(),
+  kind: z.enum(["text", "doubt", "question", "study_log", "milestone", "mock_score"]).optional(),
+  trackCode: z.string().max(64).optional(),
+  status: z.enum(["visible", "hidden", "reported"]).optional(),
+  /** Part of the author display name. */
+  author: z.string().max(60).optional(),
+  q: z.string().max(100).optional(),
 });
 
 export const DeskFeedPost = z
@@ -197,12 +223,20 @@ export const DeskFeedPost = z
     likeCount: z.int(),
     commentCount: z.int(),
     hidden: z.boolean(),
+    /** A learner reported it and no moderator has decided yet. */
+    reported: z.boolean().default(false),
     createdAt: z.iso.datetime(),
   })
   .openapi("DeskFeedPost");
 
 export const DeskFeedPage = z
-  .object({ items: z.array(DeskFeedPost), nextCursor: z.string().nullable(), guidelines: z.array(z.string()) })
+  .object({
+    items: z.array(DeskFeedPost),
+    nextCursor: z.string().nullable(),
+    /** Posts matching the filters; only sent when the page was asked for by offset. */
+    total: z.int().nullish(),
+    guidelines: z.array(z.string()),
+  })
   .openapi("DeskFeedPage");
 
 export const DeskFeedHideBody = z

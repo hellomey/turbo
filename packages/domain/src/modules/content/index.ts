@@ -156,7 +156,7 @@ export interface StudioApi {
   saveLesson(actor: Actor, input: studio.LessonDraftInput, id?: string, submit?: boolean): ReturnType<typeof studio.saveLesson>;
   submit(actor: Actor, kind: review.ReviewKind, id: string): ReturnType<typeof studio.submitForReview>;
   importQuestions(actor: Actor, rows: studio.QuestionDraftInput[]): ReturnType<typeof studio.importQuestions>;
-  topics(examCode: string): Promise<{ id: string; name: string; subject: string }[]>;
+  topics(examCode: string): Promise<{ id: string; name: string; subject: string; subjectCode: string }[]>;
 }
 
 export function createStudio(
@@ -195,7 +195,7 @@ export function createStudio(
     submit: (a, k, id) => studio.submitForReview(d, a, k, id),
     importQuestions: (a, rows) => studio.importQuestions(d, a, rows),
     topics: async (examCode) =>
-      (await deps.syllabus.topicsForExam(examCode)).map((t) => ({ id: t.id, name: t.name, subject: t.subject.name })),
+      (await deps.syllabus.topicsForExam(examCode)).map((t) => ({ id: t.id, name: t.name, subject: t.subject.name, subjectCode: t.subject.code })),
   };
 }
 
@@ -205,9 +205,16 @@ import { PrismaPaperStore } from "./infrastructure/prisma-paper-store.js";
 export type { PaperInput, PaperKind, PaperRow, PaperStore } from "./application/past-papers.js";
 export { isCloudinaryUrl, isOfficialPaperUrl, OFFICIAL_PAPER_HOSTS, PAPER_KINDS } from "./application/past-papers.js";
 
+export type { PaperFilter } from "./application/past-papers.js";
+export { paperNotReady } from "./application/past-papers.js";
+
 export interface PapersApi {
   published(examCode: string | null, year: number | null): Promise<papers.PaperRow[]>;
   all(status: string | null): ReturnType<typeof papers.allPapers>;
+  /** Desk: every track with filters and paging. */
+  deskList(f: papers.PaperFilter, offset: number, limit: number): ReturnType<typeof papers.deskPapers>;
+  /** Desk: one chunk of a bulk publish or unpublish. */
+  bulk(actor: Actor, input: papers.PaperBulkInput): ReturnType<typeof papers.bulkPapers>;
   ingest(rows: papers.PaperInput[]): ReturnType<typeof papers.ingest>;
   setStatus(actor: Actor, id: string, status: "hidden" | "published"): Promise<{ id: string; status: string }>;
 }
@@ -221,6 +228,8 @@ export function createPapers(deps: ({ prisma: PrismaClient } | { store: papers.P
   return {
     published: (e, y) => papers.publishedPapers(d, e, y),
     all: (s) => papers.allPapers(d, s),
+    deskList: (f, o, l) => papers.deskPapers(d, f, o, l),
+    bulk: (a, input) => papers.bulkPapers(d, a, input),
     ingest: (rows) => papers.ingest(d, rows),
     setStatus: (a, id, s) => papers.setPaperStatus(d, a, id, s),
   };
@@ -258,6 +267,8 @@ export type { ExpoBankStore, ExpoQuestionDto, ExpoQuestionInputDto, ExpoQuestion
 
 export interface ExpoBankApi {
   list(setName?: string): Promise<expoBank.ExpoQuestionListDto>;
+  /** Active question counts per set, without loading the questions. */
+  sets(): Promise<{ setName: string; active: number }[]>;
   save(input: expoBank.ExpoQuestionInputDto, reviewerId: string, at: Date): Promise<expoBank.ExpoQuestionDto>;
 }
 
@@ -265,6 +276,37 @@ export function createExpoBank(deps: { prisma: PrismaClient } | { store: expoBan
   const store = "store" in deps ? deps.store : new PrismaExpoBank(deps.prisma);
   return {
     list: (setName) => expoBank.listExpoBank(store, setName),
+    sets: () => store.setCounts(),
     save: (input, reviewerId, at) => expoBank.saveExpoQuestion(store, input, reviewerId, at),
+  };
+}
+
+// ---- Release 2.2: question catalogue and bulk actions for Desk.
+import * as qadmin from "./application/question-admin.js";
+import { PrismaQuestionAdminStore } from "./infrastructure/prisma-question-admin.js";
+export type { AdminRow, BulkCandidate, BulkInput, BulkOutcome, BulkQuestionAction, QuestionAdminStore, QuestionFilter, StoreFilter } from "./application/question-admin.js";
+export { BULK_FROM } from "./application/question-admin.js";
+
+export interface QuestionAdminApi {
+  list(f: qadmin.QuestionFilter, offset: number, limit: number, ownerOnly: string | null): ReturnType<typeof qadmin.listQuestions>;
+  bulk(actor: Actor, input: qadmin.BulkInput, ownerOnly: string | null): ReturnType<typeof qadmin.bulkQuestions>;
+}
+
+export function createQuestionAdmin(
+  deps: ({ prisma: PrismaClient } | { store: qadmin.QuestionAdminStore }) & {
+    audit: AuditApi;
+    syllabus: qadmin.QuestionAdminDeps["syllabus"];
+    now?: () => Date;
+  },
+): QuestionAdminApi {
+  const d: qadmin.QuestionAdminDeps = {
+    store: "store" in deps ? deps.store : new PrismaQuestionAdminStore(deps.prisma),
+    audit: deps.audit,
+    syllabus: deps.syllabus,
+    now: deps.now ?? (() => new Date()),
+  };
+  return {
+    list: (f, o, l, owner) => qadmin.listQuestions(d, f, o, l, owner),
+    bulk: (a, input, owner) => qadmin.bulkQuestions(d, a, input, owner),
   };
 }

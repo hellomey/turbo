@@ -11,9 +11,12 @@ import '../domain/readiness_models.dart';
 /// Memory; Exam performance and Speed show as locked Pro bars (Free/Pro shown before tap, §19.9 Q82). No
 /// overall percentage.
 class ReadinessScreen extends ConsumerWidget {
-  const ReadinessScreen({super.key, this.onOpenReports});
+  const ReadinessScreen({super.key, this.onOpenReports, this.onChooseExam});
 
   final VoidCallback? onOpenReports;
+
+  /// Opens the exam picker, so a learner with no main exam is not stuck here.
+  final VoidCallback? onChooseExam;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,7 +30,12 @@ class ReadinessScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(readinessProvider),
         ),
         data: (view) => view == null
-            ? const HmErrorView(message: 'Choose your main exam first.')
+            ? HmEmptyView(
+                title: 'Choose your main exam first',
+                message: 'Readiness is worked out for one exam at a time.',
+                actionLabel: onChooseExam == null ? null : 'Choose my exam',
+                onAction: onChooseExam,
+              )
             : ReadinessBody(view: view, onOpenReports: onOpenReports),
       ),
     );

@@ -20,6 +20,7 @@ class SettingsScreen extends ConsumerWidget {
     this.onOpenFocus,
     this.onOpenAllowedApps,
     this.onOpenHelp,
+    this.onOpenGuide,
     this.onEditProfile,
   });
 
@@ -29,6 +30,9 @@ class SettingsScreen extends ConsumerWidget {
   final VoidCallback? onOpenFocus;
   final VoidCallback? onOpenAllowedApps;
   final VoidCallback? onOpenHelp;
+
+  /// Opens "How HeyMey works". Hidden when null.
+  final VoidCallback? onOpenGuide;
 
   /// Name and avatar. Hidden when null.
   final VoidCallback? onEditProfile;
@@ -321,6 +325,13 @@ class _SettingsList extends ConsumerWidget {
                 _Section(
                   title: 'Help and legal',
                   children: [
+                    if (screen.onOpenGuide != null)
+                      _Row(
+                        key: const Key('settings-guide'),
+                        icon: Icons.lightbulb_outline,
+                        label: 'How HeyMey works',
+                        onTap: screen.onOpenGuide,
+                      ),
                     if (screen.onOpenHelp != null)
                       _Row(
                         key: const Key('settings-help'),
