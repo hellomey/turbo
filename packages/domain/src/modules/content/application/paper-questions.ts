@@ -102,14 +102,18 @@ export async function list(
 ) {
   const pipeline = d.pipeline;
   const byFacts = pipeline !== undefined && ((q.sort ?? "default") !== "default" || q.maxConfidence !== undefined || q.duplicatesOnly === true);
-  let page: Row[];
+  let page: Awaited<ReturnType<PrismaClient["paperQuestionDraft"]["findMany"]>>;
   let nextCursor: string | null;
   if (byFacts) {
     // Sorted or filtered by review facts: offset paging over ids ranked in the database.
     const offset = Math.max(0, Number.parseInt(q.cursor ?? "0", 10) || 0);
     const ranked = await pipeline.rankedDrafts({ status: q.status, examCode: q.examCode, sort: q.sort ?? "default", maxConfidence: q.maxConfidence, duplicatesOnly: q.duplicatesOnly }, offset, q.limit);
     const found = await d.prisma.paperQuestionDraft.findMany({ where: { id: { in: ranked.ids } } });
-    page = ranked.ids.map((id) => found.find((r) => r.id === id)).filter((r): r is Row => r !== undefined);
+    page = [];
+    for (const id of ranked.ids) {
+      const hit = found.find((r) => r.id === id);
+      if (hit) page.push(hit);
+    }
     nextCursor = offset + q.limit < ranked.total ? String(offset + q.limit) : null;
   } else {
     const rows = await d.prisma.paperQuestionDraft.findMany({
