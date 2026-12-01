@@ -17,10 +17,11 @@ import { SquadsController } from "./squads.controller.js";
 
 const displayNames = (users: UsersApi) => async (ids: string[]) => {
   const out = new Map<string, string>();
-  for (const id of ids) {
-    const u = await users.getById(id);
+  const rows = await Promise.all(ids.map((id) => users.getById(id)));
+  ids.forEach((id, i) => {
+    const u = rows[i];
     if (u && !u.deletedAt) out.set(id, u.nickname?.trim() || "Aspirant");
-  }
+  });
   return out;
 };
 

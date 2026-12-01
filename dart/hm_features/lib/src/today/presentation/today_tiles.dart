@@ -413,7 +413,7 @@ class AlertTile extends ConsumerWidget {
                   const SizedBox(height: HmSpace.xxs),
                   Text(
                     latest?.title ??
-                        'No new alerts. We watch the official TNPSC pages for you.',
+                        'No new alerts. We watch the official pages of your exam for you.',
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: text.titleMedium,

@@ -385,13 +385,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             orElse: () => CheckKind.lit,
           );
           final done = state.uri.queryParameters['done'] == '1';
-          return CheckScreen(
-            request: (
-              topicId: state.pathParameters['topicId']!,
-              kind: kind,
-              lessonStep: done,
+          return _litCoach(
+            kind,
+            CheckScreen(
+              request: (
+                topicId: state.pathParameters['topicId']!,
+                kind: kind,
+                lessonStep: done,
+              ),
+              lessonAlreadyFinished: done,
             ),
-            lessonAlreadyFinished: done,
           );
         },
       ),
@@ -515,3 +518,8 @@ String planItemRoute(PlanItemView item) {
     _ => '/map',
   };
 }
+
+/// One-time story before the first Lit check; other check kinds open straight away.
+Widget _litCoach(CheckKind kind, Widget child) => kind == CheckKind.lit
+    ? StoryCoach(id: 'lit-check', steps: Stories.litCheck, child: child)
+    : child;

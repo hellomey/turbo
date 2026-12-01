@@ -89,9 +89,10 @@ export class RankingsController {
 
     const scores = await this.scores(q, candidates, from, to);
     const people = new Map<string, RankPerson>();
-    for (const [id, value] of scores) {
-      if (value <= 0) continue;
-      const u = await this.users.getById(id);
+    const scored = [...scores].filter(([, value]) => value > 0);
+    const users = await Promise.all(scored.map(([id]) => this.users.getById(id)));
+    for (const [i, [id]] of scored.entries()) {
+      const u = users[i];
       if (!u || u.isGuest || u.deletedAt || u.hideFromLeaderboards) continue;
       const name = u.nickname?.trim() || (q.scope === "squad" ? "Aspirant" : "");
       if (!name || !(await keep(id))) continue;
