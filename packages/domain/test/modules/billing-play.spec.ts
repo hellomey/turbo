@@ -141,7 +141,7 @@ describe("Google Play Billing verification", () => {
 
   it("maps a Google error to PAYMENT_GATEWAY_ERROR; the env stub never grants", async () => {
     await expect(setup(fakePlay(new Error("503")).gateway).billing.verifyPlay(U, "sparks_100", TOKEN)).rejects.toMatchObject({ code: "PAYMENT_GATEWAY_ERROR" });
-    const stub = googlePlayFromEnv({ GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: '{"type":"service_account"}', GOOGLE_PLAY_PACKAGE_NAME: "app.heymey.heymey_mobile" });
+    const stub = googlePlayFromEnv({ GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: '{"fixture":"not-a-real-key"}', GOOGLE_PLAY_PACKAGE_NAME: "app.heymey.heymey_mobile" });
     expect(stub.configured).toBe(true);
     expect(googlePlayFromEnv({}).configured).toBe(false);
     const { billing, credits } = setup(stub);
