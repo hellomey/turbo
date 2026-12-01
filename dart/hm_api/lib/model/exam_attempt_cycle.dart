@@ -31,35 +31,32 @@ class ExamAttemptCycle {
   List<ExamAttemptCycleStageDatesInner> stageDates;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExamAttemptCycle &&
-          other.id == id &&
-          other.code == code &&
-          other.name == name &&
-          other.status == status &&
-          _deepEquality.equals(other.stageDates, stageDates);
+  bool operator ==(Object other) => identical(this, other) || other is ExamAttemptCycle &&
+    other.id == id &&
+    other.code == code &&
+    other.name == name &&
+    other.status == status &&
+    _deepEquality.equals(other.stageDates, stageDates);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (code.hashCode) +
-      (name.hashCode) +
-      (status.hashCode) +
-      (stageDates.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (code.hashCode) +
+    (name.hashCode) +
+    (status.hashCode) +
+    (stageDates.hashCode);
 
   @override
-  String toString() =>
-      'ExamAttemptCycle[id=$id, code=$code, name=$name, status=$status, stageDates=$stageDates]';
+  String toString() => 'ExamAttemptCycle[id=$id, code=$code, name=$name, status=$status, stageDates=$stageDates]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'code'] = this.code;
-    json[r'name'] = this.name;
-    json[r'status'] = this.status;
-    json[r'stageDates'] = this.stageDates;
+      json[r'id'] = this.id;
+      json[r'code'] = this.code;
+      json[r'name'] = this.name;
+      json[r'status'] = this.status;
+      json[r'stageDates'] = this.stageDates;
     return json;
   }
 
@@ -76,19 +73,13 @@ class ExamAttemptCycle {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ExamAttemptCycle[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ExamAttemptCycle[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "ExamAttemptCycle[id]" has a null value in JSON.');
-        assert(json[r'code'] != null,
-            'Required key "ExamAttemptCycle[code]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "ExamAttemptCycle[name]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "ExamAttemptCycle[status]" has a null value in JSON.');
-        assert(json[r'stageDates'] != null,
-            'Required key "ExamAttemptCycle[stageDates]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "ExamAttemptCycle[id]" has a null value in JSON.');
+        assert(json[r'code'] != null, 'Required key "ExamAttemptCycle[code]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "ExamAttemptCycle[name]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "ExamAttemptCycle[status]" has a null value in JSON.');
+        assert(json[r'stageDates'] != null, 'Required key "ExamAttemptCycle[stageDates]" has a null value in JSON.');
         return true;
       }());
 
@@ -97,17 +88,13 @@ class ExamAttemptCycle {
         code: mapValueOfType<String>(json, r'code')!,
         name: mapValueOfType<String>(json, r'name')!,
         status: ExamAttemptCycleStatusEnum.fromJson(json[r'status'])!,
-        stageDates:
-            ExamAttemptCycleStageDatesInner.listFromJson(json[r'stageDates']),
+        stageDates: ExamAttemptCycleStageDatesInner.listFromJson(json[r'stageDates']),
       );
     }
     return null;
   }
 
-  static List<ExamAttemptCycle> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExamAttemptCycle> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExamAttemptCycle>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -135,19 +122,13 @@ class ExamAttemptCycle {
   }
 
   // maps a json object with a list of ExamAttemptCycle-objects as value to a dart map
-  static Map<String, List<ExamAttemptCycle>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ExamAttemptCycle>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ExamAttemptCycle>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExamAttemptCycle.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ExamAttemptCycle.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -162,6 +143,7 @@ class ExamAttemptCycle {
     'stageDates',
   };
 }
+
 
 class ExamAttemptCycleStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -186,13 +168,9 @@ class ExamAttemptCycleStatusEnum {
     closed,
   ];
 
-  static ExamAttemptCycleStatusEnum? fromJson(dynamic value) =>
-      ExamAttemptCycleStatusEnumTypeTransformer().decode(value);
+  static ExamAttemptCycleStatusEnum? fromJson(dynamic value) => ExamAttemptCycleStatusEnumTypeTransformer().decode(value);
 
-  static List<ExamAttemptCycleStatusEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExamAttemptCycleStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExamAttemptCycleStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -209,8 +187,7 @@ class ExamAttemptCycleStatusEnum {
 /// Transformation class that can [encode] an instance of [ExamAttemptCycleStatusEnum] to String,
 /// and [decode] dynamic data back to [ExamAttemptCycleStatusEnum].
 class ExamAttemptCycleStatusEnumTypeTransformer {
-  factory ExamAttemptCycleStatusEnumTypeTransformer() =>
-      _instance ??= const ExamAttemptCycleStatusEnumTypeTransformer._();
+  factory ExamAttemptCycleStatusEnumTypeTransformer() => _instance ??= const ExamAttemptCycleStatusEnumTypeTransformer._();
 
   const ExamAttemptCycleStatusEnumTypeTransformer._();
 
@@ -227,12 +204,9 @@ class ExamAttemptCycleStatusEnumTypeTransformer {
   ExamAttemptCycleStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'announced':
-          return ExamAttemptCycleStatusEnum.announced;
-        case r'expected':
-          return ExamAttemptCycleStatusEnum.expected;
-        case r'closed':
-          return ExamAttemptCycleStatusEnum.closed;
+        case r'announced': return ExamAttemptCycleStatusEnum.announced;
+        case r'expected': return ExamAttemptCycleStatusEnum.expected;
+        case r'closed': return ExamAttemptCycleStatusEnum.closed;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -245,3 +219,5 @@ class ExamAttemptCycleStatusEnumTypeTransformer {
   /// Singleton [ExamAttemptCycleStatusEnumTypeTransformer] instance.
   static ExamAttemptCycleStatusEnumTypeTransformer? _instance;
 }
+
+

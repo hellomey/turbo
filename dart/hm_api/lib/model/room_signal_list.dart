@@ -22,24 +22,23 @@ class RoomSignalList {
   DateTime serverNow;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is RoomSignalList &&
-          _deepEquality.equals(other.items, items) &&
-          other.serverNow == serverNow;
+  bool operator ==(Object other) => identical(this, other) || other is RoomSignalList &&
+    _deepEquality.equals(other.items, items) &&
+    other.serverNow == serverNow;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) + (serverNow.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (serverNow.hashCode);
 
   @override
   String toString() => 'RoomSignalList[items=$items, serverNow=$serverNow]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
-    json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
+      json[r'items'] = this.items;
+      json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
     return json;
   }
 
@@ -56,13 +55,10 @@ class RoomSignalList {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "RoomSignalList[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "RoomSignalList[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "RoomSignalList[items]" has a null value in JSON.');
-        assert(json[r'serverNow'] != null,
-            'Required key "RoomSignalList[serverNow]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "RoomSignalList[items]" has a null value in JSON.');
+        assert(json[r'serverNow'] != null, 'Required key "RoomSignalList[serverNow]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class RoomSignalList {
     return null;
   }
 
-  static List<RoomSignalList> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RoomSignalList> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RoomSignalList>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class RoomSignalList {
   }
 
   // maps a json object with a list of RoomSignalList-objects as value to a dart map
-  static Map<String, List<RoomSignalList>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<RoomSignalList>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<RoomSignalList>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RoomSignalList.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = RoomSignalList.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class RoomSignalList {
     'serverNow',
   };
 }
+

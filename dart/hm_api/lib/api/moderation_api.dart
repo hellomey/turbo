@@ -10,9 +10,9 @@
 
 part of openapi.api;
 
+
 class ModerationApi {
-  ModerationApi([ApiClient? apiClient])
-      : apiClient = apiClient ?? defaultApiClient;
+  ModerationApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
   final ApiClient apiClient;
 
@@ -27,14 +27,10 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [AppealBody] appealBody:
-  Future<Response> appealSanctionWithHttpInfo(
-    String sanctionId,
-    String idempotencyKey, {
-    AppealBody? appealBody,
-  }) async {
+  Future<Response> appealSanctionWithHttpInfo(String sanctionId, String idempotencyKey, { AppealBody? appealBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/sanctions/{sanctionId}/appeal'
-        .replaceAll('{sanctionId}', sanctionId);
+      .replaceAll('{sanctionId}', sanctionId);
 
     // ignore: prefer_final_locals
     Object? postBody = appealBody;
@@ -46,6 +42,7 @@ class ModerationApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -67,28 +64,17 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [AppealBody] appealBody:
-  Future<ModAppeal?> appealSanction(
-    String sanctionId,
-    String idempotencyKey, {
-    AppealBody? appealBody,
-  }) async {
-    final response = await appealSanctionWithHttpInfo(
-      sanctionId,
-      idempotencyKey,
-      appealBody: appealBody,
-    );
+  Future<ModAppeal?> appealSanction(String sanctionId, String idempotencyKey, { AppealBody? appealBody, }) async {
+    final response = await appealSanctionWithHttpInfo(sanctionId, idempotencyKey,  appealBody: appealBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModAppeal',
-      ) as ModAppeal;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModAppeal',) as ModAppeal;
+    
     }
     return null;
   }
@@ -102,13 +88,10 @@ class ModerationApi {
   /// * [String] roomId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Response> deskCloseRoomWithHttpInfo(
-    String roomId,
-    String idempotencyKey,
-  ) async {
+  Future<Response> deskCloseRoomWithHttpInfo(String roomId, String idempotencyKey,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/rooms/{roomId}/close'.replaceAll('{roomId}', roomId);
+    final path = r'/v1/desk/rooms/{roomId}/close'
+      .replaceAll('{roomId}', roomId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -120,6 +103,7 @@ class ModerationApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -139,26 +123,17 @@ class ModerationApi {
   /// * [String] roomId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<RoomDone?> deskCloseRoom(
-    String roomId,
-    String idempotencyKey,
-  ) async {
-    final response = await deskCloseRoomWithHttpInfo(
-      roomId,
-      idempotencyKey,
-    );
+  Future<RoomDone?> deskCloseRoom(String roomId, String idempotencyKey,) async {
+    final response = await deskCloseRoomWithHttpInfo(roomId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'RoomDone',
-      ) as RoomDone;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomDone',) as RoomDone;
+    
     }
     return null;
   }
@@ -172,10 +147,7 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskFeedHideBody] deskFeedHideBody:
-  Future<Response> hideDeskFeedItemWithHttpInfo(
-    String idempotencyKey, {
-    DeskFeedHideBody? deskFeedHideBody,
-  }) async {
+  Future<Response> hideDeskFeedItemWithHttpInfo(String idempotencyKey, { DeskFeedHideBody? deskFeedHideBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/feed/hide';
 
@@ -190,6 +162,7 @@ class ModerationApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -208,26 +181,17 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [DeskFeedHideBody] deskFeedHideBody:
-  Future<DeskFeedHidden?> hideDeskFeedItem(
-    String idempotencyKey, {
-    DeskFeedHideBody? deskFeedHideBody,
-  }) async {
-    final response = await hideDeskFeedItemWithHttpInfo(
-      idempotencyKey,
-      deskFeedHideBody: deskFeedHideBody,
-    );
+  Future<DeskFeedHidden?> hideDeskFeedItem(String idempotencyKey, { DeskFeedHideBody? deskFeedHideBody, }) async {
+    final response = await hideDeskFeedItemWithHttpInfo(idempotencyKey,  deskFeedHideBody: deskFeedHideBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'DeskFeedHidden',
-      ) as DeskFeedHidden;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskFeedHidden',) as DeskFeedHidden;
+    
     }
     return null;
   }
@@ -243,11 +207,7 @@ class ModerationApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<Response> moderationAppealsWithHttpInfo({
-    String? status,
-    int? offset,
-    int? limit,
-  }) async {
+  Future<Response> moderationAppealsWithHttpInfo({ String? status, int? offset, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/appeals';
 
@@ -270,6 +230,7 @@ class ModerationApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -290,28 +251,17 @@ class ModerationApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<ModAppealPage?> moderationAppeals({
-    String? status,
-    int? offset,
-    int? limit,
-  }) async {
-    final response = await moderationAppealsWithHttpInfo(
-      status: status,
-      offset: offset,
-      limit: limit,
-    );
+  Future<ModAppealPage?> moderationAppeals({ String? status, int? offset, int? limit, }) async {
+    final response = await moderationAppealsWithHttpInfo( status: status, offset: offset, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModAppealPage',
-      ) as ModAppealPage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModAppealPage',) as ModAppealPage;
+    
     }
     return null;
   }
@@ -323,12 +273,10 @@ class ModerationApi {
   /// Parameters:
   ///
   /// * [String] caseId (required):
-  Future<Response> moderationCaseWithHttpInfo(
-    String caseId,
-  ) async {
+  Future<Response> moderationCaseWithHttpInfo(String caseId,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/moderation/cases/{caseId}'.replaceAll('{caseId}', caseId);
+    final path = r'/v1/desk/moderation/cases/{caseId}'
+      .replaceAll('{caseId}', caseId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -338,6 +286,7 @@ class ModerationApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -355,24 +304,17 @@ class ModerationApi {
   /// Parameters:
   ///
   /// * [String] caseId (required):
-  Future<ModCaseDetail?> moderationCase(
-    String caseId,
-  ) async {
-    final response = await moderationCaseWithHttpInfo(
-      caseId,
-    );
+  Future<ModCaseDetail?> moderationCase(String caseId,) async {
+    final response = await moderationCaseWithHttpInfo(caseId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModCaseDetail',
-      ) as ModCaseDetail;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModCaseDetail',) as ModCaseDetail;
+    
     }
     return null;
   }
@@ -390,12 +332,7 @@ class ModerationApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<Response> moderationCasesWithHttpInfo({
-    String? tab,
-    String? scope,
-    int? offset,
-    int? limit,
-  }) async {
+  Future<Response> moderationCasesWithHttpInfo({ String? tab, String? scope, int? offset, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/cases';
 
@@ -421,6 +358,7 @@ class ModerationApi {
 
     const contentTypes = <String>[];
 
+
     return apiClient.invokeAPI(
       path,
       'GET',
@@ -443,30 +381,17 @@ class ModerationApi {
   /// * [int] offset:
   ///
   /// * [int] limit:
-  Future<ModCasePage?> moderationCases({
-    String? tab,
-    String? scope,
-    int? offset,
-    int? limit,
-  }) async {
-    final response = await moderationCasesWithHttpInfo(
-      tab: tab,
-      scope: scope,
-      offset: offset,
-      limit: limit,
-    );
+  Future<ModCasePage?> moderationCases({ String? tab, String? scope, int? offset, int? limit, }) async {
+    final response = await moderationCasesWithHttpInfo( tab: tab, scope: scope, offset: offset, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModCasePage',
-      ) as ModCasePage;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModCasePage',) as ModCasePage;
+    
     }
     return null;
   }
@@ -482,14 +407,10 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModDecideBody] modDecideBody:
-  Future<Response> moderationDecideWithHttpInfo(
-    String caseId,
-    String idempotencyKey, {
-    ModDecideBody? modDecideBody,
-  }) async {
+  Future<Response> moderationDecideWithHttpInfo(String caseId, String idempotencyKey, { ModDecideBody? modDecideBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/cases/{caseId}/decide'
-        .replaceAll('{caseId}', caseId);
+      .replaceAll('{caseId}', caseId);
 
     // ignore: prefer_final_locals
     Object? postBody = modDecideBody;
@@ -502,6 +423,7 @@ class ModerationApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -522,28 +444,17 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModDecideBody] modDecideBody:
-  Future<ModDecided?> moderationDecide(
-    String caseId,
-    String idempotencyKey, {
-    ModDecideBody? modDecideBody,
-  }) async {
-    final response = await moderationDecideWithHttpInfo(
-      caseId,
-      idempotencyKey,
-      modDecideBody: modDecideBody,
-    );
+  Future<ModDecided?> moderationDecide(String caseId, String idempotencyKey, { ModDecideBody? modDecideBody, }) async {
+    final response = await moderationDecideWithHttpInfo(caseId, idempotencyKey,  modDecideBody: modDecideBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModDecided',
-      ) as ModDecided;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModDecided',) as ModDecided;
+    
     }
     return null;
   }
@@ -559,14 +470,10 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModAppealDecideBody] modAppealDecideBody:
-  Future<Response> moderationDecideAppealWithHttpInfo(
-    String appealId,
-    String idempotencyKey, {
-    ModAppealDecideBody? modAppealDecideBody,
-  }) async {
+  Future<Response> moderationDecideAppealWithHttpInfo(String appealId, String idempotencyKey, { ModAppealDecideBody? modAppealDecideBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/appeals/{appealId}/decide'
-        .replaceAll('{appealId}', appealId);
+      .replaceAll('{appealId}', appealId);
 
     // ignore: prefer_final_locals
     Object? postBody = modAppealDecideBody;
@@ -579,6 +486,7 @@ class ModerationApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -599,28 +507,17 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModAppealDecideBody] modAppealDecideBody:
-  Future<ModAppealDecided?> moderationDecideAppeal(
-    String appealId,
-    String idempotencyKey, {
-    ModAppealDecideBody? modAppealDecideBody,
-  }) async {
-    final response = await moderationDecideAppealWithHttpInfo(
-      appealId,
-      idempotencyKey,
-      modAppealDecideBody: modAppealDecideBody,
-    );
+  Future<ModAppealDecided?> moderationDecideAppeal(String appealId, String idempotencyKey, { ModAppealDecideBody? modAppealDecideBody, }) async {
+    final response = await moderationDecideAppealWithHttpInfo(appealId, idempotencyKey,  modAppealDecideBody: modAppealDecideBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModAppealDecided',
-      ) as ModAppealDecided;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModAppealDecided',) as ModAppealDecided;
+    
     }
     return null;
   }
@@ -636,14 +533,10 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModLiftBody] modLiftBody:
-  Future<Response> moderationLiftWithHttpInfo(
-    String sanctionId,
-    String idempotencyKey, {
-    ModLiftBody? modLiftBody,
-  }) async {
+  Future<Response> moderationLiftWithHttpInfo(String sanctionId, String idempotencyKey, { ModLiftBody? modLiftBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/sanctions/{sanctionId}/lift'
-        .replaceAll('{sanctionId}', sanctionId);
+      .replaceAll('{sanctionId}', sanctionId);
 
     // ignore: prefer_final_locals
     Object? postBody = modLiftBody;
@@ -655,6 +548,7 @@ class ModerationApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -676,28 +570,17 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModLiftBody] modLiftBody:
-  Future<ModLifted?> moderationLift(
-    String sanctionId,
-    String idempotencyKey, {
-    ModLiftBody? modLiftBody,
-  }) async {
-    final response = await moderationLiftWithHttpInfo(
-      sanctionId,
-      idempotencyKey,
-      modLiftBody: modLiftBody,
-    );
+  Future<ModLifted?> moderationLift(String sanctionId, String idempotencyKey, { ModLiftBody? modLiftBody, }) async {
+    final response = await moderationLiftWithHttpInfo(sanctionId, idempotencyKey,  modLiftBody: modLiftBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModLifted',
-      ) as ModLifted;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModLifted',) as ModLifted;
+    
     }
     return null;
   }
@@ -711,10 +594,7 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModLookupBody] modLookupBody:
-  Future<Response> moderationLookupWithHttpInfo(
-    String idempotencyKey, {
-    ModLookupBody? modLookupBody,
-  }) async {
+  Future<Response> moderationLookupWithHttpInfo(String idempotencyKey, { ModLookupBody? modLookupBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/moderation/lookup';
 
@@ -729,6 +609,7 @@ class ModerationApi {
 
     const contentTypes = <String>['application/json'];
 
+
     return apiClient.invokeAPI(
       path,
       'POST',
@@ -747,26 +628,17 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ModLookupBody] modLookupBody:
-  Future<ModLookup?> moderationLookup(
-    String idempotencyKey, {
-    ModLookupBody? modLookupBody,
-  }) async {
-    final response = await moderationLookupWithHttpInfo(
-      idempotencyKey,
-      modLookupBody: modLookupBody,
-    );
+  Future<ModLookup?> moderationLookup(String idempotencyKey, { ModLookupBody? modLookupBody, }) async {
+    final response = await moderationLookupWithHttpInfo(idempotencyKey,  modLookupBody: modLookupBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModLookup',
-      ) as ModLookup;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModLookup',) as ModLookup;
+    
     }
     return null;
   }
@@ -786,6 +658,7 @@ class ModerationApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -807,12 +680,9 @@ class ModerationApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModSummary',
-      ) as ModSummary;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModSummary',) as ModSummary;
+    
     }
     return null;
   }
@@ -824,12 +694,10 @@ class ModerationApi {
   /// Parameters:
   ///
   /// * [String] userId (required):
-  Future<Response> moderationUserRecordWithHttpInfo(
-    String userId,
-  ) async {
+  Future<Response> moderationUserRecordWithHttpInfo(String userId,) async {
     // ignore: prefer_const_declarations
-    final path =
-        r'/v1/desk/moderation/users/{userId}'.replaceAll('{userId}', userId);
+    final path = r'/v1/desk/moderation/users/{userId}'
+      .replaceAll('{userId}', userId);
 
     // ignore: prefer_final_locals
     Object? postBody;
@@ -839,6 +707,7 @@ class ModerationApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -856,24 +725,17 @@ class ModerationApi {
   /// Parameters:
   ///
   /// * [String] userId (required):
-  Future<ModUserRecord?> moderationUserRecord(
-    String userId,
-  ) async {
-    final response = await moderationUserRecordWithHttpInfo(
-      userId,
-    );
+  Future<ModUserRecord?> moderationUserRecord(String userId,) async {
+    final response = await moderationUserRecordWithHttpInfo(userId,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'ModUserRecord',
-      ) as ModUserRecord;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ModUserRecord',) as ModUserRecord;
+    
     }
     return null;
   }
@@ -893,6 +755,7 @@ class ModerationApi {
     final formParams = <String, String>{};
 
     const contentTypes = <String>[];
+
 
     return apiClient.invokeAPI(
       path,
@@ -914,12 +777,9 @@ class ModerationApi {
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'MySanctions',
-      ) as MySanctions;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MySanctions',) as MySanctions;
+    
     }
     return null;
   }
@@ -935,13 +795,10 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ReportRoomBody] reportRoomBody:
-  Future<Response> reportRoomWithHttpInfo(
-    String roomId,
-    String idempotencyKey, {
-    ReportRoomBody? reportRoomBody,
-  }) async {
+  Future<Response> reportRoomWithHttpInfo(String roomId, String idempotencyKey, { ReportRoomBody? reportRoomBody, }) async {
     // ignore: prefer_const_declarations
-    final path = r'/v1/rooms/{roomId}/report'.replaceAll('{roomId}', roomId);
+    final path = r'/v1/rooms/{roomId}/report'
+      .replaceAll('{roomId}', roomId);
 
     // ignore: prefer_final_locals
     Object? postBody = reportRoomBody;
@@ -953,6 +810,7 @@ class ModerationApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -974,28 +832,17 @@ class ModerationApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [ReportRoomBody] reportRoomBody:
-  Future<RoomDone?> reportRoom(
-    String roomId,
-    String idempotencyKey, {
-    ReportRoomBody? reportRoomBody,
-  }) async {
-    final response = await reportRoomWithHttpInfo(
-      roomId,
-      idempotencyKey,
-      reportRoomBody: reportRoomBody,
-    );
+  Future<RoomDone?> reportRoom(String roomId, String idempotencyKey, { ReportRoomBody? reportRoomBody, }) async {
+    final response = await reportRoomWithHttpInfo(roomId, idempotencyKey,  reportRoomBody: reportRoomBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'RoomDone',
-      ) as RoomDone;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoomDone',) as RoomDone;
+    
     }
     return null;
   }

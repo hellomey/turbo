@@ -19,21 +19,20 @@ class SiteChangeAck {
   bool received;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SiteChangeAck && other.received == received;
+  bool operator ==(Object other) => identical(this, other) || other is SiteChangeAck &&
+    other.received == received;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (received.hashCode);
+    // ignore: unnecessary_parenthesis
+    (received.hashCode);
 
   @override
   String toString() => 'SiteChangeAck[received=$received]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'received'] = this.received;
+      json[r'received'] = this.received;
     return json;
   }
 
@@ -50,11 +49,9 @@ class SiteChangeAck {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SiteChangeAck[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SiteChangeAck[$key]" is missing from JSON.');
         });
-        assert(json[r'received'] != null,
-            'Required key "SiteChangeAck[received]" has a null value in JSON.');
+        assert(json[r'received'] != null, 'Required key "SiteChangeAck[received]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class SiteChangeAck {
     return null;
   }
 
-  static List<SiteChangeAck> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SiteChangeAck> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SiteChangeAck>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class SiteChangeAck {
   }
 
   // maps a json object with a list of SiteChangeAck-objects as value to a dart map
-  static Map<String, List<SiteChangeAck>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SiteChangeAck>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SiteChangeAck>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SiteChangeAck.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SiteChangeAck.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class SiteChangeAck {
     'received',
   };
 }
+

@@ -40,43 +40,40 @@ class SeatPlanCheckoutCheckout {
   String? prefillEmail;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SeatPlanCheckoutCheckout &&
-          other.orderId == orderId &&
-          other.productId == productId &&
-          other.amountPaise == amountPaise &&
-          other.currency == currency &&
-          other.keyId == keyId &&
-          other.name == name &&
-          other.description == description &&
-          other.prefillEmail == prefillEmail;
+  bool operator ==(Object other) => identical(this, other) || other is SeatPlanCheckoutCheckout &&
+    other.orderId == orderId &&
+    other.productId == productId &&
+    other.amountPaise == amountPaise &&
+    other.currency == currency &&
+    other.keyId == keyId &&
+    other.name == name &&
+    other.description == description &&
+    other.prefillEmail == prefillEmail;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (orderId.hashCode) +
-      (productId.hashCode) +
-      (amountPaise.hashCode) +
-      (currency.hashCode) +
-      (keyId.hashCode) +
-      (name.hashCode) +
-      (description.hashCode) +
-      (prefillEmail == null ? 0 : prefillEmail!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (orderId.hashCode) +
+    (productId.hashCode) +
+    (amountPaise.hashCode) +
+    (currency.hashCode) +
+    (keyId.hashCode) +
+    (name.hashCode) +
+    (description.hashCode) +
+    (prefillEmail == null ? 0 : prefillEmail!.hashCode);
 
   @override
-  String toString() =>
-      'SeatPlanCheckoutCheckout[orderId=$orderId, productId=$productId, amountPaise=$amountPaise, currency=$currency, keyId=$keyId, name=$name, description=$description, prefillEmail=$prefillEmail]';
+  String toString() => 'SeatPlanCheckoutCheckout[orderId=$orderId, productId=$productId, amountPaise=$amountPaise, currency=$currency, keyId=$keyId, name=$name, description=$description, prefillEmail=$prefillEmail]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'orderId'] = this.orderId;
-    json[r'productId'] = this.productId;
-    json[r'amountPaise'] = this.amountPaise;
-    json[r'currency'] = this.currency;
-    json[r'keyId'] = this.keyId;
-    json[r'name'] = this.name;
-    json[r'description'] = this.description;
+      json[r'orderId'] = this.orderId;
+      json[r'productId'] = this.productId;
+      json[r'amountPaise'] = this.amountPaise;
+      json[r'currency'] = this.currency;
+      json[r'keyId'] = this.keyId;
+      json[r'name'] = this.name;
+      json[r'description'] = this.description;
     if (this.prefillEmail != null) {
       json[r'prefillEmail'] = this.prefillEmail;
     } else {
@@ -98,23 +95,15 @@ class SeatPlanCheckoutCheckout {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SeatPlanCheckoutCheckout[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SeatPlanCheckoutCheckout[$key]" is missing from JSON.');
         });
-        assert(json[r'orderId'] != null,
-            'Required key "SeatPlanCheckoutCheckout[orderId]" has a null value in JSON.');
-        assert(json[r'productId'] != null,
-            'Required key "SeatPlanCheckoutCheckout[productId]" has a null value in JSON.');
-        assert(json[r'amountPaise'] != null,
-            'Required key "SeatPlanCheckoutCheckout[amountPaise]" has a null value in JSON.');
-        assert(json[r'currency'] != null,
-            'Required key "SeatPlanCheckoutCheckout[currency]" has a null value in JSON.');
-        assert(json[r'keyId'] != null,
-            'Required key "SeatPlanCheckoutCheckout[keyId]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "SeatPlanCheckoutCheckout[name]" has a null value in JSON.');
-        assert(json[r'description'] != null,
-            'Required key "SeatPlanCheckoutCheckout[description]" has a null value in JSON.');
+        assert(json[r'orderId'] != null, 'Required key "SeatPlanCheckoutCheckout[orderId]" has a null value in JSON.');
+        assert(json[r'productId'] != null, 'Required key "SeatPlanCheckoutCheckout[productId]" has a null value in JSON.');
+        assert(json[r'amountPaise'] != null, 'Required key "SeatPlanCheckoutCheckout[amountPaise]" has a null value in JSON.');
+        assert(json[r'currency'] != null, 'Required key "SeatPlanCheckoutCheckout[currency]" has a null value in JSON.');
+        assert(json[r'keyId'] != null, 'Required key "SeatPlanCheckoutCheckout[keyId]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "SeatPlanCheckoutCheckout[name]" has a null value in JSON.');
+        assert(json[r'description'] != null, 'Required key "SeatPlanCheckoutCheckout[description]" has a null value in JSON.');
         return true;
       }());
 
@@ -122,8 +111,7 @@ class SeatPlanCheckoutCheckout {
         orderId: mapValueOfType<String>(json, r'orderId')!,
         productId: mapValueOfType<String>(json, r'productId')!,
         amountPaise: mapValueOfType<int>(json, r'amountPaise')!,
-        currency:
-            SeatPlanCheckoutCheckoutCurrencyEnum.fromJson(json[r'currency'])!,
+        currency: SeatPlanCheckoutCheckoutCurrencyEnum.fromJson(json[r'currency'])!,
         keyId: mapValueOfType<String>(json, r'keyId')!,
         name: mapValueOfType<String>(json, r'name')!,
         description: mapValueOfType<String>(json, r'description')!,
@@ -133,10 +121,7 @@ class SeatPlanCheckoutCheckout {
     return null;
   }
 
-  static List<SeatPlanCheckoutCheckout> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SeatPlanCheckoutCheckout> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SeatPlanCheckoutCheckout>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -164,19 +149,13 @@ class SeatPlanCheckoutCheckout {
   }
 
   // maps a json object with a list of SeatPlanCheckoutCheckout-objects as value to a dart map
-  static Map<String, List<SeatPlanCheckoutCheckout>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SeatPlanCheckoutCheckout>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SeatPlanCheckoutCheckout>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SeatPlanCheckoutCheckout.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SeatPlanCheckoutCheckout.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -194,6 +173,7 @@ class SeatPlanCheckoutCheckout {
     'prefillEmail',
   };
 }
+
 
 class SeatPlanCheckoutCheckoutCurrencyEnum {
   /// Instantiate a new enum with the provided [value].
@@ -214,13 +194,9 @@ class SeatPlanCheckoutCheckoutCurrencyEnum {
     INR,
   ];
 
-  static SeatPlanCheckoutCheckoutCurrencyEnum? fromJson(dynamic value) =>
-      SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer().decode(value);
+  static SeatPlanCheckoutCheckoutCurrencyEnum? fromJson(dynamic value) => SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer().decode(value);
 
-  static List<SeatPlanCheckoutCheckoutCurrencyEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SeatPlanCheckoutCheckoutCurrencyEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SeatPlanCheckoutCheckoutCurrencyEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -237,8 +213,7 @@ class SeatPlanCheckoutCheckoutCurrencyEnum {
 /// Transformation class that can [encode] an instance of [SeatPlanCheckoutCheckoutCurrencyEnum] to String,
 /// and [decode] dynamic data back to [SeatPlanCheckoutCheckoutCurrencyEnum].
 class SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer {
-  factory SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer() => _instance ??=
-      const SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer._();
+  factory SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer() => _instance ??= const SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer._();
 
   const SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer._();
 
@@ -252,12 +227,10 @@ class SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  SeatPlanCheckoutCheckoutCurrencyEnum? decode(dynamic data,
-      {bool allowNull = true}) {
+  SeatPlanCheckoutCheckoutCurrencyEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'INR':
-          return SeatPlanCheckoutCheckoutCurrencyEnum.INR;
+        case r'INR': return SeatPlanCheckoutCheckoutCurrencyEnum.INR;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -270,3 +243,5 @@ class SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer {
   /// Singleton [SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer] instance.
   static SeatPlanCheckoutCheckoutCurrencyEnumTypeTransformer? _instance;
 }
+
+

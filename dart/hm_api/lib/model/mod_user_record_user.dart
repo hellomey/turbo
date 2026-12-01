@@ -25,28 +25,25 @@ class ModUserRecordUser {
   DateTime? joinedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ModUserRecordUser &&
-          other.id == id &&
-          other.displayName == displayName &&
-          other.joinedAt == joinedAt;
+  bool operator ==(Object other) => identical(this, other) || other is ModUserRecordUser &&
+    other.id == id &&
+    other.displayName == displayName &&
+    other.joinedAt == joinedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (displayName.hashCode) +
-      (joinedAt == null ? 0 : joinedAt!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (displayName.hashCode) +
+    (joinedAt == null ? 0 : joinedAt!.hashCode);
 
   @override
-  String toString() =>
-      'ModUserRecordUser[id=$id, displayName=$displayName, joinedAt=$joinedAt]';
+  String toString() => 'ModUserRecordUser[id=$id, displayName=$displayName, joinedAt=$joinedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'displayName'] = this.displayName;
+      json[r'id'] = this.id;
+      json[r'displayName'] = this.displayName;
     if (this.joinedAt != null) {
       json[r'joinedAt'] = this.joinedAt!.toUtc().toIso8601String();
     } else {
@@ -68,13 +65,10 @@ class ModUserRecordUser {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ModUserRecordUser[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ModUserRecordUser[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "ModUserRecordUser[id]" has a null value in JSON.');
-        assert(json[r'displayName'] != null,
-            'Required key "ModUserRecordUser[displayName]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "ModUserRecordUser[id]" has a null value in JSON.');
+        assert(json[r'displayName'] != null, 'Required key "ModUserRecordUser[displayName]" has a null value in JSON.');
         return true;
       }());
 
@@ -87,10 +81,7 @@ class ModUserRecordUser {
     return null;
   }
 
-  static List<ModUserRecordUser> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ModUserRecordUser> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ModUserRecordUser>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -118,19 +109,13 @@ class ModUserRecordUser {
   }
 
   // maps a json object with a list of ModUserRecordUser-objects as value to a dart map
-  static Map<String, List<ModUserRecordUser>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ModUserRecordUser>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ModUserRecordUser>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModUserRecordUser.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ModUserRecordUser.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -143,3 +128,4 @@ class ModUserRecordUser {
     'joinedAt',
   };
 }
+

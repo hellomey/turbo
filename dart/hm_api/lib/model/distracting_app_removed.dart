@@ -19,21 +19,20 @@ class DistractingAppRemoved {
   bool removed;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DistractingAppRemoved && other.removed == removed;
+  bool operator ==(Object other) => identical(this, other) || other is DistractingAppRemoved &&
+    other.removed == removed;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (removed.hashCode);
+    // ignore: unnecessary_parenthesis
+    (removed.hashCode);
 
   @override
   String toString() => 'DistractingAppRemoved[removed=$removed]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'removed'] = this.removed;
+      json[r'removed'] = this.removed;
     return json;
   }
 
@@ -50,11 +49,9 @@ class DistractingAppRemoved {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DistractingAppRemoved[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DistractingAppRemoved[$key]" is missing from JSON.');
         });
-        assert(json[r'removed'] != null,
-            'Required key "DistractingAppRemoved[removed]" has a null value in JSON.');
+        assert(json[r'removed'] != null, 'Required key "DistractingAppRemoved[removed]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class DistractingAppRemoved {
     return null;
   }
 
-  static List<DistractingAppRemoved> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DistractingAppRemoved> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DistractingAppRemoved>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class DistractingAppRemoved {
   }
 
   // maps a json object with a list of DistractingAppRemoved-objects as value to a dart map
-  static Map<String, List<DistractingAppRemoved>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DistractingAppRemoved>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DistractingAppRemoved>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DistractingAppRemoved.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DistractingAppRemoved.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class DistractingAppRemoved {
     'removed',
   };
 }
+

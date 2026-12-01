@@ -19,21 +19,20 @@ class CreateSubscriptionBody {
   String productId;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is CreateSubscriptionBody && other.productId == productId;
+  bool operator ==(Object other) => identical(this, other) || other is CreateSubscriptionBody &&
+    other.productId == productId;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (productId.hashCode);
+    // ignore: unnecessary_parenthesis
+    (productId.hashCode);
 
   @override
   String toString() => 'CreateSubscriptionBody[productId=$productId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'productId'] = this.productId;
+      json[r'productId'] = this.productId;
     return json;
   }
 
@@ -50,11 +49,9 @@ class CreateSubscriptionBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "CreateSubscriptionBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "CreateSubscriptionBody[$key]" is missing from JSON.');
         });
-        assert(json[r'productId'] != null,
-            'Required key "CreateSubscriptionBody[productId]" has a null value in JSON.');
+        assert(json[r'productId'] != null, 'Required key "CreateSubscriptionBody[productId]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class CreateSubscriptionBody {
     return null;
   }
 
-  static List<CreateSubscriptionBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<CreateSubscriptionBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <CreateSubscriptionBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class CreateSubscriptionBody {
   }
 
   // maps a json object with a list of CreateSubscriptionBody-objects as value to a dart map
-  static Map<String, List<CreateSubscriptionBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<CreateSubscriptionBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<CreateSubscriptionBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = CreateSubscriptionBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = CreateSubscriptionBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class CreateSubscriptionBody {
     'productId',
   };
 }
+

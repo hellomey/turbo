@@ -22,24 +22,23 @@ class ChatInbox {
   int totalUnread;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ChatInbox &&
-          _deepEquality.equals(other.items, items) &&
-          other.totalUnread == totalUnread;
+  bool operator ==(Object other) => identical(this, other) || other is ChatInbox &&
+    _deepEquality.equals(other.items, items) &&
+    other.totalUnread == totalUnread;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) + (totalUnread.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (totalUnread.hashCode);
 
   @override
   String toString() => 'ChatInbox[items=$items, totalUnread=$totalUnread]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
-    json[r'totalUnread'] = this.totalUnread;
+      json[r'items'] = this.items;
+      json[r'totalUnread'] = this.totalUnread;
     return json;
   }
 
@@ -56,13 +55,10 @@ class ChatInbox {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ChatInbox[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ChatInbox[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "ChatInbox[items]" has a null value in JSON.');
-        assert(json[r'totalUnread'] != null,
-            'Required key "ChatInbox[totalUnread]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "ChatInbox[items]" has a null value in JSON.');
+        assert(json[r'totalUnread'] != null, 'Required key "ChatInbox[totalUnread]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class ChatInbox {
     return null;
   }
 
-  static List<ChatInbox> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ChatInbox> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ChatInbox>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class ChatInbox {
   }
 
   // maps a json object with a list of ChatInbox-objects as value to a dart map
-  static Map<String, List<ChatInbox>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ChatInbox>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ChatInbox>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ChatInbox.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ChatInbox.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class ChatInbox {
     'totalUnread',
   };
 }
+

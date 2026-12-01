@@ -61,64 +61,61 @@ class DeskTrack {
   int sortOrder;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskTrack &&
-          other.code == code &&
-          other.name == name &&
-          other.category == category &&
-          other.audience == audience &&
-          other.conductingBody == conductingBody &&
-          other.officialUrl == officialUrl &&
-          other.notificationUrl == notificationUrl &&
-          other.status == status &&
-          other.fullPrep == fullPrep &&
-          other.patternMode == patternMode &&
-          other.patternQuestions == patternQuestions &&
-          other.patternMinutes == patternMinutes &&
-          other.negativeMarking == negativeMarking &&
-          other.verifiedAt == verifiedAt &&
-          other.sortOrder == sortOrder;
+  bool operator ==(Object other) => identical(this, other) || other is DeskTrack &&
+    other.code == code &&
+    other.name == name &&
+    other.category == category &&
+    other.audience == audience &&
+    other.conductingBody == conductingBody &&
+    other.officialUrl == officialUrl &&
+    other.notificationUrl == notificationUrl &&
+    other.status == status &&
+    other.fullPrep == fullPrep &&
+    other.patternMode == patternMode &&
+    other.patternQuestions == patternQuestions &&
+    other.patternMinutes == patternMinutes &&
+    other.negativeMarking == negativeMarking &&
+    other.verifiedAt == verifiedAt &&
+    other.sortOrder == sortOrder;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (code.hashCode) +
-      (name.hashCode) +
-      (category.hashCode) +
-      (audience.hashCode) +
-      (conductingBody.hashCode) +
-      (officialUrl.hashCode) +
-      (notificationUrl == null ? 0 : notificationUrl!.hashCode) +
-      (status.hashCode) +
-      (fullPrep.hashCode) +
-      (patternMode.hashCode) +
-      (patternQuestions == null ? 0 : patternQuestions!.hashCode) +
-      (patternMinutes == null ? 0 : patternMinutes!.hashCode) +
-      (negativeMarking.hashCode) +
-      (verifiedAt == null ? 0 : verifiedAt!.hashCode) +
-      (sortOrder.hashCode);
+    // ignore: unnecessary_parenthesis
+    (code.hashCode) +
+    (name.hashCode) +
+    (category.hashCode) +
+    (audience.hashCode) +
+    (conductingBody.hashCode) +
+    (officialUrl.hashCode) +
+    (notificationUrl == null ? 0 : notificationUrl!.hashCode) +
+    (status.hashCode) +
+    (fullPrep.hashCode) +
+    (patternMode.hashCode) +
+    (patternQuestions == null ? 0 : patternQuestions!.hashCode) +
+    (patternMinutes == null ? 0 : patternMinutes!.hashCode) +
+    (negativeMarking.hashCode) +
+    (verifiedAt == null ? 0 : verifiedAt!.hashCode) +
+    (sortOrder.hashCode);
 
   @override
-  String toString() =>
-      'DeskTrack[code=$code, name=$name, category=$category, audience=$audience, conductingBody=$conductingBody, officialUrl=$officialUrl, notificationUrl=$notificationUrl, status=$status, fullPrep=$fullPrep, patternMode=$patternMode, patternQuestions=$patternQuestions, patternMinutes=$patternMinutes, negativeMarking=$negativeMarking, verifiedAt=$verifiedAt, sortOrder=$sortOrder]';
+  String toString() => 'DeskTrack[code=$code, name=$name, category=$category, audience=$audience, conductingBody=$conductingBody, officialUrl=$officialUrl, notificationUrl=$notificationUrl, status=$status, fullPrep=$fullPrep, patternMode=$patternMode, patternQuestions=$patternQuestions, patternMinutes=$patternMinutes, negativeMarking=$negativeMarking, verifiedAt=$verifiedAt, sortOrder=$sortOrder]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'code'] = this.code;
-    json[r'name'] = this.name;
-    json[r'category'] = this.category;
-    json[r'audience'] = this.audience;
-    json[r'conductingBody'] = this.conductingBody;
-    json[r'officialUrl'] = this.officialUrl;
+      json[r'code'] = this.code;
+      json[r'name'] = this.name;
+      json[r'category'] = this.category;
+      json[r'audience'] = this.audience;
+      json[r'conductingBody'] = this.conductingBody;
+      json[r'officialUrl'] = this.officialUrl;
     if (this.notificationUrl != null) {
       json[r'notificationUrl'] = this.notificationUrl;
     } else {
       json[r'notificationUrl'] = null;
     }
-    json[r'status'] = this.status;
-    json[r'fullPrep'] = this.fullPrep;
-    json[r'patternMode'] = this.patternMode;
+      json[r'status'] = this.status;
+      json[r'fullPrep'] = this.fullPrep;
+      json[r'patternMode'] = this.patternMode;
     if (this.patternQuestions != null) {
       json[r'patternQuestions'] = this.patternQuestions;
     } else {
@@ -129,13 +126,13 @@ class DeskTrack {
     } else {
       json[r'patternMinutes'] = null;
     }
-    json[r'negativeMarking'] = this.negativeMarking;
+      json[r'negativeMarking'] = this.negativeMarking;
     if (this.verifiedAt != null) {
       json[r'verifiedAt'] = this.verifiedAt!.toUtc().toIso8601String();
     } else {
       json[r'verifiedAt'] = null;
     }
-    json[r'sortOrder'] = this.sortOrder;
+      json[r'sortOrder'] = this.sortOrder;
     return json;
   }
 
@@ -152,31 +149,19 @@ class DeskTrack {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskTrack[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskTrack[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null,
-            'Required key "DeskTrack[code]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "DeskTrack[name]" has a null value in JSON.');
-        assert(json[r'category'] != null,
-            'Required key "DeskTrack[category]" has a null value in JSON.');
-        assert(json[r'audience'] != null,
-            'Required key "DeskTrack[audience]" has a null value in JSON.');
-        assert(json[r'conductingBody'] != null,
-            'Required key "DeskTrack[conductingBody]" has a null value in JSON.');
-        assert(json[r'officialUrl'] != null,
-            'Required key "DeskTrack[officialUrl]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "DeskTrack[status]" has a null value in JSON.');
-        assert(json[r'fullPrep'] != null,
-            'Required key "DeskTrack[fullPrep]" has a null value in JSON.');
-        assert(json[r'patternMode'] != null,
-            'Required key "DeskTrack[patternMode]" has a null value in JSON.');
-        assert(json[r'negativeMarking'] != null,
-            'Required key "DeskTrack[negativeMarking]" has a null value in JSON.');
-        assert(json[r'sortOrder'] != null,
-            'Required key "DeskTrack[sortOrder]" has a null value in JSON.');
+        assert(json[r'code'] != null, 'Required key "DeskTrack[code]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "DeskTrack[name]" has a null value in JSON.');
+        assert(json[r'category'] != null, 'Required key "DeskTrack[category]" has a null value in JSON.');
+        assert(json[r'audience'] != null, 'Required key "DeskTrack[audience]" has a null value in JSON.');
+        assert(json[r'conductingBody'] != null, 'Required key "DeskTrack[conductingBody]" has a null value in JSON.');
+        assert(json[r'officialUrl'] != null, 'Required key "DeskTrack[officialUrl]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "DeskTrack[status]" has a null value in JSON.');
+        assert(json[r'fullPrep'] != null, 'Required key "DeskTrack[fullPrep]" has a null value in JSON.');
+        assert(json[r'patternMode'] != null, 'Required key "DeskTrack[patternMode]" has a null value in JSON.');
+        assert(json[r'negativeMarking'] != null, 'Required key "DeskTrack[negativeMarking]" has a null value in JSON.');
+        assert(json[r'sortOrder'] != null, 'Required key "DeskTrack[sortOrder]" has a null value in JSON.');
         return true;
       }());
 
@@ -201,10 +186,7 @@ class DeskTrack {
     return null;
   }
 
-  static List<DeskTrack> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskTrack> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskTrack>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -232,19 +214,13 @@ class DeskTrack {
   }
 
   // maps a json object with a list of DeskTrack-objects as value to a dart map
-  static Map<String, List<DeskTrack>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskTrack>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskTrack>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskTrack.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskTrack.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -269,3 +245,4 @@ class DeskTrack {
     'sortOrder',
   };
 }
+

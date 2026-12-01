@@ -26,6 +26,7 @@ class FakeExpoRepository implements ExpoRepository {
   var checklistCalls = 0;
   final submits = <(String, List<ExpoAnswer>, String)>[];
   var _keys = 0;
+  var lastScreenCaptures = 0;
 
   @override
   Future<ExpoChallenge> fetchChallenge() async => ExpoChallenge(
@@ -50,8 +51,10 @@ class FakeExpoRepository implements ExpoRepository {
     List<ExpoAnswer> answers, {
     required String idempotencyKey,
     int leftApp = 0,
+    int screenCaptures = 0,
   }) async {
     submits.add((challengeId, answers, idempotencyKey));
+    lastScreenCaptures = screenCaptures;
     if (failSubmitOnce) {
       failSubmitOnce = false;
       throw HmApiException.network();
@@ -130,6 +133,9 @@ Future<Harness> pumpExpo(WidgetTester tester, FakeExpoRepository repo) async {
   addTearDown(tester.view.reset);
   final h = Harness(extra: [expoRepositoryProvider.overrideWithValue(repo)]);
   await tester.pumpWidget(h.app(const ExpoChallengeScreen()));
+  await tester.pump();
+  expect(find.byKey(const Key('expo-rules')), findsOneWidget);
+  await tester.tap(find.byKey(const Key('expo-start')));
   await tester.pump();
   await tester.pump();
   return h;

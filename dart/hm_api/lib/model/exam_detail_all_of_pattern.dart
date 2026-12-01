@@ -28,29 +28,26 @@ class ExamDetailAllOfPattern {
   bool negativeMarking;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExamDetailAllOfPattern &&
-          other.mode == mode &&
-          other.questions == questions &&
-          other.durationMinutes == durationMinutes &&
-          other.negativeMarking == negativeMarking;
+  bool operator ==(Object other) => identical(this, other) || other is ExamDetailAllOfPattern &&
+    other.mode == mode &&
+    other.questions == questions &&
+    other.durationMinutes == durationMinutes &&
+    other.negativeMarking == negativeMarking;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (mode.hashCode) +
-      (questions == null ? 0 : questions!.hashCode) +
-      (durationMinutes == null ? 0 : durationMinutes!.hashCode) +
-      (negativeMarking.hashCode);
+    // ignore: unnecessary_parenthesis
+    (mode.hashCode) +
+    (questions == null ? 0 : questions!.hashCode) +
+    (durationMinutes == null ? 0 : durationMinutes!.hashCode) +
+    (negativeMarking.hashCode);
 
   @override
-  String toString() =>
-      'ExamDetailAllOfPattern[mode=$mode, questions=$questions, durationMinutes=$durationMinutes, negativeMarking=$negativeMarking]';
+  String toString() => 'ExamDetailAllOfPattern[mode=$mode, questions=$questions, durationMinutes=$durationMinutes, negativeMarking=$negativeMarking]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'mode'] = this.mode;
+      json[r'mode'] = this.mode;
     if (this.questions != null) {
       json[r'questions'] = this.questions;
     } else {
@@ -61,7 +58,7 @@ class ExamDetailAllOfPattern {
     } else {
       json[r'durationMinutes'] = null;
     }
-    json[r'negativeMarking'] = this.negativeMarking;
+      json[r'negativeMarking'] = this.negativeMarking;
     return json;
   }
 
@@ -78,13 +75,10 @@ class ExamDetailAllOfPattern {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ExamDetailAllOfPattern[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ExamDetailAllOfPattern[$key]" is missing from JSON.');
         });
-        assert(json[r'mode'] != null,
-            'Required key "ExamDetailAllOfPattern[mode]" has a null value in JSON.');
-        assert(json[r'negativeMarking'] != null,
-            'Required key "ExamDetailAllOfPattern[negativeMarking]" has a null value in JSON.');
+        assert(json[r'mode'] != null, 'Required key "ExamDetailAllOfPattern[mode]" has a null value in JSON.');
+        assert(json[r'negativeMarking'] != null, 'Required key "ExamDetailAllOfPattern[negativeMarking]" has a null value in JSON.');
         return true;
       }());
 
@@ -98,10 +92,7 @@ class ExamDetailAllOfPattern {
     return null;
   }
 
-  static List<ExamDetailAllOfPattern> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExamDetailAllOfPattern> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExamDetailAllOfPattern>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -129,19 +120,13 @@ class ExamDetailAllOfPattern {
   }
 
   // maps a json object with a list of ExamDetailAllOfPattern-objects as value to a dart map
-  static Map<String, List<ExamDetailAllOfPattern>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ExamDetailAllOfPattern>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ExamDetailAllOfPattern>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExamDetailAllOfPattern.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ExamDetailAllOfPattern.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -155,6 +140,7 @@ class ExamDetailAllOfPattern {
     'negativeMarking',
   };
 }
+
 
 class ExamDetailAllOfPatternModeEnum {
   /// Instantiate a new enum with the provided [value].
@@ -177,13 +163,9 @@ class ExamDetailAllOfPatternModeEnum {
     cbt,
   ];
 
-  static ExamDetailAllOfPatternModeEnum? fromJson(dynamic value) =>
-      ExamDetailAllOfPatternModeEnumTypeTransformer().decode(value);
+  static ExamDetailAllOfPatternModeEnum? fromJson(dynamic value) => ExamDetailAllOfPatternModeEnumTypeTransformer().decode(value);
 
-  static List<ExamDetailAllOfPatternModeEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExamDetailAllOfPatternModeEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExamDetailAllOfPatternModeEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -200,8 +182,7 @@ class ExamDetailAllOfPatternModeEnum {
 /// Transformation class that can [encode] an instance of [ExamDetailAllOfPatternModeEnum] to String,
 /// and [decode] dynamic data back to [ExamDetailAllOfPatternModeEnum].
 class ExamDetailAllOfPatternModeEnumTypeTransformer {
-  factory ExamDetailAllOfPatternModeEnumTypeTransformer() =>
-      _instance ??= const ExamDetailAllOfPatternModeEnumTypeTransformer._();
+  factory ExamDetailAllOfPatternModeEnumTypeTransformer() => _instance ??= const ExamDetailAllOfPatternModeEnumTypeTransformer._();
 
   const ExamDetailAllOfPatternModeEnumTypeTransformer._();
 
@@ -215,14 +196,11 @@ class ExamDetailAllOfPatternModeEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  ExamDetailAllOfPatternModeEnum? decode(dynamic data,
-      {bool allowNull = true}) {
+  ExamDetailAllOfPatternModeEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'omr':
-          return ExamDetailAllOfPatternModeEnum.omr;
-        case r'cbt':
-          return ExamDetailAllOfPatternModeEnum.cbt;
+        case r'omr': return ExamDetailAllOfPatternModeEnum.omr;
+        case r'cbt': return ExamDetailAllOfPatternModeEnum.cbt;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -235,3 +213,5 @@ class ExamDetailAllOfPatternModeEnumTypeTransformer {
   /// Singleton [ExamDetailAllOfPatternModeEnumTypeTransformer] instance.
   static ExamDetailAllOfPatternModeEnumTypeTransformer? _instance;
 }
+
+

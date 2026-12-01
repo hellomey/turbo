@@ -28,31 +28,28 @@ class DeskReplyBody {
   String? savedReplyId;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskReplyBody &&
-          other.body == body &&
-          other.note == note &&
-          other.solve == solve &&
-          other.savedReplyId == savedReplyId;
+  bool operator ==(Object other) => identical(this, other) || other is DeskReplyBody &&
+    other.body == body &&
+    other.note == note &&
+    other.solve == solve &&
+    other.savedReplyId == savedReplyId;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (body.hashCode) +
-      (note.hashCode) +
-      (solve.hashCode) +
-      (savedReplyId == null ? 0 : savedReplyId!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (body.hashCode) +
+    (note.hashCode) +
+    (solve.hashCode) +
+    (savedReplyId == null ? 0 : savedReplyId!.hashCode);
 
   @override
-  String toString() =>
-      'DeskReplyBody[body=$body, note=$note, solve=$solve, savedReplyId=$savedReplyId]';
+  String toString() => 'DeskReplyBody[body=$body, note=$note, solve=$solve, savedReplyId=$savedReplyId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'body'] = this.body;
-    json[r'note'] = this.note;
-    json[r'solve'] = this.solve;
+      json[r'body'] = this.body;
+      json[r'note'] = this.note;
+      json[r'solve'] = this.solve;
     if (this.savedReplyId != null) {
       json[r'savedReplyId'] = this.savedReplyId;
     } else {
@@ -74,11 +71,9 @@ class DeskReplyBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskReplyBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskReplyBody[$key]" is missing from JSON.');
         });
-        assert(json[r'body'] != null,
-            'Required key "DeskReplyBody[body]" has a null value in JSON.');
+        assert(json[r'body'] != null, 'Required key "DeskReplyBody[body]" has a null value in JSON.');
         return true;
       }());
 
@@ -92,10 +87,7 @@ class DeskReplyBody {
     return null;
   }
 
-  static List<DeskReplyBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskReplyBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskReplyBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -123,19 +115,13 @@ class DeskReplyBody {
   }
 
   // maps a json object with a list of DeskReplyBody-objects as value to a dart map
-  static Map<String, List<DeskReplyBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskReplyBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskReplyBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskReplyBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskReplyBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -146,3 +132,4 @@ class DeskReplyBody {
     'body',
   };
 }
+

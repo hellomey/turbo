@@ -22,24 +22,23 @@ class DeskPaperList {
   DeskPaperListCounts counts;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskPaperList &&
-          _deepEquality.equals(other.items, items) &&
-          other.counts == counts;
+  bool operator ==(Object other) => identical(this, other) || other is DeskPaperList &&
+    _deepEquality.equals(other.items, items) &&
+    other.counts == counts;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) + (counts.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (counts.hashCode);
 
   @override
   String toString() => 'DeskPaperList[items=$items, counts=$counts]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
-    json[r'counts'] = this.counts;
+      json[r'items'] = this.items;
+      json[r'counts'] = this.counts;
     return json;
   }
 
@@ -56,13 +55,10 @@ class DeskPaperList {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskPaperList[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskPaperList[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "DeskPaperList[items]" has a null value in JSON.');
-        assert(json[r'counts'] != null,
-            'Required key "DeskPaperList[counts]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "DeskPaperList[items]" has a null value in JSON.');
+        assert(json[r'counts'] != null, 'Required key "DeskPaperList[counts]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class DeskPaperList {
     return null;
   }
 
-  static List<DeskPaperList> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskPaperList> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskPaperList>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class DeskPaperList {
   }
 
   // maps a json object with a list of DeskPaperList-objects as value to a dart map
-  static Map<String, List<DeskPaperList>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskPaperList>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskPaperList>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskPaperList.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskPaperList.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class DeskPaperList {
     'counts',
   };
 }
+

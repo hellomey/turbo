@@ -49,61 +49,58 @@ class PastPaper {
   DateTime fetchedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PastPaper &&
-          other.id == id &&
-          other.examCode == examCode &&
-          other.title == title &&
-          other.year == year &&
-          other.kind == kind &&
-          other.language == language &&
-          other.sourceUrl == sourceUrl &&
-          other.fileUrl == fileUrl &&
-          other.bytes == bytes &&
-          other.status == status &&
-          other.fetchedAt == fetchedAt;
+  bool operator ==(Object other) => identical(this, other) || other is PastPaper &&
+    other.id == id &&
+    other.examCode == examCode &&
+    other.title == title &&
+    other.year == year &&
+    other.kind == kind &&
+    other.language == language &&
+    other.sourceUrl == sourceUrl &&
+    other.fileUrl == fileUrl &&
+    other.bytes == bytes &&
+    other.status == status &&
+    other.fetchedAt == fetchedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (examCode.hashCode) +
-      (title.hashCode) +
-      (year == null ? 0 : year!.hashCode) +
-      (kind.hashCode) +
-      (language == null ? 0 : language!.hashCode) +
-      (sourceUrl.hashCode) +
-      (fileUrl.hashCode) +
-      (bytes.hashCode) +
-      (status.hashCode) +
-      (fetchedAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (examCode.hashCode) +
+    (title.hashCode) +
+    (year == null ? 0 : year!.hashCode) +
+    (kind.hashCode) +
+    (language == null ? 0 : language!.hashCode) +
+    (sourceUrl.hashCode) +
+    (fileUrl.hashCode) +
+    (bytes.hashCode) +
+    (status.hashCode) +
+    (fetchedAt.hashCode);
 
   @override
-  String toString() =>
-      'PastPaper[id=$id, examCode=$examCode, title=$title, year=$year, kind=$kind, language=$language, sourceUrl=$sourceUrl, fileUrl=$fileUrl, bytes=$bytes, status=$status, fetchedAt=$fetchedAt]';
+  String toString() => 'PastPaper[id=$id, examCode=$examCode, title=$title, year=$year, kind=$kind, language=$language, sourceUrl=$sourceUrl, fileUrl=$fileUrl, bytes=$bytes, status=$status, fetchedAt=$fetchedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'examCode'] = this.examCode;
-    json[r'title'] = this.title;
+      json[r'id'] = this.id;
+      json[r'examCode'] = this.examCode;
+      json[r'title'] = this.title;
     if (this.year != null) {
       json[r'year'] = this.year;
     } else {
       json[r'year'] = null;
     }
-    json[r'kind'] = this.kind;
+      json[r'kind'] = this.kind;
     if (this.language != null) {
       json[r'language'] = this.language;
     } else {
       json[r'language'] = null;
     }
-    json[r'sourceUrl'] = this.sourceUrl;
-    json[r'fileUrl'] = this.fileUrl;
-    json[r'bytes'] = this.bytes;
-    json[r'status'] = this.status;
-    json[r'fetchedAt'] = this.fetchedAt.toUtc().toIso8601String();
+      json[r'sourceUrl'] = this.sourceUrl;
+      json[r'fileUrl'] = this.fileUrl;
+      json[r'bytes'] = this.bytes;
+      json[r'status'] = this.status;
+      json[r'fetchedAt'] = this.fetchedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -120,27 +117,17 @@ class PastPaper {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PastPaper[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PastPaper[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "PastPaper[id]" has a null value in JSON.');
-        assert(json[r'examCode'] != null,
-            'Required key "PastPaper[examCode]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "PastPaper[title]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "PastPaper[kind]" has a null value in JSON.');
-        assert(json[r'sourceUrl'] != null,
-            'Required key "PastPaper[sourceUrl]" has a null value in JSON.');
-        assert(json[r'fileUrl'] != null,
-            'Required key "PastPaper[fileUrl]" has a null value in JSON.');
-        assert(json[r'bytes'] != null,
-            'Required key "PastPaper[bytes]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "PastPaper[status]" has a null value in JSON.');
-        assert(json[r'fetchedAt'] != null,
-            'Required key "PastPaper[fetchedAt]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "PastPaper[id]" has a null value in JSON.');
+        assert(json[r'examCode'] != null, 'Required key "PastPaper[examCode]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "PastPaper[title]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "PastPaper[kind]" has a null value in JSON.');
+        assert(json[r'sourceUrl'] != null, 'Required key "PastPaper[sourceUrl]" has a null value in JSON.');
+        assert(json[r'fileUrl'] != null, 'Required key "PastPaper[fileUrl]" has a null value in JSON.');
+        assert(json[r'bytes'] != null, 'Required key "PastPaper[bytes]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "PastPaper[status]" has a null value in JSON.');
+        assert(json[r'fetchedAt'] != null, 'Required key "PastPaper[fetchedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -161,10 +148,7 @@ class PastPaper {
     return null;
   }
 
-  static List<PastPaper> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PastPaper> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PastPaper>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -192,19 +176,13 @@ class PastPaper {
   }
 
   // maps a json object with a list of PastPaper-objects as value to a dart map
-  static Map<String, List<PastPaper>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PastPaper>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PastPaper>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PastPaper.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PastPaper.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -225,3 +203,4 @@ class PastPaper {
     'fetchedAt',
   };
 }
+

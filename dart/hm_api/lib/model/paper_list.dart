@@ -19,21 +19,20 @@ class PaperList {
   List<PastPaper> items;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PaperList && _deepEquality.equals(other.items, items);
+  bool operator ==(Object other) => identical(this, other) || other is PaperList &&
+    _deepEquality.equals(other.items, items);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode);
 
   @override
   String toString() => 'PaperList[items=$items]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
+      json[r'items'] = this.items;
     return json;
   }
 
@@ -50,11 +49,9 @@ class PaperList {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PaperList[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PaperList[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "PaperList[items]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "PaperList[items]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class PaperList {
     return null;
   }
 
-  static List<PaperList> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PaperList> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PaperList>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class PaperList {
   }
 
   // maps a json object with a list of PaperList-objects as value to a dart map
-  static Map<String, List<PaperList>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PaperList>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PaperList>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PaperList.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PaperList.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class PaperList {
     'items',
   };
 }
+

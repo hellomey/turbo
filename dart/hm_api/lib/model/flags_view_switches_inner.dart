@@ -31,33 +31,30 @@ class FlagsViewSwitchesInner {
   DateTime? updatedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is FlagsViewSwitchesInner &&
-          other.key == key &&
-          other.description == description &&
-          other.on_ == on_ &&
-          other.reason == reason &&
-          other.updatedAt == updatedAt;
+  bool operator ==(Object other) => identical(this, other) || other is FlagsViewSwitchesInner &&
+    other.key == key &&
+    other.description == description &&
+    other.on_ == on_ &&
+    other.reason == reason &&
+    other.updatedAt == updatedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (key.hashCode) +
-      (description.hashCode) +
-      (on_.hashCode) +
-      (reason == null ? 0 : reason!.hashCode) +
-      (updatedAt == null ? 0 : updatedAt!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (key.hashCode) +
+    (description.hashCode) +
+    (on_.hashCode) +
+    (reason == null ? 0 : reason!.hashCode) +
+    (updatedAt == null ? 0 : updatedAt!.hashCode);
 
   @override
-  String toString() =>
-      'FlagsViewSwitchesInner[key=$key, description=$description, on_=$on_, reason=$reason, updatedAt=$updatedAt]';
+  String toString() => 'FlagsViewSwitchesInner[key=$key, description=$description, on_=$on_, reason=$reason, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'key'] = this.key;
-    json[r'description'] = this.description;
-    json[r'on'] = this.on_;
+      json[r'key'] = this.key;
+      json[r'description'] = this.description;
+      json[r'on'] = this.on_;
     if (this.reason != null) {
       json[r'reason'] = this.reason;
     } else {
@@ -84,15 +81,11 @@ class FlagsViewSwitchesInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "FlagsViewSwitchesInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "FlagsViewSwitchesInner[$key]" is missing from JSON.');
         });
-        assert(json[r'key'] != null,
-            'Required key "FlagsViewSwitchesInner[key]" has a null value in JSON.');
-        assert(json[r'description'] != null,
-            'Required key "FlagsViewSwitchesInner[description]" has a null value in JSON.');
-        assert(json[r'on'] != null,
-            'Required key "FlagsViewSwitchesInner[on]" has a null value in JSON.');
+        assert(json[r'key'] != null, 'Required key "FlagsViewSwitchesInner[key]" has a null value in JSON.');
+        assert(json[r'description'] != null, 'Required key "FlagsViewSwitchesInner[description]" has a null value in JSON.');
+        assert(json[r'on'] != null, 'Required key "FlagsViewSwitchesInner[on]" has a null value in JSON.');
         return true;
       }());
 
@@ -107,10 +100,7 @@ class FlagsViewSwitchesInner {
     return null;
   }
 
-  static List<FlagsViewSwitchesInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<FlagsViewSwitchesInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <FlagsViewSwitchesInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -138,19 +128,13 @@ class FlagsViewSwitchesInner {
   }
 
   // maps a json object with a list of FlagsViewSwitchesInner-objects as value to a dart map
-  static Map<String, List<FlagsViewSwitchesInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<FlagsViewSwitchesInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<FlagsViewSwitchesInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = FlagsViewSwitchesInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = FlagsViewSwitchesInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -165,3 +149,4 @@ class FlagsViewSwitchesInner {
     'updatedAt',
   };
 }
+

@@ -25,27 +25,26 @@ class PracticeAnswerResult {
   List<String> weakTopicIds;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PracticeAnswerResult &&
-          other.graded == graded &&
-          other.usage == usage &&
-          _deepEquality.equals(other.weakTopicIds, weakTopicIds);
+  bool operator ==(Object other) => identical(this, other) || other is PracticeAnswerResult &&
+    other.graded == graded &&
+    other.usage == usage &&
+    _deepEquality.equals(other.weakTopicIds, weakTopicIds);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (graded.hashCode) + (usage.hashCode) + (weakTopicIds.hashCode);
+    // ignore: unnecessary_parenthesis
+    (graded.hashCode) +
+    (usage.hashCode) +
+    (weakTopicIds.hashCode);
 
   @override
-  String toString() =>
-      'PracticeAnswerResult[graded=$graded, usage=$usage, weakTopicIds=$weakTopicIds]';
+  String toString() => 'PracticeAnswerResult[graded=$graded, usage=$usage, weakTopicIds=$weakTopicIds]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'graded'] = this.graded;
-    json[r'usage'] = this.usage;
-    json[r'weakTopicIds'] = this.weakTopicIds;
+      json[r'graded'] = this.graded;
+      json[r'usage'] = this.usage;
+      json[r'weakTopicIds'] = this.weakTopicIds;
     return json;
   }
 
@@ -62,15 +61,11 @@ class PracticeAnswerResult {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PracticeAnswerResult[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PracticeAnswerResult[$key]" is missing from JSON.');
         });
-        assert(json[r'graded'] != null,
-            'Required key "PracticeAnswerResult[graded]" has a null value in JSON.');
-        assert(json[r'usage'] != null,
-            'Required key "PracticeAnswerResult[usage]" has a null value in JSON.');
-        assert(json[r'weakTopicIds'] != null,
-            'Required key "PracticeAnswerResult[weakTopicIds]" has a null value in JSON.');
+        assert(json[r'graded'] != null, 'Required key "PracticeAnswerResult[graded]" has a null value in JSON.');
+        assert(json[r'usage'] != null, 'Required key "PracticeAnswerResult[usage]" has a null value in JSON.');
+        assert(json[r'weakTopicIds'] != null, 'Required key "PracticeAnswerResult[weakTopicIds]" has a null value in JSON.');
         return true;
       }());
 
@@ -78,19 +73,14 @@ class PracticeAnswerResult {
         graded: GradedAnswer.fromJson(json[r'graded'])!,
         usage: PracticeUsage.fromJson(json[r'usage'])!,
         weakTopicIds: json[r'weakTopicIds'] is Iterable
-            ? (json[r'weakTopicIds'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'weakTopicIds'] as Iterable).cast<String>().toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<PracticeAnswerResult> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PracticeAnswerResult> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PracticeAnswerResult>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -118,19 +108,13 @@ class PracticeAnswerResult {
   }
 
   // maps a json object with a list of PracticeAnswerResult-objects as value to a dart map
-  static Map<String, List<PracticeAnswerResult>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PracticeAnswerResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PracticeAnswerResult>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PracticeAnswerResult.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PracticeAnswerResult.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -143,3 +127,4 @@ class PracticeAnswerResult {
     'weakTopicIds',
   };
 }
+

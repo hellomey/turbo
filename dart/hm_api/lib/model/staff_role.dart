@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class StaffRole {
   /// Instantiate a new enum with the provided [value].
   const StaffRole._(this.value);
@@ -43,13 +44,9 @@ class StaffRole {
     ADMIN,
   ];
 
-  static StaffRole? fromJson(dynamic value) =>
-      StaffRoleTypeTransformer().decode(value);
+  static StaffRole? fromJson(dynamic value) => StaffRoleTypeTransformer().decode(value);
 
-  static List<StaffRole> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StaffRole> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StaffRole>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -66,8 +63,7 @@ class StaffRole {
 /// Transformation class that can [encode] an instance of [StaffRole] to String,
 /// and [decode] dynamic data back to [StaffRole].
 class StaffRoleTypeTransformer {
-  factory StaffRoleTypeTransformer() =>
-      _instance ??= const StaffRoleTypeTransformer._();
+  factory StaffRoleTypeTransformer() => _instance ??= const StaffRoleTypeTransformer._();
 
   const StaffRoleTypeTransformer._();
 
@@ -84,22 +80,14 @@ class StaffRoleTypeTransformer {
   StaffRole? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'CREATOR':
-          return StaffRole.CREATOR;
-        case r'REVIEWER':
-          return StaffRole.REVIEWER;
-        case r'PUBLISHER':
-          return StaffRole.PUBLISHER;
-        case r'INSTITUTION_ADMIN':
-          return StaffRole.INSTITUTION_ADMIN;
-        case r'SUPPORT_AGENT':
-          return StaffRole.SUPPORT_AGENT;
-        case r'MODERATOR':
-          return StaffRole.MODERATOR;
-        case r'OPS':
-          return StaffRole.OPS;
-        case r'ADMIN':
-          return StaffRole.ADMIN;
+        case r'CREATOR': return StaffRole.CREATOR;
+        case r'REVIEWER': return StaffRole.REVIEWER;
+        case r'PUBLISHER': return StaffRole.PUBLISHER;
+        case r'INSTITUTION_ADMIN': return StaffRole.INSTITUTION_ADMIN;
+        case r'SUPPORT_AGENT': return StaffRole.SUPPORT_AGENT;
+        case r'MODERATOR': return StaffRole.MODERATOR;
+        case r'OPS': return StaffRole.OPS;
+        case r'ADMIN': return StaffRole.ADMIN;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -112,3 +100,4 @@ class StaffRoleTypeTransformer {
   /// Singleton [StaffRoleTypeTransformer] instance.
   static StaffRoleTypeTransformer? _instance;
 }
+

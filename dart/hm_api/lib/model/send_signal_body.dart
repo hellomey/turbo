@@ -25,27 +25,26 @@ class SendSignalBody {
   String payload;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SendSignalBody &&
-          other.toUserId == toUserId &&
-          other.kind == kind &&
-          other.payload == payload;
+  bool operator ==(Object other) => identical(this, other) || other is SendSignalBody &&
+    other.toUserId == toUserId &&
+    other.kind == kind &&
+    other.payload == payload;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (toUserId.hashCode) + (kind.hashCode) + (payload.hashCode);
+    // ignore: unnecessary_parenthesis
+    (toUserId.hashCode) +
+    (kind.hashCode) +
+    (payload.hashCode);
 
   @override
-  String toString() =>
-      'SendSignalBody[toUserId=$toUserId, kind=$kind, payload=$payload]';
+  String toString() => 'SendSignalBody[toUserId=$toUserId, kind=$kind, payload=$payload]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'toUserId'] = this.toUserId;
-    json[r'kind'] = this.kind;
-    json[r'payload'] = this.payload;
+      json[r'toUserId'] = this.toUserId;
+      json[r'kind'] = this.kind;
+      json[r'payload'] = this.payload;
     return json;
   }
 
@@ -62,15 +61,11 @@ class SendSignalBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SendSignalBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SendSignalBody[$key]" is missing from JSON.');
         });
-        assert(json[r'toUserId'] != null,
-            'Required key "SendSignalBody[toUserId]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "SendSignalBody[kind]" has a null value in JSON.');
-        assert(json[r'payload'] != null,
-            'Required key "SendSignalBody[payload]" has a null value in JSON.');
+        assert(json[r'toUserId'] != null, 'Required key "SendSignalBody[toUserId]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "SendSignalBody[kind]" has a null value in JSON.');
+        assert(json[r'payload'] != null, 'Required key "SendSignalBody[payload]" has a null value in JSON.');
         return true;
       }());
 
@@ -83,10 +78,7 @@ class SendSignalBody {
     return null;
   }
 
-  static List<SendSignalBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SendSignalBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SendSignalBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,19 +106,13 @@ class SendSignalBody {
   }
 
   // maps a json object with a list of SendSignalBody-objects as value to a dart map
-  static Map<String, List<SendSignalBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SendSignalBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SendSignalBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SendSignalBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SendSignalBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -139,3 +125,4 @@ class SendSignalBody {
     'payload',
   };
 }
+

@@ -25,26 +25,26 @@ class StudioSaved {
   String status;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StudioSaved &&
-          other.id == id &&
-          other.kind == kind &&
-          other.status == status;
+  bool operator ==(Object other) => identical(this, other) || other is StudioSaved &&
+    other.id == id &&
+    other.kind == kind &&
+    other.status == status;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) + (kind.hashCode) + (status.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (kind.hashCode) +
+    (status.hashCode);
 
   @override
   String toString() => 'StudioSaved[id=$id, kind=$kind, status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'kind'] = this.kind;
-    json[r'status'] = this.status;
+      json[r'id'] = this.id;
+      json[r'kind'] = this.kind;
+      json[r'status'] = this.status;
     return json;
   }
 
@@ -61,15 +61,11 @@ class StudioSaved {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "StudioSaved[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "StudioSaved[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "StudioSaved[id]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "StudioSaved[kind]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "StudioSaved[status]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "StudioSaved[id]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "StudioSaved[kind]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "StudioSaved[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -82,10 +78,7 @@ class StudioSaved {
     return null;
   }
 
-  static List<StudioSaved> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StudioSaved> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StudioSaved>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -113,19 +106,13 @@ class StudioSaved {
   }
 
   // maps a json object with a list of StudioSaved-objects as value to a dart map
-  static Map<String, List<StudioSaved>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<StudioSaved>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<StudioSaved>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StudioSaved.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = StudioSaved.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -138,3 +125,4 @@ class StudioSaved {
     'status',
   };
 }
+

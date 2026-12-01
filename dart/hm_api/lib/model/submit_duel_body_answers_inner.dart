@@ -27,27 +27,26 @@ class SubmitDuelBodyAnswersInner {
   int confidence;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SubmitDuelBodyAnswersInner &&
-          other.questionId == questionId &&
-          other.optionId == optionId &&
-          other.confidence == confidence;
+  bool operator ==(Object other) => identical(this, other) || other is SubmitDuelBodyAnswersInner &&
+    other.questionId == questionId &&
+    other.optionId == optionId &&
+    other.confidence == confidence;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (questionId.hashCode) + (optionId.hashCode) + (confidence.hashCode);
+    // ignore: unnecessary_parenthesis
+    (questionId.hashCode) +
+    (optionId.hashCode) +
+    (confidence.hashCode);
 
   @override
-  String toString() =>
-      'SubmitDuelBodyAnswersInner[questionId=$questionId, optionId=$optionId, confidence=$confidence]';
+  String toString() => 'SubmitDuelBodyAnswersInner[questionId=$questionId, optionId=$optionId, confidence=$confidence]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'questionId'] = this.questionId;
-    json[r'optionId'] = this.optionId;
-    json[r'confidence'] = this.confidence;
+      json[r'questionId'] = this.questionId;
+      json[r'optionId'] = this.optionId;
+      json[r'confidence'] = this.confidence;
     return json;
   }
 
@@ -64,15 +63,11 @@ class SubmitDuelBodyAnswersInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SubmitDuelBodyAnswersInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SubmitDuelBodyAnswersInner[$key]" is missing from JSON.');
         });
-        assert(json[r'questionId'] != null,
-            'Required key "SubmitDuelBodyAnswersInner[questionId]" has a null value in JSON.');
-        assert(json[r'optionId'] != null,
-            'Required key "SubmitDuelBodyAnswersInner[optionId]" has a null value in JSON.');
-        assert(json[r'confidence'] != null,
-            'Required key "SubmitDuelBodyAnswersInner[confidence]" has a null value in JSON.');
+        assert(json[r'questionId'] != null, 'Required key "SubmitDuelBodyAnswersInner[questionId]" has a null value in JSON.');
+        assert(json[r'optionId'] != null, 'Required key "SubmitDuelBodyAnswersInner[optionId]" has a null value in JSON.');
+        assert(json[r'confidence'] != null, 'Required key "SubmitDuelBodyAnswersInner[confidence]" has a null value in JSON.');
         return true;
       }());
 
@@ -85,10 +80,7 @@ class SubmitDuelBodyAnswersInner {
     return null;
   }
 
-  static List<SubmitDuelBodyAnswersInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SubmitDuelBodyAnswersInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SubmitDuelBodyAnswersInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -116,19 +108,13 @@ class SubmitDuelBodyAnswersInner {
   }
 
   // maps a json object with a list of SubmitDuelBodyAnswersInner-objects as value to a dart map
-  static Map<String, List<SubmitDuelBodyAnswersInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SubmitDuelBodyAnswersInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SubmitDuelBodyAnswersInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SubmitDuelBodyAnswersInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SubmitDuelBodyAnswersInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -141,3 +127,4 @@ class SubmitDuelBodyAnswersInner {
     'confidence',
   };
 }
+

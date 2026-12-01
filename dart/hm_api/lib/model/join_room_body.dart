@@ -34,17 +34,15 @@ class JoinRoomBody {
   String? inviteCode;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is JoinRoomBody &&
-          other.roomId == roomId &&
-          other.inviteCode == inviteCode;
+  bool operator ==(Object other) => identical(this, other) || other is JoinRoomBody &&
+    other.roomId == roomId &&
+    other.inviteCode == inviteCode;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (roomId == null ? 0 : roomId!.hashCode) +
-      (inviteCode == null ? 0 : inviteCode!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (roomId == null ? 0 : roomId!.hashCode) +
+    (inviteCode == null ? 0 : inviteCode!.hashCode);
 
   @override
   String toString() => 'JoinRoomBody[roomId=$roomId, inviteCode=$inviteCode]';
@@ -77,8 +75,7 @@ class JoinRoomBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "JoinRoomBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "JoinRoomBody[$key]" is missing from JSON.');
         });
         return true;
       }());
@@ -91,10 +88,7 @@ class JoinRoomBody {
     return null;
   }
 
-  static List<JoinRoomBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<JoinRoomBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <JoinRoomBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -122,24 +116,20 @@ class JoinRoomBody {
   }
 
   // maps a json object with a list of JoinRoomBody-objects as value to a dart map
-  static Map<String, List<JoinRoomBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<JoinRoomBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<JoinRoomBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = JoinRoomBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = JoinRoomBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
   }
 
   /// The list of required keys that must be present in a JSON.
-  static const requiredKeys = <String>{};
+  static const requiredKeys = <String>{
+  };
 }
+

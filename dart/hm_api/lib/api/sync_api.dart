@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class SyncApi {
   SyncApi([ApiClient? apiClient]) : apiClient = apiClient ?? defaultApiClient;
 
@@ -24,10 +25,7 @@ class SyncApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SyncBatchBody] syncBatchBody:
-  Future<Response> syncStudyActionsWithHttpInfo(
-    String idempotencyKey, {
-    SyncBatchBody? syncBatchBody,
-  }) async {
+  Future<Response> syncStudyActionsWithHttpInfo(String idempotencyKey, { SyncBatchBody? syncBatchBody, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/sync/study-actions';
 
@@ -41,6 +39,7 @@ class SyncApi {
     headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
 
     const contentTypes = <String>['application/json'];
+
 
     return apiClient.invokeAPI(
       path,
@@ -60,26 +59,17 @@ class SyncApi {
   /// * [String] idempotencyKey (required):
   ///
   /// * [SyncBatchBody] syncBatchBody:
-  Future<SyncBatchResult?> syncStudyActions(
-    String idempotencyKey, {
-    SyncBatchBody? syncBatchBody,
-  }) async {
-    final response = await syncStudyActionsWithHttpInfo(
-      idempotencyKey,
-      syncBatchBody: syncBatchBody,
-    );
+  Future<SyncBatchResult?> syncStudyActions(String idempotencyKey, { SyncBatchBody? syncBatchBody, }) async {
+    final response = await syncStudyActionsWithHttpInfo(idempotencyKey,  syncBatchBody: syncBatchBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
     // When a remote server returns no body with a status of 204, we shall not decode it.
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
-    if (response.body.isNotEmpty &&
-        response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(
-        await _decodeBodyBytes(response),
-        'SyncBatchResult',
-      ) as SyncBatchResult;
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SyncBatchResult',) as SyncBatchResult;
+    
     }
     return null;
   }

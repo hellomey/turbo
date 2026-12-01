@@ -27,33 +27,30 @@ class SubmitExpoChallengeBodyAnswersInner {
   int ms;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SubmitExpoChallengeBodyAnswersInner &&
-          other.questionId == questionId &&
-          other.optionId == optionId &&
-          other.ms == ms;
+  bool operator ==(Object other) => identical(this, other) || other is SubmitExpoChallengeBodyAnswersInner &&
+    other.questionId == questionId &&
+    other.optionId == optionId &&
+    other.ms == ms;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (questionId.hashCode) +
-      (optionId == null ? 0 : optionId!.hashCode) +
-      (ms.hashCode);
+    // ignore: unnecessary_parenthesis
+    (questionId.hashCode) +
+    (optionId == null ? 0 : optionId!.hashCode) +
+    (ms.hashCode);
 
   @override
-  String toString() =>
-      'SubmitExpoChallengeBodyAnswersInner[questionId=$questionId, optionId=$optionId, ms=$ms]';
+  String toString() => 'SubmitExpoChallengeBodyAnswersInner[questionId=$questionId, optionId=$optionId, ms=$ms]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'questionId'] = this.questionId;
+      json[r'questionId'] = this.questionId;
     if (this.optionId != null) {
       json[r'optionId'] = this.optionId;
     } else {
       json[r'optionId'] = null;
     }
-    json[r'ms'] = this.ms;
+      json[r'ms'] = this.ms;
     return json;
   }
 
@@ -70,13 +67,10 @@ class SubmitExpoChallengeBodyAnswersInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SubmitExpoChallengeBodyAnswersInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SubmitExpoChallengeBodyAnswersInner[$key]" is missing from JSON.');
         });
-        assert(json[r'questionId'] != null,
-            'Required key "SubmitExpoChallengeBodyAnswersInner[questionId]" has a null value in JSON.');
-        assert(json[r'ms'] != null,
-            'Required key "SubmitExpoChallengeBodyAnswersInner[ms]" has a null value in JSON.');
+        assert(json[r'questionId'] != null, 'Required key "SubmitExpoChallengeBodyAnswersInner[questionId]" has a null value in JSON.');
+        assert(json[r'ms'] != null, 'Required key "SubmitExpoChallengeBodyAnswersInner[ms]" has a null value in JSON.');
         return true;
       }());
 
@@ -89,10 +83,7 @@ class SubmitExpoChallengeBodyAnswersInner {
     return null;
   }
 
-  static List<SubmitExpoChallengeBodyAnswersInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SubmitExpoChallengeBodyAnswersInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SubmitExpoChallengeBodyAnswersInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,8 +96,7 @@ class SubmitExpoChallengeBodyAnswersInner {
     return result.toList(growable: growable);
   }
 
-  static Map<String, SubmitExpoChallengeBodyAnswersInner> mapFromJson(
-      dynamic json) {
+  static Map<String, SubmitExpoChallengeBodyAnswersInner> mapFromJson(dynamic json) {
     final map = <String, SubmitExpoChallengeBodyAnswersInner>{};
     if (json is Map && json.isNotEmpty) {
       json = json.cast<String, dynamic>(); // ignore: parameter_assignments
@@ -121,19 +111,13 @@ class SubmitExpoChallengeBodyAnswersInner {
   }
 
   // maps a json object with a list of SubmitExpoChallengeBodyAnswersInner-objects as value to a dart map
-  static Map<String, List<SubmitExpoChallengeBodyAnswersInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SubmitExpoChallengeBodyAnswersInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SubmitExpoChallengeBodyAnswersInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SubmitExpoChallengeBodyAnswersInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SubmitExpoChallengeBodyAnswersInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -146,3 +130,4 @@ class SubmitExpoChallengeBodyAnswersInner {
     'ms',
   };
 }
+

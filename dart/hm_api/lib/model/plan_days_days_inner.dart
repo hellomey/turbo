@@ -25,27 +25,26 @@ class PlanDaysDaysInner {
   List<PlanItem> items;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PlanDaysDaysInner &&
-          other.day == day &&
-          other.minutes == minutes &&
-          _deepEquality.equals(other.items, items);
+  bool operator ==(Object other) => identical(this, other) || other is PlanDaysDaysInner &&
+    other.day == day &&
+    other.minutes == minutes &&
+    _deepEquality.equals(other.items, items);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (day.hashCode) + (minutes.hashCode) + (items.hashCode);
+    // ignore: unnecessary_parenthesis
+    (day.hashCode) +
+    (minutes.hashCode) +
+    (items.hashCode);
 
   @override
-  String toString() =>
-      'PlanDaysDaysInner[day=$day, minutes=$minutes, items=$items]';
+  String toString() => 'PlanDaysDaysInner[day=$day, minutes=$minutes, items=$items]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'day'] = _dateFormatter.format(this.day.toUtc());
-    json[r'minutes'] = this.minutes;
-    json[r'items'] = this.items;
+      json[r'day'] = _dateFormatter.format(this.day.toUtc());
+      json[r'minutes'] = this.minutes;
+      json[r'items'] = this.items;
     return json;
   }
 
@@ -62,15 +61,11 @@ class PlanDaysDaysInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PlanDaysDaysInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PlanDaysDaysInner[$key]" is missing from JSON.');
         });
-        assert(json[r'day'] != null,
-            'Required key "PlanDaysDaysInner[day]" has a null value in JSON.');
-        assert(json[r'minutes'] != null,
-            'Required key "PlanDaysDaysInner[minutes]" has a null value in JSON.');
-        assert(json[r'items'] != null,
-            'Required key "PlanDaysDaysInner[items]" has a null value in JSON.');
+        assert(json[r'day'] != null, 'Required key "PlanDaysDaysInner[day]" has a null value in JSON.');
+        assert(json[r'minutes'] != null, 'Required key "PlanDaysDaysInner[minutes]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "PlanDaysDaysInner[items]" has a null value in JSON.');
         return true;
       }());
 
@@ -83,10 +78,7 @@ class PlanDaysDaysInner {
     return null;
   }
 
-  static List<PlanDaysDaysInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PlanDaysDaysInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PlanDaysDaysInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,19 +106,13 @@ class PlanDaysDaysInner {
   }
 
   // maps a json object with a list of PlanDaysDaysInner-objects as value to a dart map
-  static Map<String, List<PlanDaysDaysInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PlanDaysDaysInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PlanDaysDaysInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PlanDaysDaysInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PlanDaysDaysInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -139,3 +125,4 @@ class PlanDaysDaysInner {
     'items',
   };
 }
+

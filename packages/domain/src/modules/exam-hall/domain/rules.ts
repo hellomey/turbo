@@ -1,13 +1,46 @@
 import { DomainError } from "../../../shared/errors.js";
 import { istDayKey } from "../../../shared/clock.js";
 import { EXAM_HALL_CONFIG } from "./config.js";
-import type { MockRecord, PaperView } from "./types.js";
+import type { MockRecord, MockSectionRef, PaperView, SchemeView } from "./types.js";
 
 const MINUTE = 60_000;
 
 /** "YYYY-MM" in Asia/Kolkata: the free allowance month (§11, Q12). */
 export function istMonthKey(at: Date): string {
   return istDayKey(at).slice(0, 7);
+}
+
+/** Monday of the IST week containing `at`, as "YYYY-MM-DD": the free allowance week (release 2.1). */
+export function istWeekStart(at: Date): string {
+  const day = new Date(`${istDayKey(at)}T00:00:00.000Z`);
+  const sinceMonday = (day.getUTCDay() + 6) % 7;
+  return new Date(day.getTime() - sinceMonday * 24 * 60 * MINUTE).toISOString().slice(0, 10);
+}
+
+/** Next Monday 00:00 IST as an instant: when the weekly free allowance starts again. */
+export function istWeekResetsAt(at: Date): Date {
+  return new Date(new Date(`${istWeekStart(at)}T00:00:00.000+05:30`).getTime() + 7 * 24 * 60 * MINUTE);
+}
+
+/**
+ * Minutes on the clock for a mock, from the real exam pattern (release 2.1). The whole paper gets the paper's duration.
+ * A shorter mock gets the same time per question: each included section that has its own time limit gives its share of
+ * those minutes, and the rest share the paper's duration. Rounded up, never under 1 minute.
+ */
+export function durationForMock(scheme: Pick<SchemeView, "durationMinutes" | "totalQuestions" | "sections">, sections: readonly MockSectionRef[]): number {
+  const asked = sections.reduce((n, s) => n + s.questionIds.length, 0);
+  if (asked >= scheme.totalQuestions) return scheme.durationMinutes;
+  const byCode = new Map(scheme.sections.map((s) => [s.code, s]));
+  let minutes = 0;
+  for (const ref of sections) {
+    const sec = byCode.get(ref.sectionCode);
+    const n = ref.questionIds.length;
+    minutes +=
+      sec?.minutes && sec.questionCount > 0
+        ? (sec.minutes * n) / sec.questionCount
+        : (scheme.durationMinutes * n) / Math.max(1, scheme.totalQuestions);
+  }
+  return Math.max(1, Math.ceil(minutes - 1e-9));
 }
 
 /** R4: the answer mode comes from the PAPER, never the exam name. Descriptive papers are refused in Phase 2. */

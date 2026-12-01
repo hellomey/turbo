@@ -46,54 +46,51 @@ class BatchProgress {
   List<BatchProgressRow> rows;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is BatchProgress &&
-          other.batchId == batchId &&
-          other.batchName == batchName &&
-          other.weekFrom == weekFrom &&
-          other.weekTo == weekTo &&
-          other.learners == learners &&
-          other.activeLearners == activeLearners &&
-          other.studyHoursWeek == studyHoursWeek &&
-          other.lampsLit == lampsLit &&
-          other.mockAveragePercent == mockAveragePercent &&
-          _deepEquality.equals(other.rows, rows);
+  bool operator ==(Object other) => identical(this, other) || other is BatchProgress &&
+    other.batchId == batchId &&
+    other.batchName == batchName &&
+    other.weekFrom == weekFrom &&
+    other.weekTo == weekTo &&
+    other.learners == learners &&
+    other.activeLearners == activeLearners &&
+    other.studyHoursWeek == studyHoursWeek &&
+    other.lampsLit == lampsLit &&
+    other.mockAveragePercent == mockAveragePercent &&
+    _deepEquality.equals(other.rows, rows);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (batchId.hashCode) +
-      (batchName.hashCode) +
-      (weekFrom.hashCode) +
-      (weekTo.hashCode) +
-      (learners.hashCode) +
-      (activeLearners.hashCode) +
-      (studyHoursWeek.hashCode) +
-      (lampsLit.hashCode) +
-      (mockAveragePercent == null ? 0 : mockAveragePercent!.hashCode) +
-      (rows.hashCode);
+    // ignore: unnecessary_parenthesis
+    (batchId.hashCode) +
+    (batchName.hashCode) +
+    (weekFrom.hashCode) +
+    (weekTo.hashCode) +
+    (learners.hashCode) +
+    (activeLearners.hashCode) +
+    (studyHoursWeek.hashCode) +
+    (lampsLit.hashCode) +
+    (mockAveragePercent == null ? 0 : mockAveragePercent!.hashCode) +
+    (rows.hashCode);
 
   @override
-  String toString() =>
-      'BatchProgress[batchId=$batchId, batchName=$batchName, weekFrom=$weekFrom, weekTo=$weekTo, learners=$learners, activeLearners=$activeLearners, studyHoursWeek=$studyHoursWeek, lampsLit=$lampsLit, mockAveragePercent=$mockAveragePercent, rows=$rows]';
+  String toString() => 'BatchProgress[batchId=$batchId, batchName=$batchName, weekFrom=$weekFrom, weekTo=$weekTo, learners=$learners, activeLearners=$activeLearners, studyHoursWeek=$studyHoursWeek, lampsLit=$lampsLit, mockAveragePercent=$mockAveragePercent, rows=$rows]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'batchId'] = this.batchId;
-    json[r'batchName'] = this.batchName;
-    json[r'weekFrom'] = this.weekFrom.toUtc().toIso8601String();
-    json[r'weekTo'] = this.weekTo.toUtc().toIso8601String();
-    json[r'learners'] = this.learners;
-    json[r'activeLearners'] = this.activeLearners;
-    json[r'studyHoursWeek'] = this.studyHoursWeek;
-    json[r'lampsLit'] = this.lampsLit;
+      json[r'batchId'] = this.batchId;
+      json[r'batchName'] = this.batchName;
+      json[r'weekFrom'] = this.weekFrom.toUtc().toIso8601String();
+      json[r'weekTo'] = this.weekTo.toUtc().toIso8601String();
+      json[r'learners'] = this.learners;
+      json[r'activeLearners'] = this.activeLearners;
+      json[r'studyHoursWeek'] = this.studyHoursWeek;
+      json[r'lampsLit'] = this.lampsLit;
     if (this.mockAveragePercent != null) {
       json[r'mockAveragePercent'] = this.mockAveragePercent;
     } else {
       json[r'mockAveragePercent'] = null;
     }
-    json[r'rows'] = this.rows;
+      json[r'rows'] = this.rows;
     return json;
   }
 
@@ -110,27 +107,17 @@ class BatchProgress {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "BatchProgress[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "BatchProgress[$key]" is missing from JSON.');
         });
-        assert(json[r'batchId'] != null,
-            'Required key "BatchProgress[batchId]" has a null value in JSON.');
-        assert(json[r'batchName'] != null,
-            'Required key "BatchProgress[batchName]" has a null value in JSON.');
-        assert(json[r'weekFrom'] != null,
-            'Required key "BatchProgress[weekFrom]" has a null value in JSON.');
-        assert(json[r'weekTo'] != null,
-            'Required key "BatchProgress[weekTo]" has a null value in JSON.');
-        assert(json[r'learners'] != null,
-            'Required key "BatchProgress[learners]" has a null value in JSON.');
-        assert(json[r'activeLearners'] != null,
-            'Required key "BatchProgress[activeLearners]" has a null value in JSON.');
-        assert(json[r'studyHoursWeek'] != null,
-            'Required key "BatchProgress[studyHoursWeek]" has a null value in JSON.');
-        assert(json[r'lampsLit'] != null,
-            'Required key "BatchProgress[lampsLit]" has a null value in JSON.');
-        assert(json[r'rows'] != null,
-            'Required key "BatchProgress[rows]" has a null value in JSON.');
+        assert(json[r'batchId'] != null, 'Required key "BatchProgress[batchId]" has a null value in JSON.');
+        assert(json[r'batchName'] != null, 'Required key "BatchProgress[batchName]" has a null value in JSON.');
+        assert(json[r'weekFrom'] != null, 'Required key "BatchProgress[weekFrom]" has a null value in JSON.');
+        assert(json[r'weekTo'] != null, 'Required key "BatchProgress[weekTo]" has a null value in JSON.');
+        assert(json[r'learners'] != null, 'Required key "BatchProgress[learners]" has a null value in JSON.');
+        assert(json[r'activeLearners'] != null, 'Required key "BatchProgress[activeLearners]" has a null value in JSON.');
+        assert(json[r'studyHoursWeek'] != null, 'Required key "BatchProgress[studyHoursWeek]" has a null value in JSON.');
+        assert(json[r'lampsLit'] != null, 'Required key "BatchProgress[lampsLit]" has a null value in JSON.');
+        assert(json[r'rows'] != null, 'Required key "BatchProgress[rows]" has a null value in JSON.');
         return true;
       }());
 
@@ -152,10 +139,7 @@ class BatchProgress {
     return null;
   }
 
-  static List<BatchProgress> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<BatchProgress> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <BatchProgress>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -183,19 +167,13 @@ class BatchProgress {
   }
 
   // maps a json object with a list of BatchProgress-objects as value to a dart map
-  static Map<String, List<BatchProgress>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<BatchProgress>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<BatchProgress>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = BatchProgress.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = BatchProgress.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -215,3 +193,4 @@ class BatchProgress {
     'rows',
   };
 }
+

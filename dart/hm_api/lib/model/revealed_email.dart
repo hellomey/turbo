@@ -19,13 +19,13 @@ class RevealedEmail {
   String? email;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other is RevealedEmail && other.email == email;
+  bool operator ==(Object other) => identical(this, other) || other is RevealedEmail &&
+    other.email == email;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (email == null ? 0 : email!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (email == null ? 0 : email!.hashCode);
 
   @override
   String toString() => 'RevealedEmail[email=$email]';
@@ -53,8 +53,7 @@ class RevealedEmail {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "RevealedEmail[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "RevealedEmail[$key]" is missing from JSON.');
         });
         return true;
       }());
@@ -66,10 +65,7 @@ class RevealedEmail {
     return null;
   }
 
-  static List<RevealedEmail> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RevealedEmail> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RevealedEmail>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -97,19 +93,13 @@ class RevealedEmail {
   }
 
   // maps a json object with a list of RevealedEmail-objects as value to a dart map
-  static Map<String, List<RevealedEmail>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<RevealedEmail>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<RevealedEmail>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RevealedEmail.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = RevealedEmail.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -120,3 +110,4 @@ class RevealedEmail {
     'email',
   };
 }
+

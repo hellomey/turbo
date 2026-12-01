@@ -22,24 +22,23 @@ class MockList {
   MockAllowance allowance;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MockList &&
-          _deepEquality.equals(other.items, items) &&
-          other.allowance == allowance;
+  bool operator ==(Object other) => identical(this, other) || other is MockList &&
+    _deepEquality.equals(other.items, items) &&
+    other.allowance == allowance;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (items.hashCode) + (allowance.hashCode);
+    // ignore: unnecessary_parenthesis
+    (items.hashCode) +
+    (allowance.hashCode);
 
   @override
   String toString() => 'MockList[items=$items, allowance=$allowance]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'items'] = this.items;
-    json[r'allowance'] = this.allowance;
+      json[r'items'] = this.items;
+      json[r'allowance'] = this.allowance;
     return json;
   }
 
@@ -56,13 +55,10 @@ class MockList {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "MockList[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "MockList[$key]" is missing from JSON.');
         });
-        assert(json[r'items'] != null,
-            'Required key "MockList[items]" has a null value in JSON.');
-        assert(json[r'allowance'] != null,
-            'Required key "MockList[allowance]" has a null value in JSON.');
+        assert(json[r'items'] != null, 'Required key "MockList[items]" has a null value in JSON.');
+        assert(json[r'allowance'] != null, 'Required key "MockList[allowance]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class MockList {
     return null;
   }
 
-  static List<MockList> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MockList> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MockList>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class MockList {
   }
 
   // maps a json object with a list of MockList-objects as value to a dart map
-  static Map<String, List<MockList>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<MockList>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<MockList>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MockList.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = MockList.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class MockList {
     'allowance',
   };
 }
+

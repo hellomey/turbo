@@ -22,24 +22,23 @@ class BatchProgressExport {
   String csv;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is BatchProgressExport &&
-          other.filename == filename &&
-          other.csv == csv;
+  bool operator ==(Object other) => identical(this, other) || other is BatchProgressExport &&
+    other.filename == filename &&
+    other.csv == csv;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (filename.hashCode) + (csv.hashCode);
+    // ignore: unnecessary_parenthesis
+    (filename.hashCode) +
+    (csv.hashCode);
 
   @override
   String toString() => 'BatchProgressExport[filename=$filename, csv=$csv]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'filename'] = this.filename;
-    json[r'csv'] = this.csv;
+      json[r'filename'] = this.filename;
+      json[r'csv'] = this.csv;
     return json;
   }
 
@@ -56,13 +55,10 @@ class BatchProgressExport {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "BatchProgressExport[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "BatchProgressExport[$key]" is missing from JSON.');
         });
-        assert(json[r'filename'] != null,
-            'Required key "BatchProgressExport[filename]" has a null value in JSON.');
-        assert(json[r'csv'] != null,
-            'Required key "BatchProgressExport[csv]" has a null value in JSON.');
+        assert(json[r'filename'] != null, 'Required key "BatchProgressExport[filename]" has a null value in JSON.');
+        assert(json[r'csv'] != null, 'Required key "BatchProgressExport[csv]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class BatchProgressExport {
     return null;
   }
 
-  static List<BatchProgressExport> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<BatchProgressExport> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <BatchProgressExport>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class BatchProgressExport {
   }
 
   // maps a json object with a list of BatchProgressExport-objects as value to a dart map
-  static Map<String, List<BatchProgressExport>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<BatchProgressExport>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<BatchProgressExport>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = BatchProgressExport.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = BatchProgressExport.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class BatchProgressExport {
     'csv',
   };
 }
+

@@ -19,20 +19,20 @@ class ModLifted {
   bool lifted;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other is ModLifted && other.lifted == lifted;
+  bool operator ==(Object other) => identical(this, other) || other is ModLifted &&
+    other.lifted == lifted;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (lifted.hashCode);
+    // ignore: unnecessary_parenthesis
+    (lifted.hashCode);
 
   @override
   String toString() => 'ModLifted[lifted=$lifted]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'lifted'] = this.lifted;
+      json[r'lifted'] = this.lifted;
     return json;
   }
 
@@ -49,11 +49,9 @@ class ModLifted {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ModLifted[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ModLifted[$key]" is missing from JSON.');
         });
-        assert(json[r'lifted'] != null,
-            'Required key "ModLifted[lifted]" has a null value in JSON.');
+        assert(json[r'lifted'] != null, 'Required key "ModLifted[lifted]" has a null value in JSON.');
         return true;
       }());
 
@@ -64,10 +62,7 @@ class ModLifted {
     return null;
   }
 
-  static List<ModLifted> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ModLifted> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ModLifted>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -95,19 +90,13 @@ class ModLifted {
   }
 
   // maps a json object with a list of ModLifted-objects as value to a dart map
-  static Map<String, List<ModLifted>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ModLifted>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ModLifted>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ModLifted.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ModLifted.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -118,3 +107,4 @@ class ModLifted {
     'lifted',
   };
 }
+

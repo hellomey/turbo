@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class ReactionType {
   /// Instantiate a new enum with the provided [value].
   const ReactionType._(this.value);
@@ -39,13 +40,9 @@ class ReactionType {
     sad,
   ];
 
-  static ReactionType? fromJson(dynamic value) =>
-      ReactionTypeTypeTransformer().decode(value);
+  static ReactionType? fromJson(dynamic value) => ReactionTypeTypeTransformer().decode(value);
 
-  static List<ReactionType> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ReactionType> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ReactionType>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -62,8 +59,7 @@ class ReactionType {
 /// Transformation class that can [encode] an instance of [ReactionType] to String,
 /// and [decode] dynamic data back to [ReactionType].
 class ReactionTypeTypeTransformer {
-  factory ReactionTypeTypeTransformer() =>
-      _instance ??= const ReactionTypeTypeTransformer._();
+  factory ReactionTypeTypeTransformer() => _instance ??= const ReactionTypeTypeTransformer._();
 
   const ReactionTypeTypeTransformer._();
 
@@ -80,18 +76,12 @@ class ReactionTypeTypeTransformer {
   ReactionType? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'like':
-          return ReactionType.like;
-        case r'support':
-          return ReactionType.support;
-        case r'love':
-          return ReactionType.love;
-        case r'insightful':
-          return ReactionType.insightful;
-        case r'funny':
-          return ReactionType.funny;
-        case r'sad':
-          return ReactionType.sad;
+        case r'like': return ReactionType.like;
+        case r'support': return ReactionType.support;
+        case r'love': return ReactionType.love;
+        case r'insightful': return ReactionType.insightful;
+        case r'funny': return ReactionType.funny;
+        case r'sad': return ReactionType.sad;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -104,3 +94,4 @@ class ReactionTypeTypeTransformer {
   /// Singleton [ReactionTypeTypeTransformer] instance.
   static ReactionTypeTypeTransformer? _instance;
 }
+

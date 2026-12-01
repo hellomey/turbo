@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class AlertKind {
   /// Instantiate a new enum with the provided [value].
   const AlertKind._(this.value);
@@ -39,13 +40,9 @@ class AlertKind {
     other,
   ];
 
-  static AlertKind? fromJson(dynamic value) =>
-      AlertKindTypeTransformer().decode(value);
+  static AlertKind? fromJson(dynamic value) => AlertKindTypeTransformer().decode(value);
 
-  static List<AlertKind> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<AlertKind> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <AlertKind>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -62,8 +59,7 @@ class AlertKind {
 /// Transformation class that can [encode] an instance of [AlertKind] to String,
 /// and [decode] dynamic data back to [AlertKind].
 class AlertKindTypeTransformer {
-  factory AlertKindTypeTransformer() =>
-      _instance ??= const AlertKindTypeTransformer._();
+  factory AlertKindTypeTransformer() => _instance ??= const AlertKindTypeTransformer._();
 
   const AlertKindTypeTransformer._();
 
@@ -80,18 +76,12 @@ class AlertKindTypeTransformer {
   AlertKind? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'notification':
-          return AlertKind.notification;
-        case r'date_change':
-          return AlertKind.dateChange;
-        case r'admit_card':
-          return AlertKind.admitCard;
-        case r'result':
-          return AlertKind.result;
-        case r'answer_key':
-          return AlertKind.answerKey;
-        case r'other':
-          return AlertKind.other;
+        case r'notification': return AlertKind.notification;
+        case r'date_change': return AlertKind.dateChange;
+        case r'admit_card': return AlertKind.admitCard;
+        case r'result': return AlertKind.result;
+        case r'answer_key': return AlertKind.answerKey;
+        case r'other': return AlertKind.other;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -104,3 +94,4 @@ class AlertKindTypeTransformer {
   /// Singleton [AlertKindTypeTransformer] instance.
   static AlertKindTypeTransformer? _instance;
 }
+

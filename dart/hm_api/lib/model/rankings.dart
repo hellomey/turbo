@@ -50,56 +50,53 @@ class Rankings {
 
   List<RankingEntry> entries;
 
-  RankingsMe me;
+  RankingsMe? me;
 
   int total;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Rankings &&
-          other.board == board &&
-          other.period == period &&
-          other.scope == scope &&
-          other.from == from &&
-          other.to == to &&
-          other.scopeKey == scopeKey &&
-          other.scopeLabel == scopeLabel &&
-          other.unavailable == unavailable &&
-          _deepEquality.equals(other.squads, squads) &&
-          other.optedIn == optedIn &&
-          _deepEquality.equals(other.entries, entries) &&
-          other.me == me &&
-          other.total == total;
+  bool operator ==(Object other) => identical(this, other) || other is Rankings &&
+    other.board == board &&
+    other.period == period &&
+    other.scope == scope &&
+    other.from == from &&
+    other.to == to &&
+    other.scopeKey == scopeKey &&
+    other.scopeLabel == scopeLabel &&
+    other.unavailable == unavailable &&
+    _deepEquality.equals(other.squads, squads) &&
+    other.optedIn == optedIn &&
+    _deepEquality.equals(other.entries, entries) &&
+    other.me == me &&
+    other.total == total;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (board.hashCode) +
-      (period.hashCode) +
-      (scope.hashCode) +
-      (from.hashCode) +
-      (to.hashCode) +
-      (scopeKey == null ? 0 : scopeKey!.hashCode) +
-      (scopeLabel == null ? 0 : scopeLabel!.hashCode) +
-      (unavailable == null ? 0 : unavailable!.hashCode) +
-      (squads.hashCode) +
-      (optedIn.hashCode) +
-      (entries.hashCode) +
-      (me.hashCode) +
-      (total.hashCode);
+    // ignore: unnecessary_parenthesis
+    (board.hashCode) +
+    (period.hashCode) +
+    (scope.hashCode) +
+    (from.hashCode) +
+    (to.hashCode) +
+    (scopeKey == null ? 0 : scopeKey!.hashCode) +
+    (scopeLabel == null ? 0 : scopeLabel!.hashCode) +
+    (unavailable == null ? 0 : unavailable!.hashCode) +
+    (squads.hashCode) +
+    (optedIn.hashCode) +
+    (entries.hashCode) +
+    (me.hashCode) +
+    (total.hashCode);
 
   @override
-  String toString() =>
-      'Rankings[board=$board, period=$period, scope=$scope, from=$from, to=$to, scopeKey=$scopeKey, scopeLabel=$scopeLabel, unavailable=$unavailable, squads=$squads, optedIn=$optedIn, entries=$entries, me=$me, total=$total]';
+  String toString() => 'Rankings[board=$board, period=$period, scope=$scope, from=$from, to=$to, scopeKey=$scopeKey, scopeLabel=$scopeLabel, unavailable=$unavailable, squads=$squads, optedIn=$optedIn, entries=$entries, me=$me, total=$total]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'board'] = this.board;
-    json[r'period'] = this.period;
-    json[r'scope'] = this.scope;
-    json[r'from'] = this.from.toUtc().toIso8601String();
-    json[r'to'] = this.to.toUtc().toIso8601String();
+      json[r'board'] = this.board;
+      json[r'period'] = this.period;
+      json[r'scope'] = this.scope;
+      json[r'from'] = this.from.toUtc().toIso8601String();
+      json[r'to'] = this.to.toUtc().toIso8601String();
     if (this.scopeKey != null) {
       json[r'scopeKey'] = this.scopeKey;
     } else {
@@ -115,11 +112,11 @@ class Rankings {
     } else {
       json[r'unavailable'] = null;
     }
-    json[r'squads'] = this.squads;
-    json[r'optedIn'] = this.optedIn;
-    json[r'entries'] = this.entries;
-    json[r'me'] = this.me;
-    json[r'total'] = this.total;
+      json[r'squads'] = this.squads;
+      json[r'optedIn'] = this.optedIn;
+      json[r'entries'] = this.entries;
+      json[r'me'] = this.me;
+      json[r'total'] = this.total;
     return json;
   }
 
@@ -136,29 +133,17 @@ class Rankings {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "Rankings[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "Rankings[$key]" is missing from JSON.');
         });
-        assert(json[r'board'] != null,
-            'Required key "Rankings[board]" has a null value in JSON.');
-        assert(json[r'period'] != null,
-            'Required key "Rankings[period]" has a null value in JSON.');
-        assert(json[r'scope'] != null,
-            'Required key "Rankings[scope]" has a null value in JSON.');
-        assert(json[r'from'] != null,
-            'Required key "Rankings[from]" has a null value in JSON.');
-        assert(json[r'to'] != null,
-            'Required key "Rankings[to]" has a null value in JSON.');
-        assert(json[r'squads'] != null,
-            'Required key "Rankings[squads]" has a null value in JSON.');
-        assert(json[r'optedIn'] != null,
-            'Required key "Rankings[optedIn]" has a null value in JSON.');
-        assert(json[r'entries'] != null,
-            'Required key "Rankings[entries]" has a null value in JSON.');
-        assert(json[r'me'] != null,
-            'Required key "Rankings[me]" has a null value in JSON.');
-        assert(json[r'total'] != null,
-            'Required key "Rankings[total]" has a null value in JSON.');
+        assert(json[r'board'] != null, 'Required key "Rankings[board]" has a null value in JSON.');
+        assert(json[r'period'] != null, 'Required key "Rankings[period]" has a null value in JSON.');
+        assert(json[r'scope'] != null, 'Required key "Rankings[scope]" has a null value in JSON.');
+        assert(json[r'from'] != null, 'Required key "Rankings[from]" has a null value in JSON.');
+        assert(json[r'to'] != null, 'Required key "Rankings[to]" has a null value in JSON.');
+        assert(json[r'squads'] != null, 'Required key "Rankings[squads]" has a null value in JSON.');
+        assert(json[r'optedIn'] != null, 'Required key "Rankings[optedIn]" has a null value in JSON.');
+        assert(json[r'entries'] != null, 'Required key "Rankings[entries]" has a null value in JSON.');
+        assert(json[r'total'] != null, 'Required key "Rankings[total]" has a null value in JSON.');
         return true;
       }());
 
@@ -174,17 +159,14 @@ class Rankings {
         squads: RankingsSquadsInner.listFromJson(json[r'squads']),
         optedIn: mapValueOfType<bool>(json, r'optedIn')!,
         entries: RankingEntry.listFromJson(json[r'entries']),
-        me: RankingsMe.fromJson(json[r'me'])!,
+        me: RankingsMe.fromJson(json[r'me']),
         total: mapValueOfType<int>(json, r'total')!,
       );
     }
     return null;
   }
 
-  static List<Rankings> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<Rankings> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <Rankings>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -212,19 +194,13 @@ class Rankings {
   }
 
   // maps a json object with a list of Rankings-objects as value to a dart map
-  static Map<String, List<Rankings>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<Rankings>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<Rankings>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = Rankings.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = Rankings.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -248,6 +224,7 @@ class Rankings {
   };
 }
 
+
 class RankingsBoardEnum {
   /// Instantiate a new enum with the provided [value].
   const RankingsBoardEnum._(this.value);
@@ -269,13 +246,9 @@ class RankingsBoardEnum {
     points,
   ];
 
-  static RankingsBoardEnum? fromJson(dynamic value) =>
-      RankingsBoardEnumTypeTransformer().decode(value);
+  static RankingsBoardEnum? fromJson(dynamic value) => RankingsBoardEnumTypeTransformer().decode(value);
 
-  static List<RankingsBoardEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RankingsBoardEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RankingsBoardEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -292,8 +265,7 @@ class RankingsBoardEnum {
 /// Transformation class that can [encode] an instance of [RankingsBoardEnum] to String,
 /// and [decode] dynamic data back to [RankingsBoardEnum].
 class RankingsBoardEnumTypeTransformer {
-  factory RankingsBoardEnumTypeTransformer() =>
-      _instance ??= const RankingsBoardEnumTypeTransformer._();
+  factory RankingsBoardEnumTypeTransformer() => _instance ??= const RankingsBoardEnumTypeTransformer._();
 
   const RankingsBoardEnumTypeTransformer._();
 
@@ -310,10 +282,8 @@ class RankingsBoardEnumTypeTransformer {
   RankingsBoardEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'hours':
-          return RankingsBoardEnum.hours;
-        case r'points':
-          return RankingsBoardEnum.points;
+        case r'hours': return RankingsBoardEnum.hours;
+        case r'points': return RankingsBoardEnum.points;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -326,6 +296,8 @@ class RankingsBoardEnumTypeTransformer {
   /// Singleton [RankingsBoardEnumTypeTransformer] instance.
   static RankingsBoardEnumTypeTransformer? _instance;
 }
+
+
 
 class RankingsPeriodEnum {
   /// Instantiate a new enum with the provided [value].
@@ -348,13 +320,9 @@ class RankingsPeriodEnum {
     month,
   ];
 
-  static RankingsPeriodEnum? fromJson(dynamic value) =>
-      RankingsPeriodEnumTypeTransformer().decode(value);
+  static RankingsPeriodEnum? fromJson(dynamic value) => RankingsPeriodEnumTypeTransformer().decode(value);
 
-  static List<RankingsPeriodEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RankingsPeriodEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RankingsPeriodEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -371,8 +339,7 @@ class RankingsPeriodEnum {
 /// Transformation class that can [encode] an instance of [RankingsPeriodEnum] to String,
 /// and [decode] dynamic data back to [RankingsPeriodEnum].
 class RankingsPeriodEnumTypeTransformer {
-  factory RankingsPeriodEnumTypeTransformer() =>
-      _instance ??= const RankingsPeriodEnumTypeTransformer._();
+  factory RankingsPeriodEnumTypeTransformer() => _instance ??= const RankingsPeriodEnumTypeTransformer._();
 
   const RankingsPeriodEnumTypeTransformer._();
 
@@ -389,10 +356,8 @@ class RankingsPeriodEnumTypeTransformer {
   RankingsPeriodEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'week':
-          return RankingsPeriodEnum.week;
-        case r'month':
-          return RankingsPeriodEnum.month;
+        case r'week': return RankingsPeriodEnum.week;
+        case r'month': return RankingsPeriodEnum.month;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -405,6 +370,8 @@ class RankingsPeriodEnumTypeTransformer {
   /// Singleton [RankingsPeriodEnumTypeTransformer] instance.
   static RankingsPeriodEnumTypeTransformer? _instance;
 }
+
+
 
 class RankingsScopeEnum {
   /// Instantiate a new enum with the provided [value].
@@ -431,13 +398,9 @@ class RankingsScopeEnum {
     all,
   ];
 
-  static RankingsScopeEnum? fromJson(dynamic value) =>
-      RankingsScopeEnumTypeTransformer().decode(value);
+  static RankingsScopeEnum? fromJson(dynamic value) => RankingsScopeEnumTypeTransformer().decode(value);
 
-  static List<RankingsScopeEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RankingsScopeEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RankingsScopeEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -454,8 +417,7 @@ class RankingsScopeEnum {
 /// Transformation class that can [encode] an instance of [RankingsScopeEnum] to String,
 /// and [decode] dynamic data back to [RankingsScopeEnum].
 class RankingsScopeEnumTypeTransformer {
-  factory RankingsScopeEnumTypeTransformer() =>
-      _instance ??= const RankingsScopeEnumTypeTransformer._();
+  factory RankingsScopeEnumTypeTransformer() => _instance ??= const RankingsScopeEnumTypeTransformer._();
 
   const RankingsScopeEnumTypeTransformer._();
 
@@ -472,14 +434,10 @@ class RankingsScopeEnumTypeTransformer {
   RankingsScopeEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'exam':
-          return RankingsScopeEnum.exam;
-        case r'district':
-          return RankingsScopeEnum.district;
-        case r'squad':
-          return RankingsScopeEnum.squad;
-        case r'all':
-          return RankingsScopeEnum.all;
+        case r'exam': return RankingsScopeEnum.exam;
+        case r'district': return RankingsScopeEnum.district;
+        case r'squad': return RankingsScopeEnum.squad;
+        case r'all': return RankingsScopeEnum.all;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -492,6 +450,8 @@ class RankingsScopeEnumTypeTransformer {
   /// Singleton [RankingsScopeEnumTypeTransformer] instance.
   static RankingsScopeEnumTypeTransformer? _instance;
 }
+
+
 
 class RankingsUnavailableEnum {
   /// Instantiate a new enum with the provided [value].
@@ -516,13 +476,9 @@ class RankingsUnavailableEnum {
     noSquad,
   ];
 
-  static RankingsUnavailableEnum? fromJson(dynamic value) =>
-      RankingsUnavailableEnumTypeTransformer().decode(value);
+  static RankingsUnavailableEnum? fromJson(dynamic value) => RankingsUnavailableEnumTypeTransformer().decode(value);
 
-  static List<RankingsUnavailableEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RankingsUnavailableEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RankingsUnavailableEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -539,8 +495,7 @@ class RankingsUnavailableEnum {
 /// Transformation class that can [encode] an instance of [RankingsUnavailableEnum] to String,
 /// and [decode] dynamic data back to [RankingsUnavailableEnum].
 class RankingsUnavailableEnumTypeTransformer {
-  factory RankingsUnavailableEnumTypeTransformer() =>
-      _instance ??= const RankingsUnavailableEnumTypeTransformer._();
+  factory RankingsUnavailableEnumTypeTransformer() => _instance ??= const RankingsUnavailableEnumTypeTransformer._();
 
   const RankingsUnavailableEnumTypeTransformer._();
 
@@ -557,12 +512,9 @@ class RankingsUnavailableEnumTypeTransformer {
   RankingsUnavailableEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'no_exam':
-          return RankingsUnavailableEnum.noExam;
-        case r'no_district':
-          return RankingsUnavailableEnum.noDistrict;
-        case r'no_squad':
-          return RankingsUnavailableEnum.noSquad;
+        case r'no_exam': return RankingsUnavailableEnum.noExam;
+        case r'no_district': return RankingsUnavailableEnum.noDistrict;
+        case r'no_squad': return RankingsUnavailableEnum.noSquad;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -575,3 +527,5 @@ class RankingsUnavailableEnumTypeTransformer {
   /// Singleton [RankingsUnavailableEnumTypeTransformer] instance.
   static RankingsUnavailableEnumTypeTransformer? _instance;
 }
+
+

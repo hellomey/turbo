@@ -25,29 +25,26 @@ class GuardianApproveBody {
   bool confirmAdultGuardian;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GuardianApproveBody &&
-          other.code == code &&
-          other.noticeVersion == noticeVersion &&
-          other.confirmAdultGuardian == confirmAdultGuardian;
+  bool operator ==(Object other) => identical(this, other) || other is GuardianApproveBody &&
+    other.code == code &&
+    other.noticeVersion == noticeVersion &&
+    other.confirmAdultGuardian == confirmAdultGuardian;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (code.hashCode) +
-      (noticeVersion.hashCode) +
-      (confirmAdultGuardian.hashCode);
+    // ignore: unnecessary_parenthesis
+    (code.hashCode) +
+    (noticeVersion.hashCode) +
+    (confirmAdultGuardian.hashCode);
 
   @override
-  String toString() =>
-      'GuardianApproveBody[code=$code, noticeVersion=$noticeVersion, confirmAdultGuardian=$confirmAdultGuardian]';
+  String toString() => 'GuardianApproveBody[code=$code, noticeVersion=$noticeVersion, confirmAdultGuardian=$confirmAdultGuardian]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'code'] = this.code;
-    json[r'noticeVersion'] = this.noticeVersion;
-    json[r'confirmAdultGuardian'] = this.confirmAdultGuardian;
+      json[r'code'] = this.code;
+      json[r'noticeVersion'] = this.noticeVersion;
+      json[r'confirmAdultGuardian'] = this.confirmAdultGuardian;
     return json;
   }
 
@@ -64,32 +61,24 @@ class GuardianApproveBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GuardianApproveBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GuardianApproveBody[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null,
-            'Required key "GuardianApproveBody[code]" has a null value in JSON.');
-        assert(json[r'noticeVersion'] != null,
-            'Required key "GuardianApproveBody[noticeVersion]" has a null value in JSON.');
-        assert(json[r'confirmAdultGuardian'] != null,
-            'Required key "GuardianApproveBody[confirmAdultGuardian]" has a null value in JSON.');
+        assert(json[r'code'] != null, 'Required key "GuardianApproveBody[code]" has a null value in JSON.');
+        assert(json[r'noticeVersion'] != null, 'Required key "GuardianApproveBody[noticeVersion]" has a null value in JSON.');
+        assert(json[r'confirmAdultGuardian'] != null, 'Required key "GuardianApproveBody[confirmAdultGuardian]" has a null value in JSON.');
         return true;
       }());
 
       return GuardianApproveBody(
         code: mapValueOfType<String>(json, r'code')!,
         noticeVersion: mapValueOfType<String>(json, r'noticeVersion')!,
-        confirmAdultGuardian:
-            mapValueOfType<bool>(json, r'confirmAdultGuardian')!,
+        confirmAdultGuardian: mapValueOfType<bool>(json, r'confirmAdultGuardian')!,
       );
     }
     return null;
   }
 
-  static List<GuardianApproveBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GuardianApproveBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GuardianApproveBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -117,19 +106,13 @@ class GuardianApproveBody {
   }
 
   // maps a json object with a list of GuardianApproveBody-objects as value to a dart map
-  static Map<String, List<GuardianApproveBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GuardianApproveBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GuardianApproveBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GuardianApproveBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GuardianApproveBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -142,3 +125,4 @@ class GuardianApproveBody {
     'confirmAdultGuardian',
   };
 }
+

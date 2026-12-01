@@ -28,29 +28,29 @@ class TicketMessage {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TicketMessage &&
-          other.id == id &&
-          other.kind == kind &&
-          other.body == body &&
-          other.createdAt == createdAt;
+  bool operator ==(Object other) => identical(this, other) || other is TicketMessage &&
+    other.id == id &&
+    other.kind == kind &&
+    other.body == body &&
+    other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) + (kind.hashCode) + (body.hashCode) + (createdAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (kind.hashCode) +
+    (body.hashCode) +
+    (createdAt.hashCode);
 
   @override
-  String toString() =>
-      'TicketMessage[id=$id, kind=$kind, body=$body, createdAt=$createdAt]';
+  String toString() => 'TicketMessage[id=$id, kind=$kind, body=$body, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'kind'] = this.kind;
-    json[r'body'] = this.body;
-    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'id'] = this.id;
+      json[r'kind'] = this.kind;
+      json[r'body'] = this.body;
+      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -67,17 +67,12 @@ class TicketMessage {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "TicketMessage[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "TicketMessage[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "TicketMessage[id]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "TicketMessage[kind]" has a null value in JSON.');
-        assert(json[r'body'] != null,
-            'Required key "TicketMessage[body]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null,
-            'Required key "TicketMessage[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "TicketMessage[id]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "TicketMessage[kind]" has a null value in JSON.');
+        assert(json[r'body'] != null, 'Required key "TicketMessage[body]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null, 'Required key "TicketMessage[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -91,10 +86,7 @@ class TicketMessage {
     return null;
   }
 
-  static List<TicketMessage> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<TicketMessage> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <TicketMessage>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -122,19 +114,13 @@ class TicketMessage {
   }
 
   // maps a json object with a list of TicketMessage-objects as value to a dart map
-  static Map<String, List<TicketMessage>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<TicketMessage>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<TicketMessage>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = TicketMessage.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = TicketMessage.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -148,6 +134,7 @@ class TicketMessage {
     'createdAt',
   };
 }
+
 
 class TicketMessageKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -172,13 +159,9 @@ class TicketMessageKindEnum {
     note,
   ];
 
-  static TicketMessageKindEnum? fromJson(dynamic value) =>
-      TicketMessageKindEnumTypeTransformer().decode(value);
+  static TicketMessageKindEnum? fromJson(dynamic value) => TicketMessageKindEnumTypeTransformer().decode(value);
 
-  static List<TicketMessageKindEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<TicketMessageKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <TicketMessageKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -195,8 +178,7 @@ class TicketMessageKindEnum {
 /// Transformation class that can [encode] an instance of [TicketMessageKindEnum] to String,
 /// and [decode] dynamic data back to [TicketMessageKindEnum].
 class TicketMessageKindEnumTypeTransformer {
-  factory TicketMessageKindEnumTypeTransformer() =>
-      _instance ??= const TicketMessageKindEnumTypeTransformer._();
+  factory TicketMessageKindEnumTypeTransformer() => _instance ??= const TicketMessageKindEnumTypeTransformer._();
 
   const TicketMessageKindEnumTypeTransformer._();
 
@@ -213,12 +195,9 @@ class TicketMessageKindEnumTypeTransformer {
   TicketMessageKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'user':
-          return TicketMessageKindEnum.user;
-        case r'staff':
-          return TicketMessageKindEnum.staff;
-        case r'note':
-          return TicketMessageKindEnum.note;
+        case r'user': return TicketMessageKindEnum.user;
+        case r'staff': return TicketMessageKindEnum.staff;
+        case r'note': return TicketMessageKindEnum.note;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -231,3 +210,5 @@ class TicketMessageKindEnumTypeTransformer {
   /// Singleton [TicketMessageKindEnumTypeTransformer] instance.
   static TicketMessageKindEnumTypeTransformer? _instance;
 }
+
+

@@ -19,21 +19,20 @@ class DeskGuardianRevokeBody {
   String reason;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskGuardianRevokeBody && other.reason == reason;
+  bool operator ==(Object other) => identical(this, other) || other is DeskGuardianRevokeBody &&
+    other.reason == reason;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (reason.hashCode);
+    // ignore: unnecessary_parenthesis
+    (reason.hashCode);
 
   @override
   String toString() => 'DeskGuardianRevokeBody[reason=$reason]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'reason'] = this.reason;
+      json[r'reason'] = this.reason;
     return json;
   }
 
@@ -50,11 +49,9 @@ class DeskGuardianRevokeBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskGuardianRevokeBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskGuardianRevokeBody[$key]" is missing from JSON.');
         });
-        assert(json[r'reason'] != null,
-            'Required key "DeskGuardianRevokeBody[reason]" has a null value in JSON.');
+        assert(json[r'reason'] != null, 'Required key "DeskGuardianRevokeBody[reason]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class DeskGuardianRevokeBody {
     return null;
   }
 
-  static List<DeskGuardianRevokeBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskGuardianRevokeBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskGuardianRevokeBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class DeskGuardianRevokeBody {
   }
 
   // maps a json object with a list of DeskGuardianRevokeBody-objects as value to a dart map
-  static Map<String, List<DeskGuardianRevokeBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskGuardianRevokeBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskGuardianRevokeBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskGuardianRevokeBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskGuardianRevokeBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class DeskGuardianRevokeBody {
     'reason',
   };
 }
+

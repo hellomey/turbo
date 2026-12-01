@@ -22,25 +22,23 @@ class InvoiceViewCreditNote {
   DateTime issuedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is InvoiceViewCreditNote &&
-          other.number == number &&
-          other.issuedAt == issuedAt;
+  bool operator ==(Object other) => identical(this, other) || other is InvoiceViewCreditNote &&
+    other.number == number &&
+    other.issuedAt == issuedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (number.hashCode) + (issuedAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (number.hashCode) +
+    (issuedAt.hashCode);
 
   @override
-  String toString() =>
-      'InvoiceViewCreditNote[number=$number, issuedAt=$issuedAt]';
+  String toString() => 'InvoiceViewCreditNote[number=$number, issuedAt=$issuedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'number'] = this.number;
-    json[r'issuedAt'] = this.issuedAt.toUtc().toIso8601String();
+      json[r'number'] = this.number;
+      json[r'issuedAt'] = this.issuedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -57,13 +55,10 @@ class InvoiceViewCreditNote {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "InvoiceViewCreditNote[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "InvoiceViewCreditNote[$key]" is missing from JSON.');
         });
-        assert(json[r'number'] != null,
-            'Required key "InvoiceViewCreditNote[number]" has a null value in JSON.');
-        assert(json[r'issuedAt'] != null,
-            'Required key "InvoiceViewCreditNote[issuedAt]" has a null value in JSON.');
+        assert(json[r'number'] != null, 'Required key "InvoiceViewCreditNote[number]" has a null value in JSON.');
+        assert(json[r'issuedAt'] != null, 'Required key "InvoiceViewCreditNote[issuedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -75,10 +70,7 @@ class InvoiceViewCreditNote {
     return null;
   }
 
-  static List<InvoiceViewCreditNote> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<InvoiceViewCreditNote> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <InvoiceViewCreditNote>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,19 +98,13 @@ class InvoiceViewCreditNote {
   }
 
   // maps a json object with a list of InvoiceViewCreditNote-objects as value to a dart map
-  static Map<String, List<InvoiceViewCreditNote>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<InvoiceViewCreditNote>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<InvoiceViewCreditNote>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InvoiceViewCreditNote.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = InvoiceViewCreditNote.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,3 +116,4 @@ class InvoiceViewCreditNote {
     'issuedAt',
   };
 }
+

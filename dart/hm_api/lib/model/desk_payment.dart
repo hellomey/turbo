@@ -49,51 +49,48 @@ class DeskPayment {
   String? invoiceNumber;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskPayment &&
-          other.id == id &&
-          other.productId == productId &&
-          other.title == title &&
-          other.amountPaise == amountPaise &&
-          other.status == status &&
-          other.createdAt == createdAt &&
-          other.paidAt == paidAt &&
-          other.paymentRef == paymentRef &&
-          other.userId == userId &&
-          other.email == email &&
-          other.invoiceNumber == invoiceNumber;
+  bool operator ==(Object other) => identical(this, other) || other is DeskPayment &&
+    other.id == id &&
+    other.productId == productId &&
+    other.title == title &&
+    other.amountPaise == amountPaise &&
+    other.status == status &&
+    other.createdAt == createdAt &&
+    other.paidAt == paidAt &&
+    other.paymentRef == paymentRef &&
+    other.userId == userId &&
+    other.email == email &&
+    other.invoiceNumber == invoiceNumber;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (productId.hashCode) +
-      (title.hashCode) +
-      (amountPaise.hashCode) +
-      (status.hashCode) +
-      (createdAt.hashCode) +
-      (paidAt.hashCode) +
-      (paymentRef.hashCode) +
-      (userId.hashCode) +
-      (email == null ? 0 : email!.hashCode) +
-      (invoiceNumber == null ? 0 : invoiceNumber!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (productId.hashCode) +
+    (title.hashCode) +
+    (amountPaise.hashCode) +
+    (status.hashCode) +
+    (createdAt.hashCode) +
+    (paidAt.hashCode) +
+    (paymentRef.hashCode) +
+    (userId.hashCode) +
+    (email == null ? 0 : email!.hashCode) +
+    (invoiceNumber == null ? 0 : invoiceNumber!.hashCode);
 
   @override
-  String toString() =>
-      'DeskPayment[id=$id, productId=$productId, title=$title, amountPaise=$amountPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, paymentRef=$paymentRef, userId=$userId, email=$email, invoiceNumber=$invoiceNumber]';
+  String toString() => 'DeskPayment[id=$id, productId=$productId, title=$title, amountPaise=$amountPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, paymentRef=$paymentRef, userId=$userId, email=$email, invoiceNumber=$invoiceNumber]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'productId'] = this.productId;
-    json[r'title'] = this.title;
-    json[r'amountPaise'] = this.amountPaise;
-    json[r'status'] = this.status;
-    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
-    json[r'paidAt'] = this.paidAt.toUtc().toIso8601String();
-    json[r'paymentRef'] = this.paymentRef;
-    json[r'userId'] = this.userId;
+      json[r'id'] = this.id;
+      json[r'productId'] = this.productId;
+      json[r'title'] = this.title;
+      json[r'amountPaise'] = this.amountPaise;
+      json[r'status'] = this.status;
+      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'paidAt'] = this.paidAt.toUtc().toIso8601String();
+      json[r'paymentRef'] = this.paymentRef;
+      json[r'userId'] = this.userId;
     if (this.email != null) {
       json[r'email'] = this.email;
     } else {
@@ -120,27 +117,17 @@ class DeskPayment {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskPayment[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskPayment[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "DeskPayment[id]" has a null value in JSON.');
-        assert(json[r'productId'] != null,
-            'Required key "DeskPayment[productId]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "DeskPayment[title]" has a null value in JSON.');
-        assert(json[r'amountPaise'] != null,
-            'Required key "DeskPayment[amountPaise]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "DeskPayment[status]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null,
-            'Required key "DeskPayment[createdAt]" has a null value in JSON.');
-        assert(json[r'paidAt'] != null,
-            'Required key "DeskPayment[paidAt]" has a null value in JSON.');
-        assert(json[r'paymentRef'] != null,
-            'Required key "DeskPayment[paymentRef]" has a null value in JSON.');
-        assert(json[r'userId'] != null,
-            'Required key "DeskPayment[userId]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "DeskPayment[id]" has a null value in JSON.');
+        assert(json[r'productId'] != null, 'Required key "DeskPayment[productId]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "DeskPayment[title]" has a null value in JSON.');
+        assert(json[r'amountPaise'] != null, 'Required key "DeskPayment[amountPaise]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "DeskPayment[status]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null, 'Required key "DeskPayment[createdAt]" has a null value in JSON.');
+        assert(json[r'paidAt'] != null, 'Required key "DeskPayment[paidAt]" has a null value in JSON.');
+        assert(json[r'paymentRef'] != null, 'Required key "DeskPayment[paymentRef]" has a null value in JSON.');
+        assert(json[r'userId'] != null, 'Required key "DeskPayment[userId]" has a null value in JSON.');
         return true;
       }());
 
@@ -161,10 +148,7 @@ class DeskPayment {
     return null;
   }
 
-  static List<DeskPayment> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskPayment> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskPayment>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -192,19 +176,13 @@ class DeskPayment {
   }
 
   // maps a json object with a list of DeskPayment-objects as value to a dart map
-  static Map<String, List<DeskPayment>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskPayment>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskPayment>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskPayment.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskPayment.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -225,6 +203,7 @@ class DeskPayment {
     'invoiceNumber',
   };
 }
+
 
 class DeskPaymentStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -251,13 +230,9 @@ class DeskPaymentStatusEnum {
     failed,
   ];
 
-  static DeskPaymentStatusEnum? fromJson(dynamic value) =>
-      DeskPaymentStatusEnumTypeTransformer().decode(value);
+  static DeskPaymentStatusEnum? fromJson(dynamic value) => DeskPaymentStatusEnumTypeTransformer().decode(value);
 
-  static List<DeskPaymentStatusEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskPaymentStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskPaymentStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -274,8 +249,7 @@ class DeskPaymentStatusEnum {
 /// Transformation class that can [encode] an instance of [DeskPaymentStatusEnum] to String,
 /// and [decode] dynamic data back to [DeskPaymentStatusEnum].
 class DeskPaymentStatusEnumTypeTransformer {
-  factory DeskPaymentStatusEnumTypeTransformer() =>
-      _instance ??= const DeskPaymentStatusEnumTypeTransformer._();
+  factory DeskPaymentStatusEnumTypeTransformer() => _instance ??= const DeskPaymentStatusEnumTypeTransformer._();
 
   const DeskPaymentStatusEnumTypeTransformer._();
 
@@ -292,14 +266,10 @@ class DeskPaymentStatusEnumTypeTransformer {
   DeskPaymentStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'pending':
-          return DeskPaymentStatusEnum.pending;
-        case r'paid':
-          return DeskPaymentStatusEnum.paid;
-        case r'refunded':
-          return DeskPaymentStatusEnum.refunded;
-        case r'failed':
-          return DeskPaymentStatusEnum.failed;
+        case r'pending': return DeskPaymentStatusEnum.pending;
+        case r'paid': return DeskPaymentStatusEnum.paid;
+        case r'refunded': return DeskPaymentStatusEnum.refunded;
+        case r'failed': return DeskPaymentStatusEnum.failed;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -312,3 +282,5 @@ class DeskPaymentStatusEnumTypeTransformer {
   /// Singleton [DeskPaymentStatusEnumTypeTransformer] instance.
   static DeskPaymentStatusEnumTypeTransformer? _instance;
 }
+
+

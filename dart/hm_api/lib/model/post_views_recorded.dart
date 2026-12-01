@@ -19,21 +19,20 @@ class PostViewsRecorded {
   int recorded;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PostViewsRecorded && other.recorded == recorded;
+  bool operator ==(Object other) => identical(this, other) || other is PostViewsRecorded &&
+    other.recorded == recorded;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (recorded.hashCode);
+    // ignore: unnecessary_parenthesis
+    (recorded.hashCode);
 
   @override
   String toString() => 'PostViewsRecorded[recorded=$recorded]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'recorded'] = this.recorded;
+      json[r'recorded'] = this.recorded;
     return json;
   }
 
@@ -50,11 +49,9 @@ class PostViewsRecorded {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "PostViewsRecorded[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "PostViewsRecorded[$key]" is missing from JSON.');
         });
-        assert(json[r'recorded'] != null,
-            'Required key "PostViewsRecorded[recorded]" has a null value in JSON.');
+        assert(json[r'recorded'] != null, 'Required key "PostViewsRecorded[recorded]" has a null value in JSON.');
         return true;
       }());
 
@@ -65,10 +62,7 @@ class PostViewsRecorded {
     return null;
   }
 
-  static List<PostViewsRecorded> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PostViewsRecorded> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PostViewsRecorded>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -96,19 +90,13 @@ class PostViewsRecorded {
   }
 
   // maps a json object with a list of PostViewsRecorded-objects as value to a dart map
-  static Map<String, List<PostViewsRecorded>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<PostViewsRecorded>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<PostViewsRecorded>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = PostViewsRecorded.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = PostViewsRecorded.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -119,3 +107,4 @@ class PostViewsRecorded {
     'recorded',
   };
 }
+

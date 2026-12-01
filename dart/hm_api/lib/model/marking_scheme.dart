@@ -38,41 +38,38 @@ class MarkingScheme {
   String sourceUrl;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MarkingScheme &&
-          other.version == version &&
-          other.durationMinutes == durationMinutes &&
-          other.totalQuestions == totalQuestions &&
-          other.totalMarks == totalMarks &&
-          _deepEquality.equals(other.sections, sections) &&
-          other.verified == verified &&
-          other.sourceUrl == sourceUrl;
+  bool operator ==(Object other) => identical(this, other) || other is MarkingScheme &&
+    other.version == version &&
+    other.durationMinutes == durationMinutes &&
+    other.totalQuestions == totalQuestions &&
+    other.totalMarks == totalMarks &&
+    _deepEquality.equals(other.sections, sections) &&
+    other.verified == verified &&
+    other.sourceUrl == sourceUrl;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (version.hashCode) +
-      (durationMinutes.hashCode) +
-      (totalQuestions.hashCode) +
-      (totalMarks.hashCode) +
-      (sections.hashCode) +
-      (verified.hashCode) +
-      (sourceUrl.hashCode);
+    // ignore: unnecessary_parenthesis
+    (version.hashCode) +
+    (durationMinutes.hashCode) +
+    (totalQuestions.hashCode) +
+    (totalMarks.hashCode) +
+    (sections.hashCode) +
+    (verified.hashCode) +
+    (sourceUrl.hashCode);
 
   @override
-  String toString() =>
-      'MarkingScheme[version=$version, durationMinutes=$durationMinutes, totalQuestions=$totalQuestions, totalMarks=$totalMarks, sections=$sections, verified=$verified, sourceUrl=$sourceUrl]';
+  String toString() => 'MarkingScheme[version=$version, durationMinutes=$durationMinutes, totalQuestions=$totalQuestions, totalMarks=$totalMarks, sections=$sections, verified=$verified, sourceUrl=$sourceUrl]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'version'] = this.version;
-    json[r'durationMinutes'] = this.durationMinutes;
-    json[r'totalQuestions'] = this.totalQuestions;
-    json[r'totalMarks'] = this.totalMarks;
-    json[r'sections'] = this.sections;
-    json[r'verified'] = this.verified;
-    json[r'sourceUrl'] = this.sourceUrl;
+      json[r'version'] = this.version;
+      json[r'durationMinutes'] = this.durationMinutes;
+      json[r'totalQuestions'] = this.totalQuestions;
+      json[r'totalMarks'] = this.totalMarks;
+      json[r'sections'] = this.sections;
+      json[r'verified'] = this.verified;
+      json[r'sourceUrl'] = this.sourceUrl;
     return json;
   }
 
@@ -89,23 +86,15 @@ class MarkingScheme {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "MarkingScheme[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "MarkingScheme[$key]" is missing from JSON.');
         });
-        assert(json[r'version'] != null,
-            'Required key "MarkingScheme[version]" has a null value in JSON.');
-        assert(json[r'durationMinutes'] != null,
-            'Required key "MarkingScheme[durationMinutes]" has a null value in JSON.');
-        assert(json[r'totalQuestions'] != null,
-            'Required key "MarkingScheme[totalQuestions]" has a null value in JSON.');
-        assert(json[r'totalMarks'] != null,
-            'Required key "MarkingScheme[totalMarks]" has a null value in JSON.');
-        assert(json[r'sections'] != null,
-            'Required key "MarkingScheme[sections]" has a null value in JSON.');
-        assert(json[r'verified'] != null,
-            'Required key "MarkingScheme[verified]" has a null value in JSON.');
-        assert(json[r'sourceUrl'] != null,
-            'Required key "MarkingScheme[sourceUrl]" has a null value in JSON.');
+        assert(json[r'version'] != null, 'Required key "MarkingScheme[version]" has a null value in JSON.');
+        assert(json[r'durationMinutes'] != null, 'Required key "MarkingScheme[durationMinutes]" has a null value in JSON.');
+        assert(json[r'totalQuestions'] != null, 'Required key "MarkingScheme[totalQuestions]" has a null value in JSON.');
+        assert(json[r'totalMarks'] != null, 'Required key "MarkingScheme[totalMarks]" has a null value in JSON.');
+        assert(json[r'sections'] != null, 'Required key "MarkingScheme[sections]" has a null value in JSON.');
+        assert(json[r'verified'] != null, 'Required key "MarkingScheme[verified]" has a null value in JSON.');
+        assert(json[r'sourceUrl'] != null, 'Required key "MarkingScheme[sourceUrl]" has a null value in JSON.');
         return true;
       }());
 
@@ -122,10 +111,7 @@ class MarkingScheme {
     return null;
   }
 
-  static List<MarkingScheme> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MarkingScheme> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MarkingScheme>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -153,19 +139,13 @@ class MarkingScheme {
   }
 
   // maps a json object with a list of MarkingScheme-objects as value to a dart map
-  static Map<String, List<MarkingScheme>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<MarkingScheme>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<MarkingScheme>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MarkingScheme.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = MarkingScheme.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -182,3 +162,4 @@ class MarkingScheme {
     'sourceUrl',
   };
 }
+

@@ -19,20 +19,20 @@ class StaffTotpReset {
   bool reset;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other is StaffTotpReset && other.reset == reset;
+  bool operator ==(Object other) => identical(this, other) || other is StaffTotpReset &&
+    other.reset == reset;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (reset.hashCode);
+    // ignore: unnecessary_parenthesis
+    (reset.hashCode);
 
   @override
   String toString() => 'StaffTotpReset[reset=$reset]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'reset'] = this.reset;
+      json[r'reset'] = this.reset;
     return json;
   }
 
@@ -49,11 +49,9 @@ class StaffTotpReset {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "StaffTotpReset[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "StaffTotpReset[$key]" is missing from JSON.');
         });
-        assert(json[r'reset'] != null,
-            'Required key "StaffTotpReset[reset]" has a null value in JSON.');
+        assert(json[r'reset'] != null, 'Required key "StaffTotpReset[reset]" has a null value in JSON.');
         return true;
       }());
 
@@ -64,10 +62,7 @@ class StaffTotpReset {
     return null;
   }
 
-  static List<StaffTotpReset> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StaffTotpReset> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StaffTotpReset>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -95,19 +90,13 @@ class StaffTotpReset {
   }
 
   // maps a json object with a list of StaffTotpReset-objects as value to a dart map
-  static Map<String, List<StaffTotpReset>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<StaffTotpReset>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<StaffTotpReset>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StaffTotpReset.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = StaffTotpReset.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -118,3 +107,4 @@ class StaffTotpReset {
     'reset',
   };
 }
+

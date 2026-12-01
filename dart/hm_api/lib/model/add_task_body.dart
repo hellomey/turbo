@@ -30,25 +30,22 @@ class AddTaskBody {
   int? plannedMinutes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is AddTaskBody &&
-          other.day == day &&
-          other.title == title &&
-          other.subject == subject &&
-          other.plannedMinutes == plannedMinutes;
+  bool operator ==(Object other) => identical(this, other) || other is AddTaskBody &&
+    other.day == day &&
+    other.title == title &&
+    other.subject == subject &&
+    other.plannedMinutes == plannedMinutes;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (day == null ? 0 : day!.hashCode) +
-      (title.hashCode) +
-      (subject == null ? 0 : subject!.hashCode) +
-      (plannedMinutes == null ? 0 : plannedMinutes!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (day == null ? 0 : day!.hashCode) +
+    (title.hashCode) +
+    (subject == null ? 0 : subject!.hashCode) +
+    (plannedMinutes == null ? 0 : plannedMinutes!.hashCode);
 
   @override
-  String toString() =>
-      'AddTaskBody[day=$day, title=$title, subject=$subject, plannedMinutes=$plannedMinutes]';
+  String toString() => 'AddTaskBody[day=$day, title=$title, subject=$subject, plannedMinutes=$plannedMinutes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -57,7 +54,7 @@ class AddTaskBody {
     } else {
       json[r'day'] = null;
     }
-    json[r'title'] = this.title;
+      json[r'title'] = this.title;
     if (this.subject != null) {
       json[r'subject'] = this.subject;
     } else {
@@ -84,11 +81,9 @@ class AddTaskBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "AddTaskBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "AddTaskBody[$key]" is missing from JSON.');
         });
-        assert(json[r'title'] != null,
-            'Required key "AddTaskBody[title]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "AddTaskBody[title]" has a null value in JSON.');
         return true;
       }());
 
@@ -102,10 +97,7 @@ class AddTaskBody {
     return null;
   }
 
-  static List<AddTaskBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<AddTaskBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <AddTaskBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -133,19 +125,13 @@ class AddTaskBody {
   }
 
   // maps a json object with a list of AddTaskBody-objects as value to a dart map
-  static Map<String, List<AddTaskBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<AddTaskBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<AddTaskBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = AddTaskBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = AddTaskBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -156,3 +142,4 @@ class AddTaskBody {
     'title',
   };
 }
+

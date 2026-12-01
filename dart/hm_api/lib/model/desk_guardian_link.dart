@@ -40,43 +40,40 @@ class DeskGuardianLink {
   String? revokedBy;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskGuardianLink &&
-          other.childId == childId &&
-          other.guardianId == guardianId &&
-          other.status == status &&
-          other.consentVersion == consentVersion &&
-          other.consentedAt == consentedAt &&
-          other.pausedAt == pausedAt &&
-          other.revokedAt == revokedAt &&
-          other.revokedBy == revokedBy;
+  bool operator ==(Object other) => identical(this, other) || other is DeskGuardianLink &&
+    other.childId == childId &&
+    other.guardianId == guardianId &&
+    other.status == status &&
+    other.consentVersion == consentVersion &&
+    other.consentedAt == consentedAt &&
+    other.pausedAt == pausedAt &&
+    other.revokedAt == revokedAt &&
+    other.revokedBy == revokedBy;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (childId.hashCode) +
-      (guardianId == null ? 0 : guardianId!.hashCode) +
-      (status.hashCode) +
-      (consentVersion == null ? 0 : consentVersion!.hashCode) +
-      (consentedAt == null ? 0 : consentedAt!.hashCode) +
-      (pausedAt == null ? 0 : pausedAt!.hashCode) +
-      (revokedAt == null ? 0 : revokedAt!.hashCode) +
-      (revokedBy == null ? 0 : revokedBy!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (childId.hashCode) +
+    (guardianId == null ? 0 : guardianId!.hashCode) +
+    (status.hashCode) +
+    (consentVersion == null ? 0 : consentVersion!.hashCode) +
+    (consentedAt == null ? 0 : consentedAt!.hashCode) +
+    (pausedAt == null ? 0 : pausedAt!.hashCode) +
+    (revokedAt == null ? 0 : revokedAt!.hashCode) +
+    (revokedBy == null ? 0 : revokedBy!.hashCode);
 
   @override
-  String toString() =>
-      'DeskGuardianLink[childId=$childId, guardianId=$guardianId, status=$status, consentVersion=$consentVersion, consentedAt=$consentedAt, pausedAt=$pausedAt, revokedAt=$revokedAt, revokedBy=$revokedBy]';
+  String toString() => 'DeskGuardianLink[childId=$childId, guardianId=$guardianId, status=$status, consentVersion=$consentVersion, consentedAt=$consentedAt, pausedAt=$pausedAt, revokedAt=$revokedAt, revokedBy=$revokedBy]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'childId'] = this.childId;
+      json[r'childId'] = this.childId;
     if (this.guardianId != null) {
       json[r'guardianId'] = this.guardianId;
     } else {
       json[r'guardianId'] = null;
     }
-    json[r'status'] = this.status;
+      json[r'status'] = this.status;
     if (this.consentVersion != null) {
       json[r'consentVersion'] = this.consentVersion;
     } else {
@@ -118,13 +115,10 @@ class DeskGuardianLink {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskGuardianLink[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskGuardianLink[$key]" is missing from JSON.');
         });
-        assert(json[r'childId'] != null,
-            'Required key "DeskGuardianLink[childId]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "DeskGuardianLink[status]" has a null value in JSON.');
+        assert(json[r'childId'] != null, 'Required key "DeskGuardianLink[childId]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "DeskGuardianLink[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -142,10 +136,7 @@ class DeskGuardianLink {
     return null;
   }
 
-  static List<DeskGuardianLink> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskGuardianLink> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskGuardianLink>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -173,19 +164,13 @@ class DeskGuardianLink {
   }
 
   // maps a json object with a list of DeskGuardianLink-objects as value to a dart map
-  static Map<String, List<DeskGuardianLink>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskGuardianLink>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskGuardianLink>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskGuardianLink.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskGuardianLink.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -203,6 +188,7 @@ class DeskGuardianLink {
     'revokedBy',
   };
 }
+
 
 class DeskGuardianLinkStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -227,13 +213,9 @@ class DeskGuardianLinkStatusEnum {
     none,
   ];
 
-  static DeskGuardianLinkStatusEnum? fromJson(dynamic value) =>
-      DeskGuardianLinkStatusEnumTypeTransformer().decode(value);
+  static DeskGuardianLinkStatusEnum? fromJson(dynamic value) => DeskGuardianLinkStatusEnumTypeTransformer().decode(value);
 
-  static List<DeskGuardianLinkStatusEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskGuardianLinkStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskGuardianLinkStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -250,8 +232,7 @@ class DeskGuardianLinkStatusEnum {
 /// Transformation class that can [encode] an instance of [DeskGuardianLinkStatusEnum] to String,
 /// and [decode] dynamic data back to [DeskGuardianLinkStatusEnum].
 class DeskGuardianLinkStatusEnumTypeTransformer {
-  factory DeskGuardianLinkStatusEnumTypeTransformer() =>
-      _instance ??= const DeskGuardianLinkStatusEnumTypeTransformer._();
+  factory DeskGuardianLinkStatusEnumTypeTransformer() => _instance ??= const DeskGuardianLinkStatusEnumTypeTransformer._();
 
   const DeskGuardianLinkStatusEnumTypeTransformer._();
 
@@ -268,12 +249,9 @@ class DeskGuardianLinkStatusEnumTypeTransformer {
   DeskGuardianLinkStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'approved':
-          return DeskGuardianLinkStatusEnum.approved;
-        case r'revoked':
-          return DeskGuardianLinkStatusEnum.revoked;
-        case r'none':
-          return DeskGuardianLinkStatusEnum.none;
+        case r'approved': return DeskGuardianLinkStatusEnum.approved;
+        case r'revoked': return DeskGuardianLinkStatusEnum.revoked;
+        case r'none': return DeskGuardianLinkStatusEnum.none;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -286,3 +264,5 @@ class DeskGuardianLinkStatusEnumTypeTransformer {
   /// Singleton [DeskGuardianLinkStatusEnumTypeTransformer] instance.
   static DeskGuardianLinkStatusEnumTypeTransformer? _instance;
 }
+
+

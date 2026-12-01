@@ -17,7 +17,7 @@ Name | Type | Description | Notes
 **pyq** | [**QuestionForReviewPyq**](QuestionForReviewPyq.md) |  | 
 **version** | **int** |  | 
 **stem** | **String** |  | 
-**options** | [**List<ExpoChallengeQuestionsInnerOptionsInner>**](ExpoChallengeQuestionsInnerOptionsInner.md) |  | [default to const []]
+**options** | [**List<QuestionForReviewOptionsInner>**](QuestionForReviewOptionsInner.md) |  | [default to const []]
 **correctOptionIds** | **List<String>** |  | [default to const []]
 **explanationMarkdown** | **String** |  | 
 **source_** | [**QuestionForReviewSource**](QuestionForReviewSource.md) |  | 

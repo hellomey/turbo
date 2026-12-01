@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class Role {
   /// Instantiate a new enum with the provided [value].
   const Role._(this.value);
@@ -57,10 +58,7 @@ class Role {
 
   static Role? fromJson(dynamic value) => RoleTypeTransformer().decode(value);
 
-  static List<Role> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<Role> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <Role>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -94,34 +92,20 @@ class RoleTypeTransformer {
   Role? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'VISITOR':
-          return Role.VISITOR;
-        case r'ASPIRANT':
-          return Role.ASPIRANT;
-        case r'SUPPORTER':
-          return Role.SUPPORTER;
-        case r'MENTOR':
-          return Role.MENTOR;
-        case r'CREATOR':
-          return Role.CREATOR;
-        case r'REVIEWER':
-          return Role.REVIEWER;
-        case r'PUBLISHER':
-          return Role.PUBLISHER;
-        case r'INSTITUTION_ADMIN':
-          return Role.INSTITUTION_ADMIN;
-        case r'SUPPORT_AGENT':
-          return Role.SUPPORT_AGENT;
-        case r'MODERATOR':
-          return Role.MODERATOR;
-        case r'OPS':
-          return Role.OPS;
-        case r'FINANCE':
-          return Role.FINANCE;
-        case r'ADMIN':
-          return Role.ADMIN;
-        case r'SYSTEM':
-          return Role.SYSTEM;
+        case r'VISITOR': return Role.VISITOR;
+        case r'ASPIRANT': return Role.ASPIRANT;
+        case r'SUPPORTER': return Role.SUPPORTER;
+        case r'MENTOR': return Role.MENTOR;
+        case r'CREATOR': return Role.CREATOR;
+        case r'REVIEWER': return Role.REVIEWER;
+        case r'PUBLISHER': return Role.PUBLISHER;
+        case r'INSTITUTION_ADMIN': return Role.INSTITUTION_ADMIN;
+        case r'SUPPORT_AGENT': return Role.SUPPORT_AGENT;
+        case r'MODERATOR': return Role.MODERATOR;
+        case r'OPS': return Role.OPS;
+        case r'FINANCE': return Role.FINANCE;
+        case r'ADMIN': return Role.ADMIN;
+        case r'SYSTEM': return Role.SYSTEM;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -134,3 +118,4 @@ class RoleTypeTransformer {
   /// Singleton [RoleTypeTransformer] instance.
   static RoleTypeTransformer? _instance;
 }
+

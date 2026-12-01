@@ -22,24 +22,23 @@ class SyncBatchBody {
   List<SyncAction> actions;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SyncBatchBody &&
-          other.deviceId == deviceId &&
-          _deepEquality.equals(other.actions, actions);
+  bool operator ==(Object other) => identical(this, other) || other is SyncBatchBody &&
+    other.deviceId == deviceId &&
+    _deepEquality.equals(other.actions, actions);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (deviceId.hashCode) + (actions.hashCode);
+    // ignore: unnecessary_parenthesis
+    (deviceId.hashCode) +
+    (actions.hashCode);
 
   @override
   String toString() => 'SyncBatchBody[deviceId=$deviceId, actions=$actions]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'deviceId'] = this.deviceId;
-    json[r'actions'] = this.actions;
+      json[r'deviceId'] = this.deviceId;
+      json[r'actions'] = this.actions;
     return json;
   }
 
@@ -56,13 +55,10 @@ class SyncBatchBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SyncBatchBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SyncBatchBody[$key]" is missing from JSON.');
         });
-        assert(json[r'deviceId'] != null,
-            'Required key "SyncBatchBody[deviceId]" has a null value in JSON.');
-        assert(json[r'actions'] != null,
-            'Required key "SyncBatchBody[actions]" has a null value in JSON.');
+        assert(json[r'deviceId'] != null, 'Required key "SyncBatchBody[deviceId]" has a null value in JSON.');
+        assert(json[r'actions'] != null, 'Required key "SyncBatchBody[actions]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class SyncBatchBody {
     return null;
   }
 
-  static List<SyncBatchBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SyncBatchBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SyncBatchBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class SyncBatchBody {
   }
 
   // maps a json object with a list of SyncBatchBody-objects as value to a dart map
-  static Map<String, List<SyncBatchBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SyncBatchBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SyncBatchBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SyncBatchBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SyncBatchBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class SyncBatchBody {
     'actions',
   };
 }
+

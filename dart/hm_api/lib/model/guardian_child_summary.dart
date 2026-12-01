@@ -31,35 +31,31 @@ class GuardianChildSummary {
   DateTime? lastActiveAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GuardianChildSummary &&
-          other.child == child &&
-          _deepEquality.equals(
-              other.studyMinutesLast7Days, studyMinutesLast7Days) &&
-          other.lampsLit == lampsLit &&
-          other.lampsTotal == lampsTotal &&
-          other.lastActiveAt == lastActiveAt;
+  bool operator ==(Object other) => identical(this, other) || other is GuardianChildSummary &&
+    other.child == child &&
+    _deepEquality.equals(other.studyMinutesLast7Days, studyMinutesLast7Days) &&
+    other.lampsLit == lampsLit &&
+    other.lampsTotal == lampsTotal &&
+    other.lastActiveAt == lastActiveAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (child.hashCode) +
-      (studyMinutesLast7Days.hashCode) +
-      (lampsLit.hashCode) +
-      (lampsTotal.hashCode) +
-      (lastActiveAt == null ? 0 : lastActiveAt!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (child.hashCode) +
+    (studyMinutesLast7Days.hashCode) +
+    (lampsLit.hashCode) +
+    (lampsTotal.hashCode) +
+    (lastActiveAt == null ? 0 : lastActiveAt!.hashCode);
 
   @override
-  String toString() =>
-      'GuardianChildSummary[child=$child, studyMinutesLast7Days=$studyMinutesLast7Days, lampsLit=$lampsLit, lampsTotal=$lampsTotal, lastActiveAt=$lastActiveAt]';
+  String toString() => 'GuardianChildSummary[child=$child, studyMinutesLast7Days=$studyMinutesLast7Days, lampsLit=$lampsLit, lampsTotal=$lampsTotal, lastActiveAt=$lastActiveAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'child'] = this.child;
-    json[r'studyMinutesLast7Days'] = this.studyMinutesLast7Days;
-    json[r'lampsLit'] = this.lampsLit;
-    json[r'lampsTotal'] = this.lampsTotal;
+      json[r'child'] = this.child;
+      json[r'studyMinutesLast7Days'] = this.studyMinutesLast7Days;
+      json[r'lampsLit'] = this.lampsLit;
+      json[r'lampsTotal'] = this.lampsTotal;
     if (this.lastActiveAt != null) {
       json[r'lastActiveAt'] = this.lastActiveAt!.toUtc().toIso8601String();
     } else {
@@ -81,25 +77,18 @@ class GuardianChildSummary {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GuardianChildSummary[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GuardianChildSummary[$key]" is missing from JSON.');
         });
-        assert(json[r'child'] != null,
-            'Required key "GuardianChildSummary[child]" has a null value in JSON.');
-        assert(json[r'studyMinutesLast7Days'] != null,
-            'Required key "GuardianChildSummary[studyMinutesLast7Days]" has a null value in JSON.');
-        assert(json[r'lampsLit'] != null,
-            'Required key "GuardianChildSummary[lampsLit]" has a null value in JSON.');
-        assert(json[r'lampsTotal'] != null,
-            'Required key "GuardianChildSummary[lampsTotal]" has a null value in JSON.');
+        assert(json[r'child'] != null, 'Required key "GuardianChildSummary[child]" has a null value in JSON.');
+        assert(json[r'studyMinutesLast7Days'] != null, 'Required key "GuardianChildSummary[studyMinutesLast7Days]" has a null value in JSON.');
+        assert(json[r'lampsLit'] != null, 'Required key "GuardianChildSummary[lampsLit]" has a null value in JSON.');
+        assert(json[r'lampsTotal'] != null, 'Required key "GuardianChildSummary[lampsTotal]" has a null value in JSON.');
         return true;
       }());
 
       return GuardianChildSummary(
         child: GuardianChild.fromJson(json[r'child'])!,
-        studyMinutesLast7Days:
-            GuardianChildSummaryStudyMinutesLast7DaysInner.listFromJson(
-                json[r'studyMinutesLast7Days']),
+        studyMinutesLast7Days: GuardianChildSummaryStudyMinutesLast7DaysInner.listFromJson(json[r'studyMinutesLast7Days']),
         lampsLit: mapValueOfType<int>(json, r'lampsLit')!,
         lampsTotal: mapValueOfType<int>(json, r'lampsTotal')!,
         lastActiveAt: mapDateTime(json, r'lastActiveAt', r''),
@@ -108,10 +97,7 @@ class GuardianChildSummary {
     return null;
   }
 
-  static List<GuardianChildSummary> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GuardianChildSummary> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GuardianChildSummary>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -139,19 +125,13 @@ class GuardianChildSummary {
   }
 
   // maps a json object with a list of GuardianChildSummary-objects as value to a dart map
-  static Map<String, List<GuardianChildSummary>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GuardianChildSummary>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GuardianChildSummary>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GuardianChildSummary.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GuardianChildSummary.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -166,3 +146,4 @@ class GuardianChildSummary {
     'lastActiveAt',
   };
 }
+

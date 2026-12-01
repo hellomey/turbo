@@ -31,34 +31,31 @@ class LessonDraft {
   String? sourceUrl;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is LessonDraft &&
-          other.topicId == topicId &&
-          other.title == title &&
-          other.bodyMarkdown == bodyMarkdown &&
-          other.sourceCitation == sourceCitation &&
-          other.sourceUrl == sourceUrl;
+  bool operator ==(Object other) => identical(this, other) || other is LessonDraft &&
+    other.topicId == topicId &&
+    other.title == title &&
+    other.bodyMarkdown == bodyMarkdown &&
+    other.sourceCitation == sourceCitation &&
+    other.sourceUrl == sourceUrl;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (topicId.hashCode) +
-      (title.hashCode) +
-      (bodyMarkdown.hashCode) +
-      (sourceCitation.hashCode) +
-      (sourceUrl == null ? 0 : sourceUrl!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (topicId.hashCode) +
+    (title.hashCode) +
+    (bodyMarkdown.hashCode) +
+    (sourceCitation.hashCode) +
+    (sourceUrl == null ? 0 : sourceUrl!.hashCode);
 
   @override
-  String toString() =>
-      'LessonDraft[topicId=$topicId, title=$title, bodyMarkdown=$bodyMarkdown, sourceCitation=$sourceCitation, sourceUrl=$sourceUrl]';
+  String toString() => 'LessonDraft[topicId=$topicId, title=$title, bodyMarkdown=$bodyMarkdown, sourceCitation=$sourceCitation, sourceUrl=$sourceUrl]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'topicId'] = this.topicId;
-    json[r'title'] = this.title;
-    json[r'bodyMarkdown'] = this.bodyMarkdown;
-    json[r'sourceCitation'] = this.sourceCitation;
+      json[r'topicId'] = this.topicId;
+      json[r'title'] = this.title;
+      json[r'bodyMarkdown'] = this.bodyMarkdown;
+      json[r'sourceCitation'] = this.sourceCitation;
     if (this.sourceUrl != null) {
       json[r'sourceUrl'] = this.sourceUrl;
     } else {
@@ -80,17 +77,12 @@ class LessonDraft {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "LessonDraft[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "LessonDraft[$key]" is missing from JSON.');
         });
-        assert(json[r'topicId'] != null,
-            'Required key "LessonDraft[topicId]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "LessonDraft[title]" has a null value in JSON.');
-        assert(json[r'bodyMarkdown'] != null,
-            'Required key "LessonDraft[bodyMarkdown]" has a null value in JSON.');
-        assert(json[r'sourceCitation'] != null,
-            'Required key "LessonDraft[sourceCitation]" has a null value in JSON.');
+        assert(json[r'topicId'] != null, 'Required key "LessonDraft[topicId]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "LessonDraft[title]" has a null value in JSON.');
+        assert(json[r'bodyMarkdown'] != null, 'Required key "LessonDraft[bodyMarkdown]" has a null value in JSON.');
+        assert(json[r'sourceCitation'] != null, 'Required key "LessonDraft[sourceCitation]" has a null value in JSON.');
         return true;
       }());
 
@@ -105,10 +97,7 @@ class LessonDraft {
     return null;
   }
 
-  static List<LessonDraft> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<LessonDraft> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <LessonDraft>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -136,19 +125,13 @@ class LessonDraft {
   }
 
   // maps a json object with a list of LessonDraft-objects as value to a dart map
-  static Map<String, List<LessonDraft>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<LessonDraft>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<LessonDraft>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = LessonDraft.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = LessonDraft.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -162,3 +145,4 @@ class LessonDraft {
     'sourceCitation',
   };
 }
+

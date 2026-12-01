@@ -57,27 +57,24 @@ class DeskTopicPatch {
   List<String> examCodes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskTopicPatch &&
-          other.name == name &&
-          other.level == level &&
-          other.order == order &&
-          other.retired == retired &&
-          _deepEquality.equals(other.examCodes, examCodes);
+  bool operator ==(Object other) => identical(this, other) || other is DeskTopicPatch &&
+    other.name == name &&
+    other.level == level &&
+    other.order == order &&
+    other.retired == retired &&
+    _deepEquality.equals(other.examCodes, examCodes);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (name == null ? 0 : name!.hashCode) +
-      (level == null ? 0 : level!.hashCode) +
-      (order == null ? 0 : order!.hashCode) +
-      (retired == null ? 0 : retired!.hashCode) +
-      (examCodes.hashCode);
+    // ignore: unnecessary_parenthesis
+    (name == null ? 0 : name!.hashCode) +
+    (level == null ? 0 : level!.hashCode) +
+    (order == null ? 0 : order!.hashCode) +
+    (retired == null ? 0 : retired!.hashCode) +
+    (examCodes.hashCode);
 
   @override
-  String toString() =>
-      'DeskTopicPatch[name=$name, level=$level, order=$order, retired=$retired, examCodes=$examCodes]';
+  String toString() => 'DeskTopicPatch[name=$name, level=$level, order=$order, retired=$retired, examCodes=$examCodes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -101,7 +98,7 @@ class DeskTopicPatch {
     } else {
       json[r'retired'] = null;
     }
-    json[r'examCodes'] = this.examCodes;
+      json[r'examCodes'] = this.examCodes;
     return json;
   }
 
@@ -118,8 +115,7 @@ class DeskTopicPatch {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskTopicPatch[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskTopicPatch[$key]" is missing from JSON.');
         });
         return true;
       }());
@@ -130,19 +126,14 @@ class DeskTopicPatch {
         order: mapValueOfType<int>(json, r'order'),
         retired: mapValueOfType<bool>(json, r'retired'),
         examCodes: json[r'examCodes'] is Iterable
-            ? (json[r'examCodes'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'examCodes'] as Iterable).cast<String>().toList(growable: false)
             : const [],
       );
     }
     return null;
   }
 
-  static List<DeskTopicPatch> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskTopicPatch> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskTopicPatch>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -170,24 +161,20 @@ class DeskTopicPatch {
   }
 
   // maps a json object with a list of DeskTopicPatch-objects as value to a dart map
-  static Map<String, List<DeskTopicPatch>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskTopicPatch>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskTopicPatch>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskTopicPatch.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskTopicPatch.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
   }
 
   /// The list of required keys that must be present in a JSON.
-  static const requiredKeys = <String>{};
+  static const requiredKeys = <String>{
+  };
 }
+

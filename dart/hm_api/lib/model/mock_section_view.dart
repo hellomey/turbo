@@ -28,31 +28,28 @@ class MockSectionView {
   int? minutes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MockSectionView &&
-          other.code == code &&
-          other.name == name &&
-          _deepEquality.equals(other.questionIds, questionIds) &&
-          other.minutes == minutes;
+  bool operator ==(Object other) => identical(this, other) || other is MockSectionView &&
+    other.code == code &&
+    other.name == name &&
+    _deepEquality.equals(other.questionIds, questionIds) &&
+    other.minutes == minutes;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (code.hashCode) +
-      (name.hashCode) +
-      (questionIds.hashCode) +
-      (minutes == null ? 0 : minutes!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (code.hashCode) +
+    (name.hashCode) +
+    (questionIds.hashCode) +
+    (minutes == null ? 0 : minutes!.hashCode);
 
   @override
-  String toString() =>
-      'MockSectionView[code=$code, name=$name, questionIds=$questionIds, minutes=$minutes]';
+  String toString() => 'MockSectionView[code=$code, name=$name, questionIds=$questionIds, minutes=$minutes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'code'] = this.code;
-    json[r'name'] = this.name;
-    json[r'questionIds'] = this.questionIds;
+      json[r'code'] = this.code;
+      json[r'name'] = this.name;
+      json[r'questionIds'] = this.questionIds;
     if (this.minutes != null) {
       json[r'minutes'] = this.minutes;
     } else {
@@ -74,15 +71,11 @@ class MockSectionView {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "MockSectionView[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "MockSectionView[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null,
-            'Required key "MockSectionView[code]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "MockSectionView[name]" has a null value in JSON.');
-        assert(json[r'questionIds'] != null,
-            'Required key "MockSectionView[questionIds]" has a null value in JSON.');
+        assert(json[r'code'] != null, 'Required key "MockSectionView[code]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "MockSectionView[name]" has a null value in JSON.');
+        assert(json[r'questionIds'] != null, 'Required key "MockSectionView[questionIds]" has a null value in JSON.');
         return true;
       }());
 
@@ -90,9 +83,7 @@ class MockSectionView {
         code: mapValueOfType<String>(json, r'code')!,
         name: mapValueOfType<String>(json, r'name')!,
         questionIds: json[r'questionIds'] is Iterable
-            ? (json[r'questionIds'] as Iterable)
-                .cast<String>()
-                .toList(growable: false)
+            ? (json[r'questionIds'] as Iterable).cast<String>().toList(growable: false)
             : const [],
         minutes: mapValueOfType<int>(json, r'minutes'),
       );
@@ -100,10 +91,7 @@ class MockSectionView {
     return null;
   }
 
-  static List<MockSectionView> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MockSectionView> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MockSectionView>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -131,19 +119,13 @@ class MockSectionView {
   }
 
   // maps a json object with a list of MockSectionView-objects as value to a dart map
-  static Map<String, List<MockSectionView>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<MockSectionView>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<MockSectionView>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MockSectionView.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = MockSectionView.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -157,3 +139,4 @@ class MockSectionView {
     'minutes',
   };
 }
+

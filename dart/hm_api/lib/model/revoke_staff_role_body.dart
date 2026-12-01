@@ -22,24 +22,23 @@ class RevokeStaffRoleBody {
   StaffRole role;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is RevokeStaffRoleBody &&
-          other.userId == userId &&
-          other.role == role;
+  bool operator ==(Object other) => identical(this, other) || other is RevokeStaffRoleBody &&
+    other.userId == userId &&
+    other.role == role;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (userId.hashCode) + (role.hashCode);
+    // ignore: unnecessary_parenthesis
+    (userId.hashCode) +
+    (role.hashCode);
 
   @override
   String toString() => 'RevokeStaffRoleBody[userId=$userId, role=$role]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'userId'] = this.userId;
-    json[r'role'] = this.role;
+      json[r'userId'] = this.userId;
+      json[r'role'] = this.role;
     return json;
   }
 
@@ -56,13 +55,10 @@ class RevokeStaffRoleBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "RevokeStaffRoleBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "RevokeStaffRoleBody[$key]" is missing from JSON.');
         });
-        assert(json[r'userId'] != null,
-            'Required key "RevokeStaffRoleBody[userId]" has a null value in JSON.');
-        assert(json[r'role'] != null,
-            'Required key "RevokeStaffRoleBody[role]" has a null value in JSON.');
+        assert(json[r'userId'] != null, 'Required key "RevokeStaffRoleBody[userId]" has a null value in JSON.');
+        assert(json[r'role'] != null, 'Required key "RevokeStaffRoleBody[role]" has a null value in JSON.');
         return true;
       }());
 
@@ -74,10 +70,7 @@ class RevokeStaffRoleBody {
     return null;
   }
 
-  static List<RevokeStaffRoleBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RevokeStaffRoleBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RevokeStaffRoleBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -105,19 +98,13 @@ class RevokeStaffRoleBody {
   }
 
   // maps a json object with a list of RevokeStaffRoleBody-objects as value to a dart map
-  static Map<String, List<RevokeStaffRoleBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<RevokeStaffRoleBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<RevokeStaffRoleBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RevokeStaffRoleBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = RevokeStaffRoleBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -129,3 +116,4 @@ class RevokeStaffRoleBody {
     'role',
   };
 }
+

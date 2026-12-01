@@ -43,47 +43,44 @@ class InstitutionSummary {
   int seatsUsed;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is InstitutionSummary &&
-          other.id == id &&
-          other.name == name &&
-          other.type == type &&
-          other.status == status &&
-          other.contactName == contactName &&
-          other.contactEmail == contactEmail &&
-          other.batches == batches &&
-          other.seatsTotal == seatsTotal &&
-          other.seatsUsed == seatsUsed;
+  bool operator ==(Object other) => identical(this, other) || other is InstitutionSummary &&
+    other.id == id &&
+    other.name == name &&
+    other.type == type &&
+    other.status == status &&
+    other.contactName == contactName &&
+    other.contactEmail == contactEmail &&
+    other.batches == batches &&
+    other.seatsTotal == seatsTotal &&
+    other.seatsUsed == seatsUsed;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (name.hashCode) +
-      (type.hashCode) +
-      (status.hashCode) +
-      (contactName.hashCode) +
-      (contactEmail.hashCode) +
-      (batches.hashCode) +
-      (seatsTotal.hashCode) +
-      (seatsUsed.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (name.hashCode) +
+    (type.hashCode) +
+    (status.hashCode) +
+    (contactName.hashCode) +
+    (contactEmail.hashCode) +
+    (batches.hashCode) +
+    (seatsTotal.hashCode) +
+    (seatsUsed.hashCode);
 
   @override
-  String toString() =>
-      'InstitutionSummary[id=$id, name=$name, type=$type, status=$status, contactName=$contactName, contactEmail=$contactEmail, batches=$batches, seatsTotal=$seatsTotal, seatsUsed=$seatsUsed]';
+  String toString() => 'InstitutionSummary[id=$id, name=$name, type=$type, status=$status, contactName=$contactName, contactEmail=$contactEmail, batches=$batches, seatsTotal=$seatsTotal, seatsUsed=$seatsUsed]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'name'] = this.name;
-    json[r'type'] = this.type;
-    json[r'status'] = this.status;
-    json[r'contactName'] = this.contactName;
-    json[r'contactEmail'] = this.contactEmail;
-    json[r'batches'] = this.batches;
-    json[r'seatsTotal'] = this.seatsTotal;
-    json[r'seatsUsed'] = this.seatsUsed;
+      json[r'id'] = this.id;
+      json[r'name'] = this.name;
+      json[r'type'] = this.type;
+      json[r'status'] = this.status;
+      json[r'contactName'] = this.contactName;
+      json[r'contactEmail'] = this.contactEmail;
+      json[r'batches'] = this.batches;
+      json[r'seatsTotal'] = this.seatsTotal;
+      json[r'seatsUsed'] = this.seatsUsed;
     return json;
   }
 
@@ -100,27 +97,17 @@ class InstitutionSummary {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "InstitutionSummary[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "InstitutionSummary[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "InstitutionSummary[id]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "InstitutionSummary[name]" has a null value in JSON.');
-        assert(json[r'type'] != null,
-            'Required key "InstitutionSummary[type]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "InstitutionSummary[status]" has a null value in JSON.');
-        assert(json[r'contactName'] != null,
-            'Required key "InstitutionSummary[contactName]" has a null value in JSON.');
-        assert(json[r'contactEmail'] != null,
-            'Required key "InstitutionSummary[contactEmail]" has a null value in JSON.');
-        assert(json[r'batches'] != null,
-            'Required key "InstitutionSummary[batches]" has a null value in JSON.');
-        assert(json[r'seatsTotal'] != null,
-            'Required key "InstitutionSummary[seatsTotal]" has a null value in JSON.');
-        assert(json[r'seatsUsed'] != null,
-            'Required key "InstitutionSummary[seatsUsed]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "InstitutionSummary[id]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "InstitutionSummary[name]" has a null value in JSON.');
+        assert(json[r'type'] != null, 'Required key "InstitutionSummary[type]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "InstitutionSummary[status]" has a null value in JSON.');
+        assert(json[r'contactName'] != null, 'Required key "InstitutionSummary[contactName]" has a null value in JSON.');
+        assert(json[r'contactEmail'] != null, 'Required key "InstitutionSummary[contactEmail]" has a null value in JSON.');
+        assert(json[r'batches'] != null, 'Required key "InstitutionSummary[batches]" has a null value in JSON.');
+        assert(json[r'seatsTotal'] != null, 'Required key "InstitutionSummary[seatsTotal]" has a null value in JSON.');
+        assert(json[r'seatsUsed'] != null, 'Required key "InstitutionSummary[seatsUsed]" has a null value in JSON.');
         return true;
       }());
 
@@ -139,10 +126,7 @@ class InstitutionSummary {
     return null;
   }
 
-  static List<InstitutionSummary> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<InstitutionSummary> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <InstitutionSummary>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -170,19 +154,13 @@ class InstitutionSummary {
   }
 
   // maps a json object with a list of InstitutionSummary-objects as value to a dart map
-  static Map<String, List<InstitutionSummary>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<InstitutionSummary>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<InstitutionSummary>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = InstitutionSummary.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = InstitutionSummary.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -201,3 +179,4 @@ class InstitutionSummary {
     'seatsUsed',
   };
 }
+

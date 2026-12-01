@@ -27,27 +27,26 @@ class StallStatsLeaderboardInner {
   int xp;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StallStatsLeaderboardInner &&
-          other.rank == rank &&
-          other.displayName == displayName &&
-          other.xp == xp;
+  bool operator ==(Object other) => identical(this, other) || other is StallStatsLeaderboardInner &&
+    other.rank == rank &&
+    other.displayName == displayName &&
+    other.xp == xp;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (rank.hashCode) + (displayName.hashCode) + (xp.hashCode);
+    // ignore: unnecessary_parenthesis
+    (rank.hashCode) +
+    (displayName.hashCode) +
+    (xp.hashCode);
 
   @override
-  String toString() =>
-      'StallStatsLeaderboardInner[rank=$rank, displayName=$displayName, xp=$xp]';
+  String toString() => 'StallStatsLeaderboardInner[rank=$rank, displayName=$displayName, xp=$xp]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'rank'] = this.rank;
-    json[r'displayName'] = this.displayName;
-    json[r'xp'] = this.xp;
+      json[r'rank'] = this.rank;
+      json[r'displayName'] = this.displayName;
+      json[r'xp'] = this.xp;
     return json;
   }
 
@@ -64,15 +63,11 @@ class StallStatsLeaderboardInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "StallStatsLeaderboardInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "StallStatsLeaderboardInner[$key]" is missing from JSON.');
         });
-        assert(json[r'rank'] != null,
-            'Required key "StallStatsLeaderboardInner[rank]" has a null value in JSON.');
-        assert(json[r'displayName'] != null,
-            'Required key "StallStatsLeaderboardInner[displayName]" has a null value in JSON.');
-        assert(json[r'xp'] != null,
-            'Required key "StallStatsLeaderboardInner[xp]" has a null value in JSON.');
+        assert(json[r'rank'] != null, 'Required key "StallStatsLeaderboardInner[rank]" has a null value in JSON.');
+        assert(json[r'displayName'] != null, 'Required key "StallStatsLeaderboardInner[displayName]" has a null value in JSON.');
+        assert(json[r'xp'] != null, 'Required key "StallStatsLeaderboardInner[xp]" has a null value in JSON.');
         return true;
       }());
 
@@ -85,10 +80,7 @@ class StallStatsLeaderboardInner {
     return null;
   }
 
-  static List<StallStatsLeaderboardInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StallStatsLeaderboardInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StallStatsLeaderboardInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -116,19 +108,13 @@ class StallStatsLeaderboardInner {
   }
 
   // maps a json object with a list of StallStatsLeaderboardInner-objects as value to a dart map
-  static Map<String, List<StallStatsLeaderboardInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<StallStatsLeaderboardInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<StallStatsLeaderboardInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StallStatsLeaderboardInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = StallStatsLeaderboardInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -141,3 +127,4 @@ class StallStatsLeaderboardInner {
     'xp',
   };
 }
+

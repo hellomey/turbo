@@ -22,25 +22,23 @@ class StickerCodeRedeemed {
   DateTime redeemedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StickerCodeRedeemed &&
-          other.redeemed == redeemed &&
-          other.redeemedAt == redeemedAt;
+  bool operator ==(Object other) => identical(this, other) || other is StickerCodeRedeemed &&
+    other.redeemed == redeemed &&
+    other.redeemedAt == redeemedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (redeemed.hashCode) + (redeemedAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (redeemed.hashCode) +
+    (redeemedAt.hashCode);
 
   @override
-  String toString() =>
-      'StickerCodeRedeemed[redeemed=$redeemed, redeemedAt=$redeemedAt]';
+  String toString() => 'StickerCodeRedeemed[redeemed=$redeemed, redeemedAt=$redeemedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'redeemed'] = this.redeemed;
-    json[r'redeemedAt'] = this.redeemedAt.toUtc().toIso8601String();
+      json[r'redeemed'] = this.redeemed;
+      json[r'redeemedAt'] = this.redeemedAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -57,13 +55,10 @@ class StickerCodeRedeemed {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "StickerCodeRedeemed[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "StickerCodeRedeemed[$key]" is missing from JSON.');
         });
-        assert(json[r'redeemed'] != null,
-            'Required key "StickerCodeRedeemed[redeemed]" has a null value in JSON.');
-        assert(json[r'redeemedAt'] != null,
-            'Required key "StickerCodeRedeemed[redeemedAt]" has a null value in JSON.');
+        assert(json[r'redeemed'] != null, 'Required key "StickerCodeRedeemed[redeemed]" has a null value in JSON.');
+        assert(json[r'redeemedAt'] != null, 'Required key "StickerCodeRedeemed[redeemedAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -75,10 +70,7 @@ class StickerCodeRedeemed {
     return null;
   }
 
-  static List<StickerCodeRedeemed> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StickerCodeRedeemed> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StickerCodeRedeemed>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,19 +98,13 @@ class StickerCodeRedeemed {
   }
 
   // maps a json object with a list of StickerCodeRedeemed-objects as value to a dart map
-  static Map<String, List<StickerCodeRedeemed>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<StickerCodeRedeemed>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<StickerCodeRedeemed>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = StickerCodeRedeemed.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = StickerCodeRedeemed.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,3 +116,4 @@ class StickerCodeRedeemed {
     'redeemedAt',
   };
 }
+

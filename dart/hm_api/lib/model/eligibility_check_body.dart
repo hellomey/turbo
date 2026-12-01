@@ -41,34 +41,31 @@ class EligibilityCheckBody {
   List<SpecialCategory> specialCategories;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is EligibilityCheckBody &&
-          other.dateOfBirth == dateOfBirth &&
-          other.qualification == qualification &&
-          other.degreeSubject == degreeSubject &&
-          other.community == community &&
-          other.pstm == pstm &&
-          _deepEquality.equals(other.specialCategories, specialCategories);
+  bool operator ==(Object other) => identical(this, other) || other is EligibilityCheckBody &&
+    other.dateOfBirth == dateOfBirth &&
+    other.qualification == qualification &&
+    other.degreeSubject == degreeSubject &&
+    other.community == community &&
+    other.pstm == pstm &&
+    _deepEquality.equals(other.specialCategories, specialCategories);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (dateOfBirth.hashCode) +
-      (qualification.hashCode) +
-      (degreeSubject == null ? 0 : degreeSubject!.hashCode) +
-      (community == null ? 0 : community!.hashCode) +
-      (pstm == null ? 0 : pstm!.hashCode) +
-      (specialCategories.hashCode);
+    // ignore: unnecessary_parenthesis
+    (dateOfBirth.hashCode) +
+    (qualification.hashCode) +
+    (degreeSubject == null ? 0 : degreeSubject!.hashCode) +
+    (community == null ? 0 : community!.hashCode) +
+    (pstm == null ? 0 : pstm!.hashCode) +
+    (specialCategories.hashCode);
 
   @override
-  String toString() =>
-      'EligibilityCheckBody[dateOfBirth=$dateOfBirth, qualification=$qualification, degreeSubject=$degreeSubject, community=$community, pstm=$pstm, specialCategories=$specialCategories]';
+  String toString() => 'EligibilityCheckBody[dateOfBirth=$dateOfBirth, qualification=$qualification, degreeSubject=$degreeSubject, community=$community, pstm=$pstm, specialCategories=$specialCategories]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'dateOfBirth'] = _dateFormatter.format(this.dateOfBirth.toUtc());
-    json[r'qualification'] = this.qualification;
+      json[r'dateOfBirth'] = _dateFormatter.format(this.dateOfBirth.toUtc());
+      json[r'qualification'] = this.qualification;
     if (this.degreeSubject != null) {
       json[r'degreeSubject'] = this.degreeSubject;
     } else {
@@ -84,7 +81,7 @@ class EligibilityCheckBody {
     } else {
       json[r'pstm'] = null;
     }
-    json[r'specialCategories'] = this.specialCategories;
+      json[r'specialCategories'] = this.specialCategories;
     return json;
   }
 
@@ -101,13 +98,10 @@ class EligibilityCheckBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "EligibilityCheckBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "EligibilityCheckBody[$key]" is missing from JSON.');
         });
-        assert(json[r'dateOfBirth'] != null,
-            'Required key "EligibilityCheckBody[dateOfBirth]" has a null value in JSON.');
-        assert(json[r'qualification'] != null,
-            'Required key "EligibilityCheckBody[qualification]" has a null value in JSON.');
+        assert(json[r'dateOfBirth'] != null, 'Required key "EligibilityCheckBody[dateOfBirth]" has a null value in JSON.');
+        assert(json[r'qualification'] != null, 'Required key "EligibilityCheckBody[qualification]" has a null value in JSON.');
         return true;
       }());
 
@@ -117,17 +111,13 @@ class EligibilityCheckBody {
         degreeSubject: mapValueOfType<String>(json, r'degreeSubject'),
         community: Community.fromJson(json[r'community']),
         pstm: mapValueOfType<bool>(json, r'pstm'),
-        specialCategories:
-            SpecialCategory.listFromJson(json[r'specialCategories']),
+        specialCategories: SpecialCategory.listFromJson(json[r'specialCategories']),
       );
     }
     return null;
   }
 
-  static List<EligibilityCheckBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<EligibilityCheckBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <EligibilityCheckBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -155,19 +145,13 @@ class EligibilityCheckBody {
   }
 
   // maps a json object with a list of EligibilityCheckBody-objects as value to a dart map
-  static Map<String, List<EligibilityCheckBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<EligibilityCheckBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<EligibilityCheckBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = EligibilityCheckBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = EligibilityCheckBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -179,3 +163,4 @@ class EligibilityCheckBody {
     'qualification',
   };
 }
+

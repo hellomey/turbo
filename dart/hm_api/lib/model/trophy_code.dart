@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class TrophyCode {
   /// Instantiate a new enum with the provided [value].
   const TrophyCode._(this.value);
@@ -41,13 +42,9 @@ class TrophyCode {
     firstReferral,
   ];
 
-  static TrophyCode? fromJson(dynamic value) =>
-      TrophyCodeTypeTransformer().decode(value);
+  static TrophyCode? fromJson(dynamic value) => TrophyCodeTypeTransformer().decode(value);
 
-  static List<TrophyCode> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<TrophyCode> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <TrophyCode>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -64,8 +61,7 @@ class TrophyCode {
 /// Transformation class that can [encode] an instance of [TrophyCode] to String,
 /// and [decode] dynamic data back to [TrophyCode].
 class TrophyCodeTypeTransformer {
-  factory TrophyCodeTypeTransformer() =>
-      _instance ??= const TrophyCodeTypeTransformer._();
+  factory TrophyCodeTypeTransformer() => _instance ??= const TrophyCodeTypeTransformer._();
 
   const TrophyCodeTypeTransformer._();
 
@@ -82,20 +78,13 @@ class TrophyCodeTypeTransformer {
   TrophyCode? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'first_lamp':
-          return TrophyCode.firstLamp;
-        case r'first_gold':
-          return TrophyCode.firstGold;
-        case r'subject_lit':
-          return TrophyCode.subjectLit;
-        case r'first_mock':
-          return TrophyCode.firstMock;
-        case r'five_study_days':
-          return TrophyCode.fiveStudyDays;
-        case r'expo_challenge':
-          return TrophyCode.expoChallenge;
-        case r'first_referral':
-          return TrophyCode.firstReferral;
+        case r'first_lamp': return TrophyCode.firstLamp;
+        case r'first_gold': return TrophyCode.firstGold;
+        case r'subject_lit': return TrophyCode.subjectLit;
+        case r'first_mock': return TrophyCode.firstMock;
+        case r'five_study_days': return TrophyCode.fiveStudyDays;
+        case r'expo_challenge': return TrophyCode.expoChallenge;
+        case r'first_referral': return TrophyCode.firstReferral;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -108,3 +97,4 @@ class TrophyCodeTypeTransformer {
   /// Singleton [TrophyCodeTypeTransformer] instance.
   static TrophyCodeTypeTransformer? _instance;
 }
+

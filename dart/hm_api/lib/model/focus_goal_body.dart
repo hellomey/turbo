@@ -21,21 +21,20 @@ class FocusGoalBody {
   int dailyGoalMinutes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is FocusGoalBody && other.dailyGoalMinutes == dailyGoalMinutes;
+  bool operator ==(Object other) => identical(this, other) || other is FocusGoalBody &&
+    other.dailyGoalMinutes == dailyGoalMinutes;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (dailyGoalMinutes.hashCode);
+    // ignore: unnecessary_parenthesis
+    (dailyGoalMinutes.hashCode);
 
   @override
   String toString() => 'FocusGoalBody[dailyGoalMinutes=$dailyGoalMinutes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'dailyGoalMinutes'] = this.dailyGoalMinutes;
+      json[r'dailyGoalMinutes'] = this.dailyGoalMinutes;
     return json;
   }
 
@@ -52,11 +51,9 @@ class FocusGoalBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "FocusGoalBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "FocusGoalBody[$key]" is missing from JSON.');
         });
-        assert(json[r'dailyGoalMinutes'] != null,
-            'Required key "FocusGoalBody[dailyGoalMinutes]" has a null value in JSON.');
+        assert(json[r'dailyGoalMinutes'] != null, 'Required key "FocusGoalBody[dailyGoalMinutes]" has a null value in JSON.');
         return true;
       }());
 
@@ -67,10 +64,7 @@ class FocusGoalBody {
     return null;
   }
 
-  static List<FocusGoalBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<FocusGoalBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <FocusGoalBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -98,19 +92,13 @@ class FocusGoalBody {
   }
 
   // maps a json object with a list of FocusGoalBody-objects as value to a dart map
-  static Map<String, List<FocusGoalBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<FocusGoalBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<FocusGoalBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = FocusGoalBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = FocusGoalBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -121,3 +109,4 @@ class FocusGoalBody {
     'dailyGoalMinutes',
   };
 }
+

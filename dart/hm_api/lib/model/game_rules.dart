@@ -31,35 +31,32 @@ class GameRules {
   DuelRules confidenceDuel;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GameRules &&
-          _deepEquality.equals(other.prizeCurrencies, prizeCurrencies) &&
-          other.stake == stake &&
-          other.sleep == sleep &&
-          other.dailySpin == dailySpin &&
-          other.confidenceDuel == confidenceDuel;
+  bool operator ==(Object other) => identical(this, other) || other is GameRules &&
+    _deepEquality.equals(other.prizeCurrencies, prizeCurrencies) &&
+    other.stake == stake &&
+    other.sleep == sleep &&
+    other.dailySpin == dailySpin &&
+    other.confidenceDuel == confidenceDuel;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (prizeCurrencies.hashCode) +
-      (stake.hashCode) +
-      (sleep.hashCode) +
-      (dailySpin.hashCode) +
-      (confidenceDuel.hashCode);
+    // ignore: unnecessary_parenthesis
+    (prizeCurrencies.hashCode) +
+    (stake.hashCode) +
+    (sleep.hashCode) +
+    (dailySpin.hashCode) +
+    (confidenceDuel.hashCode);
 
   @override
-  String toString() =>
-      'GameRules[prizeCurrencies=$prizeCurrencies, stake=$stake, sleep=$sleep, dailySpin=$dailySpin, confidenceDuel=$confidenceDuel]';
+  String toString() => 'GameRules[prizeCurrencies=$prizeCurrencies, stake=$stake, sleep=$sleep, dailySpin=$dailySpin, confidenceDuel=$confidenceDuel]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'prizeCurrencies'] = this.prizeCurrencies;
-    json[r'stake'] = this.stake;
-    json[r'sleep'] = this.sleep;
-    json[r'dailySpin'] = this.dailySpin;
-    json[r'confidenceDuel'] = this.confidenceDuel;
+      json[r'prizeCurrencies'] = this.prizeCurrencies;
+      json[r'stake'] = this.stake;
+      json[r'sleep'] = this.sleep;
+      json[r'dailySpin'] = this.dailySpin;
+      json[r'confidenceDuel'] = this.confidenceDuel;
     return json;
   }
 
@@ -76,25 +73,18 @@ class GameRules {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GameRules[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GameRules[$key]" is missing from JSON.');
         });
-        assert(json[r'prizeCurrencies'] != null,
-            'Required key "GameRules[prizeCurrencies]" has a null value in JSON.');
-        assert(json[r'stake'] != null,
-            'Required key "GameRules[stake]" has a null value in JSON.');
-        assert(json[r'sleep'] != null,
-            'Required key "GameRules[sleep]" has a null value in JSON.');
-        assert(json[r'dailySpin'] != null,
-            'Required key "GameRules[dailySpin]" has a null value in JSON.');
-        assert(json[r'confidenceDuel'] != null,
-            'Required key "GameRules[confidenceDuel]" has a null value in JSON.');
+        assert(json[r'prizeCurrencies'] != null, 'Required key "GameRules[prizeCurrencies]" has a null value in JSON.');
+        assert(json[r'stake'] != null, 'Required key "GameRules[stake]" has a null value in JSON.');
+        assert(json[r'sleep'] != null, 'Required key "GameRules[sleep]" has a null value in JSON.');
+        assert(json[r'dailySpin'] != null, 'Required key "GameRules[dailySpin]" has a null value in JSON.');
+        assert(json[r'confidenceDuel'] != null, 'Required key "GameRules[confidenceDuel]" has a null value in JSON.');
         return true;
       }());
 
       return GameRules(
-        prizeCurrencies:
-            GameRulesPrizeCurrenciesEnum.listFromJson(json[r'prizeCurrencies']),
+        prizeCurrencies: GameRulesPrizeCurrenciesEnum.listFromJson(json[r'prizeCurrencies']),
         stake: GameRulesStakeEnum.fromJson(json[r'stake'])!,
         sleep: GameRulesSleep.fromJson(json[r'sleep'])!,
         dailySpin: GameRulesDailySpin.fromJson(json[r'dailySpin'])!,
@@ -104,10 +94,7 @@ class GameRules {
     return null;
   }
 
-  static List<GameRules> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GameRules> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GameRules>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -135,19 +122,13 @@ class GameRules {
   }
 
   // maps a json object with a list of GameRules-objects as value to a dart map
-  static Map<String, List<GameRules>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GameRules>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GameRules>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GameRules.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GameRules.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -162,6 +143,7 @@ class GameRules {
     'confidenceDuel',
   };
 }
+
 
 class GameRulesPrizeCurrenciesEnum {
   /// Instantiate a new enum with the provided [value].
@@ -182,13 +164,9 @@ class GameRulesPrizeCurrenciesEnum {
     POINTS,
   ];
 
-  static GameRulesPrizeCurrenciesEnum? fromJson(dynamic value) =>
-      GameRulesPrizeCurrenciesEnumTypeTransformer().decode(value);
+  static GameRulesPrizeCurrenciesEnum? fromJson(dynamic value) => GameRulesPrizeCurrenciesEnumTypeTransformer().decode(value);
 
-  static List<GameRulesPrizeCurrenciesEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GameRulesPrizeCurrenciesEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GameRulesPrizeCurrenciesEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -205,8 +183,7 @@ class GameRulesPrizeCurrenciesEnum {
 /// Transformation class that can [encode] an instance of [GameRulesPrizeCurrenciesEnum] to String,
 /// and [decode] dynamic data back to [GameRulesPrizeCurrenciesEnum].
 class GameRulesPrizeCurrenciesEnumTypeTransformer {
-  factory GameRulesPrizeCurrenciesEnumTypeTransformer() =>
-      _instance ??= const GameRulesPrizeCurrenciesEnumTypeTransformer._();
+  factory GameRulesPrizeCurrenciesEnumTypeTransformer() => _instance ??= const GameRulesPrizeCurrenciesEnumTypeTransformer._();
 
   const GameRulesPrizeCurrenciesEnumTypeTransformer._();
 
@@ -223,8 +200,7 @@ class GameRulesPrizeCurrenciesEnumTypeTransformer {
   GameRulesPrizeCurrenciesEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'POINTS':
-          return GameRulesPrizeCurrenciesEnum.POINTS;
+        case r'POINTS': return GameRulesPrizeCurrenciesEnum.POINTS;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -237,6 +213,8 @@ class GameRulesPrizeCurrenciesEnumTypeTransformer {
   /// Singleton [GameRulesPrizeCurrenciesEnumTypeTransformer] instance.
   static GameRulesPrizeCurrenciesEnumTypeTransformer? _instance;
 }
+
+
 
 class GameRulesStakeEnum {
   /// Instantiate a new enum with the provided [value].
@@ -257,13 +235,9 @@ class GameRulesStakeEnum {
     none,
   ];
 
-  static GameRulesStakeEnum? fromJson(dynamic value) =>
-      GameRulesStakeEnumTypeTransformer().decode(value);
+  static GameRulesStakeEnum? fromJson(dynamic value) => GameRulesStakeEnumTypeTransformer().decode(value);
 
-  static List<GameRulesStakeEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GameRulesStakeEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GameRulesStakeEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -280,8 +254,7 @@ class GameRulesStakeEnum {
 /// Transformation class that can [encode] an instance of [GameRulesStakeEnum] to String,
 /// and [decode] dynamic data back to [GameRulesStakeEnum].
 class GameRulesStakeEnumTypeTransformer {
-  factory GameRulesStakeEnumTypeTransformer() =>
-      _instance ??= const GameRulesStakeEnumTypeTransformer._();
+  factory GameRulesStakeEnumTypeTransformer() => _instance ??= const GameRulesStakeEnumTypeTransformer._();
 
   const GameRulesStakeEnumTypeTransformer._();
 
@@ -298,8 +271,7 @@ class GameRulesStakeEnumTypeTransformer {
   GameRulesStakeEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'none':
-          return GameRulesStakeEnum.none;
+        case r'none': return GameRulesStakeEnum.none;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -312,3 +284,5 @@ class GameRulesStakeEnumTypeTransformer {
   /// Singleton [GameRulesStakeEnumTypeTransformer] instance.
   static GameRulesStakeEnumTypeTransformer? _instance;
 }
+
+

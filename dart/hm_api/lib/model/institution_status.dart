@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class InstitutionStatus {
   /// Instantiate a new enum with the provided [value].
   const InstitutionStatus._(this.value);
@@ -31,13 +32,9 @@ class InstitutionStatus {
     suspended,
   ];
 
-  static InstitutionStatus? fromJson(dynamic value) =>
-      InstitutionStatusTypeTransformer().decode(value);
+  static InstitutionStatus? fromJson(dynamic value) => InstitutionStatusTypeTransformer().decode(value);
 
-  static List<InstitutionStatus> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<InstitutionStatus> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <InstitutionStatus>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -54,8 +51,7 @@ class InstitutionStatus {
 /// Transformation class that can [encode] an instance of [InstitutionStatus] to String,
 /// and [decode] dynamic data back to [InstitutionStatus].
 class InstitutionStatusTypeTransformer {
-  factory InstitutionStatusTypeTransformer() =>
-      _instance ??= const InstitutionStatusTypeTransformer._();
+  factory InstitutionStatusTypeTransformer() => _instance ??= const InstitutionStatusTypeTransformer._();
 
   const InstitutionStatusTypeTransformer._();
 
@@ -72,10 +68,8 @@ class InstitutionStatusTypeTransformer {
   InstitutionStatus? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'active':
-          return InstitutionStatus.active;
-        case r'suspended':
-          return InstitutionStatus.suspended;
+        case r'active': return InstitutionStatus.active;
+        case r'suspended': return InstitutionStatus.suspended;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -88,3 +82,4 @@ class InstitutionStatusTypeTransformer {
   /// Singleton [InstitutionStatusTypeTransformer] instance.
   static InstitutionStatusTypeTransformer? _instance;
 }
+

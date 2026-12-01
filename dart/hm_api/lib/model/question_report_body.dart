@@ -31,28 +31,25 @@ class QuestionReportBody {
   String? note;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is QuestionReportBody &&
-          other.questionVersion == questionVersion &&
-          other.reason == reason &&
-          other.note == note;
+  bool operator ==(Object other) => identical(this, other) || other is QuestionReportBody &&
+    other.questionVersion == questionVersion &&
+    other.reason == reason &&
+    other.note == note;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (questionVersion.hashCode) +
-      (reason.hashCode) +
-      (note == null ? 0 : note!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (questionVersion.hashCode) +
+    (reason.hashCode) +
+    (note == null ? 0 : note!.hashCode);
 
   @override
-  String toString() =>
-      'QuestionReportBody[questionVersion=$questionVersion, reason=$reason, note=$note]';
+  String toString() => 'QuestionReportBody[questionVersion=$questionVersion, reason=$reason, note=$note]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'questionVersion'] = this.questionVersion;
-    json[r'reason'] = this.reason;
+      json[r'questionVersion'] = this.questionVersion;
+      json[r'reason'] = this.reason;
     if (this.note != null) {
       json[r'note'] = this.note;
     } else {
@@ -74,13 +71,10 @@ class QuestionReportBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "QuestionReportBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "QuestionReportBody[$key]" is missing from JSON.');
         });
-        assert(json[r'questionVersion'] != null,
-            'Required key "QuestionReportBody[questionVersion]" has a null value in JSON.');
-        assert(json[r'reason'] != null,
-            'Required key "QuestionReportBody[reason]" has a null value in JSON.');
+        assert(json[r'questionVersion'] != null, 'Required key "QuestionReportBody[questionVersion]" has a null value in JSON.');
+        assert(json[r'reason'] != null, 'Required key "QuestionReportBody[reason]" has a null value in JSON.');
         return true;
       }());
 
@@ -93,10 +87,7 @@ class QuestionReportBody {
     return null;
   }
 
-  static List<QuestionReportBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<QuestionReportBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <QuestionReportBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -124,19 +115,13 @@ class QuestionReportBody {
   }
 
   // maps a json object with a list of QuestionReportBody-objects as value to a dart map
-  static Map<String, List<QuestionReportBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<QuestionReportBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<QuestionReportBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = QuestionReportBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = QuestionReportBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -148,6 +133,7 @@ class QuestionReportBody {
     'reason',
   };
 }
+
 
 class QuestionReportBodyReasonEnum {
   /// Instantiate a new enum with the provided [value].
@@ -176,13 +162,9 @@ class QuestionReportBodyReasonEnum {
     other,
   ];
 
-  static QuestionReportBodyReasonEnum? fromJson(dynamic value) =>
-      QuestionReportBodyReasonEnumTypeTransformer().decode(value);
+  static QuestionReportBodyReasonEnum? fromJson(dynamic value) => QuestionReportBodyReasonEnumTypeTransformer().decode(value);
 
-  static List<QuestionReportBodyReasonEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<QuestionReportBodyReasonEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <QuestionReportBodyReasonEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -199,8 +181,7 @@ class QuestionReportBodyReasonEnum {
 /// Transformation class that can [encode] an instance of [QuestionReportBodyReasonEnum] to String,
 /// and [decode] dynamic data back to [QuestionReportBodyReasonEnum].
 class QuestionReportBodyReasonEnumTypeTransformer {
-  factory QuestionReportBodyReasonEnumTypeTransformer() =>
-      _instance ??= const QuestionReportBodyReasonEnumTypeTransformer._();
+  factory QuestionReportBodyReasonEnumTypeTransformer() => _instance ??= const QuestionReportBodyReasonEnumTypeTransformer._();
 
   const QuestionReportBodyReasonEnumTypeTransformer._();
 
@@ -217,16 +198,11 @@ class QuestionReportBodyReasonEnumTypeTransformer {
   QuestionReportBodyReasonEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'wrong_answer':
-          return QuestionReportBodyReasonEnum.wrongAnswer;
-        case r'unclear':
-          return QuestionReportBodyReasonEnum.unclear;
-        case r'outdated':
-          return QuestionReportBodyReasonEnum.outdated;
-        case r'typo':
-          return QuestionReportBodyReasonEnum.typo;
-        case r'other':
-          return QuestionReportBodyReasonEnum.other;
+        case r'wrong_answer': return QuestionReportBodyReasonEnum.wrongAnswer;
+        case r'unclear': return QuestionReportBodyReasonEnum.unclear;
+        case r'outdated': return QuestionReportBodyReasonEnum.outdated;
+        case r'typo': return QuestionReportBodyReasonEnum.typo;
+        case r'other': return QuestionReportBodyReasonEnum.other;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -239,3 +215,5 @@ class QuestionReportBodyReasonEnumTypeTransformer {
   /// Singleton [QuestionReportBodyReasonEnumTypeTransformer] instance.
   static QuestionReportBodyReasonEnumTypeTransformer? _instance;
 }
+
+

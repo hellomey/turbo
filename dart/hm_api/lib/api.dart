@@ -63,6 +63,7 @@ part 'api/sync_api.dart';
 part 'api/users_api.dart';
 part 'api/webhooks_api.dart';
 
+part 'model/accuracy_point.dart';
 part 'model/add_institution_admin_body.dart';
 part 'model/add_task_body.dart';
 part 'model/alert_draft.dart';
@@ -212,6 +213,11 @@ part 'model/expo_checklist.dart';
 part 'model/expo_checklist_challenge.dart';
 part 'model/expo_checklist_post.dart';
 part 'model/expo_checklist_step.dart';
+part 'model/expo_question.dart';
+part 'model/expo_question_input.dart';
+part 'model/expo_question_list.dart';
+part 'model/expo_question_option.dart';
+part 'model/expo_set_count.dart';
 part 'model/feed_page.dart';
 part 'model/feed_post.dart';
 part 'model/feed_post_repost_of.dart';
@@ -293,6 +299,7 @@ part 'model/me_badges.dart';
 part 'model/mistake.dart';
 part 'model/mistake_page.dart';
 part 'model/mock_allowance.dart';
+part 'model/mock_analysis.dart';
 part 'model/mock_answers_saved.dart';
 part 'model/mock_attempt_list_item.dart';
 part 'model/mock_attempt_page.dart';
@@ -401,6 +408,7 @@ part 'model/question_draft_options_inner.dart';
 part 'model/question_draft_pyq.dart';
 part 'model/question_draft_source.dart';
 part 'model/question_for_review.dart';
+part 'model/question_for_review_options_inner.dart';
 part 'model/question_for_review_pyq.dart';
 part 'model/question_for_review_source.dart';
 part 'model/question_kind.dart';
@@ -409,6 +417,7 @@ part 'model/question_report_ack.dart';
 part 'model/question_report_body.dart';
 part 'model/question_source.dart';
 part 'model/question_source_pyq.dart';
+part 'model/question_time.dart';
 part 'model/rank.dart';
 part 'model/rank_change.dart';
 part 'model/ranking_entry.dart';
@@ -595,6 +604,7 @@ part 'model/verify_payment_body.dart';
 part 'model/verify_result.dart';
 part 'model/weekly_leaderboard.dart';
 
+
 /// An [ApiClient] instance that uses the default values obtained from
 /// the OpenAPI specification file.
 var defaultApiClient = ApiClient();
@@ -607,5 +617,4 @@ final _regList = RegExp(r'^List<(.*)>$');
 final _regSet = RegExp(r'^Set<(.*)>$');
 final _regMap = RegExp(r'^Map<String,(.*)>$');
 
-bool _isEpochMarker(String? pattern) =>
-    pattern == _dateEpochMarker || pattern == '/$_dateEpochMarker/';
+bool _isEpochMarker(String? pattern) => pattern == _dateEpochMarker || pattern == '/$_dateEpochMarker/';

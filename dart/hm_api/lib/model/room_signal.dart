@@ -31,35 +31,32 @@ class RoomSignal {
   DateTime createdAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is RoomSignal &&
-          other.id == id &&
-          other.fromUserId == fromUserId &&
-          other.kind == kind &&
-          other.payload == payload &&
-          other.createdAt == createdAt;
+  bool operator ==(Object other) => identical(this, other) || other is RoomSignal &&
+    other.id == id &&
+    other.fromUserId == fromUserId &&
+    other.kind == kind &&
+    other.payload == payload &&
+    other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (fromUserId.hashCode) +
-      (kind.hashCode) +
-      (payload.hashCode) +
-      (createdAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (fromUserId.hashCode) +
+    (kind.hashCode) +
+    (payload.hashCode) +
+    (createdAt.hashCode);
 
   @override
-  String toString() =>
-      'RoomSignal[id=$id, fromUserId=$fromUserId, kind=$kind, payload=$payload, createdAt=$createdAt]';
+  String toString() => 'RoomSignal[id=$id, fromUserId=$fromUserId, kind=$kind, payload=$payload, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'fromUserId'] = this.fromUserId;
-    json[r'kind'] = this.kind;
-    json[r'payload'] = this.payload;
-    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'id'] = this.id;
+      json[r'fromUserId'] = this.fromUserId;
+      json[r'kind'] = this.kind;
+      json[r'payload'] = this.payload;
+      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -76,19 +73,13 @@ class RoomSignal {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "RoomSignal[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "RoomSignal[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "RoomSignal[id]" has a null value in JSON.');
-        assert(json[r'fromUserId'] != null,
-            'Required key "RoomSignal[fromUserId]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "RoomSignal[kind]" has a null value in JSON.');
-        assert(json[r'payload'] != null,
-            'Required key "RoomSignal[payload]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null,
-            'Required key "RoomSignal[createdAt]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "RoomSignal[id]" has a null value in JSON.');
+        assert(json[r'fromUserId'] != null, 'Required key "RoomSignal[fromUserId]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "RoomSignal[kind]" has a null value in JSON.');
+        assert(json[r'payload'] != null, 'Required key "RoomSignal[payload]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null, 'Required key "RoomSignal[createdAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -103,10 +94,7 @@ class RoomSignal {
     return null;
   }
 
-  static List<RoomSignal> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RoomSignal> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RoomSignal>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -134,19 +122,13 @@ class RoomSignal {
   }
 
   // maps a json object with a list of RoomSignal-objects as value to a dart map
-  static Map<String, List<RoomSignal>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<RoomSignal>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<RoomSignal>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = RoomSignal.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = RoomSignal.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -161,3 +143,4 @@ class RoomSignal {
     'createdAt',
   };
 }
+

@@ -36,13 +36,9 @@ class QuestionKind {
     descriptive,
   ];
 
-  static QuestionKind? fromJson(dynamic value) =>
-      QuestionKindTypeTransformer().decode(value);
+  static QuestionKind? fromJson(dynamic value) => QuestionKindTypeTransformer().decode(value);
 
-  static List<QuestionKind> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<QuestionKind> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <QuestionKind>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -59,8 +55,7 @@ class QuestionKind {
 /// Transformation class that can [encode] an instance of [QuestionKind] to String,
 /// and [decode] dynamic data back to [QuestionKind].
 class QuestionKindTypeTransformer {
-  factory QuestionKindTypeTransformer() =>
-      _instance ??= const QuestionKindTypeTransformer._();
+  factory QuestionKindTypeTransformer() => _instance ??= const QuestionKindTypeTransformer._();
 
   const QuestionKindTypeTransformer._();
 
@@ -77,14 +72,10 @@ class QuestionKindTypeTransformer {
   QuestionKind? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'single_choice':
-          return QuestionKind.singleChoice;
-        case r'multi_choice':
-          return QuestionKind.multiChoice;
-        case r'numeric':
-          return QuestionKind.numeric;
-        case r'descriptive':
-          return QuestionKind.descriptive;
+        case r'single_choice': return QuestionKind.singleChoice;
+        case r'multi_choice': return QuestionKind.multiChoice;
+        case r'numeric': return QuestionKind.numeric;
+        case r'descriptive': return QuestionKind.descriptive;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -97,3 +88,4 @@ class QuestionKindTypeTransformer {
   /// Singleton [QuestionKindTypeTransformer] instance.
   static QuestionKindTypeTransformer? _instance;
 }
+

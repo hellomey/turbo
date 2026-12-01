@@ -29,27 +29,26 @@ class AlertSettingsQuietHours {
   int endMinute;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is AlertSettingsQuietHours &&
-          other.enabled == enabled &&
-          other.startMinute == startMinute &&
-          other.endMinute == endMinute;
+  bool operator ==(Object other) => identical(this, other) || other is AlertSettingsQuietHours &&
+    other.enabled == enabled &&
+    other.startMinute == startMinute &&
+    other.endMinute == endMinute;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (enabled.hashCode) + (startMinute.hashCode) + (endMinute.hashCode);
+    // ignore: unnecessary_parenthesis
+    (enabled.hashCode) +
+    (startMinute.hashCode) +
+    (endMinute.hashCode);
 
   @override
-  String toString() =>
-      'AlertSettingsQuietHours[enabled=$enabled, startMinute=$startMinute, endMinute=$endMinute]';
+  String toString() => 'AlertSettingsQuietHours[enabled=$enabled, startMinute=$startMinute, endMinute=$endMinute]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'enabled'] = this.enabled;
-    json[r'startMinute'] = this.startMinute;
-    json[r'endMinute'] = this.endMinute;
+      json[r'enabled'] = this.enabled;
+      json[r'startMinute'] = this.startMinute;
+      json[r'endMinute'] = this.endMinute;
     return json;
   }
 
@@ -66,15 +65,11 @@ class AlertSettingsQuietHours {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "AlertSettingsQuietHours[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "AlertSettingsQuietHours[$key]" is missing from JSON.');
         });
-        assert(json[r'enabled'] != null,
-            'Required key "AlertSettingsQuietHours[enabled]" has a null value in JSON.');
-        assert(json[r'startMinute'] != null,
-            'Required key "AlertSettingsQuietHours[startMinute]" has a null value in JSON.');
-        assert(json[r'endMinute'] != null,
-            'Required key "AlertSettingsQuietHours[endMinute]" has a null value in JSON.');
+        assert(json[r'enabled'] != null, 'Required key "AlertSettingsQuietHours[enabled]" has a null value in JSON.');
+        assert(json[r'startMinute'] != null, 'Required key "AlertSettingsQuietHours[startMinute]" has a null value in JSON.');
+        assert(json[r'endMinute'] != null, 'Required key "AlertSettingsQuietHours[endMinute]" has a null value in JSON.');
         return true;
       }());
 
@@ -87,10 +82,7 @@ class AlertSettingsQuietHours {
     return null;
   }
 
-  static List<AlertSettingsQuietHours> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<AlertSettingsQuietHours> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <AlertSettingsQuietHours>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -118,19 +110,13 @@ class AlertSettingsQuietHours {
   }
 
   // maps a json object with a list of AlertSettingsQuietHours-objects as value to a dart map
-  static Map<String, List<AlertSettingsQuietHours>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<AlertSettingsQuietHours>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<AlertSettingsQuietHours>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = AlertSettingsQuietHours.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = AlertSettingsQuietHours.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -143,3 +129,4 @@ class AlertSettingsQuietHours {
     'endMinute',
   };
 }
+

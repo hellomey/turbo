@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class PlanItemStatus {
   /// Instantiate a new enum with the provided [value].
   const PlanItemStatus._(this.value);
@@ -35,13 +36,9 @@ class PlanItemStatus {
     moved,
   ];
 
-  static PlanItemStatus? fromJson(dynamic value) =>
-      PlanItemStatusTypeTransformer().decode(value);
+  static PlanItemStatus? fromJson(dynamic value) => PlanItemStatusTypeTransformer().decode(value);
 
-  static List<PlanItemStatus> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PlanItemStatus> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PlanItemStatus>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -58,8 +55,7 @@ class PlanItemStatus {
 /// Transformation class that can [encode] an instance of [PlanItemStatus] to String,
 /// and [decode] dynamic data back to [PlanItemStatus].
 class PlanItemStatusTypeTransformer {
-  factory PlanItemStatusTypeTransformer() =>
-      _instance ??= const PlanItemStatusTypeTransformer._();
+  factory PlanItemStatusTypeTransformer() => _instance ??= const PlanItemStatusTypeTransformer._();
 
   const PlanItemStatusTypeTransformer._();
 
@@ -76,14 +72,10 @@ class PlanItemStatusTypeTransformer {
   PlanItemStatus? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'pending':
-          return PlanItemStatus.pending;
-        case r'done':
-          return PlanItemStatus.done;
-        case r'skipped':
-          return PlanItemStatus.skipped;
-        case r'moved':
-          return PlanItemStatus.moved;
+        case r'pending': return PlanItemStatus.pending;
+        case r'done': return PlanItemStatus.done;
+        case r'skipped': return PlanItemStatus.skipped;
+        case r'moved': return PlanItemStatus.moved;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -96,3 +88,4 @@ class PlanItemStatusTypeTransformer {
   /// Singleton [PlanItemStatusTypeTransformer] instance.
   static PlanItemStatusTypeTransformer? _instance;
 }
+

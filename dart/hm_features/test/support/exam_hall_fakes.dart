@@ -150,6 +150,9 @@ class FakeExamHallRepository implements ExamHallRepository {
   AnswerMode? mode = AnswerMode.cbt;
   MockSession session = sampleSession();
   HmApiException? startError;
+
+  /// A non-API failure (storage, a bug) on start.
+  Object? startThrows;
   HmApiException? saveError;
   HmApiException? submitError;
   ReportView reportView = sampleReport();
@@ -177,6 +180,7 @@ class FakeExamHallRepository implements ExamHallRepository {
     calls.add('start:$mockId:${mode.name}');
     final e = startError;
     if (e != null) throw e;
+    if (startThrows case final t?) throw t;
     return session;
   }
 
@@ -186,13 +190,17 @@ class FakeExamHallRepository implements ExamHallRepository {
     return session;
   }
 
+  Map<String, int> lastTimeSpent = const {};
+
   @override
   Future<SaveAck> saveAnswers(
     String attemptId,
     List<LocalMockAnswer> answers, {
     required String idempotencyKey,
+    Map<String, int> timeSpent = const {},
   }) async {
     calls.add('save:${answers.length}');
+    lastTimeSpent = timeSpent;
     final e = saveError;
     if (e != null) throw e;
     saved.add(answers);

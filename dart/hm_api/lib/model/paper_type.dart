@@ -32,13 +32,9 @@ class PaperType {
     descriptive,
   ];
 
-  static PaperType? fromJson(dynamic value) =>
-      PaperTypeTypeTransformer().decode(value);
+  static PaperType? fromJson(dynamic value) => PaperTypeTypeTransformer().decode(value);
 
-  static List<PaperType> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<PaperType> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <PaperType>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -55,8 +51,7 @@ class PaperType {
 /// Transformation class that can [encode] an instance of [PaperType] to String,
 /// and [decode] dynamic data back to [PaperType].
 class PaperTypeTypeTransformer {
-  factory PaperTypeTypeTransformer() =>
-      _instance ??= const PaperTypeTypeTransformer._();
+  factory PaperTypeTypeTransformer() => _instance ??= const PaperTypeTypeTransformer._();
 
   const PaperTypeTypeTransformer._();
 
@@ -73,10 +68,8 @@ class PaperTypeTypeTransformer {
   PaperType? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'objective':
-          return PaperType.objective;
-        case r'descriptive':
-          return PaperType.descriptive;
+        case r'objective': return PaperType.objective;
+        case r'descriptive': return PaperType.descriptive;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -89,3 +82,4 @@ class PaperTypeTypeTransformer {
   /// Singleton [PaperTypeTypeTransformer] instance.
   static PaperTypeTypeTransformer? _instance;
 }
+

@@ -30,32 +30,29 @@ class LampRing {
   LampRingDimEnum dim;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is LampRing &&
-          other.lit == lit &&
-          other.steadyLevel == steadyLevel &&
-          other.gold == gold &&
-          other.dim == dim;
+  bool operator ==(Object other) => identical(this, other) || other is LampRing &&
+    other.lit == lit &&
+    other.steadyLevel == steadyLevel &&
+    other.gold == gold &&
+    other.dim == dim;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (lit.hashCode) +
-      (steadyLevel.hashCode) +
-      (gold.hashCode) +
-      (dim.hashCode);
+    // ignore: unnecessary_parenthesis
+    (lit.hashCode) +
+    (steadyLevel.hashCode) +
+    (gold.hashCode) +
+    (dim.hashCode);
 
   @override
-  String toString() =>
-      'LampRing[lit=$lit, steadyLevel=$steadyLevel, gold=$gold, dim=$dim]';
+  String toString() => 'LampRing[lit=$lit, steadyLevel=$steadyLevel, gold=$gold, dim=$dim]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'lit'] = this.lit;
-    json[r'steadyLevel'] = this.steadyLevel;
-    json[r'gold'] = this.gold;
-    json[r'dim'] = this.dim;
+      json[r'lit'] = this.lit;
+      json[r'steadyLevel'] = this.steadyLevel;
+      json[r'gold'] = this.gold;
+      json[r'dim'] = this.dim;
     return json;
   }
 
@@ -72,17 +69,12 @@ class LampRing {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "LampRing[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "LampRing[$key]" is missing from JSON.');
         });
-        assert(json[r'lit'] != null,
-            'Required key "LampRing[lit]" has a null value in JSON.');
-        assert(json[r'steadyLevel'] != null,
-            'Required key "LampRing[steadyLevel]" has a null value in JSON.');
-        assert(json[r'gold'] != null,
-            'Required key "LampRing[gold]" has a null value in JSON.');
-        assert(json[r'dim'] != null,
-            'Required key "LampRing[dim]" has a null value in JSON.');
+        assert(json[r'lit'] != null, 'Required key "LampRing[lit]" has a null value in JSON.');
+        assert(json[r'steadyLevel'] != null, 'Required key "LampRing[steadyLevel]" has a null value in JSON.');
+        assert(json[r'gold'] != null, 'Required key "LampRing[gold]" has a null value in JSON.');
+        assert(json[r'dim'] != null, 'Required key "LampRing[dim]" has a null value in JSON.');
         return true;
       }());
 
@@ -96,10 +88,7 @@ class LampRing {
     return null;
   }
 
-  static List<LampRing> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<LampRing> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <LampRing>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -127,19 +116,13 @@ class LampRing {
   }
 
   // maps a json object with a list of LampRing-objects as value to a dart map
-  static Map<String, List<LampRing>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<LampRing>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<LampRing>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = LampRing.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = LampRing.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -153,6 +136,7 @@ class LampRing {
     'dim',
   };
 }
+
 
 class LampRingDimEnum {
   /// Instantiate a new enum with the provided [value].
@@ -177,13 +161,9 @@ class LampRingDimEnum {
     dim,
   ];
 
-  static LampRingDimEnum? fromJson(dynamic value) =>
-      LampRingDimEnumTypeTransformer().decode(value);
+  static LampRingDimEnum? fromJson(dynamic value) => LampRingDimEnumTypeTransformer().decode(value);
 
-  static List<LampRingDimEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<LampRingDimEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <LampRingDimEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -200,8 +180,7 @@ class LampRingDimEnum {
 /// Transformation class that can [encode] an instance of [LampRingDimEnum] to String,
 /// and [decode] dynamic data back to [LampRingDimEnum].
 class LampRingDimEnumTypeTransformer {
-  factory LampRingDimEnumTypeTransformer() =>
-      _instance ??= const LampRingDimEnumTypeTransformer._();
+  factory LampRingDimEnumTypeTransformer() => _instance ??= const LampRingDimEnumTypeTransformer._();
 
   const LampRingDimEnumTypeTransformer._();
 
@@ -218,12 +197,9 @@ class LampRingDimEnumTypeTransformer {
   LampRingDimEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'bright':
-          return LampRingDimEnum.bright;
-        case r'dimming':
-          return LampRingDimEnum.dimming;
-        case r'dim':
-          return LampRingDimEnum.dim;
+        case r'bright': return LampRingDimEnum.bright;
+        case r'dimming': return LampRingDimEnum.dimming;
+        case r'dim': return LampRingDimEnum.dim;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -236,3 +212,5 @@ class LampRingDimEnumTypeTransformer {
   /// Singleton [LampRingDimEnumTypeTransformer] instance.
   static LampRingDimEnumTypeTransformer? _instance;
 }
+
+

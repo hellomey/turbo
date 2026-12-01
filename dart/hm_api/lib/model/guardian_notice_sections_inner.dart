@@ -22,25 +22,23 @@ class GuardianNoticeSectionsInner {
   String body;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is GuardianNoticeSectionsInner &&
-          other.heading == heading &&
-          other.body == body;
+  bool operator ==(Object other) => identical(this, other) || other is GuardianNoticeSectionsInner &&
+    other.heading == heading &&
+    other.body == body;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (heading.hashCode) + (body.hashCode);
+    // ignore: unnecessary_parenthesis
+    (heading.hashCode) +
+    (body.hashCode);
 
   @override
-  String toString() =>
-      'GuardianNoticeSectionsInner[heading=$heading, body=$body]';
+  String toString() => 'GuardianNoticeSectionsInner[heading=$heading, body=$body]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'heading'] = this.heading;
-    json[r'body'] = this.body;
+      json[r'heading'] = this.heading;
+      json[r'body'] = this.body;
     return json;
   }
 
@@ -57,13 +55,10 @@ class GuardianNoticeSectionsInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "GuardianNoticeSectionsInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "GuardianNoticeSectionsInner[$key]" is missing from JSON.');
         });
-        assert(json[r'heading'] != null,
-            'Required key "GuardianNoticeSectionsInner[heading]" has a null value in JSON.');
-        assert(json[r'body'] != null,
-            'Required key "GuardianNoticeSectionsInner[body]" has a null value in JSON.');
+        assert(json[r'heading'] != null, 'Required key "GuardianNoticeSectionsInner[heading]" has a null value in JSON.');
+        assert(json[r'body'] != null, 'Required key "GuardianNoticeSectionsInner[body]" has a null value in JSON.');
         return true;
       }());
 
@@ -75,10 +70,7 @@ class GuardianNoticeSectionsInner {
     return null;
   }
 
-  static List<GuardianNoticeSectionsInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<GuardianNoticeSectionsInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <GuardianNoticeSectionsInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -106,19 +98,13 @@ class GuardianNoticeSectionsInner {
   }
 
   // maps a json object with a list of GuardianNoticeSectionsInner-objects as value to a dart map
-  static Map<String, List<GuardianNoticeSectionsInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<GuardianNoticeSectionsInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<GuardianNoticeSectionsInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = GuardianNoticeSectionsInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = GuardianNoticeSectionsInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -130,3 +116,4 @@ class GuardianNoticeSectionsInner {
     'body',
   };
 }
+

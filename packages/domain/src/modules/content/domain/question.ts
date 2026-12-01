@@ -76,3 +76,23 @@ export function shuffle<T>(items: readonly T[], randomInt: (maxExclusive: number
   }
   return out;
 }
+
+/** Only https pictures reach the app (release 2.1); anything else stored by mistake is dropped, never guessed. */
+function media(url: unknown, alt: unknown): { imageUrl?: string; imageAlt?: string } {
+  if (typeof url !== "string" || !/^https:\/\/\S+$/.test(url) || url.length > 1000) return {};
+  return { imageUrl: url, ...(typeof alt === "string" && alt.trim() ? { imageAlt: alt.trim().slice(0, 300) } : {}) };
+}
+
+/** QuestionVersion.options JSON -> contract options, with an option picture when one is stored. */
+export function parseOptions(json: unknown): QuestionDto["options"] {
+  if (!Array.isArray(json)) return [];
+  return json.flatMap((o: unknown) => {
+    const r = o as { id?: unknown; text?: unknown; imageUrl?: unknown; imageAlt?: unknown };
+    return typeof r?.id === "string" && typeof r.text === "string" ? [{ id: r.id, text: r.text, ...media(r.imageUrl, r.imageAlt) }] : [];
+  });
+}
+
+/** The stem picture of a question version, when there is one. */
+export function stemMedia(v: { imageUrl?: string | null; imageAlt?: string | null }): { imageUrl?: string; imageAlt?: string } {
+  return media(v.imageUrl, v.imageAlt);
+}

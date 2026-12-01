@@ -43,38 +43,35 @@ class SiteChangeWebhookBody {
   String? diffSummary;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SiteChangeWebhookBody &&
-          other.watchUuid == watchUuid &&
-          other.watchUrl == watchUrl &&
-          other.title == title &&
-          other.changeId == changeId &&
-          other.diffSummary == diffSummary;
+  bool operator ==(Object other) => identical(this, other) || other is SiteChangeWebhookBody &&
+    other.watchUuid == watchUuid &&
+    other.watchUrl == watchUrl &&
+    other.title == title &&
+    other.changeId == changeId &&
+    other.diffSummary == diffSummary;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (watchUuid.hashCode) +
-      (watchUrl.hashCode) +
-      (title == null ? 0 : title!.hashCode) +
-      (changeId.hashCode) +
-      (diffSummary == null ? 0 : diffSummary!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (watchUuid.hashCode) +
+    (watchUrl.hashCode) +
+    (title == null ? 0 : title!.hashCode) +
+    (changeId.hashCode) +
+    (diffSummary == null ? 0 : diffSummary!.hashCode);
 
   @override
-  String toString() =>
-      'SiteChangeWebhookBody[watchUuid=$watchUuid, watchUrl=$watchUrl, title=$title, changeId=$changeId, diffSummary=$diffSummary]';
+  String toString() => 'SiteChangeWebhookBody[watchUuid=$watchUuid, watchUrl=$watchUrl, title=$title, changeId=$changeId, diffSummary=$diffSummary]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'watchUuid'] = this.watchUuid;
-    json[r'watchUrl'] = this.watchUrl;
+      json[r'watchUuid'] = this.watchUuid;
+      json[r'watchUrl'] = this.watchUrl;
     if (this.title != null) {
       json[r'title'] = this.title;
     } else {
       json[r'title'] = null;
     }
-    json[r'changeId'] = this.changeId;
+      json[r'changeId'] = this.changeId;
     if (this.diffSummary != null) {
       json[r'diffSummary'] = this.diffSummary;
     } else {
@@ -96,15 +93,11 @@ class SiteChangeWebhookBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "SiteChangeWebhookBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "SiteChangeWebhookBody[$key]" is missing from JSON.');
         });
-        assert(json[r'watchUuid'] != null,
-            'Required key "SiteChangeWebhookBody[watchUuid]" has a null value in JSON.');
-        assert(json[r'watchUrl'] != null,
-            'Required key "SiteChangeWebhookBody[watchUrl]" has a null value in JSON.');
-        assert(json[r'changeId'] != null,
-            'Required key "SiteChangeWebhookBody[changeId]" has a null value in JSON.');
+        assert(json[r'watchUuid'] != null, 'Required key "SiteChangeWebhookBody[watchUuid]" has a null value in JSON.');
+        assert(json[r'watchUrl'] != null, 'Required key "SiteChangeWebhookBody[watchUrl]" has a null value in JSON.');
+        assert(json[r'changeId'] != null, 'Required key "SiteChangeWebhookBody[changeId]" has a null value in JSON.');
         return true;
       }());
 
@@ -119,10 +112,7 @@ class SiteChangeWebhookBody {
     return null;
   }
 
-  static List<SiteChangeWebhookBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<SiteChangeWebhookBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <SiteChangeWebhookBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -150,19 +140,13 @@ class SiteChangeWebhookBody {
   }
 
   // maps a json object with a list of SiteChangeWebhookBody-objects as value to a dart map
-  static Map<String, List<SiteChangeWebhookBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<SiteChangeWebhookBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<SiteChangeWebhookBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = SiteChangeWebhookBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = SiteChangeWebhookBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -175,3 +159,4 @@ class SiteChangeWebhookBody {
     'changeId',
   };
 }
+

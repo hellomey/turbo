@@ -25,27 +25,26 @@ class JoinInstituteBody {
   String noticeVersion;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is JoinInstituteBody &&
-          other.code == code &&
-          other.consent == consent &&
-          other.noticeVersion == noticeVersion;
+  bool operator ==(Object other) => identical(this, other) || other is JoinInstituteBody &&
+    other.code == code &&
+    other.consent == consent &&
+    other.noticeVersion == noticeVersion;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (code.hashCode) + (consent.hashCode) + (noticeVersion.hashCode);
+    // ignore: unnecessary_parenthesis
+    (code.hashCode) +
+    (consent.hashCode) +
+    (noticeVersion.hashCode);
 
   @override
-  String toString() =>
-      'JoinInstituteBody[code=$code, consent=$consent, noticeVersion=$noticeVersion]';
+  String toString() => 'JoinInstituteBody[code=$code, consent=$consent, noticeVersion=$noticeVersion]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'code'] = this.code;
-    json[r'consent'] = this.consent;
-    json[r'noticeVersion'] = this.noticeVersion;
+      json[r'code'] = this.code;
+      json[r'consent'] = this.consent;
+      json[r'noticeVersion'] = this.noticeVersion;
     return json;
   }
 
@@ -62,15 +61,11 @@ class JoinInstituteBody {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "JoinInstituteBody[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "JoinInstituteBody[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null,
-            'Required key "JoinInstituteBody[code]" has a null value in JSON.');
-        assert(json[r'consent'] != null,
-            'Required key "JoinInstituteBody[consent]" has a null value in JSON.');
-        assert(json[r'noticeVersion'] != null,
-            'Required key "JoinInstituteBody[noticeVersion]" has a null value in JSON.');
+        assert(json[r'code'] != null, 'Required key "JoinInstituteBody[code]" has a null value in JSON.');
+        assert(json[r'consent'] != null, 'Required key "JoinInstituteBody[consent]" has a null value in JSON.');
+        assert(json[r'noticeVersion'] != null, 'Required key "JoinInstituteBody[noticeVersion]" has a null value in JSON.');
         return true;
       }());
 
@@ -83,10 +78,7 @@ class JoinInstituteBody {
     return null;
   }
 
-  static List<JoinInstituteBody> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<JoinInstituteBody> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <JoinInstituteBody>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -114,19 +106,13 @@ class JoinInstituteBody {
   }
 
   // maps a json object with a list of JoinInstituteBody-objects as value to a dart map
-  static Map<String, List<JoinInstituteBody>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<JoinInstituteBody>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<JoinInstituteBody>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = JoinInstituteBody.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = JoinInstituteBody.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -139,3 +125,4 @@ class JoinInstituteBody {
     'noticeVersion',
   };
 }
+

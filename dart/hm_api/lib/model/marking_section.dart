@@ -41,47 +41,44 @@ class MarkingSection {
   int? minutes;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MarkingSection &&
-          other.code == code &&
-          other.name == name &&
-          other.order == order &&
-          other.questionCount == questionCount &&
-          other.attemptLimit == attemptLimit &&
-          other.marksPerCorrect == marksPerCorrect &&
-          other.penaltyPerWrong == penaltyPerWrong &&
-          other.minutes == minutes;
+  bool operator ==(Object other) => identical(this, other) || other is MarkingSection &&
+    other.code == code &&
+    other.name == name &&
+    other.order == order &&
+    other.questionCount == questionCount &&
+    other.attemptLimit == attemptLimit &&
+    other.marksPerCorrect == marksPerCorrect &&
+    other.penaltyPerWrong == penaltyPerWrong &&
+    other.minutes == minutes;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (code.hashCode) +
-      (name.hashCode) +
-      (order.hashCode) +
-      (questionCount.hashCode) +
-      (attemptLimit == null ? 0 : attemptLimit!.hashCode) +
-      (marksPerCorrect.hashCode) +
-      (penaltyPerWrong.hashCode) +
-      (minutes == null ? 0 : minutes!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (code.hashCode) +
+    (name.hashCode) +
+    (order.hashCode) +
+    (questionCount.hashCode) +
+    (attemptLimit == null ? 0 : attemptLimit!.hashCode) +
+    (marksPerCorrect.hashCode) +
+    (penaltyPerWrong.hashCode) +
+    (minutes == null ? 0 : minutes!.hashCode);
 
   @override
-  String toString() =>
-      'MarkingSection[code=$code, name=$name, order=$order, questionCount=$questionCount, attemptLimit=$attemptLimit, marksPerCorrect=$marksPerCorrect, penaltyPerWrong=$penaltyPerWrong, minutes=$minutes]';
+  String toString() => 'MarkingSection[code=$code, name=$name, order=$order, questionCount=$questionCount, attemptLimit=$attemptLimit, marksPerCorrect=$marksPerCorrect, penaltyPerWrong=$penaltyPerWrong, minutes=$minutes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'code'] = this.code;
-    json[r'name'] = this.name;
-    json[r'order'] = this.order;
-    json[r'questionCount'] = this.questionCount;
+      json[r'code'] = this.code;
+      json[r'name'] = this.name;
+      json[r'order'] = this.order;
+      json[r'questionCount'] = this.questionCount;
     if (this.attemptLimit != null) {
       json[r'attemptLimit'] = this.attemptLimit;
     } else {
       json[r'attemptLimit'] = null;
     }
-    json[r'marksPerCorrect'] = this.marksPerCorrect;
-    json[r'penaltyPerWrong'] = this.penaltyPerWrong;
+      json[r'marksPerCorrect'] = this.marksPerCorrect;
+      json[r'penaltyPerWrong'] = this.penaltyPerWrong;
     if (this.minutes != null) {
       json[r'minutes'] = this.minutes;
     } else {
@@ -103,21 +100,14 @@ class MarkingSection {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "MarkingSection[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "MarkingSection[$key]" is missing from JSON.');
         });
-        assert(json[r'code'] != null,
-            'Required key "MarkingSection[code]" has a null value in JSON.');
-        assert(json[r'name'] != null,
-            'Required key "MarkingSection[name]" has a null value in JSON.');
-        assert(json[r'order'] != null,
-            'Required key "MarkingSection[order]" has a null value in JSON.');
-        assert(json[r'questionCount'] != null,
-            'Required key "MarkingSection[questionCount]" has a null value in JSON.');
-        assert(json[r'marksPerCorrect'] != null,
-            'Required key "MarkingSection[marksPerCorrect]" has a null value in JSON.');
-        assert(json[r'penaltyPerWrong'] != null,
-            'Required key "MarkingSection[penaltyPerWrong]" has a null value in JSON.');
+        assert(json[r'code'] != null, 'Required key "MarkingSection[code]" has a null value in JSON.');
+        assert(json[r'name'] != null, 'Required key "MarkingSection[name]" has a null value in JSON.');
+        assert(json[r'order'] != null, 'Required key "MarkingSection[order]" has a null value in JSON.');
+        assert(json[r'questionCount'] != null, 'Required key "MarkingSection[questionCount]" has a null value in JSON.');
+        assert(json[r'marksPerCorrect'] != null, 'Required key "MarkingSection[marksPerCorrect]" has a null value in JSON.');
+        assert(json[r'penaltyPerWrong'] != null, 'Required key "MarkingSection[penaltyPerWrong]" has a null value in JSON.');
         return true;
       }());
 
@@ -135,10 +125,7 @@ class MarkingSection {
     return null;
   }
 
-  static List<MarkingSection> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MarkingSection> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MarkingSection>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -166,19 +153,13 @@ class MarkingSection {
   }
 
   // maps a json object with a list of MarkingSection-objects as value to a dart map
-  static Map<String, List<MarkingSection>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<MarkingSection>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<MarkingSection>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MarkingSection.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = MarkingSection.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -196,3 +177,4 @@ class MarkingSection {
     'minutes',
   };
 }
+

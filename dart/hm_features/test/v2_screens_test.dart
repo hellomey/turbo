@@ -457,6 +457,7 @@ class _ChecklistRepo implements ExpoRepository {
     List<ExpoAnswer> answers, {
     required String idempotencyKey,
     int leftApp = 0,
+    int screenCaptures = 0,
   }) => throw UnimplementedError();
 
   @override

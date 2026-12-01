@@ -25,27 +25,24 @@ class DeskTicketUser {
   DateTime? joinedAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskTicketUser &&
-          other.displayName == displayName &&
-          other.maskedEmail == maskedEmail &&
-          other.joinedAt == joinedAt;
+  bool operator ==(Object other) => identical(this, other) || other is DeskTicketUser &&
+    other.displayName == displayName &&
+    other.maskedEmail == maskedEmail &&
+    other.joinedAt == joinedAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (displayName.hashCode) +
-      (maskedEmail == null ? 0 : maskedEmail!.hashCode) +
-      (joinedAt == null ? 0 : joinedAt!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (displayName.hashCode) +
+    (maskedEmail == null ? 0 : maskedEmail!.hashCode) +
+    (joinedAt == null ? 0 : joinedAt!.hashCode);
 
   @override
-  String toString() =>
-      'DeskTicketUser[displayName=$displayName, maskedEmail=$maskedEmail, joinedAt=$joinedAt]';
+  String toString() => 'DeskTicketUser[displayName=$displayName, maskedEmail=$maskedEmail, joinedAt=$joinedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'displayName'] = this.displayName;
+      json[r'displayName'] = this.displayName;
     if (this.maskedEmail != null) {
       json[r'maskedEmail'] = this.maskedEmail;
     } else {
@@ -72,11 +69,9 @@ class DeskTicketUser {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskTicketUser[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskTicketUser[$key]" is missing from JSON.');
         });
-        assert(json[r'displayName'] != null,
-            'Required key "DeskTicketUser[displayName]" has a null value in JSON.');
+        assert(json[r'displayName'] != null, 'Required key "DeskTicketUser[displayName]" has a null value in JSON.');
         return true;
       }());
 
@@ -89,10 +84,7 @@ class DeskTicketUser {
     return null;
   }
 
-  static List<DeskTicketUser> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskTicketUser> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskTicketUser>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -120,19 +112,13 @@ class DeskTicketUser {
   }
 
   // maps a json object with a list of DeskTicketUser-objects as value to a dart map
-  static Map<String, List<DeskTicketUser>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskTicketUser>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskTicketUser>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskTicketUser.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskTicketUser.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -145,3 +131,4 @@ class DeskTicketUser {
     'joinedAt',
   };
 }
+

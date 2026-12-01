@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class StudioSourceKind {
   /// Instantiate a new enum with the provided [value].
   const StudioSourceKind._(this.value);
@@ -35,13 +36,9 @@ class StudioSourceKind {
     original,
   ];
 
-  static StudioSourceKind? fromJson(dynamic value) =>
-      StudioSourceKindTypeTransformer().decode(value);
+  static StudioSourceKind? fromJson(dynamic value) => StudioSourceKindTypeTransformer().decode(value);
 
-  static List<StudioSourceKind> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<StudioSourceKind> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <StudioSourceKind>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -58,8 +55,7 @@ class StudioSourceKind {
 /// Transformation class that can [encode] an instance of [StudioSourceKind] to String,
 /// and [decode] dynamic data back to [StudioSourceKind].
 class StudioSourceKindTypeTransformer {
-  factory StudioSourceKindTypeTransformer() =>
-      _instance ??= const StudioSourceKindTypeTransformer._();
+  factory StudioSourceKindTypeTransformer() => _instance ??= const StudioSourceKindTypeTransformer._();
 
   const StudioSourceKindTypeTransformer._();
 
@@ -76,14 +72,10 @@ class StudioSourceKindTypeTransformer {
   StudioSourceKind? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'pyq':
-          return StudioSourceKind.pyq;
-        case r'textbook':
-          return StudioSourceKind.textbook;
-        case r'official':
-          return StudioSourceKind.official;
-        case r'original':
-          return StudioSourceKind.original;
+        case r'pyq': return StudioSourceKind.pyq;
+        case r'textbook': return StudioSourceKind.textbook;
+        case r'official': return StudioSourceKind.official;
+        case r'original': return StudioSourceKind.original;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -96,3 +88,4 @@ class StudioSourceKindTypeTransformer {
   /// Singleton [StudioSourceKindTypeTransformer] instance.
   static StudioSourceKindTypeTransformer? _instance;
 }
+

@@ -58,59 +58,56 @@ class DeskProduct {
   String? razorpayPlanId;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is DeskProduct &&
-          other.id == id &&
-          other.kind == kind &&
-          other.title == title &&
-          other.description == description &&
-          other.pricePaise == pricePaise &&
-          other.days == days &&
-          other.sparks == sparks &&
-          other.badge == badge &&
-          other.recurring == recurring &&
-          other.active == active &&
-          other.sortOrder == sortOrder &&
-          other.updatedBy == updatedBy &&
-          other.updatedAt == updatedAt &&
-          other.razorpayPlanId == razorpayPlanId;
+  bool operator ==(Object other) => identical(this, other) || other is DeskProduct &&
+    other.id == id &&
+    other.kind == kind &&
+    other.title == title &&
+    other.description == description &&
+    other.pricePaise == pricePaise &&
+    other.days == days &&
+    other.sparks == sparks &&
+    other.badge == badge &&
+    other.recurring == recurring &&
+    other.active == active &&
+    other.sortOrder == sortOrder &&
+    other.updatedBy == updatedBy &&
+    other.updatedAt == updatedAt &&
+    other.razorpayPlanId == razorpayPlanId;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (kind.hashCode) +
-      (title.hashCode) +
-      (description.hashCode) +
-      (pricePaise.hashCode) +
-      (days.hashCode) +
-      (sparks.hashCode) +
-      (badge.hashCode) +
-      (recurring.hashCode) +
-      (active.hashCode) +
-      (sortOrder.hashCode) +
-      (updatedBy == null ? 0 : updatedBy!.hashCode) +
-      (updatedAt == null ? 0 : updatedAt!.hashCode) +
-      (razorpayPlanId == null ? 0 : razorpayPlanId!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (kind.hashCode) +
+    (title.hashCode) +
+    (description.hashCode) +
+    (pricePaise.hashCode) +
+    (days.hashCode) +
+    (sparks.hashCode) +
+    (badge.hashCode) +
+    (recurring.hashCode) +
+    (active.hashCode) +
+    (sortOrder.hashCode) +
+    (updatedBy == null ? 0 : updatedBy!.hashCode) +
+    (updatedAt == null ? 0 : updatedAt!.hashCode) +
+    (razorpayPlanId == null ? 0 : razorpayPlanId!.hashCode);
 
   @override
-  String toString() =>
-      'DeskProduct[id=$id, kind=$kind, title=$title, description=$description, pricePaise=$pricePaise, days=$days, sparks=$sparks, badge=$badge, recurring=$recurring, active=$active, sortOrder=$sortOrder, updatedBy=$updatedBy, updatedAt=$updatedAt, razorpayPlanId=$razorpayPlanId]';
+  String toString() => 'DeskProduct[id=$id, kind=$kind, title=$title, description=$description, pricePaise=$pricePaise, days=$days, sparks=$sparks, badge=$badge, recurring=$recurring, active=$active, sortOrder=$sortOrder, updatedBy=$updatedBy, updatedAt=$updatedAt, razorpayPlanId=$razorpayPlanId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'kind'] = this.kind;
-    json[r'title'] = this.title;
-    json[r'description'] = this.description;
-    json[r'pricePaise'] = this.pricePaise;
-    json[r'days'] = this.days;
-    json[r'sparks'] = this.sparks;
-    json[r'badge'] = this.badge;
-    json[r'recurring'] = this.recurring;
-    json[r'active'] = this.active;
-    json[r'sortOrder'] = this.sortOrder;
+      json[r'id'] = this.id;
+      json[r'kind'] = this.kind;
+      json[r'title'] = this.title;
+      json[r'description'] = this.description;
+      json[r'pricePaise'] = this.pricePaise;
+      json[r'days'] = this.days;
+      json[r'sparks'] = this.sparks;
+      json[r'badge'] = this.badge;
+      json[r'recurring'] = this.recurring;
+      json[r'active'] = this.active;
+      json[r'sortOrder'] = this.sortOrder;
     if (this.updatedBy != null) {
       json[r'updatedBy'] = this.updatedBy;
     } else {
@@ -142,31 +139,19 @@ class DeskProduct {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "DeskProduct[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "DeskProduct[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "DeskProduct[id]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "DeskProduct[kind]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "DeskProduct[title]" has a null value in JSON.');
-        assert(json[r'description'] != null,
-            'Required key "DeskProduct[description]" has a null value in JSON.');
-        assert(json[r'pricePaise'] != null,
-            'Required key "DeskProduct[pricePaise]" has a null value in JSON.');
-        assert(json[r'days'] != null,
-            'Required key "DeskProduct[days]" has a null value in JSON.');
-        assert(json[r'sparks'] != null,
-            'Required key "DeskProduct[sparks]" has a null value in JSON.');
-        assert(json[r'badge'] != null,
-            'Required key "DeskProduct[badge]" has a null value in JSON.');
-        assert(json[r'recurring'] != null,
-            'Required key "DeskProduct[recurring]" has a null value in JSON.');
-        assert(json[r'active'] != null,
-            'Required key "DeskProduct[active]" has a null value in JSON.');
-        assert(json[r'sortOrder'] != null,
-            'Required key "DeskProduct[sortOrder]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "DeskProduct[id]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "DeskProduct[kind]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "DeskProduct[title]" has a null value in JSON.');
+        assert(json[r'description'] != null, 'Required key "DeskProduct[description]" has a null value in JSON.');
+        assert(json[r'pricePaise'] != null, 'Required key "DeskProduct[pricePaise]" has a null value in JSON.');
+        assert(json[r'days'] != null, 'Required key "DeskProduct[days]" has a null value in JSON.');
+        assert(json[r'sparks'] != null, 'Required key "DeskProduct[sparks]" has a null value in JSON.');
+        assert(json[r'badge'] != null, 'Required key "DeskProduct[badge]" has a null value in JSON.');
+        assert(json[r'recurring'] != null, 'Required key "DeskProduct[recurring]" has a null value in JSON.');
+        assert(json[r'active'] != null, 'Required key "DeskProduct[active]" has a null value in JSON.');
+        assert(json[r'sortOrder'] != null, 'Required key "DeskProduct[sortOrder]" has a null value in JSON.');
         return true;
       }());
 
@@ -190,10 +175,7 @@ class DeskProduct {
     return null;
   }
 
-  static List<DeskProduct> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskProduct> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskProduct>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -221,19 +203,13 @@ class DeskProduct {
   }
 
   // maps a json object with a list of DeskProduct-objects as value to a dart map
-  static Map<String, List<DeskProduct>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<DeskProduct>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<DeskProduct>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = DeskProduct.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = DeskProduct.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -257,6 +233,7 @@ class DeskProduct {
     'razorpayPlanId',
   };
 }
+
 
 class DeskProductKindEnum {
   /// Instantiate a new enum with the provided [value].
@@ -285,13 +262,9 @@ class DeskProductKindEnum {
     trackAddon,
   ];
 
-  static DeskProductKindEnum? fromJson(dynamic value) =>
-      DeskProductKindEnumTypeTransformer().decode(value);
+  static DeskProductKindEnum? fromJson(dynamic value) => DeskProductKindEnumTypeTransformer().decode(value);
 
-  static List<DeskProductKindEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<DeskProductKindEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <DeskProductKindEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -308,8 +281,7 @@ class DeskProductKindEnum {
 /// Transformation class that can [encode] an instance of [DeskProductKindEnum] to String,
 /// and [decode] dynamic data back to [DeskProductKindEnum].
 class DeskProductKindEnumTypeTransformer {
-  factory DeskProductKindEnumTypeTransformer() =>
-      _instance ??= const DeskProductKindEnumTypeTransformer._();
+  factory DeskProductKindEnumTypeTransformer() => _instance ??= const DeskProductKindEnumTypeTransformer._();
 
   const DeskProductKindEnumTypeTransformer._();
 
@@ -326,16 +298,11 @@ class DeskProductKindEnumTypeTransformer {
   DeskProductKindEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'pro':
-          return DeskProductKindEnum.pro;
-        case r'exam_pass':
-          return DeskProductKindEnum.examPass;
-        case r'sparks':
-          return DeskProductKindEnum.sparks;
-        case r'pro_sub':
-          return DeskProductKindEnum.proSub;
-        case r'track_addon':
-          return DeskProductKindEnum.trackAddon;
+        case r'pro': return DeskProductKindEnum.pro;
+        case r'exam_pass': return DeskProductKindEnum.examPass;
+        case r'sparks': return DeskProductKindEnum.sparks;
+        case r'pro_sub': return DeskProductKindEnum.proSub;
+        case r'track_addon': return DeskProductKindEnum.trackAddon;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -348,3 +315,5 @@ class DeskProductKindEnumTypeTransformer {
   /// Singleton [DeskProductKindEnumTypeTransformer] instance.
   static DeskProductKindEnumTypeTransformer? _instance;
 }
+
+

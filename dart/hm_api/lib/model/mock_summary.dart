@@ -61,59 +61,56 @@ class MockSummary {
   String? myLastAttemptId;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MockSummary &&
-          other.id == id &&
-          other.code == code &&
-          other.examCode == examCode &&
-          other.paperCode == paperCode &&
-          other.title == title &&
-          other.kind == kind &&
-          other.questionCount == questionCount &&
-          other.durationMinutes == durationMinutes &&
-          other.negativeMarking == negativeMarking &&
-          other.opensAt == opensAt &&
-          other.lateJoinUntil == lateJoinUntil &&
-          other.closesAt == closesAt &&
-          other.free == free &&
-          other.locked == locked &&
-          other.myLastAttemptId == myLastAttemptId;
+  bool operator ==(Object other) => identical(this, other) || other is MockSummary &&
+    other.id == id &&
+    other.code == code &&
+    other.examCode == examCode &&
+    other.paperCode == paperCode &&
+    other.title == title &&
+    other.kind == kind &&
+    other.questionCount == questionCount &&
+    other.durationMinutes == durationMinutes &&
+    other.negativeMarking == negativeMarking &&
+    other.opensAt == opensAt &&
+    other.lateJoinUntil == lateJoinUntil &&
+    other.closesAt == closesAt &&
+    other.free == free &&
+    other.locked == locked &&
+    other.myLastAttemptId == myLastAttemptId;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (code.hashCode) +
-      (examCode.hashCode) +
-      (paperCode.hashCode) +
-      (title.hashCode) +
-      (kind.hashCode) +
-      (questionCount.hashCode) +
-      (durationMinutes.hashCode) +
-      (negativeMarking.hashCode) +
-      (opensAt == null ? 0 : opensAt!.hashCode) +
-      (lateJoinUntil == null ? 0 : lateJoinUntil!.hashCode) +
-      (closesAt == null ? 0 : closesAt!.hashCode) +
-      (free.hashCode) +
-      (locked.hashCode) +
-      (myLastAttemptId == null ? 0 : myLastAttemptId!.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (code.hashCode) +
+    (examCode.hashCode) +
+    (paperCode.hashCode) +
+    (title.hashCode) +
+    (kind.hashCode) +
+    (questionCount.hashCode) +
+    (durationMinutes.hashCode) +
+    (negativeMarking.hashCode) +
+    (opensAt == null ? 0 : opensAt!.hashCode) +
+    (lateJoinUntil == null ? 0 : lateJoinUntil!.hashCode) +
+    (closesAt == null ? 0 : closesAt!.hashCode) +
+    (free.hashCode) +
+    (locked.hashCode) +
+    (myLastAttemptId == null ? 0 : myLastAttemptId!.hashCode);
 
   @override
-  String toString() =>
-      'MockSummary[id=$id, code=$code, examCode=$examCode, paperCode=$paperCode, title=$title, kind=$kind, questionCount=$questionCount, durationMinutes=$durationMinutes, negativeMarking=$negativeMarking, opensAt=$opensAt, lateJoinUntil=$lateJoinUntil, closesAt=$closesAt, free=$free, locked=$locked, myLastAttemptId=$myLastAttemptId]';
+  String toString() => 'MockSummary[id=$id, code=$code, examCode=$examCode, paperCode=$paperCode, title=$title, kind=$kind, questionCount=$questionCount, durationMinutes=$durationMinutes, negativeMarking=$negativeMarking, opensAt=$opensAt, lateJoinUntil=$lateJoinUntil, closesAt=$closesAt, free=$free, locked=$locked, myLastAttemptId=$myLastAttemptId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'code'] = this.code;
-    json[r'examCode'] = this.examCode;
-    json[r'paperCode'] = this.paperCode;
-    json[r'title'] = this.title;
-    json[r'kind'] = this.kind;
-    json[r'questionCount'] = this.questionCount;
-    json[r'durationMinutes'] = this.durationMinutes;
-    json[r'negativeMarking'] = this.negativeMarking;
+      json[r'id'] = this.id;
+      json[r'code'] = this.code;
+      json[r'examCode'] = this.examCode;
+      json[r'paperCode'] = this.paperCode;
+      json[r'title'] = this.title;
+      json[r'kind'] = this.kind;
+      json[r'questionCount'] = this.questionCount;
+      json[r'durationMinutes'] = this.durationMinutes;
+      json[r'negativeMarking'] = this.negativeMarking;
     if (this.opensAt != null) {
       json[r'opensAt'] = this.opensAt!.toUtc().toIso8601String();
     } else {
@@ -129,8 +126,8 @@ class MockSummary {
     } else {
       json[r'closesAt'] = null;
     }
-    json[r'free'] = this.free;
-    json[r'locked'] = this.locked;
+      json[r'free'] = this.free;
+      json[r'locked'] = this.locked;
     if (this.myLastAttemptId != null) {
       json[r'myLastAttemptId'] = this.myLastAttemptId;
     } else {
@@ -152,31 +149,19 @@ class MockSummary {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "MockSummary[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "MockSummary[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "MockSummary[id]" has a null value in JSON.');
-        assert(json[r'code'] != null,
-            'Required key "MockSummary[code]" has a null value in JSON.');
-        assert(json[r'examCode'] != null,
-            'Required key "MockSummary[examCode]" has a null value in JSON.');
-        assert(json[r'paperCode'] != null,
-            'Required key "MockSummary[paperCode]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "MockSummary[title]" has a null value in JSON.');
-        assert(json[r'kind'] != null,
-            'Required key "MockSummary[kind]" has a null value in JSON.');
-        assert(json[r'questionCount'] != null,
-            'Required key "MockSummary[questionCount]" has a null value in JSON.');
-        assert(json[r'durationMinutes'] != null,
-            'Required key "MockSummary[durationMinutes]" has a null value in JSON.');
-        assert(json[r'negativeMarking'] != null,
-            'Required key "MockSummary[negativeMarking]" has a null value in JSON.');
-        assert(json[r'free'] != null,
-            'Required key "MockSummary[free]" has a null value in JSON.');
-        assert(json[r'locked'] != null,
-            'Required key "MockSummary[locked]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "MockSummary[id]" has a null value in JSON.');
+        assert(json[r'code'] != null, 'Required key "MockSummary[code]" has a null value in JSON.');
+        assert(json[r'examCode'] != null, 'Required key "MockSummary[examCode]" has a null value in JSON.');
+        assert(json[r'paperCode'] != null, 'Required key "MockSummary[paperCode]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "MockSummary[title]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "MockSummary[kind]" has a null value in JSON.');
+        assert(json[r'questionCount'] != null, 'Required key "MockSummary[questionCount]" has a null value in JSON.');
+        assert(json[r'durationMinutes'] != null, 'Required key "MockSummary[durationMinutes]" has a null value in JSON.');
+        assert(json[r'negativeMarking'] != null, 'Required key "MockSummary[negativeMarking]" has a null value in JSON.');
+        assert(json[r'free'] != null, 'Required key "MockSummary[free]" has a null value in JSON.');
+        assert(json[r'locked'] != null, 'Required key "MockSummary[locked]" has a null value in JSON.');
         return true;
       }());
 
@@ -201,10 +186,7 @@ class MockSummary {
     return null;
   }
 
-  static List<MockSummary> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MockSummary> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MockSummary>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -232,19 +214,13 @@ class MockSummary {
   }
 
   // maps a json object with a list of MockSummary-objects as value to a dart map
-  static Map<String, List<MockSummary>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<MockSummary>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<MockSummary>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MockSummary.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = MockSummary.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -269,3 +245,4 @@ class MockSummary {
     'myLastAttemptId',
   };
 }
+

@@ -2,10 +2,19 @@
 library;
 
 class ExpoOption {
-  const ExpoOption({required this.id, required this.text});
+  const ExpoOption({
+    required this.id,
+    required this.text,
+    this.imageUrl,
+    this.imageAlt,
+  });
 
   final String id;
   final String text;
+
+  /// A picture for this option, with what it shows (release 2.1).
+  final String? imageUrl;
+  final String? imageAlt;
 }
 
 class ExpoQuestion {
@@ -13,11 +22,17 @@ class ExpoQuestion {
     required this.id,
     required this.stem,
     required this.options,
+    this.imageUrl,
+    this.imageAlt,
   });
 
   final String id;
   final String stem;
   final List<ExpoOption> options;
+
+  /// A figure or diagram for the question (release 2.1).
+  final String? imageUrl;
+  final String? imageAlt;
 }
 
 class ExpoChallenge {
@@ -25,11 +40,15 @@ class ExpoChallenge {
     required this.challengeId,
     required this.questions,
     required this.secondsPerQuestion,
+    this.examCode,
   });
 
   final String challengeId;
   final List<ExpoQuestion> questions;
   final int secondsPerQuestion;
+
+  /// Set when the questions were drawn for the learner's own exam.
+  final String? examCode;
 }
 
 /// One answer. [optionId] is null when the time ran out.
@@ -80,7 +99,7 @@ class ExpoResult {
   final List<ExpoQuestionResult> results;
   final String? stickerCode;
 
-  /// Why no code came back: `low_score`, `left_app` or `needs_post` (passed; post about it next, D-2026-11-30-10);
+  /// Why no code came back: `low_score`, `left_app`, `screen_capture` or `needs_post` (passed; post about it next, D-2026-11-30-10);
   /// null when a code did.
   final String? stickerWithheld;
 
@@ -105,16 +124,24 @@ abstract final class ExpoJson {
     secondsPerQuestion: json['secondsPerQuestion'] is int
         ? json['secondsPerQuestion'] as int
         : 20,
+    examCode: json['examCode'] as String?,
     questions: [
       for (final q in (json['questions'] as List? ?? const []))
         if (q is Map)
           ExpoQuestion(
             id: '${q['id']}',
             stem: '${q['stem']}',
+            imageUrl: q['imageUrl'] as String?,
+            imageAlt: q['imageAlt'] as String?,
             options: [
               for (final o in (q['options'] as List? ?? const []))
                 if (o is Map)
-                  ExpoOption(id: '${o['id']}', text: '${o['text']}'),
+                  ExpoOption(
+                    id: '${o['id']}',
+                    text: '${o['text'] ?? ''}',
+                    imageUrl: o['imageUrl'] as String?,
+                    imageAlt: o['imageAlt'] as String?,
+                  ),
             ],
           ),
     ],

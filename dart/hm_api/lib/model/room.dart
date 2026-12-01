@@ -43,55 +43,52 @@ class Room {
   DateTime endsAt;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Room &&
-          other.id == id &&
-          other.title == title &&
-          other.squadId == squadId &&
-          other.maxPeople == maxPeople &&
-          other.inviteCode == inviteCode &&
-          other.status == status &&
-          other.isOwner == isOwner &&
-          other.createdAt == createdAt &&
-          other.endsAt == endsAt;
+  bool operator ==(Object other) => identical(this, other) || other is Room &&
+    other.id == id &&
+    other.title == title &&
+    other.squadId == squadId &&
+    other.maxPeople == maxPeople &&
+    other.inviteCode == inviteCode &&
+    other.status == status &&
+    other.isOwner == isOwner &&
+    other.createdAt == createdAt &&
+    other.endsAt == endsAt;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (title.hashCode) +
-      (squadId == null ? 0 : squadId!.hashCode) +
-      (maxPeople.hashCode) +
-      (inviteCode == null ? 0 : inviteCode!.hashCode) +
-      (status.hashCode) +
-      (isOwner.hashCode) +
-      (createdAt.hashCode) +
-      (endsAt.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (title.hashCode) +
+    (squadId == null ? 0 : squadId!.hashCode) +
+    (maxPeople.hashCode) +
+    (inviteCode == null ? 0 : inviteCode!.hashCode) +
+    (status.hashCode) +
+    (isOwner.hashCode) +
+    (createdAt.hashCode) +
+    (endsAt.hashCode);
 
   @override
-  String toString() =>
-      'Room[id=$id, title=$title, squadId=$squadId, maxPeople=$maxPeople, inviteCode=$inviteCode, status=$status, isOwner=$isOwner, createdAt=$createdAt, endsAt=$endsAt]';
+  String toString() => 'Room[id=$id, title=$title, squadId=$squadId, maxPeople=$maxPeople, inviteCode=$inviteCode, status=$status, isOwner=$isOwner, createdAt=$createdAt, endsAt=$endsAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'title'] = this.title;
+      json[r'id'] = this.id;
+      json[r'title'] = this.title;
     if (this.squadId != null) {
       json[r'squadId'] = this.squadId;
     } else {
       json[r'squadId'] = null;
     }
-    json[r'maxPeople'] = this.maxPeople;
+      json[r'maxPeople'] = this.maxPeople;
     if (this.inviteCode != null) {
       json[r'inviteCode'] = this.inviteCode;
     } else {
       json[r'inviteCode'] = null;
     }
-    json[r'status'] = this.status;
-    json[r'isOwner'] = this.isOwner;
-    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
-    json[r'endsAt'] = this.endsAt.toUtc().toIso8601String();
+      json[r'status'] = this.status;
+      json[r'isOwner'] = this.isOwner;
+      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'endsAt'] = this.endsAt.toUtc().toIso8601String();
     return json;
   }
 
@@ -108,23 +105,15 @@ class Room {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "Room[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "Room[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "Room[id]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "Room[title]" has a null value in JSON.');
-        assert(json[r'maxPeople'] != null,
-            'Required key "Room[maxPeople]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "Room[status]" has a null value in JSON.');
-        assert(json[r'isOwner'] != null,
-            'Required key "Room[isOwner]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null,
-            'Required key "Room[createdAt]" has a null value in JSON.');
-        assert(json[r'endsAt'] != null,
-            'Required key "Room[endsAt]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "Room[id]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "Room[title]" has a null value in JSON.');
+        assert(json[r'maxPeople'] != null, 'Required key "Room[maxPeople]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "Room[status]" has a null value in JSON.');
+        assert(json[r'isOwner'] != null, 'Required key "Room[isOwner]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null, 'Required key "Room[createdAt]" has a null value in JSON.');
+        assert(json[r'endsAt'] != null, 'Required key "Room[endsAt]" has a null value in JSON.');
         return true;
       }());
 
@@ -143,10 +132,7 @@ class Room {
     return null;
   }
 
-  static List<Room> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<Room> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <Room>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -174,19 +160,13 @@ class Room {
   }
 
   // maps a json object with a list of Room-objects as value to a dart map
-  static Map<String, List<Room>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<Room>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<Room>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = Room.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = Room.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -205,6 +185,7 @@ class Room {
     'endsAt',
   };
 }
+
 
 class RoomStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -227,13 +208,9 @@ class RoomStatusEnum {
     closed,
   ];
 
-  static RoomStatusEnum? fromJson(dynamic value) =>
-      RoomStatusEnumTypeTransformer().decode(value);
+  static RoomStatusEnum? fromJson(dynamic value) => RoomStatusEnumTypeTransformer().decode(value);
 
-  static List<RoomStatusEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<RoomStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <RoomStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -250,8 +227,7 @@ class RoomStatusEnum {
 /// Transformation class that can [encode] an instance of [RoomStatusEnum] to String,
 /// and [decode] dynamic data back to [RoomStatusEnum].
 class RoomStatusEnumTypeTransformer {
-  factory RoomStatusEnumTypeTransformer() =>
-      _instance ??= const RoomStatusEnumTypeTransformer._();
+  factory RoomStatusEnumTypeTransformer() => _instance ??= const RoomStatusEnumTypeTransformer._();
 
   const RoomStatusEnumTypeTransformer._();
 
@@ -268,10 +244,8 @@ class RoomStatusEnumTypeTransformer {
   RoomStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'open':
-          return RoomStatusEnum.open;
-        case r'closed':
-          return RoomStatusEnum.closed;
+        case r'open': return RoomStatusEnum.open;
+        case r'closed': return RoomStatusEnum.closed;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -284,3 +258,5 @@ class RoomStatusEnumTypeTransformer {
   /// Singleton [RoomStatusEnumTypeTransformer] instance.
   static RoomStatusEnumTypeTransformer? _instance;
 }
+
+

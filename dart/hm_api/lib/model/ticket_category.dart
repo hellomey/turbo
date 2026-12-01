@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class TicketCategory {
   /// Instantiate a new enum with the provided [value].
   const TicketCategory._(this.value);
@@ -37,13 +38,9 @@ class TicketCategory {
     other,
   ];
 
-  static TicketCategory? fromJson(dynamic value) =>
-      TicketCategoryTypeTransformer().decode(value);
+  static TicketCategory? fromJson(dynamic value) => TicketCategoryTypeTransformer().decode(value);
 
-  static List<TicketCategory> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<TicketCategory> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <TicketCategory>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -60,8 +57,7 @@ class TicketCategory {
 /// Transformation class that can [encode] an instance of [TicketCategory] to String,
 /// and [decode] dynamic data back to [TicketCategory].
 class TicketCategoryTypeTransformer {
-  factory TicketCategoryTypeTransformer() =>
-      _instance ??= const TicketCategoryTypeTransformer._();
+  factory TicketCategoryTypeTransformer() => _instance ??= const TicketCategoryTypeTransformer._();
 
   const TicketCategoryTypeTransformer._();
 
@@ -78,16 +74,11 @@ class TicketCategoryTypeTransformer {
   TicketCategory? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'billing':
-          return TicketCategory.billing;
-        case r'account':
-          return TicketCategory.account;
-        case r'content_mistake':
-          return TicketCategory.contentMistake;
-        case r'technical':
-          return TicketCategory.technical;
-        case r'other':
-          return TicketCategory.other;
+        case r'billing': return TicketCategory.billing;
+        case r'account': return TicketCategory.account;
+        case r'content_mistake': return TicketCategory.contentMistake;
+        case r'technical': return TicketCategory.technical;
+        case r'other': return TicketCategory.other;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -100,3 +91,4 @@ class TicketCategoryTypeTransformer {
   /// Singleton [TicketCategoryTypeTransformer] instance.
   static TicketCategoryTypeTransformer? _instance;
 }
+

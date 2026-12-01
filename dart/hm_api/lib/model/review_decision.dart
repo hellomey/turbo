@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class ReviewDecision {
   /// Instantiate a new enum with the provided [value].
   const ReviewDecision._(this.value);
@@ -33,13 +34,9 @@ class ReviewDecision {
     reject,
   ];
 
-  static ReviewDecision? fromJson(dynamic value) =>
-      ReviewDecisionTypeTransformer().decode(value);
+  static ReviewDecision? fromJson(dynamic value) => ReviewDecisionTypeTransformer().decode(value);
 
-  static List<ReviewDecision> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ReviewDecision> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ReviewDecision>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -56,8 +53,7 @@ class ReviewDecision {
 /// Transformation class that can [encode] an instance of [ReviewDecision] to String,
 /// and [decode] dynamic data back to [ReviewDecision].
 class ReviewDecisionTypeTransformer {
-  factory ReviewDecisionTypeTransformer() =>
-      _instance ??= const ReviewDecisionTypeTransformer._();
+  factory ReviewDecisionTypeTransformer() => _instance ??= const ReviewDecisionTypeTransformer._();
 
   const ReviewDecisionTypeTransformer._();
 
@@ -74,12 +70,9 @@ class ReviewDecisionTypeTransformer {
   ReviewDecision? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'verify':
-          return ReviewDecision.verify;
-        case r'needs_changes':
-          return ReviewDecision.needsChanges;
-        case r'reject':
-          return ReviewDecision.reject;
+        case r'verify': return ReviewDecision.verify;
+        case r'needs_changes': return ReviewDecision.needsChanges;
+        case r'reject': return ReviewDecision.reject;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -92,3 +85,4 @@ class ReviewDecisionTypeTransformer {
   /// Singleton [ReviewDecisionTypeTransformer] instance.
   static ReviewDecisionTypeTransformer? _instance;
 }
+

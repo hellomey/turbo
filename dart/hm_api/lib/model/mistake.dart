@@ -34,38 +34,35 @@ class Mistake {
   GradedAnswer graded;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Mistake &&
-          other.questionId == questionId &&
-          other.topicId == topicId &&
-          other.stem == stem &&
-          other.wrongCount == wrongCount &&
-          other.lastWrongAt == lastWrongAt &&
-          other.graded == graded;
+  bool operator ==(Object other) => identical(this, other) || other is Mistake &&
+    other.questionId == questionId &&
+    other.topicId == topicId &&
+    other.stem == stem &&
+    other.wrongCount == wrongCount &&
+    other.lastWrongAt == lastWrongAt &&
+    other.graded == graded;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (questionId.hashCode) +
-      (topicId.hashCode) +
-      (stem.hashCode) +
-      (wrongCount.hashCode) +
-      (lastWrongAt.hashCode) +
-      (graded.hashCode);
+    // ignore: unnecessary_parenthesis
+    (questionId.hashCode) +
+    (topicId.hashCode) +
+    (stem.hashCode) +
+    (wrongCount.hashCode) +
+    (lastWrongAt.hashCode) +
+    (graded.hashCode);
 
   @override
-  String toString() =>
-      'Mistake[questionId=$questionId, topicId=$topicId, stem=$stem, wrongCount=$wrongCount, lastWrongAt=$lastWrongAt, graded=$graded]';
+  String toString() => 'Mistake[questionId=$questionId, topicId=$topicId, stem=$stem, wrongCount=$wrongCount, lastWrongAt=$lastWrongAt, graded=$graded]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'questionId'] = this.questionId;
-    json[r'topicId'] = this.topicId;
-    json[r'stem'] = this.stem;
-    json[r'wrongCount'] = this.wrongCount;
-    json[r'lastWrongAt'] = this.lastWrongAt.toUtc().toIso8601String();
-    json[r'graded'] = this.graded;
+      json[r'questionId'] = this.questionId;
+      json[r'topicId'] = this.topicId;
+      json[r'stem'] = this.stem;
+      json[r'wrongCount'] = this.wrongCount;
+      json[r'lastWrongAt'] = this.lastWrongAt.toUtc().toIso8601String();
+      json[r'graded'] = this.graded;
     return json;
   }
 
@@ -82,21 +79,14 @@ class Mistake {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "Mistake[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "Mistake[$key]" is missing from JSON.');
         });
-        assert(json[r'questionId'] != null,
-            'Required key "Mistake[questionId]" has a null value in JSON.');
-        assert(json[r'topicId'] != null,
-            'Required key "Mistake[topicId]" has a null value in JSON.');
-        assert(json[r'stem'] != null,
-            'Required key "Mistake[stem]" has a null value in JSON.');
-        assert(json[r'wrongCount'] != null,
-            'Required key "Mistake[wrongCount]" has a null value in JSON.');
-        assert(json[r'lastWrongAt'] != null,
-            'Required key "Mistake[lastWrongAt]" has a null value in JSON.');
-        assert(json[r'graded'] != null,
-            'Required key "Mistake[graded]" has a null value in JSON.');
+        assert(json[r'questionId'] != null, 'Required key "Mistake[questionId]" has a null value in JSON.');
+        assert(json[r'topicId'] != null, 'Required key "Mistake[topicId]" has a null value in JSON.');
+        assert(json[r'stem'] != null, 'Required key "Mistake[stem]" has a null value in JSON.');
+        assert(json[r'wrongCount'] != null, 'Required key "Mistake[wrongCount]" has a null value in JSON.');
+        assert(json[r'lastWrongAt'] != null, 'Required key "Mistake[lastWrongAt]" has a null value in JSON.');
+        assert(json[r'graded'] != null, 'Required key "Mistake[graded]" has a null value in JSON.');
         return true;
       }());
 
@@ -112,10 +102,7 @@ class Mistake {
     return null;
   }
 
-  static List<Mistake> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<Mistake> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <Mistake>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -143,19 +130,13 @@ class Mistake {
   }
 
   // maps a json object with a list of Mistake-objects as value to a dart map
-  static Map<String, List<Mistake>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<Mistake>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<Mistake>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = Mistake.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = Mistake.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -171,3 +152,4 @@ class Mistake {
     'graded',
   };
 }
+

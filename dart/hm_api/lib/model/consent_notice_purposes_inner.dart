@@ -28,32 +28,29 @@ class ConsentNoticePurposesInner {
   String description;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ConsentNoticePurposesInner &&
-          other.purpose == purpose &&
-          other.required_ == required_ &&
-          other.title == title &&
-          other.description == description;
+  bool operator ==(Object other) => identical(this, other) || other is ConsentNoticePurposesInner &&
+    other.purpose == purpose &&
+    other.required_ == required_ &&
+    other.title == title &&
+    other.description == description;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (purpose.hashCode) +
-      (required_.hashCode) +
-      (title.hashCode) +
-      (description.hashCode);
+    // ignore: unnecessary_parenthesis
+    (purpose.hashCode) +
+    (required_.hashCode) +
+    (title.hashCode) +
+    (description.hashCode);
 
   @override
-  String toString() =>
-      'ConsentNoticePurposesInner[purpose=$purpose, required_=$required_, title=$title, description=$description]';
+  String toString() => 'ConsentNoticePurposesInner[purpose=$purpose, required_=$required_, title=$title, description=$description]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'purpose'] = this.purpose;
-    json[r'required'] = this.required_;
-    json[r'title'] = this.title;
-    json[r'description'] = this.description;
+      json[r'purpose'] = this.purpose;
+      json[r'required'] = this.required_;
+      json[r'title'] = this.title;
+      json[r'description'] = this.description;
     return json;
   }
 
@@ -70,17 +67,12 @@ class ConsentNoticePurposesInner {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ConsentNoticePurposesInner[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ConsentNoticePurposesInner[$key]" is missing from JSON.');
         });
-        assert(json[r'purpose'] != null,
-            'Required key "ConsentNoticePurposesInner[purpose]" has a null value in JSON.');
-        assert(json[r'required'] != null,
-            'Required key "ConsentNoticePurposesInner[required]" has a null value in JSON.');
-        assert(json[r'title'] != null,
-            'Required key "ConsentNoticePurposesInner[title]" has a null value in JSON.');
-        assert(json[r'description'] != null,
-            'Required key "ConsentNoticePurposesInner[description]" has a null value in JSON.');
+        assert(json[r'purpose'] != null, 'Required key "ConsentNoticePurposesInner[purpose]" has a null value in JSON.');
+        assert(json[r'required'] != null, 'Required key "ConsentNoticePurposesInner[required]" has a null value in JSON.');
+        assert(json[r'title'] != null, 'Required key "ConsentNoticePurposesInner[title]" has a null value in JSON.');
+        assert(json[r'description'] != null, 'Required key "ConsentNoticePurposesInner[description]" has a null value in JSON.');
         return true;
       }());
 
@@ -94,10 +86,7 @@ class ConsentNoticePurposesInner {
     return null;
   }
 
-  static List<ConsentNoticePurposesInner> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ConsentNoticePurposesInner> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ConsentNoticePurposesInner>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -125,19 +114,13 @@ class ConsentNoticePurposesInner {
   }
 
   // maps a json object with a list of ConsentNoticePurposesInner-objects as value to a dart map
-  static Map<String, List<ConsentNoticePurposesInner>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ConsentNoticePurposesInner>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ConsentNoticePurposesInner>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ConsentNoticePurposesInner.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ConsentNoticePurposesInner.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -151,3 +134,4 @@ class ConsentNoticePurposesInner {
     'description',
   };
 }
+

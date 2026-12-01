@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class InviteStatus {
   /// Instantiate a new enum with the provided [value].
   const InviteStatus._(this.value);
@@ -33,13 +34,9 @@ class InviteStatus {
     rewarded,
   ];
 
-  static InviteStatus? fromJson(dynamic value) =>
-      InviteStatusTypeTransformer().decode(value);
+  static InviteStatus? fromJson(dynamic value) => InviteStatusTypeTransformer().decode(value);
 
-  static List<InviteStatus> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<InviteStatus> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <InviteStatus>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -56,8 +53,7 @@ class InviteStatus {
 /// Transformation class that can [encode] an instance of [InviteStatus] to String,
 /// and [decode] dynamic data back to [InviteStatus].
 class InviteStatusTypeTransformer {
-  factory InviteStatusTypeTransformer() =>
-      _instance ??= const InviteStatusTypeTransformer._();
+  factory InviteStatusTypeTransformer() => _instance ??= const InviteStatusTypeTransformer._();
 
   const InviteStatusTypeTransformer._();
 
@@ -74,12 +70,9 @@ class InviteStatusTypeTransformer {
   InviteStatus? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'joined':
-          return InviteStatus.joined;
-        case r'studying':
-          return InviteStatus.studying;
-        case r'rewarded':
-          return InviteStatus.rewarded;
+        case r'joined': return InviteStatus.joined;
+        case r'studying': return InviteStatus.studying;
+        case r'rewarded': return InviteStatus.rewarded;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -92,3 +85,4 @@ class InviteStatusTypeTransformer {
   /// Singleton [InviteStatusTypeTransformer] instance.
   static InviteStatusTypeTransformer? _instance;
 }
+

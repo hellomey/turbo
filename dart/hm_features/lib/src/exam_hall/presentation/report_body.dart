@@ -6,9 +6,9 @@ import 'package:hm_design/hm_design.dart';
 import '../../feed/presentation/share_with_mates.dart';
 import '../domain/exam_hall_models.dart';
 
-/// Mock report: score, sections, mistakes (INT-002-S10). Free users see score and sections, and a blurred
-/// preview of the full report with "Not now" and no price line (§13 "Proof before payment",
-/// D-2026-10-22-19, D-2026-10-22-22).
+/// Mock report (INT-002-S10, release 2.1). Free: the short report (score and counts) and a blurred preview of
+/// the Pro analysis with "Not now" and no price line (§13 "Proof before payment"). Pro: section-wise marks,
+/// time per question, accuracy across mocks and every mistake explained.
 class ReportBody extends StatelessWidget {
   const ReportBody({
     super.key,
@@ -101,6 +101,10 @@ class ReportBody extends StatelessWidget {
             const SizedBox(height: 8),
           ],
         ],
+        if (report.analysis case final a?) ...[
+          const SizedBox(height: 8),
+          _AnalysisCard(analysis: a),
+        ],
         const SizedBox(height: 8),
         if (report.fullReportLocked)
           _LockedPreview(onNotNow: onDone)
@@ -165,9 +169,10 @@ class _LockedPreview extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     for (final line in const [
-                      'Mistake 1: why the answer is right, with the source.',
-                      'Mistake 2: why your choice was wrong.',
-                      'Time spent on each section.',
+                      'Marks in each section.',
+                      'Time spent on each question.',
+                      'Your accuracy across recent mocks.',
+                      'Every mistake explained, with the source.',
                     ])
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
@@ -193,6 +198,86 @@ class _LockedPreview extends StatelessWidget {
           onPressed: onNotNow,
         ),
       ],
+    );
+  }
+}
+
+/// Pro analysis: average time per answered question, the slowest questions and accuracy across recent mocks.
+class _AnalysisCard extends StatelessWidget {
+  const _AnalysisCard({required this.analysis});
+
+  final ReportAnalysisView analysis;
+
+  static String _secs(int s) => s < 60 ? '${s}s' : '${s ~/ 60}m ${s % 60}s';
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final avg = analysis.averageAnsweredSeconds;
+    final slow = analysis.slowest();
+    final trend = analysis.accuracyTrend;
+    return HmCard(
+      key: const Key('report-analysis'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Time and accuracy', style: text.titleMedium),
+          const SizedBox(height: 8),
+          Text(
+            avg == null
+                ? 'No answered questions to time.'
+                : 'Average time on an answered question: ${_secs(avg)}',
+            style: text.bodyLarge,
+          ),
+          if (slow.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Slowest: ${[for (final t in slow) 'Q${t.number} (${_secs(t.seconds)})'].join(', ')}',
+              style: text.bodyMedium,
+            ),
+          ],
+          if (trend.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              trend.length == 1
+                  ? 'Accuracy in this mock: ${trend.last.percent}%'
+                  : 'Accuracy in your last ${trend.length} mocks, oldest first',
+              style: text.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            Semantics(
+              label:
+                  'Accuracy, oldest first: ${trend.map((p) => '${p.percent} percent').join(', ')}',
+              child: ExcludeSemantics(
+                child: SizedBox(
+                  height: 64,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final p in trend)
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: FractionallySizedBox(
+                              heightFactor: (p.percent / 100).clamp(0.04, 1),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: scheme.primary,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

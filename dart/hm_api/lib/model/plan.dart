@@ -50,60 +50,55 @@ class Plan {
   String configVersion;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Plan &&
-          other.id == id &&
-          other.weekdayMinutes == weekdayMinutes &&
-          other.weekendMinutes == weekendMinutes &&
-          other.pocketMinutes == pocketMinutes &&
-          other.balance == balance &&
-          _deepEquality.equals(other.exams, exams) &&
-          other.stretch == stretch &&
-          other.starterPathUntil == starterPathUntil &&
-          other.lastRebalancedAt == lastRebalancedAt &&
-          other.configVersion == configVersion;
+  bool operator ==(Object other) => identical(this, other) || other is Plan &&
+    other.id == id &&
+    other.weekdayMinutes == weekdayMinutes &&
+    other.weekendMinutes == weekendMinutes &&
+    other.pocketMinutes == pocketMinutes &&
+    other.balance == balance &&
+    _deepEquality.equals(other.exams, exams) &&
+    other.stretch == stretch &&
+    other.starterPathUntil == starterPathUntil &&
+    other.lastRebalancedAt == lastRebalancedAt &&
+    other.configVersion == configVersion;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (weekdayMinutes.hashCode) +
-      (weekendMinutes.hashCode) +
-      (pocketMinutes.hashCode) +
-      (balance.hashCode) +
-      (exams.hashCode) +
-      (stretch.hashCode) +
-      (starterPathUntil == null ? 0 : starterPathUntil!.hashCode) +
-      (lastRebalancedAt == null ? 0 : lastRebalancedAt!.hashCode) +
-      (configVersion.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (weekdayMinutes.hashCode) +
+    (weekendMinutes.hashCode) +
+    (pocketMinutes.hashCode) +
+    (balance.hashCode) +
+    (exams.hashCode) +
+    (stretch.hashCode) +
+    (starterPathUntil == null ? 0 : starterPathUntil!.hashCode) +
+    (lastRebalancedAt == null ? 0 : lastRebalancedAt!.hashCode) +
+    (configVersion.hashCode);
 
   @override
-  String toString() =>
-      'Plan[id=$id, weekdayMinutes=$weekdayMinutes, weekendMinutes=$weekendMinutes, pocketMinutes=$pocketMinutes, balance=$balance, exams=$exams, stretch=$stretch, starterPathUntil=$starterPathUntil, lastRebalancedAt=$lastRebalancedAt, configVersion=$configVersion]';
+  String toString() => 'Plan[id=$id, weekdayMinutes=$weekdayMinutes, weekendMinutes=$weekendMinutes, pocketMinutes=$pocketMinutes, balance=$balance, exams=$exams, stretch=$stretch, starterPathUntil=$starterPathUntil, lastRebalancedAt=$lastRebalancedAt, configVersion=$configVersion]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'weekdayMinutes'] = this.weekdayMinutes;
-    json[r'weekendMinutes'] = this.weekendMinutes;
-    json[r'pocketMinutes'] = this.pocketMinutes;
-    json[r'balance'] = this.balance;
-    json[r'exams'] = this.exams;
-    json[r'stretch'] = this.stretch;
+      json[r'id'] = this.id;
+      json[r'weekdayMinutes'] = this.weekdayMinutes;
+      json[r'weekendMinutes'] = this.weekendMinutes;
+      json[r'pocketMinutes'] = this.pocketMinutes;
+      json[r'balance'] = this.balance;
+      json[r'exams'] = this.exams;
+      json[r'stretch'] = this.stretch;
     if (this.starterPathUntil != null) {
-      json[r'starterPathUntil'] =
-          _dateFormatter.format(this.starterPathUntil!.toUtc());
+      json[r'starterPathUntil'] = _dateFormatter.format(this.starterPathUntil!.toUtc());
     } else {
       json[r'starterPathUntil'] = null;
     }
     if (this.lastRebalancedAt != null) {
-      json[r'lastRebalancedAt'] =
-          this.lastRebalancedAt!.toUtc().toIso8601String();
+      json[r'lastRebalancedAt'] = this.lastRebalancedAt!.toUtc().toIso8601String();
     } else {
       json[r'lastRebalancedAt'] = null;
     }
-    json[r'configVersion'] = this.configVersion;
+      json[r'configVersion'] = this.configVersion;
     return json;
   }
 
@@ -120,25 +115,16 @@ class Plan {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "Plan[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "Plan[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "Plan[id]" has a null value in JSON.');
-        assert(json[r'weekdayMinutes'] != null,
-            'Required key "Plan[weekdayMinutes]" has a null value in JSON.');
-        assert(json[r'weekendMinutes'] != null,
-            'Required key "Plan[weekendMinutes]" has a null value in JSON.');
-        assert(json[r'pocketMinutes'] != null,
-            'Required key "Plan[pocketMinutes]" has a null value in JSON.');
-        assert(json[r'balance'] != null,
-            'Required key "Plan[balance]" has a null value in JSON.');
-        assert(json[r'exams'] != null,
-            'Required key "Plan[exams]" has a null value in JSON.');
-        assert(json[r'stretch'] != null,
-            'Required key "Plan[stretch]" has a null value in JSON.');
-        assert(json[r'configVersion'] != null,
-            'Required key "Plan[configVersion]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "Plan[id]" has a null value in JSON.');
+        assert(json[r'weekdayMinutes'] != null, 'Required key "Plan[weekdayMinutes]" has a null value in JSON.');
+        assert(json[r'weekendMinutes'] != null, 'Required key "Plan[weekendMinutes]" has a null value in JSON.');
+        assert(json[r'pocketMinutes'] != null, 'Required key "Plan[pocketMinutes]" has a null value in JSON.');
+        assert(json[r'balance'] != null, 'Required key "Plan[balance]" has a null value in JSON.');
+        assert(json[r'exams'] != null, 'Required key "Plan[exams]" has a null value in JSON.');
+        assert(json[r'stretch'] != null, 'Required key "Plan[stretch]" has a null value in JSON.');
+        assert(json[r'configVersion'] != null, 'Required key "Plan[configVersion]" has a null value in JSON.');
         return true;
       }());
 
@@ -158,10 +144,7 @@ class Plan {
     return null;
   }
 
-  static List<Plan> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<Plan> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <Plan>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -189,19 +172,13 @@ class Plan {
   }
 
   // maps a json object with a list of Plan-objects as value to a dart map
-  static Map<String, List<Plan>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<Plan>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<Plan>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = Plan.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = Plan.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -221,3 +198,4 @@ class Plan {
     'configVersion',
   };
 }
+

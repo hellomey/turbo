@@ -34,38 +34,35 @@ class ConceptDrill {
   ConceptDrillStatusEnum status;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ConceptDrill &&
-          other.id == id &&
-          other.topicId == topicId &&
-          other.reason == reason &&
-          other.questionCount == questionCount &&
-          other.createdAt == createdAt &&
-          other.status == status;
+  bool operator ==(Object other) => identical(this, other) || other is ConceptDrill &&
+    other.id == id &&
+    other.topicId == topicId &&
+    other.reason == reason &&
+    other.questionCount == questionCount &&
+    other.createdAt == createdAt &&
+    other.status == status;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (id.hashCode) +
-      (topicId.hashCode) +
-      (reason.hashCode) +
-      (questionCount.hashCode) +
-      (createdAt.hashCode) +
-      (status.hashCode);
+    // ignore: unnecessary_parenthesis
+    (id.hashCode) +
+    (topicId.hashCode) +
+    (reason.hashCode) +
+    (questionCount.hashCode) +
+    (createdAt.hashCode) +
+    (status.hashCode);
 
   @override
-  String toString() =>
-      'ConceptDrill[id=$id, topicId=$topicId, reason=$reason, questionCount=$questionCount, createdAt=$createdAt, status=$status]';
+  String toString() => 'ConceptDrill[id=$id, topicId=$topicId, reason=$reason, questionCount=$questionCount, createdAt=$createdAt, status=$status]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'id'] = this.id;
-    json[r'topicId'] = this.topicId;
-    json[r'reason'] = this.reason;
-    json[r'questionCount'] = this.questionCount;
-    json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
-    json[r'status'] = this.status;
+      json[r'id'] = this.id;
+      json[r'topicId'] = this.topicId;
+      json[r'reason'] = this.reason;
+      json[r'questionCount'] = this.questionCount;
+      json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+      json[r'status'] = this.status;
     return json;
   }
 
@@ -82,21 +79,14 @@ class ConceptDrill {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ConceptDrill[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ConceptDrill[$key]" is missing from JSON.');
         });
-        assert(json[r'id'] != null,
-            'Required key "ConceptDrill[id]" has a null value in JSON.');
-        assert(json[r'topicId'] != null,
-            'Required key "ConceptDrill[topicId]" has a null value in JSON.');
-        assert(json[r'reason'] != null,
-            'Required key "ConceptDrill[reason]" has a null value in JSON.');
-        assert(json[r'questionCount'] != null,
-            'Required key "ConceptDrill[questionCount]" has a null value in JSON.');
-        assert(json[r'createdAt'] != null,
-            'Required key "ConceptDrill[createdAt]" has a null value in JSON.');
-        assert(json[r'status'] != null,
-            'Required key "ConceptDrill[status]" has a null value in JSON.');
+        assert(json[r'id'] != null, 'Required key "ConceptDrill[id]" has a null value in JSON.');
+        assert(json[r'topicId'] != null, 'Required key "ConceptDrill[topicId]" has a null value in JSON.');
+        assert(json[r'reason'] != null, 'Required key "ConceptDrill[reason]" has a null value in JSON.');
+        assert(json[r'questionCount'] != null, 'Required key "ConceptDrill[questionCount]" has a null value in JSON.');
+        assert(json[r'createdAt'] != null, 'Required key "ConceptDrill[createdAt]" has a null value in JSON.');
+        assert(json[r'status'] != null, 'Required key "ConceptDrill[status]" has a null value in JSON.');
         return true;
       }());
 
@@ -112,10 +102,7 @@ class ConceptDrill {
     return null;
   }
 
-  static List<ConceptDrill> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ConceptDrill> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ConceptDrill>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -143,19 +130,13 @@ class ConceptDrill {
   }
 
   // maps a json object with a list of ConceptDrill-objects as value to a dart map
-  static Map<String, List<ConceptDrill>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ConceptDrill>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ConceptDrill>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ConceptDrill.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ConceptDrill.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -171,6 +152,7 @@ class ConceptDrill {
     'status',
   };
 }
+
 
 class ConceptDrillStatusEnum {
   /// Instantiate a new enum with the provided [value].
@@ -193,13 +175,9 @@ class ConceptDrillStatusEnum {
     done,
   ];
 
-  static ConceptDrillStatusEnum? fromJson(dynamic value) =>
-      ConceptDrillStatusEnumTypeTransformer().decode(value);
+  static ConceptDrillStatusEnum? fromJson(dynamic value) => ConceptDrillStatusEnumTypeTransformer().decode(value);
 
-  static List<ConceptDrillStatusEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ConceptDrillStatusEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ConceptDrillStatusEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -216,8 +194,7 @@ class ConceptDrillStatusEnum {
 /// Transformation class that can [encode] an instance of [ConceptDrillStatusEnum] to String,
 /// and [decode] dynamic data back to [ConceptDrillStatusEnum].
 class ConceptDrillStatusEnumTypeTransformer {
-  factory ConceptDrillStatusEnumTypeTransformer() =>
-      _instance ??= const ConceptDrillStatusEnumTypeTransformer._();
+  factory ConceptDrillStatusEnumTypeTransformer() => _instance ??= const ConceptDrillStatusEnumTypeTransformer._();
 
   const ConceptDrillStatusEnumTypeTransformer._();
 
@@ -234,10 +211,8 @@ class ConceptDrillStatusEnumTypeTransformer {
   ConceptDrillStatusEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'open':
-          return ConceptDrillStatusEnum.open;
-        case r'done':
-          return ConceptDrillStatusEnum.done;
+        case r'open': return ConceptDrillStatusEnum.open;
+        case r'done': return ConceptDrillStatusEnum.done;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -250,3 +225,5 @@ class ConceptDrillStatusEnumTypeTransformer {
   /// Singleton [ConceptDrillStatusEnumTypeTransformer] instance.
   static ConceptDrillStatusEnumTypeTransformer? _instance;
 }
+
+

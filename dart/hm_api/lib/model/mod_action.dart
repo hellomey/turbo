@@ -10,6 +10,7 @@
 
 part of openapi.api;
 
+
 class ModAction {
   /// Instantiate a new enum with the provided [value].
   const ModAction._(this.value);
@@ -41,13 +42,9 @@ class ModAction {
     suspend,
   ];
 
-  static ModAction? fromJson(dynamic value) =>
-      ModActionTypeTransformer().decode(value);
+  static ModAction? fromJson(dynamic value) => ModActionTypeTransformer().decode(value);
 
-  static List<ModAction> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ModAction> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ModAction>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -64,8 +61,7 @@ class ModAction {
 /// Transformation class that can [encode] an instance of [ModAction] to String,
 /// and [decode] dynamic data back to [ModAction].
 class ModActionTypeTransformer {
-  factory ModActionTypeTransformer() =>
-      _instance ??= const ModActionTypeTransformer._();
+  factory ModActionTypeTransformer() => _instance ??= const ModActionTypeTransformer._();
 
   const ModActionTypeTransformer._();
 
@@ -82,20 +78,13 @@ class ModActionTypeTransformer {
   ModAction? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'dismiss':
-          return ModAction.dismiss;
-        case r'hide':
-          return ModAction.hide_;
-        case r'warn':
-          return ModAction.warn;
-        case r'mute_24h':
-          return ModAction.mute24h;
-        case r'mute_7d':
-          return ModAction.mute7d;
-        case r'remove_from_squad':
-          return ModAction.removeFromSquad;
-        case r'suspend':
-          return ModAction.suspend;
+        case r'dismiss': return ModAction.dismiss;
+        case r'hide': return ModAction.hide_;
+        case r'warn': return ModAction.warn;
+        case r'mute_24h': return ModAction.mute24h;
+        case r'mute_7d': return ModAction.mute7d;
+        case r'remove_from_squad': return ModAction.removeFromSquad;
+        case r'suspend': return ModAction.suspend;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -108,3 +97,4 @@ class ModActionTypeTransformer {
   /// Singleton [ModActionTypeTransformer] instance.
   static ModActionTypeTransformer? _instance;
 }
+

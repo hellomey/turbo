@@ -23,9 +23,9 @@ class ExpoChecklist {
 
   List<ExpoChecklistStep> steps;
 
-  ExpoChecklistChallenge challenge;
+  ExpoChecklistChallenge? challenge;
 
-  ExpoChecklistPost post;
+  ExpoChecklistPost? post;
 
   String? shareText;
 
@@ -34,35 +34,32 @@ class ExpoChecklist {
   bool redeemed;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExpoChecklist &&
-          _deepEquality.equals(other.steps, steps) &&
-          other.challenge == challenge &&
-          other.post == post &&
-          other.shareText == shareText &&
-          other.stickerCode == stickerCode &&
-          other.redeemed == redeemed;
+  bool operator ==(Object other) => identical(this, other) || other is ExpoChecklist &&
+    _deepEquality.equals(other.steps, steps) &&
+    other.challenge == challenge &&
+    other.post == post &&
+    other.shareText == shareText &&
+    other.stickerCode == stickerCode &&
+    other.redeemed == redeemed;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (steps.hashCode) +
-      (challenge.hashCode) +
-      (post.hashCode) +
-      (shareText == null ? 0 : shareText!.hashCode) +
-      (stickerCode == null ? 0 : stickerCode!.hashCode) +
-      (redeemed.hashCode);
+    // ignore: unnecessary_parenthesis
+    (steps.hashCode) +
+    (challenge.hashCode) +
+    (post.hashCode) +
+    (shareText == null ? 0 : shareText!.hashCode) +
+    (stickerCode == null ? 0 : stickerCode!.hashCode) +
+    (redeemed.hashCode);
 
   @override
-  String toString() =>
-      'ExpoChecklist[steps=$steps, challenge=$challenge, post=$post, shareText=$shareText, stickerCode=$stickerCode, redeemed=$redeemed]';
+  String toString() => 'ExpoChecklist[steps=$steps, challenge=$challenge, post=$post, shareText=$shareText, stickerCode=$stickerCode, redeemed=$redeemed]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'steps'] = this.steps;
-    json[r'challenge'] = this.challenge;
-    json[r'post'] = this.post;
+      json[r'steps'] = this.steps;
+      json[r'challenge'] = this.challenge;
+      json[r'post'] = this.post;
     if (this.shareText != null) {
       json[r'shareText'] = this.shareText;
     } else {
@@ -73,7 +70,7 @@ class ExpoChecklist {
     } else {
       json[r'stickerCode'] = null;
     }
-    json[r'redeemed'] = this.redeemed;
+      json[r'redeemed'] = this.redeemed;
     return json;
   }
 
@@ -90,24 +87,17 @@ class ExpoChecklist {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "ExpoChecklist[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "ExpoChecklist[$key]" is missing from JSON.');
         });
-        assert(json[r'steps'] != null,
-            'Required key "ExpoChecklist[steps]" has a null value in JSON.');
-        assert(json[r'challenge'] != null,
-            'Required key "ExpoChecklist[challenge]" has a null value in JSON.');
-        assert(json[r'post'] != null,
-            'Required key "ExpoChecklist[post]" has a null value in JSON.');
-        assert(json[r'redeemed'] != null,
-            'Required key "ExpoChecklist[redeemed]" has a null value in JSON.');
+        assert(json[r'steps'] != null, 'Required key "ExpoChecklist[steps]" has a null value in JSON.');
+        assert(json[r'redeemed'] != null, 'Required key "ExpoChecklist[redeemed]" has a null value in JSON.');
         return true;
       }());
 
       return ExpoChecklist(
         steps: ExpoChecklistStep.listFromJson(json[r'steps']),
-        challenge: ExpoChecklistChallenge.fromJson(json[r'challenge'])!,
-        post: ExpoChecklistPost.fromJson(json[r'post'])!,
+        challenge: ExpoChecklistChallenge.fromJson(json[r'challenge']),
+        post: ExpoChecklistPost.fromJson(json[r'post']),
         shareText: mapValueOfType<String>(json, r'shareText'),
         stickerCode: mapValueOfType<String>(json, r'stickerCode'),
         redeemed: mapValueOfType<bool>(json, r'redeemed')!,
@@ -116,10 +106,7 @@ class ExpoChecklist {
     return null;
   }
 
-  static List<ExpoChecklist> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<ExpoChecklist> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <ExpoChecklist>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -147,19 +134,13 @@ class ExpoChecklist {
   }
 
   // maps a json object with a list of ExpoChecklist-objects as value to a dart map
-  static Map<String, List<ExpoChecklist>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<ExpoChecklist>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<ExpoChecklist>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = ExpoChecklist.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = ExpoChecklist.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -175,3 +156,4 @@ class ExpoChecklist {
     'redeemed',
   };
 }
+

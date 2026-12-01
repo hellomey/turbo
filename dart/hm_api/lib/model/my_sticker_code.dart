@@ -22,16 +22,15 @@ class MyStickerCode {
   bool redeemed;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MyStickerCode &&
-          other.code == code &&
-          other.redeemed == redeemed;
+  bool operator ==(Object other) => identical(this, other) || other is MyStickerCode &&
+    other.code == code &&
+    other.redeemed == redeemed;
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (code == null ? 0 : code!.hashCode) + (redeemed.hashCode);
+    // ignore: unnecessary_parenthesis
+    (code == null ? 0 : code!.hashCode) +
+    (redeemed.hashCode);
 
   @override
   String toString() => 'MyStickerCode[code=$code, redeemed=$redeemed]';
@@ -43,7 +42,7 @@ class MyStickerCode {
     } else {
       json[r'code'] = null;
     }
-    json[r'redeemed'] = this.redeemed;
+      json[r'redeemed'] = this.redeemed;
     return json;
   }
 
@@ -60,11 +59,9 @@ class MyStickerCode {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "MyStickerCode[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "MyStickerCode[$key]" is missing from JSON.');
         });
-        assert(json[r'redeemed'] != null,
-            'Required key "MyStickerCode[redeemed]" has a null value in JSON.');
+        assert(json[r'redeemed'] != null, 'Required key "MyStickerCode[redeemed]" has a null value in JSON.');
         return true;
       }());
 
@@ -76,10 +73,7 @@ class MyStickerCode {
     return null;
   }
 
-  static List<MyStickerCode> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<MyStickerCode> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <MyStickerCode>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -107,19 +101,13 @@ class MyStickerCode {
   }
 
   // maps a json object with a list of MyStickerCode-objects as value to a dart map
-  static Map<String, List<MyStickerCode>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<MyStickerCode>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<MyStickerCode>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = MyStickerCode.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = MyStickerCode.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -131,3 +119,4 @@ class MyStickerCode {
     'redeemed',
   };
 }
+
