@@ -67,6 +67,7 @@ All URIs are relative to *https://api.heymey.app*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *AiApi* | [**draftDeskLesson**](doc//AiApi.md#draftdesklesson) | **POST** /v1/desk/syllabus/topics/{topicId}/lesson-draft | Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.
+*AnalyticsApi* | [**ingestAnalyticsEvents**](doc//AnalyticsApi.md#ingestanalyticsevents) | **POST** /v1/me/events | First-party product events, up to 50 per batch. Stored only for adults who gave analytics consent; otherwise every event is dropped. Unknown names and personal-data props are dropped.
 *AuditApi* | [**exportAudit**](doc//AuditApi.md#exportaudit) | **GET** /v1/desk/admin/audit/export | CSV of audit entries matching the filters (up to 5,000, newest first). Role ADMIN. The export itself is audited.
 *AuditApi* | [**searchAudit**](doc//AuditApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
 *AuthApi* | [**deleteAccount**](doc//AuthApi.md#deleteaccount) | **POST** /v1/auth/delete-account | Confirm account deletion with a `delete_account` code. 7-day grace period (§38.7).
@@ -181,6 +182,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**exportFinancePayments**](doc//DeskApi.md#exportfinancepayments) | **GET** /v1/desk/finance/export | CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
 *DeskApi* | [**getDeskBatchProgress**](doc//DeskApi.md#getdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/progress | This week's batch totals and one row per learner who agreed to share. Display names only. Audited.
 *DeskApi* | [**getDeskGrowth**](doc//DeskApi.md#getdeskgrowth) | **GET** /v1/desk/growth | Desk Growth (plan v2 Phase 4): per-day aggregates for the last 30 IST days. Counts only, no person is named. Role OPS or ADMIN.
+*DeskApi* | [**getDeskGrowthEngagement**](doc//DeskApi.md#getdeskgrowthengagement) | **GET** /v1/desk/growth/engagement | Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.
 *DeskApi* | [**getDeskGrowthInsights**](doc//DeskApi.md#getdeskgrowthinsights) | **GET** /v1/desk/growth/insights | Desk Growth cards for 7, 30 or 90 days: sign-ups, activation, active learners by track, mocks, retention cohorts, referrals, Pro conversion, feed. Aggregates only; a card that cannot be read comes back with ok=false and the rest still load. Role OPS, FINANCE or ADMIN.
 *DeskApi* | [**getDeskInstitution**](doc//DeskApi.md#getdeskinstitution) | **GET** /v1/desk/institutions/{institutionId} | Batches, seat plans, seat usage and admins. ADMIN, or an INSTITUTION_ADMIN of this institution.
 *DeskApi* | [**getDeskInstitutionOnboarding**](doc//DeskApi.md#getdeskinstitutiononboarding) | **GET** /v1/desk/institutions/{institutionId}/onboarding | Onboarding status (invited, accepted, active) and the invitations of one institution.
@@ -296,6 +298,10 @@ Class | Method | HTTP request | Description
 *EconomyApi* | [**markTrophiesSeen**](doc//EconomyApi.md#marktrophiesseen) | **POST** /v1/me/trophies/seen | The app has shown the unlock celebration for everything unlocked so far. Safe to repeat.
 *EconomyApi* | [**openChest**](doc//EconomyApi.md#openchest) | **POST** /v1/me/chest/open | Open today's chest once per IST day after a check-in or a study task. The server draws the Points from the published odds. CHEST_LOCKED before that.
 *EconomyApi* | [**putLeaderboardOptIn**](doc//EconomyApi.md#putleaderboardoptin) | **PUT** /v1/me/leaderboard-opt-in | Join or leave the weekly leaderboard (off by default). Guests get GUEST_NOT_ALLOWED when joining.
+*EngagementApi* | [**checkMilestones**](doc//EngagementApi.md#checkmilestones) | **POST** /v1/me/milestones/check | Call after an activity: records milestones reached by real activity (once each, Points only) and, once per IST day after completed study, rolls the published surprise bonus (adults only). Safe to repeat.
+*EngagementApi* | [**getNextActions**](doc//EngagementApi.md#getnextactions) | **GET** /v1/me/next | The single best next study action, two alternatives and a 2-minute option, each with a plain reason. Built from real state only.
+*EngagementApi* | [**getSurpriseOdds**](doc//EngagementApi.md#getsurpriseodds) | **GET** /v1/rewards/surprise-odds | Published odds of the daily surprise bonus (Game Rules & Odds page). Points only.
+*EngagementApi* | [**listMilestones**](doc//EngagementApi.md#listmilestones) | **GET** /v1/me/milestones | Milestones reached and surprise bonuses won, oldest first.
 *ExamHallApi* | [**getMockAttempt**](doc//ExamHallApi.md#getmockattempt) | **GET** /v1/mock-attempts/{attemptId} | Resume exactly where I left off, with server remaining time (§19.8 Q76).
 *ExamHallApi* | [**getMockBrief**](doc//ExamHallApi.md#getmockbrief) | **GET** /v1/mocks/{mockId}/brief | Rules, sections and timing before Start. No questions and no attempt row: light and cacheable for a few minutes.
 *ExamHallApi* | [**getMockReport**](doc//ExamHallApi.md#getmockreport) | **GET** /v1/mock-attempts/{attemptId}/report | 
@@ -443,9 +449,10 @@ Class | Method | HTTP request | Description
 *NotificationsApi* | [**deletePushToken**](doc//NotificationsApi.md#deletepushtoken) | **DELETE** /v1/me/push-tokens/{deviceId} | 
 *NotificationsApi* | [**getAlertSettings**](doc//NotificationsApi.md#getalertsettings) | **GET** /v1/me/alert-settings | 
 *NotificationsApi* | [**getMyBadges**](doc//NotificationsApi.md#getmybadges) | **GET** /v1/me/badges | Unread counts for the app shell: Exam Alerts, squad chats and notifications. Poll about once a minute while open.
-*NotificationsApi* | [**listMyNotices**](doc//NotificationsApi.md#listmynotices) | **GET** /v1/me/notices | The in-app inbox, newest first (for example a new follower), with the unread count.
+*NotificationsApi* | [**listMyNotices**](doc//NotificationsApi.md#listmynotices) | **GET** /v1/me/notices | The in-app inbox, newest first, with the unread count. Without all=true only new-follower rows (apps before r23); with all=true also nudges and milestones.
 *NotificationsApi* | [**markBadgesSeen**](doc//NotificationsApi.md#markbadgesseen) | **POST** /v1/me/badges/seen | I opened Alerts: clear its unread count.
 *NotificationsApi* | [**markNoticesRead**](doc//NotificationsApi.md#marknoticesread) | **POST** /v1/me/notices/read | Mark the whole inbox read. Safe to repeat.
+*NotificationsApi* | [**openNotice**](doc//NotificationsApi.md#opennotice) | **POST** /v1/me/notices/{noticeId}/open | The learner tapped a notification or inbox row: marks it read and counts the open once. Returns the route to open.
 *NotificationsApi* | [**putAlertSettings**](doc//NotificationsApi.md#putalertsettings) | **PUT** /v1/me/alert-settings | Offers can be on only with the offers consent; dailyLimit is capped at 3.
 *NotificationsApi* | [**registerPushToken**](doc//NotificationsApi.md#registerpushtoken) | **POST** /v1/me/push-tokens | 
 *OpsApi* | [**alertDrafts**](doc//OpsApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
@@ -551,6 +558,7 @@ Class | Method | HTTP request | Description
 *SyllabusApi* | [**updateDeskSubject**](doc//SyllabusApi.md#updatedesksubject) | **PATCH** /v1/desk/syllabus/subjects/{code} | Rename or reorder a subject. Audited.
 *SyllabusApi* | [**updateDeskTopic**](doc//SyllabusApi.md#updatedesktopic) | **PATCH** /v1/desk/syllabus/topics/{topicId} | Rename, move to another level, reorder, retire or restore a topic, or change its exams. The id never changes. Audited.
 *SyncApi* | [**syncStudyActions**](doc//SyncApi.md#syncstudyactions) | **POST** /v1/sync/study-actions | Offline outbox batch (§39). Each clientActionId is accepted once; returns authoritative lamp states.
+*UsersApi* | [**exportMyData**](doc//UsersApi.md#exportmydata) | **GET** /v1/me/export | A JSON copy of my own data: account, settings, progress, posts and engagement records.
 *UsersApi* | [**getConsentNotice**](doc//UsersApi.md#getconsentnotice) | **GET** /v1/consents/notice | The current DPDP notice: purposes, which are required, nothing pre-ticked.
 *UsersApi* | [**getMe**](doc//UsersApi.md#getme) | **GET** /v1/me | 
 *UsersApi* | [**getMyConsents**](doc//UsersApi.md#getmyconsents) | **GET** /v1/me/consents | 
@@ -573,6 +581,10 @@ Class | Method | HTTP request | Description
  - [AlertKind](doc//AlertKind.md)
  - [AlertSettings](doc//AlertSettings.md)
  - [AlertSettingsQuietHours](doc//AlertSettingsQuietHours.md)
+ - [AnalyticsEventsAck](doc//AnalyticsEventsAck.md)
+ - [AnalyticsEventsBody](doc//AnalyticsEventsBody.md)
+ - [AnalyticsEventsBodyEventsInner](doc//AnalyticsEventsBodyEventsInner.md)
+ - [AnalyticsEventsBodyEventsInnerPropsValue](doc//AnalyticsEventsBodyEventsInnerPropsValue.md)
  - [AnswerInput](doc//AnswerInput.md)
  - [AppVersion](doc//AppVersion.md)
  - [AppealBody](doc//AppealBody.md)
@@ -740,6 +752,7 @@ Class | Method | HTTP request | Description
  - [DuelResult](doc//DuelResult.md)
  - [DuelRules](doc//DuelRules.md)
  - [DuelScoringRow](doc//DuelScoringRow.md)
+ - [EarnedMilestone](doc//EarnedMilestone.md)
  - [EarnedTrophy](doc//EarnedTrophy.md)
  - [EligibilityCheckBody](doc//EligibilityCheckBody.md)
  - [EligibilityReason](doc//EligibilityReason.md)
@@ -886,6 +899,9 @@ Class | Method | HTTP request | Description
  - [MeBadges](doc//MeBadges.md)
  - [MediaSignBody](doc//MediaSignBody.md)
  - [MediaSignature](doc//MediaSignature.md)
+ - [MilestoneCheck](doc//MilestoneCheck.md)
+ - [MilestoneItem](doc//MilestoneItem.md)
+ - [MilestoneList](doc//MilestoneList.md)
  - [Mistake](doc//Mistake.md)
  - [MistakePage](doc//MistakePage.md)
  - [MockAllowance](doc//MockAllowance.md)
@@ -922,6 +938,7 @@ Class | Method | HTTP request | Description
  - [ModSummary](doc//ModSummary.md)
  - [ModUserRecord](doc//ModUserRecord.md)
  - [ModUserRecordUser](doc//ModUserRecordUser.md)
+ - [MyDataExport](doc//MyDataExport.md)
  - [MyGuardian](doc//MyGuardian.md)
  - [MyInstitute](doc//MyInstitute.md)
  - [MyInstituteResponse](doc//MyInstituteResponse.md)
@@ -935,7 +952,11 @@ Class | Method | HTTP request | Description
  - [MySubscription](doc//MySubscription.md)
  - [MyTicketThread](doc//MyTicketThread.md)
  - [MyTickets](doc//MyTickets.md)
+ - [NextAction](doc//NextAction.md)
+ - [NextActionKind](doc//NextActionKind.md)
+ - [NextActions](doc//NextActions.md)
  - [Notice](doc//Notice.md)
+ - [NoticeOpened](doc//NoticeOpened.md)
  - [NoticePage](doc//NoticePage.md)
  - [NoticesRead](doc//NoticesRead.md)
  - [NudgeBody](doc//NudgeBody.md)
@@ -1192,6 +1213,7 @@ Class | Method | HTTP request | Description
  - [SundayReportSummary](doc//SundayReportSummary.md)
  - [SupportInbox](doc//SupportInbox.md)
  - [SupportSummary](doc//SupportSummary.md)
+ - [SurpriseOdds](doc//SurpriseOdds.md)
  - [SwitchSet](doc//SwitchSet.md)
  - [SyncAction](doc//SyncAction.md)
  - [SyncActionOneOf](doc//SyncActionOneOf.md)

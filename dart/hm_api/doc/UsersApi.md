@@ -9,6 +9,7 @@ All URIs are relative to *https://api.heymey.app*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**exportMyData**](UsersApi.md#exportmydata) | **GET** /v1/me/export | A JSON copy of my own data: account, settings, progress, posts and engagement records.
 [**getConsentNotice**](UsersApi.md#getconsentnotice) | **GET** /v1/consents/notice | The current DPDP notice: purposes, which are required, nothing pre-ticked.
 [**getMe**](UsersApi.md#getme) | **GET** /v1/me | 
 [**getMyConsents**](UsersApi.md#getmyconsents) | **GET** /v1/me/consents | 
@@ -16,6 +17,49 @@ Method | HTTP request | Description
 [**recordConsents**](UsersApi.md#recordconsents) | **POST** /v1/me/consents | 
 [**updateMe**](UsersApi.md#updateme) | **PATCH** /v1/me | 
 
+
+# **exportMyData**
+> MyDataExport exportMyData()
+
+A JSON copy of my own data: account, settings, progress, posts and engagement records.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = UsersApi();
+
+try {
+    final result = api_instance.exportMyData();
+    print(result);
+} catch (e) {
+    print('Exception when calling UsersApi->exportMyData: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**MyDataExport**](MyDataExport.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **getConsentNotice**
 > ConsentNotice getConsentNotice()

@@ -79,7 +79,7 @@ export function remainingEarnedSparks(earnedThisMonth: number): number {
 }
 
 /** Ways Points may enter or leave the ledger. Buying is deliberately not one of them (Points are never bought). */
-export const POINTS_REASON_PREFIXES = ["check_in", "game:", "help_answer", "referral:", "trophy:", "spend:"] as const;
+export const POINTS_REASON_PREFIXES = ["check_in", "game:", "help_answer", "referral:", "trophy:", "spend:", "milestone:"] as const;
 
 /** Rule 4: a Points ledger row must name one of the allowed reasons. Anything to do with money is refused. */
 export function assertPointsReason(reason: string): void {
@@ -93,6 +93,12 @@ export const REFERRAL_REWARD_POINTS = 100;
 /** Rule 5: a referral reward is a positive whole number of Points, at most REFERRAL_REWARD_POINTS. */
 export function assertReferralReward(amount: number): void {
   if (!Number.isInteger(amount) || amount <= 0 || amount > REFERRAL_REWARD_POINTS) violation("INVALID_REFERRAL_REWARD", { amount });
+}
+
+/** Rule 7: a milestone or daily surprise bonus (engagement) pays Points only, a positive whole number, at most this. */
+export const MILESTONE_REWARD_MAX_POINTS = 50;
+export function assertMilestoneReward(amount: number): void {
+  if (!Number.isInteger(amount) || amount <= 0 || amount > MILESTONE_REWARD_MAX_POINTS) violation("INVALID_MILESTONE_REWARD", { amount });
 }
 
 /** Rule 6: a trophy pays Points only (reason "trophy:<code>"), a positive whole number, at most TROPHY_REWARD_MAX_POINTS. */

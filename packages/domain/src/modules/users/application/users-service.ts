@@ -15,7 +15,7 @@ import {
   staleGuestCutoff,
   validateConsentChoices,
 } from "../domain/rules.js";
-import type { ConsentRepository, ErasureHooks, Profile, RolesReader, SettingsPatch, UserRecord, UserRepository } from "./ports.js";
+import type { ConsentRepository, Purpose, ErasureHooks, Profile, RolesReader, SettingsPatch, UserRecord, UserRepository } from "./ports.js";
 
 export type MeView = z.infer<typeof Me>;
 export type ConsentStateView = z.infer<typeof ConsentState>;
@@ -97,8 +97,20 @@ export function consentNotice(): z.infer<typeof ConsentNotice> {
   return CONSENT_NOTICE;
 }
 
+/**
+ * r23: consent to first-party product analytics. Kept apart from the onboarding consent list (getConsents leaves it out)
+ * so apps that do not know this purpose are unaffected. PROVISIONAL wording, the founder approves the text.
+ */
+export const ANALYTICS_CONSENT = {
+  purpose: "product_analytics",
+  noticeVersion: "2026-12-01.analytics-1",
+  title: "Share how you use the app",
+  description:
+    "Counts of what you open and finish in HeyMey (for example, a lesson finished) help us see what works. No name, email or what you type is included. Kept 30 days. Off unless you turn it on, and you can turn it off any time.",
+} as const;
+
 export async function getConsents(deps: UsersDeps, userId: string): Promise<ConsentStateView> {
-  const rows = await deps.consents.latest(userId);
+  const rows = (await deps.consents.latest(userId)).filter((r) => (r.purpose as string) !== ANALYTICS_CONSENT.purpose);
   const newest = rows.reduce<(typeof rows)[number] | null>((a, r) => (!a || r.at > a.at ? r : a), null);
   return {
     noticeVersion: newest?.noticeVersion ?? null,
@@ -123,6 +135,20 @@ export async function recordConsents(
     choices.map((c) => ({ purpose: c.purpose, granted: c.granted, noticeVersion: body.noticeVersion, at })),
   );
   return getConsents(deps, userId);
+}
+
+export async function analyticsConsent(deps: UsersDeps, userId: string) {
+  const row = (await deps.consents.latest(userId)).find((r) => (r.purpose as string) === ANALYTICS_CONSENT.purpose);
+  const { title, description, noticeVersion } = ANALYTICS_CONSENT;
+  return { granted: row?.granted ?? false, at: row?.at.toISOString() ?? null, noticeVersion, title, description };
+}
+
+/** Under-18 accounts can never turn analytics on (DPDP: no behavioural analytics for children). */
+export async function setAnalyticsConsent(deps: UsersDeps, userId: string, granted: boolean) {
+  const user = await load(deps, userId);
+  if (granted && isMinorOn(user.minorUntil, istDayKey(deps.clock.now()))) throw new DomainError("MINOR_RESTRICTED", { reason: "consent", purpose: ANALYTICS_CONSENT.purpose });
+  await deps.consents.append(userId, [{ purpose: ANALYTICS_CONSENT.purpose as Purpose, granted, noticeVersion: ANALYTICS_CONSENT.noticeVersion, at: deps.clock.now() }]);
+  return analyticsConsent(deps, userId);
 }
 
 // ---------------------------------------------------------------- used by auth and guardian

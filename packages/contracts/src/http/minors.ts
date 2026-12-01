@@ -17,6 +17,8 @@ export const MINOR_BLOCKED_OPERATIONS = {
   createPostUpload: "feed_write",
   // Impressions record who viewed a post: no behavioural data about minors.
   recordPostViews: "no_behavioural_analytics",
+  // First-party product analytics: adults with consent only.
+  ingestAnalyticsEvents: "no_behavioural_analytics",
   followPerson: "feed_write",
   search: "no_name_search",
   getPublicProfile: "no_public_profile",

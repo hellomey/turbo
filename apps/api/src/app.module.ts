@@ -28,6 +28,7 @@ import { PlanHttpModule } from "./http/plan/plan.http-module.js";
 import { PracticeHttpModule } from "./http/practice/practice.http-module.js";
 import { ReadinessHttpModule } from "./http/readiness/readiness.http-module.js";
 import { NotificationsHttpModule } from "./http/notifications/notifications.http-module.js";
+import { EngagementHttpModule } from "./http/engagement/engagement.http-module.js";
 import { RolesHttpModule } from "./http/roles/roles.http-module.js";
 import { SyllabusHttpModule } from "./http/syllabus/syllabus.http-module.js";
 import { UsersHttpModule } from "./http/users/users.http-module.js";
@@ -74,6 +75,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     ModerationHttpModule, // BOLT-0129
     SquadsHttpModule, // BOLT-0133, BOLT-0134
     OpsHttpModule, // BOLT-0130
+    EngagementHttpModule, // r23 engagement and analytics
     JobsHttpModule, // plan v2 §8: scheduled jobs
   ],
   controllers: [HealthController, AppVersionController],

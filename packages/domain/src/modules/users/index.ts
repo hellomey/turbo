@@ -41,6 +41,9 @@ export interface UsersApi {
   putProfile(userId: string, profile: Profile): Promise<svc.MeView>;
   consentNotice(): z.infer<typeof ConsentNotice>;
   getConsents(userId: string): Promise<svc.ConsentStateView>;
+  /** r23: first-party product analytics consent (separate from the onboarding list). */
+  analyticsConsent(userId: string): ReturnType<typeof svc.analyticsConsent>;
+  setAnalyticsConsent(userId: string, granted: boolean): ReturnType<typeof svc.setAnalyticsConsent>;
   recordConsents(userId: string, body: z.infer<typeof ConsentChoicesBody>): Promise<svc.ConsentStateView>;
   // used by auth
   setMinorState(userId: string, state: { minorUntil?: string | null; pausedByGuardianAt?: Date | null }): Promise<void>;
@@ -76,6 +79,8 @@ export function createUsersModule(deps: UsersModuleDeps): UsersApi {
     putProfile: (id, profile) => svc.putProfile(d, id, profile),
     consentNotice: () => svc.consentNotice(),
     getConsents: (id) => svc.getConsents(d, id),
+    analyticsConsent: (id) => svc.analyticsConsent(d, id),
+    setAnalyticsConsent: (id, g) => svc.setAnalyticsConsent(d, id, g),
     recordConsents: (id, body) => svc.recordConsents(d, id, body),
     setMinorState: (id, state) => svc.setMinorState(d, id, state),
     getById: (id) => d.users.findById(id),

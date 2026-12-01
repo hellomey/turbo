@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **quietHours** | [**AlertSettingsQuietHours**](AlertSettingsQuietHours.md) |  | 
 **morningAlertMinute** | **int** |  | 
 **dailyLimit** | **int** |  | 
+**nudgeFrequency** | **String** |  | [optional] [default to 'daily']
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

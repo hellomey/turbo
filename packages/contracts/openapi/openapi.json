@@ -5327,6 +5327,15 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 3
+          },
+          "nudgeFrequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "few_week",
+              "off"
+            ],
+            "default": "daily"
           }
         },
         "required": [
@@ -5374,7 +5383,9 @@
           "kind": {
             "type": "string",
             "enum": [
-              "new_follower"
+              "new_follower",
+              "nudge",
+              "milestone"
             ]
           },
           "actorId": {
@@ -5396,6 +5407,12 @@
           },
           "read": {
             "type": "boolean"
+          },
+          "route": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -5405,7 +5422,8 @@
           "title",
           "body",
           "createdAt",
-          "read"
+          "read",
+          "route"
         ]
       },
       "NoticesRead": {
@@ -5468,6 +5486,15 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 3
+          },
+          "nudgeFrequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "few_week",
+              "off"
+            ],
+            "default": "daily"
           }
         },
         "required": [
@@ -8909,7 +8936,10 @@
               "study-reminders",
               "payments-reconcile",
               "deletion-sweep",
-              "institutions-sweep"
+              "institutions-sweep",
+              "notify-plan",
+              "analytics-rollup",
+              "engagement-refresh"
             ]
           },
           "done": {
@@ -18942,6 +18972,312 @@
           }
         },
         "additionalProperties": false
+      },
+      "NextActions": {
+        "type": "object",
+        "properties": {
+          "best": {
+            "$ref": "#/components/schemas/NextAction"
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NextAction"
+            },
+            "maxItems": 2
+          },
+          "quick": {
+            "$ref": "#/components/schemas/NextAction"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "best",
+          "alternatives",
+          "quick",
+          "generatedAt"
+        ]
+      },
+      "NextAction": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/NextActionKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "route": {
+            "type": "string"
+          },
+          "topicId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "reason",
+          "minutes",
+          "route",
+          "topicId"
+        ]
+      },
+      "NextActionKind": {
+        "type": "string",
+        "enum": [
+          "mock_resume",
+          "lit_check",
+          "recall",
+          "plan_step",
+          "weak_topic",
+          "first_lesson",
+          "study_map",
+          "quick_quiz"
+        ]
+      },
+      "MilestoneCheck": {
+        "type": "object",
+        "properties": {
+          "earned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarnedMilestone"
+            }
+          },
+          "surprisePoints": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        },
+        "required": [
+          "earned",
+          "surprisePoints"
+        ]
+      },
+      "EarnedMilestone": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "code",
+          "points"
+        ]
+      },
+      "MilestoneList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MilestoneItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "MilestoneItem": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "milestone",
+              "surprise"
+            ]
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "points",
+          "at"
+        ]
+      },
+      "SurpriseOdds": {
+        "type": "object",
+        "properties": {
+          "chancePercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "rules": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chancePercent",
+          "points",
+          "rules"
+        ]
+      },
+      "AnalyticsEventsAck": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dropped": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "accepted",
+          "dropped"
+        ]
+      },
+      "AnalyticsEventsBody": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "props": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "at"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "NoticeOpened": {
+        "type": "object",
+        "properties": {
+          "opened": {
+            "type": "boolean"
+          },
+          "route": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "opened",
+          "route"
+        ]
+      },
+      "MyDataExport": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "account": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "progress": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "posts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "engagement": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "generatedAt",
+          "account",
+          "settings",
+          "progress",
+          "posts",
+          "engagement"
+        ]
       }
     },
     "parameters": {}
@@ -25145,7 +25481,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "The in-app inbox, newest first (for example a new follower), with the unread count.",
+        "summary": "The in-app inbox, newest first, with the unread count. Without all=true only new-follower rows (apps before r23); with all=true also nudges and milestones.",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": false,
         "parameters": [
@@ -25167,6 +25503,18 @@
             },
             "required": false,
             "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "all",
             "in": "query"
           }
         ],
@@ -31977,7 +32325,10 @@
                 "study-reminders",
                 "payments-reconcile",
                 "deletion-sweep",
-                "institutions-sweep"
+                "institutions-sweep",
+                "notify-plan",
+                "analytics-rollup",
+                "engagement-refresh"
               ]
             },
             "required": true,
@@ -51992,6 +52343,636 @@
           },
           "404": {
             "description": "CHALLENGE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/next": {
+      "get": {
+        "tags": [
+          "engagement"
+        ],
+        "operationId": "getNextActions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The single best next study action, two alternatives and a 2-minute option, each with a plain reason. Built from real state only.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Next actions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextActions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/milestones/check": {
+      "post": {
+        "tags": [
+          "engagement"
+        ],
+        "operationId": "checkMilestones",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Call after an activity: records milestones reached by real activity (once each, Points only) and, once per IST day after completed study, rolls the published surprise bonus (adults only). Safe to repeat.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestoneCheck"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/milestones": {
+      "get": {
+        "tags": [
+          "engagement"
+        ],
+        "operationId": "listMilestones",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Milestones reached and surprise bonuses won, oldest first.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Milestones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestoneList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rewards/surprise-odds": {
+      "get": {
+        "tags": [
+          "engagement"
+        ],
+        "operationId": "getSurpriseOdds",
+        "summary": "Published odds of the daily surprise bonus (Game Rules & Odds page). Points only.",
+        "x-heymey-auth": "public",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "ip",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Odds",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurpriseOdds"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/events": {
+      "post": {
+        "tags": [
+          "analytics"
+        ],
+        "operationId": "ingestAnalyticsEvents",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "First-party product events, up to 50 per batch. Stored only for adults who gave analytics consent; otherwise every event is dropped. Unknown names and personal-data props are dropped.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticsEventsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Counted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsEventsAck"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/notices/{noticeId}/open": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "openNotice",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The learner tapped a notification or inbox row: marks it read and counts the open once. Returns the route to open.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "noticeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Opened",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeOpened"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/export": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "operationId": "exportMyData",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A JSON copy of my own data: account, settings, progress, posts and engagement records.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 5,
+            "windowSeconds": 3600
+          }
+        ],
+        "x-heymey-sensitive-response": true,
+        "responses": {
+          "200": {
+            "description": "Export",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDataExport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/growth/engagement": {
+      "get": {
+        "tags": [
+          "desk"
+        ],
+        "operationId": "getDeskGrowthEngagement",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "required": false,
+            "name": "days",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cards",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskGrowthInsights"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
             "content": {
               "application/json": {
                 "schema": {

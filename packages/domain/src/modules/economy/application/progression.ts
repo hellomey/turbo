@@ -1,6 +1,6 @@
 import type { CheckInResult, LeaderboardOptIn, MyProgress, TrophiesSeen, TrophyList, WeeklyLeaderboard, z } from "@heymey/contracts";
 import { DomainError } from "../../../shared/errors.js";
-import { assertGameReward, assertPointsReason, assertReferralReward, assertTrophyReward } from "../domain/firewall.js";
+import { assertGameReward, assertMilestoneReward, assertPointsReason, assertReferralReward, assertTrophyReward } from "../domain/firewall.js";
 import {
   BEST_MOCK_PERCENT_KEY,
   isExternalMetric,
@@ -284,6 +284,14 @@ export async function awardReferralPoints(d: ProgressionDeps, a: { userId: strin
   const reason = `referral:${a.referralId}`;
   assertPointsReason(reason);
   return d.repo.awardPoints({ userId: a.userId, delta: a.amount, reason, key: `referral:${a.referralId}:${a.userId}`, at: d.clock.now() });
+}
+
+/** Engagement -> economy firewall API: Points only, 1..MILESTONE_REWARD_MAX_POINTS, idempotent per (code, user). */
+export async function awardMilestonePoints(d: ProgressionDeps, a: { userId: string; code: string; amount: number }): Promise<boolean> {
+  assertMilestoneReward(a.amount);
+  const reason = `milestone:${a.code}`;
+  assertPointsReason(reason);
+  return d.repo.awardPoints({ userId: a.userId, delta: a.amount, reason, key: `milestone:${a.code}:${a.userId}`, at: d.clock.now() });
 }
 
 /** Distinct IST days with learning XP (check-in excluded). Read-only fact for referrals. */
