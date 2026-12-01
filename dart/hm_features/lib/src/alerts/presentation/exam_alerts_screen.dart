@@ -39,6 +39,7 @@ class ExamAlertsScreen extends ConsumerWidget {
           hasMore: s.hasMore,
           loadingMore: s.loadingMore,
           onLoadMore: () => ref.read(examAlertsProvider.notifier).loadMore(),
+          onOpenSettings: onOpenSettings,
           onOpenOfficial: (a) async {
             final ok = await links.open(a.officialUrl);
             if (!ok && context.mounted) {
@@ -63,8 +64,11 @@ class ExamAlertsBody extends StatelessWidget {
     this.hasMore = false,
     this.loadingMore = false,
     this.onLoadMore,
+    this.onOpenSettings,
   });
 
+  /// Where to choose which alerts arrive. Gives the empty state a next step.
+  final VoidCallback? onOpenSettings;
   final List<ExamAlertView> items;
   final void Function(ExamAlertView alert) onOpenOfficial;
   final bool hasMore;
@@ -99,6 +103,15 @@ class ExamAlertsBody extends StatelessWidget {
             textAlign: TextAlign.center,
             style: text.bodyLarge,
           ),
+          if (onOpenSettings != null) ...[
+            const SizedBox(height: HmSpace.lg),
+            HmSecondaryButton(
+              key: const Key('alerts-empty-settings'),
+              label: 'Choose my alerts',
+              icon: Icons.tune,
+              onPressed: onOpenSettings,
+            ),
+          ],
         ],
       );
     }

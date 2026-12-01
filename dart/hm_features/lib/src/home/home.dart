@@ -2,3 +2,4 @@
 library;
 
 export 'presentation/home_shell_parts.dart';
+export 'presentation/how_it_works.dart';

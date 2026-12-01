@@ -502,6 +502,27 @@ abstract final class Stories {
       'Nothing here costs money to play and nothing pays out money.',
     ),
   ];
+  static const plan = [
+    StoryStep(
+      HmPic.meyCalendar,
+      'One step at a time',
+      'Your next step is at the top. Do it, tap Done, and the next one is ready. Later days wait under See all.',
+    ),
+  ];
+  static const create = [
+    StoryStep(
+      HmPic.meyPencil,
+      'Ask or share',
+      'Write a doubt or a study note. People preparing for your exam can reply. Keep it about studying.',
+    ),
+  ];
+  static const profile = [
+    StoryStep(
+      HmPic.meyProud,
+      'This is you',
+      'Your level, trophies and progress live here. Settings, privacy and Help are one tap away.',
+    ),
+  ];
   static const alerts = [
     StoryStep(
       HmPic.meyBell,
@@ -529,10 +550,15 @@ class StoryCoach extends ConsumerStatefulWidget {
     required this.id,
     required this.steps,
     required this.child,
+    this.after,
   });
 
   /// Stored once seen, e.g. 'today'.
   final String id;
+
+  /// A storage key that must be set before this story shows. Used when a bigger guide owns the
+  /// first visit: the story waits until the guide has been shown.
+  final String? after;
   final List<StoryStep> steps;
   final Widget child;
 
@@ -557,6 +583,8 @@ class _StoryCoachState extends ConsumerState<StoryCoach> {
   Future<void> _maybeShow() async {
     final kv = ref.read(secureKeyValueProvider);
     final key = 'hm-story-${widget.id}';
+    final after = widget.after;
+    if (after != null && await kv.read(after) == null) return;
     if (await kv.read(key) != null || !mounted) return;
     await kv.write(key, '1');
     if (!mounted) return;
