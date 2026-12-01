@@ -79,6 +79,8 @@ export const ERROR_CODES = {
   NOT_ENOUGH_SPARKS: "You need more Sparks for this.",
   POST_NOT_FOUND: "This post is no longer available.",
   FEED_RESTRICTED: "You can read posts but cannot post right now. See Help for details.",
+  IMAGE_UPLOADS_DISABLED: "Photo posts are switched off for now. You can still post text.",
+  IMAGE_UPLOAD_INVALID: "One of the photos did not upload properly. Remove it and add it again.",
   SQUAD_NOT_FOUND: "We couldn't find that squad.",
   SQUAD_NOT_MEMBER: "Join this squad first.",
   SQUAD_FULL: "This squad is full. Try another one.",

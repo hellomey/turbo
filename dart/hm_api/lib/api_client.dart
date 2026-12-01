@@ -214,6 +214,8 @@ class ApiClient {
           return AuditPage.fromJson(value);
         case 'AutopayView':
           return AutopayView.fromJson(value);
+        case 'BadgesSeenBody':
+          return BadgesSeenBody.fromJson(value);
         case 'BatchProgress':
           return BatchProgress.fromJson(value);
         case 'BatchProgressExport':
@@ -600,6 +602,8 @@ class ApiClient {
           return MasterySummaryByExamInner.fromJson(value);
         case 'Me':
           return Me.fromJson(value);
+        case 'MeBadges':
+          return MeBadges.fromJson(value);
         case 'Mistake':
           return Mistake.fromJson(value);
         case 'MistakePage':
@@ -758,6 +762,16 @@ class ApiClient {
           return PostChatBody.fromJson(value);
         case 'PostComment':
           return PostComment.fromJson(value);
+        case 'PostImage':
+          return PostImage.fromJson(value);
+        case 'PostUploadBody':
+          return PostUploadBody.fromJson(value);
+        case 'PostUploadTicket':
+          return PostUploadTicket.fromJson(value);
+        case 'PostViewsBody':
+          return PostViewsBody.fromJson(value);
+        case 'PostViewsRecorded':
+          return PostViewsRecorded.fromJson(value);
         case 'PracticeAnswerBody':
           return PracticeAnswerBody.fromJson(value);
         case 'PracticeAnswerResult':
@@ -842,6 +856,12 @@ class ApiClient {
           return RankingsSquadsInner.fromJson(value);
         case 'RazorpayWebhookAck':
           return RazorpayWebhookAck.fromJson(value);
+        case 'ReactBody':
+          return ReactBody.fromJson(value);
+        case 'ReactionCounts':
+          return ReactionCounts.fromJson(value);
+        case 'ReactionType':
+          return ReactionTypeTypeTransformer().decode(value);
         case 'ReadinessBar':
           return ReadinessBar.fromJson(value);
         case 'ReadinessLabel':

@@ -5,6 +5,7 @@ import type { AuditApi } from "@heymey/domain/modules/audit";
 import { AUTH_POLICY, type AuthApi, type OtpMaintenance } from "@heymey/domain/modules/auth";
 import type { BillingApi } from "@heymey/domain/modules/billing";
 import type { ExamAlertsApi } from "@heymey/domain/modules/exams";
+import type { FeedApi } from "@heymey/domain/modules/feed";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import type { NotificationsApi } from "@heymey/domain/modules/notifications";
 import type { ReadinessApi } from "@heymey/domain/modules/readiness";
@@ -22,6 +23,7 @@ import {
   CLOCK,
   ENV,
   EXAM_ALERTS_API,
+  FEED_API,
   GUARDIAN_API,
   INSTITUTIONS_API,
   NOTIFICATIONS_API,
@@ -45,6 +47,8 @@ const RECONCILE_AFTER_MS = 3_600_000;
 const RECONCILE_PAGE = 50;
 /** Seats ended per institutions-sweep page. */
 const SEATS_PER_PAGE = 200;
+/** Unposted photo uploads deleted per cleanup call. */
+const UPLOADS_PER_CALL = 200;
 
 function sameSecret(expected: string | undefined, provided: string | undefined) {
   if (!expected || !provided) return false;
@@ -74,6 +78,7 @@ export class JobsController {
     @Inject(AUTH_API) private readonly auth: AuthApi,
     @Inject(GUARDIAN_API) private readonly guardian: GuardianApi,
     @Inject(INSTITUTIONS_API) private readonly institutions: InstitutionsApi,
+    @Inject(FEED_API) private readonly feed: FeedApi,
   ) {}
 
   @Post("v1/internal/jobs/:name")
@@ -105,8 +110,10 @@ export class JobsController {
         const otpCodes = await this.otps.purgeExpiredOtpCodes(new Date(this.clock.now().getTime() - AUTH_POLICY.otpRetentionMs));
         // Pending guardian requests are erased after 7 days (DPDP data minimisation).
         const guardianRequests = await this.guardian.sweepExpired();
-        const counts = { ...rows, otpCodes, guardianRequests };
-        return { done: Object.values(rows).every((n) => n < CLEANUP_ROWS_PER_TABLE), counts };
+        // Photos picked in the composer but never posted are deleted after a day.
+        const unpostedImages = await this.feed.sweepUploads(UPLOADS_PER_CALL);
+        const counts = { ...rows, otpCodes, guardianRequests, unpostedImages };
+        return { done: Object.values(rows).every((n) => n < CLEANUP_ROWS_PER_TABLE) && unpostedImages < UPLOADS_PER_CALL, counts };
       }
       case "readiness-snapshot": {
         const r = await this.readiness.snapshotAll({ maxWritten: SNAPSHOTS_PER_CALL });
@@ -138,6 +145,7 @@ export class JobsController {
           sessions: this.auth,
           otps: this.otps,
           notifications: this.notifications,
+          feed: this.feed,
           institutions: this.institutions,
           billing: this.billing,
           outOfTime: () => this.clock.now().getTime() - started >= BUDGET_MS,

@@ -12,6 +12,7 @@ model Post {
   likeCount    Int       @default(0)
   commentCount Int       @default(0)
   repostCount  Int       @default(0)
+  viewerCount  Int       @default(0) // unique viewers (release 2.1); shown to the author only
   hiddenAt     DateTime? // author deleted it, or a moderator hid it
   createdAt    DateTime  @default(now())
 
@@ -56,4 +57,60 @@ model Follow {
 
   @@id([followerId, followeeId])
   @@index([followeeId])
+}
+
+/// One reaction per person per post (release 2.1): like | support | love | insightful | funny | sad.
+/// Post.likeCount holds the total of all reactions. PostLike is kept read-only for history (copied here as "like").
+model PostReaction {
+  postId    String   @db.Uuid
+  userId    String   @db.Uuid
+  type      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([postId, userId])
+  @@index([postId, type])
+  @@index([userId])
+}
+
+/// A signed upload the server handed out (release 2.1). The object lives in the private post-images bucket at path.
+/// usedAt is set when a post claims it; unclaimed uploads are cleaned up after a day.
+model PostUpload {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  userId      String    @db.Uuid
+  path        String    @unique
+  contentType String
+  bytes       Int
+  width       Int
+  height      Int
+  createdAt   DateTime  @default(now())
+  usedAt      DateTime?
+  postId      String?   @db.Uuid
+
+  @@index([userId, createdAt])
+}
+
+/// Images on a post, in order (max 4). path is the object path in the private post-images bucket.
+model PostImage {
+  id          String @id @default(uuid(7)) @db.Uuid
+  postId      String @db.Uuid
+  position    Int
+  path        String @unique
+  contentType String
+  bytes       Int
+  width       Int
+  height      Int
+
+  @@index([postId, position])
+}
+
+/// Who saw a post, at most one row per viewer per IST day (release 2.1). Only the count reaches the author.
+model PostView {
+  postId    String   @db.Uuid
+  viewerId  String   @db.Uuid
+  day       String // IST yyyy-mm-dd
+  createdAt DateTime @default(now())
+
+  @@id([postId, viewerId, day])
+  @@index([viewerId])
 }

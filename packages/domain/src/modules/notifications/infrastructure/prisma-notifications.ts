@@ -137,3 +137,16 @@ export class LogOnlyPushSender implements PushSender {
     return "sent";
   }
 }
+
+/** BadgeSeen (release 2.1): when a learner last opened a badged place. */
+export class PrismaBadgeSeenStore {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async seenAt(userId: string, kind: string): Promise<Date | null> {
+    return (await this.prisma.badgeSeen.findUnique({ where: { userId_kind: { userId, kind } } }))?.seenAt ?? null;
+  }
+
+  async markSeen(userId: string, kind: string, at: Date): Promise<void> {
+    await this.prisma.badgeSeen.upsert({ where: { userId_kind: { userId, kind } }, create: { userId, kind, seenAt: at }, update: { seenAt: at } });
+  }
+}

@@ -193,6 +193,15 @@ export const razorpayEnv = z.object({
   INVOICE_LINK_SECRET: z.string().min(32).optional(),
 });
 
+/**
+ * Supabase Storage for feed images (release 2.1). Both optional: without them image posting is turned off and the app
+ * says so. The service role key stays on the server; the app only ever gets short-lived signed upload and read URLs.
+ */
+export const supabaseStorageEnv = z.object({
+  SUPABASE_URL: z.url().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
+});
+
 /** Scheduled jobs (plan v2 §8): pg_cron + pg_net send this in x-heymey-jobs-secret. Optional: without it every job call is refused. */
 export const jobsEnv = z.object({
   JOBS_SECRET: z.string().min(32).optional(),

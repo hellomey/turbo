@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
@@ -14,6 +16,7 @@ class FeedState {
     this.loading = false,
     this.done = false,
     this.error,
+    this.imageUploads = true,
   });
 
   final List<PostView> items;
@@ -21,6 +24,9 @@ class FeedState {
   final bool loading;
   final bool done;
   final Object? error;
+
+  /// False when the server has photo posting switched off (no storage set up).
+  final bool imageUploads;
 
   FeedState copyWith({
     List<PostView>? items,
@@ -35,6 +41,7 @@ class FeedState {
     loading: loading ?? this.loading,
     done: done ?? this.done,
     error: clearError ? null : (error ?? this.error),
+    imageUploads: imageUploads,
   );
 }
 
@@ -82,6 +89,7 @@ class FeedController extends Notifier<FeedState> {
         ],
         cursor: next,
         done: next == null,
+        imageUploads: page['imageUploads'] != false,
       );
     } on Object catch (e) {
       if (ref.mounted) state = state.copyWith(loading: false, error: e);
@@ -106,6 +114,7 @@ class FeedController extends Notifier<FeedState> {
             createdAt: x.createdAt,
             isMine: x.isMine,
             repostOf: p,
+            impressions: x.impressions,
           )
         else
           x,
@@ -138,16 +147,25 @@ class PostActions {
     }
   }
 
-  Future<void> like(PostView post) async {
+  /// A quick tap: like, or take back whatever reaction I gave.
+  Future<String?> toggleLike(PostView post) =>
+      react(post, post.target.myReaction == null ? Reaction.like : null);
+
+  /// Set, change or (null) remove my reaction. The card changes at once; on failure it goes back and the
+  /// returned message says why.
+  Future<String?> react(PostView post, Reaction? next) async {
     final t = post.target;
-    final on = !t.likedByMe;
-    _everywhere(
-      t.copyWith(likedByMe: on, likeCount: t.likeCount + (on ? 1 : -1)),
-    );
+    if (t.myReaction == next) return null;
+    _everywhere(t.withReaction(next));
     try {
-      _everywhere(PostView.fromJson(await _api.likePost(t.id, on)));
+      _everywhere(PostView.fromJson(await _api.reactToPost(t.id, next?.wire)));
+      return null;
+    } on HmApiException catch (e) {
+      _everywhere(t);
+      return e.message;
     } on Object {
       _everywhere(t);
+      return HmApiException.unknownMessage;
     }
   }
 
@@ -231,3 +249,97 @@ final savedPostsProvider = FutureProvider.autoDispose<List<PostView>>((
       PostView.fromJson(Map<String, dynamic>.from(p as Map)),
   ];
 });
+
+/// Impressions (release 2.1): a post counts as seen once it has been on screen for a second. Ids are sent in small
+/// batches, once per post per day from this phone (the server also dedupes per day). My own posts are never sent.
+/// If the server refuses (an under-18 account, where no viewing data is kept), reporting stops for the session.
+class PostViewReporter {
+  PostViewReporter(this._send, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
+
+  final Future<void> Function(List<String> ids) _send;
+  final DateTime Function() _now;
+
+  /// How long to collect before sending, and the most ids per call.
+  static const flushAfter = Duration(seconds: 3);
+  static const maxBatch = 30;
+
+  final _sent = <String>{};
+  final _queue = <String>[];
+  String _day = '';
+  Timer? _timer;
+  bool _off = false;
+
+  bool get stopped => _off;
+
+  void seen(PostView post) {
+    if (_off || post.isMine) return;
+    final n = _now();
+    final day = '${n.year}-${n.month}-${n.day}';
+    if (day != _day) {
+      _day = day;
+      _sent.clear();
+    }
+    if (!_sent.add(post.id)) return;
+    _queue.add(post.id);
+    if (_queue.length >= maxBatch) {
+      unawaited(flush());
+    } else {
+      _timer ??= Timer(flushAfter, () => unawaited(flush()));
+    }
+  }
+
+  Future<void> flush() async {
+    _timer?.cancel();
+    _timer = null;
+    if (_queue.isEmpty || _off) return;
+    final batch = _queue.take(maxBatch).toList();
+    _queue.removeRange(0, batch.length);
+    try {
+      await _send(batch);
+    } on HmApiException catch (e) {
+      if (e.statusCode == 403) {
+        _off = true;
+        _queue.clear();
+      } else {
+        // Network or server trouble: allow these ids to be counted on a later view.
+        _sent.removeAll(batch);
+      }
+    } on Object {
+      _sent.removeAll(batch);
+    }
+    if (_queue.isNotEmpty)
+      _timer ??= Timer(flushAfter, () => unawaited(flush()));
+  }
+
+  void dispose() {
+    _timer?.cancel();
+    unawaited(flush());
+  }
+}
+
+final postViewReporterProvider = Provider<PostViewReporter>((ref) {
+  final api = ref.watch(hmApiProvider);
+  final r = PostViewReporter(api.recordPostViews);
+  ref.onDispose(r.dispose);
+  return r;
+});
+
+/// Search results for one tab.
+@immutable
+class SearchResults {
+  const SearchResults({this.people = const [], this.posts = const []});
+  final List<PersonView> people;
+  final List<PostView> posts;
+
+  static SearchResults fromJson(Map<String, dynamic> j) => SearchResults(
+    people: [
+      for (final p in (j['people'] as List? ?? const []))
+        if (p is Map) PersonView.fromJson(Map<String, dynamic>.from(p)),
+    ],
+    posts: [
+      for (final p in (j['posts'] as List? ?? const []))
+        if (p is Map) PostView.fromJson(Map<String, dynamic>.from(p)),
+    ],
+  );
+}

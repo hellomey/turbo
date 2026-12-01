@@ -15,25 +15,30 @@ class FeedPage {
   FeedPage({
     this.items = const [],
     required this.nextCursor,
+    required this.imageUploads,
   });
 
   List<FeedPost> items;
 
   String? nextCursor;
 
+  bool imageUploads;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is FeedPage &&
     _deepEquality.equals(other.items, items) &&
-    other.nextCursor == nextCursor;
+    other.nextCursor == nextCursor &&
+    other.imageUploads == imageUploads;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (items.hashCode) +
-    (nextCursor == null ? 0 : nextCursor!.hashCode);
+    (nextCursor == null ? 0 : nextCursor!.hashCode) +
+    (imageUploads.hashCode);
 
   @override
-  String toString() => 'FeedPage[items=$items, nextCursor=$nextCursor]';
+  String toString() => 'FeedPage[items=$items, nextCursor=$nextCursor, imageUploads=$imageUploads]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -43,6 +48,7 @@ class FeedPage {
     } else {
       json[r'nextCursor'] = null;
     }
+      json[r'imageUploads'] = this.imageUploads;
     return json;
   }
 
@@ -62,12 +68,14 @@ class FeedPage {
           assert(json.containsKey(key), 'Required key "FeedPage[$key]" is missing from JSON.');
         });
         assert(json[r'items'] != null, 'Required key "FeedPage[items]" has a null value in JSON.');
+        assert(json[r'imageUploads'] != null, 'Required key "FeedPage[imageUploads]" has a null value in JSON.');
         return true;
       }());
 
       return FeedPage(
         items: FeedPost.listFromJson(json[r'items']),
         nextCursor: mapValueOfType<String>(json, r'nextCursor'),
+        imageUploads: mapValueOfType<bool>(json, r'imageUploads')!,
       );
     }
     return null;
@@ -117,6 +125,7 @@ class FeedPage {
   static const requiredKeys = <String>{
     'items',
     'nextCursor',
+    'imageUploads',
   };
 }
 

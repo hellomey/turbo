@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
+import '../../shell/shell_chrome.dart';
+
 /// How often the chats list and the unread badge refresh while they are on screen. No sockets.
 const chatsPollEvery = Duration(seconds: 60);
 
@@ -99,4 +101,6 @@ Future<void> markChatRead(WidgetRef ref, String squadId) async {
     // The next open tries again; an unread count that is briefly too high is harmless.
   }
   ref.invalidate(chatInboxProvider);
+  // The chat icon badge follows at once instead of waiting for the next poll.
+  await ref.read(badgesProvider.notifier).refresh();
 }

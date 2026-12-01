@@ -9,6 +9,7 @@ export 'src/widgets/bottom_nav.dart';
 export 'src/widgets/buttons.dart';
 export 'src/widgets/celebration.dart';
 export 'src/widgets/chips.dart';
+export 'src/widgets/count_badge.dart';
 export 'src/widgets/code_entry.dart';
 export 'src/widgets/illustrations.dart';
 export 'src/widgets/lamp.dart';

@@ -17,9 +17,13 @@ class FeedPostRepostOf {
     required this.kind,
     required this.body,
     required this.imageUrl,
+    this.images = const [],
     required this.trackCode,
     required this.author,
     required this.likeCount,
+    required this.reactions,
+    required this.myReaction,
+    required this.impressions,
     required this.commentCount,
     required this.repostCount,
     required this.likedByMe,
@@ -37,11 +41,19 @@ class FeedPostRepostOf {
 
   String? imageUrl;
 
+  List<PostImage> images;
+
   String? trackCode;
 
   PostAuthor author;
 
   int likeCount;
+
+  ReactionCounts reactions;
+
+  ReactionType? myReaction;
+
+  int? impressions;
 
   int commentCount;
 
@@ -63,9 +75,13 @@ class FeedPostRepostOf {
     other.kind == kind &&
     other.body == body &&
     other.imageUrl == imageUrl &&
+    _deepEquality.equals(other.images, images) &&
     other.trackCode == trackCode &&
     other.author == author &&
     other.likeCount == likeCount &&
+    other.reactions == reactions &&
+    other.myReaction == myReaction &&
+    other.impressions == impressions &&
     other.commentCount == commentCount &&
     other.repostCount == repostCount &&
     other.likedByMe == likedByMe &&
@@ -81,9 +97,13 @@ class FeedPostRepostOf {
     (kind.hashCode) +
     (body.hashCode) +
     (imageUrl == null ? 0 : imageUrl!.hashCode) +
+    (images.hashCode) +
     (trackCode == null ? 0 : trackCode!.hashCode) +
     (author.hashCode) +
     (likeCount.hashCode) +
+    (reactions.hashCode) +
+    (myReaction == null ? 0 : myReaction!.hashCode) +
+    (impressions == null ? 0 : impressions!.hashCode) +
     (commentCount.hashCode) +
     (repostCount.hashCode) +
     (likedByMe.hashCode) +
@@ -93,7 +113,7 @@ class FeedPostRepostOf {
     (createdAt.hashCode);
 
   @override
-  String toString() => 'FeedPostRepostOf[id=$id, kind=$kind, body=$body, imageUrl=$imageUrl, trackCode=$trackCode, author=$author, likeCount=$likeCount, commentCount=$commentCount, repostCount=$repostCount, likedByMe=$likedByMe, savedByMe=$savedByMe, repostedByMe=$repostedByMe, isMine=$isMine, createdAt=$createdAt]';
+  String toString() => 'FeedPostRepostOf[id=$id, kind=$kind, body=$body, imageUrl=$imageUrl, images=$images, trackCode=$trackCode, author=$author, likeCount=$likeCount, reactions=$reactions, myReaction=$myReaction, impressions=$impressions, commentCount=$commentCount, repostCount=$repostCount, likedByMe=$likedByMe, savedByMe=$savedByMe, repostedByMe=$repostedByMe, isMine=$isMine, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -105,6 +125,7 @@ class FeedPostRepostOf {
     } else {
       json[r'imageUrl'] = null;
     }
+      json[r'images'] = this.images;
     if (this.trackCode != null) {
       json[r'trackCode'] = this.trackCode;
     } else {
@@ -112,6 +133,17 @@ class FeedPostRepostOf {
     }
       json[r'author'] = this.author;
       json[r'likeCount'] = this.likeCount;
+      json[r'reactions'] = this.reactions;
+    if (this.myReaction != null) {
+      json[r'myReaction'] = this.myReaction;
+    } else {
+      json[r'myReaction'] = null;
+    }
+    if (this.impressions != null) {
+      json[r'impressions'] = this.impressions;
+    } else {
+      json[r'impressions'] = null;
+    }
       json[r'commentCount'] = this.commentCount;
       json[r'repostCount'] = this.repostCount;
       json[r'likedByMe'] = this.likedByMe;
@@ -140,8 +172,10 @@ class FeedPostRepostOf {
         assert(json[r'id'] != null, 'Required key "FeedPostRepostOf[id]" has a null value in JSON.');
         assert(json[r'kind'] != null, 'Required key "FeedPostRepostOf[kind]" has a null value in JSON.');
         assert(json[r'body'] != null, 'Required key "FeedPostRepostOf[body]" has a null value in JSON.');
+        assert(json[r'images'] != null, 'Required key "FeedPostRepostOf[images]" has a null value in JSON.');
         assert(json[r'author'] != null, 'Required key "FeedPostRepostOf[author]" has a null value in JSON.');
         assert(json[r'likeCount'] != null, 'Required key "FeedPostRepostOf[likeCount]" has a null value in JSON.');
+        assert(json[r'reactions'] != null, 'Required key "FeedPostRepostOf[reactions]" has a null value in JSON.');
         assert(json[r'commentCount'] != null, 'Required key "FeedPostRepostOf[commentCount]" has a null value in JSON.');
         assert(json[r'repostCount'] != null, 'Required key "FeedPostRepostOf[repostCount]" has a null value in JSON.');
         assert(json[r'likedByMe'] != null, 'Required key "FeedPostRepostOf[likedByMe]" has a null value in JSON.');
@@ -157,9 +191,13 @@ class FeedPostRepostOf {
         kind: FeedPostRepostOfKindEnum.fromJson(json[r'kind'])!,
         body: mapValueOfType<String>(json, r'body')!,
         imageUrl: mapValueOfType<String>(json, r'imageUrl'),
+        images: PostImage.listFromJson(json[r'images']),
         trackCode: mapValueOfType<String>(json, r'trackCode'),
         author: PostAuthor.fromJson(json[r'author'])!,
         likeCount: mapValueOfType<int>(json, r'likeCount')!,
+        reactions: ReactionCounts.fromJson(json[r'reactions'])!,
+        myReaction: ReactionType.fromJson(json[r'myReaction']),
+        impressions: mapValueOfType<int>(json, r'impressions'),
         commentCount: mapValueOfType<int>(json, r'commentCount')!,
         repostCount: mapValueOfType<int>(json, r'repostCount')!,
         likedByMe: mapValueOfType<bool>(json, r'likedByMe')!,
@@ -218,9 +256,13 @@ class FeedPostRepostOf {
     'kind',
     'body',
     'imageUrl',
+    'images',
     'trackCode',
     'author',
     'likeCount',
+    'reactions',
+    'myReaction',
+    'impressions',
     'commentCount',
     'repostCount',
     'likedByMe',

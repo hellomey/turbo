@@ -8,14 +8,45 @@ export const PostAuthor = z
   .object({ id: z.uuid(), displayName: z.string(), avatarId: z.int().nullable() })
   .openapi("PostAuthor");
 
+/** Reactions (release 2.1). One per person per post; changing it replaces the old one. */
+export const REACTION_TYPES = ["like", "support", "love", "insightful", "funny", "sad"] as const;
+export const ReactionType = z.enum(REACTION_TYPES).openapi("ReactionType");
+
+export const ReactionCounts = z
+  .object({
+    like: z.int(),
+    support: z.int(),
+    love: z.int(),
+    insightful: z.int(),
+    funny: z.int(),
+    sad: z.int(),
+  })
+  .openapi("ReactionCounts");
+
+/** An image on a post. url is a short-lived signed link (about an hour); fetch the post again for a fresh one. */
+export const PostImage = z
+  .object({ url: z.string(), width: z.int(), height: z.int() })
+  .openapi("PostImage");
+
+/** Image limits the server enforces (release 2.1). */
+export const POST_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const POST_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const POST_IMAGE_MAX_COUNT = 4;
+
 const PostCore = z.object({
   id: z.uuid(),
   kind: z.enum(["text", "doubt", "question", "study_log", "milestone", "mock_score", "repost"]),
   body: z.string(),
   imageUrl: z.string().nullable(),
+  images: z.array(PostImage),
   trackCode: z.string().nullable(),
   author: PostAuthor,
+  /** Total reactions of every type (kept as likeCount for older app builds). */
   likeCount: z.int(),
+  reactions: ReactionCounts,
+  myReaction: ReactionType.nullable(),
+  /** Unique viewers. Only the author gets a number; everyone else gets null. */
+  impressions: z.int().nullable(),
   commentCount: z.int(),
   repostCount: z.int(),
   likedByMe: z.boolean(),
@@ -39,11 +70,22 @@ export const PageQuery = z.object({
 });
 
 export const FeedPage = z
-  .object({ items: z.array(FeedPost), nextCursor: z.string().nullable() })
+  .object({
+    items: z.array(FeedPost),
+    nextCursor: z.string().nullable(),
+    /** False when the server has no image storage configured: the composer then says image posts are off. */
+    imageUploads: z.boolean(),
+  })
   .openapi("FeedPage");
 
 export const CreatePostBody = z
-  .object({ kind: z.enum(["text", "doubt", "question"]), body: z.string().min(1).max(1500) })
+  .object({
+    kind: z.enum(["text", "doubt", "question"]),
+    /** The caption. May be empty only when the post has at least one image. */
+    body: z.string().max(1500),
+    /** Uploads from POST /v1/posts/uploads, in display order. */
+    imageIds: z.array(z.uuid()).max(POST_IMAGE_MAX_COUNT).optional(),
+  })
   .strict()
   .openapi("CreatePostBody");
 
@@ -51,6 +93,37 @@ export const SharePostBody = z
   .object({ kind: z.enum(["study_log", "milestone", "mock_score"]), body: z.string().min(1).max(280) })
   .strict()
   .openapi("SharePostBody");
+
+export const ReactBody = z
+  .object({ type: ReactionType.nullable() })
+  .strict()
+  .openapi("ReactBody");
+
+export const PostUploadBody = z
+  .object({
+    contentType: z.enum(POST_IMAGE_TYPES),
+    bytes: z.int().min(1).max(POST_IMAGE_MAX_BYTES),
+    width: z.int().min(1).max(8000),
+    height: z.int().min(1).max(8000),
+  })
+  .strict()
+  .openapi("PostUploadBody");
+
+export const PostUploadTicket = z
+  .object({
+    uploadId: z.uuid(),
+    /** PUT the bytes here with the same Content-Type. Valid for a few minutes. */
+    uploadUrl: z.string(),
+    expiresAt: z.iso.datetime(),
+  })
+  .openapi("PostUploadTicket");
+
+export const PostViewsBody = z
+  .object({ postIds: z.array(z.uuid()).min(1).max(30) })
+  .strict()
+  .openapi("PostViewsBody");
+
+export const PostViewsRecorded = z.object({ recorded: z.int() }).openapi("PostViewsRecorded");
 
 export const ToggleBody = z.object({ on: z.boolean() }).strict().openapi("ToggleBody");
 
@@ -89,10 +162,14 @@ export const PublicProfile = z
   })
   .openapi("PublicProfile");
 
-export const SearchQuery = z.object({ q: z.string().max(60) });
+export const SearchQuery = z.object({
+  q: z.string().max(60),
+  /** people: learners by display name; posts: posts by words or exam; all: both. */
+  type: z.enum(["all", "people", "posts"]).default("all"),
+});
 
 export const SearchResult = z
-  .object({ people: z.array(PostAuthor) })
+  .object({ people: z.array(PostAuthor), posts: z.array(FeedPost) })
   .openapi("SearchResult");
 
 export const Deleted = z.object({ deleted: z.boolean() }).openapi("Deleted");
@@ -110,6 +187,9 @@ export const DeskFeedPost = z
     id: z.uuid(),
     kind: z.string(),
     body: z.string(),
+    /** How many images the post carries (moderators open the post to see them). */
+    imageCount: z.int(),
+    images: z.array(PostImage),
     trackCode: z.string().nullable(),
     authorName: z.string(),
     likeCount: z.int(),
@@ -150,3 +230,19 @@ export const DeskGrowthSeries = z
 export const DeskGrowth = z
   .object({ days: z.array(z.string()), series: z.array(DeskGrowthSeries), generatedAt: z.iso.datetime() })
   .openapi("DeskGrowth");
+
+// ------------------------------------------------------------------ Badges (release 2.1 app shell)
+
+/** Unread counts for the app shell. Polled about once a minute while the app is open. */
+export const MeBadges = z
+  .object({
+    /** Published Exam Alerts for my exams since I last opened Alerts. */
+    alerts: z.int(),
+    /** Unread squad chat messages. */
+    chats: z.int(),
+    /** Unseen in-app notifications (squad nudges). */
+    notifications: z.int(),
+  })
+  .openapi("MeBadges");
+
+export const BadgesSeenBody = z.object({ kind: z.enum(["alerts"]) }).strict().openapi("BadgesSeenBody");

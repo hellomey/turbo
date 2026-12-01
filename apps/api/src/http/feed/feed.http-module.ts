@@ -4,7 +4,9 @@ import type { ExamsApi } from "@heymey/domain/modules/exams";
 import { createFeedModule, type Person } from "@heymey/domain/modules/feed";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
 import type { UsersApi } from "@heymey/domain/modules/users";
-import { EXAMS_API, FEED_API, MODERATION_API, PRISMA, SETTINGS, USERS_API } from "../../platform/tokens.js";
+import { ENV, EXAMS_API, FEED_API, MODERATION_API, PRISMA, SETTINGS, USERS_API } from "../../platform/tokens.js";
+import type { ApiEnv } from "../../platform/env.js";
+import { imageStorageFrom } from "../../platform/supabase-storage.js";
 import type { SettingsPort } from "@heymey/domain/shared";
 import { FeedController } from "./feed.controller.js";
 
@@ -18,8 +20,8 @@ import { FeedController } from "./feed.controller.js";
   providers: [
     {
       provide: FEED_API,
-      inject: [PRISMA, MODERATION_API, USERS_API, EXAMS_API, SETTINGS],
-      useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, exams: ExamsApi, settings: SettingsPort) => {
+      inject: [PRISMA, MODERATION_API, USERS_API, EXAMS_API, SETTINGS, ENV],
+      useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, exams: ExamsApi, settings: SettingsPort, env: ApiEnv) => {
         const person = (u: { id: string; nickname: string | null; avatarId: number | null }): Person => ({
           id: u.id,
           displayName: u.nickname?.trim() || "Learner",
@@ -29,6 +31,8 @@ import { FeedController } from "./feed.controller.js";
           prisma,
           moderation,
           settings,
+          // Without SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY image posting is off and the app says so.
+          images: imageStorageFrom(env),
           people: {
             people: async (ids) => {
               const out = new Map<string, Person>();

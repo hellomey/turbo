@@ -7,7 +7,7 @@ const B = "00000000-0000-7000-8000-000000000002";
 function post(id: string, authorId: string, minute: number, extra: Partial<PostRow> = {}): PostRow {
   return {
     id, authorId, trackCode: "TNPSC_G4", kind: "text", body: `body ${id}`, imageUrl: null, repostOfId: null,
-    likeCount: 1, commentCount: 2, repostCount: 0, hiddenAt: null, createdAt: new Date(Date.UTC(2026, 10, 30, 10, minute)), ...extra,
+    likeCount: 1, commentCount: 2, repostCount: 0, viewerCount: 0, hiddenAt: null, createdAt: new Date(Date.UTC(2026, 10, 30, 10, minute)), ...extra,
   };
 }
 
@@ -15,6 +15,7 @@ function setup(rows: PostRow[], actioned: string[] = [], settings: Record<string
   const store = {
     page: async (f: { limit: number }) => rows.filter((r) => !r.hiddenAt).slice(0, f.limit),
     get: async (id: string) => rows.find((r) => r.id === id) ?? null,
+    images: async () => [],
     comment: async (id: string) => (id === "c1" ? { id, postId: "p1", authorId: B, body: "a comment", hiddenAt: null, createdAt: new Date() } : null),
   } as unknown as FeedStore;
   return createFeedModule({

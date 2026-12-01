@@ -19,6 +19,7 @@ export 'src/play/play.dart';
 export 'src/squad/squad.dart';
 export 'src/store/store.dart';
 export 'src/feed/feed.dart';
+export 'src/shell/shell_chrome.dart';
 export 'src/invite/invite.dart';
 export 'src/institute/institute.dart';
 export 'src/home/home.dart';

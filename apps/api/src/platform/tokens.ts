@@ -47,6 +47,7 @@ export const ECONOMY_API = Symbol("ECONOMY_API"); // BOLT-0113
 export const GAMES_API = Symbol("GAMES_API"); // BOLT-0115
 export const BILLING_API = Symbol("BILLING_API"); // plan v2 Phase 1 (Razorpay)
 export const FEED_API = Symbol("FEED_API"); // plan v2 Phase 2
+export const BADGES_API = Symbol("BADGES_API"); // release 2.1 app shell badges
 export const REFERRALS_API = Symbol("REFERRALS_API"); // plan v2 Phase 4
 export const INSTITUTIONS_API = Symbol("INSTITUTIONS_API"); // plan v2 Phase 8
 export const GUARDIAN_API = Symbol("GUARDIAN_API"); // plan v2 Phase 7
