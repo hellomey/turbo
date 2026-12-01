@@ -34,7 +34,11 @@ class _Api implements HmApi {
   }) async {
     calls.add('assign:${urls.join(',')}:$examCode');
     unplaced = [];
-    return {'assigned': urls.length, 'queued': urls.length, 'skipped': <String>[]};
+    return {
+      'assigned': urls.length,
+      'queued': urls.length,
+      'skipped': <String>[],
+    };
   }
 
   @override

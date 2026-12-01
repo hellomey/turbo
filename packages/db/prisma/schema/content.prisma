@@ -167,32 +167,32 @@ model PastPaper {
 /// never see it until Desk approves it. Figures are cropped pictures on Cloudinary and show only when the setting
 /// papers.publish_figures is on.
 model PaperQuestionDraft {
-  id              String    @id @default(uuid(7)) @db.Uuid
-  examCode        String
-  year            Int?
-  questionNo      Int
-  stem            String
-  options         Json // [{ id: "A", text }]
-  correctOptionId String? // from the matching official answer key; null when there was none
-  answerKeySource String? // official key PDF address
-  sourceUrl       String // official question paper PDF address
-  sourceTitle     String
-  retrievedAt     DateTime
-  imageUrls       String[] // Cloudinary pictures of figures
-  status          String    @default("pending") // pending | approved | rejected
-  reviewedBy      String?   @db.Uuid
-  reviewedAt      DateTime?
-  reviewNote      String?
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  examCode              String
+  year                  Int?
+  questionNo            Int
+  stem                  String
+  options               Json // [{ id: "A", text }]
+  correctOptionId       String? // from the matching official answer key; null when there was none
+  answerKeySource       String? // official key PDF address
+  sourceUrl             String // official question paper PDF address
+  sourceTitle           String
+  retrievedAt           DateTime
+  imageUrls             String[] // Cloudinary pictures of figures
+  status                String    @default("pending") // pending | approved | rejected
+  reviewedBy            String?   @db.Uuid
+  reviewedAt            DateTime?
+  reviewNote            String?
   /// r23 (sql 42): single_choice | descriptive. Descriptive drafts have no options.
-  kind                  String  @default("single_choice")
+  kind                  String    @default("single_choice")
   marks                 Float?
   parts                 Json? // [{ label, text, marks }]
   suggestedAnswer       String? // official suggested answer (ICAI, ICSI)
   suggestedAnswerSource String?
   /// The learner Question this draft became when approved with a topic.
-  questionId            String? @unique @db.Uuid
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  questionId            String?   @unique @db.Uuid
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@unique([sourceUrl, questionNo])
   @@index([status, examCode, year])
