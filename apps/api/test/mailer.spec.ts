@@ -20,7 +20,19 @@ describe("httpOtpMailer", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, { body: string }];
     expect(url).toBe("https://api.brevo.com/v3/smtp/email");
-    expect(JSON.parse(init.body).textContent).toContain("123456");
+    const body = JSON.parse(init.body);
+    expect(body.textContent).toContain("123456");
+    expect(body.htmlContent).toContain(">123456<");
+  });
+
+  it("sends the HTML and plain-text parts through Resend too", async () => {
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 200 }));
+    await httpOtpMailer({ ...base, EMAIL_PROVIDER: "resend" as const, EMAIL_FALLBACK_PROVIDER: "none" as const, RESEND_API_KEY: "k" }, fetchImpl as unknown as typeof fetch).send(msg);
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, { body: string }];
+    expect(url).toBe("https://api.resend.com/emails");
+    const body = JSON.parse(init.body);
+    expect(body.text).toContain("123456");
+    expect(body.html).toContain(">123456<");
   });
 
   it("fails visibly, without leaking the address, when every provider fails", async () => {

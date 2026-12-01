@@ -30,7 +30,7 @@ export type { BillingStore, EntitlementKind, EntitlementRow, PaymentGateway, Pur
 export { PRE_DEBIT_NOTICE } from "./application/payments.js";
 export type { GatewaySubscription, SubscriptionGateway, SubscriptionRow, SubscriptionStore, SubStatus } from "./application/subscriptions.js";
 export { SUB_SOURCE } from "./application/subscriptions.js";
-export { CATALOGUE, RECURRING_SEED, RECURRING_KINDS, SEAT_PLAN_PRODUCT, isRecurring, planPeriodOf, GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
+export { CATALOGUE, RECURRING_SEED, RECURRING_KINDS, SEAT_PLAN_PRODUCT, isRecurring, planPeriodOf, GST_NOTE, DEFAULT_PRO_FEATURES, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
 export type { InvoiceStore } from "./application/invoices.js";
 export * from "./domain/invoice.js";
 export { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";

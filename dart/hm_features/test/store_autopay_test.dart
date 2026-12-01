@@ -174,7 +174,7 @@ void main() {
   );
 
   testWidgets(
-    'an auto-renewing plan shows the mandate terms first; Not now opens no checkout',
+    'auto-renew is on by default: the mandate terms show first and Not now opens no checkout',
     (tester) async {
       final api = _FakeApi();
       final checkout = _FakeCheckout();
@@ -183,18 +183,14 @@ void main() {
         (_) async => null,
       );
       await _pump(tester, api, const StoreScreen(), checkout: checkout);
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('plan-pro_sub_1m')),
-        200,
-      );
-      await tester.tap(find.byKey(const Key('plan-pro_sub_1m')));
+      await tester.tap(find.byKey(const Key('pro-continue')));
       await _settle(tester);
       expect(find.text(_terms), findsOneWidget);
       await tester.tap(find.byKey(const Key('mandate-not-now')));
       await _settle(tester);
       expect(checkout.opened, isEmpty);
 
-      await tester.tap(find.byKey(const Key('plan-pro_sub_1m')));
+      await tester.tap(find.byKey(const Key('pro-continue')));
       await _settle(tester);
       await tester.tap(find.byKey(const Key('mandate-agree')));
       await _settle(tester);

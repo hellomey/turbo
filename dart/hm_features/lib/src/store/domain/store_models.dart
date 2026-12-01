@@ -38,8 +38,7 @@ class ProductView {
     if ((kind != 'pro' && kind != 'pro_sub') || days == null || days! <= 31) {
       return null;
     }
-    final months = days! / 30;
-    return '${rupees((pricePaise / months).round())} a month';
+    return '${rupees(_wholeRupees(pricePaise / monthsIn(days!)))} a month';
   }
 
   static ProductView fromJson(Map<String, dynamic> j) => ProductView(
@@ -54,6 +53,12 @@ class ProductView {
     recurring: j['recurring'] == true,
   );
 }
+
+/// Whole months a plan of [days] covers: 30 is 1, 90 is 3, 365 is 12.
+int monthsIn(int days) => (days / 30.4375).round().clamp(1, 1200);
+
+/// Paise rounded to the nearest whole rupee, for hints (the real price is always shown in full).
+int _wholeRupees(double paise) => (paise / 100).round() * 100;
 
 String rupees(int paise) {
   final r = paise ~/ 100;
@@ -138,10 +143,14 @@ class StoreCatalogue {
     required this.products,
     required this.gstNote,
     required this.live,
+    this.proFeatures = const [],
   });
 
   final List<ProductView> products;
   final String gstNote;
+
+  /// What Pro gives, one line each. Set in Desk (setting billing.pro_features), so the screen never hard-codes it.
+  final List<String> proFeatures;
 
   /// False while Razorpay runs in test mode. The screen says so plainly.
   final bool live;
@@ -153,6 +162,9 @@ class StoreCatalogue {
     ],
     gstNote: '${j['gstNote'] ?? ''}',
     live: j['live'] == true,
+    proFeatures: [
+      for (final f in (j['proFeatures'] as List? ?? const [])) '$f',
+    ],
   );
 }
 
@@ -197,4 +209,74 @@ class AutopayView {
     canCancel: j['canCancel'] == true,
     cancelAtCycleEnd: j['cancelAtCycleEnd'] == true,
   );
+}
+
+/// One Pro plan length as the learner sees it: the same days sold prepaid (pays once) and, when the server offers it,
+/// auto-renewing by UPI Autopay. The screen shows one card and one switch, never two separate flows.
+@immutable
+class ProPlan {
+  const ProPlan({required this.key, this.prepaid, this.renewing});
+
+  /// `d30`, `d90`, `d365`, or the product id for Exam Pass.
+  final String key;
+  final ProductView? prepaid;
+  final ProductView? renewing;
+
+  ProductView get any => (prepaid ?? renewing)!;
+  int? get days => any.days;
+  bool get canRenew => renewing != null;
+  bool get canPrepay => prepaid != null;
+
+  /// The server badge on either product (for example "Best value"). Never made up here.
+  String? get badge => prepaid?.badge ?? renewing?.badge;
+
+  String get title {
+    final d = days;
+    if (d == null || any.kind == 'exam_pass') return any.title;
+    final m = monthsIn(d);
+    return m == 1 ? '1 month' : '$m months';
+  }
+
+  /// "month" or "3 months", for "renews every ...".
+  String get every => title == '1 month' ? 'month' : title.toLowerCase();
+
+  /// The product to buy for the switch position. Falls back to whichever exists.
+  ProductView productFor({required bool autoRenew}) =>
+      autoRenew ? (renewing ?? prepaid!) : (prepaid ?? renewing!);
+
+  /// Per-month figure for plans longer than a month, from the stored price.
+  String? get perMonth {
+    final d = days;
+    if (d == null || any.kind == 'exam_pass' || monthsIn(d) <= 1) return null;
+    return '${rupees(_wholeRupees(any.pricePaise / monthsIn(d)))} a month';
+  }
+}
+
+/// Groups the catalogue into Pro plans by length, shortest first, with Exam Pass last. Prices stay as stored.
+List<ProPlan> proPlans(List<ProductView> products) {
+  final byDays = <int, (ProductView?, ProductView?)>{};
+  for (final p in products) {
+    if ((p.kind != 'pro' && p.kind != 'pro_sub') || p.days == null) continue;
+    final cur = byDays[p.days!] ?? (null, null);
+    byDays[p.days!] = p.recurring ? (cur.$1, p) : (p, cur.$2);
+  }
+  final days = byDays.keys.toList()..sort();
+  return [
+    for (final d in days)
+      ProPlan(key: 'd$d', prepaid: byDays[d]!.$1, renewing: byDays[d]!.$2),
+    for (final p in products.where((x) => x.kind == 'exam_pass'))
+      ProPlan(key: p.id, prepaid: p),
+  ];
+}
+
+/// Rupees saved by buying [plan] instead of its length in single months, from stored prices only. Null when the
+/// shortest plan is missing or the longer plan is not cheaper.
+int? savingsPaise(ProPlan plan, ProPlan? monthly) {
+  final d = plan.days;
+  final m = monthly?.any.pricePaise;
+  if (d == null || m == null || plan.any.kind == 'exam_pass') return null;
+  final months = monthsIn(d);
+  if (months <= 1) return null;
+  final saved = m * months - plan.any.pricePaise;
+  return saved > 0 ? saved : null;
 }

@@ -15,22 +15,54 @@ void main() {
   final themes = [('light', HmTheme.light()), ('dark', HmTheme.dark())];
   const scales = [(1.0, ''), (2.0, '_200')];
 
-  // Test fixture only: a sample catalogue so the layout can be drawn.
-  const catalogue = StoreCatalogue(
+  // Test fixture only: prices shaped like the seeded catalogue, so the layout can be drawn.
+  ProductView product(
+    String id,
+    String kind,
+    int paise,
+    int? days, {
+    String? badge,
+    int? sparks,
+    bool recurring = false,
+  }) => ProductView(
+    id: id,
+    kind: kind,
+    title: id,
+    description: '',
+    pricePaise: paise,
+    days: days,
+    sparks: sparks,
+    badge: badge,
+    recurring: recurring,
+  );
+  final catalogue = StoreCatalogue(
     products: [
-      ProductView(
-        id: 'pro_30',
-        kind: 'pro',
-        title: 'Pro for 30 days',
-        description: 'Pay once.',
-        pricePaise: 9900,
-        days: 30,
-        sparks: null,
-        badge: null,
-        recurring: false,
+      product('pro_1m', 'pro', 14900, 30),
+      product('pro_3m', 'pro', 39900, 90),
+      product('pro_12m', 'pro', 99900, 365, badge: 'Best value'),
+      product('pro_sub_1m', 'pro_sub', 14900, 30, recurring: true),
+      product('pro_sub_3m', 'pro_sub', 39900, 90, recurring: true),
+      product(
+        'pro_sub_12m',
+        'pro_sub',
+        99900,
+        365,
+        badge: 'Best value',
+        recurring: true,
       ),
+      product('exam_pass', 'exam_pass', 49900, 365),
+      product('sparks_100', 'sparks', 2900, null, sparks: 100),
+      product('sparks_300', 'sparks', 7900, null, sparks: 300),
+      product('sparks_800', 'sparks', 19900, null, sparks: 800),
     ],
     gstNote: 'Prices include 18% GST.',
+    proFeatures: const [
+      'Unlimited practice and full mock tests',
+      'Full Sunday Report and readiness trend',
+      'AI doubt help',
+      'Offline study packs',
+      'Detailed study statistics',
+    ],
     live: false,
   );
 

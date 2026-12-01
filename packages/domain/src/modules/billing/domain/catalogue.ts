@@ -63,6 +63,16 @@ export const RECURRING_SEED: readonly ProductDef[] = [
   { ...seed({ id: "track_addon_1m", kind: "track_addon", title: "Extra tracks add-on", description: "Pro readiness bars and trend on your 2nd and 3rd track, not only your main one. Renews monthly until you stop it.", pricePaise: 4_900, days: 30, sparks: null, badge: null, sortOrder: 45 }), active: false },
 ];
 
+/** Fallback for the `billing.pro_features` setting: what Pro gives, one line each. Plain facts, no pressure words. */
+export const DEFAULT_PRO_FEATURES: readonly string[] = [
+  "Unlimited practice and full mock tests",
+  "Full Sunday Report and readiness trend",
+  "AI doubt help",
+  "Offline study packs",
+  "Detailed study statistics",
+];
+export const PRO_FEATURES_MAX = 8;
+
 /** Fallback for the `billing.gst_note` setting. */
 export const GST_NOTE = "Prices include 18% GST. You get a receipt by email and in the app.";
 

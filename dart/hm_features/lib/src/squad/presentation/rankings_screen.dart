@@ -1,7 +1,9 @@
 // Rankings (plan v2 §4 Social): study hours or Points, this week or month, for my exam, district, a squad or
 // everyone. Only real people who opted in appear, by display name; an empty board says so plainly.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../common/feedback.dart';
+
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';

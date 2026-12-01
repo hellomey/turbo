@@ -6,18 +6,15 @@ import { createUsersDeletionProcessor } from "../src/processors/users-deletion.j
 import { QUEUES } from "../src/queues/registry.js";
 
 describe("email.otp processor", () => {
-  const sent: { from: string; to: string; subject: string; text: string }[] = [];
+  const sent: { from: string; to: string; subject: string; text: string; html?: string }[] = [];
   const run = createEmailOtpProcessor({ transport: { sendMail: async (m) => void sent.push(m) }, from: "HeyMey <no-reply@mail.heymey.app>" });
 
-  it("sends the plain-text login code email", async () => {
+  it("sends the login code email as text plus HTML", async () => {
     await run({ to: "asha@example.com", code: "482913", purpose: "login" });
-    expect(sent.at(-1)).toEqual({
-      from: "HeyMey <no-reply@mail.heymey.app>",
-      to: "asha@example.com",
-      subject: "Your HeyMey code",
-      text: "Your HeyMey code is 482913. It expires in 10 minutes. Never share this code with anyone. If you did not ask for this, ignore this email.",
-    });
-    expect(Object.keys(sent.at(-1)!)).not.toContain("html"); // eslint-disable-line @typescript-eslint/no-non-null-assertion
+    const m = sent.at(-1)!; // eslint-disable-line @typescript-eslint/no-non-null-assertion
+    expect(m).toMatchObject({ from: "HeyMey <no-reply@mail.heymey.app>", to: "asha@example.com", subject: "Your HeyMey code" });
+    expect(m.text).toContain("Your HeyMey code is 482913.");
+    expect(m.html).toContain(">482913<");
   });
 
   it("delete_account variant says it confirms deletion; no links", async () => {
