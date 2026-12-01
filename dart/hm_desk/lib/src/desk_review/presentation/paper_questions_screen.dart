@@ -298,19 +298,25 @@ class _PaperQuestionCardState extends ConsumerState<PaperQuestionCard> {
     }
   }
 
+  bool get _descriptive => widget.question['kind'] == 'descriptive';
+
+  /// Descriptive (CA, CS) questions have no options: only the text and pictures are edited.
+  Map<String, Object?> _patchBody() => {
+    'stem': _stem.text.trim(),
+    if (!_descriptive) ...{
+      'options': [
+        for (final e in _opts.entries)
+          {'id': e.key, 'text': e.value.text.trim()},
+      ],
+      'correctOptionId': _answer,
+    },
+    'imageUrls': _images,
+  };
+
   Future<void> _save() => _run(
-    () async => ref.read(hmApiProvider).updateDeskPaperQuestion(
-      '${widget.question['id']}',
-      {
-        'stem': _stem.text.trim(),
-        'options': [
-          for (final e in _opts.entries)
-            {'id': e.key, 'text': e.value.text.trim()},
-        ],
-        'correctOptionId': _answer,
-        'imageUrls': _images,
-      },
-    ),
+    () async => ref
+        .read(hmApiProvider)
+        .updateDeskPaperQuestion('${widget.question['id']}', _patchBody()),
   );
 
   Future<void> _decide(String decision) => _run(() async {
@@ -323,18 +329,9 @@ class _PaperQuestionCardState extends ConsumerState<PaperQuestionCard> {
         });
   });
 
-  Future<void> _saveQuiet() => ref.read(hmApiProvider).updateDeskPaperQuestion(
-    '${widget.question['id']}',
-    {
-      'stem': _stem.text.trim(),
-      'options': [
-        for (final e in _opts.entries)
-          {'id': e.key, 'text': e.value.text.trim()},
-      ],
-      'correctOptionId': _answer,
-      'imageUrls': _images,
-    },
-  );
+  Future<void> _saveQuiet() => ref
+      .read(hmApiProvider)
+      .updateDeskPaperQuestion('${widget.question['id']}', _patchBody());
 
   @override
   Widget build(BuildContext context) {
@@ -399,6 +396,25 @@ class _PaperQuestionCardState extends ConsumerState<PaperQuestionCard> {
               ),
             ],
             const SizedBox(height: 10),
+            if (_descriptive) ...[
+              Text(
+                q['marks'] == null
+                    ? 'Descriptive question'
+                    : 'Descriptive question · ${q['marks']} marks',
+                style: text.titleSmall,
+              ),
+              const SizedBox(height: 6),
+              Text('Official suggested answer', style: text.labelLarge),
+              SelectableText(
+                '${q['suggestedAnswer'] ?? 'Not matched yet. Approval needs the official suggested answer.'}',
+                key: const Key('pq-suggested'),
+              ),
+              if (q['suggestedAnswerSource'] != null)
+                Text(
+                  'From ${q['suggestedAnswerSource']}',
+                  style: text.bodySmall,
+                ),
+            ],
             for (final e in _opts.entries)
               Row(
                 children: [
