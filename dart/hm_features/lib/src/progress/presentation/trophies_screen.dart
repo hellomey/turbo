@@ -4,6 +4,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/trophies_controller.dart';
+import 'points_explainer.dart';
 
 /// The badge art for a tier. One picture per tier, so a trophy added in the database needs no app release.
 HmArtName trophyArt(String tier) => switch (tier) {
@@ -22,6 +23,13 @@ class TrophiesScreen extends ConsumerWidget {
     final list = ref.watch(trophyListProvider);
     return HmScreen(
       title: 'Trophies',
+      actions: [
+        TextButton(
+          key: const Key('points-explainer-open'),
+          onPressed: () => showPointsExplainer(context),
+          child: const Text('How Points work'),
+        ),
+      ],
       onRefresh: () async => ref.refresh(trophyListProvider.future),
       body: list.when(
         loading: () => const HmSkeletonList(label: 'Loading trophies'),

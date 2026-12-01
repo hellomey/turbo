@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../common/ports.dart';
 import '../application/pro_progress.dart';
 import '../application/store_controller.dart';
+import '../../progress/presentation/points_explainer.dart';
 import '../domain/store_models.dart';
 import 'cosmetics_screen.dart';
 import 'pro_plans.dart';
@@ -30,6 +31,11 @@ class StoreScreen extends ConsumerWidget {
     return HmScreen(
       title: 'HeyMey Pro',
       actions: [
+        TextButton(
+          key: const Key('store-points-explainer'),
+          onPressed: () => showPointsExplainer(context),
+          child: const Text('About Points'),
+        ),
         if (onOpenReceipts != null)
           TextButton(onPressed: onOpenReceipts, child: const Text('Receipts')),
       ],
