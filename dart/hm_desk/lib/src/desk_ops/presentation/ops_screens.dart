@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
+import '../../common/desk_exams.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/desk_ui.dart';
@@ -24,12 +25,7 @@ const alertKinds = {
   'other': 'Other',
 };
 
-const opsExams = {
-  'tnpsc-group-4': 'TNPSC Group 4',
-  'tnpsc-group-2': 'TNPSC Group 2',
-  'tnpsc-group-2a': 'TNPSC Group 2A',
-  'tnpsc-group-1': 'TNPSC Group 1',
-};
+Map<String, String> get opsExams => deskExams;
 
 final opsSummaryProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
   (ref) => ref.watch(hmApiProvider).opsSummary(),
@@ -418,7 +414,7 @@ class _ComposeAlert extends ConsumerStatefulWidget {
 }
 
 class _ComposeAlertState extends ConsumerState<_ComposeAlert> {
-  String _exam = 'tnpsc-group-4';
+  String _exam = deskExams.keys.first;
   String _kind = 'notification';
   final _title = TextEditingController();
   final _summary = TextEditingController();
@@ -835,6 +831,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(deskExamsProvider); // every track, not only TNPSC
     final err = _error;
     return DeskPage(
       title: 'Audit log',

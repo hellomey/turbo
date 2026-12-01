@@ -27,7 +27,7 @@ subjects:
       - id: 6d36e52f-a002-7353-8e75-38a529cbb317
         code: reasoning.coding-and-decoding
         name: "Coding and decoding"
-        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat]
+        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, tnpsc-group-4, tnpsc-group-2, tnpsc-group-2a]
         source: "https://ssc.gov.in/"
       - id: 8b74ee3d-baed-7c4b-82d3-89bac8466cf5
         code: reasoning.blood-relations
@@ -67,7 +67,7 @@ subjects:
       - id: 49d60712-16b1-7a2c-815f-13b082b9da73
         code: reasoning.puzzles
         name: "Puzzles"
-        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat]
+        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, tnpsc-group-4, tnpsc-group-2, tnpsc-group-2a]
         source: "https://ssc.gov.in/"
       - id: 35e368a4-5541-7a27-83a9-f41cbed633e9
         code: reasoning.inequalities
