@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,9 @@ FIX = Path(__file__).parent / "fixtures"
 
 
 def src(name: str) -> Source:
-    return next(s for s in SEED if s.name == name)
+    s = next(s for s in SEED if s.name == name)
+    # The CTET listing fixture predates the r23 seeds; it starts from the home page.
+    return replace(s, seeds=("https://ctet.nic.in/",)) if name == "ctet" else s
 
 
 class Resp:
