@@ -1,22 +1,36 @@
-# Render Blueprint for the HeyMey papers service (BOLT-0136). Free web service; it sleeps when idle and wakes on the
-# first call from Desk ("Fetch new papers"). Secrets are set in the Render dashboard, never here.
+# Render Blueprint for the HeyMey papers service (BOLT-0136, r22). A web service built from the Dockerfile in this
+# folder (Tesseract and the Tamil and Hindi language packs are installed there). It sleeps when idle on the free plan
+# and wakes on the first call: Desk's "Fetch new papers" or the nightly pg_cron call in infra/supabase/sql/36_papers_pipeline.sql.
+# OCR of long scanned papers is slow and memory-hungry; if runs are killed for memory, move `plan` to starter.
+# Secrets are set in the Render dashboard, never here.
 services:
   - type: web
     name: heymey-papers
-    runtime: python
+    runtime: docker
     plan: free
     region: singapore
     rootDir: services/papers
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /
     autoDeploy: true
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.7
-      - key: CLOUDINARY_URL
-        sync: false
       - key: HEYMEY_API_URL
         value: https://api.heymey.app
+      - key: PAPERS_OCR_LANGS
+        value: eng+tam+hin
+      - key: PAPERS_OCR_DPI
+        value: "200"
+      - key: PAPERS_TICK_SECONDS
+        value: "420"
+      - key: PAPERS_OCR_PAGES_PER_JOB
+        value: "4"
+      - key: PAPERS_MAX_PDF_MB
+        value: "40"
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: JOBS_SECRET
+        sync: false
       - key: PAPERS_SERVICE_SECRET
         sync: false
