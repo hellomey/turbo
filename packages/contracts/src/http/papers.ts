@@ -69,3 +69,26 @@ export const PapersRunResult = z
 export const PapersServiceStatus = z
   .object({ configured: z.boolean(), reachable: z.boolean(), service: z.unknown().nullable() })
   .openapi("PapersServiceStatus");
+
+/** One official notice found on an exam body's website (r21 bolt C). It becomes a pending item in Desk Exam changes. */
+export const PaperNoticeItem = z
+  .object({
+    kind: z.enum(["notification", "exam_date", "syllabus"]),
+    /** The exam the service believes this is about, or null. Desk confirms it before anything is published. */
+    examCode: z.string().min(1).max(64).nullable(),
+    title: z.string().min(1).max(300),
+    /** The official page the notice was listed on. */
+    sourcePage: z.url().max(1000),
+    /** The official PDF, when the notice links one. */
+    pdfUrl: z.url().max(1000).nullable(),
+    /** Dates (YYYY-MM-DD) read from the listing row, oldest first. Desk checks them against the PDF. */
+    dates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(10),
+  })
+  .strict()
+  .openapi("PaperNoticeItem");
+
+export const PaperNoticeIngestBody = z.object({ items: z.array(PaperNoticeItem).min(1).max(200) }).strict().openapi("PaperNoticeIngestBody");
+
+export const PaperNoticeIngestResult = z
+  .object({ created: z.int(), duplicates: z.int(), refused: z.array(z.string()) })
+  .openapi("PaperNoticeIngestResult");
