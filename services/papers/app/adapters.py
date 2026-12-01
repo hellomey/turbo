@@ -195,12 +195,12 @@ class CtetAdapter(GenericAdapter):
     def classify(self, src: Source, link: PaperLink) -> Candidate:
         c = super().classify(src, link)
         t = link.text.lower()
-        if "final" in t or "final" in link.page.lower():
-            kind = "final_key"
-        elif re.search(r"key|answer", t):
-            kind = "answer_key"
-        else:
+        if not re.search(r"key|answer", t):
             kind = "question_paper"
+        elif "final" in t or "final" in link.page.lower():
+            kind = "final_key"
+        else:
+            kind = "answer_key"
         return _with(c, "ctet", kind)
 
 
