@@ -7,6 +7,7 @@ export 'src/desk_review/desk_review.dart';
 export 'src/desk_ops/desk_ops.dart';
 export 'src/desk_growth/desk_growth.dart';
 export 'src/desk_admin/desk_admin.dart';
+export 'src/desk_finance/presentation/finance_screen.dart';
 export 'src/desk_institution/desk_institution.dart';
 export 'src/desk_studio/desk_studio.dart';
 

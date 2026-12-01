@@ -89,3 +89,93 @@ export function createInstitutionsModule(
     sweep: (o) => svc.sweep(d, o),
   };
 }
+
+// ---- r22 institution onboarding: invitations by email, set-up link, status.
+import { DomainError } from "../../shared/index.js";
+import type { Actor } from "../../shared/index.js";
+import * as invites from "./application/invites.js";
+import { PrismaInviteStore } from "./infrastructure/prisma-invites.js";
+export type { InviteRole } from "./domain/invite-email.js";
+export { composeInviteEmail } from "./domain/invite-email.js";
+export type { InviteRow as InstitutionInviteRow, InviteStatus, OnboardingStatus } from "./application/invites.js";
+export { onboardingStatus } from "./application/invites.js";
+
+export interface InstitutionOnboardingApi {
+  /** ADMIN, or an administrator of this institution inviting a mentor. */
+  invite(c: svc.Caller, institutionId: string, input: { email: string; contactName?: string | null | undefined; role: "INSTITUTION_ADMIN" | "MENTOR" }): ReturnType<typeof invites.inviteToInstitution>;
+  resend(c: svc.Caller, institutionId: string, inviteId: string): ReturnType<typeof invites.resendInvite>;
+  revoke(c: svc.Caller, institutionId: string, inviteId: string): ReturnType<typeof invites.revokeInvite>;
+  /** Invites with the institution's onboarding status (invited, accepted, active). */
+  status(c: svc.Caller, institutionId: string): Promise<{ status: invites.OnboardingStatus; invites: invites.InviteRow[] }>;
+  /** Public: what the set-up page shows before sign-in. */
+  preview(token: string): ReturnType<typeof invites.previewInvite>;
+  /** The signed-in invitee accepts. */
+  accept(user: { userId: string; email: string | null }, token: string): ReturnType<typeof invites.acceptInvite>;
+}
+
+export function createInstitutionOnboarding(deps: {
+  prisma: PrismaClient;
+  store?: svc.InstitutionsStore;
+  mailer: invites.InviteDeps["mailer"];
+  /** Gives the account the role (and, for an administrator, the institution link). */
+  roles: { grantInstitutionAdmin(actor: Actor, userId: string): Promise<void>; grantMentor(actor: Actor, userId: string, institutionId: string): Promise<void> };
+  audit: invites.InviteDeps["audit"];
+  clock: { now(): Date };
+  deskOrigin: string;
+}): InstitutionOnboardingApi {
+  const store = new PrismaInviteStore(deps.prisma);
+  const inst = deps.store ?? new PrismaInstitutionsStore(deps.prisma);
+  const d: invites.InviteDeps = {
+    store,
+    institution: async (id) => {
+      const i = await inst.institution(id);
+      return i ? { id: i.id, name: i.name, status: i.status } : null;
+    },
+    mailer: deps.mailer,
+    provision: async ({ role, institutionId, userId, actor }) => {
+      if (role === "INSTITUTION_ADMIN") {
+        await inst.addAdmin(institutionId, userId, userId, deps.clock.now());
+        await deps.roles.grantInstitutionAdmin(actor, userId);
+      } else {
+        await deps.roles.grantMentor(actor, userId, institutionId);
+      }
+    },
+    audit: deps.audit,
+    now: () => deps.clock.now(),
+    deskOrigin: deps.deskOrigin,
+  };
+  const actorOf = (c: svc.Caller): Actor => ({ userId: c.userId, role: c.roles.includes("ADMIN") ? "ADMIN" : "INSTITUTION_ADMIN", ...(c.ip ? { ip: c.ip } : {}), ...(c.requestId ? { requestId: c.requestId } : {}), ...(c.userAgent ? { userAgent: c.userAgent } : {}) });
+  /** ADMIN may do anything; an institution's own administrator may manage invites for that institution only. */
+  const allow = async (c: svc.Caller, institutionId: string, role?: "INSTITUTION_ADMIN" | "MENTOR") => {
+    if (c.roles.includes("ADMIN")) return;
+    if (!c.roles.includes("INSTITUTION_ADMIN") || !(await inst.isAdminOf(c.userId, institutionId))) throw new DomainError("FORBIDDEN");
+    if (role === "INSTITUTION_ADMIN") throw new DomainError("FORBIDDEN");
+  };
+  return {
+    invite: async (c, id, input) => {
+      await allow(c, id, input.role);
+      return invites.inviteToInstitution(d, actorOf(c), id, input);
+    },
+    resend: async (c, id, inviteId) => {
+      await allow(c, id);
+      return invites.resendInvite(d, actorOf(c), id, inviteId);
+    },
+    revoke: async (c, id, inviteId) => {
+      await allow(c, id);
+      return invites.revokeInvite(d, actorOf(c), id, inviteId);
+    },
+    status: async (c, id) => {
+      await allow(c, id);
+      const [list, plans, batches] = await Promise.all([store.listFor(id), inst.plans(id), inst.batches(id)]);
+      const now = deps.clock.now();
+      const status = invites.onboardingStatus({
+        invites: list,
+        hasLiveSeatPlan: plans.some((p) => p.status === "active" && p.startsAt <= now && p.endsAt > now),
+        batchCount: batches.filter((b) => !b.archivedAt).length,
+      });
+      return { status, invites: list };
+    },
+    preview: (token) => invites.previewInvite(d, token),
+    accept: (user, token) => invites.acceptInvite(d, user, token),
+  };
+}

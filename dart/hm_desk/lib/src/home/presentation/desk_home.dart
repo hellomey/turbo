@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../desk_admin/presentation/roles_screen.dart';
 import '../../desk_admin/presentation/staff_screen.dart';
+import '../../desk_ops/presentation/challenges_screen.dart';
 import '../../desk_ops/presentation/exam_changes_screen.dart';
 import '../../desk_ops/presentation/focus_apps_screen.dart';
 import '../../desk_ops/presentation/ops_screens.dart';
@@ -56,6 +58,11 @@ enum DeskSection {
     'SUPPORT_AGENT',
   }),
   stickers('Stall', 'Sticker codes', Icons.verified_outlined, stickerCodeRoles),
+  challenges('Stall', 'Challenges', Icons.emoji_events_outlined, {
+    'OPS',
+    'ADMIN',
+    'PUBLISHER',
+  }),
   expoBank('Stall', 'Challenge questions', Icons.quiz_outlined, {
     'OPS',
     'ADMIN',
@@ -127,6 +134,7 @@ enum DeskSection {
     'INSTITUTION_ADMIN',
   }),
   staff('Admin', 'Staff and roles', Icons.group_outlined, {'ADMIN'}),
+  roleDefs('Admin', 'Role definitions', Icons.rule_folder_outlined, {'ADMIN'}),
   audit('Admin', 'Audit log', Icons.receipt_long_outlined, {'ADMIN'});
 
   const DeskSection(this.group, this.label, this.icon, this.roles);
@@ -145,6 +153,7 @@ enum DeskSection {
     DeskSection.questionBank => const QuestionBankScreen(),
     DeskSection.stall => const StallScreen(),
     DeskSection.stickers => const StickerCodesScreen(),
+    DeskSection.challenges => const ChallengesScreen(),
     DeskSection.expoBank => const ExpoBankScreen(),
     DeskSection.support => const SupportScreen(),
     DeskSection.moderation => const ModerationScreen(),
@@ -167,6 +176,7 @@ enum DeskSection {
       isAdmin: held.contains('ADMIN'),
     ),
     DeskSection.staff => const StaffScreen(),
+    DeskSection.roleDefs => const RolesScreen(),
     DeskSection.audit => const AuditLogScreen(),
   };
 }

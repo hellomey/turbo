@@ -3,12 +3,15 @@ import type { PrismaClient } from "@heymey/db";
 import type { AuditApi } from "@heymey/domain/modules/audit";
 import type { BillingApi } from "@heymey/domain/modules/billing";
 import type { ExamsApi } from "@heymey/domain/modules/exams";
-import { createInstitutionsModule, type InstitutionsApi } from "@heymey/domain/modules/institutions";
+import { createInstitutionOnboarding, createInstitutionsModule, type InstitutionOnboardingApi, type InstitutionsApi } from "@heymey/domain/modules/institutions";
 import type { RolesApi } from "@heymey/domain/modules/roles";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import type { Clock, SettingsPort } from "@heymey/domain/shared";
-import { AUDIT_API, BILLING_API, CLOCK, EXAMS_API, INSTITUTIONS_API, PRISMA, ROLES_API, SETTINGS, USERS_API } from "../../platform/tokens.js";
+import type { ApiEnv } from "../../platform/env.js";
+import { httpPlainMailer } from "../../platform/mailer.js";
+import { AUDIT_API, BILLING_API, CLOCK, ENV, EXAMS_API, INSTITUTIONS_API, ONBOARDING_API, PRISMA, ROLES_API, SETTINGS, USERS_API } from "../../platform/tokens.js";
 import { InstitutionsController } from "./institutions.controller.js";
+import { OnboardingController } from "./onboarding.controller.js";
 
 /**
  * Institutions and seat plans (plan v2 Phase 8). Seats grant Pro through billing's public API only. Global so the
@@ -16,8 +19,25 @@ import { InstitutionsController } from "./institutions.controller.js";
  */
 @Global()
 @Module({
-  controllers: [InstitutionsController],
+  controllers: [InstitutionsController, OnboardingController],
   providers: [
+    {
+      // Invitations by email with a single-use, expiring set-up link (r22). Mail goes through the same Brevo/Resend path as sign-in codes.
+      provide: ONBOARDING_API,
+      inject: [PRISMA, CLOCK, AUDIT_API, ENV, ROLES_API],
+      useFactory: (prisma: PrismaClient, clock: Clock, audit: AuditApi, env: ApiEnv, roles: RolesApi): InstitutionOnboardingApi =>
+        createInstitutionOnboarding({
+          prisma,
+          clock,
+          audit,
+          mailer: { send: (m) => httpPlainMailer(env).send(m) },
+          deskOrigin: process.env.DESK_ORIGIN ?? "https://desk.heymey.app",
+          roles: {
+            grantInstitutionAdmin: async (actor, userId) => void (await roles.grant({ userId, role: "INSTITUTION_ADMIN", actor })),
+            grantMentor: async (actor, userId, institutionId) => void (await roles.grant({ userId, role: "MENTOR", actor, scopeId: institutionId })),
+          },
+        }),
+    },
     {
       provide: INSTITUTIONS_API,
       inject: [PRISMA, CLOCK, SETTINGS, AUDIT_API, BILLING_API, USERS_API, ROLES_API, EXAMS_API],
@@ -59,6 +79,6 @@ import { InstitutionsController } from "./institutions.controller.js";
       },
     },
   ],
-  exports: [INSTITUTIONS_API],
+  exports: [INSTITUTIONS_API, ONBOARDING_API],
 })
 export class InstitutionsHttpModule {}

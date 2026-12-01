@@ -35,5 +35,7 @@ export interface Actor {
   userId: string | null;
   role: string;
   ip?: string;
+  /** Raw User-Agent header; only a short browser and system summary is ever stored. */
+  userAgent?: string;
   requestId?: string;
 }

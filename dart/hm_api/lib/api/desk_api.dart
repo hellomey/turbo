@@ -257,6 +257,65 @@ class DeskApi {
     return null;
   }
 
+  /// Archive a challenge: learners can no longer start it. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> archiveSeasonChallengeWithHttpInfo(String challengeId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/challenges/{challengeId}/archive'
+      .replaceAll('{challengeId}', challengeId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Archive a challenge: learners can no longer start it. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<SeasonChallenge?> archiveSeasonChallenge(String challengeId, String idempotencyKey,) async {
+    final response = await archiveSeasonChallengeWithHttpInfo(challengeId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeasonChallenge',) as SeasonChallenge;
+    
+    }
+    return null;
+  }
+
   /// Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -906,6 +965,64 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskSyllabusTopic',) as DeskSyllabusTopic;
+    
+    }
+    return null;
+  }
+
+  /// Create a draft challenge for any season, event or venue. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChallengeBody] challengeBody:
+  Future<Response> createSeasonChallengeWithHttpInfo(String idempotencyKey, { ChallengeBody? challengeBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/challenges';
+
+    // ignore: prefer_final_locals
+    Object? postBody = challengeBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Create a draft challenge for any season, event or venue. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChallengeBody] challengeBody:
+  Future<SeasonChallenge?> createSeasonChallenge(String idempotencyKey, { ChallengeBody? challengeBody, }) async {
+    final response = await createSeasonChallengeWithHttpInfo(idempotencyKey,  challengeBody: challengeBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeasonChallenge',) as SeasonChallenge;
     
     }
     return null;
@@ -1731,6 +1848,104 @@ class DeskApi {
     return null;
   }
 
+  /// CSV of audit entries matching the filters (up to 5,000, newest first). Role ADMIN. The export itself is audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] action:
+  ///
+  /// * [String] actorId:
+  ///
+  /// * [String] entityType:
+  ///
+  /// * [String] severity:
+  ///
+  /// * [String] q:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<Response> exportAuditWithHttpInfo({ String? action, String? actorId, String? entityType, String? severity, String? q, DateTime? from, DateTime? to, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/admin/audit/export';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (action != null) {
+      queryParams.addAll(_queryParams('', 'action', action));
+    }
+    if (actorId != null) {
+      queryParams.addAll(_queryParams('', 'actorId', actorId));
+    }
+    if (entityType != null) {
+      queryParams.addAll(_queryParams('', 'entityType', entityType));
+    }
+    if (severity != null) {
+      queryParams.addAll(_queryParams('', 'severity', severity));
+    }
+    if (q != null) {
+      queryParams.addAll(_queryParams('', 'q', q));
+    }
+    if (from != null) {
+      queryParams.addAll(_queryParams('', 'from', from));
+    }
+    if (to != null) {
+      queryParams.addAll(_queryParams('', 'to', to));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// CSV of audit entries matching the filters (up to 5,000, newest first). Role ADMIN. The export itself is audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] action:
+  ///
+  /// * [String] actorId:
+  ///
+  /// * [String] entityType:
+  ///
+  /// * [String] severity:
+  ///
+  /// * [String] q:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<AuditExport?> exportAudit({ String? action, String? actorId, String? entityType, String? severity, String? q, DateTime? from, DateTime? to, }) async {
+    final response = await exportAuditWithHttpInfo( action: action, actorId: actorId, entityType: entityType, severity: severity, q: q, from: from, to: to, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AuditExport',) as AuditExport;
+    
+    }
+    return null;
+  }
+
   /// The same progress as plain-text CSV: consenting learners only, display names only. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -1784,6 +1999,69 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'BatchProgressExport',) as BatchProgressExport;
+    
+    }
+    return null;
+  }
+
+  /// CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<Response> exportFinancePaymentsWithHttpInfo({ DateTime? from, DateTime? to, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/export';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (from != null) {
+      queryParams.addAll(_queryParams('', 'from', from));
+    }
+    if (to != null) {
+      queryParams.addAll(_queryParams('', 'to', to));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<FinanceExport?> exportFinancePayments({ DateTime? from, DateTime? to, }) async {
+    final response = await exportFinancePaymentsWithHttpInfo( from: from, to: to, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinanceExport',) as FinanceExport;
     
     }
     return null;
@@ -1891,6 +2169,62 @@ class DeskApi {
     return null;
   }
 
+  /// Desk Growth cards for 7, 30 or 90 days: sign-ups, activation, active learners by track, mocks, retention cohorts, referrals, Pro conversion, feed. Aggregates only; a card that cannot be read comes back with ok=false and the rest still load. Role OPS, FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [int] days:
+  Future<Response> getDeskGrowthInsightsWithHttpInfo({ int? days, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/growth/insights';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (days != null) {
+      queryParams.addAll(_queryParams('', 'days', days));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Desk Growth cards for 7, 30 or 90 days: sign-ups, activation, active learners by track, mocks, retention cohorts, referrals, Pro conversion, feed. Aggregates only; a card that cannot be read comes back with ok=false and the rest still load. Role OPS, FINANCE or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [int] days:
+  Future<DeskGrowthInsights?> getDeskGrowthInsights({ int? days, }) async {
+    final response = await getDeskGrowthInsightsWithHttpInfo( days: days, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskGrowthInsights',) as DeskGrowthInsights;
+    
+    }
+    return null;
+  }
+
   /// Batches, seat plans, seat usage and admins. ADMIN, or an INSTITUTION_ADMIN of this institution.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -1939,6 +2273,59 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionDetail',) as InstitutionDetail;
+    
+    }
+    return null;
+  }
+
+  /// Onboarding status (invited, accepted, active) and the invitations of one institution.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  Future<Response> getDeskInstitutionOnboardingWithHttpInfo(String institutionId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/institutions/{institutionId}/onboarding'
+      .replaceAll('{institutionId}', institutionId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Onboarding status (invited, accepted, active) and the invitations of one institution.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  Future<InstitutionOnboarding?> getDeskInstitutionOnboarding(String institutionId,) async {
+    final response = await getDeskInstitutionOnboardingWithHttpInfo(institutionId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionOnboarding',) as InstitutionOnboarding;
     
     }
     return null;
@@ -2036,6 +2423,273 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskUnread',) as DeskUnread;
+    
+    }
+    return null;
+  }
+
+  /// Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getFinanceAttentionWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/attention';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
+  Future<FinanceAttention?> getFinanceAttention() async {
+    final response = await getFinanceAttentionWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinanceAttention',) as FinanceAttention;
+    
+    }
+    return null;
+  }
+
+  /// One payment with its invoice, access, subscription and refunds. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] purchaseId (required):
+  Future<Response> getFinancePaymentWithHttpInfo(String purchaseId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/payments/{purchaseId}'
+      .replaceAll('{purchaseId}', purchaseId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// One payment with its invoice, access, subscription and refunds. Role FINANCE or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] purchaseId (required):
+  Future<FinanceDetail?> getFinancePayment(String purchaseId,) async {
+    final response = await getFinancePaymentWithHttpInfo(purchaseId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinanceDetail',) as FinanceDetail;
+    
+    }
+    return null;
+  }
+
+  /// Compares recorded Razorpay payments with the access learners hold: paid without access, refunded still active, stuck. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<Response> getFinanceReconciliationWithHttpInfo({ DateTime? from, DateTime? to, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/reconciliation';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (from != null) {
+      queryParams.addAll(_queryParams('', 'from', from));
+    }
+    if (to != null) {
+      queryParams.addAll(_queryParams('', 'to', to));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Compares recorded Razorpay payments with the access learners hold: paid without access, refunded still active, stuck. Role FINANCE or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<FinanceReconciliation?> getFinanceReconciliation({ DateTime? from, DateTime? to, }) async {
+    final response = await getFinanceReconciliationWithHttpInfo( from: from, to: to, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinanceReconciliation',) as FinanceReconciliation;
+    
+    }
+    return null;
+  }
+
+  /// Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<Response> getFinanceSummaryWithHttpInfo({ DateTime? from, DateTime? to, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/summary';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (from != null) {
+      queryParams.addAll(_queryParams('', 'from', from));
+    }
+    if (to != null) {
+      queryParams.addAll(_queryParams('', 'to', to));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  Future<FinanceSummary?> getFinanceSummary({ DateTime? from, DateTime? to, }) async {
+    final response = await getFinanceSummaryWithHttpInfo( from: from, to: to, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinanceSummary',) as FinanceSummary;
+    
+    }
+    return null;
+  }
+
+  /// Role definitions: the catalogue of permissions and what each role holds. Role ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getRoleMatrixWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/admin/role-permissions';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Role definitions: the catalogue of permissions and what each role holds. Role ADMIN.
+  Future<RoleMatrix?> getRoleMatrix() async {
+    final response = await getRoleMatrixWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RoleMatrix',) as RoleMatrix;
     
     }
     return null;
@@ -2196,6 +2850,69 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskFeedHidden',) as DeskFeedHidden;
+    
+    }
+    return null;
+  }
+
+  /// Invite an administrator (ADMIN only) or a mentor by email. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [InstitutionInviteBody] institutionInviteBody:
+  Future<Response> inviteDeskInstitutionPersonWithHttpInfo(String institutionId, String idempotencyKey, { InstitutionInviteBody? institutionInviteBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/institutions/{institutionId}/invites'
+      .replaceAll('{institutionId}', institutionId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = institutionInviteBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Invite an administrator (ADMIN only) or a mentor by email. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [InstitutionInviteBody] institutionInviteBody:
+  Future<InstitutionInviteSent?> inviteDeskInstitutionPerson(String institutionId, String idempotencyKey, { InstitutionInviteBody? institutionInviteBody, }) async {
+    final response = await inviteDeskInstitutionPersonWithHttpInfo(institutionId, idempotencyKey,  institutionInviteBody: institutionInviteBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionInviteSent',) as InstitutionInviteSent;
     
     }
     return null;
@@ -3086,6 +3803,97 @@ class DeskApi {
     return null;
   }
 
+  /// Razorpay payments, newest first, filtered by status, plan and date, paged by cursor. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] status:
+  ///
+  /// * [String] plan:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  ///
+  /// * [String] before:
+  ///
+  /// * [int] limit:
+  Future<Response> listFinancePaymentsWithHttpInfo({ String? status, String? plan, DateTime? from, DateTime? to, String? before, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/payments';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (status != null) {
+      queryParams.addAll(_queryParams('', 'status', status));
+    }
+    if (plan != null) {
+      queryParams.addAll(_queryParams('', 'plan', plan));
+    }
+    if (from != null) {
+      queryParams.addAll(_queryParams('', 'from', from));
+    }
+    if (to != null) {
+      queryParams.addAll(_queryParams('', 'to', to));
+    }
+    if (before != null) {
+      queryParams.addAll(_queryParams('', 'before', before));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Razorpay payments, newest first, filtered by status, plan and date, paged by cursor. Role FINANCE or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] status:
+  ///
+  /// * [String] plan:
+  ///
+  /// * [DateTime] from:
+  ///
+  /// * [DateTime] to:
+  ///
+  /// * [String] before:
+  ///
+  /// * [int] limit:
+  Future<FinancePaymentPage?> listFinancePayments({ String? status, String? plan, DateTime? from, DateTime? to, String? before, int? limit, }) async {
+    final response = await listFinancePaymentsWithHttpInfo( status: status, plan: plan, from: from, to: to, before: before, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FinancePaymentPage',) as FinancePaymentPage;
+    
+    }
+    return null;
+  }
+
   /// Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -3125,6 +3933,50 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FlagsView',) as FlagsView;
+    
+    }
+    return null;
+  }
+
+  /// Seasonal challenges with live attempt, pass and code counts. Role OPS, PUBLISHER or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> listSeasonChallengesWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/challenges';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Seasonal challenges with live attempt, pass and code counts. Role OPS, PUBLISHER or ADMIN.
+  Future<SeasonChallengeList?> listSeasonChallenges() async {
+    final response = await listSeasonChallengesWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeasonChallengeList',) as SeasonChallengeList;
     
     }
     return null;
@@ -3931,6 +4783,64 @@ class DeskApi {
     return null;
   }
 
+  /// Role ADMIN. Create an institution with its administrator contact, optional first seat plan and mentors, and email each invitation with a single-use, expiring set-up link. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [OnboardInstitutionBody] onboardInstitutionBody:
+  Future<Response> onboardDeskInstitutionWithHttpInfo(String idempotencyKey, { OnboardInstitutionBody? onboardInstitutionBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/institutions/onboard';
+
+    // ignore: prefer_final_locals
+    Object? postBody = onboardInstitutionBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Role ADMIN. Create an institution with its administrator contact, optional first seat plan and mentors, and email each invitation with a single-use, expiring set-up link. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [OnboardInstitutionBody] onboardInstitutionBody:
+  Future<OnboardInstitutionResult?> onboardDeskInstitution(String idempotencyKey, { OnboardInstitutionBody? onboardInstitutionBody, }) async {
+    final response = await onboardDeskInstitutionWithHttpInfo(idempotencyKey,  onboardInstitutionBody: onboardInstitutionBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'OnboardInstitutionResult',) as OnboardInstitutionResult;
+    
+    }
+    return null;
+  }
+
   /// Ops home: exam changes waiting, alert drafts waiting, alerts sent this week, flags on, watched official pages. Role OPS or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -4014,6 +4924,65 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PapersServiceStatus',) as PapersServiceStatus;
+    
+    }
+    return null;
+  }
+
+  /// Publish: needs enough active questions in its set. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> publishSeasonChallengeWithHttpInfo(String challengeId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/challenges/{challengeId}/publish'
+      .replaceAll('{challengeId}', challengeId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Publish: needs enough active questions in its set. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<SeasonChallenge?> publishSeasonChallenge(String challengeId, String idempotencyKey,) async {
+    final response = await publishSeasonChallengeWithHttpInfo(challengeId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeasonChallenge',) as SeasonChallenge;
     
     }
     return null;
@@ -4125,6 +5094,69 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StickerCodeRedeemed',) as StickerCodeRedeemed;
+    
+    }
+    return null;
+  }
+
+  /// Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] purchaseId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [RefundBody] refundBody:
+  Future<Response> refundFinancePaymentWithHttpInfo(String purchaseId, String idempotencyKey, { RefundBody? refundBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/finance/payments/{purchaseId}/refund'
+      .replaceAll('{purchaseId}', purchaseId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = refundBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] purchaseId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [RefundBody] refundBody:
+  Future<RefundResult?> refundFinancePayment(String purchaseId, String idempotencyKey, { RefundBody? refundBody, }) async {
+    final response = await refundFinancePaymentWithHttpInfo(purchaseId, idempotencyKey,  refundBody: refundBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RefundResult',) as RefundResult;
     
     }
     return null;
@@ -4369,6 +5401,70 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DistractingAppRemoved',) as DistractingAppRemoved;
+    
+    }
+    return null;
+  }
+
+  /// Send the invitation again with a fresh link. The earlier link stops working. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] inviteId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> resendDeskInstitutionInviteWithHttpInfo(String institutionId, String inviteId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/institutions/{institutionId}/invites/{inviteId}/resend'
+      .replaceAll('{institutionId}', institutionId)
+      .replaceAll('{inviteId}', inviteId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Send the invitation again with a fresh link. The earlier link stops working. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] inviteId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<InstitutionInviteSent?> resendDeskInstitutionInvite(String institutionId, String inviteId, String idempotencyKey,) async {
+    final response = await resendDeskInstitutionInviteWithHttpInfo(institutionId, inviteId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionInviteSent',) as InstitutionInviteSent;
     
     }
     return null;
@@ -4683,6 +5779,70 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReviewSummary',) as ReviewSummary;
+    
+    }
+    return null;
+  }
+
+  /// Cancel an invitation; its link stops working. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] inviteId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> revokeDeskInstitutionInviteWithHttpInfo(String institutionId, String inviteId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/institutions/{institutionId}/invites/{inviteId}/revoke'
+      .replaceAll('{institutionId}', institutionId)
+      .replaceAll('{inviteId}', inviteId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Cancel an invitation; its link stops working. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] inviteId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<InstitutionInviteRevoked?> revokeDeskInstitutionInvite(String institutionId, String inviteId, String idempotencyKey,) async {
+    final response = await revokeDeskInstitutionInviteWithHttpInfo(institutionId, inviteId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionInviteRevoked',) as InstitutionInviteRevoked;
     
     }
     return null;
@@ -5156,6 +6316,12 @@ class DeskApi {
   ///
   /// * [String] target:
   ///
+  /// * [String] entityType:
+  ///
+  /// * [String] severity:
+  ///
+  /// * [String] q:
+  ///
   /// * [DateTime] from:
   ///
   /// * [DateTime] to:
@@ -5163,7 +6329,7 @@ class DeskApi {
   /// * [String] before:
   ///
   /// * [int] limit:
-  Future<Response> searchAuditWithHttpInfo({ String? action, String? actorId, String? target, DateTime? from, DateTime? to, String? before, int? limit, }) async {
+  Future<Response> searchAuditWithHttpInfo({ String? action, String? actorId, String? target, String? entityType, String? severity, String? q, DateTime? from, DateTime? to, String? before, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/admin/audit';
 
@@ -5182,6 +6348,15 @@ class DeskApi {
     }
     if (target != null) {
       queryParams.addAll(_queryParams('', 'target', target));
+    }
+    if (entityType != null) {
+      queryParams.addAll(_queryParams('', 'entityType', entityType));
+    }
+    if (severity != null) {
+      queryParams.addAll(_queryParams('', 'severity', severity));
+    }
+    if (q != null) {
+      queryParams.addAll(_queryParams('', 'q', q));
     }
     if (from != null) {
       queryParams.addAll(_queryParams('', 'from', from));
@@ -5220,6 +6395,12 @@ class DeskApi {
   ///
   /// * [String] target:
   ///
+  /// * [String] entityType:
+  ///
+  /// * [String] severity:
+  ///
+  /// * [String] q:
+  ///
   /// * [DateTime] from:
   ///
   /// * [DateTime] to:
@@ -5227,8 +6408,8 @@ class DeskApi {
   /// * [String] before:
   ///
   /// * [int] limit:
-  Future<AuditPage?> searchAudit({ String? action, String? actorId, String? target, DateTime? from, DateTime? to, String? before, int? limit, }) async {
-    final response = await searchAuditWithHttpInfo( action: action, actorId: actorId, target: target, from: from, to: to, before: before, limit: limit, );
+  Future<AuditPage?> searchAudit({ String? action, String? actorId, String? target, String? entityType, String? severity, String? q, DateTime? from, DateTime? to, String? before, int? limit, }) async {
+    final response = await searchAuditWithHttpInfo( action: action, actorId: actorId, target: target, entityType: entityType, severity: severity, q: q, from: from, to: to, before: before, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -5482,6 +6663,64 @@ class DeskApi {
     return null;
   }
 
+  /// Replace what one role may do. Admin always keeps staff management and audit access. Role ADMIN. Audited with before and after.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetRolePermissionsBody] setRolePermissionsBody:
+  Future<Response> setRolePermissionsWithHttpInfo(String idempotencyKey, { SetRolePermissionsBody? setRolePermissionsBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/admin/role-permissions';
+
+    // ignore: prefer_final_locals
+    Object? postBody = setRolePermissionsBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Replace what one role may do. Admin always keeps staff management and audit access. Role ADMIN. Audited with before and after.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetRolePermissionsBody] setRolePermissionsBody:
+  Future<RolePermissionsSet?> setRolePermissions(String idempotencyKey, { SetRolePermissionsBody? setRolePermissionsBody, }) async {
+    final response = await setRolePermissionsWithHttpInfo(idempotencyKey,  setRolePermissionsBody: setRolePermissionsBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RolePermissionsSet',) as RolePermissionsSet;
+    
+    }
+    return null;
+  }
+
   /// Change one setting inside its range. Unknown keys are refused. Role ADMIN. Audited with before and after.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -5535,6 +6774,64 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SettingSet',) as SettingSet;
+    
+    }
+    return null;
+  }
+
+  /// Switch a staff member off or on. Switching off ends their Desk sessions. Never yourself, never the last Admin. Role ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetStaffEnabledBody] setStaffEnabledBody:
+  Future<Response> setStaffEnabledWithHttpInfo(String idempotencyKey, { SetStaffEnabledBody? setStaffEnabledBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/admin/staff/status';
+
+    // ignore: prefer_final_locals
+    Object? postBody = setStaffEnabledBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Switch a staff member off or on. Switching off ends their Desk sessions. Never yourself, never the last Admin. Role ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetStaffEnabledBody] setStaffEnabledBody:
+  Future<StaffEnabledSet?> setStaffEnabled(String idempotencyKey, { SetStaffEnabledBody? setStaffEnabledBody, }) async {
+    final response = await setStaffEnabledWithHttpInfo(idempotencyKey,  setStaffEnabledBody: setStaffEnabledBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffEnabledSet',) as StaffEnabledSet;
     
     }
     return null;
@@ -6957,6 +8254,69 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskTrack',) as DeskTrack;
+    
+    }
+    return null;
+  }
+
+  /// Change a challenge's settings. An archived challenge is locked; a live one keeps its code prefix. Role OPS or ADMIN. Audited with before and after.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChallengePatchBody] challengePatchBody:
+  Future<Response> updateSeasonChallengeWithHttpInfo(String challengeId, String idempotencyKey, { ChallengePatchBody? challengePatchBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/challenges/{challengeId}'
+      .replaceAll('{challengeId}', challengeId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = challengePatchBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Change a challenge's settings. An archived challenge is locked; a live one keeps its code prefix. Role OPS or ADMIN. Audited with before and after.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] challengeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChallengePatchBody] challengePatchBody:
+  Future<SeasonChallenge?> updateSeasonChallenge(String challengeId, String idempotencyKey, { ChallengePatchBody? challengePatchBody, }) async {
+    final response = await updateSeasonChallengeWithHttpInfo(challengeId, idempotencyKey,  challengePatchBody: challengePatchBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SeasonChallenge',) as SeasonChallenge;
     
     }
     return null;

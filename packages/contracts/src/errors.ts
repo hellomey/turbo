@@ -184,6 +184,20 @@ export const ERROR_CODES = {
   PAPER_NOT_READY: "This paper cannot go live yet. Check its source, file and year first.",
   PAPER_REVIEW_NOT_CONFIRMED: "Confirm that you checked these papers before publishing them.",
   MEDIA_UPLOADS_DISABLED: "Picture uploads are not set up on this server yet. Ask an Admin to add the Cloudinary settings.",
+  // r22 Desk operations.
+  SELF_LOCKOUT: "You cannot remove or switch off your own Admin access. Ask another Admin.",
+  PERMISSION_INVALID: "That permission set is not allowed.",
+  PAYMENT_NOT_FOUND: "We couldn't find that payment.",
+  REFUND_NOT_ALLOWED: "This payment cannot be refunded that way.",
+  REFUND_FAILED: "Razorpay did not accept the refund. Nothing was changed. Please try again or use the Razorpay dashboard.",
+  INVITE_INVALID: "This set-up link is not valid. Ask HeyMey to send a new one.",
+  INVITE_EXPIRED: "This set-up link has expired. Ask HeyMey to send a new one.",
+  INVITE_EMAIL_MISMATCH: "Sign in with the email address this invitation was sent to.",
+  INVITE_ALREADY_USED: "This invitation was already used.",
+  CHALLENGE_NOT_FOUND: "We couldn't find that challenge.",
+  CHALLENGE_NOT_READY: "Add enough active questions before publishing this challenge.",
+  CHALLENGE_PREFIX_TAKEN: "Another challenge already uses that code prefix.",
+  CHALLENGE_LOCKED: "This challenge is archived and cannot be changed.",
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

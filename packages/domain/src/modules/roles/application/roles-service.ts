@@ -64,9 +64,12 @@ export async function grantStaffRole(repo: RoleRepository, audit: AuditApi, acto
 
 /** Admin Desk: take a role away. The last Admin cannot be removed, so Desk can never lock itself out. */
 export async function revokeStaffRole(repo: RoleRepository, audit: AuditApi, actor: Actor, userId: string, role: Role, at: Date): Promise<boolean> {
-  if (role === "ADMIN" && (await repo.countActive("ADMIN")) <= 1) {
+  if (role === "ADMIN") {
     const held = await repo.activeRoles(userId);
-    if (held.includes("ADMIN")) throw new DomainError("LAST_ADMIN");
+    if (held.includes("ADMIN")) {
+      if (actor.userId !== null && actor.userId === userId) throw new DomainError("SELF_LOCKOUT");
+      if ((await repo.countActive("ADMIN")) <= 1) throw new DomainError("LAST_ADMIN");
+    }
   }
   const revoked = await repo.revoke(userId, role, at);
   if (revoked) await audit.record({ actor, action: "role.revoke", target: `user:${userId}`, before: { role } });

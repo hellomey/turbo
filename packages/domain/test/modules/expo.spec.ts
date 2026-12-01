@@ -6,6 +6,7 @@ import {
   createExpoModule,
   newStickerCode,
   normalizeStickerCode,
+  type ChallengeConfig,
   type ExpoChallengeRecord,
   type ExpoRepository,
   type RedeemOutcome,
@@ -124,7 +125,7 @@ interface FakePost {
   hidden?: boolean;
 }
 
-function setup(opts: { questions?: number; lit?: Set<string>; randoms?: number[]; exam?: string | null; restricted?: boolean } = {}) {
+function setup(opts: { questions?: number; lit?: Set<string>; randoms?: number[]; exam?: string | null; restricted?: boolean; challenge?: ChallengeConfig | null } = {}) {
   const repo = new MemRepo();
   const posts: FakePost[] = [];
   const clock = new FakeClock("2026-12-09T05:00:00.000Z");
@@ -159,6 +160,7 @@ function setup(opts: { questions?: number; lit?: Set<string>; randoms?: number[]
         return { id: postId(posts.length) };
       },
     },
+    ...("challenge" in opts ? { challenges: { active: async () => opts.challenge ?? null, byId: async () => opts.challenge ?? null } } : {}),
     profile: {
       mainExamName: async () => (opts.exam === undefined ? "TNPSC Group 4" : opts.exam),
       displayName: async (userId) => (userId === U1 ? "Kavi" : "Learner"),
@@ -358,7 +360,7 @@ describe("stall checklist (D-2026-11-30-10)", () => {
     const c = await expo.checklist(U1);
     expect(c.steps[0]).toMatchObject({ key: "challenge", done: true });
     expect(c.challenge).toEqual({ score: 10, total: 10, passMark: 6 });
-    expect(c.shareText).toBe("I scored 10/10 in the HeyMey Expo Challenge at CODISSIA. Preparing for TNPSC Group 4.");
+    expect(c.shareText).toBe("I scored 10/10 in the Expo Challenge on HeyMey. Preparing for TNPSC Group 4.");
     expect(c.steps[1]?.done).toBe(false);
     expect(c.stickerCode).toBeNull();
   });
@@ -366,7 +368,7 @@ describe("stall checklist (D-2026-11-30-10)", () => {
   it("leaves the exam out when the user has not picked one", async () => {
     const { expo } = setup({ exam: null });
     await pass(expo, U1);
-    expect((await expo.checklist(U1)).shareText).toBe("I scored 10/10 in the HeyMey Expo Challenge at CODISSIA.");
+    expect((await expo.checklist(U1)).shareText).toBe("I scored 10/10 in the Expo Challenge on HeyMey.");
   });
 
   it("issues the code once the result is shared, with the user's own line under the server text", async () => {
@@ -374,7 +376,7 @@ describe("stall checklist (D-2026-11-30-10)", () => {
     await pass(expo, U1);
     const c = await expo.shareResult(U1, { line: "  Group 4 in June!  " });
     expect(posts).toHaveLength(1);
-    expect(posts[0]?.body).toBe("I scored 10/10 in the HeyMey Expo Challenge at CODISSIA. Preparing for TNPSC Group 4.\n\nGroup 4 in June!");
+    expect(posts[0]?.body).toBe("I scored 10/10 in the Expo Challenge on HeyMey. Preparing for TNPSC Group 4.\n\nGroup 4 in June!");
     expect(c.steps.every((x) => x.done)).toBe(true);
     expect(c.stickerCode).toMatch(/^HM-[2-9A-HJ-NP-Z]{4}$/);
     expect(c.post?.id).toBe(posts[0]?.id);
@@ -535,5 +537,55 @@ describe("expo challenge, release 2.1 (strict, exam-relevant, pictures)", () => 
     expect(r.score).toBe(10);
     expect(r.stickerWithheld).toBe("screen_capture");
     expect((await expo.checklist(U1)).steps[0]?.done).toBe(false);
+  });
+});
+
+const SEASON: ChallengeConfig = {
+  id: "00000000-0000-4000-8000-0000000000c1",
+  name: "Spring Fest Challenge",
+  venueTag: "spring-fest",
+  setName: "expo-challenge-spring-fest",
+  passShare: 0.8,
+  questionCount: 5,
+  timeLimitSeconds: 100,
+  secondsPerQuestion: 20,
+  blockScreenshots: false,
+  maxLeaves: 3,
+  codePrefix: "SPR",
+  perExamSets: false,
+};
+
+describe("seasonal challenge (r22)", () => {
+  it("serves the running challenge's own settings", async () => {
+    const { expo } = setup({ challenge: SEASON });
+    const c = await expo.startChallenge(U1);
+    expect(c.questions).toHaveLength(5);
+    expect(c).toMatchObject({ title: "Spring Fest Challenge", venueTag: "spring-fest", blockScreenshots: false, maxLeaves: 3, timeLimitSeconds: 100, secondsPerQuestion: 20 });
+  });
+
+  it("refuses to start when no challenge is running", async () => {
+    await expect(setup({ challenge: null }).expo.startChallenge(U1)).rejects.toMatchObject({ code: "EXPO_CHALLENGE_UNAVAILABLE" });
+  });
+
+  it("uses its own pass mark, leave allowance and code prefix, and its name in the share text", async () => {
+    const { expo } = setup({ challenge: SEASON });
+    const r = await pass(expo, U1, 3);
+    expect(r).toMatchObject({ score: 5, total: 5, passMark: 4, stickerCode: null, stickerWithheld: "needs_post" });
+    const list = await expo.shareResult(U1, {});
+    expect(list.shareText).toBe("I scored 5/5 in the Spring Fest Challenge on HeyMey. Preparing for TNPSC Group 4.");
+    expect(list.stickerCode).toMatch(/^SPR-[2-9A-HJ-NP-Z]{4}$/);
+    expect(normalizeStickerCode(list.stickerCode ?? "")).toBe(list.stickerCode);
+  });
+
+  it("withholds when the app was left more often than this challenge allows", async () => {
+    const { expo } = setup({ challenge: SEASON });
+    expect(await pass(expo, U1, 4)).toMatchObject({ stickerCode: null, stickerWithheld: "left_app" });
+  });
+
+  it("does not withhold for screenshots when the challenge does not block them", async () => {
+    const { expo } = setup({ challenge: SEASON });
+    const c = await expo.startChallenge(U1);
+    const r = await expo.submit(U1, c.challengeId, { answers: c.questions.map((q) => ({ questionId: q.id, optionId: "a", ms: 1000 })), leftApp: 0, screenCaptures: 2 });
+    expect(r.stickerWithheld).toBe("needs_post");
   });
 });

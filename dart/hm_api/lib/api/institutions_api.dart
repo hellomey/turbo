@@ -16,6 +16,64 @@ class InstitutionsApi {
 
   final ApiClient apiClient;
 
+  /// The signed-in invitee accepts. The signed-in email must be the invited one. Works once.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [InvitePreviewBody] invitePreviewBody:
+  Future<Response> acceptInstitutionInviteWithHttpInfo(String idempotencyKey, { InvitePreviewBody? invitePreviewBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/institution-invites/accept';
+
+    // ignore: prefer_final_locals
+    Object? postBody = invitePreviewBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// The signed-in invitee accepts. The signed-in email must be the invited one. Works once.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [InvitePreviewBody] invitePreviewBody:
+  Future<InviteAccepted?> acceptInstitutionInvite(String idempotencyKey, { InvitePreviewBody? invitePreviewBody, }) async {
+    final response = await acceptInstitutionInviteWithHttpInfo(idempotencyKey,  invitePreviewBody: invitePreviewBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InviteAccepted',) as InviteAccepted;
+    
+    }
+    return null;
+  }
+
   /// Role ADMIN. Make a person an admin of this institution only. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -559,6 +617,59 @@ class InstitutionsApi {
     return null;
   }
 
+  /// Onboarding status (invited, accepted, active) and the invitations of one institution.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  Future<Response> getDeskInstitutionOnboardingWithHttpInfo(String institutionId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/institutions/{institutionId}/onboarding'
+      .replaceAll('{institutionId}', institutionId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Onboarding status (invited, accepted, active) and the invitations of one institution.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  Future<InstitutionOnboarding?> getDeskInstitutionOnboarding(String institutionId,) async {
+    final response = await getDeskInstitutionOnboardingWithHttpInfo(institutionId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionOnboarding',) as InstitutionOnboarding;
+    
+    }
+    return null;
+  }
+
   /// My institute batch and what it can see, or null when I am not in one.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -598,6 +709,69 @@ class InstitutionsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MyInstituteResponse',) as MyInstituteResponse;
+    
+    }
+    return null;
+  }
+
+  /// Invite an administrator (ADMIN only) or a mentor by email. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [InstitutionInviteBody] institutionInviteBody:
+  Future<Response> inviteDeskInstitutionPersonWithHttpInfo(String institutionId, String idempotencyKey, { InstitutionInviteBody? institutionInviteBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/institutions/{institutionId}/invites'
+      .replaceAll('{institutionId}', institutionId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = institutionInviteBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Invite an administrator (ADMIN only) or a mentor by email. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [InstitutionInviteBody] institutionInviteBody:
+  Future<InstitutionInviteSent?> inviteDeskInstitutionPerson(String institutionId, String idempotencyKey, { InstitutionInviteBody? institutionInviteBody, }) async {
+    final response = await inviteDeskInstitutionPersonWithHttpInfo(institutionId, idempotencyKey,  institutionInviteBody: institutionInviteBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionInviteSent',) as InstitutionInviteSent;
     
     }
     return null;
@@ -759,6 +933,64 @@ class InstitutionsApi {
     return null;
   }
 
+  /// Role ADMIN. Create an institution with its administrator contact, optional first seat plan and mentors, and email each invitation with a single-use, expiring set-up link. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [OnboardInstitutionBody] onboardInstitutionBody:
+  Future<Response> onboardDeskInstitutionWithHttpInfo(String idempotencyKey, { OnboardInstitutionBody? onboardInstitutionBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/institutions/onboard';
+
+    // ignore: prefer_final_locals
+    Object? postBody = onboardInstitutionBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Role ADMIN. Create an institution with its administrator contact, optional first seat plan and mentors, and email each invitation with a single-use, expiring set-up link. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [OnboardInstitutionBody] onboardInstitutionBody:
+  Future<OnboardInstitutionResult?> onboardDeskInstitution(String idempotencyKey, { OnboardInstitutionBody? onboardInstitutionBody, }) async {
+    final response = await onboardDeskInstitutionWithHttpInfo(idempotencyKey,  onboardInstitutionBody: onboardInstitutionBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'OnboardInstitutionResult',) as OnboardInstitutionResult;
+    
+    }
+    return null;
+  }
+
   /// Look up an institute code: which institute and batch it is for, and exactly what would be shared. Nothing is joined.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -806,6 +1038,58 @@ class InstitutionsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutePreview',) as InstitutePreview;
+    
+    }
+    return null;
+  }
+
+  /// What the set-up page shows before sign-in: the institution, the role and a masked email. The token is in the body, never the URL.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [InvitePreviewBody] invitePreviewBody:
+  Future<Response> previewInstitutionInviteWithHttpInfo({ InvitePreviewBody? invitePreviewBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/institution-invites/preview';
+
+    // ignore: prefer_final_locals
+    Object? postBody = invitePreviewBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// What the set-up page shows before sign-in: the institution, the role and a masked email. The token is in the body, never the URL.
+  ///
+  /// Parameters:
+  ///
+  /// * [InvitePreviewBody] invitePreviewBody:
+  Future<InvitePreview?> previewInstitutionInvite({ InvitePreviewBody? invitePreviewBody, }) async {
+    final response = await previewInstitutionInviteWithHttpInfo( invitePreviewBody: invitePreviewBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InvitePreview',) as InvitePreview;
     
     }
     return null;
@@ -934,6 +1218,134 @@ class InstitutionsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionOk',) as InstitutionOk;
+    
+    }
+    return null;
+  }
+
+  /// Send the invitation again with a fresh link. The earlier link stops working. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] inviteId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> resendDeskInstitutionInviteWithHttpInfo(String institutionId, String inviteId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/institutions/{institutionId}/invites/{inviteId}/resend'
+      .replaceAll('{institutionId}', institutionId)
+      .replaceAll('{inviteId}', inviteId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Send the invitation again with a fresh link. The earlier link stops working. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] inviteId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<InstitutionInviteSent?> resendDeskInstitutionInvite(String institutionId, String inviteId, String idempotencyKey,) async {
+    final response = await resendDeskInstitutionInviteWithHttpInfo(institutionId, inviteId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionInviteSent',) as InstitutionInviteSent;
+    
+    }
+    return null;
+  }
+
+  /// Cancel an invitation; its link stops working. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] inviteId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> revokeDeskInstitutionInviteWithHttpInfo(String institutionId, String inviteId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/institutions/{institutionId}/invites/{inviteId}/revoke'
+      .replaceAll('{institutionId}', institutionId)
+      .replaceAll('{inviteId}', inviteId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Cancel an invitation; its link stops working. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] institutionId (required):
+  ///
+  /// * [String] inviteId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<InstitutionInviteRevoked?> revokeDeskInstitutionInvite(String institutionId, String inviteId, String idempotencyKey,) async {
+    final response = await revokeDeskInstitutionInviteWithHttpInfo(institutionId, inviteId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'InstitutionInviteRevoked',) as InstitutionInviteRevoked;
     
     }
     return null;

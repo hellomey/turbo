@@ -1,16 +1,17 @@
 import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import type { AuditApi } from "@heymey/domain/modules/audit";
-import { createBilling, razorpayFromEnv, type BillingApi } from "@heymey/domain/modules/billing";
+import { createBilling, createFinanceDesk, razorpayFromEnv, type BillingApi, type FinanceDeskApi } from "@heymey/domain/modules/billing";
 import type { Clock, SettingsPort } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
-import { AUDIT_API, BILLING_API, CLOCK, ENV, PRISMA, SETTINGS } from "../../platform/tokens.js";
+import { AUDIT_API, BILLING_API, CLOCK, ENV, FINANCE_DESK_API, PRISMA, SETTINGS } from "../../platform/tokens.js";
 import { BillingController } from "./billing.controller.js";
+import { FinanceController } from "./finance.controller.js";
 
 /** HTTP adapter for `billing` (plan v2 Phase 1). BILLING_API is global: practice, content and readiness read Pro from it. */
 @Global()
 @Module({
-  controllers: [BillingController],
+  controllers: [BillingController, FinanceController],
   providers: [
     {
       provide: BILLING_API,
@@ -26,7 +27,14 @@ import { BillingController } from "./billing.controller.js";
           invoiceLinkSecret: env.INVOICE_LINK_SECRET,
         }),
     },
+    {
+      // Desk Finance (r22). The refund goes to Razorpay from this server only; the key never leaves the gateway object.
+      provide: FINANCE_DESK_API,
+      inject: [PRISMA, AUDIT_API, CLOCK, ENV],
+      useFactory: (prisma: PrismaClient, audit: AuditApi, clock: Clock, env: ApiEnv): FinanceDeskApi =>
+        createFinanceDesk({ prisma, gateway: razorpayFromEnv(env as unknown as Record<string, string | undefined>), audit, clock }),
+    },
   ],
-  exports: [BILLING_API],
+  exports: [BILLING_API, FINANCE_DESK_API],
 })
 export class BillingHttpModule {}

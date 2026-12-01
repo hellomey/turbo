@@ -63,7 +63,7 @@ export function httpOtpMailer(env: MailEnv, fetchImpl?: typeof fetch): OtpMailer
   };
 }
 
-/** Any plain-text message (guardian approval emails) through the same primary and fallback providers. */
+/** Any message (guardian approval emails, institution invitations) with an optional HTML part, through the same primary and fallback providers. */
 export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch): { send(m: Message): Promise<void> } {
   const order: Provider[] = [env.EMAIL_PROVIDER, ...(env.EMAIL_FALLBACK_PROVIDER === "none" || env.EMAIL_FALLBACK_PROVIDER === env.EMAIL_PROVIDER ? [] : [env.EMAIL_FALLBACK_PROVIDER])];
   return {

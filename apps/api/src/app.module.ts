@@ -33,6 +33,7 @@ import { SyllabusHttpModule } from "./http/syllabus/syllabus.http-module.js";
 import { UsersHttpModule } from "./http/users/users.http-module.js";
 import { DomainErrorFilter } from "./platform/domain-error.filter.js";
 import { IdempotencyInterceptor } from "./platform/idempotency.interceptor.js";
+import { DeskWriteAuditInterceptor } from "./platform/desk-audit.interceptor.js";
 import { InfraModule } from "./platform/infra.module.js";
 import { PlatformGuard } from "./platform/platform.guard.js";
 
@@ -80,6 +81,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     { provide: APP_GUARD, useClass: PlatformGuard },
     { provide: APP_FILTER, useClass: DomainErrorFilter },
     { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: DeskWriteAuditInterceptor }, // r22: every Desk write leaves an audit row
   ],
 })
 export class AppModule {}

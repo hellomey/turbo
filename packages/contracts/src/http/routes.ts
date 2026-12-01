@@ -42,6 +42,7 @@ import { gamesRoutes } from "./routes-games.js";
 import { billingRoutes } from "./routes-billing.js";
 import { feedRoutes } from "./routes-feed.js";
 import { deskContentRoutes } from "./routes-desk-content.js";
+import { deskOpsRoutes } from "./routes-desk-ops.js";
 import { AppVersion, AppVersionQuery } from "./app.js";
 import { referralRoutes } from "./routes-referrals.js";
 import { institutionRoutes } from "./routes-institutions.js";
@@ -1249,4 +1250,5 @@ export const routes: HmRoute[] = [
   ...cosmeticRoutes,
   ...syllabusDeskRoutes,
   ...deskContentRoutes,
+  ...deskOpsRoutes,
 ];

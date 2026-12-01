@@ -22,6 +22,12 @@ class AuditEntryView {
     required this.target,
     this.before,
     this.after,
+    required this.severity,
+    required this.entityType,
+    required this.entityId,
+    required this.ipHash,
+    required this.userAgent,
+    required this.requestId,
   });
 
   String id;
@@ -42,6 +48,18 @@ class AuditEntryView {
 
   Object? after;
 
+  String severity;
+
+  String? entityType;
+
+  String? entityId;
+
+  String? ipHash;
+
+  String? userAgent;
+
+  String? requestId;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is AuditEntryView &&
     other.id == id &&
@@ -52,7 +70,13 @@ class AuditEntryView {
     other.action == action &&
     other.target == target &&
     other.before == before &&
-    other.after == after;
+    other.after == after &&
+    other.severity == severity &&
+    other.entityType == entityType &&
+    other.entityId == entityId &&
+    other.ipHash == ipHash &&
+    other.userAgent == userAgent &&
+    other.requestId == requestId;
 
   @override
   int get hashCode =>
@@ -65,10 +89,16 @@ class AuditEntryView {
     (action.hashCode) +
     (target == null ? 0 : target!.hashCode) +
     (before == null ? 0 : before!.hashCode) +
-    (after == null ? 0 : after!.hashCode);
+    (after == null ? 0 : after!.hashCode) +
+    (severity.hashCode) +
+    (entityType == null ? 0 : entityType!.hashCode) +
+    (entityId == null ? 0 : entityId!.hashCode) +
+    (ipHash == null ? 0 : ipHash!.hashCode) +
+    (userAgent == null ? 0 : userAgent!.hashCode) +
+    (requestId == null ? 0 : requestId!.hashCode);
 
   @override
-  String toString() => 'AuditEntryView[id=$id, at=$at, actorId=$actorId, actorEmail=$actorEmail, actorRole=$actorRole, action=$action, target=$target, before=$before, after=$after]';
+  String toString() => 'AuditEntryView[id=$id, at=$at, actorId=$actorId, actorEmail=$actorEmail, actorRole=$actorRole, action=$action, target=$target, before=$before, after=$after, severity=$severity, entityType=$entityType, entityId=$entityId, ipHash=$ipHash, userAgent=$userAgent, requestId=$requestId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -101,6 +131,32 @@ class AuditEntryView {
     } else {
       json[r'after'] = null;
     }
+      json[r'severity'] = this.severity;
+    if (this.entityType != null) {
+      json[r'entityType'] = this.entityType;
+    } else {
+      json[r'entityType'] = null;
+    }
+    if (this.entityId != null) {
+      json[r'entityId'] = this.entityId;
+    } else {
+      json[r'entityId'] = null;
+    }
+    if (this.ipHash != null) {
+      json[r'ipHash'] = this.ipHash;
+    } else {
+      json[r'ipHash'] = null;
+    }
+    if (this.userAgent != null) {
+      json[r'userAgent'] = this.userAgent;
+    } else {
+      json[r'userAgent'] = null;
+    }
+    if (this.requestId != null) {
+      json[r'requestId'] = this.requestId;
+    } else {
+      json[r'requestId'] = null;
+    }
     return json;
   }
 
@@ -123,6 +179,7 @@ class AuditEntryView {
         assert(json[r'at'] != null, 'Required key "AuditEntryView[at]" has a null value in JSON.');
         assert(json[r'actorRole'] != null, 'Required key "AuditEntryView[actorRole]" has a null value in JSON.');
         assert(json[r'action'] != null, 'Required key "AuditEntryView[action]" has a null value in JSON.');
+        assert(json[r'severity'] != null, 'Required key "AuditEntryView[severity]" has a null value in JSON.');
         return true;
       }());
 
@@ -136,6 +193,12 @@ class AuditEntryView {
         target: mapValueOfType<String>(json, r'target'),
         before: mapValueOfType<Object>(json, r'before'),
         after: mapValueOfType<Object>(json, r'after'),
+        severity: mapValueOfType<String>(json, r'severity')!,
+        entityType: mapValueOfType<String>(json, r'entityType'),
+        entityId: mapValueOfType<String>(json, r'entityId'),
+        ipHash: mapValueOfType<String>(json, r'ipHash'),
+        userAgent: mapValueOfType<String>(json, r'userAgent'),
+        requestId: mapValueOfType<String>(json, r'requestId'),
       );
     }
     return null;
@@ -190,6 +253,12 @@ class AuditEntryView {
     'actorRole',
     'action',
     'target',
+    'severity',
+    'entityType',
+    'entityId',
+    'ipHash',
+    'userAgent',
+    'requestId',
   };
 }
 

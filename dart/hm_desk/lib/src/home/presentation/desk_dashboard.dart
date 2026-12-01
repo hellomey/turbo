@@ -110,7 +110,7 @@ class DeskDashboard extends ConsumerWidget {
             label: 'Challenges started',
             value: count(stall, (s) => n(s, 'challengesStarted')),
             icon: Icons.play_circle_outline_rounded,
-            sub: 'Expo Challenge',
+            sub: 'Live challenge',
             onTap: () => go(DeskSection.stall),
           ),
           DeskStat(
@@ -164,7 +164,7 @@ class DeskDashboard extends ConsumerWidget {
             if (canStall)
               DeskCard(
                 title: 'Stall',
-                subtitle: 'Stall A130 · CODISSIA',
+                subtitle: 'Live challenge',
                 trailing: TextButton(
                   onPressed: () => go(DeskSection.stall),
                   child: const Text('Open'),

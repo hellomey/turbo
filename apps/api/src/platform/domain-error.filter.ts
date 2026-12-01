@@ -178,6 +178,20 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   SUBJECT_CODE_TAKEN: 409,
   TOPIC_CODE_TAKEN: 409,
   AI_DRAFTS_OFF: 409,
+  // r22 Desk operations
+  SELF_LOCKOUT: 409,
+  PERMISSION_INVALID: 422,
+  PAYMENT_NOT_FOUND: 404,
+  REFUND_NOT_ALLOWED: 409,
+  REFUND_FAILED: 502,
+  INVITE_INVALID: 404,
+  INVITE_EXPIRED: 410,
+  INVITE_EMAIL_MISMATCH: 403,
+  INVITE_ALREADY_USED: 409,
+  CHALLENGE_NOT_FOUND: 404,
+  CHALLENGE_NOT_READY: 409,
+  CHALLENGE_PREFIX_TAKEN: 409,
+  CHALLENGE_LOCKED: 409,
 };
 
 /** Every error leaves the API in the one envelope format (blueprint §37). Unknown errors never leak details. */
