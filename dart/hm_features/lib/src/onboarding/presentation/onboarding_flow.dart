@@ -5,6 +5,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../plan/application/plan_setup_controller.dart';
 import '../application/onboarding_controller.dart';
+import '../../engage/application/analytics.dart';
 import 'answers_step.dart';
 import '../../guardian/presentation/minor_steps.dart';
 import 'dob_step.dart';
@@ -32,6 +33,8 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
   Widget build(BuildContext context) {
     final onFinished = widget.onFinished;
     ref.listen(onboardingControllerProvider.select((s) => s.step), (_, step) {
+      // Consent-gated: before the learner has agreed (and for anyone under 18) nothing is recorded.
+      track(ref, Ev.onboardingStep, {'step': step.name});
       if (step == OnboardingStep.done) {
         // Plan setup comes next (§17.1 step 9, BOLT-0018); set before sign-in so the router sees it.
         ref.read(planSetupPendingProvider.notifier).set(true);

@@ -169,6 +169,10 @@ void main() {
     testWidgets('Calm Mode: only Today Card, Study and Relight', (
       tester,
     ) async {
+      // The hero now also offers the 2-minute session, so give the list room (release 2.3).
+      tester.view.physicalSize = const Size(412, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final f = PlanFakes();
       await tester.pumpWidget(f.harness(calm: true).app(today([])));
       await tester.pumpAndSettle();

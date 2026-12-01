@@ -43,6 +43,11 @@ import java.util.concurrent.Executors
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var secureChannel: MethodChannel? = null
+    private var notifyChannel: MethodChannel? = null
+    private var pendingNotify: MethodChannel.Result? = null
+
+    /** The route of the notification that started the app, until Flutter takes it. */
+    private var launchRoute: String? = null
 
     /** Android 14+: told when the screen is captured while a protected screen (Expo Challenge) is open. */
     private val captureCallback: Any? =
@@ -138,19 +143,52 @@ class MainActivity : FlutterActivity() {
         }
         // Notices while the app is open (r22): a plain system notification, such as "Kavi started following you".
         // With the app closed the push does this job, so nothing runs in the background here.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NOTIFY_CHANNEL).setMethodCallHandler { call, result ->
-            if (call.method != "show") {
-                result.notImplemented()
-                return@setMethodCallHandler
+        // Release 2.3: the permission is asked only from the explainer Flutter shows after a first win, and the
+        // daily study reminder is scheduled here. A tapped notification opens the route it carries.
+        val notify = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NOTIFY_CHANNEL)
+        notifyChannel = notify
+        notify.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "show" -> result.success(
+                    showNotice(
+                        call.argument<Number>("id")?.toInt() ?: 0,
+                        call.argument<String>("title") ?: "",
+                        call.argument<String>("body") ?: "",
+                    ),
+                )
+                "permission" -> result.success(notifyPermission())
+                "request" -> requestNotify(result)
+                "openSettings" -> {
+                    val open = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    } else {
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                    }
+                    result.success(runCatching { startActivity(open) }.isSuccess)
+                }
+                "scheduleDaily" -> result.success(
+                    ReminderReceiver.schedule(
+                        this,
+                        call.argument<Number>("minute")?.toInt() ?: (19 * 60),
+                        call.argument<String>("title") ?: "",
+                        call.argument<String>("body") ?: "",
+                        call.argument<String>("route") ?: "/today",
+                    ),
+                )
+                "cancelDaily" -> {
+                    ReminderReceiver.cancel(this)
+                    result.success(true)
+                }
+                "takeLaunchRoute" -> {
+                    val route = launchRoute
+                    launchRoute = null
+                    result.success(route)
+                }
+                else -> result.notImplemented()
             }
-            result.success(
-                showNotice(
-                    call.argument<Number>("id")?.toInt() ?: 0,
-                    call.argument<String>("title") ?: "",
-                    call.argument<String>("body") ?: "",
-                ),
-            )
         }
+        captureRoute(intent)
         // Expo Challenge (release 2.1): FLAG_SECURE blocks screenshots and screen recording while the challenge is
         // open; on Android 14+ a capture attempt is also reported to Flutter, which counts it for the server.
         val secure = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SECURE_CHANNEL)
@@ -174,12 +212,67 @@ class MainActivity : FlutterActivity() {
         reportBlocked(intent)
     }
 
-    /** Shows one notification. Returns false when the phone has not allowed notifications (Android 13+ is asked once). */
+    /** "granted", "denied" or "prompt" (Android 13+ and not asked yet). */
+    private fun notifyPermission(): String {
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            val asked = getPreferences(Context.MODE_PRIVATE).getBoolean(PREF_NOTIFY_ASKED, false)
+            // After one refusal Android may still show the prompt once more; after two it stops, and only
+            // the phone's settings can turn notifications on.
+            return if (!asked || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                "prompt"
+            } else {
+                "denied"
+            }
+        }
+        return if (manager.areNotificationsEnabled()) "granted" else "denied"
+    }
+
+    private fun requestNotify(result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || notifyPermission() != "prompt") {
+            result.success(notifyPermission())
+            return
+        }
+        pendingNotify?.success(notifyPermission())
+        pendingNotify = result
+        getPreferences(Context.MODE_PRIVATE).edit().putBoolean(PREF_NOTIFY_ASKED, true).apply()
+        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFY_PERMISSION_REQUEST)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == NOTIFY_PERMISSION_REQUEST) {
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            pendingNotify?.success(if (granted) "granted" else "denied")
+            pendingNotify = null
+        }
+    }
+
+    /** A notification tap carries the route to open. Cold start: Flutter asks for it; warm: we tell Flutter. */
+    private fun captureRoute(intent: Intent?) {
+        val route = intent?.getStringExtra(EXTRA_ROUTE) ?: return
+        intent.removeExtra(EXTRA_ROUTE)
+        if (!route.startsWith("/")) return
+        val ch = notifyChannel
+        if (ch == null) {
+            launchRoute = route
+        } else {
+            ch.invokeMethod("tap", route, object : MethodChannel.Result {
+                override fun success(result: Any?) {}
+                override fun error(code: String, message: String?, details: Any?) { launchRoute = route }
+                override fun notImplemented() { launchRoute = route }
+            })
+        }
+    }
+
+    /** Shows one notification. Returns false when the phone has not allowed notifications; it never asks here. */
     private fun showNotice(id: Int, title: String, body: String): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFY_PERMISSION_REQUEST)
             return false
         }
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -244,6 +337,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         reportBlocked(intent)
+        captureRoute(intent)
     }
 
     override fun onDestroy() {
@@ -353,6 +447,9 @@ class MainActivity : FlutterActivity() {
         const val NOTIFY_CHANNEL = "app.heymey/notify"
         private const val NOTICE_CHANNEL_ID = "people"
         private const val NOTIFY_PERMISSION_REQUEST = 4101
+        private const val PREF_NOTIFY_ASKED = "notify_asked"
+        const val EXTRA_ROUTE = "app.heymey.route"
+        const val EXTRA_SOURCE = "app.heymey.source"
         private const val ICON_PX = 96
 
         /** Never blocked, whatever the list says. Kept in step with ESSENTIAL_PACKAGES in the focus module. */
