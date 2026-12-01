@@ -41,13 +41,31 @@ export function nullableObjectFields(schemas) {
   return out;
 }
 
-/** Rewrites one generated model's source so `key` is nullable. Returns the new source (unchanged if already done). */
+/**
+ * Rewrites one generated model's source so `key` is nullable. Returns the new source (unchanged if already done).
+ * Works line by line with plain string checks (no regular expression is built from `key`).
+ */
 export function makeFieldNullable(src, key) {
-  const esc = key.replace(/[$]/g, "\\$");
-  return src
-    .replace(new RegExp(`^(  )([A-Za-z0-9_<>, ]+?)(?<!\\?) (${esc});$`, "m"), "$1$2? $3;")
-    .replace(new RegExp(`^\\s*assert\\(json\\[r'${esc}'\\] != null, .*\\n`, "m"), "")
-    .replace(new RegExp(`^(\\s*${esc}: .*\\(json(?:, |\\[)r'${esc}'\\]?\\))!,$`, "m"), "$1,");
+  const lines = src.split("\n");
+  const out = [];
+  for (const line of lines) {
+    const t = line.trim();
+    // field declaration: "  Type name;" -> "  Type? name;"
+    if (line.startsWith("  ") && !line.startsWith("   ") && t.endsWith(` ${key};`) && !t.includes("(") && !t.includes("=")) {
+      const typePart = t.slice(0, t.length - (` ${key};`).length);
+      out.push(typePart.endsWith("?") ? line : `  ${typePart}? ${key};`);
+      continue;
+    }
+    // "assert(json[r'key'] != null, ...)" lines are dropped
+    if (t.startsWith(`assert(json[r'${key}'] != null,`)) continue;
+    // "key: Foo.fromJson(json[r'key'])!," -> without the trailing bang
+    if (t.startsWith(`${key}: `) && t.includes(`r'${key}'`) && t.endsWith(")!,")) {
+      out.push(line.slice(0, line.length - 3) + "),");
+      continue;
+    }
+    out.push(line);
+  }
+  return out.join("\n");
 }
 
 export function fixNullableObjects(root) {
