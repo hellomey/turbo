@@ -259,7 +259,7 @@ import { PrismaPaperPipelineStore } from "./infrastructure/prisma-paper-pipeline
 
 /** Allowlist of official hosts, read from the enabled PaperSource rows (cached five minutes; static list when empty). */
 export function createPaperHostLoader(deps: { prisma: PrismaClient; nowMs?: () => number }): HostLoader {
-  return officialHostLoader(new PrismaPaperPipelineStore(deps.prisma), deps.nowMs ?? (() => Date.now()));
+  return officialHostLoader(new PrismaPaperPipelineStore(deps.prisma), deps.nowMs ?? (() => new Date().getTime()));
 }
 
 export interface PaperPipelineApi {

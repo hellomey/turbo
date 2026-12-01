@@ -100,13 +100,14 @@ export async function list(
   d: PaperQuestionsDeps,
   q: { status: PaperQuestionStatus; examCode?: string | undefined; limit: number; cursor?: string | undefined; sort?: ReviewSort | undefined; maxConfidence?: number | undefined; duplicatesOnly?: boolean | undefined },
 ) {
-  const byFacts = d.pipeline !== undefined && ((q.sort ?? "default") !== "default" || q.maxConfidence !== undefined || q.duplicatesOnly === true);
+  const pipeline = d.pipeline;
+  const byFacts = pipeline !== undefined && ((q.sort ?? "default") !== "default" || q.maxConfidence !== undefined || q.duplicatesOnly === true);
   let page: Row[];
   let nextCursor: string | null;
   if (byFacts) {
     // Sorted or filtered by review facts: offset paging over ids ranked in the database.
     const offset = Math.max(0, Number.parseInt(q.cursor ?? "0", 10) || 0);
-    const ranked = await d.pipeline!.rankedDrafts({ status: q.status, examCode: q.examCode, sort: q.sort ?? "default", maxConfidence: q.maxConfidence, duplicatesOnly: q.duplicatesOnly }, offset, q.limit);
+    const ranked = await pipeline.rankedDrafts({ status: q.status, examCode: q.examCode, sort: q.sort ?? "default", maxConfidence: q.maxConfidence, duplicatesOnly: q.duplicatesOnly }, offset, q.limit);
     const found = await d.prisma.paperQuestionDraft.findMany({ where: { id: { in: ranked.ids } } });
     page = ranked.ids.map((id) => found.find((r) => r.id === id)).filter((r): r is Row => r !== undefined);
     nextCursor = offset + q.limit < ranked.total ? String(offset + q.limit) : null;
@@ -123,9 +124,9 @@ export async function list(
   }
   const grouped = await d.prisma.paperQuestionDraft.groupBy({ by: ["status"], _count: { _all: true } });
   const count = (s: string) => grouped.find((g) => g.status === s)?._count._all ?? 0;
-  const reviews = d.pipeline ? await d.pipeline.reviewFor(page.map((r) => r.id)) : new Map();
+  const reviews = pipeline ? await pipeline.reviewFor(page.map((r) => r.id)) : new Map();
   return {
-    items: page.map((r) => ({ ...deskDto(r), review: reviews.has(r.id) ? reviewDto(reviews.get(r.id)!) : null })),
+    items: page.map((r) => ({ ...deskDto(r), review: ((v) => (v ? reviewDto(v) : null))(reviews.get(r.id)) })),
     nextCursor,
     counts: { pending: count("pending"), approved: count("approved"), rejected: count("rejected") },
   };
