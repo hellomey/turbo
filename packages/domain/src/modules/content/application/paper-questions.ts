@@ -14,10 +14,19 @@ export type OptionId = "A" | "B" | "C" | "D" | "E"; // banking and other papers 
 export type PaperOption = { id: OptionId; text: string };
 export type PaperQuestionStatus = "pending" | "approved" | "rejected";
 
+export type PaperQuestionKind = "single_choice" | "descriptive";
+export type PaperPart = { label: string; text: string; marks: number | null };
+
 export interface IngestQuestion {
   examCode: string;
   year: number | null;
   questionNo: number;
+  /** Defaults to single_choice. Descriptive (CA, CS) questions have no options. */
+  kind?: PaperQuestionKind | undefined;
+  marks?: number | null | undefined;
+  parts?: PaperPart[] | undefined;
+  suggestedAnswer?: string | null | undefined;
+  suggestedAnswerSource?: string | null | undefined;
   stem: string;
   options: PaperOption[];
   correctOptionId: OptionId | null;
@@ -42,13 +51,22 @@ type Row = {
   id: string; examCode: string; year: number | null; questionNo: number; stem: string; options: unknown;
   correctOptionId: string | null; answerKeySource: string | null; sourceUrl: string; sourceTitle: string;
   retrievedAt: Date; imageUrls: string[]; status: string; reviewNote: string | null;
+  kind?: string; marks?: number | null; parts?: unknown; suggestedAnswer?: string | null; suggestedAnswerSource?: string | null; questionId?: string | null;
 };
+
+const descFields = (r: Row) => ({
+  kind: (r.kind === "descriptive" ? "descriptive" : "single_choice") as PaperQuestionKind,
+  marks: r.marks ?? null,
+  parts: Array.isArray(r.parts) ? (r.parts as PaperPart[]) : [],
+  suggestedAnswer: r.suggestedAnswer ?? null,
+  suggestedAnswerSource: r.suggestedAnswerSource ?? null,
+});
 
 const deskDto = (r: Row) => ({
   id: r.id, examCode: r.examCode, year: r.year, questionNo: r.questionNo, stem: r.stem,
   options: r.options as PaperOption[], correctOptionId: r.correctOptionId, answerKeySource: r.answerKeySource,
   sourceUrl: r.sourceUrl, sourceTitle: r.sourceTitle, retrievedAt: r.retrievedAt.toISOString(), imageUrls: r.imageUrls,
-  status: r.status as PaperQuestionStatus, reviewNote: r.reviewNote,
+  status: r.status as PaperQuestionStatus, reviewNote: r.reviewNote, ...descFields(r), questionId: r.questionId ?? null,
 });
 
 /** A question is accepted only when it comes from an official exam-body paper, its answer (if any) is one of its options, and pictures are on Cloudinary. */
@@ -56,6 +74,13 @@ export function refusal(q: IngestQuestion, hosts: readonly string[] = OFFICIAL_P
   if (!isOfficialPaperUrl(q.sourceUrl, hosts)) return "source is not an official exam-body site";
   if (q.answerKeySource !== null && !isOfficialPaperUrl(q.answerKeySource, hosts)) return "answer key is not on an official exam-body site";
   if (q.imageUrls.some((u) => !isCloudinaryUrl(u))) return "pictures must be on Cloudinary";
+  if (q.kind === "descriptive") {
+    if (q.options.length > 0 || q.correctOptionId !== null) return "a descriptive question has no options";
+    if (q.suggestedAnswer && (!q.suggestedAnswerSource || !isOfficialPaperUrl(q.suggestedAnswerSource, hosts))) {
+      return "a suggested answer needs its official file address";
+    }
+    return null;
+  }
   const ids = new Set(q.options.map((o) => o.id));
   if (ids.size !== q.options.length) return "duplicate option letters";
   if (q.correctOptionId !== null && !ids.has(q.correctOptionId)) return "the answer is not one of the options";
@@ -80,6 +105,9 @@ export async function ingest(d: PaperQuestionsDeps, items: IngestQuestion[]) {
     const data = {
       examCode: q.examCode, year: q.year, stem: q.stem, options: q.options as unknown as Prisma.InputJsonValue, correctOptionId: q.correctOptionId,
       answerKeySource: q.answerKeySource, sourceTitle: q.sourceTitle, retrievedAt: new Date(q.retrievedAt), imageUrls: q.imageUrls,
+      kind: q.kind ?? "single_choice", marks: q.marks ?? null,
+      parts: (q.parts ?? []) as unknown as Prisma.InputJsonValue,
+      suggestedAnswer: q.suggestedAnswer ?? null, suggestedAnswerSource: q.suggestedAnswerSource ?? null,
     };
     if (!existing) {
       await d.prisma.paperQuestionDraft.create({ data: { ...data, sourceUrl: q.sourceUrl, questionNo: q.questionNo } });
@@ -167,22 +195,60 @@ export async function patch(
 export async function decide(d: PaperQuestionsDeps, actor: Actor, id: string, b: { decision: "approve" | "reject"; note?: string | undefined }) {
   const before = await pending(d, id);
   // Approving needs an answer from the official key or typed by the reviewer: learners must never see a question with no answer.
-  if (b.decision === "approve" && before.correctOptionId === null) {
+  const descriptive = before.kind === "descriptive";
+  if (b.decision === "approve" && !descriptive && before.correctOptionId === null) {
     throw new DomainError("VALIDATION_FAILED", { reason: "set the correct answer from the official key before approving" });
   }
-  const row = await d.prisma.paperQuestionDraft.update({
+  if (b.decision === "approve" && descriptive && !before.suggestedAnswer) {
+    throw new DomainError("VALIDATION_FAILED", { reason: "a descriptive question needs the official suggested answer before approving" });
+  }
+  let row = await d.prisma.paperQuestionDraft.update({
     where: { id },
     data: { status: b.decision === "approve" ? "approved" : "rejected", reviewedBy: actor.userId, reviewedAt: new Date(), reviewNote: b.note ?? null },
   });
+  if (b.decision === "approve") {
+    const questionId = await publishAsQuestion(d, row, actor.userId);
+    if (questionId) row = await d.prisma.paperQuestionDraft.update({ where: { id }, data: { questionId } });
+  }
   await d.audit.record({ actor, action: `paper_question.${b.decision}`, target: `paper_question:${id}`, before: deskDto(before), after: deskDto(row) });
   return deskDto(row);
 }
 
+/**
+ * An approved draft with a topic becomes a published Question (PYQ facts set), so it shows in the PYQ Vault for that
+ * topic, in practice sets filtered by exam and year, and in "attempt this paper as a mock". Without a topic it stays
+ * approved but not live; Desk coverage shows the gap. Idempotent: a draft is published once.
+ */
+export async function publishAsQuestion(d: PaperQuestionsDeps, r: Row, reviewerId: string | null): Promise<string | null> {
+  if (r.questionId) return r.questionId;
+  const topicId = d.pipeline ? await d.pipeline.topicOf(r.id) : null;
+  if (!topicId) return null;
+  const descriptive = r.kind === "descriptive";
+  const source = await d.prisma.source.create({
+    data: { citation: r.sourceTitle, url: r.sourceUrl, kind: "pyq", answerKeySource: descriptive ? (r.suggestedAnswerSource ?? null) : r.answerKeySource, retrievedAt: r.retrievedAt },
+  });
+  const q = await d.prisma.question.create({
+    data: {
+      topicId, kind: descriptive ? "descriptive" : "single_choice", status: "published",
+      pyqExamCode: r.examCode, pyqYear: r.year, pyqNumber: r.questionNo,
+      versions: {
+        create: {
+          version: 1, stem: r.stem, options: (r.options ?? []) as Prisma.InputJsonValue,
+          correctOptionIds: r.correctOptionId ? [r.correctOptionId] : [],
+          explanationMarkdown: descriptive ? (r.suggestedAnswer ?? "") : "",
+          sourceId: source.id, status: "published", reviewedBy: reviewerId, publishedAt: new Date(),
+        },
+      },
+    },
+  });
+  return q.id;
+}
+
 /** Approved questions for learners. Pictures only when papers.publish_figures is 1. */
-export async function forLearners(d: PaperQuestionsDeps, q: { examCode: string; year?: number | undefined; limit: number }) {
+export async function forLearners(d: PaperQuestionsDeps, q: { examCode: string; year?: number | undefined; kind?: PaperQuestionKind | undefined; limit: number }) {
   const figures = (await d.settings.int("papers.publish_figures", 0)) === 1;
   const rows = await d.prisma.paperQuestionDraft.findMany({
-    where: { status: "approved", examCode: q.examCode, ...(q.year ? { year: q.year } : {}) },
+    where: { status: "approved", examCode: q.examCode, ...(q.year ? { year: q.year } : {}), ...(q.kind ? { kind: q.kind } : {}) },
     orderBy: [{ year: "desc" }, { questionNo: "asc" }],
     take: q.limit,
   });
@@ -190,6 +256,7 @@ export async function forLearners(d: PaperQuestionsDeps, q: { examCode: string; 
     items: rows.map((r) => ({
       id: r.id, examCode: r.examCode, year: r.year, questionNo: r.questionNo, stem: r.stem, options: r.options as PaperOption[],
       correctOptionId: r.correctOptionId, imageUrls: figures ? r.imageUrls : [], sourceUrl: r.sourceUrl, sourceTitle: r.sourceTitle,
+      ...descFields(r),
     })),
   };
 }

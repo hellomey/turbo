@@ -18,6 +18,11 @@ Name | Type | Description | Notes
 **imageUrls** | **List<String>** |  | [default to const []]
 **sourceUrl** | **String** |  | 
 **sourceTitle** | **String** |  | 
+**kind** | [**PaperQuestionKind**](PaperQuestionKind.md) |  | 
+**marks** | **num** |  | 
+**parts** | [**List<PaperQuestionPart>**](PaperQuestionPart.md) |  | [default to const []]
+**suggestedAnswer** | **String** |  | 
+**suggestedAnswerSource** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

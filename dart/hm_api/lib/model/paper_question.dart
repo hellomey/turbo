@@ -23,6 +23,11 @@ class PaperQuestion {
     this.imageUrls = const [],
     required this.sourceUrl,
     required this.sourceTitle,
+    required this.kind,
+    required this.marks,
+    this.parts = const [],
+    required this.suggestedAnswer,
+    required this.suggestedAnswerSource,
   });
 
   String id;
@@ -45,6 +50,16 @@ class PaperQuestion {
 
   String sourceTitle;
 
+  PaperQuestionKind kind;
+
+  num? marks;
+
+  List<PaperQuestionPart> parts;
+
+  String? suggestedAnswer;
+
+  String? suggestedAnswerSource;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is PaperQuestion &&
     other.id == id &&
@@ -56,7 +71,12 @@ class PaperQuestion {
     other.correctOptionId == correctOptionId &&
     _deepEquality.equals(other.imageUrls, imageUrls) &&
     other.sourceUrl == sourceUrl &&
-    other.sourceTitle == sourceTitle;
+    other.sourceTitle == sourceTitle &&
+    other.kind == kind &&
+    other.marks == marks &&
+    _deepEquality.equals(other.parts, parts) &&
+    other.suggestedAnswer == suggestedAnswer &&
+    other.suggestedAnswerSource == suggestedAnswerSource;
 
   @override
   int get hashCode =>
@@ -70,10 +90,15 @@ class PaperQuestion {
     (correctOptionId == null ? 0 : correctOptionId!.hashCode) +
     (imageUrls.hashCode) +
     (sourceUrl.hashCode) +
-    (sourceTitle.hashCode);
+    (sourceTitle.hashCode) +
+    (kind.hashCode) +
+    (marks == null ? 0 : marks!.hashCode) +
+    (parts.hashCode) +
+    (suggestedAnswer == null ? 0 : suggestedAnswer!.hashCode) +
+    (suggestedAnswerSource == null ? 0 : suggestedAnswerSource!.hashCode);
 
   @override
-  String toString() => 'PaperQuestion[id=$id, examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, imageUrls=$imageUrls, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle]';
+  String toString() => 'PaperQuestion[id=$id, examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, imageUrls=$imageUrls, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle, kind=$kind, marks=$marks, parts=$parts, suggestedAnswer=$suggestedAnswer, suggestedAnswerSource=$suggestedAnswerSource]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -95,6 +120,23 @@ class PaperQuestion {
       json[r'imageUrls'] = this.imageUrls;
       json[r'sourceUrl'] = this.sourceUrl;
       json[r'sourceTitle'] = this.sourceTitle;
+      json[r'kind'] = this.kind;
+    if (this.marks != null) {
+      json[r'marks'] = this.marks;
+    } else {
+      json[r'marks'] = null;
+    }
+      json[r'parts'] = this.parts;
+    if (this.suggestedAnswer != null) {
+      json[r'suggestedAnswer'] = this.suggestedAnswer;
+    } else {
+      json[r'suggestedAnswer'] = null;
+    }
+    if (this.suggestedAnswerSource != null) {
+      json[r'suggestedAnswerSource'] = this.suggestedAnswerSource;
+    } else {
+      json[r'suggestedAnswerSource'] = null;
+    }
     return json;
   }
 
@@ -121,6 +163,8 @@ class PaperQuestion {
         assert(json[r'imageUrls'] != null, 'Required key "PaperQuestion[imageUrls]" has a null value in JSON.');
         assert(json[r'sourceUrl'] != null, 'Required key "PaperQuestion[sourceUrl]" has a null value in JSON.');
         assert(json[r'sourceTitle'] != null, 'Required key "PaperQuestion[sourceTitle]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "PaperQuestion[kind]" has a null value in JSON.');
+        assert(json[r'parts'] != null, 'Required key "PaperQuestion[parts]" has a null value in JSON.');
         return true;
       }());
 
@@ -137,6 +181,13 @@ class PaperQuestion {
             : const [],
         sourceUrl: mapValueOfType<String>(json, r'sourceUrl')!,
         sourceTitle: mapValueOfType<String>(json, r'sourceTitle')!,
+        kind: PaperQuestionKind.fromJson(json[r'kind'])!,
+        marks: json[r'marks'] == null
+            ? null
+            : num.parse('${json[r'marks']}'),
+        parts: PaperQuestionPart.listFromJson(json[r'parts']),
+        suggestedAnswer: mapValueOfType<String>(json, r'suggestedAnswer'),
+        suggestedAnswerSource: mapValueOfType<String>(json, r'suggestedAnswerSource'),
       );
     }
     return null;
@@ -194,6 +245,11 @@ class PaperQuestion {
     'imageUrls',
     'sourceUrl',
     'sourceTitle',
+    'kind',
+    'marks',
+    'parts',
+    'suggestedAnswer',
+    'suggestedAnswerSource',
   };
 }
 

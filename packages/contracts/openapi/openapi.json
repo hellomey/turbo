@@ -10468,10 +10468,13 @@
             "minimum": 1,
             "maximum": 1000
           },
+          "kind": {
+            "$ref": "#/components/schemas/PaperQuestionKind"
+          },
           "stem": {
             "type": "string",
             "minLength": 8,
-            "maxLength": 4000
+            "maxLength": 8000
           },
           "options": {
             "type": "array",
@@ -10498,8 +10501,37 @@
                 "text"
               ]
             },
-            "minItems": 2,
             "maxItems": 5
+          },
+          "marks": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaperQuestionPart"
+            },
+            "maxItems": 20
+          },
+          "suggestedAnswer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20000
+          },
+          "suggestedAnswerSource": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "format": "uri"
           },
           "correctOptionId": {
             "type": [
@@ -10561,6 +10593,41 @@
           "imageUrls"
         ],
         "additionalProperties": false
+      },
+      "PaperQuestionKind": {
+        "type": "string",
+        "enum": [
+          "single_choice",
+          "descriptive"
+        ],
+        "default": "single_choice"
+      },
+      "PaperQuestionPart": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "marks": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "label",
+          "text",
+          "marks"
+        ]
       },
       "DeskPaperQuestionList": {
         "type": "object",
@@ -10687,6 +10754,39 @@
               "null"
             ]
           },
+          "kind": {
+            "$ref": "#/components/schemas/PaperQuestionKind"
+          },
+          "marks": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaperQuestionPart"
+            }
+          },
+          "suggestedAnswer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suggestedAnswerSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "questionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "review": {
             "$ref": "#/components/schemas/DeskPaperReview"
           }
@@ -10705,7 +10805,13 @@
           "retrievedAt",
           "imageUrls",
           "status",
-          "reviewNote"
+          "reviewNote",
+          "kind",
+          "marks",
+          "parts",
+          "suggestedAnswer",
+          "suggestedAnswerSource",
+          "questionId"
         ]
       },
       "PaperQuestionStatus": {
@@ -11163,6 +11269,342 @@
           "queued"
         ]
       },
+      "DeskPaperCoverage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskPaperCoverageRow"
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "found": {
+                "type": "integer"
+              },
+              "papersFound": {
+                "type": "integer"
+              },
+              "keysFound": {
+                "type": "integer"
+              },
+              "downloaded": {
+                "type": "integer"
+              },
+              "parsed": {
+                "type": "integer"
+              },
+              "drafted": {
+                "type": "integer"
+              },
+              "approved": {
+                "type": "integer"
+              },
+              "live": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "found",
+              "papersFound",
+              "keysFound",
+              "downloaded",
+              "parsed",
+              "drafted",
+              "approved",
+              "live"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "totals"
+        ]
+      },
+      "DeskPaperCoverageRow": {
+        "type": "object",
+        "properties": {
+          "examCode": {
+            "type": "string"
+          },
+          "found": {
+            "type": "integer"
+          },
+          "papersFound": {
+            "type": "integer"
+          },
+          "keysFound": {
+            "type": "integer"
+          },
+          "downloaded": {
+            "type": "integer"
+          },
+          "parsed": {
+            "type": "integer"
+          },
+          "drafted": {
+            "type": "integer"
+          },
+          "approved": {
+            "type": "integer"
+          },
+          "live": {
+            "type": "integer"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "lastCrawlAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lastStatus": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "enabled",
+                "lastCrawlAt",
+                "lastStatus"
+              ]
+            }
+          }
+        },
+        "required": [
+          "examCode",
+          "found",
+          "papersFound",
+          "keysFound",
+          "downloaded",
+          "parsed",
+          "drafted",
+          "approved",
+          "live",
+          "sources"
+        ]
+      },
+      "DeskUnplacedList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskUnplacedPaper"
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "DeskUnplacedPaper": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "linkText": {
+            "type": "string"
+          },
+          "examCode": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "suggestedExam": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suggestedConfidence": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "url",
+          "sourceId",
+          "title",
+          "linkText",
+          "examCode",
+          "kind",
+          "year",
+          "suggestedExam",
+          "suggestedConfidence"
+        ]
+      },
+      "DeskPaperAssignResult": {
+        "type": "object",
+        "properties": {
+          "assigned": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "queued": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assigned",
+          "skipped",
+          "queued"
+        ]
+      },
+      "DeskPaperAssignBody": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000,
+              "format": "uri"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "examCode": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "additionalProperties": false
+      },
+      "DeskPaperAddResult": {
+        "type": "object",
+        "properties": {
+          "queued": {
+            "type": "boolean"
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "fetch",
+              "upload"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "queued",
+          "via",
+          "message"
+        ]
+      },
+      "DeskPaperAddBody": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "examCode": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "question_paper",
+              "answer_key",
+              "final_key",
+              "suggested_answer"
+            ]
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1990,
+            "maximum": 2100
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "en",
+              "ta",
+              "hi",
+              "both",
+              null
+            ],
+            "default": null
+          },
+          "pdfBase64": {
+            "type": "string",
+            "maxLength": 5600000
+          }
+        },
+        "required": [
+          "sourceId",
+          "url",
+          "examCode",
+          "kind",
+          "year",
+          "title"
+        ],
+        "additionalProperties": false
+      },
       "PaperQuestionList": {
         "type": "object",
         "properties": {
@@ -11242,6 +11684,33 @@
           },
           "sourceTitle": {
             "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PaperQuestionKind"
+          },
+          "marks": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaperQuestionPart"
+            }
+          },
+          "suggestedAnswer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suggestedAnswerSource": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -11254,7 +11723,12 @@
           "correctOptionId",
           "imageUrls",
           "sourceUrl",
-          "sourceTitle"
+          "sourceTitle",
+          "kind",
+          "marks",
+          "parts",
+          "suggestedAnswer",
+          "suggestedAnswerSource"
         ]
       },
       "PaperNoticeIngestResult": {
@@ -36249,6 +36723,405 @@
         }
       }
     },
+    "/v1/desk/papers/coverage": {
+      "get": {
+        "tags": [
+          "content",
+          "desk"
+        ],
+        "operationId": "getDeskPaperCoverage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Per exam: papers found, downloaded, parsed, drafted, approved and live, with the sources that feed it. Role OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Coverage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskPaperCoverage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/papers/unplaced": {
+      "get": {
+        "tags": [
+          "content",
+          "desk"
+        ],
+        "operationId": "listDeskUnplacedPapers",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Papers the crawler could not place on an exam (tnpsc-other, trb-tn-other) with a suggested exam. Role OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "sourceId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "default": 0
+            },
+            "required": false,
+            "name": "offset",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unplaced",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskUnplacedList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/papers/assign": {
+      "post": {
+        "tags": [
+          "content",
+          "desk"
+        ],
+        "operationId": "assignDeskPapers",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Put papers on an exam (or accept each suggestion) and queue their download. Role OPS or ADMIN. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskPaperAssignBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assigned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskPaperAssignResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/papers/add": {
+      "post": {
+        "tags": [
+          "content",
+          "desk"
+        ],
+        "operationId": "addDeskPaper",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add one official paper by its address, or upload the PDF when the site refuses automated downloads. The download is queued; the papers service fetches it with a browser agent only because a person asked. Role OPS or ADMIN. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskPaperAddBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskPaperAddResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/papers/questions": {
       "get": {
         "tags": [
@@ -36288,6 +37161,14 @@
             },
             "required": false,
             "name": "year",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/PaperQuestionKind"
+            },
+            "required": false,
+            "name": "kind",
             "in": "query"
           },
           {

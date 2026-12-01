@@ -183,6 +183,14 @@ model PaperQuestionDraft {
   reviewedBy      String?   @db.Uuid
   reviewedAt      DateTime?
   reviewNote      String?
+  /// r23 (sql 42): single_choice | descriptive. Descriptive drafts have no options.
+  kind                  String  @default("single_choice")
+  marks                 Float?
+  parts                 Json? // [{ label, text, marks }]
+  suggestedAnswer       String? // official suggested answer (ICAI, ICSI)
+  suggestedAnswerSource String?
+  /// The learner Question this draft became when approved with a topic.
+  questionId            String? @unique @db.Uuid
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 

@@ -26,6 +26,8 @@ function store(sources: SourceRow[] = [src()]) {
     }])),
     rankedDrafts: async () => ({ ids: ["d1"], total: 1 }),
     confirmTopic: async (id, topicId) => { topics[id] = topicId; return id === "d1"; },
+    topicOf: async () => null, coverage: async () => [], coverageSources: async () => [],
+    unplaced: async () => ({ items: [], total: 0 }), assign: async () => ({ assigned: false, queued: false }), addPaper: async () => false,
   };
   return { s, jobs, topics };
 }

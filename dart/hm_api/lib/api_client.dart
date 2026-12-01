@@ -408,10 +408,26 @@ class ApiClient {
           return DeskNoticeRead.fromJson(value);
         case 'DeskNoticeReadBody':
           return DeskNoticeReadBody.fromJson(value);
+        case 'DeskPaperAddBody':
+          return DeskPaperAddBody.fromJson(value);
+        case 'DeskPaperAddResult':
+          return DeskPaperAddResult.fromJson(value);
+        case 'DeskPaperAssignBody':
+          return DeskPaperAssignBody.fromJson(value);
+        case 'DeskPaperAssignResult':
+          return DeskPaperAssignResult.fromJson(value);
         case 'DeskPaperBulkBody':
           return DeskPaperBulkBody.fromJson(value);
         case 'DeskPaperBulkBodyFilter':
           return DeskPaperBulkBodyFilter.fromJson(value);
+        case 'DeskPaperCoverage':
+          return DeskPaperCoverage.fromJson(value);
+        case 'DeskPaperCoverageRow':
+          return DeskPaperCoverageRow.fromJson(value);
+        case 'DeskPaperCoverageRowSourcesInner':
+          return DeskPaperCoverageRowSourcesInner.fromJson(value);
+        case 'DeskPaperCoverageTotals':
+          return DeskPaperCoverageTotals.fromJson(value);
         case 'DeskPaperList':
           return DeskPaperList.fromJson(value);
         case 'DeskPaperListCounts':
@@ -516,6 +532,10 @@ class ApiClient {
           return DeskTrackListCounts.fromJson(value);
         case 'DeskTrackPatch':
           return DeskTrackPatch.fromJson(value);
+        case 'DeskUnplacedList':
+          return DeskUnplacedList.fromJson(value);
+        case 'DeskUnplacedPaper':
+          return DeskUnplacedPaper.fromJson(value);
         case 'DeskUnread':
           return DeskUnread.fromJson(value);
         case 'DistractingApp':
@@ -990,8 +1010,12 @@ class ApiClient {
           return PaperQuestionIngestItemOptionsInner.fromJson(value);
         case 'PaperQuestionIngestResult':
           return PaperQuestionIngestResult.fromJson(value);
+        case 'PaperQuestionKind':
+          return PaperQuestionKindTypeTransformer().decode(value);
         case 'PaperQuestionList':
           return PaperQuestionList.fromJson(value);
+        case 'PaperQuestionPart':
+          return PaperQuestionPart.fromJson(value);
         case 'PaperQuestionStatus':
           return PaperQuestionStatusTypeTransformer().decode(value);
         case 'PaperStatusBody':
