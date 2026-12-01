@@ -350,6 +350,16 @@ class ApiClient {
           return DeskPaperList.fromJson(value);
         case 'DeskPaperListCounts':
           return DeskPaperListCounts.fromJson(value);
+        case 'DeskPaperQuestion':
+          return DeskPaperQuestion.fromJson(value);
+        case 'DeskPaperQuestionDecision':
+          return DeskPaperQuestionDecision.fromJson(value);
+        case 'DeskPaperQuestionList':
+          return DeskPaperQuestionList.fromJson(value);
+        case 'DeskPaperQuestionListCounts':
+          return DeskPaperQuestionListCounts.fromJson(value);
+        case 'DeskPaperQuestionPatch':
+          return DeskPaperQuestionPatch.fromJson(value);
         case 'DeskPayment':
           return DeskPayment.fromJson(value);
         case 'DeskPaymentList':
@@ -758,6 +768,20 @@ class ApiClient {
           return PaperIngestResult.fromJson(value);
         case 'PaperList':
           return PaperList.fromJson(value);
+        case 'PaperQuestion':
+          return PaperQuestion.fromJson(value);
+        case 'PaperQuestionIngestBody':
+          return PaperQuestionIngestBody.fromJson(value);
+        case 'PaperQuestionIngestItem':
+          return PaperQuestionIngestItem.fromJson(value);
+        case 'PaperQuestionIngestItemOptionsInner':
+          return PaperQuestionIngestItemOptionsInner.fromJson(value);
+        case 'PaperQuestionIngestResult':
+          return PaperQuestionIngestResult.fromJson(value);
+        case 'PaperQuestionList':
+          return PaperQuestionList.fromJson(value);
+        case 'PaperQuestionStatus':
+          return PaperQuestionStatusTypeTransformer().decode(value);
         case 'PaperStatusBody':
           return PaperStatusBody.fromJson(value);
         case 'PaperStatusResult':

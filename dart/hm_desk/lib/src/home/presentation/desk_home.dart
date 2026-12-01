@@ -11,6 +11,7 @@ import '../../desk_finance/presentation/finance_screen.dart';
 import '../../desk_growth/presentation/growth_screen.dart';
 import '../../desk_institution/presentation/institutions_screen.dart';
 import '../../desk_ops/presentation/papers_desk_screen.dart';
+import '../../desk_review/presentation/paper_questions_screen.dart';
 import '../../desk_ops/presentation/tracks_screen.dart';
 import '../../desk_review/presentation/review_screens.dart';
 import '../../desk_moderation/presentation/feed_screen.dart';
@@ -61,6 +62,11 @@ enum DeskSection {
     Icons.report_gmailerrorred_outlined,
     {'REVIEWER', 'ADMIN'},
   ),
+  paperQuestions('Content', 'Paper questions', Icons.quiz_outlined, {
+    'REVIEWER',
+    'OPS',
+    'ADMIN',
+  }),
   studio('Content', 'Studio', Icons.edit_note_rounded, {'CREATOR', 'ADMIN'}),
   opsHome('Operations', 'Ops', Icons.dashboard_customize_outlined, {
     'OPS',
@@ -115,6 +121,7 @@ enum DeskSection {
     DeskSection.feed => const DeskFeedScreen(),
     DeskSection.review => const _ReviewHost(),
     DeskSection.corrections => const CorrectionLogScreen(),
+    DeskSection.paperQuestions => const PaperQuestionsScreen(),
     DeskSection.studio => const StudioScreen(),
     DeskSection.opsHome => const _OpsHost(),
     DeskSection.examChanges => const ExamChangesScreen(),

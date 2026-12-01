@@ -169,6 +169,8 @@ export const ERROR_CODES = {
   SUBJECT_CODE_TAKEN: "A subject with this code already exists.",
   TOPIC_CODE_TAKEN: "A topic with this name already exists in this subject.",
   AI_DRAFTS_OFF: "AI lesson drafts are switched off. Write the lesson in Studio instead.",
+  // r21 bolt D: questions read from official papers.
+  PAPER_QUESTION_DECIDED: "This question was already approved or rejected.",
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

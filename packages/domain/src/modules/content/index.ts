@@ -225,3 +225,27 @@ export function createPapers(deps: ({ prisma: PrismaClient } | { store: papers.P
     setStatus: (a, id, s) => papers.setPaperStatus(d, a, id, s),
   };
 }
+
+// ---- r21 bolt D: questions read from official papers (drafts, Desk review, learner list).
+import * as paperQuestions from "./application/paper-questions.js";
+import type { SettingsPort } from "../../shared/settings.js";
+export type { IngestQuestion, PaperOption, PaperQuestionStatus } from "./application/paper-questions.js";
+
+export interface PaperQuestionsApi {
+  ingest(items: paperQuestions.IngestQuestion[]): ReturnType<typeof paperQuestions.ingest>;
+  list(q: Parameters<typeof paperQuestions.list>[1]): ReturnType<typeof paperQuestions.list>;
+  patch(actor: Actor, id: string, b: Parameters<typeof paperQuestions.patch>[3]): ReturnType<typeof paperQuestions.patch>;
+  decide(actor: Actor, id: string, b: Parameters<typeof paperQuestions.decide>[3]): ReturnType<typeof paperQuestions.decide>;
+  forLearners(q: Parameters<typeof paperQuestions.forLearners>[1]): ReturnType<typeof paperQuestions.forLearners>;
+}
+
+export function createPaperQuestions(deps: { prisma: PrismaClient; audit: AuditApi; settings: SettingsPort }): PaperQuestionsApi {
+  const d: paperQuestions.PaperQuestionsDeps = deps;
+  return {
+    ingest: (items) => paperQuestions.ingest(d, items),
+    list: (q) => paperQuestions.list(d, q),
+    patch: (a, id, b) => paperQuestions.patch(d, a, id, b),
+    decide: (a, id, b) => paperQuestions.decide(d, a, id, b),
+    forLearners: (q) => paperQuestions.forLearners(d, q),
+  };
+}

@@ -160,6 +160,7 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   INTERNAL_ERROR: 500,
   FEATURE_PAUSED: 503,
   AI_BUSY: 503,
+  PAPER_QUESTION_DECIDED: 409,
   // r21 bolt B: Desk syllabus editor
   SUBJECT_NOT_FOUND: 404,
   SUBJECT_CODE_TAKEN: 409,
