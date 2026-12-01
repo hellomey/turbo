@@ -17,12 +17,12 @@ subjects:
       - id: f6d91b35-e833-751a-88af-ca2f11fcf825
         code: quant.simplification-and-approximation
         name: "Simplification and approximation"
-        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds]
+        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds, tnpsc-group-4, tnpsc-group-2, tnpsc-group-2a]
         source: "https://ssc.gov.in/"
       - id: 7218455b-f237-7ee2-8300-57246a98e8ea
         code: quant.hcf-and-lcm
         name: "HCF and LCM"
-        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds]
+        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds, tnpsc-group-4, tnpsc-group-2, tnpsc-group-2a]
         source: "https://ssc.gov.in/"
       - id: 0613ed56-0be2-75ee-8a2d-b79e7c3f68a2
         code: quant.percentage
@@ -92,7 +92,7 @@ subjects:
       - id: ae0782ce-1071-7f91-8531-932fb436ac4a
         code: quant.mensuration
         name: "Mensuration"
-        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds]
+        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds, tnpsc-group-4, tnpsc-group-2, tnpsc-group-2a]
         source: "https://ssc.gov.in/"
       - id: 714d5fd6-d298-7260-8b46-b465a26abe6f
         code: quant.trigonometry
