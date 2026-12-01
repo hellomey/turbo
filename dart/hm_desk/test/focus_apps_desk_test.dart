@@ -6,7 +6,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:hm_desk/hm_desk.dart';
 import 'package:material_ui/material_ui.dart';
 
-class _Calls {
+class DeskCalls {
   final rows = <Map<String, dynamic>>[
     {
       'packageName': 'com.instagram.android',
@@ -28,8 +28,8 @@ class _Calls {
   Object? failSave;
 }
 
-Future<_Calls> pumpScreen(WidgetTester tester, {_Calls? calls}) async {
-  final c = calls ?? _Calls();
+Future<DeskCalls> pumpScreen(WidgetTester tester, {DeskCalls? calls}) async {
+  final c = calls ?? DeskCalls();
   tester.view.physicalSize = const Size(1400, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -124,7 +124,7 @@ void main() {
   });
 
   testWidgets('shows the server reason when a save is refused', (tester) async {
-    final c = _Calls()
+    final c = DeskCalls()
       ..failSave = const HmApiException(
         'ESSENTIAL_APP',
         'Phone, messages, maps, banking and HeyMey can never be blocked.',
