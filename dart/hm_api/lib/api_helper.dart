@@ -73,6 +73,9 @@ String parameterToString(dynamic value) {
   if (value is ContentLanguage) {
     return ContentLanguageTypeTransformer().encode(value).toString();
   }
+  if (value is DistractingCategory) {
+    return DistractingCategoryTypeTransformer().encode(value).toString();
+  }
   if (value is District) {
     return DistrictTypeTransformer().encode(value).toString();
   }

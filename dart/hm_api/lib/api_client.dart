@@ -324,6 +324,10 @@ class ApiClient {
           return Deleted.fromJson(value);
         case 'DeskChallenge':
           return DeskChallenge.fromJson(value);
+        case 'DeskDistractingApp':
+          return DeskDistractingApp.fromJson(value);
+        case 'DeskDistractingAppList':
+          return DeskDistractingAppList.fromJson(value);
         case 'DeskFeedHidden':
           return DeskFeedHidden.fromJson(value);
         case 'DeskFeedHideBody':
@@ -374,6 +378,14 @@ class ApiClient {
           return DeskTrackListCounts.fromJson(value);
         case 'DeskTrackPatch':
           return DeskTrackPatch.fromJson(value);
+        case 'DistractingApp':
+          return DistractingApp.fromJson(value);
+        case 'DistractingAppList':
+          return DistractingAppList.fromJson(value);
+        case 'DistractingAppRemoved':
+          return DistractingAppRemoved.fromJson(value);
+        case 'DistractingCategory':
+          return DistractingCategoryTypeTransformer().decode(value);
         case 'District':
           return DistrictTypeTransformer().decode(value);
         case 'DuelAnswerResult':
@@ -868,6 +880,8 @@ class ApiClient {
           return RelightItem.fromJson(value);
         case 'RelightQueue':
           return RelightQueue.fromJson(value);
+        case 'RemoveDistractingAppBody':
+          return RemoveDistractingAppBody.fromJson(value);
         case 'RemovePeerBody':
           return RemovePeerBody.fromJson(value);
         case 'ReplyDeleted':
@@ -936,6 +950,8 @@ class ApiClient {
           return RoomState.fromJson(value);
         case 'RotateInviteBody':
           return RotateInviteBody.fromJson(value);
+        case 'SaveDistractingAppBody':
+          return SaveDistractingAppBody.fromJson(value);
         case 'SaveLessonBody':
           return SaveLessonBody.fromJson(value);
         case 'SaveMockAnswersBody':

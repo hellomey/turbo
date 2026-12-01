@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
+import '../../common/desk_exams.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../desk_review/presentation/review_screens.dart' show shortId;
@@ -16,12 +17,7 @@ String _err(Object e) {
   return 'Something went wrong. Please try again.';
 }
 
-const studioExams = {
-  'tnpsc-group-4': 'TNPSC Group 4',
-  'tnpsc-group-2': 'TNPSC Group 2',
-  'tnpsc-group-2a': 'TNPSC Group 2A',
-  'tnpsc-group-1': 'TNPSC Group 1',
-};
+Map<String, String> get studioExams => deskExams;
 
 const _statusLabel = {
   'draft': 'Draft',
@@ -415,7 +411,7 @@ class _QuestionEditorState extends ConsumerState<QuestionEditor> {
   final _url = TextEditingController();
   final _year = TextEditingController();
   final _number = TextEditingController();
-  String _exam = 'tnpsc-group-4';
+  String _exam = deskExams.keys.first;
   String? _topicId;
   String _correct = 'a';
   int _difficulty = 3;
@@ -572,6 +568,7 @@ class _QuestionEditorState extends ConsumerState<QuestionEditor> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(deskExamsProvider); // every track, not only TNPSC
     if (_loading) return const DeskLoading();
     final enabled = _editable && !_busy;
     final form = DeskCard(
@@ -929,7 +926,7 @@ class _LessonEditorState extends ConsumerState<LessonEditor> {
   final _body = TextEditingController();
   final _citation = TextEditingController();
   final _url = TextEditingController();
-  String _exam = 'tnpsc-group-4';
+  String _exam = deskExams.keys.first;
   String? _topicId;
   bool _loading = false;
   bool _busy = false;
@@ -1030,6 +1027,7 @@ class _LessonEditorState extends ConsumerState<LessonEditor> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(deskExamsProvider); // every track, not only TNPSC
     if (_loading) return const DeskLoading();
     final enabled = _editable && !_busy;
     return _EditorFrame(
@@ -1459,10 +1457,11 @@ class _TopicIds extends ConsumerStatefulWidget {
 }
 
 class _TopicIdsState extends ConsumerState<_TopicIds> {
-  String _exam = 'tnpsc-group-4';
+  String _exam = deskExams.keys.first;
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(deskExamsProvider); // every track, not only TNPSC
     final topics = ref.watch(studioTopicsProvider(_exam));
     return DeskCard(
       title: 'Topic ids',

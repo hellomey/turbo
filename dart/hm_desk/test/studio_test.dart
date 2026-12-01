@@ -53,6 +53,7 @@ void main() {
       ProviderScope(
         retry: (_, _) => null,
         overrides: [
+          deskExamsProvider.overrideWith((ref) async => deskExams),
           studioTopicsProvider.overrideWith(
             (ref, exam) async => [
               {'id': topic, 'name': 'Carnatic Wars', 'subject': 'History'},

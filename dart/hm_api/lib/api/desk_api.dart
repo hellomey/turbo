@@ -681,6 +681,50 @@ class DeskApi {
     return null;
   }
 
+  /// Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> deskDistractingAppsWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/ops/distracting-apps';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
+  Future<DeskDistractingAppList?> deskDistractingApps() async {
+    final response = await deskDistractingAppsWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskDistractingAppList',) as DeskDistractingAppList;
+    
+    }
+    return null;
+  }
+
   /// Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -2819,6 +2863,64 @@ class DeskApi {
     return null;
   }
 
+  /// Remove one entry. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [RemoveDistractingAppBody] removeDistractingAppBody:
+  Future<Response> removeDistractingAppWithHttpInfo(String idempotencyKey, { RemoveDistractingAppBody? removeDistractingAppBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/ops/distracting-apps/remove';
+
+    // ignore: prefer_final_locals
+    Object? postBody = removeDistractingAppBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Remove one entry. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [RemoveDistractingAppBody] removeDistractingAppBody:
+  Future<DistractingAppRemoved?> removeDistractingApp(String idempotencyKey, { RemoveDistractingAppBody? removeDistractingAppBody, }) async {
+    final response = await removeDistractingAppWithHttpInfo(idempotencyKey,  removeDistractingAppBody: removeDistractingAppBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DistractingAppRemoved',) as DistractingAppRemoved;
+    
+    }
+    return null;
+  }
+
   /// Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -3308,6 +3410,64 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PapersRunResult',) as PapersRunResult;
+    
+    }
+    return null;
+  }
+
+  /// Add or edit one entry. Essential apps (phone, messages, maps, banking, HeyMey) are refused. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SaveDistractingAppBody] saveDistractingAppBody:
+  Future<Response> saveDistractingAppWithHttpInfo(String idempotencyKey, { SaveDistractingAppBody? saveDistractingAppBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/ops/distracting-apps';
+
+    // ignore: prefer_final_locals
+    Object? postBody = saveDistractingAppBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Add or edit one entry. Essential apps (phone, messages, maps, banking, HeyMey) are refused. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SaveDistractingAppBody] saveDistractingAppBody:
+  Future<DeskDistractingApp?> saveDistractingApp(String idempotencyKey, { SaveDistractingAppBody? saveDistractingAppBody, }) async {
+    final response = await saveDistractingAppWithHttpInfo(idempotencyKey,  saveDistractingAppBody: saveDistractingAppBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskDistractingApp',) as DeskDistractingApp;
     
     }
     return null;

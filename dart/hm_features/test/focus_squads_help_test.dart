@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,12 +39,14 @@ class _NoBlocker implements FocusBlocker {
   @override
   Future<List<InstalledApp>> installedApps() async => const [];
   @override
+  Future<Uint8List?> appIcon(String package) async => null;
+  @override
   Future<void> openOverlaySettings() async {}
   @override
   Future<void> openUsageAccess() async {}
   @override
   Future<bool> start({
-    required List<String> allowed,
+    required List<String> blocked,
     required DateTime endsAt,
     required String subject,
   }) async => false;

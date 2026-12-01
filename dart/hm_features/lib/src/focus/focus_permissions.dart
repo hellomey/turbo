@@ -207,7 +207,7 @@ final blockingReadinessProvider = FutureProvider.autoDispose<BlockingReadiness>(
   },
 );
 
-/// The Study Timer's blocking card: says plainly whether blocking is on, what is still needed, and the allow-list.
+/// The Study Timer's blocking card: says plainly whether blocking is on, what is still needed, and the apps to block.
 class FocusBlockingCard extends ConsumerStatefulWidget {
   const FocusBlockingCard({super.key, required this.onOpenAllowedApps});
   final VoidCallback onOpenAllowedApps;
@@ -264,9 +264,13 @@ class _FocusBlockingCardState extends ConsumerState<FocusBlockingCard>
     final detail = !prefs.blockApps
         ? 'Other apps stay open during focus.'
         : ready
-        ? prefs.allowed.isEmpty
-              ? 'Only HeyMey, calls and Settings stay open during focus.'
-              : 'HeyMey, calls, Settings and ${prefs.allowed.length} allowed ${prefs.allowed.length == 1 ? 'app' : 'apps'} stay open.'
+        ? switch (prefs.blocked?.length) {
+            null =>
+              'Social, games, video and shopping apps stay closed during focus. Calls and messages stay open.',
+            0 => 'No apps chosen yet. Choose the apps to close during focus.',
+            final n =>
+              '$n ${n == 1 ? 'app stays' : 'apps stay'} closed during focus. Calls and messages stay open.',
+          }
         : !r.usageAccess
         ? 'Turn on Usage Access so HeyMey can see which app is open.'
         : 'Turn on "Display over other apps" so HeyMey can bring you back.';
@@ -324,7 +328,7 @@ class _FocusBlockingCardState extends ConsumerState<FocusBlockingCard>
                 key: const Key('focus-allowed-apps'),
                 style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                 icon: const Icon(Icons.apps_rounded),
-                label: const Text('Choose allowed apps'),
+                label: const Text('Choose apps to block'),
                 onPressed: widget.onOpenAllowedApps,
               ),
             ],

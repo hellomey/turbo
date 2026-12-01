@@ -4,23 +4,52 @@ import android.app.AppOpsManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import android.provider.CalendarContract
 import android.provider.Settings
+import android.provider.Telephony
+import android.telecom.TelecomManager
+import android.util.LruCache
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.concurrent.Executors
 
 /**
  * Study Timer app blocking (BOLT-0134, ADR 0015). Flutter talks to this over the "app.heymey/focus" channel:
- * permissions (Usage Access, Display over other apps), the list of launchable apps for the allow-list, and
- * start/stop of FocusGuardService. The allow-list never leaves the phone.
+ * permissions (Usage Access, Display over other apps), the list of launchable apps, app icons, and start/stop of
+ * FocusGuardService. The block list never leaves the phone.
+ *
+ * Installed apps come with label, package, Android's own category and whether the app is essential (never blockable).
+ * Icons are fetched one at a time as rows scroll into view: 96 px PNGs, cached in memory and on disk per app version.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
+    private val worker = Executors.newFixedThreadPool(2)
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val iconMemory = object : LruCache<String, ByteArray>(4 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: ByteArray) = value.size
+    }
+
+    /** Runs [work] off the UI thread and answers on it, so a phone with hundreds of apps never stutters. */
+    private fun <T> background(result: MethodChannel.Result, work: () -> T) {
+        worker.execute {
+            val out = runCatching(work)
+            mainHandler.post {
+                out.fold({ result.success(it) }, { result.error("focus_error", it.message, null) })
+            }
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -42,15 +71,22 @@ class MainActivity : FlutterActivity() {
                     )
                     result.success(true)
                 }
-                "installedApps" -> result.success(launchableApps())
+                "installedApps" -> background(result) { launchableApps() }
+                "appIcon" -> {
+                    val pkg = call.argument<String>("package")
+                    if (pkg == null) result.success(null) else background(result) { appIcon(pkg) }
+                }
                 "start" -> {
-                    val allowed = (call.argument<List<String>>("allowed") ?: emptyList()).toTypedArray()
+                    val essential = essentialPackagesOf(this)
+                    val blocked = (call.argument<List<String>>("blocked") ?: emptyList())
+                        .filterNot { it in essential }
+                        .toTypedArray()
                     val endsAt = call.argument<Number>("endsAt")?.toLong() ?: 0L
                     val subject = call.argument<String>("subject") ?: "Study"
                     if (!hasUsageAccess() || !Settings.canDrawOverlays(this)) {
                         result.success(false)
                     } else {
-                        FocusGuardService.start(this, allowed, endsAt, subject)
+                        FocusGuardService.start(this, blocked, endsAt, subject)
                         result.success(true)
                     }
                 }
@@ -91,6 +127,11 @@ class MainActivity : FlutterActivity() {
         reportBlocked(intent)
     }
 
+    override fun onDestroy() {
+        worker.shutdown()
+        super.onDestroy()
+    }
+
     /** The guard brought us back from a blocked app: tell Flutter which one, so it can say "Back to focus". */
     private fun reportBlocked(intent: Intent?) {
         val pkg = intent?.getStringExtra(FocusGuardService.EXTRA_BLOCKED) ?: return
@@ -114,19 +155,103 @@ class MainActivity : FlutterActivity() {
         return mode == AppOpsManager.MODE_ALLOWED
     }
 
-    private fun launchableApps(): List<Map<String, String>> {
+    private fun launchableApps(): List<Map<String, Any>> {
         val pm = packageManager
-        val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        return pm.queryIntentActivities(main, 0)
-            .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
-            .filter { it.first != packageName }
-            .distinctBy { it.first }
-            .sortedBy { it.second.lowercase() }
-            .map { mapOf("package" to it.first, "label" to it.second) }
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val essential = essentialPackagesOf(this)
+        return pm.queryIntentActivities(launcher, 0)
+            .asSequence()
+            .map { it.activityInfo }
+            .filter { it.packageName != packageName }
+            .distinctBy { it.packageName }
+            .map { info ->
+                val category = androidCategory(info.applicationInfo)
+                mapOf(
+                    "package" to info.packageName,
+                    "label" to info.loadLabel(pm).toString(),
+                    "category" to category,
+                    "essential" to (info.packageName in essential || category == "maps"),
+                )
+            }
+            .sortedBy { (it["label"] as String).lowercase() }
+            .toList()
+    }
+
+    /** Android's own app category, used when the server list does not know an app. */
+    private fun androidCategory(app: ApplicationInfo): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            @Suppress("DEPRECATION")
+            return if (app.flags and ApplicationInfo.FLAG_IS_GAME != 0) "games" else "other"
+        }
+        return when (app.category) {
+            ApplicationInfo.CATEGORY_GAME -> "games"
+            ApplicationInfo.CATEGORY_SOCIAL -> "social"
+            ApplicationInfo.CATEGORY_VIDEO -> "video"
+            ApplicationInfo.CATEGORY_MAPS -> "maps"
+            else -> "other"
+        }
+    }
+
+    /** The app's icon as a 96 px PNG, or null when the app is gone. Cached per app version, in memory and on disk. */
+    private fun appIcon(pkg: String): ByteArray? {
+        val pm = packageManager
+        val stamp = try {
+            pm.getPackageInfo(pkg, 0).lastUpdateTime
+        } catch (e: PackageManager.NameNotFoundException) {
+            return null
+        }
+        val key = "$pkg@$stamp"
+        iconMemory.get(key)?.let { return it }
+        val dir = File(cacheDir, "focus_icons").apply { mkdirs() }
+        val file = File(dir, "$pkg-$stamp.png")
+        if (file.isFile) {
+            return file.readBytes().also { iconMemory.put(key, it) }
+        }
+        val drawable = try {
+            pm.getApplicationIcon(pkg)
+        } catch (e: PackageManager.NameNotFoundException) {
+            return null
+        }
+        val bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, ICON_PX, ICON_PX)
+        drawable.draw(Canvas(bitmap))
+        val bytes = ByteArrayOutputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            out.toByteArray()
+        }
+        bitmap.recycle()
+        // Drop icons of older versions of this app, then keep the new one.
+        dir.listFiles { f -> f.name.startsWith("$pkg-") }?.forEach { it.delete() }
+        runCatching { file.writeBytes(bytes) }
+        iconMemory.put(key, bytes)
+        return bytes
     }
 
     companion object {
         const val CHANNEL = "app.heymey/focus"
         const val CALENDAR_CHANNEL = "app.heymey/calendar"
+        private const val ICON_PX = 96
+
+        /** Never blocked, whatever the list says. Kept in step with ESSENTIAL_PACKAGES in the focus module. */
+        private val ESSENTIAL = setOf(
+            "com.android.settings", "com.android.systemui", "com.android.phone", "com.android.dialer",
+            "com.google.android.dialer", "com.samsung.android.dialer", "com.android.contacts",
+            "com.google.android.contacts", "com.android.mms", "com.google.android.apps.messaging",
+            "com.samsung.android.messaging", "com.google.android.apps.maps", "com.google.android.apps.nbu.paisa.user",
+            "net.one97.paytm", "com.phonepe.app", "in.org.npci.upiapp", "com.sbi.lotusintouch",
+            "com.csam.icici.bank.imobile", "com.snapwork.hdfc", "com.axis.mobile",
+        )
+
+        /** HeyMey, the home screen, the default phone and messages apps, plus the fixed list above. */
+        fun essentialPackagesOf(context: Context): Set<String> {
+            val out = ESSENTIAL.toMutableSet()
+            out.add(context.packageName)
+            val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            context.packageManager.queryIntentActivities(home, 0).forEach { out.add(it.activityInfo.packageName) }
+            val telecom = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+            telecom?.defaultDialerPackage?.let { out.add(it) }
+            Telephony.Sms.getDefaultSmsPackage(context)?.let { out.add(it) }
+            return out
+        }
     }
 }

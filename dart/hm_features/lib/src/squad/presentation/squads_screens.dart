@@ -54,13 +54,6 @@ const tnDistricts = [
   'Virudhunagar',
 ];
 
-const squadExamNames = {
-  'tnpsc-group-4': 'Group 4',
-  'tnpsc-group-2': 'Group 2',
-  'tnpsc-group-2a': 'Group 2A',
-  'tnpsc-group-1': 'Group 1',
-};
-
 String _examName(Object? code) => examName(code);
 
 String errorText(Object e) {
@@ -603,7 +596,7 @@ class CreateSquadScreen extends ConsumerStatefulWidget {
 class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
   final _name = TextEditingController();
   final _about = TextEditingController();
-  String _exam = 'tnpsc-group-4';
+  String _exam = '';
   String? _district;
   String _language = 'en';
   bool _open = true;
@@ -644,6 +637,10 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
     final name = _name.text.trim();
     if (name.length < 3 || name.length > 40) {
       setState(() => _error = 'Give the squad a name of 3 to 40 letters.');
+      return;
+    }
+    if (_exam.isEmpty) {
+      setState(() => _error = 'Pick the exam this squad studies for.');
       return;
     }
     setState(() {
@@ -696,13 +693,13 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
                   ),
                 ),
                 DropdownButtonFormField<String>(
-                  initialValue: _exam,
+                  initialValue: _exam.isEmpty ? null : _exam,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Exam'),
                   // Plan v2: any exam in the catalogue; mine stays selected even before the list loads.
                   items: [
                     for (final code in {
-                      _exam,
+                      if (_exam.isNotEmpty) _exam,
                       ...?ref.watch(tracksProvider).value?.map((t) => t.code),
                     })
                       DropdownMenuItem(

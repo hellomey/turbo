@@ -278,6 +278,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const ROOM_REMOVED = ErrorEnvelopeErrorCodeEnum._(r'ROOM_REMOVED');
   static const ROOM_SIGNAL_TOO_LARGE = ErrorEnvelopeErrorCodeEnum._(r'ROOM_SIGNAL_TOO_LARGE');
   static const ROOM_SIGNAL_RATE = ErrorEnvelopeErrorCodeEnum._(r'ROOM_SIGNAL_RATE');
+  static const ESSENTIAL_APP = ErrorEnvelopeErrorCodeEnum._(r'ESSENTIAL_APP');
   static const CALENDAR_FEED_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CALENDAR_FEED_NOT_FOUND');
   static const SUBSCRIPTION_EXISTS = ErrorEnvelopeErrorCodeEnum._(r'SUBSCRIPTION_EXISTS');
 
@@ -424,6 +425,7 @@ class ErrorEnvelopeErrorCodeEnum {
     ROOM_REMOVED,
     ROOM_SIGNAL_TOO_LARGE,
     ROOM_SIGNAL_RATE,
+    ESSENTIAL_APP,
     CALENDAR_FEED_NOT_FOUND,
     SUBSCRIPTION_EXISTS,
   ];
@@ -605,6 +607,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'ROOM_REMOVED': return ErrorEnvelopeErrorCodeEnum.ROOM_REMOVED;
         case r'ROOM_SIGNAL_TOO_LARGE': return ErrorEnvelopeErrorCodeEnum.ROOM_SIGNAL_TOO_LARGE;
         case r'ROOM_SIGNAL_RATE': return ErrorEnvelopeErrorCodeEnum.ROOM_SIGNAL_RATE;
+        case r'ESSENTIAL_APP': return ErrorEnvelopeErrorCodeEnum.ESSENTIAL_APP;
         case r'CALENDAR_FEED_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CALENDAR_FEED_NOT_FOUND;
         case r'SUBSCRIPTION_EXISTS': return ErrorEnvelopeErrorCodeEnum.SUBSCRIPTION_EXISTS;
         default:

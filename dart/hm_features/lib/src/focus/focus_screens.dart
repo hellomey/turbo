@@ -11,6 +11,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../common/ports.dart';
 import '../feed/presentation/share_with_mates.dart';
+import 'focus_apps.dart';
 import 'focus_blocker.dart';
 import 'focus_engine.dart';
 import 'focus_permissions.dart';
@@ -464,7 +465,6 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
   Future<void> _startBlocking() async {
     if (!widget.blockApps) return;
     final blocker = ref.read(focusBlockerProvider);
-    final prefs = ref.read(focusPrefsProvider).value ?? FocusPrefs.empty;
     final started =
         DateTime.tryParse('${widget.session['startedAt']}') ?? DateTime.now();
     // Planned focus plus Pomodoro breaks, so blocking covers the whole session.
@@ -474,8 +474,10 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
     final ends = started.add(
       Duration(minutes: _engine.plannedMinutes + breaks + 1),
     );
+    final blocked = await blockedForSession(ref);
+    if (!mounted) return;
     _blocking = await blocker.start(
-      allowed: prefs.allowed,
+      blocked: blocked,
       endsAt: ends,
       subject: '${widget.session['subject']}',
     );
@@ -1065,142 +1067,6 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Android: choose study apps that stay open during focus (notes, dictionary, classroom). Chosen apps first.
-class AllowedAppsScreen extends ConsumerStatefulWidget {
-  const AllowedAppsScreen({super.key});
-  @override
-  ConsumerState<AllowedAppsScreen> createState() => _AllowedAppsScreenState();
-}
-
-class _AllowedAppsScreenState extends ConsumerState<AllowedAppsScreen> {
-  List<InstalledApp>? _apps;
-  String _q = '';
-
-  @override
-  void initState() {
-    super.initState();
-    ref.read(focusBlockerProvider).installedApps().then((a) {
-      if (mounted) setState(() => _apps = a);
-    });
-  }
-
-  void _set(FocusPrefs prefs, String package, bool on) {
-    final next = {...prefs.allowed};
-    on ? next.add(package) : next.remove(package);
-    ref
-        .read(focusPrefsProvider.notifier)
-        .save(prefs.copyWith(allowed: next.toList()));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.hm;
-    final text = Theme.of(context).textTheme;
-    final prefs = ref.watch(focusPrefsProvider).value ?? FocusPrefs.empty;
-    final apps = _apps;
-    final q = _q.trim().toLowerCase();
-    final match = [
-      for (final a in apps ?? const <InstalledApp>[])
-        if (q.isEmpty || a.label.toLowerCase().contains(q)) a,
-    ];
-    final chosen = [
-      for (final a in match)
-        if (prefs.allowed.contains(a.package)) a,
-    ];
-    final others = [
-      for (final a in match)
-        if (!prefs.allowed.contains(a.package)) a,
-    ];
-    Widget tile(InstalledApp a) => CheckboxListTile(
-      key: Key('allow-${a.package}'),
-      value: prefs.allowed.contains(a.package),
-      title: Text(a.label),
-      onChanged: (v) => _set(prefs, a.package, v == true),
-    );
-    return HmScreen(
-      title: 'Allowed during focus',
-      actions: [
-        if (prefs.allowed.isNotEmpty)
-          TextButton(
-            key: const Key('allow-clear'),
-            onPressed: () => ref
-                .read(focusPrefsProvider.notifier)
-                .save(prefs.copyWith(allowed: const [])),
-            child: const Text('Clear all'),
-          ),
-      ],
-      body: !ref.read(focusBlockerProvider).isSupported
-          ? const HmEmptyView(
-              title: 'Android only',
-              message: 'App blocking works in the Android app.',
-            )
-          : apps == null
-          ? const HmLoadingView()
-          : ListView(
-              padding: const EdgeInsets.only(bottom: HmSpace.xl),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(HmSpace.lg),
-                  child: HmCard(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.shield_outlined, color: p.success),
-                        const SizedBox(width: HmSpace.md),
-                        Expanded(
-                          child: Text(
-                            'HeyMey, calls, your home screen and Settings always stay open. '
-                            'Pick study apps you need too, like notes or a dictionary. '
-                            'This list stays on this phone.',
-                            style: text.bodyMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: HmSpace.lg),
-                  child: TextField(
-                    key: const Key('allow-search'),
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.search_rounded),
-                      labelText: 'Search apps',
-                    ),
-                    onChanged: (v) => setState(() => _q = v),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    HmSpace.lg,
-                    HmSpace.sm,
-                    HmSpace.lg,
-                    0,
-                  ),
-                  child: HmSectionTitle(
-                    prefs.allowed.isEmpty
-                        ? 'No extra apps allowed'
-                        : '${prefs.allowed.length} allowed',
-                  ),
-                ),
-                for (final a in chosen) tile(a),
-                if (chosen.isNotEmpty && others.isNotEmpty)
-                  const Divider(indent: HmSpace.lg, endIndent: HmSpace.lg),
-                for (final a in others) tile(a),
-                if (match.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(HmSpace.lg),
-                    child: Text(
-                      'No apps match "${_q.trim()}".',
-                      style: text.bodyMedium?.copyWith(color: p.textMuted),
-                    ),
-                  ),
-              ],
-            ),
     );
   }
 }

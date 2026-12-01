@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
+import '../../common/desk_exams.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/desk_ui.dart';
@@ -12,13 +13,7 @@ import '../../home/presentation/desk_ui.dart';
 String _err(Object e) =>
     e is HmApiException ? e.message : 'Something went wrong. Please try again.';
 
-const _exams = {
-  'tnpsc-group-4': 'Group 4',
-  'tnpsc-group-2': 'Group 2',
-  'tnpsc-group-2a': 'Group 2A',
-  'tnpsc-group-1': 'Group 1',
-  'tnpsc-other': 'Other',
-};
+Map<String, String> get _exams => {...deskExams, 'tnpsc-other': 'Other'};
 
 const _kinds = {
   'question_paper': 'Question paper',
