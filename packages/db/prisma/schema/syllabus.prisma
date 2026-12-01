@@ -12,9 +12,9 @@ model Subject {
 
 /// A topic is a lamp.
 model Topic {
-  id        String @id @db.Uuid // stable id from content/syllabus/*.yaml
-  subjectId String @db.Uuid
-  code      String @unique // e.g. polity.preamble
+  id        String    @id @db.Uuid // stable id from content/syllabus/*.yaml
+  subjectId String    @db.Uuid
+  code      String    @unique // e.g. polity.preamble
   name      String
   order     Int
   /// basics | core | advanced | practice: where the lamp sits on the path from first steps to exam practice.
