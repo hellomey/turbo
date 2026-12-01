@@ -222,3 +222,20 @@ export const InvoiceLink = z
     expiresAt: z.iso.datetime(),
   })
   .openapi("InvoiceLink");
+
+/** Google Play Billing (Play Store build only, docs/playstore/billing.md). */
+export const VerifyPlayPurchaseBody = z
+  .object({
+    productId: z.string().regex(/^[a-z0-9_]{2,40}$/),
+    purchaseToken: z.string().min(10).max(4096),
+  })
+  .strict()
+  .openapi("VerifyPlayPurchaseBody");
+
+export const PlayVerifyResult = z
+  .object({
+    /** pending: Play has not finished the payment (for example a slow UPI); the app asks again later. */
+    status: z.enum(["paid", "already_paid", "pending"]),
+    subscription: MySubscription,
+  })
+  .openapi("PlayVerifyResult");

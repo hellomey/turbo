@@ -28,6 +28,7 @@ export const MINOR_BLOCKED_OPERATIONS = {
   // Money: a guardian pays, never the minor.
   createOrder: "no_payments",
   verifyPayment: "no_payments",
+  verifyPlayPurchase: "no_payments",
   createInvoiceLink: "no_payments",
   createSubscription: "no_payments",
   verifySubscription: "no_payments",

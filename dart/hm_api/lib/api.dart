@@ -486,6 +486,7 @@ part 'model/plan_exam.dart';
 part 'model/plan_item.dart';
 part 'model/plan_item_kind.dart';
 part 'model/plan_item_status.dart';
+part 'model/play_verify_result.dart';
 part 'model/post_author.dart';
 part 'model/post_chat_body.dart';
 part 'model/post_comment.dart';
@@ -735,6 +736,7 @@ part 'model/user_exams.dart';
 part 'model/user_exams_body.dart';
 part 'model/user_exams_main.dart';
 part 'model/verify_payment_body.dart';
+part 'model/verify_play_purchase_body.dart';
 part 'model/verify_result.dart';
 part 'model/weekly_leaderboard.dart';
 

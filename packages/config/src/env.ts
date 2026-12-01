@@ -199,6 +199,11 @@ export const razorpayEnv = z.object({
   BILLING_LIVE: z.enum(["true", "false"]).default("false"),
   /** Signs the 10 minute invoice links. Without it, invoice links are refused. Use 32+ random characters. */
   INVOICE_LINK_SECRET: z.string().min(32).optional(),
+  /** Founder switch for Google Play Billing in the Play Store build (docs/playstore/billing.md). Off by default. */
+  BILLING_PLAY: z.enum(["true", "false"]).default("false"),
+  /** Play service account key (JSON) with "View financial data" and "Manage orders" in Play Console. */
+  GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: z.string().min(20).optional(),
+  GOOGLE_PLAY_PACKAGE_NAME: z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/).optional(),
 });
 
 /**

@@ -398,6 +398,18 @@ class HmApi {
     ),
   );
 
+  /// `POST /v1/billing/play/verify` (contract `PlayVerifyResult`). Play Store build only: the server asks Google
+  /// what the token bought and grants it once.
+  Future<Map<String, dynamic>> verifyPlayPurchase({
+    required String productId,
+    required String purchaseToken,
+  }) async => _map(
+    await _write('POST', '/v1/billing/play/verify', {
+      'productId': productId,
+      'purchaseToken': purchaseToken,
+    }),
+  );
+
   /// `POST /v1/billing/subscriptions` (contract `SubscriptionCheckout`): an auto-renewing plan. The amount and the
   /// mandate terms come from the server.
   Future<Map<String, dynamic>> createSubscription(String productId) async =>

@@ -448,6 +448,7 @@ doc/PlanItem.md
 doc/PlanItemKind.md
 doc/PlanItemStatus.md
 doc/PlatformApi.md
+doc/PlayVerifyResult.md
 doc/PostAuthor.md
 doc/PostChatBody.md
 doc/PostComment.md
@@ -708,6 +709,7 @@ doc/UserExamsBody.md
 doc/UserExamsMain.md
 doc/UsersApi.md
 doc/VerifyPaymentBody.md
+doc/VerifyPlayPurchaseBody.md
 doc/VerifyResult.md
 doc/WebhooksApi.md
 doc/WeeklyLeaderboard.md
@@ -1178,6 +1180,7 @@ lib/model/plan_exam.dart
 lib/model/plan_item.dart
 lib/model/plan_item_kind.dart
 lib/model/plan_item_status.dart
+lib/model/play_verify_result.dart
 lib/model/post_author.dart
 lib/model/post_chat_body.dart
 lib/model/post_comment.dart
@@ -1427,6 +1430,7 @@ lib/model/user_exams.dart
 lib/model/user_exams_body.dart
 lib/model/user_exams_main.dart
 lib/model/verify_payment_body.dart
+lib/model/verify_play_purchase_body.dart
 lib/model/verify_result.dart
 lib/model/weekly_leaderboard.dart
 pubspec.yaml
@@ -1875,6 +1879,7 @@ test/plan_item_status_test.dart
 test/plan_item_test.dart
 test/plan_test.dart
 test/platform_api_test.dart
+test/play_verify_result_test.dart
 test/post_author_test.dart
 test/post_chat_body_test.dart
 test/post_comment_test.dart
@@ -2135,6 +2140,7 @@ test/user_exams_main_test.dart
 test/user_exams_test.dart
 test/users_api_test.dart
 test/verify_payment_body_test.dart
+test/verify_play_purchase_body_test.dart
 test/verify_result_test.dart
 test/webhooks_api_test.dart
 test/weekly_leaderboard_test.dart
