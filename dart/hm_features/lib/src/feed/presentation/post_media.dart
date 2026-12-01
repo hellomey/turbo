@@ -289,8 +289,9 @@ class _SeenOnScreenState extends State<SeenOnScreen> {
     if (box is! RenderBox ||
         !box.attached ||
         !box.hasSize ||
-        box.size.height == 0)
+        box.size.height == 0) {
       return false;
+    }
     final rect = box.localToGlobal(Offset.zero) & box.size;
     Rect? view;
     final scrollable = Scrollable.maybeOf(context);

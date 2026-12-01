@@ -308,8 +308,9 @@ class PostViewReporter {
     } on Object {
       _sent.removeAll(batch);
     }
-    if (_queue.isNotEmpty)
+    if (_queue.isNotEmpty) {
       _timer ??= Timer(flushAfter, () => unawaited(flush()));
+    }
   }
 
   void dispose() {

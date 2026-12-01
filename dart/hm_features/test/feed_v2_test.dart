@@ -1,6 +1,5 @@
 // Release 2.1 feed and shell: reactions, impressions, photos, search, badges and the hide-on-scroll chrome.
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -27,7 +26,7 @@ Map<String, dynamic> _post({
     'kind': 'text',
     'body': body,
     'imageUrl': null,
-    'images': const [],
+    'images': const <Object>[],
     'trackCode': 'tnpsc-group-4',
     'author': {
       'id': mine ? 'me' : 'u2',
@@ -72,7 +71,7 @@ class _FakeApi implements HmApi {
   Future<Map<String, dynamic>> reactToPost(String id, String? type) async {
     calls.add('react:$id:$type');
     if (reactError != null) throw reactError!;
-    final counts = <String, int>{if (type != null) type: 1};
+    final counts = <String, int>{?type: 1};
     return _post(id: id, myReaction: type, reactions: counts);
   }
 
