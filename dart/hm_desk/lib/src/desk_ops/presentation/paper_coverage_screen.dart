@@ -323,7 +323,9 @@ class _UnplacedState extends ConsumerState<UnplacedPapersCard> {
           onAction: () => ref.invalidate(unplacedPapersProvider),
         ),
         data: (_) => rows.isEmpty
-            ? const Text('Nothing to place. Every paper found is on an exam.')
+            ? Text(
+                '${_note == null ? '' : '$_note '}Nothing to place. Every paper found is on an exam.',
+              )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
