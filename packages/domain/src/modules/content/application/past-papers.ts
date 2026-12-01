@@ -14,9 +14,8 @@ export type PaperKind = (typeof PAPER_KINDS)[number];
  * off are left out). The live list is the PaperSource table (see paper-hosts.ts); this one is used only when the table is empty.
  */
 export const OFFICIAL_PAPER_HOSTS: readonly string[] = [
-  "boslive.icai.org", "www.boslive.icai.org", "resource.cdn.icai.org", "www.resource.cdn.icai.org", "cdnbbsr.s3waas.gov.in",
-  "www.cdnbbsr.s3waas.gov.in", "icsis3-console.icsi.edu:9002", "www.icsis3-console.icsi.edu:9002",
-  "afcat.cdac.in", "aiimsexams.ac.in", "apply.tnpscexams.in", "bank.sbi", "bpsc.bih.nic.in", "cbse.gov.in",
+  "afcat.cdac.in", "cdnbbsr.s3waas.gov.in", "www.cdnbbsr.s3waas.gov.in", "boslive.icai.org", "www.boslive.icai.org",
+  "resource.cdn.icai.org", "www.resource.cdn.icai.org", "icsis3-console.icsi.edu:9002", "icsis3-console.icsi.edu", "www.icsis3-console.icsi.edu:9002", "aiimsexams.ac.in", "apply.tnpscexams.in", "bank.sbi", "bpsc.bih.nic.in", "cbse.gov.in",
   "cbseacademic.nic.in", "consortiumofnlus.ac.in", "csirnet.nta.ac.in", "ctet.nic.in", "cuet.nta.nic.in",
   "dge.tn.gov.in", "gate2026.iitg.ac.in", "gpsc.gujarat.gov.in", "hpsc.gov.in", "ibps.in", "icai.org", "icmai.in",
   "icsi.edu", "iimcat.ac.in", "indianrailways.gov.in", "jeeadv.ac.in", "jeemain.nta.nic.in", "jpsc.gov.in",
