@@ -123,7 +123,7 @@ describe("push tokens + alert settings (S16)", () => {
     const { token } = await signIn("push-b@example.com");
     const get = await call("GET", "/v1/me/alert-settings", { token });
     expect(get.statusCode).toBe(200);
-    expect(get.json()).toEqual({ studyReminders: true, examAlerts: true, offers: false, quietHours: { enabled: true, startMinute: 1320, endMinute: 420 }, morningAlertMinute: 450, dailyLimit: 3 });
+    expect(get.json()).toEqual({ studyReminders: true, examAlerts: true, offers: false, socialAlerts: true, quietHours: { enabled: true, startMinute: 1320, endMinute: 420 }, morningAlertMinute: 450, dailyLimit: 3 });
     const next = { ...get.json(), studyReminders: false, dailyLimit: 2, quietHours: { enabled: true, startMinute: 1380, endMinute: 360 } };
     const put = await call("PUT", "/v1/me/alert-settings", { token, body: next });
     expect(put.statusCode).toBe(200);

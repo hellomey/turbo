@@ -20,7 +20,7 @@ def norm(text: str) -> str:
 
 def stem_hash(stem: str, options: dict[str, str]) -> str:
     body = norm(stem) + "|" + "|".join(sorted(norm(v) for v in options.values()))
-    return hashlib.sha1(body.encode("utf8")).hexdigest()
+    return hashlib.sha1(body.encode("utf8")).hexdigest()  # nosemgrep: python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1 -- dedupe key, not a signature
 
 
 def shingles(text: str, k: int = 2) -> set[str]:
