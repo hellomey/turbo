@@ -49,6 +49,7 @@ ON CONFLICT ("id") DO NOTHING;
 INSERT INTO "Setting" ("key", "value") VALUES
   ('billing.autopay_enabled',         '1'),
   ('billing.track_addon_required',    '0'),
+  ('ai.lesson_drafts_enabled',        '0'),
   ('institutions.max_checkout_paise', '50000000'),
   ('billing.pre_debit_notice',        '"Before each auto-renew charge, your bank or UPI app sends you a pre-debit notice at least 24 hours ahead with the amount and date. Stop auto-renew here any time; the time you have paid for stays."')
 ON CONFLICT ("key") DO NOTHING;
