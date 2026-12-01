@@ -111,6 +111,7 @@
                   "TOPIC_NOT_FOUND",
                   "QUESTION_NOT_FOUND",
                   "CHECK_NOT_AVAILABLE",
+                  "TOPIC_LOCKED",
                   "CHECK_EXPIRED",
                   "CHECK_ALREADY_SUBMITTED",
                   "GOLD_DAILY_LIMIT",
@@ -2441,6 +2442,102 @@
           "updatedAt"
         ]
       },
+      "LearningPath": {
+        "type": "object",
+        "properties": {
+          "examCode": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearningPathItem"
+            }
+          },
+          "continueTopicId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "serverNow": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "examCode",
+          "items",
+          "continueTopicId",
+          "serverNow"
+        ]
+      },
+      "LearningPathItem": {
+        "type": "object",
+        "properties": {
+          "topicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "subjectCode": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "current",
+              "locked"
+            ]
+          },
+          "nextCheck": {
+            "type": "string",
+            "enum": [
+              "lesson",
+              "lit",
+              "recall",
+              "relight",
+              "gold",
+              "none"
+            ]
+          },
+          "blockedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "topicId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "topicId",
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "topicId",
+          "name",
+          "subjectCode",
+          "subjectName",
+          "status",
+          "nextCheck",
+          "blockedBy"
+        ]
+      },
       "RelightQueue": {
         "type": "object",
         "properties": {
@@ -2728,6 +2825,9 @@
               "year",
               "questionNumber"
             ]
+          },
+          "unverified": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3887,6 +3987,77 @@
           "pro"
         ]
       },
+      "MockBrief": {
+        "type": "object",
+        "properties": {
+          "mock": {
+            "$ref": "#/components/schemas/MockSummary"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/MockMode"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "questionCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minutes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0
+                },
+                "attemptLimit": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "questionCount",
+                "minutes",
+                "attemptLimit"
+              ]
+            }
+          },
+          "liveWindowOpen": {
+            "type": "boolean"
+          },
+          "serverNow": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "mock",
+          "mode",
+          "sections",
+          "liveWindowOpen",
+          "serverNow"
+        ]
+      },
+      "MockMode": {
+        "type": "string",
+        "enum": [
+          "omr",
+          "cbt"
+        ]
+      },
       "MockAttemptState": {
         "type": "object",
         "properties": {
@@ -3956,13 +4127,6 @@
           "ranked"
         ]
       },
-      "MockMode": {
-        "type": "string",
-        "enum": [
-          "omr",
-          "cbt"
-        ]
-      },
       "MockSectionView": {
         "type": "object",
         "properties": {
@@ -4023,10 +4187,7 @@
           "mode": {
             "$ref": "#/components/schemas/MockMode"
           }
-        },
-        "required": [
-          "mode"
-        ]
+        }
       },
       "MockAnswersSaved": {
         "type": "object",
@@ -21228,6 +21389,94 @@
         }
       }
     },
+    "/v1/me/learning-path": {
+      "get": {
+        "tags": [
+          "mastery"
+        ],
+        "operationId": "getMyLearningPath",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "The exam's topics in learning order with lock state and a continue-where-you-left-off target.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/ExamCode"
+            },
+            "required": true,
+            "name": "examCode",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningPath"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such exam",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/relight-queue": {
       "get": {
         "tags": [
@@ -22769,6 +23018,95 @@
           },
           "403": {
             "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mocks/{mockId}/brief": {
+      "get": {
+        "tags": [
+          "exam-hall"
+        ],
+        "operationId": "getMockBrief",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rules, sections and timing before Start. No questions and no attempt row: light and cacheable for a few minutes.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "mockId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Brief",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockBrief"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such mock",
             "content": {
               "application/json": {
                 "schema": {

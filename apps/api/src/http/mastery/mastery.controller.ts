@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Req } from "@nestjs/common";
-import { LessonCompleteBody, StartCheckBody, SubmitCheckBody, SyncBatchBody, TopicStateQuery, z } from "@heymey/contracts";
+import { LearningPathQuery, LessonCompleteBody, StartCheckBody, SubmitCheckBody, SyncBatchBody, TopicStateQuery, z } from "@heymey/contracts";
 import type { MasteryApi, SyncActionResultDto } from "@heymey/domain/modules/mastery";
 import { type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
@@ -31,6 +31,11 @@ export class MasteryController {
   @Get("v1/me/topic-states")
   topicStates(@Req() req: HmRequest, @Query() query: unknown) {
     return this.mastery.topicStates(requireAuth(req).userId, parse(TopicStateQuery, query));
+  }
+
+  @Get("v1/me/learning-path")
+  learningPath(@Req() req: HmRequest, @Query() query: unknown) {
+    return this.mastery.learningPath(requireAuth(req).userId, parse(LearningPathQuery, query).examCode);
   }
 
   @Get("v1/me/relight-queue")

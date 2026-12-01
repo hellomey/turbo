@@ -23,7 +23,7 @@ abstract interface class ExamHallRepository {
 
   Future<MockSession> start(
     String mockId,
-    AnswerMode mode, {
+    AnswerMode? mode, {
     required String idempotencyKey,
   });
 
@@ -98,12 +98,12 @@ class ApiExamHallRepository implements ExamHallRepository {
   @override
   Future<MockSession> start(
     String mockId,
-    AnswerMode mode, {
+    AnswerMode? mode, {
     required String idempotencyKey,
   }) async {
     final json = await _api.startMockAttempt(
       mockId,
-      mode: mode.name,
+      mode: mode?.name,
       idempotencyKey: idempotencyKey,
     );
     return sessionFromApi(_parse(() => api.MockAttemptState.fromJson(json)));

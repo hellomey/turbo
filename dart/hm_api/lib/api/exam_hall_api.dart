@@ -69,6 +69,59 @@ class ExamHallApi {
     return null;
   }
 
+  /// Rules, sections and timing before Start. No questions and no attempt row: light and cacheable for a few minutes.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] mockId (required):
+  Future<Response> getMockBriefWithHttpInfo(String mockId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/mocks/{mockId}/brief'
+      .replaceAll('{mockId}', mockId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Rules, sections and timing before Start. No questions and no attempt row: light and cacheable for a few minutes.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] mockId (required):
+  Future<MockBrief?> getMockBrief(String mockId,) async {
+    final response = await getMockBriefWithHttpInfo(mockId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MockBrief',) as MockBrief;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'GET /v1/mock-attempts/{attemptId}/report' operation and returns the [Response].
   /// Parameters:
   ///

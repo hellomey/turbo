@@ -52,7 +52,23 @@ export const MockList = z
 
 export const MockListQuery = z.object({ examCode: ExamCode });
 
-export const StartMockBody = z.object({ mode: MockMode }).openapi("StartMockBody");
+/** `mode` is optional: the paper decides, so the app starts in one request. A mode that does not match the paper is refused. */
+export const StartMockBody = z.object({ mode: MockMode.optional() }).openapi("StartMockBody");
+
+/**
+ * Before Start: rules and timing only. No questions, and no attempt is created, so opening a mock and leaving costs one
+ * light read that the app can keep for a few minutes.
+ */
+export const MockBrief = z
+  .object({
+    mock: MockSummary,
+    mode: MockMode,
+    sections: z.array(z.object({ code: z.string(), name: z.string(), questionCount: z.number().int().nonnegative(), minutes: z.number().int().positive().nullable(), attemptLimit: z.number().int().positive().nullable() })),
+    /** Only attempts started inside the live window can be ranked (State Mock Sunday). */
+    liveWindowOpen: z.boolean(),
+    serverNow: z.iso.datetime(),
+  })
+  .openapi("MockBrief");
 
 export const MockSectionView = z
   .object({

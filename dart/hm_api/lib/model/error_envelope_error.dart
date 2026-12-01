@@ -174,6 +174,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const TOPIC_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'TOPIC_NOT_FOUND');
   static const QUESTION_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'QUESTION_NOT_FOUND');
   static const CHECK_NOT_AVAILABLE = ErrorEnvelopeErrorCodeEnum._(r'CHECK_NOT_AVAILABLE');
+  static const TOPIC_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'TOPIC_LOCKED');
   static const CHECK_EXPIRED = ErrorEnvelopeErrorCodeEnum._(r'CHECK_EXPIRED');
   static const CHECK_ALREADY_SUBMITTED = ErrorEnvelopeErrorCodeEnum._(r'CHECK_ALREADY_SUBMITTED');
   static const GOLD_DAILY_LIMIT = ErrorEnvelopeErrorCodeEnum._(r'GOLD_DAILY_LIMIT');
@@ -352,6 +353,7 @@ class ErrorEnvelopeErrorCodeEnum {
     TOPIC_NOT_FOUND,
     QUESTION_NOT_FOUND,
     CHECK_NOT_AVAILABLE,
+    TOPIC_LOCKED,
     CHECK_EXPIRED,
     CHECK_ALREADY_SUBMITTED,
     GOLD_DAILY_LIMIT,
@@ -565,6 +567,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'TOPIC_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.TOPIC_NOT_FOUND;
         case r'QUESTION_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.QUESTION_NOT_FOUND;
         case r'CHECK_NOT_AVAILABLE': return ErrorEnvelopeErrorCodeEnum.CHECK_NOT_AVAILABLE;
+        case r'TOPIC_LOCKED': return ErrorEnvelopeErrorCodeEnum.TOPIC_LOCKED;
         case r'CHECK_EXPIRED': return ErrorEnvelopeErrorCodeEnum.CHECK_EXPIRED;
         case r'CHECK_ALREADY_SUBMITTED': return ErrorEnvelopeErrorCodeEnum.CHECK_ALREADY_SUBMITTED;
         case r'GOLD_DAILY_LIMIT': return ErrorEnvelopeErrorCodeEnum.GOLD_DAILY_LIMIT;

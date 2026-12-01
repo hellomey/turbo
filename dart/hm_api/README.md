@@ -297,6 +297,7 @@ Class | Method | HTTP request | Description
 *EconomyApi* | [**openChest**](doc//EconomyApi.md#openchest) | **POST** /v1/me/chest/open | Open today's chest once per IST day after a check-in or a study task. The server draws the Points from the published odds. CHEST_LOCKED before that.
 *EconomyApi* | [**putLeaderboardOptIn**](doc//EconomyApi.md#putleaderboardoptin) | **PUT** /v1/me/leaderboard-opt-in | Join or leave the weekly leaderboard (off by default). Guests get GUEST_NOT_ALLOWED when joining.
 *ExamHallApi* | [**getMockAttempt**](doc//ExamHallApi.md#getmockattempt) | **GET** /v1/mock-attempts/{attemptId} | Resume exactly where I left off, with server remaining time (§19.8 Q76).
+*ExamHallApi* | [**getMockBrief**](doc//ExamHallApi.md#getmockbrief) | **GET** /v1/mocks/{mockId}/brief | Rules, sections and timing before Start. No questions and no attempt row: light and cacheable for a few minutes.
 *ExamHallApi* | [**getMockReport**](doc//ExamHallApi.md#getmockreport) | **GET** /v1/mock-attempts/{attemptId}/report | 
 *ExamHallApi* | [**getMyStatewideRank**](doc//ExamHallApi.md#getmystatewiderank) | **GET** /v1/mocks/{mockId}/statewide-rank | My statewide rank. Only live, online, on-time attempts are ranked (§18, §39).
 *ExamHallApi* | [**getStateMockSunday**](doc//ExamHallApi.md#getstatemocksunday) | **GET** /v1/state-mock-sunday | The next State Mock Sunday for an exam (1st and 3rd Sunday, IST).
@@ -417,6 +418,7 @@ Class | Method | HTTP request | Description
 *InternalApi* | [**knownPapers**](doc//InternalApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
 *InternalApi* | [**runJob**](doc//InternalApi.md#runjob) | **POST** /v1/internal/jobs/{name} | Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
 *MasteryApi* | [**completeLesson**](doc//MasteryApi.md#completelesson) | **POST** /v1/topics/{topicId}/lesson-complete | I finished the lesson or the mapped textbook pages. Opens the 3-question Lit check.
+*MasteryApi* | [**getMyLearningPath**](doc//MasteryApi.md#getmylearningpath) | **GET** /v1/me/learning-path | The exam's topics in learning order with lock state and a continue-where-you-left-off target.
 *MasteryApi* | [**getMyMastery**](doc//MasteryApi.md#getmymastery) | **GET** /v1/me/mastery | Rank (from lamps only), XP and ring counts across my exams.
 *MasteryApi* | [**getRelightQueue**](doc//MasteryApi.md#getrelightqueue) | **GET** /v1/me/relight-queue | Dimming lamps I can open, oldest first, with minutes (\"Relight 4 · 8 min\").
 *MasteryApi* | [**listMyTopicStates**](doc//MasteryApi.md#listmytopicstates) | **GET** /v1/me/topic-states | Authoritative lamp states for one exam's map; `since` for incremental Drift sync.
@@ -866,6 +868,9 @@ Class | Method | HTTP request | Description
  - [LeaderboardEntry](doc//LeaderboardEntry.md)
  - [LeaderboardOptIn](doc//LeaderboardOptIn.md)
  - [LeaderboardOptInBody](doc//LeaderboardOptInBody.md)
+ - [LearningPath](doc//LearningPath.md)
+ - [LearningPathItem](doc//LearningPathItem.md)
+ - [LearningPathItemBlockedBy](doc//LearningPathItemBlockedBy.md)
  - [LeaveInstituteResult](doc//LeaveInstituteResult.md)
  - [Lesson](doc//Lesson.md)
  - [LessonCompleteBody](doc//LessonCompleteBody.md)
@@ -889,6 +894,8 @@ Class | Method | HTTP request | Description
  - [MockAttemptListItem](doc//MockAttemptListItem.md)
  - [MockAttemptPage](doc//MockAttemptPage.md)
  - [MockAttemptState](doc//MockAttemptState.md)
+ - [MockBrief](doc//MockBrief.md)
+ - [MockBriefSectionsInner](doc//MockBriefSectionsInner.md)
  - [MockKind](doc//MockKind.md)
  - [MockList](doc//MockList.md)
  - [MockMode](doc//MockMode.md)

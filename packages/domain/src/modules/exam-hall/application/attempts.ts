@@ -1,6 +1,6 @@
 import { DomainError } from "../../../shared/errors.js";
 import { checkWindow, classifySave, deadlineFor, durationForMock, istWeekStart, modeForPaper, remainingSeconds, usesAllowance } from "../domain/rules.js";
-import type { AttemptMode, AttemptRecord, MockRecord, SavedAnswer } from "../domain/types.js";
+import type { AttemptMode, AttemptRecord, MockRecord, PaperView, SavedAnswer } from "../domain/types.js";
 import type { ExamHallDeps, MockAnswersSavedDto, MockAttemptStateDto } from "./ports.js";
 import { freeWeeklyLimit } from "./mocks.js";
 import { mockOf, ownedAttempt, paperOf, questionIdsOf, settle, toSummary } from "./shared.js";
@@ -9,18 +9,18 @@ import { mockOf, ownedAttempt, paperOf, questionIdsOf, settle, toSummary } from 
  * POST /v1/mocks/{mockId}/attempts (§9.9, §19.8 Q76; invariants 1-4, 10, 11). The SERVER sets start and deadline.
  * In-progress attempt -> returned as is (resume). Mode comes from the paper (R4); the body's mode must match it.
  */
-export async function startAttempt(deps: ExamHallDeps, userId: string, mockId: string, requested: AttemptMode): Promise<MockAttemptStateDto> {
+export async function startAttempt(deps: ExamHallDeps, userId: string, mockId: string, requested?: AttemptMode): Promise<MockAttemptStateDto> {
   const mock = await deps.repo.findMock(mockId);
   if (!mock || mock.status !== "published") throw new DomainError("MOCK_NOT_FOUND", { mockId });
   const paper = await paperOf(deps, mock);
   if (paper.scheme.status !== "published") throw new DomainError("MOCK_NOT_FOUND", { mockId });
   const mode = modeForPaper(paper);
-  if (requested !== mode) throw new DomainError("VALIDATION_FAILED", { issues: [{ path: "mode", message: `This paper is ${mode}.` }] });
+  if (requested !== undefined && requested !== mode) throw new DomainError("VALIDATION_FAILED", { issues: [{ path: "mode", message: `This paper is ${mode}.` }] });
 
   const open = await deps.repo.findInProgress(userId, mockId);
   if (open) {
     const settled = await settle(deps, open);
-    if (settled.status === "in_progress") return view(deps, settled, mock);
+    if (settled.status === "in_progress") return view(deps, settled, mock, paper);
   }
 
   const now = deps.clock.now();
@@ -38,7 +38,7 @@ export async function startAttempt(deps: ExamHallDeps, userId: string, mockId: s
     rankedIfFirst: live,
     allowance: pro ? null : { weekStart, limit: await freeWeeklyLimit(deps) },
   });
-  return view(deps, attempt, mock);
+  return view(deps, attempt, mock, paper);
 }
 
 /** GET /v1/mock-attempts/{id}: resume exactly, with server time left (owner only). */
@@ -47,8 +47,8 @@ export async function getAttempt(deps: ExamHallDeps, userId: string, attemptId: 
   return view(deps, attempt, await mockOf(deps, attempt));
 }
 
-async function view(deps: ExamHallDeps, attempt: AttemptRecord, mock: MockRecord): Promise<MockAttemptStateDto> {
-  const paper = await paperOf(deps, mock);
+async function view(deps: ExamHallDeps, attempt: AttemptRecord, mock: MockRecord, known?: PaperView): Promise<MockAttemptStateDto> {
+  const paper = known ?? (await paperOf(deps, mock));
   const [answers, items] = await Promise.all([deps.repo.answers(attempt.id), deps.questions.withKeys(questionIdsOf(mock))]);
   const byId = new Map(items.map((i) => [i.question.id, i.question]));
   const sectionNames = new Map(paper.scheme.sections.map((s) => [s.code, s]));

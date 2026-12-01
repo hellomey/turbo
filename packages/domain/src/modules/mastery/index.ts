@@ -16,6 +16,7 @@ import {
   type RelightQueueDto,
   type TopicStatePageDto,
 } from "./application/read.js";
+import { assertTopicOpen, learningPath, openTopicIds, type LearningPathDto } from "./application/path.js";
 import { completeLesson, startCheck, submitCheck, type AnswerInputDto, type CheckResultDto, type TopicCheckDto } from "./application/study.js";
 import { syncMasteryAction, topicStatesFor, type MasterySyncAction, type SyncActionResultDto } from "./application/sync.js";
 import type { TopicStateDto } from "./domain/dto.js";
@@ -46,6 +47,8 @@ export { checkSpec, deadlineFor, isExpired, isLate, isTooOld, scoreCheck, goldLi
 export type { CheckRecord, Commit, CommitResult, LearnerPorts, MasteryRepository, TopicCatalog } from "./application/ports.js";
 export type { DimmingRunResult } from "./application/dimming.js";
 export type { MasterySyncAction, SyncActionResultDto } from "./application/sync.js";
+export { learningPathOf, type PathTopic, type PathItem } from "./domain/path.js";
+export type { LearningPathDto } from "./application/path.js";
 export type { TopicStateDto } from "./domain/dto.js";
 export type { MasterySummaryDto, RelightQueueDto, TopicStatePageDto } from "./application/read.js";
 export type { CheckResultDto, TopicCheckDto, AnswerInputDto } from "./application/study.js";
@@ -54,6 +57,12 @@ export interface MasteryApi {
   summary(userId: string): Promise<MasterySummaryDto>;
   topicStates(userId: string, q: { examCode: string; since?: string | undefined; cursor?: string | undefined; limit: number }): Promise<TopicStatePageDto>;
   relightQueue(userId: string): Promise<RelightQueueDto>;
+  /** The exam topics in learning order with lock state (linear progression, R22). */
+  learningPath(userId: string, examCode: string): Promise<LearningPathDto>;
+  /** Throws 409 TOPIC_LOCKED unless every earlier topic of the subject is Lit. */
+  assertTopicOpen(userId: string, topicId: string): Promise<void>;
+  /** Of these topics, the ones the learner may open now (batch form of assertTopicOpen). */
+  openTopicIds(userId: string, topicIds: readonly string[]): Promise<Set<string>>;
   completeLesson(userId: string, topicId: string): Promise<TopicStateDto>;
   startCheck(userId: string, topicId: string, kind: CheckKind): Promise<TopicCheckDto>;
   submitCheck(userId: string, checkId: string, answers: readonly AnswerInputDto[]): Promise<CheckResultDto>;
@@ -89,6 +98,9 @@ export function createMasteryModule(
     summary: (userId) => getSummary(d, userId),
     topicStates: (userId, q) => listStates(d, userId, q),
     relightQueue: (userId) => relightQueue(d, userId),
+    learningPath: (userId, examCode) => learningPath(d, userId, examCode),
+    assertTopicOpen: (userId, topicId) => assertTopicOpen(d, userId, topicId),
+    openTopicIds: (userId, topicIds) => openTopicIds(d, userId, topicIds),
     completeLesson: (userId, topicId) => completeLesson(d, userId, topicId),
     startCheck: (userId, topicId, kind) => startCheck(d, userId, topicId, kind),
     submitCheck: (userId, checkId, answers) => submitCheck(d, userId, checkId, answers),

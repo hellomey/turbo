@@ -16,6 +16,7 @@ class QuestionSource {
     required this.citation,
     required this.url,
     required this.pyq,
+    this.unverified,
   });
 
   String citation;
@@ -24,21 +25,31 @@ class QuestionSource {
 
   QuestionSourcePyq? pyq;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? unverified;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is QuestionSource &&
     other.citation == citation &&
     other.url == url &&
-    other.pyq == pyq;
+    other.pyq == pyq &&
+    other.unverified == unverified;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (citation.hashCode) +
     (url == null ? 0 : url!.hashCode) +
-    (pyq.hashCode);
+    (pyq.hashCode) +
+    (unverified == null ? 0 : unverified!.hashCode);
 
   @override
-  String toString() => 'QuestionSource[citation=$citation, url=$url, pyq=$pyq]';
+  String toString() => 'QuestionSource[citation=$citation, url=$url, pyq=$pyq, unverified=$unverified]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -49,6 +60,11 @@ class QuestionSource {
       json[r'url'] = null;
     }
       json[r'pyq'] = this.pyq;
+    if (this.unverified != null) {
+      json[r'unverified'] = this.unverified;
+    } else {
+      json[r'unverified'] = null;
+    }
     return json;
   }
 
@@ -75,6 +91,7 @@ class QuestionSource {
         citation: mapValueOfType<String>(json, r'citation')!,
         url: mapValueOfType<String>(json, r'url'),
         pyq: QuestionSourcePyq.fromJson(json[r'pyq']),
+        unverified: mapValueOfType<bool>(json, r'unverified'),
       );
     }
     return null;

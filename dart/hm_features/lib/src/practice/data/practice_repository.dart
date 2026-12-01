@@ -40,10 +40,16 @@ abstract interface class PracticeRepository {
     required String idempotencyKey,
   });
 
+  /// "I've finished the lesson": the server opens the Lit check (and refuses a locked topic with TOPIC_LOCKED).
+  Future<void> completeLesson(String topicId, {required String idempotencyKey});
+
   Future<RelightQueueView> relightQueue();
 
   /// `nextCheck` per topic id from `GET /v1/me/topic-states`.
   Future<Map<String, NextCheck>> nextChecks(String examCode);
+
+  /// Topic order with lock reasons from `GET /v1/me/learning-path`.
+  Future<LearningPathView> learningPath(String examCode);
 
   Future<void> report(QuestionView question, String reason);
 }
@@ -131,12 +137,28 @@ class ApiPracticeRepository implements PracticeRepository {
   );
 
   @override
+  Future<void> completeLesson(
+    String topicId, {
+    required String idempotencyKey,
+  }) async {
+    await _api.completeLesson(
+      topicId,
+      via: 'lesson',
+      idempotencyKey: idempotencyKey,
+    );
+  }
+
+  @override
   Future<RelightQueueView> relightQueue() async =>
       relightQueueFromJson(await _api.getRelightQueue());
 
   @override
   Future<Map<String, NextCheck>> nextChecks(String examCode) async =>
       nextChecksFromJson(await _api.listMyTopicStates(examCode));
+
+  @override
+  Future<LearningPathView> learningPath(String examCode) async =>
+      learningPathFromJson(await _api.getMyLearningPath(examCode));
 
   @override
   Future<void> report(QuestionView question, String reason) =>
@@ -167,6 +189,7 @@ SourceView sourceFromJson(Object? json) {
     pyqExamCode: pyq?['examCode'] as String?,
     pyqYear: pyq?['year'] as int?,
     pyqNumber: pyq?['questionNumber'] as int?,
+    unverified: s['unverified'] == true,
   );
 }
 
@@ -351,6 +374,19 @@ PyqPageView pyqPageFromJson(Map<String, dynamic> json) => PyqPageView(
       ),
   ],
 );
+
+LearningPathView learningPathFromJson(Map<String, dynamic> json) =>
+    LearningPathView(
+      blockedBy: {
+        for (final t in asJsonList(json['items']))
+          if (t['blockedBy'] is Map)
+            '${t['topicId']}': (
+              id: '${(t['blockedBy'] as Map)['topicId']}',
+              name: '${(t['blockedBy'] as Map)['name']}',
+            ),
+      },
+      continueTopicId: json['continueTopicId'] as String?,
+    );
 
 Map<String, NextCheck> nextChecksFromJson(Map<String, dynamic> json) => {
   for (final t in asJsonList(json['items']))

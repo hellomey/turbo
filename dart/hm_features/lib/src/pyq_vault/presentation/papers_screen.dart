@@ -20,6 +20,16 @@ final papersProvider = FutureProvider.autoDispose
       (ref, exam) => ref.watch(hmApiProvider).listPapers(examCode: exam),
     );
 
+/// Questions read from the official papers of one exam that staff approved (honest empty list when none are).
+final paperQuestionsProvider = FutureProvider.autoDispose
+    .family<List<Map<String, dynamic>>, String>((ref, exam) async {
+      final page = await ref.watch(hmApiProvider).listPaperQuestions(exam);
+      return [
+        for (final q in (page['items'] as List? ?? const []))
+          if (q is Map) q.cast<String, dynamic>(),
+      ];
+    });
+
 class PapersScreen extends ConsumerStatefulWidget {
   const PapersScreen({super.key, this.initialExam, this.onOpenMocks});
   final String? initialExam;
@@ -152,7 +162,7 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
                   return const HmEmptyView(
                     title: 'No papers here yet',
                     message:
-                        'Papers appear after our team checks each one against tnpsc.gov.in.',
+                        'Papers appear after our team checks each one against the official exam website.',
                   );
                 }
                 final byYear = <String, List<Map<String, dynamic>>>{};
@@ -230,7 +240,7 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
                         ),
                     ],
                     Text(
-                      'Source: tnpsc.gov.in. Always confirm answers with the official final key.',
+                      'Papers come from the official exam website. Always confirm answers with the official final key.',
                       textAlign: TextAlign.center,
                       style: text.bodySmall?.copyWith(color: p.textMuted),
                     ),
@@ -238,8 +248,90 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
                 );
               },
             ),
+            if (_exam != null) PaperQuestionsSection(exam: _exam!),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Questions from these papers": approved questions with their official key. Nothing shows as checked unless staff approved it.
+class PaperQuestionsSection extends ConsumerWidget {
+  const PaperQuestionsSection({super.key, required this.exam});
+
+  final String exam;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final p = context.hm;
+    final qs = ref.watch(paperQuestionsProvider(exam));
+    return Padding(
+      key: const Key('paper-questions'),
+      padding: const EdgeInsets.only(top: HmSpace.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const HmSectionTitle('Questions from these papers'),
+          qs.when(
+            loading: () =>
+                const HmSkeletonList(count: 2, label: 'Loading questions'),
+            error: (e, _) => HmErrorView(
+              message: messageOf(e),
+              onRetry: () => ref.invalidate(paperQuestionsProvider(exam)),
+            ),
+            data: (items) {
+              if (items.isEmpty) {
+                return const HmEmptyView(
+                  title: 'No checked questions yet',
+                  message:
+                      'Questions from official papers show here only after our team has checked each one. Until then, open the paper itself above.',
+                );
+              }
+              return Column(
+                children: [
+                  for (final q in items)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: HmSpace.sm),
+                      child: HmCard(
+                        key: Key('paper-question-${q['id']}'),
+                        child: ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          title: Text(
+                            '${q['year'] ?? ''} Q${q['questionNo']}: ${q['stem']}',
+                            style: text.titleSmall,
+                          ),
+                          children: [
+                            for (final o in (q['options'] as List? ?? const []))
+                              if (o is Map)
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: Text('${o['id']}. ${o['text']}'),
+                                  ),
+                                ),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                q['correctOptionId'] == null
+                                    ? 'No official answer key was found for this question.'
+                                    : 'Answer: ${q['correctOptionId']} (from the official key)',
+                                style: text.bodySmall?.copyWith(
+                                  color: p.textMuted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
       ),
     );
   }

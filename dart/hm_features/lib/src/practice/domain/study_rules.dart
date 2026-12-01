@@ -110,6 +110,17 @@ class NotSaved<T> extends SaveOutcome<T> {
   final String message;
 }
 
+/// The linear path (R22): which topics wait for an earlier one, and where "Continue where you left off" goes.
+class LearningPathView {
+  const LearningPathView({this.blockedBy = const {}, this.continueTopicId});
+
+  static const empty = LearningPathView();
+
+  /// Locked topic id → the earlier topic to finish first (id, name).
+  final Map<String, ({String id, String name})> blockedBy;
+  final String? continueTopicId;
+}
+
 /// Which check a lamp offers now (contract `TopicState.nextCheck`, §5.1).
 enum NextCheck { lesson, lit, recall, relight, gold, none }
 

@@ -237,7 +237,10 @@ class StudyMapTab extends ConsumerWidget {
           );
         }
         final map = ref.watch(studyMapProvider(code));
-        if (onStartCheck != null) ref.watch(nextChecksProvider(code));
+        if (onStartCheck != null) {
+          ref.watch(nextChecksProvider(code));
+          ref.watch(learningPathProvider(code));
+        }
         return map.when(
           loading: () => const HmSkeletonList(label: 'Loading your Study Map'),
           error: (e, _) => HmErrorView(
@@ -260,9 +263,26 @@ class StudyMapTab extends ConsumerWidget {
                   onOpenTopic: onStartCheck == null
                       ? onOpenTopic
                       : (t) => _openTopic(context, ref, code, t),
-                  header: actions == null
+                  header: actions == null && onStartCheck == null
                       ? null
-                      : StudyActionsRow(actions: actions!, examCode: code),
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (actions != null)
+                              StudyActionsRow(
+                                actions: actions!,
+                                examCode: code,
+                              ),
+                            if (onStartCheck != null)
+                              _ContinueCard(
+                                map: m,
+                                path: ref
+                                    .watch(learningPathProvider(code))
+                                    .value,
+                                onTap: (t) => _openTopic(context, ref, code, t),
+                              ),
+                          ],
+                        ),
                 ),
         );
       },
@@ -277,6 +297,28 @@ extension on StudyMapTab {
     String code,
     TopicView t,
   ) {
+    final lock = ref.read(learningPathProvider(code)).value?.blockedBy[t.id];
+    if (lock != null) {
+      final blocker = _topicById(
+        ref.read(studyMapProvider(code)).value,
+        lock.id,
+      );
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (c) => _LockedSheet(
+          topic: t,
+          blockerName: lock.name,
+          onGoToBlocker: blocker == null
+              ? null
+              : () {
+                  Navigator.of(c).pop();
+                  _openTopic(context, ref, code, blocker);
+                },
+        ),
+      );
+      return;
+    }
     final next =
         ref.read(nextChecksProvider(code)).value?[t.id] ?? NextCheck.none;
     final actions = topicActions(
@@ -300,6 +342,109 @@ extension on StudyMapTab {
           final kind = a.kind;
           kind == null ? onOpenTopic(t) : onStartCheck!(t, kind);
         },
+      ),
+    );
+  }
+}
+
+TopicView? _topicById(StudyMapView? map, String id) {
+  for (final s in map?.subjects ?? const <SubjectView>[]) {
+    for (final t in s.topics) {
+      if (t.id == id) return t;
+    }
+  }
+  return null;
+}
+
+/// Why a topic is closed: the topic before it must be lit first (server rule, linear path).
+class _LockedSheet extends StatelessWidget {
+  const _LockedSheet({
+    required this.topic,
+    required this.blockerName,
+    required this.onGoToBlocker,
+  });
+
+  final TopicView topic;
+  final String blockerName;
+  final VoidCallback? onGoToBlocker;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return SafeArea(
+      child: Padding(
+        key: const Key('lamp-locked-sheet'),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(topic.name, style: text.titleLarge),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Light "$blockerName" first. This topic opens right after it, so each lesson builds on the last.',
+              style: text.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            if (onGoToBlocker != null)
+              HmPrimaryButton(
+                key: const Key('lamp-go-blocker'),
+                label: 'Go to $blockerName',
+                onPressed: onGoToBlocker,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Continue where you left off": the one next topic on the linear path.
+class _ContinueCard extends StatelessWidget {
+  const _ContinueCard({
+    required this.map,
+    required this.path,
+    required this.onTap,
+  });
+
+  final StudyMapView map;
+  final LearningPathView? path;
+  final ValueChanged<TopicView> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = path?.continueTopicId;
+    final topic = id == null ? null : _topicById(map, id);
+    if (topic == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: HmSpace.lg),
+      child: HmCard(
+        key: const Key('study-continue'),
+        onTap: () => onTap(topic),
+        semanticLabel: 'Continue where you left off: ${topic.name}',
+        child: ExcludeSemantics(
+          child: Row(
+            children: [
+              const Icon(Icons.play_circle_rounded),
+              const SizedBox(width: HmSpace.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Continue where you left off',
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    Text(topic.name),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

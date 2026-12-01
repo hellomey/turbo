@@ -6,6 +6,7 @@ import { toTopicStateDto, type TopicStateDto } from "../domain/dto.js";
 import { applyCheck, canStart, completeLesson as completeLessonRule, emptyLamp, istDayStartPlusDays, nextCheck, type CheckKind } from "../domain/lamp.js";
 import type { MasteryDeps } from "./ports.js";
 import { recomputeRank } from "./read.js";
+import { assertTopicOpen } from "./path.js";
 import { writeLamp } from "./write-lamp.js";
 
 export type TopicCheckDto = z.infer<typeof TopicCheck>;
@@ -19,6 +20,7 @@ async function requireTopic(deps: MasteryDeps, topicId: string): Promise<void> {
 /** POST /v1/topics/{topicId}/lesson-complete (S01): opens the Lit check. Idempotent by rule (a repeat changes nothing). */
 export async function completeLesson(deps: MasteryDeps, userId: string, topicId: string): Promise<TopicStateDto> {
   await requireTopic(deps, topicId);
+  await assertTopicOpen(deps, userId, topicId);
   const w = await writeLamp(deps, { userId, topicId, source: "online" }, completeLessonRule);
   return toTopicStateDto(w.state, w.now);
 }
@@ -29,6 +31,7 @@ export async function completeLesson(deps: MasteryDeps, userId: string, topicId:
  */
 export async function startCheck(deps: MasteryDeps, userId: string, topicId: string, kind: CheckKind): Promise<TopicCheckDto> {
   await requireTopic(deps, topicId);
+  if (kind === "lit") await assertTopicOpen(deps, userId, topicId);
   const now = deps.clock.now();
   const state = (await deps.repo.getState(userId, topicId)) ?? emptyLamp(userId, topicId, now);
   if (!canStart(kind, state, now)) throw new DomainError("CHECK_NOT_AVAILABLE", { kind, nextCheck: nextCheck(state, now) });

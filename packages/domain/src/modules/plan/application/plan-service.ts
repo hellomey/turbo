@@ -169,8 +169,31 @@ export async function putPlan(d: PlanDeps, userId: string, input: PutPlanInput):
   return toPlanDto(plan, day);
 }
 
+/**
+ * The user's plan, made on demand (R22). A new account never ran plan setup, so there is no row yet: it gets the
+ * default plan from its exam choice. A user who changed exams gets the plan re-pointed to the new exams. null only
+ * when the user has no exam at all.
+ */
+async function currentPlan(d: PlanDeps, userId: string): Promise<PlanRecord | null> {
+  const plan = await d.repo.findByUser(userId);
+  if (!plan) {
+    if (!(await loadTargets(d, userId)).length) return null;
+    await putPlan(d, userId, { weekdayMinutes: PLAN_CONFIG.defaultWeekdayMinutes, weekendMinutes: PLAN_CONFIG.defaultWeekendMinutes });
+    return d.repo.findByUser(userId);
+  }
+  const targets = await loadTargets(d, userId);
+  const same = targets.length === plan.exams.length && targets.every((t) => plan.exams.some((e) => e.examCode === t.examCode && e.priority === t.priority));
+  if (!targets.length || same) return plan;
+  const day = today(d);
+  await d.repo.setExams(plan.id, targets, stretchPhase(nearestDaysLeft(targets, day)));
+  await rebuild(d, { ...plan, exams: targets }, day);
+  return d.repo.findByUser(userId);
+}
+
 export async function getPlan(d: PlanDeps, userId: string): Promise<PlanDto> {
-  return toPlanDto(await requirePlan(d, userId), today(d));
+  const plan = await currentPlan(d, userId);
+  if (!plan) throw new DomainError("PLAN_NOT_FOUND");
+  return toPlanDto(plan, today(d));
 }
 
 /** GET /v1/me/plan/days: at most 62 days; every day in the range is listed (empty days included). */
@@ -225,7 +248,7 @@ export async function getToday(d: PlanDeps, userId: string): Promise<TodayScreen
     pocketSessions: [...PLAN_CONFIG.pocketMinutes],
     serverNow: d.clock.now().toISOString(),
   };
-  let plan = await d.repo.findByUser(userId);
+  let plan = await currentPlan(d, userId);
   if (!plan) return { ...base, todayCard: null, stretch: "normal", welcomeBack: null, hasPlan: false };
 
   const r = await rebalance(d, userId, { force: false });
@@ -239,7 +262,7 @@ export async function getToday(d: PlanDeps, userId: string): Promise<TodayScreen
   }
   plan = await requirePlan(d, userId);
   const items = await d.repo.items(plan.id, day, day);
-  const card = todayCard(items, day);
+  const card = await firstOpenCard(d, userId, items, day);
   const welcome = plan.lastRebalancedAt !== null && istDayKey(plan.lastRebalancedAt) === day && (r.moved > 0 || (await movedRecently(d, plan.id, day)));
   return {
     ...base,
@@ -248,6 +271,18 @@ export async function getToday(d: PlanDeps, userId: string): Promise<TodayScreen
     welcomeBack: welcome ? WELCOME_BACK : null,
     hasPlan: true,
   };
+}
+
+/** The first pending item of today whose topic the learning path has opened; the first pending one if none is open. */
+async function firstOpenCard(d: PlanDeps, userId: string, items: readonly PlanItemRecord[], day: string): Promise<PlanItemRecord | null> {
+  const first = todayCard(items, day);
+  const open = d.ports.openTopicIds;
+  if (!first || !open) return first;
+  const pending = items.filter((i) => i.day === day && i.status === "pending").sort((a, b) => a.order - b.order);
+  const topicIds = pending.flatMap((i) => (i.topicId ? [i.topicId] : []));
+  if (!topicIds.length) return first;
+  const ok = await open(userId, topicIds);
+  return pending.find((i) => !i.topicId || ok.has(i.topicId)) ?? first;
 }
 
 async function movedRecently(d: PlanDeps, planId: string, day: string): Promise<boolean> {
