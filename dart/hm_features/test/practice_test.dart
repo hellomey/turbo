@@ -325,6 +325,7 @@ void main() {
       topicId: null,
       subjectCode: null,
       drillId: null,
+      size: null,
     );
 
     testWidgets('practice: choose, check, feedback with source, next', (

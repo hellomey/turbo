@@ -16,7 +16,11 @@ class ReportBody extends StatelessWidget {
     required this.onDone,
     this.message,
     this.examLabel = '',
+    this.nextStep,
   });
+
+  /// What to study next after the mock (release 2.3). Plain, no animation (Exam Hall rule).
+  final Widget? nextStep;
 
   final ReportView report;
   final VoidCallback onDone;
@@ -140,6 +144,10 @@ class ReportBody extends StatelessWidget {
             label: 'Back to Exam Hall',
             onPressed: onDone,
           ),
+        ],
+        if (nextStep != null) ...[
+          const SizedBox(height: HmSpace.xl),
+          nextStep!,
         ],
       ],
     );

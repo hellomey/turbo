@@ -21,6 +21,10 @@ import 'package:camera/camera.dart' show CameraController;
 
 import 'cam_focus.dart';
 import '../calendar/calendar.dart';
+import '../engage/application/engage_providers.dart';
+import '../engage/domain/engage_rules.dart';
+import '../engage/presentation/next_step_panel.dart';
+import '../engage/presentation/notify_explainer.dart';
 
 /// TNPSC subjects offered first; any subject can be typed.
 const focusSubjects = [
@@ -590,30 +594,37 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
       ref.invalidate(focusStatsProvider('day'));
       ref.invalidate(currentFocusProvider);
       if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: Text(completed ? 'Session done!' : 'Session saved'),
-          content: Text(
-            '${hoursText(_int(r['focusSeconds']))} of ${r['subject']} logged'
-            '${_int(r['breakSeconds']) > 0 ? ', ${hoursText(_int(r['breakSeconds']))} of breaks' : ''}.',
-          ),
-          actions: [
-            if (_int(r['focusSeconds']) >= 60)
-              ShareWithMatesButton(
+      final focus = _int(r['focusSeconds']);
+      final breaks = _int(r['breakSeconds']);
+      final done = ActivityDone(
+        kind: ActivityKind.focus,
+        headline: completed ? 'Session done' : 'Session saved',
+        facts: [
+          (value: hoursText(focus), label: 'of ${r['subject']}'),
+          if (breaks > 0) (value: hoursText(breaks), label: 'of breaks'),
+        ],
+      );
+      // Release 2.3: the same "what next" sheet as every other activity. The timer screen closes first,
+      // then the chosen step opens.
+      final open = ref.read(routeOpenerProvider);
+      if (focus >= 60) await afterWin(context, ref, done);
+      if (!mounted) return;
+      final picked = await CompletionSheet.show(
+        context,
+        done: done,
+        extra: focus >= 60
+            ? ShareWithMatesButton(
                 kind: 'study_log',
                 body:
-                    'Studied ${minutesWords(_int(r['focusSeconds']))} of '
+                    'Studied ${minutesWords(focus)} of '
                     '${r['subject']}',
-              ),
-            FilledButton(
-              onPressed: () => Navigator.pop(c),
-              child: const Text('Nice'),
-            ),
-          ],
-        ),
+              )
+            : null,
       );
+      final ctx = context;
       widget.onDone();
+      // The app's opener uses its router, so it works after this screen has closed.
+      if (picked != null) open(ctx, picked.route);
     } on Object catch (e) {
       messenger.failure(e);
       _finishing = false;

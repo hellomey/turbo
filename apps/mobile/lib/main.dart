@@ -20,6 +20,16 @@ void main() {
         apiConfigProvider.overrideWithValue(
           ApiConfig.fromEnvironment(appVersion: appVersion),
         ),
+        // Features open routes through the app router (release 2.3), so a step picked in a sheet still
+        // opens after the screen under it has closed.
+        routeOpenerProvider.overrideWith(
+          (ref) =>
+              (_, route) => ref.read(routerProvider).push(route),
+        ),
+        goTodayProvider.overrideWith(
+          (ref) =>
+              (_) => ref.read(routerProvider).go('/today'),
+        ),
         liteModeProvider.overrideWith(
           (ref) => ref.watch(sessionProvider) == SessionStatus.signedIn
               ? (ref.watch(meProvider).value?.liteMode ?? false)
