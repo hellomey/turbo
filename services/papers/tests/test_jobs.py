@@ -34,7 +34,8 @@ class Resp:
 
 class World:
     def __init__(self) -> None:
-        self.html: dict[str, str] = {f"{BASE}/": LISTING}
+        # The r23 CTET seeds: the archive page lists the papers, the final-key page is empty here.
+        self.html: dict[str, str] = {f"{BASE}/archive/": LISTING, f"{BASE}/previous-year-final-answer-key/": "<html></html>"}
         same = text_paper(inline=True)  # one byte string: the "_copy" link serves exactly the same file
         self.pdfs: dict[str, bytes] = {
             f"{BASE}/docs/CTET_Paper-I_Jan2024_QP.pdf": same,
@@ -241,7 +242,7 @@ def test_enqueue_is_idempotent_and_a_dead_worker_lock_is_taken_over(store, world
 def test_scanned_pdf_is_read_in_chunks_then_parsed(store, world, monkeypatch):
     url = f"{BASE}/docs/CTET_Paper-II_Jan2025_QP.pdf"
     world.pdfs = {url: scanned_paper(pages=3)}
-    world.html[f"{BASE}/"] = f'<a href="{url}">CTET January 2025 Paper II question paper</a>'
+    world.html[f"{BASE}/archive/"] = f'<a href="{url}">CTET January 2025 Paper II question paper</a>'
     monkeypatch.setenv("PAPERS_OCR_PAGES_PER_JOB", "2")
     monkeypatch.setattr(jobs.ocrmod, "available", lambda: True)
     requested: list[list[int]] = []
@@ -268,7 +269,7 @@ def test_scanned_pdf_is_read_in_chunks_then_parsed(store, world, monkeypatch):
 def test_scanned_pdf_without_tesseract_is_stored_and_flagged_not_lost(store, world, monkeypatch):
     url = f"{BASE}/docs/CTET_Paper-II_Jan2025_QP.pdf"
     world.pdfs = {url: scanned_paper()}
-    world.html[f"{BASE}/"] = f'<a href="{url}">CTET January 2025 Paper II question paper</a>'
+    world.html[f"{BASE}/archive/"] = f'<a href="{url}">CTET January 2025 Paper II question paper</a>'
     monkeypatch.setattr(jobs.ocrmod, "available", lambda: False)
     run_all(make_env(store, world))
     f = store.q('SELECT * FROM "PaperFile"')[0]
@@ -279,7 +280,7 @@ def test_five_option_questions_are_sent_with_all_options(store, world):
     lines = ["1. Which bank is the central bank of India?", "(A) RBI", "(B) SBI", "(C) PNB", "(D) BOB", "(E) None of these"]
     url = f"{BASE}/docs/CTET_Paper-I_Jan2025_QP.pdf"
     world.pdfs = {url: pdf_from_pages([stack(lines)])}
-    world.html[f"{BASE}/"] = f'<a href="{url}">CTET January 2025 question paper</a>'
+    world.html[f"{BASE}/archive/"] = f'<a href="{url}">CTET January 2025 question paper</a>'
     run_all(make_env(store, world))
     f = store.q('SELECT * FROM "PaperFile"')[0]
     assert not any(x.startswith("five_option") for x in f["flags"]) and f["questionCount"] == 1
