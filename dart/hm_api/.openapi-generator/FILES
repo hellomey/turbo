@@ -301,6 +301,9 @@ doc/PaperIngestBody.md
 doc/PaperIngestItem.md
 doc/PaperIngestResult.md
 doc/PaperList.md
+doc/PaperNoticeIngestBody.md
+doc/PaperNoticeIngestResult.md
+doc/PaperNoticeItem.md
 doc/PaperStatusBody.md
 doc/PaperStatusResult.md
 doc/PaperType.md
@@ -867,6 +870,9 @@ lib/model/paper_ingest_body.dart
 lib/model/paper_ingest_item.dart
 lib/model/paper_ingest_result.dart
 lib/model/paper_list.dart
+lib/model/paper_notice_ingest_body.dart
+lib/model/paper_notice_ingest_result.dart
+lib/model/paper_notice_item.dart
 lib/model/paper_status_body.dart
 lib/model/paper_status_result.dart
 lib/model/paper_type.dart
@@ -1398,6 +1404,9 @@ test/paper_ingest_body_test.dart
 test/paper_ingest_item_test.dart
 test/paper_ingest_result_test.dart
 test/paper_list_test.dart
+test/paper_notice_ingest_body_test.dart
+test/paper_notice_ingest_result_test.dart
+test/paper_notice_item_test.dart
 test/paper_status_body_test.dart
 test/paper_status_result_test.dart
 test/paper_type_test.dart

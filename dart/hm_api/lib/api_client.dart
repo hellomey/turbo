@@ -738,6 +738,12 @@ class ApiClient {
           return PaperIngestResult.fromJson(value);
         case 'PaperList':
           return PaperList.fromJson(value);
+        case 'PaperNoticeIngestBody':
+          return PaperNoticeIngestBody.fromJson(value);
+        case 'PaperNoticeIngestResult':
+          return PaperNoticeIngestResult.fromJson(value);
+        case 'PaperNoticeItem':
+          return PaperNoticeItem.fromJson(value);
         case 'PaperStatusBody':
           return PaperStatusBody.fromJson(value);
         case 'PaperStatusResult':

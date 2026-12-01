@@ -103,6 +103,7 @@ Class | Method | HTTP request | Description
 *CalendarApi* | [**revokeCalendarFeed**](doc//CalendarApi.md#revokecalendarfeed) | **POST** /v1/me/calendar-feed/revoke | Turn off my calendar link. Calendars subscribed to it stop updating.
 *ContentApi* | [**deskPapers**](doc//ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
+*ContentApi* | [**ingestPaperNotices**](doc//ContentApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 *ContentApi* | [**ingestPapers**](doc//ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 *ContentApi* | [**knownPapers**](doc//ContentApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
 *ContentApi* | [**lessonForReview**](doc//ContentApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
@@ -318,6 +319,7 @@ Class | Method | HTTP request | Description
 *InstitutionsApi* | [**rotateDeskBatchInvite**](doc//InstitutionsApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
 *InstitutionsApi* | [**updateDeskBatch**](doc//InstitutionsApi.md#updatedeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId} | Rename, change the exam date, or archive a batch. Archiving revokes its invite code. Audited.
 *InstitutionsApi* | [**updateDeskInstitution**](doc//InstitutionsApi.md#updatedeskinstitution) | **POST** /v1/desk/institutions/{institutionId} | Role ADMIN. Edit contact details or suspend or reactivate. Suspending ends no seat; it stops new joins. Audited.
+*InternalApi* | [**ingestPaperNotices**](doc//InternalApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 *InternalApi* | [**ingestPapers**](doc//InternalApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 *InternalApi* | [**knownPapers**](doc//InternalApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
 *InternalApi* | [**runJob**](doc//InternalApi.md#runjob) | **POST** /v1/internal/jobs/{name} | Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
@@ -720,6 +722,9 @@ Class | Method | HTTP request | Description
  - [PaperIngestItem](doc//PaperIngestItem.md)
  - [PaperIngestResult](doc//PaperIngestResult.md)
  - [PaperList](doc//PaperList.md)
+ - [PaperNoticeIngestBody](doc//PaperNoticeIngestBody.md)
+ - [PaperNoticeIngestResult](doc//PaperNoticeIngestResult.md)
+ - [PaperNoticeItem](doc//PaperNoticeItem.md)
  - [PaperStatusBody](doc//PaperStatusBody.md)
  - [PaperStatusResult](doc//PaperStatusResult.md)
  - [PaperType](doc//PaperType.md)

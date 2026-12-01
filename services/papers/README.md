@@ -34,3 +34,10 @@ CLOUDINARY_URL=... HEYMEY_API_URL=http://localhost:4567 PAPERS_SERVICE_SECRET=..
 - One request every 1.2 seconds, with a crawler name that links to heymey.app/bot.
 - PDFs over 60 MB or files that are not PDFs are skipped.
 - Each file is stored once on Cloudinary, named by its SHA-256.
+
+## Notices, exam dates and syllabus links (r21)
+
+Each run also reads the seed pages of every official source in `app/crawler.py` and reports notifications, exam-date or
+calendar pages and syllabus PDFs to `POST /v1/internal/papers/notices` (same secret header). They arrive in Desk, Exam
+changes, as pending items with the dates found in the listing; a person picks the exam and approves or rejects. Nothing
+reaches learners before that. No new environment variables.
