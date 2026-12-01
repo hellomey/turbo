@@ -5,13 +5,16 @@
     "PushToken",
     "AlertPreference",
     "SendLog",
-    "BadgeSeen"
+    "BadgeSeen",
+    "UserNotice"
   ],
   "responsibilities": [
     "FCM/APNs sending",
     "max 3 alerts/day (exam alerts separate)",
     "quiet hours",
-    "offers opt-in only"
+    "offers opt-in only",
+    "planned nudges: inbox row plus push, frequency, open tracking",
+    "FCM HTTP v1 sending"
   ],
   "dependsOn": [
     "users",

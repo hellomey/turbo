@@ -2463,6 +2463,11 @@ class HmApi {
   Future<Map<String, dynamic>> deskGrowthInsights({int days = 30}) async =>
       _map(await _get('/v1/desk/growth/insights?days=$days'));
 
+  /// `GET /v1/desk/growth/engagement` (contract `DeskGrowthInsights`, r23): DAU/WAU, retention, onboarding funnel,
+  /// core actions, feature use and notification opens. Consenting adults only. Each card has `ok`.
+  Future<Map<String, dynamic>> deskGrowthEngagement({int days = 30}) async =>
+      _map(await _get('/v1/desk/growth/engagement?days=$days'));
+
   /// `GET /v1/desk/finance/payments` (contract `FinancePaymentPage`), newest first, cursor-paged.
   Future<Map<String, dynamic>> financePayments({
     String? status,

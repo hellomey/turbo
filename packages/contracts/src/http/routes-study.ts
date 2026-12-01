@@ -59,8 +59,7 @@ import {
 } from "./exam-hall.js";
 import { Plan, PlanDays, PlanDaysQuery, PlanItem, PutPlanBody, TodayScreen, UpdatePlanItemBody } from "./plan.js";
 import { ReadinessMeter, ReadinessQuery, ReadinessTrend, ReadinessTrendQuery, SundayReport, SundayReportPage } from "./readiness.js";
-import { AlertSettings, NoticePage, NoticesRead, PushTokenAck, PutAlertSettingsBody, RegisterPushTokenBody } from "./notifications.js";
-import { PageQuery } from "./feed.js";
+import { AlertSettings, NoticePage, NoticesQuery, NoticesRead, PushTokenAck, PutAlertSettingsBody, RegisterPushTokenBody } from "./notifications.js";
 import { SyncBatchBody, SyncBatchResult } from "./sync.js";
 import { ChestState, CheckInResult, LeaderboardOptIn, LeaderboardOptInBody, MyProgress, TrophiesSeen, TrophyList, WeeklyLeaderboard } from "./economy.js";
 
@@ -437,8 +436,8 @@ export const studyRoutes: HmRoute[] = [
   {
     method: "get", path: "/v1/me/notices", tags: ["notifications"], operationId: "listMyNotices",
     auth: "user", idempotent: false, security: bearer,
-    summary: "The in-app inbox, newest first (for example a new follower), with the unread count.",
-    request: { query: PageQuery },
+    summary: "The in-app inbox, newest first, with the unread count. Without all=true only new-follower rows (apps before r23); with all=true also nudges and milestones.",
+    request: { query: NoticesQuery },
     responses: { 200: { description: "Inbox", ...json(NoticePage) }, ...authErrors },
   },
   {

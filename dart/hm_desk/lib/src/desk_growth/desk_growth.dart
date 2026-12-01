@@ -2,3 +2,4 @@
 library;
 
 export 'presentation/growth_screen.dart';
+export 'presentation/engagement_section.dart';

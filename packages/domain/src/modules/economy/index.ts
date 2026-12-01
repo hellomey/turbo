@@ -21,6 +21,8 @@ export {
   assertPointsReason,
   assertReferralReward,
   assertTrophyReward,
+  assertMilestoneReward,
+  MILESTONE_REWARD_MAX_POINTS,
   TROPHY_REWARD_MAX_POINTS,
   REFERRAL_REWARD_POINTS,
   POINTS_REASON_PREFIXES,
@@ -76,6 +78,8 @@ export interface EconomyProgressionApi {
   awardGamePoints(a: { userId: string; game: string; amount: number; sourceKey: string }): Promise<boolean>;
   /** Referrals -> economy firewall API: Points only, 1..REFERRAL_REWARD_POINTS, idempotent per (referral, user). */
   awardReferralPoints(a: { userId: string; referralId: string; amount: number }): Promise<boolean>;
+  /** Engagement -> economy firewall API: milestone and surprise-bonus Points only, 1..50, idempotent per (code, user). */
+  awardMilestonePoints(a: { userId: string; code: string; amount: number }): Promise<boolean>;
   /** Distinct IST days with learning XP (check-in excluded). */
   studyDays(userId: string): Promise<number>;
   /** Daily chest state for today (IST). */
@@ -110,6 +114,7 @@ export function createEconomyProgression(
     evaluateTrophies: (userId) => progression.evaluateTrophies(d, userId),
     awardGamePoints: (a) => progression.awardGamePoints(d, a),
     awardReferralPoints: (a) => progression.awardReferralPoints(d, a),
+    awardMilestonePoints: (a) => progression.awardMilestonePoints(d, a),
     studyDays: (u) => progression.studyDays(d, u),
     chest: (u) => chest.getChest(d, u),
     openChest: (u) => chest.openChest(d, u),

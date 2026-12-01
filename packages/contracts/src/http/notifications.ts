@@ -27,6 +27,8 @@ export const AlertSettings = z
     morningAlertMinute: MinuteOfDay,
     /** Non-exam alerts per IST day (max 3, §19.8 Q78). */
     dailyLimit: z.number().int().min(0).max(3),
+    /** Planned nudges (r23): daily, a few a week (at most 3 in 7 days) or off. Older apps that do not send it keep daily. */
+    nudgeFrequency: z.enum(["daily", "few_week", "off"]).optional(),
   })
   .openapi("AlertSettings");
 
@@ -36,13 +38,16 @@ export const PutAlertSettingsBody = AlertSettings.openapi("PutAlertSettingsBody"
 export const Notice = z
   .object({
     id: z.uuid(),
-    kind: z.enum(["new_follower"]),
+    /** Apps before r23 get only new_follower; newer apps pass all=true and also get nudge and milestone rows. */
+    kind: z.enum(["new_follower", "nudge", "milestone"]),
     /** The person who caused it, when there is one. The app opens their profile. */
     actorId: z.uuid().nullable(),
     title: z.string(),
     body: z.string(),
     createdAt: z.iso.datetime(),
     read: z.boolean(),
+    /** App route opened on tap (nudges); null for rows that open a profile. */
+    route: z.string().nullable(),
   })
   .openapi("Notice");
 
@@ -51,3 +56,16 @@ export const NoticePage = z
   .openapi("NoticePage");
 
 export const NoticesRead = z.object({ marked: z.number().int().min(0) }).openapi("NoticesRead");
+
+/** Inbox query. all=true returns every kind (r23 apps); without it only the kinds older apps understand. */
+export const NoticesQuery = z
+  .object({
+    cursor: z.string().max(200).optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+    all: z.enum(["true", "false"]).optional(),
+  })
+  .openapi("NoticesQuery");
+
+export const NoticeOpened = z
+  .object({ opened: z.boolean(), route: z.string().nullable() })
+  .openapi("NoticeOpened");

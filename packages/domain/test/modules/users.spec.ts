@@ -210,3 +210,22 @@ describe("users: avatar key", () => {
     expect(updates).toEqual([{ avatarKey: "m_short_brown" }]);
   });
 });
+
+describe("users: analytics consent (r23)", () => {
+  it("is off until turned on, kept out of the onboarding list, and can be turned off again", async () => {
+    const h = identityHarness();
+    const u = await newUser(h);
+    expect(await h.users.analyticsConsent(u.id)).toMatchObject({ granted: false, at: null });
+    expect((await h.users.setAnalyticsConsent(u.id, true)).granted).toBe(true);
+    expect((await h.users.getConsents(u.id)).choices).toEqual([]);
+    expect((await h.users.setAnalyticsConsent(u.id, false)).granted).toBe(false);
+  });
+
+  it("an under-18 account can never turn it on", async () => {
+    const h = identityHarness();
+    const u = await newUser(h);
+    await h.users.setMinorState(u.id, { minorUntil: "2030-01-01" });
+    await expect(h.users.setAnalyticsConsent(u.id, true)).rejects.toMatchObject({ code: "MINOR_RESTRICTED" });
+    expect((await h.users.setAnalyticsConsent(u.id, false)).granted).toBe(false);
+  });
+});
