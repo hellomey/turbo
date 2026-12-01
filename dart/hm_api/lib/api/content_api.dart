@@ -16,6 +16,122 @@ class ContentApi {
 
   final ApiClient apiClient;
 
+  /// Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperBulkBody] deskPaperBulkBody:
+  Future<Response> bulkDeskPapersWithHttpInfo(String idempotencyKey, { DeskPaperBulkBody? deskPaperBulkBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/papers/bulk';
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskPaperBulkBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperBulkBody] deskPaperBulkBody:
+  Future<BulkResult?> bulkDeskPapers(String idempotencyKey, { DeskPaperBulkBody? deskPaperBulkBody, }) async {
+    final response = await bulkDeskPapersWithHttpInfo(idempotencyKey,  deskPaperBulkBody: deskPaperBulkBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'BulkResult',) as BulkResult;
+    
+    }
+    return null;
+  }
+
+  /// Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskQuestionBulkBody] deskQuestionBulkBody:
+  Future<Response> bulkDeskQuestionsWithHttpInfo(String idempotencyKey, { DeskQuestionBulkBody? deskQuestionBulkBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/questions/bulk';
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskQuestionBulkBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskQuestionBulkBody] deskQuestionBulkBody:
+  Future<BulkResult?> bulkDeskQuestions(String idempotencyKey, { DeskQuestionBulkBody? deskQuestionBulkBody, }) async {
+    final response = await bulkDeskQuestionsWithHttpInfo(idempotencyKey,  deskQuestionBulkBody: deskQuestionBulkBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'BulkResult',) as BulkResult;
+    
+    }
+    return null;
+  }
+
   /// Approve or reject a pending question. Only approved questions reach learners. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -86,7 +202,19 @@ class ContentApi {
   /// Parameters:
   ///
   /// * [String] status:
-  Future<Response> deskPapersWithHttpInfo({ String? status, }) async {
+  ///
+  /// * [String] examCode:
+  ///
+  /// * [int] year:
+  ///
+  /// * [String] kind:
+  ///
+  /// * [String] q:
+  ///
+  /// * [int] offset:
+  ///
+  /// * [int] limit:
+  Future<Response> deskPapersWithHttpInfo({ String? status, String? examCode, int? year, String? kind, String? q, int? offset, int? limit, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/papers';
 
@@ -99,6 +227,24 @@ class ContentApi {
 
     if (status != null) {
       queryParams.addAll(_queryParams('', 'status', status));
+    }
+    if (examCode != null) {
+      queryParams.addAll(_queryParams('', 'examCode', examCode));
+    }
+    if (year != null) {
+      queryParams.addAll(_queryParams('', 'year', year));
+    }
+    if (kind != null) {
+      queryParams.addAll(_queryParams('', 'kind', kind));
+    }
+    if (q != null) {
+      queryParams.addAll(_queryParams('', 'q', q));
+    }
+    if (offset != null) {
+      queryParams.addAll(_queryParams('', 'offset', offset));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
     }
 
     const contentTypes = <String>[];
@@ -120,8 +266,20 @@ class ContentApi {
   /// Parameters:
   ///
   /// * [String] status:
-  Future<DeskPaperList?> deskPapers({ String? status, }) async {
-    final response = await deskPapersWithHttpInfo( status: status, );
+  ///
+  /// * [String] examCode:
+  ///
+  /// * [int] year:
+  ///
+  /// * [String] kind:
+  ///
+  /// * [String] q:
+  ///
+  /// * [int] offset:
+  ///
+  /// * [int] limit:
+  Future<DeskPaperList?> deskPapers({ String? status, String? examCode, int? year, String? kind, String? q, int? offset, int? limit, }) async {
+    final response = await deskPapersWithHttpInfo( status: status, examCode: examCode, year: year, kind: kind, q: q, offset: offset, limit: limit, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -590,6 +748,139 @@ class ContentApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperQuestionList',) as DeskPaperQuestionList;
+    
+    }
+    return null;
+  }
+
+  /// Every question in the bank with filters (track, subject, topic, status, difficulty, language, source, year, picture, text) and paging. Content editors see their own. Roles CREATOR, REVIEWER, OPS, ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] examCode:
+  ///
+  /// * [String] subjectCode:
+  ///
+  /// * [String] topicId:
+  ///
+  /// * [DeskQuestionStatus] status:
+  ///
+  /// * [int] difficulty:
+  ///
+  /// * [String] language:
+  ///
+  /// * [String] sourceKind:
+  ///
+  /// * [int] year:
+  ///
+  /// * [String] hasImage:
+  ///
+  /// * [String] q:
+  ///
+  /// * [int] offset:
+  ///
+  /// * [int] limit:
+  Future<Response> listDeskQuestionsWithHttpInfo({ String? examCode, String? subjectCode, String? topicId, DeskQuestionStatus? status, int? difficulty, String? language, String? sourceKind, int? year, String? hasImage, String? q, int? offset, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/questions';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (examCode != null) {
+      queryParams.addAll(_queryParams('', 'examCode', examCode));
+    }
+    if (subjectCode != null) {
+      queryParams.addAll(_queryParams('', 'subjectCode', subjectCode));
+    }
+    if (topicId != null) {
+      queryParams.addAll(_queryParams('', 'topicId', topicId));
+    }
+    if (status != null) {
+      queryParams.addAll(_queryParams('', 'status', status));
+    }
+    if (difficulty != null) {
+      queryParams.addAll(_queryParams('', 'difficulty', difficulty));
+    }
+    if (language != null) {
+      queryParams.addAll(_queryParams('', 'language', language));
+    }
+    if (sourceKind != null) {
+      queryParams.addAll(_queryParams('', 'sourceKind', sourceKind));
+    }
+    if (year != null) {
+      queryParams.addAll(_queryParams('', 'year', year));
+    }
+    if (hasImage != null) {
+      queryParams.addAll(_queryParams('', 'hasImage', hasImage));
+    }
+    if (q != null) {
+      queryParams.addAll(_queryParams('', 'q', q));
+    }
+    if (offset != null) {
+      queryParams.addAll(_queryParams('', 'offset', offset));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Every question in the bank with filters (track, subject, topic, status, difficulty, language, source, year, picture, text) and paging. Content editors see their own. Roles CREATOR, REVIEWER, OPS, ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] examCode:
+  ///
+  /// * [String] subjectCode:
+  ///
+  /// * [String] topicId:
+  ///
+  /// * [DeskQuestionStatus] status:
+  ///
+  /// * [int] difficulty:
+  ///
+  /// * [String] language:
+  ///
+  /// * [String] sourceKind:
+  ///
+  /// * [int] year:
+  ///
+  /// * [String] hasImage:
+  ///
+  /// * [String] q:
+  ///
+  /// * [int] offset:
+  ///
+  /// * [int] limit:
+  Future<DeskQuestionPage?> listDeskQuestions({ String? examCode, String? subjectCode, String? topicId, DeskQuestionStatus? status, int? difficulty, String? language, String? sourceKind, int? year, String? hasImage, String? q, int? offset, int? limit, }) async {
+    final response = await listDeskQuestionsWithHttpInfo( examCode: examCode, subjectCode: subjectCode, topicId: topicId, status: status, difficulty: difficulty, language: language, sourceKind: sourceKind, year: year, hasImage: hasImage, q: q, offset: offset, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskQuestionPage',) as DeskQuestionPage;
     
     }
     return null;
@@ -1317,6 +1608,64 @@ class ContentApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ReportStatusResult',) as ReportStatusResult;
+    
+    }
+    return null;
+  }
+
+  /// A short-lived signed Cloudinary upload for a question or option picture (compressed to WebP, longest side 1280). The API secret never leaves the server. Roles CREATOR, REVIEWER, OPS, ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [MediaSignBody] mediaSignBody:
+  Future<Response> signDeskMediaUploadWithHttpInfo(String idempotencyKey, { MediaSignBody? mediaSignBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/media/sign';
+
+    // ignore: prefer_final_locals
+    Object? postBody = mediaSignBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// A short-lived signed Cloudinary upload for a question or option picture (compressed to WebP, longest side 1280). The API secret never leaves the server. Roles CREATOR, REVIEWER, OPS, ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [MediaSignBody] mediaSignBody:
+  Future<MediaSignature?> signDeskMediaUpload(String idempotencyKey, { MediaSignBody? mediaSignBody, }) async {
+    final response = await signDeskMediaUploadWithHttpInfo(idempotencyKey,  mediaSignBody: mediaSignBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MediaSignature',) as MediaSignature;
     
     }
     return null;

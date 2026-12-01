@@ -8,6 +8,8 @@ import '../../sign_in/application/desk_sign_in_controller.dart';
 import 'desk_global.dart';
 import 'desk_home.dart';
 import 'desk_ui.dart';
+import 'desk_role_tours.dart';
+import '../../common/desk_kit.dart';
 
 /// Pending exam changes, for the dashboard (always the "pending" list, whatever tab Ops last opened).
 final pendingExamChangesProvider =
@@ -76,7 +78,8 @@ class DeskDashboard extends ConsumerWidget {
     int n(Map<String, dynamic> s, String k) => s[k] is int ? s[k] as int : 0;
 
     final pending = changes?.value ?? const [];
-    return DeskPage(
+    final tour = deskRoleTour(held);
+    final page = DeskPage(
       title: '${_greeting(now)}${name.isEmpty ? '' : ', $name'}',
       subtitle: '${_today(now)}\nWelcome back to your dashboard.',
       pic: HmPic.meyCheer,
@@ -87,6 +90,7 @@ class DeskDashboard extends ConsumerWidget {
         ref.invalidate(deskNoticesProvider);
       },
       actions: [
+        if (tour != null) DeskTourButton(tour: tour),
         if (canStickers)
           DeskButton(
             key: const Key('home-check-code'),
@@ -223,6 +227,7 @@ class DeskDashboard extends ConsumerWidget {
         ),
       ],
     );
+    return tour == null ? page : DeskTourGate(tour: tour, child: page);
   }
 }
 

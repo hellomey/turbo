@@ -15,8 +15,13 @@ class FlagsViewFlagsInner {
   FlagsViewFlagsInner({
     required this.key,
     required this.description,
+    required this.effect,
+    required this.group,
     required this.enabled,
+    required this.default_,
     required this.locked,
+    required this.enforced,
+    required this.updatedBy,
     required this.updatedAt,
   });
 
@@ -24,9 +29,19 @@ class FlagsViewFlagsInner {
 
   String description;
 
+  String effect;
+
+  String group;
+
   bool enabled;
 
+  bool default_;
+
   bool locked;
+
+  bool enforced;
+
+  String? updatedBy;
 
   DateTime? updatedAt;
 
@@ -34,8 +49,13 @@ class FlagsViewFlagsInner {
   bool operator ==(Object other) => identical(this, other) || other is FlagsViewFlagsInner &&
     other.key == key &&
     other.description == description &&
+    other.effect == effect &&
+    other.group == group &&
     other.enabled == enabled &&
+    other.default_ == default_ &&
     other.locked == locked &&
+    other.enforced == enforced &&
+    other.updatedBy == updatedBy &&
     other.updatedAt == updatedAt;
 
   @override
@@ -43,19 +63,33 @@ class FlagsViewFlagsInner {
     // ignore: unnecessary_parenthesis
     (key.hashCode) +
     (description.hashCode) +
+    (effect.hashCode) +
+    (group.hashCode) +
     (enabled.hashCode) +
+    (default_.hashCode) +
     (locked.hashCode) +
+    (enforced.hashCode) +
+    (updatedBy == null ? 0 : updatedBy!.hashCode) +
     (updatedAt == null ? 0 : updatedAt!.hashCode);
 
   @override
-  String toString() => 'FlagsViewFlagsInner[key=$key, description=$description, enabled=$enabled, locked=$locked, updatedAt=$updatedAt]';
+  String toString() => 'FlagsViewFlagsInner[key=$key, description=$description, effect=$effect, group=$group, enabled=$enabled, default_=$default_, locked=$locked, enforced=$enforced, updatedBy=$updatedBy, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'key'] = this.key;
       json[r'description'] = this.description;
+      json[r'effect'] = this.effect;
+      json[r'group'] = this.group;
       json[r'enabled'] = this.enabled;
+      json[r'default'] = this.default_;
       json[r'locked'] = this.locked;
+      json[r'enforced'] = this.enforced;
+    if (this.updatedBy != null) {
+      json[r'updatedBy'] = this.updatedBy;
+    } else {
+      json[r'updatedBy'] = null;
+    }
     if (this.updatedAt != null) {
       json[r'updatedAt'] = this.updatedAt!.toUtc().toIso8601String();
     } else {
@@ -81,16 +115,25 @@ class FlagsViewFlagsInner {
         });
         assert(json[r'key'] != null, 'Required key "FlagsViewFlagsInner[key]" has a null value in JSON.');
         assert(json[r'description'] != null, 'Required key "FlagsViewFlagsInner[description]" has a null value in JSON.');
+        assert(json[r'effect'] != null, 'Required key "FlagsViewFlagsInner[effect]" has a null value in JSON.');
+        assert(json[r'group'] != null, 'Required key "FlagsViewFlagsInner[group]" has a null value in JSON.');
         assert(json[r'enabled'] != null, 'Required key "FlagsViewFlagsInner[enabled]" has a null value in JSON.');
+        assert(json[r'default'] != null, 'Required key "FlagsViewFlagsInner[default]" has a null value in JSON.');
         assert(json[r'locked'] != null, 'Required key "FlagsViewFlagsInner[locked]" has a null value in JSON.');
+        assert(json[r'enforced'] != null, 'Required key "FlagsViewFlagsInner[enforced]" has a null value in JSON.');
         return true;
       }());
 
       return FlagsViewFlagsInner(
         key: mapValueOfType<String>(json, r'key')!,
         description: mapValueOfType<String>(json, r'description')!,
+        effect: mapValueOfType<String>(json, r'effect')!,
+        group: mapValueOfType<String>(json, r'group')!,
         enabled: mapValueOfType<bool>(json, r'enabled')!,
+        default_: mapValueOfType<bool>(json, r'default')!,
         locked: mapValueOfType<bool>(json, r'locked')!,
+        enforced: mapValueOfType<bool>(json, r'enforced')!,
+        updatedBy: mapValueOfType<String>(json, r'updatedBy'),
         updatedAt: mapDateTime(json, r'updatedAt', r''),
       );
     }
@@ -141,8 +184,13 @@ class FlagsViewFlagsInner {
   static const requiredKeys = <String>{
     'key',
     'description',
+    'effect',
+    'group',
     'enabled',
+    'default',
     'locked',
+    'enforced',
+    'updatedBy',
     'updatedAt',
   };
 }

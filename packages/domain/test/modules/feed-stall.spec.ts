@@ -43,6 +43,7 @@ function setup(rows: PostRow[], opts: { actioned?: string[]; restricted?: boolea
     moderation: {
       activeRestrictions: async () => (opts.restricted ? [{ kind: "mute" }] : []),
       actionedTargets: async (_k, ids) => new Set(ids.filter((i) => opts.actioned?.includes(i))),
+      targetsWithStatus: async () => [],
       fileReport: async () => ({ caseId: "x", isNew: true }),
     },
   });

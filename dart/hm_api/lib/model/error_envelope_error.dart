@@ -295,6 +295,9 @@ class ErrorEnvelopeErrorCodeEnum {
   static const TOPIC_CODE_TAKEN = ErrorEnvelopeErrorCodeEnum._(r'TOPIC_CODE_TAKEN');
   static const AI_DRAFTS_OFF = ErrorEnvelopeErrorCodeEnum._(r'AI_DRAFTS_OFF');
   static const PAPER_QUESTION_DECIDED = ErrorEnvelopeErrorCodeEnum._(r'PAPER_QUESTION_DECIDED');
+  static const PAPER_NOT_READY = ErrorEnvelopeErrorCodeEnum._(r'PAPER_NOT_READY');
+  static const PAPER_REVIEW_NOT_CONFIRMED = ErrorEnvelopeErrorCodeEnum._(r'PAPER_REVIEW_NOT_CONFIRMED');
+  static const MEDIA_UPLOADS_DISABLED = ErrorEnvelopeErrorCodeEnum._(r'MEDIA_UPLOADS_DISABLED');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -456,6 +459,9 @@ class ErrorEnvelopeErrorCodeEnum {
     TOPIC_CODE_TAKEN,
     AI_DRAFTS_OFF,
     PAPER_QUESTION_DECIDED,
+    PAPER_NOT_READY,
+    PAPER_REVIEW_NOT_CONFIRMED,
+    MEDIA_UPLOADS_DISABLED,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -652,6 +658,9 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'TOPIC_CODE_TAKEN': return ErrorEnvelopeErrorCodeEnum.TOPIC_CODE_TAKEN;
         case r'AI_DRAFTS_OFF': return ErrorEnvelopeErrorCodeEnum.AI_DRAFTS_OFF;
         case r'PAPER_QUESTION_DECIDED': return ErrorEnvelopeErrorCodeEnum.PAPER_QUESTION_DECIDED;
+        case r'PAPER_NOT_READY': return ErrorEnvelopeErrorCodeEnum.PAPER_NOT_READY;
+        case r'PAPER_REVIEW_NOT_CONFIRMED': return ErrorEnvelopeErrorCodeEnum.PAPER_REVIEW_NOT_CONFIRMED;
+        case r'MEDIA_UPLOADS_DISABLED': return ErrorEnvelopeErrorCodeEnum.MEDIA_UPLOADS_DISABLED;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

@@ -111,6 +111,19 @@ export interface FeedStore {
   recordViews(viewerId: string, postIds: string[], day: string, at: Date): Promise<number>;
   /** Visible, non-repost posts since a date whose body contains the term (any case) or whose track is the term. Newest first. */
   searchPosts(term: string, limit: number, since: Date): Promise<PostRow[]>;
+  /** Desk filters: not deleted, non-repost posts, newest first, with the total before paging. */
+  deskSearch(f: {
+    from?: Date | undefined;
+    to?: Date | undefined;
+    kind?: string | undefined;
+    track?: string | undefined;
+    authorIds?: string[] | null;
+    q?: string | undefined;
+    include?: string[] | null;
+    exclude?: string[] | null;
+    offset: number;
+    limit: number;
+  }): Promise<{ rows: PostRow[]; total: number }>;
   /** Uploads never claimed by a post and created before `before`, oldest first. */
   staleUploads(before: Date, limit: number): Promise<UploadRow[]>;
   deleteUploads(ids: string[]): Promise<void>;
@@ -163,6 +176,7 @@ export interface FeedDeps {
   moderation: {
     activeRestrictions(userId: string): Promise<{ kind: string }[]>;
     actionedTargets(kind: string, ids: string[]): Promise<Set<string>>;
+    targetsWithStatus(kind: string, status: "waiting" | "actioned"): Promise<string[]>;
     fileReport(input: {
       targetKind: string;
       targetId: string;
@@ -713,34 +727,86 @@ export async function deskRecent(d: FeedDeps, q: { cursor?: string | null; limit
   const rows = await d.store.page({ authors: null, track: null, before: decodeCursor(q.cursor), limit: q.limit + 1 });
   const page = rows.slice(0, q.limit);
   const posts = page.filter((r) => r.kind !== "repost");
-  const ids = posts.map((r) => r.id);
-  const [people, actioned, imageRows] = await Promise.all([
-    d.people.people([...new Set(posts.map((r) => r.authorId))]),
-    d.moderation.actionedTargets("post", ids),
-    d.store.images(ids),
-  ]);
-  // Moderators see the images too, so a photo post can be judged and hidden like any other.
-  const urls = d.images && imageRows.length ? await d.images.signRead(imageRows.map((i) => i.path), 15 * 60) : new Map<string, string>();
+  const actioned = await d.moderation.actionedTargets("post", posts.map((r) => r.id));
   const last = page.at(-1);
   return {
-    items: posts.map((r) => ({
-      id: r.id,
-      kind: r.kind,
-      body: r.body,
-      imageCount: imageRows.filter((i) => i.postId === r.id).length,
-      images: imageRows
-        .filter((i) => i.postId === r.id && urls.has(i.path))
-        .sort((a, b) => a.position - b.position)
-        .map((i) => ({ url: urls.get(i.path) ?? "", width: i.width, height: i.height })),
-      trackCode: r.trackCode,
-      authorName: people.get(r.authorId)?.displayName ?? "Learner",
-      likeCount: r.likeCount,
-      commentCount: r.commentCount,
-      hidden: actioned.has(r.id),
-      createdAt: r.createdAt.toISOString(),
-    })),
+    items: await deskItems(d, posts, actioned, new Set<string>()),
     nextCursor: rows.length > q.limit && last ? encodeCursor({ at: last.createdAt, id: last.id }) : null,
   };
+}
+
+/** Desk rows for these posts: display names, images moderators can open, and whether each is hidden or reported. */
+async function deskItems(d: FeedDeps, posts: PostRow[], actioned: Set<string>, reported: Set<string>) {
+  const ids = posts.map((r) => r.id);
+  const [people, imageRows] = await Promise.all([d.people.people([...new Set(posts.map((r) => r.authorId))]), d.store.images(ids)]);
+  // Moderators see the images too, so a photo post can be judged and hidden like any other.
+  const urls = d.images && imageRows.length ? await d.images.signRead(imageRows.map((i) => i.path), 15 * 60) : new Map<string, string>();
+  return posts.map((r) => ({
+    id: r.id,
+    kind: r.kind,
+    body: r.body,
+    imageCount: imageRows.filter((i) => i.postId === r.id).length,
+    images: imageRows
+      .filter((i) => i.postId === r.id && urls.has(i.path))
+      .sort((a, b) => a.position - b.position)
+      .map((i) => ({ url: urls.get(i.path) ?? "", width: i.width, height: i.height })),
+    trackCode: r.trackCode,
+    authorName: people.get(r.authorId)?.displayName ?? "Learner",
+    likeCount: r.likeCount,
+    commentCount: r.commentCount,
+    hidden: actioned.has(r.id),
+    reported: !actioned.has(r.id) && reported.has(r.id),
+    createdAt: r.createdAt.toISOString(),
+  }));
+}
+
+export interface DeskFeedFilter {
+  from?: Date | undefined;
+  to?: Date | undefined;
+  kind?: string | undefined;
+  trackCode?: string | undefined;
+  status?: "visible" | "hidden" | "reported" | undefined;
+  author?: string | undefined;
+  q?: string | undefined;
+  offset: number;
+  limit: number;
+}
+
+/**
+ * Filtered, paged Desk feed (MODERATOR, ADMIN): post date range, track, kind, status (visible, hidden by a moderator,
+ * reported and waiting), author name and text. Returns the total so the page can show "21 to 40 of 312".
+ */
+export async function deskSearch(d: FeedDeps, f: DeskFeedFilter) {
+  let authorIds: string[] | null = null;
+  if (f.author?.trim()) {
+    authorIds = (await d.people.search(f.author.trim(), 50)).map((p) => p.id);
+    if (!authorIds.length) return { items: [], total: 0 };
+  }
+  const [hiddenIds, reportedIds] = await Promise.all([
+    d.moderation.targetsWithStatus("post", "actioned"),
+    d.moderation.targetsWithStatus("post", "waiting"),
+  ]);
+  const hidden = new Set(hiddenIds);
+  const reported = new Set(reportedIds);
+  let include: string[] | null = null;
+  let exclude: string[] | null = null;
+  if (f.status === "hidden") include = hiddenIds;
+  else if (f.status === "reported") include = reportedIds.filter((id) => !hidden.has(id));
+  else if (f.status === "visible") exclude = hiddenIds;
+  if (include && !include.length) return { items: [], total: 0 };
+  const { rows, total } = await d.store.deskSearch({
+    from: f.from,
+    to: f.to,
+    kind: f.kind,
+    track: f.trackCode,
+    authorIds,
+    q: f.q?.trim() || undefined,
+    include,
+    exclude,
+    offset: f.offset,
+    limit: f.limit,
+  });
+  return { items: await deskItems(d, rows, hidden, reported), total };
 }
 
 /** The trusted snapshot and author of a post or comment, for a moderator's hide. */

@@ -83,6 +83,8 @@ Future<void> pumpDesk(WidgetTester tester, FakeDeskAuth fake) async {
         pendingExamChangesProvider.overrideWith((_) async => []),
         staffListProvider.overrideWith((_) async => []),
         deskNoticesProvider.overrideWith((_) async => []),
+        deskToursSeenProvider.overrideWith((_) async => {'home.admin', 'home.ops', 'home.support', 'home.reviewer', 'home.finance', 'home.moderator', 'home.creator'}),
+        deskUnreadProvider.overrideWith((_) async => 0),
       ],
       retry: (_, _) => null,
       child: MaterialApp(theme: HmTheme.dark(), home: const DeskSignInFlow()),

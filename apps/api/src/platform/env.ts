@@ -1,4 +1,4 @@
-import { authEnv, baseEnv, databaseEnv, httpEnv, emailEnv, jobsEnv, loadEnv, papersEnv, razorpayEnv, supabaseStorageEnv, cloudinaryEnv, webhookEnv } from "@heymey/config";
+import { authEnv, baseEnv, cloudinaryEnv, databaseEnv, httpEnv, emailEnv, jobsEnv, loadEnv, papersEnv, razorpayEnv, supabaseStorageEnv, webhookEnv } from "@heymey/config";
 
 export const apiEnvSchema = baseEnv
   .extend(databaseEnv.shape)
@@ -7,10 +7,10 @@ export const apiEnvSchema = baseEnv
   .extend(httpEnv.shape)
   .extend(webhookEnv.shape)
   .extend(papersEnv.shape)
+  .extend(cloudinaryEnv.shape)
   .extend(razorpayEnv.shape)
   .extend(jobsEnv.shape)
-  .extend(supabaseStorageEnv.shape)
-  .extend(cloudinaryEnv.shape);
+  .extend(supabaseStorageEnv.shape);
 
 export type ApiEnv = ReturnType<typeof loadApiEnv>;
 

@@ -59,6 +59,32 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "papers.publish_figures": { kind: "int", description: "1 shows cropped figure pictures from approved paper questions to learners. Keep 0 until the lawyer has confirmed how much of each exam body's papers may be shown.", default: 0, min: 0, max: 1 },
 };
 
+const GROUPS: Record<string, string> = {
+  referrals: "Referrals",
+  economy: "Rewards",
+  chest: "Rewards",
+  exam_hall: "Mocks",
+  feed: "Feed",
+  institutions: "Institutions",
+  billing: "Billing and invoices",
+  rooms: "Study rooms",
+  app: "App updates",
+  ai: "AI",
+  papers: "Papers",
+};
+
+/** The group a setting belongs to, from the part of its key before the first dot. */
+export const settingGroup = (key: string) => GROUPS[key.split(".")[0] ?? ""] ?? "Other";
+
+/** What changing it does. Every setting is read through the settings reader, which keeps values for up to a minute. */
+export function settingEffect(key: string, def: SettingDef): string {
+  const range = def.kind === "int" ? `Whole number from ${def.min} to ${def.max}; default ${def.default}.` : `Text up to ${def.maxLength} characters.`;
+  const live = key.startsWith("app.android.")
+    ? "The app reads it when it opens and shows the update dialog from it."
+    : "Takes effect within a minute, with no release needed.";
+  return `${live} ${range}`;
+}
+
 export interface SettingRow {
   key: string;
   value: unknown;
@@ -90,6 +116,8 @@ export async function listSettings(d: SettingDeps) {
     return {
       key,
       ...def,
+      group: settingGroup(key),
+      effect: settingEffect(key, def),
       value: row && valid(def, row.value) ? (row.value as number | string) : def.default,
       updatedBy: row?.updatedBy ?? null,
       updatedAt: row?.updatedAt ?? null,

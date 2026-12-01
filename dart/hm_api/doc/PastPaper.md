@@ -19,6 +19,7 @@ Name | Type | Description | Notes
 **bytes** | **int** |  | 
 **status** | **String** |  | 
 **fetchedAt** | [**DateTime**](DateTime.md) |  | 
+**reviewedAt** | [**DateTime**](DateTime.md) |  | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

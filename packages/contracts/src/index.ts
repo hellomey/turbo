@@ -39,5 +39,6 @@ export * from "./http/institutions.js";
 export * from "./http/guardian.js";
 export * from "./http/minors.js";
 export * from "./http/jobs.js";
+export * from "./http/desk-content.js";
 export { routes } from "./http/routes.js";
 export * from "./socket/events.js";

@@ -62,6 +62,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, const FlagsScreen(isAdmin: true), [
+      deskToursSeenProvider.overrideWith((_) async => {'flags'}),
       settingsProvider.overrideWith(
         (_) async => {
           'items': [

@@ -10,6 +10,7 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**addComment**](FeedApi.md#addcomment) | **POST** /v1/posts/{postId}/comments | 
+[**bulkDeskFeed**](FeedApi.md#bulkdeskfeed) | **POST** /v1/desk/feed/bulk | Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
 [**createPost**](FeedApi.md#createpost) | **POST** /v1/posts | Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.
 [**createPostUpload**](FeedApi.md#createpostupload) | **POST** /v1/posts/uploads | Ask for a short-lived signed URL to upload one post image (JPEG, PNG or WebP, at most 5 MB). The app strips EXIF and resizes first.
 [**deleteComment**](FeedApi.md#deletecomment) | **DELETE** /v1/comments/{commentId} | 
@@ -73,6 +74,55 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**PostComment**](PostComment.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkDeskFeed**
+> DeskFeedBulkResult bulkDeskFeed(idempotencyKey, deskFeedBulkBody)
+
+Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskFeedBulkBody = DeskFeedBulkBody(); // DeskFeedBulkBody | 
+
+try {
+    final result = api_instance.bulkDeskFeed(idempotencyKey, deskFeedBulkBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->bulkDeskFeed: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskFeedBulkBody** | [**DeskFeedBulkBody**](DeskFeedBulkBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskFeedBulkResult**](DeskFeedBulkResult.md)
 
 ### Authorization
 
@@ -617,7 +667,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listDeskFeed**
-> DeskFeedPage listDeskFeed(cursor, limit)
+> DeskFeedPage listDeskFeed(cursor, limit, offset, from, to, kind, trackCode, status, author, q)
 
 Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
 
@@ -634,9 +684,17 @@ import 'package:hm_api/api.dart';
 final api_instance = FeedApi();
 final cursor = cursor_example; // String | 
 final limit = 56; // int | 
+final offset = 56; // int | 
+final from = 2013-10-20T19:20:30+01:00; // DateTime | 
+final to = 2013-10-20T19:20:30+01:00; // DateTime | 
+final kind = kind_example; // String | 
+final trackCode = trackCode_example; // String | 
+final status = status_example; // String | 
+final author = author_example; // String | 
+final q = q_example; // String | 
 
 try {
-    final result = api_instance.listDeskFeed(cursor, limit);
+    final result = api_instance.listDeskFeed(cursor, limit, offset, from, to, kind, trackCode, status, author, q);
     print(result);
 } catch (e) {
     print('Exception when calling FeedApi->listDeskFeed: $e\n');
@@ -649,6 +707,14 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **cursor** | **String**|  | [optional] 
  **limit** | **int**|  | [optional] [default to 20]
+ **offset** | **int**|  | [optional] 
+ **from** | **DateTime**|  | [optional] 
+ **to** | **DateTime**|  | [optional] 
+ **kind** | **String**|  | [optional] 
+ **trackCode** | **String**|  | [optional] 
+ **status** | **String**|  | [optional] 
+ **author** | **String**|  | [optional] 
+ **q** | **String**|  | [optional] 
 
 ### Return type
 

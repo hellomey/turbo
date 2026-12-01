@@ -24,6 +24,7 @@ function setup(o: { storage?: boolean; restricted?: "suspend" | "mute"; people?:
     moderation: {
       activeRestrictions: async (u) => (u === A && o.restricted ? [{ kind: o.restricted }] : []),
       actionedTargets: async () => new Set<string>(),
+      targetsWithStatus: async () => [],
       fileReport: async (i) => ({ caseId: `case:${i.snapshot}`, isNew: true }),
     },
   });

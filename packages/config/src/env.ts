@@ -180,6 +180,14 @@ export const papersEnv = z.object({
   PAPERS_SERVICE_SECRET: z.string().min(32).optional(),
 });
 
+/** Cloudinary for Desk question pictures. The secret stays on the server; the app only ever gets a short-lived signature. */
+export const cloudinaryEnv = z.object({
+  CLOUDINARY_URL: z
+    .string()
+    .regex(/^cloudinary:\/\/[0-9]+:[^@:\s]+@[a-z0-9_-]+$/i, "expected cloudinary://KEY:SECRET@CLOUD_NAME")
+    .optional(),
+});
+
 /** Razorpay (plan v2 Phase 1). Accepts RAZORPAY_API_KEY/RAZORPAY_SECRET (founder naming) or KEY_ID/KEY_SECRET. */
 export const razorpayEnv = z.object({
   RAZORPAY_API_KEY: z.string().min(8).optional(),
@@ -246,13 +254,3 @@ export function loadLocalEnv(startDir: string = process.cwd()): string | null {
   return null;
 }
 
-/**
- * Cloudinary for Desk-uploaded cosmetic artwork. Optional: without it Desk shows "uploads are not set up" and staff
- * paste an https artwork link instead. Format cloudinary://KEY:SECRET@CLOUD. The secret stays on the server.
- */
-export const cloudinaryEnv = z.object({
-  CLOUDINARY_URL: z
-    .string()
-    .regex(/^cloudinary:\/\/[0-9]+:[^@\s]+@[A-Za-z0-9_-]+$/)
-    .optional(),
-});

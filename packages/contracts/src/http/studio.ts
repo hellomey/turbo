@@ -2,6 +2,12 @@ import { z } from "zod";
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import { ReviewKind } from "./review.js";
 
+/** A picture hosted on Cloudinary (uploaded through POST /v1/desk/media/sign). Alt text is required with it. */
+export const CloudinaryImageUrl = z
+  .string()
+  .max(1000)
+  .refine((u) => u.startsWith("https://res.cloudinary.com/"), "pictures must be on Cloudinary");
+
 extendZodWithOpenApi(z);
 
 /** Studio (BOLT-0127): drafts only. Publishing happens only through Review. */
@@ -11,12 +17,31 @@ export const QuestionDraft = z
   .object({
     topicId: z.uuid(),
     stem: z.string().min(1).max(2000),
-    options: z.array(z.object({ id: z.string().min(1).max(8), text: z.string().max(500) })).min(2).max(6),
+    /** Figure or diagram for the question; imageAlt describes it for screen readers and offline. */
+    imageUrl: CloudinaryImageUrl.nullish(),
+    imageAlt: z.string().max(300).nullish(),
+    options: z
+      .array(
+        z.object({
+          id: z.string().min(1).max(8),
+          text: z.string().max(500),
+          imageUrl: CloudinaryImageUrl.nullish(),
+          imageAlt: z.string().max(300).nullish(),
+        }),
+      )
+      .min(2)
+      .max(6),
     correctOptionIds: z.array(z.string().min(1).max(8)).min(1).max(6),
     explanationMarkdown: z.string().max(5000),
     difficulty: z.int().min(1).max(5),
     language: z.enum(["en", "ta"]),
-    source: z.object({ citation: z.string().max(500), url: z.string().max(1000).nullish(), kind: StudioSourceKind }),
+    source: z.object({
+      citation: z.string().max(500),
+      url: z.string().max(1000).nullish(),
+      kind: StudioSourceKind,
+      /** Where the official answer key was read (past-paper questions). */
+      answerKeySource: z.string().max(1000).nullish(),
+    }),
     pyq: z
       .object({
         examCode: z.string().max(64).nullish(),
@@ -83,7 +108,7 @@ export const StudioPage = z.object({ items: z.array(StudioItem), total: z.int() 
 export const StudioTopicsQuery = z.object({ examCode: z.string().min(1).max(64) });
 
 export const StudioTopics = z
-  .object({ topics: z.array(z.object({ id: z.uuid(), name: z.string(), subject: z.string() })) })
+  .object({ topics: z.array(z.object({ id: z.uuid(), name: z.string(), subject: z.string(), subjectCode: z.string() })) })
   .openapi("StudioTopics");
 
 export const StudioImportBody = z
