@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -111,7 +111,7 @@ def _with(c: Candidate, exam: str | None = None, kind: str | None = None, floor:
 # tests/fixtures. Kinds beyond the generic three: suggested_answer (official answers to a descriptive paper),
 # mtp (mock test paper) and rtp (revision test paper), all published by the exam body itself.
 _ICAI_LEVEL = ((r"foundation|\bfnd\b", "ca-foundation"), (r"intermediate|\binter\b|\bipcc\b", "ca-inter"), (r"\bfinal\b", "ca-final"))
-_ICAI_KIND = ((r"sugg|suggested answer", "suggested_answer"), (r"\bmtp\b|mock test", "mtp"), (r"\brtp\b|revision test", "rtp"))
+_ICAI_KIND = ((r"sugg|suggested answer", "suggested_answer"), (r"\bmtp\b|mock test|_mtp_", "mtp"), (r"\brtp\b|revision test|_rtp_", "rtp"))
 
 
 class IcaiAdapter(GenericAdapter):
@@ -125,11 +125,36 @@ class IcaiAdapter(GenericAdapter):
     def follow_page(self, src: Source, path: str, label: str) -> bool:
         return bool(re.search(r"sugg|question.?paper|\bmtp\b|\brtp\b|mock.?test|revision.?test|education_content", f"{path} {label}"))
 
+    def table_links(self, soup, page: str, src: Source) -> list[PaperLink] | None:
+        """BoS list pages (education_content_rtp_list.php?c=Final&content_year=May, 2026 and the MTP and
+        question-paper lists) are server-rendered tables "Paper | Details". There is no JSON endpoint behind them: the
+        course and term filters on the BoS site are ordinary links with query strings (checked on 2026-12-01 by reading
+        the page and its three scripts, none of which loads data). The paper name sits in the first cell, so it is
+        carried into the link text with the course, term and list kind. Other pages return None: plain anchors."""
+        if "boslive.icai.org" not in page or "_list.php" not in page:
+            return None
+        q = parse_qs(urlparse(page).query)
+        course = (q.get("c") or [""])[0]
+        term = (q.get("content_year") or [""])[0]
+        listing = "rtp" if "_rtp_" in page else "mtp" if "_mtp_" in page else ""
+        out: list[PaperLink] = []
+        for tr in soup.find_all("tr"):
+            a = tr.find("a", href=lambda h: bool(h) and h.lower().split("?")[0].endswith(".pdf"))
+            if a is None:
+                continue
+            cells = [_clean(td.get_text(" ")) for td in tr.find_all("td")]
+            name = cells[0] if cells else ""
+            text = _clean(f"{course} {listing.upper()} {term} {name}")
+            out.append(PaperLink(url=urljoin(page, a["href"].strip()), page=page, text=text[:400], source=src.name))
+        return out
+
     def classify(self, src: Source, link: PaperLink) -> Candidate:
         c = super().classify(src, link)
         ctx = f"{link.page} {link.text} {link.url}".lower()
         exam = next((code for rx, code in _ICAI_LEVEL if re.search(rx, ctx)), "ca")
         kind = next((k for rx, k in _ICAI_KIND if re.search(rx, ctx)), "question_paper")
+        if "hindi" in ctx:
+            c.language = "hi"
         return _with(c, exam, kind)
 
 
@@ -299,8 +324,9 @@ def extract_links(html: str, page: str, src: Source, adapter: GenericAdapter) ->
     pdfs: list[PaperLink] = []
     pages: list[str] = []
     table = getattr(adapter, "table_links", None)
-    if table is not None:
-        pdfs = [l for l in table(soup, page, src) if urlparse(l.url).netloc.lower() in src.hosts]
+    rows = table(soup, page, src) if table is not None else None
+    if rows is not None:
+        pdfs = [l for l in rows if urlparse(l.url).netloc.lower() in src.hosts]
     for a in soup.find_all("a", href=True):
         href = urljoin(page, a["href"].strip()).split("#")[0]
         if urlparse(href).netloc.lower() not in src.hosts:
@@ -308,7 +334,7 @@ def extract_links(html: str, page: str, src: Source, adapter: GenericAdapter) ->
         path = urlparse(href).path.lower()
         label = _clean(a.get_text(" ")).lower()
         if path.endswith(".pdf"):
-            if table is None and adapter.accept_pdf(src, path, label):
+            if rows is None and adapter.accept_pdf(src, path, label):
                 pdfs.append(PaperLink(url=href, page=page, text=_row_text(a), source=src.name))
         elif adapter.follow_page(src, path, label):
             pages.append(href)

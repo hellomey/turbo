@@ -22,7 +22,7 @@ CREATE TABLE "TopicExamTag" ("topicId" uuid NOT NULL, "examCode" text NOT NULL);
 """
 TABLES = [
     "PaperDraftMeta", "PaperKeyEntry", "PaperPageText", "PaperJob", "PaperCandidate", "PaperFile", "PaperCrawlEvent",
-    "PaperQuestionDraft", "Topic", "TopicExamTag",
+    "PaperQuestionDraft", "Topic", "TopicExamTag", "PaperUpload",
 ]
 
 
@@ -44,6 +44,9 @@ def pg_url() -> str:
         c.execute(PREREQ)
         c.execute(pipeline_sql())
         c.execute(pipeline_sql())  # running it twice must be harmless
+        wiring = (SQL_DIR / "42_papers_wiring.sql").read_text(encoding="utf8")
+        c.execute(wiring)
+        c.execute(wiring)
     return url
 
 

@@ -27,7 +27,18 @@ def configured_langs() -> str:
 
 
 def dpi() -> int:
-    return max(100, min(400, int(os.environ.get("PAPERS_OCR_DPI", "200"))))
+    """First-pass resolution. 150 dpi keeps a rendered A4 page near 2 MB in greyscale, well inside 512 MB."""
+    return max(100, min(400, int(os.environ.get("PAPERS_OCR_DPI", "150"))))
+
+
+def retry_dpi() -> int:
+    """Second pass, only for pages whose first-pass confidence was low."""
+    return max(dpi(), min(400, int(os.environ.get("PAPERS_OCR_RETRY_DPI", "300"))))
+
+
+def low_conf() -> float:
+    """Mean Tesseract word confidence (0..100) under which a page is read again at retry_dpi()."""
+    return float(os.environ.get("PAPERS_OCR_LOW_CONF", "60"))
 
 
 def available() -> bool:
@@ -86,36 +97,48 @@ class OcrPage:
     page: int
     lines: list[dict]
     mean_conf: float
+    dpi: int = 0
+
+
+def _read_page(doc, pno: int, lang: str, at_dpi: int) -> OcrPage:
+    """One page: render, read, free the image before the next page. Peak memory is one rendered page."""
+    import pytesseract
+
+    scale = at_dpi / 72.0
+    page = doc[pno]
+    width_pt, height_pt = page.get_size()
+    img = page.render(scale=scale).to_pil().convert("L")
+    page.close()
+    data = pytesseract.image_to_data(img, lang=lang, config="--psm 3", output_type=pytesseract.Output.DICT)
+    img.close()
+    words: list[Any] = []
+    for i, text in enumerate(data["text"]):
+        conf = float(data["conf"][i])
+        if not text.strip() or conf < 0:
+            continue
+        x, y, w, h = (data[k][i] for k in ("left", "top", "width", "height"))
+        words.append({"text": text, "x0": x / scale, "x1": (x + w) / scale, "top": y / scale, "bottom": (y + h) / scale, "conf": conf})
+    lines = words_to_lines(words, width_pt, height_pt, pno)
+    mean = sum(w["conf"] for w in words) / len(words) if words else 0.0
+    return OcrPage(pno, lines, mean, at_dpi)
 
 
 def ocr_pages(pdf_bytes: bytes, pages: list[int], langs: str | None = None) -> list[OcrPage]:
-    """OCR the given 0-based pages. Lines use PDF points, same shape as the text-layer lines."""
-    import pytesseract
-
+    """OCR the given 0-based pages, one at a time. Each page is read at dpi() (150 by default); a page whose mean
+    confidence is under low_conf() is read once more at retry_dpi() (300) and the better reading is kept. Lines use
+    PDF points, the same shape as text-layer lines."""
     lang = usable_langs(langs)
-    scale = dpi() / 72.0
+    first, second, floor = dpi(), retry_dpi(), low_conf()
     doc = pdfium.PdfDocument(pdf_bytes)
     out: list[OcrPage] = []
     try:
         for pno in pages:
-            page = doc[pno]
-            width_pt, height_pt = page.get_size()
-            img = page.render(scale=scale).to_pil().convert("L")
-            page.close()
-            data = pytesseract.image_to_data(img, lang=lang, config="--psm 3", output_type=pytesseract.Output.DICT)
-            img.close()
-            words: list[Any] = []
-            for i, text in enumerate(data["text"]):
-                conf = float(data["conf"][i])
-                if not text.strip() or conf < 0:
-                    continue
-                x, y, w, h = (data[k][i] for k in ("left", "top", "width", "height"))
-                words.append(
-                    {"text": text, "x0": x / scale, "x1": (x + w) / scale, "top": y / scale, "bottom": (y + h) / scale, "conf": conf}
-                )
-            lines = words_to_lines(words, width_pt, height_pt, pno)
-            mean = sum(w["conf"] for w in words) / len(words) if words else 0.0
-            out.append(OcrPage(pno, lines, mean))
+            got = _read_page(doc, pno, lang, first)
+            if got.mean_conf < floor and second > first:
+                again = _read_page(doc, pno, lang, second)
+                if again.mean_conf > got.mean_conf:
+                    got = again
+            out.append(got)
     finally:
         doc.close()
     return out

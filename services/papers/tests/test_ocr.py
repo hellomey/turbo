@@ -83,3 +83,31 @@ def test_real_tesseract_reads_a_scanned_paper():
     res = extract_paper(data, ocr_lines={p.page: p.lines for p in pages})
     assert len(res.questions) >= 2
     assert res.questions[0].options.get("A", "").lower().startswith("cauvery")
+
+
+def test_low_confidence_pages_are_read_again_at_300_dpi_and_the_better_reading_wins(monkeypatch):
+    monkeypatch.delenv("PAPERS_OCR_DPI", raising=False)
+    monkeypatch.delenv("PAPERS_OCR_RETRY_DPI", raising=False)
+    assert ocr.dpi() == 150 and ocr.retry_dpi() == 300
+    calls: list[int] = []
+    mod = types.ModuleType("pytesseract")
+    mod.Output = types.SimpleNamespace(DICT="dict")
+    mod.get_languages = lambda config="": ["eng"]
+
+    def image_to_data(img, lang, config, output_type):
+        calls.append(img.size[0])
+        conf = "40" if len(calls) == 1 else "85"
+        return {"text": ["1.", "Which"], "conf": [conf, conf], "left": [10, 40], "top": [10, 10], "width": [20, 40], "height": [10, 10]}
+
+    mod.image_to_data = image_to_data
+    monkeypatch.setitem(sys.modules, "pytesseract", mod)
+    pages = ocr.ocr_pages(scanned_paper(), [0])
+    assert len(calls) == 2 and calls[1] == pytest.approx(calls[0] * 2, rel=0.02)
+    assert pages[0].dpi == 300 and pages[0].mean_conf == 85.0
+
+
+def test_confident_pages_are_read_once(monkeypatch):
+    monkeypatch.delenv("PAPERS_OCR_DPI", raising=False)
+    seen = _fake_tesseract(monkeypatch, [("1.", 20, 40)])
+    pages = ocr.ocr_pages(scanned_paper(), [0])
+    assert seen["lang"] == "eng" and pages[0].dpi == 150
