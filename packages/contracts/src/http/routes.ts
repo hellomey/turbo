@@ -182,6 +182,8 @@ import {
   PaperQuestionIngestResult,
   PaperQuestionList,
   PaperQuestionsQuery,
+  PaperNoticeIngestBody,
+  PaperNoticeIngestResult,
   PaperList,
   PapersQuery,
   PapersRunResult,
@@ -1172,6 +1174,15 @@ export const routes: HmRoute[] = [
     summary: "Approved questions read from official papers for an exam. Pictures appear only when the setting papers.publish_figures is on.",
     request: { query: PaperQuestionsQuery },
     responses: { 200: { description: "Questions", ...json(PaperQuestionList) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/internal/papers/notices", tags: ["content", "internal"], operationId: "ingestPaperNotices",
+    // Machine caller (papers service): shared-secret header. Items land in the Desk Exam changes queue as pending; nothing reaches learners before a person approves.
+    auth: "public", idempotent: false,
+    rateLimit: [{ scope: "ip", limit: 60, windowSeconds: 600 }],
+    summary: "Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.",
+    request: { headers: z.object({ "x-heymey-papers-secret": z.string().min(32) }), body: json(PaperNoticeIngestBody) },
+    responses: { 200: { description: "Queued", ...json(PaperNoticeIngestResult) }, 401: err("Bad secret"), 400: err("Validation failed") },
   },
   {
     method: "get", path: "/v1/desk/expo/questions", tags: ["expo", "desk"], operationId: "listExpoQuestions",

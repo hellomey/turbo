@@ -12,6 +12,7 @@ Method | HTTP request | Description
 [**decideDeskPaperQuestion**](ContentApi.md#decidedeskpaperquestion) | **POST** /v1/desk/paper-questions/{id}/decision | Approve or reject a pending question. Only approved questions reach learners. Audited.
 [**deskPapers**](ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 [**getLesson**](ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
+[**ingestPaperNotices**](ContentApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 [**ingestPaperQuestions**](ContentApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
 [**ingestPapers**](ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 [**knownPapers**](ContentApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
@@ -177,6 +178,49 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **ingestPaperNotices**
+> PaperNoticeIngestResult ingestPaperNotices(xHeymeyPapersSecret, paperNoticeIngestBody)
+
+Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+
+final api_instance = ContentApi();
+final xHeymeyPapersSecret = xHeymeyPapersSecret_example; // String | 
+final paperNoticeIngestBody = PaperNoticeIngestBody(); // PaperNoticeIngestBody | 
+
+try {
+    final result = api_instance.ingestPaperNotices(xHeymeyPapersSecret, paperNoticeIngestBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->ingestPaperNotices: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xHeymeyPapersSecret** | **String**|  | 
+ **paperNoticeIngestBody** | [**PaperNoticeIngestBody**](PaperNoticeIngestBody.md)|  | [optional] 
+
+### Return type
+
+[**PaperNoticeIngestResult**](PaperNoticeIngestResult.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

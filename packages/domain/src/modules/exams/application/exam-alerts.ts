@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { ApproveExamChangeBody, SiteChangeWebhookBody, z } from "@heymey/contracts";
 import type { Prisma } from "@heymey/db";
 import { DomainError } from "../../../shared/errors.js";
@@ -124,4 +125,64 @@ export async function rejectChange(d: ExamAlertsDeps, reviewerId: string, change
 
 export async function myExamAlerts(d: ExamAlertsDeps, userId: string, q: { cursor?: string | undefined; limit: number }): Promise<Page<ExamAlertDto>> {
   return page(await d.repo.alertsForUser(userId, q.cursor, q.limit + 1), q.limit, toExamAlertDto);
+}
+
+/** Official exam-body hosts a notice may come from (same list as services/papers SOURCES). */
+export const NOTICE_HOSTS = [
+  "tnpsc.gov.in", "www.tnpsc.gov.in", "apply.tnpscexams.in", "ssc.gov.in", "www.ssc.gov.in", "ibps.in", "www.ibps.in",
+  "ctet.nic.in", "ugcnet.nta.ac.in", "cuet.nta.nic.in", "icai.org", "www.icai.org",
+];
+
+/** Fixed watch id so every notice from the papers service shares one source in the Desk queue. */
+export const PAPERS_NOTICE_WATCH = "0199f5a0-0c1e-7000-8000-0000000000a1";
+
+const hostOk = (url: string): boolean => {
+  try {
+    return NOTICE_HOSTS.includes(new URL(url).hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+};
+
+export interface NoticeInput {
+  kind: "notification" | "exam_date" | "syllabus";
+  examCode: string | null;
+  title: string;
+  sourcePage: string;
+  pdfUrl: string | null;
+  dates: string[];
+}
+
+/**
+ * The papers service found official notices. Each becomes a PENDING Exam change for Desk to approve or reject, the same
+ * queue as the page watcher. Nothing is shown to learners until a person approves (CLAUDE.md section 6). The secret is checked by the caller.
+ */
+export async function ingestNotices(d: ExamAlertsDeps, items: NoticeInput[]) {
+  let created = 0;
+  let duplicates = 0;
+  const refused: string[] = [];
+  for (const n of items) {
+    const link = n.pdfUrl ?? n.sourcePage;
+    if (!hostOk(n.sourcePage) || (n.pdfUrl !== null && !hostOk(n.pdfUrl))) {
+      refused.push(link);
+      continue;
+    }
+    const summary = [
+      `Found by the papers service on the official site. Type: ${n.kind}.`,
+      n.examCode ? `Exam guessed: ${n.examCode}.` : "Exam not recognised: pick it when you approve.",
+      n.dates.length ? `Dates in the listing: ${n.dates.join(", ")}. Check them against the PDF.` : "No dates in the listing.",
+      n.pdfUrl ? `Official PDF: ${n.pdfUrl}` : `Listed on: ${n.sourcePage}`,
+    ].join("\n");
+    const res = await d.repo.insertChange({
+      watchUuid: PAPERS_NOTICE_WATCH,
+      changeId: createHash("sha256").update(`${n.kind}|${link}|${n.title}`).digest("hex").slice(0, 40),
+      watchUrl: link,
+      title: n.title.slice(0, 300),
+      diffSummary: summary,
+      at: d.clock.now(),
+    });
+    if (res === "duplicate") duplicates++;
+    else created++;
+  }
+  return { created, duplicates, refused };
 }

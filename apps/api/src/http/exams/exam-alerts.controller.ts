@@ -1,9 +1,11 @@
-import { createHash } from "node:crypto";
-import { Body, Controller, Get, HttpCode, Inject, Logger, Param, Post, Query, Req } from "@nestjs/common";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { Body, Controller, Get, Headers, HttpCode, Inject, Logger, Param, Post, Query, Req } from "@nestjs/common";
 import {
   ApproveExamChangeBody,
   CursorQuery,
   ExamChangeQuery,
+  PAPERS_SECRET_HEADER,
+  PaperNoticeIngestBody,
   RejectExamChangeBody,
   SITE_CHANGE_SECRET_HEADER,
   SiteChangeWebhookBody,
@@ -14,7 +16,8 @@ import { canReviewExamChanges, type ExamAlertsApi } from "@heymey/domain/modules
 import { DomainError } from "@heymey/domain/shared";
 import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
-import { AUDIT_API, EXAM_ALERTS_API } from "../../platform/tokens.js";
+import type { ApiEnv } from "../../platform/env.js";
+import { AUDIT_API, ENV, EXAM_ALERTS_API } from "../../platform/tokens.js";
 
 const ChangeId = z.uuid();
 
@@ -30,7 +33,18 @@ export class ExamAlertsController {
   constructor(
     @Inject(EXAM_ALERTS_API) private readonly alerts: ExamAlertsApi,
     @Inject(AUDIT_API) private readonly audit: AuditApi,
+    @Inject(ENV) private readonly env: ApiEnv,
   ) {}
+
+  /** Papers service (Render): official notices, exam dates and syllabus links, queued as pending Exam changes. */
+  @Post("v1/internal/papers/notices")
+  @HttpCode(200)
+  notices(@Headers(PAPERS_SECRET_HEADER) secret: string | undefined, @Body() body: unknown) {
+    const expected = this.env.PAPERS_SERVICE_SECRET;
+    const h = (v: string) => createHash("sha256").update(v, "utf8").digest();
+    if (!expected || !secret || !timingSafeEqual(h(expected), h(secret))) throw new DomainError("WEBHOOK_UNAUTHORIZED");
+    return this.alerts.ingestNotices(parse(PaperNoticeIngestBody, body).items);
+  }
 
   @Get("v1/me/exam-alerts")
   mine(@Req() req: HmRequest, @Query() query: unknown) {

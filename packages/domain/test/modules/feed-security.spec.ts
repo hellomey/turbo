@@ -6,7 +6,7 @@ const B = "00000000-0000-7000-8000-000000000002";
 
 const p1: PostRow = {
   id: "p1", authorId: B, trackCode: null, kind: "text", body: "hello", imageUrl: null, repostOfId: null,
-  likeCount: 0, commentCount: 0, repostCount: 0, hiddenAt: null, createdAt: new Date("2026-11-30T10:00:00Z"),
+  likeCount: 0, commentCount: 0, repostCount: 0, viewerCount: 0, hiddenAt: null, createdAt: new Date("2026-11-30T10:00:00Z"),
 };
 
 function setup(restricted: "suspend" | "mute" | null) {
@@ -14,7 +14,13 @@ function setup(restricted: "suspend" | "mute" | null) {
   const follows: string[] = [];
   const store = {
     get: async (id: string) => (id === p1.id ? p1 : null),
-    like: async (postId: string, userId: string) => void likes.push(`${userId}:${postId}`),
+    react: async (postId: string, userId: string, type: string | null) => void (type && likes.push(`${userId}:${postId}`)),
+    reactionsOf: async () => new Map(),
+    reactionCounts: async () => new Map(),
+    images: async () => [],
+    savedBy: async () => new Set(),
+    repostedBy: async () => new Set(),
+    byIds: async () => [],
     follow: async (a: string, b: string) => void follows.push(`${a}>${b}`),
   } as unknown as FeedStore;
   const feed = createFeedModule({

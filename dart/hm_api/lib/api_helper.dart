@@ -124,6 +124,9 @@ String parameterToString(dynamic value) {
   if (value is QuestionKind) {
     return QuestionKindTypeTransformer().encode(value).toString();
   }
+  if (value is ReactionType) {
+    return ReactionTypeTypeTransformer().encode(value).toString();
+  }
   if (value is ReadinessLabel) {
     return ReadinessLabelTypeTransformer().encode(value).toString();
   }

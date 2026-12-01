@@ -6,6 +6,9 @@ import {
   DeskFeedQuery,
   FeedQuery,
   PageQuery,
+  PostUploadBody,
+  PostViewsBody,
+  ReactBody,
   ReportPostBody,
   SearchQuery,
   SharePostBody,
@@ -66,6 +69,18 @@ export class FeedController {
     return this.feed.create(requireAuth(req).userId, parse(CreatePostBody, body));
   }
 
+  @Post("v1/posts/uploads")
+  @HttpCode(200)
+  upload(@Req() req: HmRequest, @Body() body: unknown) {
+    return this.feed.requestUpload(requireAuth(req).userId, parse(PostUploadBody, body));
+  }
+
+  @Post("v1/posts/views")
+  @HttpCode(200)
+  views(@Req() req: HmRequest, @Body() body: unknown) {
+    return this.feed.recordViews(requireAuth(req).userId, parse(PostViewsBody, body).postIds);
+  }
+
   @Post("v1/posts/share")
   @HttpCode(200)
   share(@Req() req: HmRequest, @Body() body: unknown) {
@@ -93,6 +108,12 @@ export class FeedController {
   @HttpCode(200)
   like(@Req() req: HmRequest, @Param("postId") id: string, @Body() body: unknown) {
     return this.feed.like(requireAuth(req).userId, parse(Uuid, id), parse(ToggleBody, body).on);
+  }
+
+  @Post("v1/posts/:postId/react")
+  @HttpCode(200)
+  react(@Req() req: HmRequest, @Param("postId") id: string, @Body() body: unknown) {
+    return this.feed.react(requireAuth(req).userId, parse(Uuid, id), parse(ReactBody, body).type);
   }
 
   @Post("v1/posts/:postId/save")
@@ -143,6 +164,7 @@ export class FeedController {
 
   @Get("v1/search")
   search(@Req() req: HmRequest, @Query() query: unknown) {
-    return this.feed.search(requireAuth(req).userId, parse(SearchQuery, query).q);
+    const q = parse(SearchQuery, query);
+    return this.feed.search(requireAuth(req).userId, q.q, q.type);
   }
 }

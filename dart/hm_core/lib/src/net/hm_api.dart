@@ -228,7 +228,8 @@ class HmApi {
     void Function()? onSignedOut,
     String Function()? newIdempotencyKey,
   }) : _tokens = tokens,
-       _newKey = newIdempotencyKey ?? (() => const Uuid().v4()) {
+       _newKey = newIdempotencyKey ?? (() => const Uuid().v4()),
+       _plain = httpClient ?? http.Client() {
     _http = HmHttpClient(
       inner: httpClient ?? http.Client(),
       tokens: tokens,
@@ -244,6 +245,9 @@ class HmApi {
   final TokenStore _tokens;
   final String Function() _newKey;
   late final HmHttpClient _http;
+
+  /// For signed storage URLs only: never carries our bearer token or app headers.
+  final http.Client _plain;
 
   /// True once the server says this app version is too old (§37).
   final ValueNotifier<bool> updateRequired = ValueNotifier(false);
@@ -553,9 +557,85 @@ class HmApi {
     ),
   );
 
-  /// `POST /v1/posts` (contract `FeedPost`). kind: text | doubt | question.
-  Future<Map<String, dynamic>> createPost(String kind, String body) async =>
-      _map(await _write('POST', '/v1/posts', {'kind': kind, 'body': body}));
+  /// `POST /v1/posts` (contract `FeedPost`). kind: text | doubt | question. [imageIds] come from
+  /// [createPostUpload], in display order (max 4); the caption may be empty only when there are images.
+  Future<Map<String, dynamic>> createPost(
+    String kind,
+    String body, {
+    List<String> imageIds = const [],
+  }) async => _map(
+    await _write('POST', '/v1/posts', {
+      'kind': kind,
+      'body': body,
+      if (imageIds.isNotEmpty) 'imageIds': imageIds,
+    }),
+  );
+
+  /// `POST /v1/posts/uploads` (contract `PostUploadTicket`): a short-lived signed URL for one image.
+  /// Throws `IMAGE_UPLOADS_DISABLED` when the server has no storage set up.
+  Future<Map<String, dynamic>> createPostUpload({
+    required String contentType,
+    required int bytes,
+    required int width,
+    required int height,
+  }) async => _map(
+    await _write('POST', '/v1/posts/uploads', {
+      'contentType': contentType,
+      'bytes': bytes,
+      'width': width,
+      'height': height,
+    }),
+  );
+
+  /// PUTs image bytes to a signed upload URL from [createPostUpload]. Uses a plain client: the signed URL is
+  /// the only credential, and our session token never goes to the storage host.
+  Future<void> putSignedUpload(
+    String uploadUrl,
+    Uint8List bytes,
+    String contentType,
+  ) async {
+    final http.Response res;
+    try {
+      res = await _plain
+          .put(
+            Uri.parse(uploadUrl),
+            headers: {'content-type': contentType, 'x-upsert': 'false'},
+            body: bytes,
+          )
+          .timeout(const Duration(seconds: 60));
+    } on Exception {
+      throw HmApiException.network();
+    }
+    if (res.statusCode >= 400) {
+      throw HmApiException(
+        'IMAGE_UPLOAD_INVALID',
+        res.statusCode == 413
+            ? 'This photo is too large. Pick a smaller one.'
+            : 'The photo did not upload. Please try again.',
+        statusCode: res.statusCode,
+      );
+    }
+  }
+
+  /// `POST /v1/posts/{id}/react`: set, change, or (null) remove my reaction.
+  Future<Map<String, dynamic>> reactToPost(String id, String? type) async =>
+      _map(
+        await _write('POST', '/v1/posts/${Uri.encodeComponent(id)}/react', {
+          'type': type,
+        }),
+      );
+
+  /// `POST /v1/posts/views`: posts that stayed on screen for a second (max 30 per call).
+  Future<void> recordPostViews(List<String> postIds) async =>
+      _write('POST', '/v1/posts/views', {'postIds': postIds});
+
+  /// `GET /v1/me/badges` (contract `MeBadges`): unread alerts, chats and notifications.
+  Future<Map<String, dynamic>> myBadges() async =>
+      _map(await _get('/v1/me/badges'));
+
+  /// `POST /v1/me/badges/seen`: I opened [kind] (alerts); returns fresh counts.
+  Future<Map<String, dynamic>> markBadgesSeen(String kind) async =>
+      _map(await _write('POST', '/v1/me/badges/seen', {'kind': kind}));
 
   /// `POST /v1/posts/share`: a real study moment the learner chose to share.
   Future<Map<String, dynamic>> sharePost(String kind, String body) async =>
@@ -1018,8 +1098,15 @@ class HmApi {
   Future<Map<String, dynamic>> publicProfile(String userId) async =>
       _map(await _get('/v1/people/${Uri.encodeComponent(userId)}'));
 
-  Future<Map<String, dynamic>> search(String q) async =>
-      _map(await _get('/v1/search?q=${Uri.encodeQueryComponent(q)}'));
+  /// `GET /v1/search` (contract `SearchResult`). [type]: all | people | posts.
+  Future<Map<String, dynamic>> search(
+    String q, {
+    String type = 'all',
+  }) async => _map(
+    await _get(
+      '/v1/search?q=${Uri.encodeQueryComponent(q)}&type=${Uri.encodeQueryComponent(type)}',
+    ),
+  );
 
   // ------------------------------------------------------------------ users
 

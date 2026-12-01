@@ -9,6 +9,8 @@ import * as uc from "./exam-alerts.js";
 /** Exam Alerts slice of the exams public API (BOLT-0014). Kept apart from ExamsApi so catalogue bolts don't collide. */
 export interface ExamAlertsApi {
   receiveSiteChange(secret: string | undefined, parse: () => z.infer<typeof SiteChangeWebhookBody>): Promise<{ received: boolean }>;
+  /** Papers service: official notices become pending Exam changes. The caller checks the papers secret. */
+  ingestNotices(items: uc.NoticeInput[]): Promise<{ created: number; duplicates: number; refused: string[] }>;
   listChanges(q: { status: ExamChangeStatus; cursor?: string | undefined; limit: number }): Promise<uc.Page<ExamChangeDto>>;
   /** `inTx` runs inside the review transaction (audit row, SEC-P2-M1). */
   approve(reviewerId: string, changeId: string, body: z.infer<typeof ApproveExamChangeBody>, inTx?: uc.ReviewTxHook): Promise<ExamChangeDto>;
@@ -33,6 +35,7 @@ export function createExamAlertsModule(
   const d: uc.ExamAlertsDeps = { repo, clock: deps.clock, events: deps.events, verifySecret: verify };
   return {
     receiveSiteChange: (s, p) => uc.receiveSiteChange(d, s, p),
+    ingestNotices: (items) => uc.ingestNotices(d, items),
     listChanges: (q) => uc.listChanges(d, q),
     approve: (r, id, b, h) => uc.approveChange(d, r, id, b, h),
     reject: (r, id, reason, h) => uc.rejectChange(d, r, id, reason, h),

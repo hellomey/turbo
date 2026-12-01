@@ -100,6 +100,7 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**decideDeskPaperQuestion**](doc//ContentApi.md#decidedeskpaperquestion) | **POST** /v1/desk/paper-questions/{id}/decision | Approve or reject a pending question. Only approved questions reach learners. Audited.
 *ContentApi* | [**deskPapers**](doc//ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
+*ContentApi* | [**ingestPaperNotices**](doc//ContentApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 *ContentApi* | [**ingestPaperQuestions**](doc//ContentApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
 *ContentApi* | [**ingestPapers**](doc//ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 *ContentApi* | [**knownPapers**](doc//ContentApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
@@ -268,7 +269,8 @@ Class | Method | HTTP request | Description
 *ExpoApi* | [**startExpoChallenge**](doc//ExpoApi.md#startexpochallenge) | **GET** /v1/expo/challenge | Start a 10-question stall challenge (guests allowed). Answers are never sent; the challenge expires in 15 minutes.
 *ExpoApi* | [**submitExpoChallenge**](doc//ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).
 *FeedApi* | [**addComment**](doc//FeedApi.md#addcomment) | **POST** /v1/posts/{postId}/comments | 
-*FeedApi* | [**createPost**](doc//FeedApi.md#createpost) | **POST** /v1/posts | Write a post, a doubt or a question. No phone numbers, emails or off-app handles.
+*FeedApi* | [**createPost**](doc//FeedApi.md#createpost) | **POST** /v1/posts | Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.
+*FeedApi* | [**createPostUpload**](doc//FeedApi.md#createpostupload) | **POST** /v1/posts/uploads | Ask for a short-lived signed URL to upload one post image (JPEG, PNG or WebP, at most 5 MB). The app strips EXIF and resizes first.
 *FeedApi* | [**deleteComment**](doc//FeedApi.md#deletecomment) | **DELETE** /v1/comments/{commentId} | 
 *FeedApi* | [**deletePost**](doc//FeedApi.md#deletepost) | **DELETE** /v1/posts/{postId} | 
 *FeedApi* | [**followPerson**](doc//FeedApi.md#followperson) | **POST** /v1/people/{userId}/follow | 
@@ -280,10 +282,12 @@ Class | Method | HTTP request | Description
 *FeedApi* | [**listComments**](doc//FeedApi.md#listcomments) | **GET** /v1/posts/{postId}/comments | 
 *FeedApi* | [**listDeskFeed**](doc//FeedApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
 *FeedApi* | [**mySavedPosts**](doc//FeedApi.md#mysavedposts) | **GET** /v1/me/saved-posts | 
+*FeedApi* | [**reactToPost**](doc//FeedApi.md#reacttopost) | **POST** /v1/posts/{postId}/react | Set my reaction (like, support, love, insightful, funny, sad), change it, or remove it with null.
+*FeedApi* | [**recordPostViews**](doc//FeedApi.md#recordpostviews) | **POST** /v1/posts/views | Posts that stayed on my screen for at least a second. Counted once per viewer per day; only authors see the totals.
 *FeedApi* | [**reportPost**](doc//FeedApi.md#reportpost) | **POST** /v1/posts/report | Report a post or comment to Desk Moderation.
 *FeedApi* | [**repost**](doc//FeedApi.md#repost) | **POST** /v1/posts/{postId}/repost | 
 *FeedApi* | [**savePost**](doc//FeedApi.md#savepost) | **POST** /v1/posts/{postId}/save | 
-*FeedApi* | [**search**](doc//FeedApi.md#search) | **GET** /v1/search | Find learners by display name.
+*FeedApi* | [**search**](doc//FeedApi.md#search) | **GET** /v1/search | Find learners by display name and posts by words or exam (at most 20 of each).
 *FeedApi* | [**sharePost**](doc//FeedApi.md#sharepost) | **POST** /v1/posts/share | Share a real study moment (a session, a lamp, a mock score) after the learner taps Share.
 *FocusApi* | [**addFocusTask**](doc//FocusApi.md#addfocustask) | **POST** /v1/focus/tasks | Add a planner task.
 *FocusApi* | [**currentFocus**](doc//FocusApi.md#currentfocus) | **GET** /v1/focus/current | My running focus session, if any.
@@ -332,6 +336,7 @@ Class | Method | HTTP request | Description
 *InstitutionsApi* | [**rotateDeskBatchInvite**](doc//InstitutionsApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
 *InstitutionsApi* | [**updateDeskBatch**](doc//InstitutionsApi.md#updatedeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId} | Rename, change the exam date, or archive a batch. Archiving revokes its invite code. Audited.
 *InstitutionsApi* | [**updateDeskInstitution**](doc//InstitutionsApi.md#updatedeskinstitution) | **POST** /v1/desk/institutions/{institutionId} | Role ADMIN. Edit contact details or suspend or reactivate. Suspending ends no seat; it stops new joins. Audited.
+*InternalApi* | [**ingestPaperNotices**](doc//InternalApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 *InternalApi* | [**ingestPaperQuestions**](doc//InternalApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
 *InternalApi* | [**ingestPapers**](doc//InternalApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 *InternalApi* | [**knownPapers**](doc//InternalApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
@@ -359,6 +364,8 @@ Class | Method | HTTP request | Description
 *ModerationApi* | [**reportRoom**](doc//ModerationApi.md#reportroom) | **POST** /v1/rooms/{roomId}/report | Report a room to moderators and leave it. A room a moderator acts on is hidden and closed to new joins.
 *NotificationsApi* | [**deletePushToken**](doc//NotificationsApi.md#deletepushtoken) | **DELETE** /v1/me/push-tokens/{deviceId} | 
 *NotificationsApi* | [**getAlertSettings**](doc//NotificationsApi.md#getalertsettings) | **GET** /v1/me/alert-settings | 
+*NotificationsApi* | [**getMyBadges**](doc//NotificationsApi.md#getmybadges) | **GET** /v1/me/badges | Unread counts for the app shell: Exam Alerts, squad chats and notifications. Poll about once a minute while open.
+*NotificationsApi* | [**markBadgesSeen**](doc//NotificationsApi.md#markbadgesseen) | **POST** /v1/me/badges/seen | I opened Alerts: clear its unread count.
 *NotificationsApi* | [**putAlertSettings**](doc//NotificationsApi.md#putalertsettings) | **PUT** /v1/me/alert-settings | Offers can be on only with the offers consent; dailyLimit is capped at 3.
 *NotificationsApi* | [**registerPushToken**](doc//NotificationsApi.md#registerpushtoken) | **POST** /v1/me/push-tokens | 
 *OpsApi* | [**alertDrafts**](doc//OpsApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
@@ -482,6 +489,7 @@ Class | Method | HTTP request | Description
  - [AuditEntryView](doc//AuditEntryView.md)
  - [AuditPage](doc//AuditPage.md)
  - [AutopayView](doc//AutopayView.md)
+ - [BadgesSeenBody](doc//BadgesSeenBody.md)
  - [BatchProgress](doc//BatchProgress.md)
  - [BatchProgressExport](doc//BatchProgressExport.md)
  - [BatchProgressRow](doc//BatchProgressRow.md)
@@ -700,6 +708,7 @@ Class | Method | HTTP request | Description
  - [MasterySummary](doc//MasterySummary.md)
  - [MasterySummaryByExamInner](doc//MasterySummaryByExamInner.md)
  - [Me](doc//Me.md)
+ - [MeBadges](doc//MeBadges.md)
  - [Mistake](doc//Mistake.md)
  - [MistakePage](doc//MistakePage.md)
  - [MockAllowance](doc//MockAllowance.md)
@@ -764,6 +773,9 @@ Class | Method | HTTP request | Description
  - [PaperIngestItem](doc//PaperIngestItem.md)
  - [PaperIngestResult](doc//PaperIngestResult.md)
  - [PaperList](doc//PaperList.md)
+ - [PaperNoticeIngestBody](doc//PaperNoticeIngestBody.md)
+ - [PaperNoticeIngestResult](doc//PaperNoticeIngestResult.md)
+ - [PaperNoticeItem](doc//PaperNoticeItem.md)
  - [PaperQuestion](doc//PaperQuestion.md)
  - [PaperQuestionIngestBody](doc//PaperQuestionIngestBody.md)
  - [PaperQuestionIngestItem](doc//PaperQuestionIngestItem.md)
@@ -787,6 +799,11 @@ Class | Method | HTTP request | Description
  - [PostAuthor](doc//PostAuthor.md)
  - [PostChatBody](doc//PostChatBody.md)
  - [PostComment](doc//PostComment.md)
+ - [PostImage](doc//PostImage.md)
+ - [PostUploadBody](doc//PostUploadBody.md)
+ - [PostUploadTicket](doc//PostUploadTicket.md)
+ - [PostViewsBody](doc//PostViewsBody.md)
+ - [PostViewsRecorded](doc//PostViewsRecorded.md)
  - [PracticeAnswerBody](doc//PracticeAnswerBody.md)
  - [PracticeAnswerResult](doc//PracticeAnswerResult.md)
  - [PracticeMode](doc//PracticeMode.md)
@@ -831,6 +848,9 @@ Class | Method | HTTP request | Description
  - [RankingsMe](doc//RankingsMe.md)
  - [RankingsSquadsInner](doc//RankingsSquadsInner.md)
  - [RazorpayWebhookAck](doc//RazorpayWebhookAck.md)
+ - [ReactBody](doc//ReactBody.md)
+ - [ReactionCounts](doc//ReactionCounts.md)
+ - [ReactionType](doc//ReactionType.md)
  - [ReadinessBar](doc//ReadinessBar.md)
  - [ReadinessLabel](doc//ReadinessLabel.md)
  - [ReadinessMeter](doc//ReadinessMeter.md)

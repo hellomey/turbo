@@ -145,6 +145,8 @@
                   "NOT_ENOUGH_SPARKS",
                   "POST_NOT_FOUND",
                   "FEED_RESTRICTED",
+                  "IMAGE_UPLOADS_DISABLED",
+                  "IMAGE_UPLOAD_INVALID",
                   "SQUAD_NOT_FOUND",
                   "SQUAD_NOT_MEMBER",
                   "SQUAD_FULL",
@@ -10265,6 +10267,101 @@
           "sourceTitle"
         ]
       },
+      "PaperNoticeIngestResult": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer"
+          },
+          "duplicates": {
+            "type": "integer"
+          },
+          "refused": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "created",
+          "duplicates",
+          "refused"
+        ]
+      },
+      "PaperNoticeIngestBody": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaperNoticeItem"
+            },
+            "minItems": 1,
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "PaperNoticeItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "notification",
+              "exam_date",
+              "syllabus"
+            ]
+          },
+          "examCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "sourcePage": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "pdfUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "kind",
+          "examCode",
+          "title",
+          "sourcePage",
+          "pdfUrl",
+          "dates"
+        ],
+        "additionalProperties": false
+      },
       "ExpoQuestionList": {
         "type": "object",
         "properties": {
@@ -11850,11 +11947,15 @@
               "string",
               "null"
             ]
+          },
+          "imageUploads": {
+            "type": "boolean"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "nextCursor",
+          "imageUploads"
         ]
       },
       "FeedPost": {
@@ -11885,6 +11986,12 @@
               "null"
             ]
           },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostImage"
+            }
+          },
           "trackCode": {
             "type": [
               "string",
@@ -11896,6 +12003,18 @@
           },
           "likeCount": {
             "type": "integer"
+          },
+          "reactions": {
+            "$ref": "#/components/schemas/ReactionCounts"
+          },
+          "myReaction": {
+            "$ref": "#/components/schemas/ReactionType"
+          },
+          "impressions": {
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "commentCount": {
             "type": "integer"
@@ -11950,6 +12069,12 @@
                   "null"
                 ]
               },
+              "images": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PostImage"
+                }
+              },
               "trackCode": {
                 "type": [
                   "string",
@@ -11961,6 +12086,18 @@
               },
               "likeCount": {
                 "type": "integer"
+              },
+              "reactions": {
+                "$ref": "#/components/schemas/ReactionCounts"
+              },
+              "myReaction": {
+                "$ref": "#/components/schemas/ReactionType"
+              },
+              "impressions": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "commentCount": {
                 "type": "integer"
@@ -11990,9 +12127,13 @@
               "kind",
               "body",
               "imageUrl",
+              "images",
               "trackCode",
               "author",
               "likeCount",
+              "reactions",
+              "myReaction",
+              "impressions",
               "commentCount",
               "repostCount",
               "likedByMe",
@@ -12008,9 +12149,13 @@
           "kind",
           "body",
           "imageUrl",
+          "images",
           "trackCode",
           "author",
           "likeCount",
+          "reactions",
+          "myReaction",
+          "impressions",
           "commentCount",
           "repostCount",
           "likedByMe",
@@ -12019,6 +12164,25 @@
           "isMine",
           "createdAt",
           "repostOf"
+        ]
+      },
+      "PostImage": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "url",
+          "width",
+          "height"
         ]
       },
       "PostAuthor": {
@@ -12056,6 +12220,52 @@
           "avatarId"
         ]
       },
+      "ReactionCounts": {
+        "type": "object",
+        "properties": {
+          "like": {
+            "type": "integer"
+          },
+          "support": {
+            "type": "integer"
+          },
+          "love": {
+            "type": "integer"
+          },
+          "insightful": {
+            "type": "integer"
+          },
+          "funny": {
+            "type": "integer"
+          },
+          "sad": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "like",
+          "support",
+          "love",
+          "insightful",
+          "funny",
+          "sad"
+        ]
+      },
+      "ReactionType": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "like",
+          "support",
+          "love",
+          "insightful",
+          "funny",
+          "sad",
+          null
+        ]
+      },
       "CreatePostBody": {
         "type": "object",
         "properties": {
@@ -12069,13 +12279,151 @@
           },
           "body": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 1500
+          },
+          "imageIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 4
           }
         },
         "required": [
           "kind",
           "body"
+        ],
+        "additionalProperties": false
+      },
+      "PostUploadTicket": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploadUrl": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "uploadId",
+          "uploadUrl",
+          "expiresAt"
+        ]
+      },
+      "PostUploadBody": {
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5242880
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8000
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8000
+          }
+        },
+        "required": [
+          "contentType",
+          "bytes",
+          "width",
+          "height"
+        ],
+        "additionalProperties": false
+      },
+      "PostViewsRecorded": {
+        "type": "object",
+        "properties": {
+          "recorded": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recorded"
+        ]
+      },
+      "PostViewsBody": {
+        "type": "object",
+        "properties": {
+          "postIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 30
+          }
+        },
+        "required": [
+          "postIds"
+        ],
+        "additionalProperties": false
+      },
+      "ReactBody": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ReactionType"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "MeBadges": {
+        "type": "object",
+        "properties": {
+          "alerts": {
+            "type": "integer"
+          },
+          "chats": {
+            "type": "integer"
+          },
+          "notifications": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alerts",
+          "chats",
+          "notifications"
+        ]
+      },
+      "BadgesSeenBody": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "alerts"
+            ]
+          }
+        },
+        "required": [
+          "kind"
         ],
         "additionalProperties": false
       },
@@ -12319,10 +12667,17 @@
             "items": {
               "$ref": "#/components/schemas/PostAuthor"
             }
+          },
+          "posts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedPost"
+            }
           }
         },
         "required": [
-          "people"
+          "people",
+          "posts"
         ]
       },
       "DeskTrackList": {
@@ -12536,6 +12891,15 @@
           "body": {
             "type": "string"
           },
+          "imageCount": {
+            "type": "integer"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostImage"
+            }
+          },
           "trackCode": {
             "type": [
               "string",
@@ -12563,6 +12927,8 @@
           "id",
           "kind",
           "body",
+          "imageCount",
+          "images",
           "trackCode",
           "authorName",
           "likeCount",
@@ -31175,6 +31541,77 @@
         }
       }
     },
+    "/v1/internal/papers/notices": {
+      "post": {
+        "tags": [
+          "content",
+          "internal"
+        ],
+        "operationId": "ingestPaperNotices",
+        "summary": "Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.",
+        "x-heymey-auth": "public",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "ip",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 32
+            },
+            "required": true,
+            "name": "x-heymey-papers-secret",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaperNoticeIngestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaperNoticeIngestResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bad secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/desk/expo/questions": {
       "get": {
         "tags": [
@@ -33478,7 +33915,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Write a post, a doubt or a question. No phone numbers, emails or off-app handles.",
+        "summary": "Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": true,
         "x-heymey-rate-limit": [
@@ -33515,6 +33952,510 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FeedPost"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IMAGE_UPLOAD_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "IMAGE_UPLOADS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts/uploads": {
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "operationId": "createPostUpload",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ask for a short-lived signed URL to upload one post image (JPEG, PNG or WebP, at most 5 MB). The app strips EXIF and resizes first.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 40,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostUploadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostUploadTicket"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "IMAGE_UPLOADS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts/views": {
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "operationId": "recordPostViews",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Posts that stayed on my screen for at least a second. Counted once per viewer per day; only authors see the totals.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 600,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostViewsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostViewsRecorded"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts/{postId}/react": {
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "operationId": "reactToPost",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set my reaction (like, support, love, insightful, funny, sad), change it, or remove it with null.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "postId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Post",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedPost"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "POST_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/badges": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "getMyBadges",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Unread counts for the app shell: Exam Alerts, squad chats and notifications. Poll about once a minute while open.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 3600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeBadges"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/badges/seen": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "operationId": "markBadgesSeen",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "I opened Alerts: clear its unread count.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BadgesSeenBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeBadges"
                 }
               }
             }
@@ -34851,7 +35792,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Find learners by display name.",
+        "summary": "Find learners by display name and posts by words or exam (at most 20 of each).",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [
@@ -34859,6 +35800,31 @@
             "scope": "user",
             "limit": 120,
             "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "required": true,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "people",
+                "posts"
+              ],
+              "default": "all"
+            },
+            "required": false,
+            "name": "type",
+            "in": "query"
           }
         ],
         "responses": {

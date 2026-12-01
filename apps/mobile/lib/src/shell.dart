@@ -8,7 +8,9 @@ import 'package:hm_design/hm_design.dart';
 import 'package:hm_features/hm_features.dart';
 
 /// The tab shell (plan v2 §4): Today · Map · + · Alerts · Play. The + opens the create sheet (it is not a tab).
-/// The Me tab is gone: my photo on Today opens the profile side sheet (this Scaffold's drawer).
+/// The Me tab is gone: my photo in the top bar opens the profile side sheet (this Scaffold's drawer).
+/// Release 2.1: the top bar (photo, search, chat) is part of the shell, so it stays fixed on every main tab. On
+/// Today both bars slide away while scrolling down and come back on scroll up. Alerts and chat show unread counts.
 /// Signed in, it starts the BOLT-0016 sync triggers and shows the outbox note (§39).
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.shell});
@@ -45,6 +47,7 @@ class AppShell extends ConsumerStatefulWidget {
   ];
 
   static const _create = 2;
+  static const _alertsBranch = 2;
 
   static int navIndexOf(int branch) => branch < _create ? branch : branch + 1;
   static int branchOf(int nav) => nav < _create ? nav : nav - 1;
@@ -54,8 +57,10 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
+  final _scaffold = GlobalKey<ScaffoldState>();
   HmApi? _api;
   bool _profileSheetOpen = false;
+  int? _lastBranch;
 
   @override
   void dispose() {
@@ -124,10 +129,29 @@ class _AppShellState extends ConsumerState<AppShell> {
     onRoom: () => context.push('/rooms'),
   );
 
+  /// Landing on a tab: bars come back, and opening Alerts clears its badge.
+  void _entered(int branch) {
+    if (_lastBranch == branch) return;
+    _lastBranch = branch;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(chromeVisibleProvider.notifier).show();
+      if (branch == AppShell._alertsBranch) {
+        unawaited(ref.read(badgesProvider.notifier).alertsSeen());
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final shell = widget.shell;
+    final onToday = shell.currentIndex == 0;
+    _entered(shell.currentIndex);
+    // Only Today hides the bars; everywhere else they stay put.
+    final chrome = ref.watch(chromeVisibleProvider) || !onToday;
+    final alerts = ref.watch(badgesProvider.select((b) => b.alerts));
     return Scaffold(
+      key: _scaffold,
       drawer: ProfileSideSheet(
         links: SideSheetLinks(
           onProfile: () => context.push('/profile'),
@@ -151,21 +175,43 @@ class _AppShellState extends ConsumerState<AppShell> {
         child: Column(
           children: [
             const SyncStatusBar(),
-            Expanded(child: shell),
+            ChromeSlot(
+              key: const Key('shell-top-bar'),
+              visible: chrome,
+              edge: VerticalDirection.up,
+              child: HomeTopBar(
+                onOpenSheet: () => _scaffold.currentState?.openDrawer(),
+                onOpenSearch: () => context.push('/search'),
+                onOpenChat: () => context.push('/chats'),
+              ),
+            ),
+            Expanded(
+              child: HideChromeOnScroll(enabled: onToday, child: shell),
+            ),
           ],
         ),
       ),
-      bottomNavigationBar: HmBottomNav(
-        items: AppShell.tabs,
-        currentIndex: AppShell.navIndexOf(shell.currentIndex),
-        onSelect: (i) {
-          if (i == AppShell._create) {
-            _create(context);
-            return;
-          }
-          final b = AppShell.branchOf(i);
-          shell.goBranch(b, initialLocation: b == shell.currentIndex);
-        },
+      bottomNavigationBar: ChromeSlot(
+        key: const Key('shell-bottom-bar'),
+        visible: chrome,
+        edge: VerticalDirection.down,
+        child: HmBottomNav(
+          items: [
+            for (var i = 0; i < AppShell.tabs.length; i++)
+              i == AppShell.navIndexOf(AppShell._alertsBranch)
+                  ? AppShell.tabs[i].withBadge(alerts)
+                  : AppShell.tabs[i],
+          ],
+          currentIndex: AppShell.navIndexOf(shell.currentIndex),
+          onSelect: (i) {
+            if (i == AppShell._create) {
+              _create(context);
+              return;
+            }
+            final b = AppShell.branchOf(i);
+            shell.goBranch(b, initialLocation: b == shell.currentIndex);
+          },
+        ),
       ),
     );
   }

@@ -74,7 +74,7 @@ class FeedApi {
     return null;
   }
 
-  /// Write a post, a doubt or a question. No phone numbers, emails or off-app handles.
+  /// Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -110,7 +110,7 @@ class FeedApi {
     );
   }
 
-  /// Write a post, a doubt or a question. No phone numbers, emails or off-app handles.
+  /// Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.
   ///
   /// Parameters:
   ///
@@ -127,6 +127,64 @@ class FeedApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FeedPost',) as FeedPost;
+    
+    }
+    return null;
+  }
+
+  /// Ask for a short-lived signed URL to upload one post image (JPEG, PNG or WebP, at most 5 MB). The app strips EXIF and resizes first.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [PostUploadBody] postUploadBody:
+  Future<Response> createPostUploadWithHttpInfo(String idempotencyKey, { PostUploadBody? postUploadBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/posts/uploads';
+
+    // ignore: prefer_final_locals
+    Object? postBody = postUploadBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Ask for a short-lived signed URL to upload one post image (JPEG, PNG or WebP, at most 5 MB). The app strips EXIF and resizes first.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [PostUploadBody] postUploadBody:
+  Future<PostUploadTicket?> createPostUpload(String idempotencyKey, { PostUploadBody? postUploadBody, }) async {
+    final response = await createPostUploadWithHttpInfo(idempotencyKey,  postUploadBody: postUploadBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PostUploadTicket',) as PostUploadTicket;
     
     }
     return null;
@@ -711,6 +769,127 @@ class FeedApi {
     return null;
   }
 
+  /// Set my reaction (like, support, love, insightful, funny, sad), change it, or remove it with null.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] postId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ReactBody] reactBody:
+  Future<Response> reactToPostWithHttpInfo(String postId, String idempotencyKey, { ReactBody? reactBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/posts/{postId}/react'
+      .replaceAll('{postId}', postId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = reactBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Set my reaction (like, support, love, insightful, funny, sad), change it, or remove it with null.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] postId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ReactBody] reactBody:
+  Future<FeedPost?> reactToPost(String postId, String idempotencyKey, { ReactBody? reactBody, }) async {
+    final response = await reactToPostWithHttpInfo(postId, idempotencyKey,  reactBody: reactBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FeedPost',) as FeedPost;
+    
+    }
+    return null;
+  }
+
+  /// Posts that stayed on my screen for at least a second. Counted once per viewer per day; only authors see the totals.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [PostViewsBody] postViewsBody:
+  Future<Response> recordPostViewsWithHttpInfo(String idempotencyKey, { PostViewsBody? postViewsBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/posts/views';
+
+    // ignore: prefer_final_locals
+    Object? postBody = postViewsBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Posts that stayed on my screen for at least a second. Counted once per viewer per day; only authors see the totals.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [PostViewsBody] postViewsBody:
+  Future<PostViewsRecorded?> recordPostViews(String idempotencyKey, { PostViewsBody? postViewsBody, }) async {
+    final response = await recordPostViewsWithHttpInfo(idempotencyKey,  postViewsBody: postViewsBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PostViewsRecorded',) as PostViewsRecorded;
+    
+    }
+    return null;
+  }
+
   /// Report a post or comment to Desk Moderation.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -881,10 +1060,16 @@ class FeedApi {
     return null;
   }
 
-  /// Find learners by display name.
+  /// Find learners by display name and posts by words or exam (at most 20 of each).
   ///
   /// Note: This method returns the HTTP [Response].
-  Future<Response> searchWithHttpInfo() async {
+  ///
+  /// Parameters:
+  ///
+  /// * [String] q (required):
+  ///
+  /// * [String] type:
+  Future<Response> searchWithHttpInfo(String q, { String? type, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/search';
 
@@ -894,6 +1079,11 @@ class FeedApi {
     final queryParams = <QueryParam>[];
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
+
+      queryParams.addAll(_queryParams('', 'q', q));
+    if (type != null) {
+      queryParams.addAll(_queryParams('', 'type', type));
+    }
 
     const contentTypes = <String>[];
 
@@ -909,9 +1099,15 @@ class FeedApi {
     );
   }
 
-  /// Find learners by display name.
-  Future<SearchResult?> search() async {
-    final response = await searchWithHttpInfo();
+  /// Find learners by display name and posts by words or exam (at most 20 of each).
+  ///
+  /// Parameters:
+  ///
+  /// * [String] q (required):
+  ///
+  /// * [String] type:
+  Future<SearchResult?> search(String q, { String? type, }) async {
+    final response = await searchWithHttpInfo(q,  type: type, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

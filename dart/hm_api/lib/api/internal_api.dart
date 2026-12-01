@@ -16,6 +16,64 @@ class InternalApi {
 
   final ApiClient apiClient;
 
+  /// Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] xHeymeyPapersSecret (required):
+  ///
+  /// * [PaperNoticeIngestBody] paperNoticeIngestBody:
+  Future<Response> ingestPaperNoticesWithHttpInfo(String xHeymeyPapersSecret, { PaperNoticeIngestBody? paperNoticeIngestBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/internal/papers/notices';
+
+    // ignore: prefer_final_locals
+    Object? postBody = paperNoticeIngestBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'x-heymey-papers-secret'] = parameterToString(xHeymeyPapersSecret);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] xHeymeyPapersSecret (required):
+  ///
+  /// * [PaperNoticeIngestBody] paperNoticeIngestBody:
+  Future<PaperNoticeIngestResult?> ingestPaperNotices(String xHeymeyPapersSecret, { PaperNoticeIngestBody? paperNoticeIngestBody, }) async {
+    final response = await ingestPaperNoticesWithHttpInfo(xHeymeyPapersSecret,  paperNoticeIngestBody: paperNoticeIngestBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PaperNoticeIngestResult',) as PaperNoticeIngestResult;
+    
+    }
+    return null;
+  }
+
   /// Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
   ///
   /// Note: This method returns the HTTP [Response].

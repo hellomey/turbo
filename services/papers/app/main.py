@@ -28,6 +28,7 @@ from fastapi import FastAPI, Header, HTTPException
 
 from .crawler import Paper, PoliteSession, describe, discover, download, prioritise
 from .questions import extract, key_text, parse_key
+from .notices import discover_notices
 
 MAX_NEW_PER_RUN = int(os.environ.get("PAPERS_MAX_NEW_PER_RUN", "150"))
 
@@ -47,6 +48,8 @@ _state: dict = {
     "errors": 0,
     "questions": 0,
     "figures": 0,
+    "notices": 0,
+    "noticesQueued": 0,
 }
 _log: deque[str] = deque(maxlen=60)
 
@@ -135,6 +138,18 @@ def report_questions(items: list[dict]) -> dict:
     return r.json()
 
 
+def report_notices(items: list[dict]) -> dict:
+    api = os.environ["HEYMEY_API_URL"].rstrip("/")
+    r = requests.post(
+        f"{api}/v1/internal/papers/notices",
+        json={"items": items},
+        headers={SECRET_HEADER: _secret(), "content-type": "application/json"},
+        timeout=60,
+    )
+    r.raise_for_status()
+    return r.json()
+
+
 def process_questions(p: Paper, keys: dict) -> None:
     """Questions, answers (from the matching official key) and figure pictures from one official paper, as drafts for Desk."""
     if p.kind in KEY_KINDS:
@@ -181,9 +196,24 @@ def process_questions(p: Paper, keys: dict) -> None:
     log(f"questions: {len(items)} drafts from {p.source_url}")
 
 
+def run_notices(session: PoliteSession) -> None:
+    """Official notices, exam dates and syllabus links go to Desk as pending Exam changes. A failure here never stops papers."""
+    try:
+        items = [n.as_item() for n in discover_notices(session, log)]
+        _state["notices"] = len(items)
+        for i in range(0, len(items), 100):
+            res = report_notices(items[i : i + 100])
+            _state["noticesQueued"] += int(res.get("created", 0))
+        log(f"notices: found {len(items)}, queued for Desk {_state['noticesQueued']}")
+    except Exception as e:
+        _state["errors"] += 1
+        log(f"notices stopped: {e.__class__.__name__}: {str(e)[:160]}")
+
+
 def run_once() -> None:
     try:
         session = PoliteSession()
+        run_notices(session)
         links = discover(session, log)
         _state["found"] = len(links)
         known = known_urls()
@@ -272,6 +302,8 @@ def run(x_heymey_papers_secret: str | None = Header(default=None)) -> dict:
             errors=0,
             questions=0,
             figures=0,
+            notices=0,
+            noticesQueued=0,
             reported={"created": 0, "updated": 0, "unchanged": 0, "refused": 0},
         )
     cloudinary.config(secure=True)  # reads CLOUDINARY_URL
