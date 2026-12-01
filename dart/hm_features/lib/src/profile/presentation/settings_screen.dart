@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../alerts/application/alerts_controller.dart';
 import '../../alerts/domain/alert_models.dart';
 import '../../common/feedback.dart';
+import '../../engage/presentation/engage_settings.dart';
 import '../application/profile_controller.dart';
 import '../application/settings_controller.dart';
 import 'profile_tab.dart';
@@ -187,6 +188,7 @@ class _SettingsList extends ConsumerWidget {
                       value: alerts == null ? null : _alertSummary(alerts),
                       onTap: screen.onOpenAlertSettings,
                     ),
+                    const StudyReminderTile(),
                   ],
                 ),
                 if (screen.onOpenFocus != null ||
@@ -295,14 +297,7 @@ class _SettingsList extends ConsumerWidget {
                 _Section(
                   title: 'Your data',
                   children: [
-                    _Row(
-                      key: const Key('settings-download-data'),
-                      icon: Icons.download_rounded,
-                      label: 'Get a copy of my data',
-                      value:
-                          'Ask our team from Help and they send it to your email.',
-                      onTap: screen.onOpenHelp,
-                    ),
+                    ExportDataTile(onFallback: screen.onOpenHelp),
                     // A guest has no email to confirm deletion with; unsaved guest accounts are deleted
                     // automatically.
                     if (user.email case final email?)

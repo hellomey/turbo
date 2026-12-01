@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
+import '../../engage/application/engage_providers.dart';
+import '../../engage/domain/next_action.dart';
 import '../../study_map/application/study_providers.dart';
 import '../application/listen_controller.dart';
 import '../domain/lesson_view.dart';
@@ -20,6 +23,8 @@ class LessonScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lesson = ref.watch(lessonProvider(topicId));
+    // Rebuild once the saved stop point has loaded, so this lesson can become it.
+    ref.watch(engageMemoryProvider.select((m) => m.value?.resume?.route));
     return HmScreen(
       title: 'Lesson',
       body: lesson.when(
@@ -28,10 +33,33 @@ class LessonScreen extends ConsumerWidget {
           message: messageOf(e),
           onRetry: () => ref.invalidate(lessonProvider(topicId)),
         ),
-        data: (l) => LessonBody(lesson: l, onFinished: onFinished),
+        data: (l) {
+          _remember(ref, l);
+          return LessonBody(lesson: l, onFinished: onFinished);
+        },
       ),
     );
   }
+}
+
+/// Saves this lesson as the place to continue from on Today (release 2.3) until its check is done.
+void _remember(WidgetRef ref, LessonView l) {
+  final route = '/lesson/${l.topicId}';
+  final memory = ref.read(engageMemoryProvider).value;
+  if (memory == null || memory.resume?.route == route) return;
+  Future.microtask(
+    () => ref
+        .read(engageMemoryProvider.notifier)
+        .started(
+          ResumePoint(
+            kind: NextActionKind.lesson,
+            title: l.title,
+            route: route,
+            at: ref.read(clockProvider)(),
+            minutes: l.readingMinutes > 0 ? l.readingMinutes : null,
+          ),
+        ),
+  );
 }
 
 class LessonBody extends ConsumerWidget {

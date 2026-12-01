@@ -36,10 +36,14 @@ class ProfileTab extends ConsumerWidget {
     this.onOpenLimits,
     this.onOpenPapers,
     this.onOpenSettings,
+    this.onOpenJourney,
   });
 
   /// Opens Settings. Hidden when null.
   final VoidCallback? onOpenSettings;
+
+  /// Opens My journey: lamps, trophies, study days and collections (release 2.3). Hidden when null.
+  final VoidCallback? onOpenJourney;
 
   /// Previous year question papers (BOLT-0136). Hidden when null.
   final VoidCallback? onOpenPapers;
@@ -282,6 +286,13 @@ class ProfileTab extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(vertical: HmSpace.sm),
           child: Column(
             children: [
+              if (onOpenJourney != null)
+                _MenuRow(
+                  key: const Key('profile-journey'),
+                  icon: Icons.auto_graph_rounded,
+                  label: 'My journey',
+                  onTap: onOpenJourney!,
+                ),
               _MenuRow(
                 key: const Key('profile-edit-name'),
                 icon: Icons.face_rounded,

@@ -1624,6 +1624,23 @@ class HmApi {
     null,
   );
 
+  // ------------------------------------------------------------------ engagement (release 2.3)
+
+  /// `GET /v1/me/next`: the best next action, two alternatives and a two-minute option, each with a reason.
+  /// Callers fall back to working it out on the phone when the route is not live yet (404).
+  Future<Map<String, dynamic>> getMyNext() async =>
+      _map(await _get('/v1/me/next'));
+
+  /// `POST /v1/analytics/events`: a batch of consented product events. The server drops events of minors and
+  /// of anyone without the product-research consent, whatever the phone sends.
+  Future<void> sendAnalyticsEvents(List<Map<String, Object?>> events) async {
+    await _write('POST', '/v1/analytics/events', {'events': events});
+  }
+
+  /// `GET /v1/me/export`: a copy of the learner's own data (DPDP right to access).
+  Future<Map<String, dynamic>> exportMyData() async =>
+      _map(await _get('/v1/me/export'));
+
   // ------------------------------------------------------------------ economy: XP, Points, trophies (BOLT-0113)
 
   /// `GET /v1/me/progress` (contract `MyProgress` JSON).

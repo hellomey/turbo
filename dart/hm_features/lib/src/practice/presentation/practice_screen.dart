@@ -2,6 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../engage/domain/engage_rules.dart';
+import '../../engage/domain/next_action.dart' show quickQuestionCount;
+import '../../engage/presentation/next_step_panel.dart';
+import '../../engage/presentation/notify_explainer.dart';
 import '../application/practice_controller.dart';
 import '../domain/practice_models.dart';
 import '../domain/study_rules.dart';
@@ -38,6 +42,15 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       ctl.limitSheetShown();
       await LimitSheet.show(context, limit: limit);
     });
+    ref.listen(provider.select((s) => s.finished), (was, now) {
+      if (was != true && now) {
+        afterWin(
+          context,
+          ref,
+          practiceDone(widget.request, ref.read(provider)),
+        );
+      }
+    });
     final state = ref.watch(provider);
     final ctl = ref.read(provider.notifier);
     return HmScreen(
@@ -58,6 +71,9 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
               onNext: ctl.next,
               onDone: () => Navigator.of(context).maybePop(),
               onRelight: widget.onRelight,
+              nextStep: state.finished && state.gradedCount > 0
+                  ? NextStepPanel(done: practiceDone(widget.request, state))
+                  : null,
             ),
     );
   }
@@ -73,7 +89,11 @@ class PracticeBody extends StatelessWidget {
     required this.onNext,
     required this.onDone,
     this.onRelight,
+    this.nextStep,
   });
+
+  /// Shown under the session summary: the next step and "Done for today" (release 2.3).
+  final Widget? nextStep;
 
   final PracticeState state;
   final ValueChanged<String> onChoose;
@@ -104,11 +124,13 @@ class PracticeBody extends StatelessWidget {
             '${state.correctCount} correct.'
             '${offline > 0 ? ' $offline saved on this phone.' : ''}'
             '${state.weakTopicIds.isNotEmpty ? ' Weak spots are marked on your map.' : ''}',
-        action: HmPrimaryButton(
-          key: const Key('practice-done'),
-          label: 'Done',
-          onPressed: onDone,
-        ),
+        action:
+            nextStep ??
+            HmPrimaryButton(
+              key: const Key('practice-done'),
+              label: 'Done',
+              onPressed: onDone,
+            ),
       );
     }
     final outcome = state.outcome;
@@ -217,6 +239,36 @@ class _Center extends StatelessWidget {
       ),
       const SizedBox(height: HmSpace.xl),
       action,
+    ],
+  );
+}
+
+/// The finished set in real numbers, for the next-step panel and milestones.
+ActivityDone practiceDone(PracticeRequest r, PracticeState s) {
+  final graded = s.gradedCount;
+  final weak = s.weakTopicIds.length;
+  final quick =
+      r.mode == StudyMode.practice && (r.size ?? 10) <= quickQuestionCount;
+  return ActivityDone(
+    kind: quick
+        ? ActivityKind.quick
+        : r.mode == StudyMode.pyq
+        ? ActivityKind.pyq
+        : ActivityKind.practice,
+    headline: 'Session done',
+    correct: graded == 0 ? null : s.correctCount,
+    total: graded == 0 ? null : graded,
+    hardCorrect: s.hardCorrectCount,
+    topicId: r.topicId,
+    facts: [
+      if (graded > 0) (value: '${s.correctCount} of $graded', label: 'right'),
+      if (s.savedOfflineCount > 0)
+        (value: '${s.savedOfflineCount}', label: 'saved on this phone'),
+      if (weak > 0)
+        (
+          value: '$weak',
+          label: weak == 1 ? 'topic to revise' : 'topics to revise',
+        ),
     ],
   );
 }
