@@ -5,6 +5,7 @@ README.md
 analysis_options.yaml
 doc/AddInstitutionAdminBody.md
 doc/AddTaskBody.md
+doc/AiApi.md
 doc/AlertDraft.md
 doc/AlertDraftBody.md
 doc/AlertDraftDecided.md
@@ -89,6 +90,7 @@ doc/DeskGrowth.md
 doc/DeskGrowthSeries.md
 doc/DeskGuardianLink.md
 doc/DeskGuardianRevokeBody.md
+doc/DeskLessonDraft.md
 doc/DeskPaperList.md
 doc/DeskPaperListCounts.md
 doc/DeskPayment.md
@@ -97,8 +99,16 @@ doc/DeskPaymentListTotals.md
 doc/DeskProduct.md
 doc/DeskProductList.md
 doc/DeskReplyBody.md
+doc/DeskSubject.md
+doc/DeskSubjectCreate.md
+doc/DeskSubjectPatch.md
+doc/DeskSyllabus.md
+doc/DeskSyllabusSubject.md
+doc/DeskSyllabusTopic.md
 doc/DeskTicket.md
 doc/DeskTicketUser.md
+doc/DeskTopicCreate.md
+doc/DeskTopicPatch.md
 doc/DeskTotpEnrollBody.md
 doc/DeskTotpEnrollResponse.md
 doc/DeskTotpVerifyBody.md
@@ -529,6 +539,7 @@ doc/TodayScreenRelight.md
 doc/ToggleBody.md
 doc/TokenPair.md
 doc/TopicCheck.md
+doc/TopicLevel.md
 doc/TopicState.md
 doc/TopicStatePage.md
 doc/TrophyCode.md
@@ -548,6 +559,7 @@ doc/WebhooksApi.md
 doc/WeeklyLeaderboard.md
 git_push.sh
 lib/api.dart
+lib/api/ai_api.dart
 lib/api/audit_api.dart
 lib/api/auth_api.dart
 lib/api/billing_api.dart
@@ -669,6 +681,7 @@ lib/model/desk_growth.dart
 lib/model/desk_growth_series.dart
 lib/model/desk_guardian_link.dart
 lib/model/desk_guardian_revoke_body.dart
+lib/model/desk_lesson_draft.dart
 lib/model/desk_paper_list.dart
 lib/model/desk_paper_list_counts.dart
 lib/model/desk_payment.dart
@@ -677,8 +690,16 @@ lib/model/desk_payment_list_totals.dart
 lib/model/desk_product.dart
 lib/model/desk_product_list.dart
 lib/model/desk_reply_body.dart
+lib/model/desk_subject.dart
+lib/model/desk_subject_create.dart
+lib/model/desk_subject_patch.dart
+lib/model/desk_syllabus.dart
+lib/model/desk_syllabus_subject.dart
+lib/model/desk_syllabus_topic.dart
 lib/model/desk_ticket.dart
 lib/model/desk_ticket_user.dart
+lib/model/desk_topic_create.dart
+lib/model/desk_topic_patch.dart
 lib/model/desk_totp_enroll_body.dart
 lib/model/desk_totp_enroll_response.dart
 lib/model/desk_totp_verify_body.dart
@@ -1084,6 +1105,7 @@ lib/model/today_screen_relight.dart
 lib/model/toggle_body.dart
 lib/model/token_pair.dart
 lib/model/topic_check.dart
+lib/model/topic_level.dart
 lib/model/topic_state.dart
 lib/model/topic_state_page.dart
 lib/model/trophy_code.dart
@@ -1102,6 +1124,7 @@ lib/model/weekly_leaderboard.dart
 pubspec.yaml
 test/add_institution_admin_body_test.dart
 test/add_task_body_test.dart
+test/ai_api_test.dart
 test/alert_draft_body_test.dart
 test/alert_draft_decided_test.dart
 test/alert_draft_test.dart
@@ -1186,6 +1209,7 @@ test/desk_growth_series_test.dart
 test/desk_growth_test.dart
 test/desk_guardian_link_test.dart
 test/desk_guardian_revoke_body_test.dart
+test/desk_lesson_draft_test.dart
 test/desk_paper_list_counts_test.dart
 test/desk_paper_list_test.dart
 test/desk_payment_list_test.dart
@@ -1194,8 +1218,16 @@ test/desk_payment_test.dart
 test/desk_product_list_test.dart
 test/desk_product_test.dart
 test/desk_reply_body_test.dart
+test/desk_subject_create_test.dart
+test/desk_subject_patch_test.dart
+test/desk_subject_test.dart
+test/desk_syllabus_subject_test.dart
+test/desk_syllabus_test.dart
+test/desk_syllabus_topic_test.dart
 test/desk_ticket_test.dart
 test/desk_ticket_user_test.dart
+test/desk_topic_create_test.dart
+test/desk_topic_patch_test.dart
 test/desk_totp_enroll_body_test.dart
 test/desk_totp_enroll_response_test.dart
 test/desk_totp_verify_body_test.dart
@@ -1626,6 +1658,7 @@ test/today_screen_test.dart
 test/toggle_body_test.dart
 test/token_pair_test.dart
 test/topic_check_test.dart
+test/topic_level_test.dart
 test/topic_state_page_test.dart
 test/topic_state_test.dart
 test/trophy_code_test.dart

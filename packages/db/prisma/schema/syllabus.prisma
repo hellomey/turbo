@@ -17,6 +17,10 @@ model Topic {
   code      String @unique // e.g. polity.preamble
   name      String
   order     Int
+  /// basics | core | advanced | practice: where the lamp sits on the path from first steps to exam practice.
+  level     String    @default("core")
+  /// Set when Desk retires a topic. Retired topics leave the Study Map; ids stay so progress is kept.
+  retiredAt DateTime?
 
   subject      Subject        @relation(fields: [subjectId], references: [id])
   examTags     TopicExamTag[]

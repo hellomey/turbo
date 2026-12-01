@@ -9,6 +9,7 @@ import { parse } from "yaml";
 
 const root = new URL("../", import.meta.url);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const LEVELS = new Set(["basics", "core", "advanced", "practice"]);
 const errors = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 const load = (dir) =>
@@ -21,6 +22,7 @@ const topics = new Set();
 for (const { file, doc } of load("syllabus")) {
   for (const s of doc.subjects ?? []) for (const t of s.topics ?? []) {
     if (!UUID.test(t.id)) fail(file, `topic ${t.code} has a non-UUID id`);
+    if (t.level !== undefined && !LEVELS.has(t.level)) fail(file, `topic ${t.code} level must be one of ${[...LEVELS].join(", ")}`);
     topics.add(t.id);
   }
 }

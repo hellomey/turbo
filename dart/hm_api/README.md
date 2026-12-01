@@ -47,20 +47,15 @@ import 'package:hm_api/api.dart';
 // String yourTokenGeneratorFunction() { ... }
 //defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
 
-final api_instance = AuditApi();
-final action = action_example; // String | 
-final actorId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
-final target = target_example; // String | 
-final from = 2013-10-20T19:20:30+01:00; // DateTime | 
-final to = 2013-10-20T19:20:30+01:00; // DateTime | 
-final before = before_example; // String | 
-final limit = 56; // int | 
+final api_instance = AiApi();
+final topicId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
 
 try {
-    final result = api_instance.searchAudit(action, actorId, target, from, to, before, limit);
+    final result = api_instance.draftDeskLesson(topicId, idempotencyKey);
     print(result);
 } catch (e) {
-    print('Exception when calling AuditApi->searchAudit: $e\n');
+    print('Exception when calling AiApi->draftDeskLesson: $e\n');
 }
 
 ```
@@ -71,6 +66,7 @@ All URIs are relative to *https://api.heymey.app*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*AiApi* | [**draftDeskLesson**](doc//AiApi.md#draftdesklesson) | **POST** /v1/desk/syllabus/topics/{topicId}/lesson-draft | Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.
 *AuditApi* | [**searchAudit**](doc//AuditApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
 *AuthApi* | [**deleteAccount**](doc//AuthApi.md#deleteaccount) | **POST** /v1/auth/delete-account | Confirm account deletion with a `delete_account` code. 7-day grace period (§38.7).
 *AuthApi* | [**enrollDeskTotp**](doc//AuthApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
@@ -136,6 +132,8 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**createDeskBatch**](doc//DeskApi.md#createdeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches | Create a batch with its first invite code. ADMIN, or an INSTITUTION_ADMIN of this institution. Audited.
 *DeskApi* | [**createDeskInstitution**](doc//DeskApi.md#createdeskinstitution) | **POST** /v1/desk/institutions | Role ADMIN. Create an institution. Audited.
 *DeskApi* | [**createDeskSeatPlan**](doc//DeskApi.md#createdeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans | Role ADMIN. Record a seat plan after an invoice or offline payment. Audited. Price falls back to seats x the Desk default seat price.
+*DeskApi* | [**createDeskSubject**](doc//DeskApi.md#createdesksubject) | **POST** /v1/desk/syllabus/subjects | Add a subject. Audited.
+*DeskApi* | [**createDeskTopic**](doc//DeskApi.md#createdesktopic) | **POST** /v1/desk/syllabus/topics | Add a topic to a subject at a level, tagged to one or more exams. It goes to the end of its level. Audited.
 *DeskApi* | [**deleteSavedReply**](doc//DeskApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**deskCloseRoom**](doc//DeskApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
 *DeskApi* | [**deskDistractingApps**](doc//DeskApi.md#deskdistractingapps) | **GET** /v1/desk/ops/distracting-apps | Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
@@ -143,11 +141,13 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**deskGuardianRevoke**](doc//DeskApi.md#deskguardianrevoke) | **POST** /v1/desk/guardian/{childId}/revoke | Revoke a guardian link on the guardian's request: the child's account is closed and scheduled for deletion. Audited with the reason.
 *DeskApi* | [**deskPapers**](doc//DeskApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *DeskApi* | [**discardAlertDraft**](doc//DeskApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
+*DeskApi* | [**draftDeskLesson**](doc//DeskApi.md#draftdesklesson) | **POST** /v1/desk/syllabus/topics/{topicId}/lesson-draft | Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.
 *DeskApi* | [**enrollDeskTotp**](doc//DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
 *DeskApi* | [**exportDeskBatchProgress**](doc//DeskApi.md#exportdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/export | The same progress as plain-text CSV: consenting learners only, display names only. Audited.
 *DeskApi* | [**getDeskBatchProgress**](doc//DeskApi.md#getdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/progress | This week's batch totals and one row per learner who agreed to share. Display names only. Audited.
 *DeskApi* | [**getDeskGrowth**](doc//DeskApi.md#getdeskgrowth) | **GET** /v1/desk/growth | Desk Growth (plan v2 Phase 4): per-day aggregates for the last 30 IST days. Counts only, no person is named. Role OPS or ADMIN.
 *DeskApi* | [**getDeskInstitution**](doc//DeskApi.md#getdeskinstitution) | **GET** /v1/desk/institutions/{institutionId} | Batches, seat plans, seat usage and admins. ADMIN, or an INSTITUTION_ADMIN of this institution.
+*DeskApi* | [**getDeskSyllabus**](doc//DeskApi.md#getdesksyllabus) | **GET** /v1/desk/syllabus/{examCode} | One exam's syllabus by subject and level, retired topics included.
 *DeskApi* | [**getStallStats**](doc//DeskApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
 *DeskApi* | [**grantStaffRole**](doc//DeskApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
 *DeskApi* | [**hideDeskFeedItem**](doc//DeskApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
@@ -215,6 +215,8 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**updateDeskBatch**](doc//DeskApi.md#updatedeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId} | Rename, change the exam date, or archive a batch. Archiving revokes its invite code. Audited.
 *DeskApi* | [**updateDeskInstitution**](doc//DeskApi.md#updatedeskinstitution) | **POST** /v1/desk/institutions/{institutionId} | Role ADMIN. Edit contact details or suspend or reactivate. Suspending ends no seat; it stops new joins. Audited.
 *DeskApi* | [**updateDeskProduct**](doc//DeskApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
+*DeskApi* | [**updateDeskSubject**](doc//DeskApi.md#updatedesksubject) | **PATCH** /v1/desk/syllabus/subjects/{code} | Rename or reorder a subject. Audited.
+*DeskApi* | [**updateDeskTopic**](doc//DeskApi.md#updatedesktopic) | **PATCH** /v1/desk/syllabus/topics/{topicId} | Rename, move to another level, reorder, retire or restore a topic, or change its exams. The id never changes. Audited.
 *DeskApi* | [**updateDeskTrack**](doc//DeskApi.md#updatedesktrack) | **PATCH** /v1/desk/tracks/{code} | Publish or hide an exam, mark it verified, set its pattern and notification link. Audited.
 *DeskApi* | [**verifyDeskTotp**](doc//DeskApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *EconomyApi* | [**checkIn**](doc//EconomyApi.md#checkin) | **POST** /v1/me/check-in | Daily check-in, once per IST day: small XP + Points. Missing a day resets nothing.
@@ -427,8 +429,14 @@ Class | Method | HTTP request | Description
 *SupportApi* | [**supportSummary**](doc//SupportApi.md#supportsummary) | **GET** /v1/desk/support/summary | Support counts and median first reply this week. Role SUPPORT_AGENT or ADMIN.
 *SupportApi* | [**supportTicket**](doc//SupportApi.md#supportticket) | **GET** /v1/desk/support/tickets/{ticketId} | One ticket with internal notes; the user's email is masked. Role SUPPORT_AGENT or ADMIN.
 *SupportApi* | [**supportUpdate**](doc//SupportApi.md#supportupdate) | **POST** /v1/desk/support/tickets/update | Assign, unassign, set status or priority on one or more tickets. Audited. Role SUPPORT_AGENT or ADMIN.
+*SyllabusApi* | [**createDeskSubject**](doc//SyllabusApi.md#createdesksubject) | **POST** /v1/desk/syllabus/subjects | Add a subject. Audited.
+*SyllabusApi* | [**createDeskTopic**](doc//SyllabusApi.md#createdesktopic) | **POST** /v1/desk/syllabus/topics | Add a topic to a subject at a level, tagged to one or more exams. It goes to the end of its level. Audited.
+*SyllabusApi* | [**draftDeskLesson**](doc//SyllabusApi.md#draftdesklesson) | **POST** /v1/desk/syllabus/topics/{topicId}/lesson-draft | Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.
+*SyllabusApi* | [**getDeskSyllabus**](doc//SyllabusApi.md#getdesksyllabus) | **GET** /v1/desk/syllabus/{examCode} | One exam's syllabus by subject and level, retired topics included.
 *SyllabusApi* | [**getStudyMap**](doc//SyllabusApi.md#getstudymap) | **GET** /v1/exams/{code}/study-map | 
 *SyllabusApi* | [**searchGlossary**](doc//SyllabusApi.md#searchglossary) | **GET** /v1/glossary | 
+*SyllabusApi* | [**updateDeskSubject**](doc//SyllabusApi.md#updatedesksubject) | **PATCH** /v1/desk/syllabus/subjects/{code} | Rename or reorder a subject. Audited.
+*SyllabusApi* | [**updateDeskTopic**](doc//SyllabusApi.md#updatedesktopic) | **PATCH** /v1/desk/syllabus/topics/{topicId} | Rename, move to another level, reorder, retire or restore a topic, or change its exams. The id never changes. Audited.
 *SyncApi* | [**syncStudyActions**](doc//SyncApi.md#syncstudyactions) | **POST** /v1/sync/study-actions | Offline outbox batch (§39). Each clientActionId is accepted once; returns authoritative lamp states.
 *UsersApi* | [**getConsentNotice**](doc//UsersApi.md#getconsentnotice) | **GET** /v1/consents/notice | The current DPDP notice: purposes, which are required, nothing pre-ticked.
 *UsersApi* | [**getMe**](doc//UsersApi.md#getme) | **GET** /v1/me | 
@@ -522,6 +530,7 @@ Class | Method | HTTP request | Description
  - [DeskGrowthSeries](doc//DeskGrowthSeries.md)
  - [DeskGuardianLink](doc//DeskGuardianLink.md)
  - [DeskGuardianRevokeBody](doc//DeskGuardianRevokeBody.md)
+ - [DeskLessonDraft](doc//DeskLessonDraft.md)
  - [DeskPaperList](doc//DeskPaperList.md)
  - [DeskPaperListCounts](doc//DeskPaperListCounts.md)
  - [DeskPayment](doc//DeskPayment.md)
@@ -530,8 +539,16 @@ Class | Method | HTTP request | Description
  - [DeskProduct](doc//DeskProduct.md)
  - [DeskProductList](doc//DeskProductList.md)
  - [DeskReplyBody](doc//DeskReplyBody.md)
+ - [DeskSubject](doc//DeskSubject.md)
+ - [DeskSubjectCreate](doc//DeskSubjectCreate.md)
+ - [DeskSubjectPatch](doc//DeskSubjectPatch.md)
+ - [DeskSyllabus](doc//DeskSyllabus.md)
+ - [DeskSyllabusSubject](doc//DeskSyllabusSubject.md)
+ - [DeskSyllabusTopic](doc//DeskSyllabusTopic.md)
  - [DeskTicket](doc//DeskTicket.md)
  - [DeskTicketUser](doc//DeskTicketUser.md)
+ - [DeskTopicCreate](doc//DeskTopicCreate.md)
+ - [DeskTopicPatch](doc//DeskTopicPatch.md)
  - [DeskTotpEnrollBody](doc//DeskTotpEnrollBody.md)
  - [DeskTotpEnrollResponse](doc//DeskTotpEnrollResponse.md)
  - [DeskTotpVerifyBody](doc//DeskTotpVerifyBody.md)
@@ -937,6 +954,7 @@ Class | Method | HTTP request | Description
  - [ToggleBody](doc//ToggleBody.md)
  - [TokenPair](doc//TokenPair.md)
  - [TopicCheck](doc//TopicCheck.md)
+ - [TopicLevel](doc//TopicLevel.md)
  - [TopicState](doc//TopicState.md)
  - [TopicStatePage](doc//TopicStatePage.md)
  - [TrophyCode](doc//TrophyCode.md)

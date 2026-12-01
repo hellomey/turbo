@@ -281,6 +281,10 @@ class ErrorEnvelopeErrorCodeEnum {
   static const ESSENTIAL_APP = ErrorEnvelopeErrorCodeEnum._(r'ESSENTIAL_APP');
   static const CALENDAR_FEED_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CALENDAR_FEED_NOT_FOUND');
   static const SUBSCRIPTION_EXISTS = ErrorEnvelopeErrorCodeEnum._(r'SUBSCRIPTION_EXISTS');
+  static const SUBJECT_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'SUBJECT_NOT_FOUND');
+  static const SUBJECT_CODE_TAKEN = ErrorEnvelopeErrorCodeEnum._(r'SUBJECT_CODE_TAKEN');
+  static const TOPIC_CODE_TAKEN = ErrorEnvelopeErrorCodeEnum._(r'TOPIC_CODE_TAKEN');
+  static const AI_DRAFTS_OFF = ErrorEnvelopeErrorCodeEnum._(r'AI_DRAFTS_OFF');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -428,6 +432,10 @@ class ErrorEnvelopeErrorCodeEnum {
     ESSENTIAL_APP,
     CALENDAR_FEED_NOT_FOUND,
     SUBSCRIPTION_EXISTS,
+    SUBJECT_NOT_FOUND,
+    SUBJECT_CODE_TAKEN,
+    TOPIC_CODE_TAKEN,
+    AI_DRAFTS_OFF,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -610,6 +618,10 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'ESSENTIAL_APP': return ErrorEnvelopeErrorCodeEnum.ESSENTIAL_APP;
         case r'CALENDAR_FEED_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CALENDAR_FEED_NOT_FOUND;
         case r'SUBSCRIPTION_EXISTS': return ErrorEnvelopeErrorCodeEnum.SUBSCRIPTION_EXISTS;
+        case r'SUBJECT_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.SUBJECT_NOT_FOUND;
+        case r'SUBJECT_CODE_TAKEN': return ErrorEnvelopeErrorCodeEnum.SUBJECT_CODE_TAKEN;
+        case r'TOPIC_CODE_TAKEN': return ErrorEnvelopeErrorCodeEnum.TOPIC_CODE_TAKEN;
+        case r'AI_DRAFTS_OFF': return ErrorEnvelopeErrorCodeEnum.AI_DRAFTS_OFF;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

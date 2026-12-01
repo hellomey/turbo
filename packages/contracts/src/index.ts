@@ -32,6 +32,7 @@ export * from "./http/feed.js";
 export * from "./http/referrals.js";
 export * from "./http/rooms.js";
 export * from "./http/focus-apps.js";
+export * from "./http/syllabus-desk.js";
 export * from "./http/institutions.js";
 export * from "./http/guardian.js";
 export * from "./http/minors.js";
