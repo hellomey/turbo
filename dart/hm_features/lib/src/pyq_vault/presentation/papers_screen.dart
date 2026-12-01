@@ -8,6 +8,7 @@ import '../../study_map/application/study_providers.dart';
 import '../../tracks/application/tracks_provider.dart';
 
 import '../../common/ports.dart';
+import '../../engage/presentation/next_step_panel.dart';
 
 const paperKinds = {
   'question_paper': 'Question paper',
@@ -159,10 +160,18 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
                       x,
                 ];
                 if (list.isEmpty) {
-                  return const HmEmptyView(
-                    title: 'No papers here yet',
-                    message:
-                        'Papers appear after our team checks each one against the official exam website.',
+                  return const Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      HmEmptyView(
+                        title: 'No papers here yet',
+                        message:
+                            'Papers appear after our team checks each one against the official exam website.',
+                      ),
+                      EndOfListNext(
+                        line: 'Meanwhile, here is your next study step.',
+                      ),
+                    ],
                   );
                 }
                 final byYear = <String, List<Map<String, dynamic>>>{};
@@ -283,10 +292,18 @@ class PaperQuestionsSection extends ConsumerWidget {
             ),
             data: (items) {
               if (items.isEmpty) {
-                return const HmEmptyView(
-                  title: 'No checked questions yet',
-                  message:
-                      'Questions from official papers show here only after our team has checked each one. Until then, open the paper itself above.',
+                return const Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    HmEmptyView(
+                      title: 'No checked questions yet',
+                      message:
+                          'Questions from official papers show here only after our team has checked each one. Until then, open the paper itself above.',
+                    ),
+                    EndOfListNext(
+                      line: 'Meanwhile, here is your next study step.',
+                    ),
+                  ],
                 );
               }
               return Column(

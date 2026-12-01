@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -200,7 +202,21 @@ final routerProvider = Provider<GoRouter>((ref) {
                         onStartItem: (item) =>
                             context.push(planItemRoute(item)),
                         onOpenRelight: () => context.push('/relight'),
-                        onStartPocket: (_) => context.go('/map'),
+                        // A pocket session is a short practice set from the learner's exam, about a
+                        // question a minute (release 2.3: it used to open the map, a dead end).
+                        onStartPocket: (minutes) async {
+                          final exam = await ref.read(
+                            mainExamCodeProvider.future,
+                          );
+                          if (!context.mounted) return;
+                          if (exam == null) {
+                            context.go('/map');
+                            return;
+                          }
+                          await context.push(
+                            '/practice/${Uri.encodeComponent(exam)}?size=${minutes.clamp(5, 20)}',
+                          );
+                        },
                         onOpenExpo: () => context.push('/expo'),
                         onOpenInvite: () => context.push('/invite'),
                         onOpenLeaderboard: () => context.push('/leaderboard'),
@@ -292,6 +308,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               onOpenLimits: () => context.push('/limits'),
               onOpenPapers: () => context.push('/papers'),
               onOpenSettings: () => context.push('/settings'),
+              onOpenJourney: () => context.push('/journey'),
             ),
           ),
         ),
@@ -365,6 +382,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const LeaderboardScreen(),
       ),
       GoRoute(path: '/trophies', builder: (_, _) => const TrophiesScreen()),
+      // Release 2.3: My journey, the learner's own history and collections.
+      GoRoute(
+        path: '/journey',
+        builder: (context, _) => JourneyScreen(
+          onOpenMap: () => context.go('/map'),
+          onOpenTrophies: () => context.push('/trophies'),
+          onOpenSaved: () => context.push('/saved'),
+          onOpenMistakes: () => context.push('/mistakes'),
+          onOpenReports: () => context.push('/reports'),
+        ),
+      ),
       GoRoute(path: '/notices', builder: (_, _) => const NoticesScreen()),
       GoRoute(
         path: '/lesson/:topicId',
@@ -416,6 +444,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             topicId: state.uri.queryParameters['topicId'],
             subjectCode: state.uri.queryParameters['subjectCode'],
             drillId: state.uri.queryParameters['drillId'],
+            size: int.tryParse(
+              state.uri.queryParameters['size'] ?? '',
+            )?.clamp(3, 20),
           ),
           onRelight: (id) => context.push('/check/$id/relight'),
         ),
@@ -468,7 +499,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/plan-setup',
         builder: (context, _) => PlanSetupScreen(
-          onDone: () => context.canPop() ? context.pop() : context.go('/today'),
+          onDone: () async {
+            if (context.canPop()) {
+              context.pop();
+              return;
+            }
+            // Straight after onboarding: open the first lesson, so the first win comes in minutes
+            // (release 2.3). Today stays underneath for the back button.
+            final router = GoRouter.of(context)..go('/today');
+            try {
+              final next = await ref.read(nextActionsProvider.future);
+              final route = next.primary.route;
+              if (route.startsWith('/lesson/') || route.startsWith('/check/')) {
+                unawaited(router.push(route));
+              }
+            } on Object {
+              // Today shows the same next step as its hero.
+            }
+          },
         ),
       ),
       GoRoute(
@@ -498,26 +546,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 /// Where a Today Card item opens (§10.6 Today). Navigation only; the server chose the item.
-String planItemRoute(PlanItemView item) {
-  final topic = item.topicId;
-  final code = item.examCode;
-  final exam = code == null ? null : Uri.encodeComponent(code);
-  return switch (item.kind) {
-    PlanItemKindView.lesson when topic != null => '/lesson/$topic',
-    PlanItemKindView.litCheck when topic != null => '/check/$topic/lit',
-    PlanItemKindView.gold when topic != null => '/check/$topic/gold',
-    PlanItemKindView.relight when topic != null => '/check/$topic/relight',
-    PlanItemKindView.relight => '/relight',
-    PlanItemKindView.practice when exam != null => Uri(
-      path: '/practice/$exam',
-      queryParameters: {'topicId': ?topic},
-    ).toString(),
-    PlanItemKindView.pyq when exam != null => '/pyq/$exam',
-    PlanItemKindView.mock => '/exam-hall',
-    PlanItemKindView.mistakeReview => '/mistakes',
-    _ => '/map',
-  };
-}
+String planItemRoute(PlanItemView item) => routeForPlanItem(item);
 
 /// One-time story before the first Lit check; other check kinds open straight away.
 Widget _litCoach(CheckKind kind, Widget child) => kind == CheckKind.lit
