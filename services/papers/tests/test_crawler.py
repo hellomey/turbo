@@ -54,8 +54,10 @@ def test_other_official_sources():
     from app.crawler import ALLOWED_HOSTS, describe, is_group_exam, source_of
 
     assert "ssc.gov.in" in ALLOWED_HOSTS and "ctet.nic.in" in ALLOWED_HOSTS
-    # Sites that block bots are not in the list at all.
-    assert "upsc.gov.in" not in ALLOWED_HOSTS and "neet.nta.nic.in" not in ALLOWED_HOSTS
+    # Sites that block bots are in the registry; robots.txt (not a hard-coded list) decides at run time and the skip is recorded.
+    assert "upsc.gov.in" in ALLOWED_HOSTS and "neet.nta.nic.in" in ALLOWED_HOSTS
+    # Sources seeded off (study abroad test makers, ACCA) are never fetched.
+    assert "www.ets.org" not in ALLOWED_HOSTS
     assert source_of("https://ssc.gov.in/x.pdf").name == "ssc"
     assert guess_exam("CGL Tier 1 answer key", "ssc") == "ssc-cgl"
     assert guess_exam("Constable GD paper", "ssc") == "ssc-gd"
