@@ -28,7 +28,7 @@ export const AlertSettings = z
     /** Non-exam alerts per IST day (max 3, §19.8 Q78). */
     dailyLimit: z.number().int().min(0).max(3),
     /** Planned nudges (r23): daily, a few a week (at most 3 in 7 days) or off. Older apps that do not send it keep daily. */
-    nudgeFrequency: z.enum(["daily", "few_week", "off"]).default("daily"),
+    nudgeFrequency: z.enum(["daily", "few_week", "off"]).optional(),
   })
   .openapi("AlertSettings");
 

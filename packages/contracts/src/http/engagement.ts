@@ -84,7 +84,8 @@ export const MyDataExport = z
     account: z.record(z.string(), z.unknown()),
     settings: z.record(z.string(), z.unknown()),
     progress: z.record(z.string(), z.unknown()),
-    posts: z.array(z.record(z.string(), z.unknown())),
+    /** { posts: [...] } */
+    content: z.record(z.string(), z.unknown()),
     engagement: z.record(z.string(), z.unknown()),
   })
   .openapi("MyDataExport");

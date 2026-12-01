@@ -5334,8 +5334,7 @@
               "daily",
               "few_week",
               "off"
-            ],
-            "default": "daily"
+            ]
           }
         },
         "required": [
@@ -5493,8 +5492,7 @@
               "daily",
               "few_week",
               "off"
-            ],
-            "default": "daily"
+            ]
           }
         },
         "required": [
@@ -19287,12 +19285,9 @@
             "type": "object",
             "additionalProperties": {}
           },
-          "posts": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": {}
-            }
+          "content": {
+            "type": "object",
+            "additionalProperties": {}
           },
           "engagement": {
             "type": "object",
@@ -19304,7 +19299,7 @@
           "account",
           "settings",
           "progress",
-          "posts",
+          "content",
           "engagement"
         ]
       }

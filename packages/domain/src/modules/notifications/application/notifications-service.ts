@@ -88,7 +88,7 @@ export async function putSettings(d: NotificationsDeps, userId: string, body: Al
     quietEndMinute: body.quietHours.endMinute,
     morningAlertMinute: body.morningAlertMinute,
     dailyLimit: clampDailyLimit(body.dailyLimit),
-    nudgeFrequency: body.nudgeFrequency,
+    nudgeFrequency: body.nudgeFrequency ?? ((await d.prefs.get(userId))?.nudgeFrequency ?? "daily"), // older apps do not send it
   };
   await d.prefs.put(userId, prefs);
   return toDto(prefs);

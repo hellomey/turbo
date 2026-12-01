@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **account** | [**Map<String, Object>**](Object.md) |  | [default to const {}]
 **settings** | [**Map<String, Object>**](Object.md) |  | [default to const {}]
 **progress** | [**Map<String, Object>**](Object.md) |  | [default to const {}]
-**posts** | [**List<Map<String, Object>>**](Map.md) |  | [default to const []]
+**content** | [**Map<String, Object>**](Object.md) |  | [default to const {}]
 **engagement** | [**Map<String, Object>**](Object.md) |  | [default to const {}]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

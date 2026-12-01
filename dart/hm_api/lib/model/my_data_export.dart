@@ -17,7 +17,7 @@ class MyDataExport {
     this.account = const {},
     this.settings = const {},
     this.progress = const {},
-    this.posts = const [],
+    this.content = const {},
     this.engagement = const {},
   });
 
@@ -29,7 +29,7 @@ class MyDataExport {
 
   Map<String, Object> progress;
 
-  List<Map<String, Object>> posts;
+  Map<String, Object> content;
 
   Map<String, Object> engagement;
 
@@ -39,7 +39,7 @@ class MyDataExport {
     _deepEquality.equals(other.account, account) &&
     _deepEquality.equals(other.settings, settings) &&
     _deepEquality.equals(other.progress, progress) &&
-    _deepEquality.equals(other.posts, posts) &&
+    _deepEquality.equals(other.content, content) &&
     _deepEquality.equals(other.engagement, engagement);
 
   @override
@@ -49,11 +49,11 @@ class MyDataExport {
     (account.hashCode) +
     (settings.hashCode) +
     (progress.hashCode) +
-    (posts.hashCode) +
+    (content.hashCode) +
     (engagement.hashCode);
 
   @override
-  String toString() => 'MyDataExport[generatedAt=$generatedAt, account=$account, settings=$settings, progress=$progress, posts=$posts, engagement=$engagement]';
+  String toString() => 'MyDataExport[generatedAt=$generatedAt, account=$account, settings=$settings, progress=$progress, content=$content, engagement=$engagement]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -61,7 +61,7 @@ class MyDataExport {
       json[r'account'] = this.account;
       json[r'settings'] = this.settings;
       json[r'progress'] = this.progress;
-      json[r'posts'] = this.posts;
+      json[r'content'] = this.content;
       json[r'engagement'] = this.engagement;
     return json;
   }
@@ -85,7 +85,7 @@ class MyDataExport {
         assert(json[r'account'] != null, 'Required key "MyDataExport[account]" has a null value in JSON.');
         assert(json[r'settings'] != null, 'Required key "MyDataExport[settings]" has a null value in JSON.');
         assert(json[r'progress'] != null, 'Required key "MyDataExport[progress]" has a null value in JSON.');
-        assert(json[r'posts'] != null, 'Required key "MyDataExport[posts]" has a null value in JSON.');
+        assert(json[r'content'] != null, 'Required key "MyDataExport[content]" has a null value in JSON.');
         assert(json[r'engagement'] != null, 'Required key "MyDataExport[engagement]" has a null value in JSON.');
         return true;
       }());
@@ -95,7 +95,7 @@ class MyDataExport {
         account: mapCastOfType<String, Object>(json, r'account')!,
         settings: mapCastOfType<String, Object>(json, r'settings')!,
         progress: mapCastOfType<String, Object>(json, r'progress')!,
-        posts: Map.listFromJson(json[r'posts']),
+        content: mapCastOfType<String, Object>(json, r'content')!,
         engagement: mapCastOfType<String, Object>(json, r'engagement')!,
       );
     }
@@ -148,7 +148,7 @@ class MyDataExport {
     'account',
     'settings',
     'progress',
-    'posts',
+    'content',
     'engagement',
   };
 }

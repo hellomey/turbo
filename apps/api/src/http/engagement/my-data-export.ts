@@ -42,7 +42,7 @@ export async function buildMyDataExport(d: ExportDeps, userId: string, now: Date
     account: { ...me, consents },
     settings: { alerts: alertSettings },
     progress: { mastery, progress, trophies },
-    posts: posts.map((p) => ({ ...p, createdAt: p.createdAt.toISOString(), hiddenAt: p.hiddenAt?.toISOString() ?? null })),
+    content: { posts: posts.map((p) => ({ ...p, createdAt: p.createdAt.toISOString(), hiddenAt: p.hiddenAt?.toISOString() ?? null })) },
     engagement: {
       profile,
       milestones: milestones.map((m) => ({ ...m, at: m.at.toISOString() })),

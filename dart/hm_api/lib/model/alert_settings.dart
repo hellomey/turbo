@@ -20,7 +20,7 @@ class AlertSettings {
     required this.quietHours,
     required this.morningAlertMinute,
     required this.dailyLimit,
-    this.nudgeFrequency = const AlertSettingsNudgeFrequencyEnum._('daily'),
+    this.nudgeFrequency,
   });
 
   bool studyReminders;
@@ -41,7 +41,7 @@ class AlertSettings {
   /// Maximum value: 3
   int dailyLimit;
 
-  AlertSettingsNudgeFrequencyEnum nudgeFrequency;
+  AlertSettingsNudgeFrequencyEnum? nudgeFrequency;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is AlertSettings &&
@@ -64,7 +64,7 @@ class AlertSettings {
     (quietHours.hashCode) +
     (morningAlertMinute.hashCode) +
     (dailyLimit.hashCode) +
-    (nudgeFrequency.hashCode);
+    (nudgeFrequency == null ? 0 : nudgeFrequency!.hashCode);
 
   @override
   String toString() => 'AlertSettings[studyReminders=$studyReminders, examAlerts=$examAlerts, offers=$offers, socialAlerts=$socialAlerts, quietHours=$quietHours, morningAlertMinute=$morningAlertMinute, dailyLimit=$dailyLimit, nudgeFrequency=$nudgeFrequency]';
@@ -78,7 +78,11 @@ class AlertSettings {
       json[r'quietHours'] = this.quietHours;
       json[r'morningAlertMinute'] = this.morningAlertMinute;
       json[r'dailyLimit'] = this.dailyLimit;
+    if (this.nudgeFrequency != null) {
       json[r'nudgeFrequency'] = this.nudgeFrequency;
+    } else {
+      json[r'nudgeFrequency'] = null;
+    }
     return json;
   }
 
@@ -114,7 +118,7 @@ class AlertSettings {
         quietHours: AlertSettingsQuietHours.fromJson(json[r'quietHours'])!,
         morningAlertMinute: mapValueOfType<int>(json, r'morningAlertMinute')!,
         dailyLimit: mapValueOfType<int>(json, r'dailyLimit')!,
-        nudgeFrequency: AlertSettingsNudgeFrequencyEnum.fromJson(json[r'nudgeFrequency']) ?? 'daily',
+        nudgeFrequency: AlertSettingsNudgeFrequencyEnum.fromJson(json[r'nudgeFrequency']),
       );
     }
     return null;
