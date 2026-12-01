@@ -525,6 +525,18 @@ abstract final class Stories {
       'Exam notifications, admit cards and results from official sources, checked by our team.',
     ),
   ];
+  static const litCheck = [
+    StoryStep(
+      HmPic.meyThink,
+      'Your first Lit check',
+      'A Lit check is a few quick questions on what you just read. Get them right and the lamp for that topic lights.',
+    ),
+    StoryStep(
+      HmPic.meyCheer,
+      'What comes next',
+      'The lamp dims slowly if you stop revising, and a short recall check lights it again. Missing a day resets nothing.',
+    ),
+  ];
   static const focus = [
     StoryStep(
       HmPic.meyCalendar,

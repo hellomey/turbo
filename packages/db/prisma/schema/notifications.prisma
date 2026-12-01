@@ -67,4 +67,5 @@ model UserNotice {
 
   @@index([userId, createdAt])
   @@index([actorId])
+  @@index([userId, readAt])
 }

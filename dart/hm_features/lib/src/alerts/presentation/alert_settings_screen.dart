@@ -268,7 +268,7 @@ class AlertSettingsBody extends StatelessWidget {
                     const SizedBox(width: HmSpace.xs),
                     Flexible(
                       child: Text(
-                        'Exam Alerts use official TNPSC sources only. Times are India time.',
+                        'Exam Alerts use official sources only. Times are India time.',
                         textAlign: TextAlign.center,
                         style: text.bodySmall?.copyWith(color: p.textMuted),
                       ),
