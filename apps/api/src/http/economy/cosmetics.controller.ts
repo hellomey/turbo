@@ -2,11 +2,11 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Req } from
 import { ArtworkTicketBody, CosmeticEquipBody, DeskCosmeticQuery, SaveCosmeticBody, SparksLedgerQuery } from "@heymey/contracts";
 import type { CosmeticsApi } from "@heymey/domain/modules/economy";
 import type { UsersApi } from "@heymey/domain/modules/users";
-import { DomainError } from "@heymey/domain/shared";
+import { type Clock, DomainError } from "@heymey/domain/shared";
 import { artworkTicket, cloudinaryFrom } from "../../platform/cloudinary.js";
 import type { ApiEnv } from "../../platform/env.js";
 import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
-import { COSMETICS_API, ENV, USERS_API } from "../../platform/tokens.js";
+import { CLOCK, COSMETICS_API, ENV, USERS_API } from "../../platform/tokens.js";
 import { parse } from "../../platform/zod.js";
 
 const desk = (r: Awaited<ReturnType<CosmeticsApi["deskSave"]>>) => ({
@@ -66,6 +66,7 @@ export class CosmeticsController {
     @Inject(COSMETICS_API) private readonly cosmetics: CosmeticsApi,
     @Inject(USERS_API) private readonly users: UsersApi,
     @Inject(ENV) private readonly env: ApiEnv,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   private need(req: HmRequest, ...roles: string[]) {
@@ -122,7 +123,7 @@ export class CosmeticsController {
     this.need(req, "OPS", "ADMIN");
     const account = cloudinaryFrom(this.env);
     if (!account) throw new DomainError("ARTWORK_UPLOADS_DISABLED");
-    return artworkTicket(account, parse(ArtworkTicketBody, body).key, Math.floor(Date.now() / 1000));
+    return artworkTicket(account, parse(ArtworkTicketBody, body).key, Math.floor(this.clock.now().getTime() / 1000));
   }
 
   @Get("v1/desk/sparks/overview")
