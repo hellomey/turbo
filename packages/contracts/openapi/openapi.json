@@ -11184,6 +11184,12 @@
           "gstNote": {
             "type": "string"
           },
+          "proFeatures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "live": {
             "type": "boolean"
           }
@@ -11192,6 +11198,7 @@
           "items",
           "currency",
           "gstNote",
+          "proFeatures",
           "live"
         ]
       },

@@ -1,7 +1,9 @@
 // Calendar subscription (ADR 0016): a private link that Google Calendar, Apple Calendar, Outlook or any calendar app
 // subscribes to. It keeps exam dates and the next 14 days of planned study blocks up to date. No Google sign-in.
 import 'package:flutter/services.dart';
+
 import '../common/feedback.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';

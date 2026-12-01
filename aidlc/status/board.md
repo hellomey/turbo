@@ -89,6 +89,7 @@ States: `todo`, `doing`, `review`, `blocked`, `done`. Depends lists bolts that m
 | BOLT-0047 | Billing: Razorpay test mode, Play Billing, entitlements, restore, spending limits, paywalls with "Not now", `billing.live=false` | 0045 | Kaaval, Founder | Nov 27 | todo | Founder sets prices |
 | BOLT-0048 | Firewall audit across economy, billing and games | 0042-0047 | Kaaval | Dec 1 | todo | - |
 | BOLT-0113 | Phase B gamification part 1: XP and levels from learning events, Points, daily check-in, trophies, opt-in weekly leaderboard (API + Flutter) | - | Kaaval, Founder | Nov 28 | in review | Founder confirms XP amounts and trophy list |
+| BOLT-R22-PRICING | One-screen Pro paywall (3 plan cards, auto-renew switch), Sparks shelf, premium OTP email (HTML + text), Razorpay checkout audit, Pro entitlement for any user (agent/kanakku r22/pricing-otp) | - | Kaaval, Founder | Dec 2 | review | Founder confirms copy and the Pro feature list |
 
 ### Koottam (social)
 

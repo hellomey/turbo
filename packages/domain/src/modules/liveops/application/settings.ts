@@ -31,6 +31,7 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "institutions.invite_expiry_days": { kind: "int", description: "Days a new batch invite code works for.", default: 30, min: 1, max: 365 },
   "institutions.max_seats_per_plan": { kind: "int", description: "Most seats one seat plan may hold.", default: 10000, min: 1, max: 100000 },
   "billing.gst_note": { kind: "text", description: "The GST line shown under prices.", default: "Prices include 18% GST. You get a receipt by email and in the app.", maxLength: 300 },
+  "billing.pro_features": { kind: "text", description: "What Pro gives, one line each (up to 8), shown on the Pro screen. Plain facts only.", default: "Unlimited practice and full mock tests\nFull Sunday Report and readiness trend\nAI doubt help\nOffline study packs\nDetailed study statistics", maxLength: 600 },
   "billing.seller_name": { kind: "text", description: "Seller name printed on GST invoices.", default: "", maxLength: 120 },
   // Cam study rooms (ADR 0016). Free public STUN only by default; TURN is optional and blank.
   "rooms.stun_urls": {

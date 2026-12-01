@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
+
 import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';

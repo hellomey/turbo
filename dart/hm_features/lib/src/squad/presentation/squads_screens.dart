@@ -1,5 +1,6 @@
 // Squads (BOLT-0133): find a squad near you or for your exam, join, chat, see who is studying, nudge, rank.
 import 'dart:async';
+
 import '../../common/feedback.dart';
 import '../../tracks/application/tracks_provider.dart';
 
