@@ -155,3 +155,30 @@ model PastPaper {
 
   @@index([status, examCode, year])
 }
+
+/// A question read from an official paper by the papers service (r21 bolt D). It is NOT in the question bank and learners
+/// never see it until Desk approves it. Figures are cropped pictures on Cloudinary and show only when the setting
+/// papers.publish_figures is on.
+model PaperQuestionDraft {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  examCode        String
+  year            Int?
+  questionNo      Int
+  stem            String
+  options         Json // [{ id: "A", text }]
+  correctOptionId String? // from the matching official answer key; null when there was none
+  answerKeySource String? // official key PDF address
+  sourceUrl       String // official question paper PDF address
+  sourceTitle     String
+  retrievedAt     DateTime
+  imageUrls       String[] // Cloudinary pictures of figures
+  status          String    @default("pending") // pending | approved | rejected
+  reviewedBy      String?   @db.Uuid
+  reviewedAt      DateTime?
+  reviewNote      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([sourceUrl, questionNo])
+  @@index([status, examCode, year])
+}

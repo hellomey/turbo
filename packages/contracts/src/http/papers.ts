@@ -70,6 +70,120 @@ export const PapersServiceStatus = z
   .object({ configured: z.boolean(), reachable: z.boolean(), service: z.unknown().nullable() })
   .openapi("PapersServiceStatus");
 
+// ---------------------------------------------------------------- questions read from official papers (r21 bolt D)
+
+const CloudinaryPicture = z
+  .url()
+  .max(1000)
+  .refine((u) => /^https:\/\/res\.cloudinary\.com\//.test(u), "pictures must be on Cloudinary");
+const PaperOption = z.object({ id: z.enum(["A", "B", "C", "D"]), text: z.string().max(1000) });
+
+export const PaperQuestionIngestItem = z
+  .object({
+    examCode: z.string().min(1).max(64),
+    year: z.int().min(1990).max(2100).nullable(),
+    questionNo: z.int().min(1).max(1000),
+    stem: z.string().min(8).max(4000),
+    options: z.array(PaperOption).min(2).max(4),
+    correctOptionId: z.enum(["A", "B", "C", "D"]).nullable(),
+    answerKeySource: z.url().max(1000).nullable(),
+    sourceUrl: z.url().max(1000),
+    sourceTitle: z.string().min(1).max(300),
+    retrievedAt: z.iso.datetime(),
+    imageUrls: z.array(CloudinaryPicture).max(4),
+  })
+  .strict()
+  .openapi("PaperQuestionIngestItem");
+
+export const PaperQuestionIngestBody = z
+  .object({ items: z.array(PaperQuestionIngestItem).min(1).max(100) })
+  .strict()
+  .openapi("PaperQuestionIngestBody");
+
+export const PaperQuestionIngestResult = z
+  .object({ created: z.int(), updated: z.int(), unchanged: z.int(), refused: z.array(z.string()) })
+  .openapi("PaperQuestionIngestResult");
+
+export const PaperQuestionStatus = z.enum(["pending", "approved", "rejected"]).openapi("PaperQuestionStatus");
+
+/** A question read from an official paper, as Desk sees it. */
+export const DeskPaperQuestion = z
+  .object({
+    id: z.uuid(),
+    examCode: z.string(),
+    year: z.int().nullable(),
+    questionNo: z.int(),
+    stem: z.string(),
+    options: z.array(PaperOption),
+    correctOptionId: z.string().nullable(),
+    answerKeySource: z.string().nullable(),
+    sourceUrl: z.string(),
+    sourceTitle: z.string(),
+    retrievedAt: z.string(),
+    imageUrls: z.array(z.string()),
+    status: PaperQuestionStatus,
+    reviewNote: z.string().nullable(),
+  })
+  .openapi("DeskPaperQuestion");
+
+export const DeskPaperQuestionQuery = z
+  .object({
+    status: PaperQuestionStatus.default("pending"),
+    examCode: z.string().max(64).optional(),
+    limit: z.coerce.number().int().min(1).max(100).default(30),
+    cursor: z.string().max(200).optional(),
+  })
+  .openapi("DeskPaperQuestionQuery");
+
+export const DeskPaperQuestionList = z
+  .object({
+    items: z.array(DeskPaperQuestion),
+    nextCursor: z.string().nullable(),
+    counts: z.object({ pending: z.int(), approved: z.int(), rejected: z.int() }),
+  })
+  .openapi("DeskPaperQuestionList");
+
+export const DeskPaperQuestionPatch = z
+  .object({
+    stem: z.string().min(8).max(4000).optional(),
+    options: z.array(PaperOption).min(2).max(4).optional(),
+    correctOptionId: z.enum(["A", "B", "C", "D"]).nullable().optional(),
+    /** Pictures the reviewer keeps (Cloudinary only). */
+    imageUrls: z.array(CloudinaryPicture).max(4).optional(),
+  })
+  .strict()
+  .openapi("DeskPaperQuestionPatch");
+
+export const DeskPaperQuestionDecision = z
+  .object({ decision: z.enum(["approve", "reject"]), note: z.string().max(500).optional() })
+  .strict()
+  .openapi("DeskPaperQuestionDecision");
+
+/** What a learner sees of an approved question: no review fields; pictures only when figures are switched on. */
+export const PaperQuestion = z
+  .object({
+    id: z.uuid(),
+    examCode: z.string(),
+    year: z.int().nullable(),
+    questionNo: z.int(),
+    stem: z.string(),
+    options: z.array(PaperOption),
+    correctOptionId: z.string().nullable(),
+    imageUrls: z.array(z.string()),
+    sourceUrl: z.string(),
+    sourceTitle: z.string(),
+  })
+  .openapi("PaperQuestion");
+
+export const PaperQuestionList = z.object({ items: z.array(PaperQuestion) }).openapi("PaperQuestionList");
+
+export const PaperQuestionsQuery = z
+  .object({
+    examCode: z.string().max(64),
+    year: z.coerce.number().int().min(1990).max(2100).optional(),
+    limit: z.coerce.number().int().min(1).max(200).default(100),
+  })
+  .openapi("PaperQuestionsQuery");
 /** One official notice found on an exam body's website (r21 bolt C). It becomes a pending item in Desk Exam changes. */
 export const PaperNoticeItem = z
   .object({

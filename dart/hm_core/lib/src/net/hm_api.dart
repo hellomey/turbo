@@ -2519,6 +2519,50 @@ class HmApi {
   Future<Map<String, dynamic>> deskPapers({String? status}) async =>
       _map(await _get('/v1/desk/papers${_query({'status': status})}'));
 
+  /// `GET /v1/desk/paper-questions` (contract `DeskPaperQuestionList`).
+  Future<Map<String, dynamic>> deskPaperQuestions({
+    String status = 'pending',
+    String? examCode,
+  }) async => _map(
+    await _get(
+      '/v1/desk/paper-questions${_query({'status': status, 'examCode': examCode})}',
+    ),
+  );
+
+  /// `PATCH /v1/desk/paper-questions/{id}` (contract `DeskPaperQuestion`).
+  Future<Map<String, dynamic>> updateDeskPaperQuestion(
+    String id,
+    Map<String, Object?> patch,
+  ) async => _map(
+    await _write(
+      'PATCH',
+      '/v1/desk/paper-questions/${Uri.encodeComponent(id)}',
+      patch,
+    ),
+  );
+
+  /// `POST /v1/desk/paper-questions/{id}/decision` (contract `DeskPaperQuestion`).
+  Future<Map<String, dynamic>> decideDeskPaperQuestion(
+    String id,
+    Map<String, Object?> body,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/paper-questions/${Uri.encodeComponent(id)}/decision',
+      body,
+    ),
+  );
+
+  /// `GET /v1/papers/questions` (contract `PaperQuestionList`): approved questions for an exam.
+  Future<Map<String, dynamic>> listPaperQuestions(
+    String examCode, {
+    int? year,
+  }) async => _map(
+    await _get(
+      '/v1/papers/questions${_query({'examCode': examCode, 'year': year})}',
+    ),
+  );
+
   /// `POST /v1/desk/papers/{id}/status`
   Future<void> setPaperStatus(String id, String status) =>
       _write('POST', '/v1/desk/papers/$id/status', {'status': status});

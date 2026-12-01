@@ -12,6 +12,7 @@ Environment (set in Render, never in git): CLOUDINARY_URL, HEYMEY_API_URL, PAPER
 
 from __future__ import annotations
 
+import hashlib
 import hmac
 import os
 import threading
@@ -25,7 +26,8 @@ import cloudinary.uploader
 import requests
 from fastapi import FastAPI, Header, HTTPException
 
-from .crawler import Paper, PoliteSession, discover, download, prioritise
+from .crawler import Paper, PoliteSession, describe, discover, download, prioritise
+from .questions import extract, key_text, parse_key
 from .notices import discover_notices
 
 MAX_NEW_PER_RUN = int(os.environ.get("PAPERS_MAX_NEW_PER_RUN", "150"))
@@ -44,6 +46,8 @@ _state: dict = {
     "uploaded": 0,
     "reported": {"created": 0, "updated": 0, "unchanged": 0, "refused": 0},
     "errors": 0,
+    "questions": 0,
+    "figures": 0,
     "notices": 0,
     "noticesQueued": 0,
 }
@@ -109,6 +113,31 @@ def report(items: list[dict]) -> dict:
     return r.json()
 
 
+FIGURE_FOLDER = "heymey/paper-figures"
+KEY_KINDS = ("answer_key", "final_key")
+
+
+def upload_figure(webp: bytes) -> str:
+    """A cropped figure as WebP on Cloudinary, named by its content so the same picture is stored once."""
+    public_id = f"{FIGURE_FOLDER}/{hashlib.sha256(webp).hexdigest()}"
+    r = cloudinary.uploader.upload(
+        webp, resource_type="image", public_id=public_id, overwrite=False, tags=["heymey-paper-figures"]
+    )
+    return r["secure_url"]
+
+
+def report_questions(items: list[dict]) -> dict:
+    api = os.environ["HEYMEY_API_URL"].rstrip("/")
+    r = requests.post(
+        f"{api}/v1/internal/papers/questions",
+        json={"items": items},
+        headers={SECRET_HEADER: _secret(), "content-type": "application/json"},
+        timeout=120,
+    )
+    r.raise_for_status()
+    return r.json()
+
+
 def report_notices(items: list[dict]) -> dict:
     api = os.environ["HEYMEY_API_URL"].rstrip("/")
     r = requests.post(
@@ -119,6 +148,52 @@ def report_notices(items: list[dict]) -> dict:
     )
     r.raise_for_status()
     return r.json()
+
+
+def process_questions(p: Paper, keys: dict) -> None:
+    """Questions, answers (from the matching official key) and figure pictures from one official paper, as drafts for Desk."""
+    if p.kind in KEY_KINDS:
+        try:
+            parsed = parse_key(key_text(p.data))
+        except Exception as e:  # a scanned or odd key is skipped, never fatal
+            log(f"key unreadable: {p.source_url} ({e.__class__.__name__})")
+            return
+        if len(parsed) >= 5:
+            # A final key replaces a tentative one for the same exam and year.
+            if (p.exam_code, p.year) not in keys or p.kind == "final_key":
+                keys[(p.exam_code, p.year)] = (parsed, p.source_url)
+        return
+    if p.kind != "question_paper":
+        return
+    key, key_url = keys.get((p.exam_code, p.year), ({}, None))
+    questions = extract(p.data, key)
+    retrieved = _now()
+    items: list[dict] = []
+    for q in questions:
+        urls = []
+        if q.figure_webp:
+            urls.append(upload_figure(q.figure_webp))
+            _state["figures"] += 1
+        has_answer = q.answer is not None and key_url is not None
+        items.append(
+            {
+                "examCode": p.exam_code,
+                "year": p.year,
+                "questionNo": q.number,
+                "stem": q.stem[:4000],
+                "options": [{"id": k, "text": v[:1000]} for k, v in sorted(q.options.items())],
+                "correctOptionId": q.answer if has_answer else None,
+                "answerKeySource": key_url if has_answer else None,
+                "sourceUrl": p.source_url,
+                "sourceTitle": p.title,
+                "retrievedAt": retrieved,
+                "imageUrls": urls,
+            }
+        )
+    for i in range(0, len(items), 50):
+        report_questions(items[i : i + 50])
+    _state["questions"] += len(items)
+    log(f"questions: {len(items)} drafts from {p.source_url}")
 
 
 def run_notices(session: PoliteSession) -> None:
@@ -144,6 +219,11 @@ def run_once() -> None:
         known = known_urls()
         include_other = os.environ.get("PAPERS_INCLUDE_OTHER", "false").lower() == "true"
         todo = [l for l in prioritise(links, include_other) if l.url not in known][:MAX_NEW_PER_RUN]
+        extract_on = os.environ.get("PAPERS_EXTRACT_QUESTIONS", "true").lower() != "false"
+        keys: dict = {}
+        if extract_on:
+            # Official keys first, so each paper that follows finds its answers.
+            todo.sort(key=lambda l: 0 if describe(l)["kind"] in KEY_KINDS else 1)
         _state["new"] = len(todo)
         log(f"already stored: {len(known)}, fetching now: {len(todo)}")
         batch: list[dict] = []
@@ -164,6 +244,12 @@ def run_once() -> None:
                     continue
                 url = upload(p)
                 _state["uploaded"] += 1
+                if extract_on:
+                    try:
+                        process_questions(p, keys)
+                    except Exception as e:  # questions are a bonus: the paper itself is already stored
+                        _state["errors"] += 1
+                        log(f"questions failed: {p.source_url} ({e.__class__.__name__}: {str(e)[:120]})")
                 batch.append(
                     {
                         "examCode": p.exam_code,
@@ -214,6 +300,8 @@ def run(x_heymey_papers_secret: str | None = Header(default=None)) -> dict:
             found=0,
             uploaded=0,
             errors=0,
+            questions=0,
+            figures=0,
             notices=0,
             noticesQueued=0,
             reported={"created": 0, "updated": 0, "unchanged": 0, "refused": 0},

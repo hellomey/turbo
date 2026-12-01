@@ -103,6 +103,9 @@ String parameterToString(dynamic value) {
   if (value is OtpPurpose) {
     return OtpPurposeTypeTransformer().encode(value).toString();
   }
+  if (value is PaperQuestionStatus) {
+    return PaperQuestionStatusTypeTransformer().encode(value).toString();
+  }
   if (value is PaperType) {
     return PaperTypeTypeTransformer().encode(value).toString();
   }

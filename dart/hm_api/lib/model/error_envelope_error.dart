@@ -288,6 +288,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const SUBJECT_CODE_TAKEN = ErrorEnvelopeErrorCodeEnum._(r'SUBJECT_CODE_TAKEN');
   static const TOPIC_CODE_TAKEN = ErrorEnvelopeErrorCodeEnum._(r'TOPIC_CODE_TAKEN');
   static const AI_DRAFTS_OFF = ErrorEnvelopeErrorCodeEnum._(r'AI_DRAFTS_OFF');
+  static const PAPER_QUESTION_DECIDED = ErrorEnvelopeErrorCodeEnum._(r'PAPER_QUESTION_DECIDED');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -442,6 +443,7 @@ class ErrorEnvelopeErrorCodeEnum {
     SUBJECT_CODE_TAKEN,
     TOPIC_CODE_TAKEN,
     AI_DRAFTS_OFF,
+    PAPER_QUESTION_DECIDED,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -631,6 +633,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'SUBJECT_CODE_TAKEN': return ErrorEnvelopeErrorCodeEnum.SUBJECT_CODE_TAKEN;
         case r'TOPIC_CODE_TAKEN': return ErrorEnvelopeErrorCodeEnum.TOPIC_CODE_TAKEN;
         case r'AI_DRAFTS_OFF': return ErrorEnvelopeErrorCodeEnum.AI_DRAFTS_OFF;
+        case r'PAPER_QUESTION_DECIDED': return ErrorEnvelopeErrorCodeEnum.PAPER_QUESTION_DECIDED;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

@@ -23,6 +23,7 @@ export const CONTENT_API = Symbol("CONTENT_API");
 export const REVIEW_API = Symbol("REVIEW_API"); // BOLT-0126
 export const STUDIO_API = Symbol("STUDIO_API"); // BOLT-0127
 export const PAPERS_API = Symbol("PAPERS_API"); // BOLT-0136
+export const PAPER_QUESTIONS_API = Symbol("PAPER_QUESTIONS_API"); // r21 bolt D
 export const SUPPORT_API = Symbol("SUPPORT_API"); // BOLT-0128
 export const MODERATION_API = Symbol("MODERATION_API"); // BOLT-0129
 export const SQUADS_API = Symbol("SQUADS_API"); // BOLT-0133

@@ -9,13 +9,17 @@ All URIs are relative to *https://api.heymey.app*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**decideDeskPaperQuestion**](ContentApi.md#decidedeskpaperquestion) | **POST** /v1/desk/paper-questions/{id}/decision | Approve or reject a pending question. Only approved questions reach learners. Audited.
 [**deskPapers**](ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 [**getLesson**](ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
 [**ingestPaperNotices**](ContentApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
+[**ingestPaperQuestions**](ContentApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
 [**ingestPapers**](ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 [**knownPapers**](ContentApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
 [**lessonForReview**](ContentApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
 [**listContentPacks**](ContentApi.md#listcontentpacks) | **GET** /v1/content/packs | Offline packs for an exam with SHA-256 checksums (§39). Free users: free packs only.
+[**listDeskPaperQuestions**](ContentApi.md#listdeskpaperquestions) | **GET** /v1/desk/paper-questions | Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
+[**listPaperQuestions**](ContentApi.md#listpaperquestions) | **GET** /v1/papers/questions | Approved questions read from official papers for an exam. Pictures appear only when the setting papers.publish_figures is on.
 [**listPapers**](ContentApi.md#listpapers) | **GET** /v1/papers | Previous year question papers and answer keys from tnpsc.gov.in, newest year first. Published papers only.
 [**papersServiceStatus**](ContentApi.md#papersservicestatus) | **GET** /v1/desk/papers/service | Whether the papers service is set up and awake, and its last run. Role OPS or ADMIN.
 [**questionForReview**](ContentApi.md#questionforreview) | **GET** /v1/desk/review/questions/{questionId} | One question with its marked answer and source. Role REVIEWER or ADMIN.
@@ -36,7 +40,59 @@ Method | HTTP request | Description
 [**studioSubmit**](ContentApi.md#studiosubmit) | **POST** /v1/desk/studio/submit | Send a draft for review. Role CREATOR or ADMIN. Audited.
 [**studioSummary**](ContentApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
 [**studioTopics**](ContentApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
+[**updateDeskPaperQuestion**](ContentApi.md#updatedeskpaperquestion) | **PATCH** /v1/desk/paper-questions/{id} | Fix the text, options, answer or pictures of a pending question. Audited.
 
+
+# **decideDeskPaperQuestion**
+> DeskPaperQuestion decideDeskPaperQuestion(id, idempotencyKey, deskPaperQuestionDecision)
+
+Approve or reject a pending question. Only approved questions reach learners. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskPaperQuestionDecision = DeskPaperQuestionDecision(); // DeskPaperQuestionDecision | 
+
+try {
+    final result = api_instance.decideDeskPaperQuestion(id, idempotencyKey, deskPaperQuestionDecision);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->decideDeskPaperQuestion: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **deskPaperQuestionDecision** | [**DeskPaperQuestionDecision**](DeskPaperQuestionDecision.md)|  | [optional] 
+
+### Return type
+
+[**DeskPaperQuestion**](DeskPaperQuestion.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **deskPapers**
 > DeskPaperList deskPapers(status)
@@ -157,6 +213,49 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**PaperNoticeIngestResult**](PaperNoticeIngestResult.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **ingestPaperQuestions**
+> PaperQuestionIngestResult ingestPaperQuestions(xHeymeyPapersSecret, paperQuestionIngestBody)
+
+Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+
+final api_instance = ContentApi();
+final xHeymeyPapersSecret = xHeymeyPapersSecret_example; // String | 
+final paperQuestionIngestBody = PaperQuestionIngestBody(); // PaperQuestionIngestBody | 
+
+try {
+    final result = api_instance.ingestPaperQuestions(xHeymeyPapersSecret, paperQuestionIngestBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->ingestPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xHeymeyPapersSecret** | **String**|  | 
+ **paperQuestionIngestBody** | [**PaperQuestionIngestBody**](PaperQuestionIngestBody.md)|  | [optional] 
+
+### Return type
+
+[**PaperQuestionIngestResult**](PaperQuestionIngestResult.md)
 
 ### Authorization
 
@@ -335,6 +434,110 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ContentPackList**](ContentPackList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listDeskPaperQuestions**
+> DeskPaperQuestionList listDeskPaperQuestions(status, examCode, limit, cursor)
+
+Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final status = ; // PaperQuestionStatus | 
+final examCode = examCode_example; // String | 
+final limit = 56; // int | 
+final cursor = cursor_example; // String | 
+
+try {
+    final result = api_instance.listDeskPaperQuestions(status, examCode, limit, cursor);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->listDeskPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **status** | [**PaperQuestionStatus**](.md)|  | [optional] 
+ **examCode** | **String**|  | [optional] 
+ **limit** | **int**|  | [optional] [default to 30]
+ **cursor** | **String**|  | [optional] 
+
+### Return type
+
+[**DeskPaperQuestionList**](DeskPaperQuestionList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listPaperQuestions**
+> PaperQuestionList listPaperQuestions(examCode, year, limit)
+
+Approved questions read from official papers for an exam. Pictures appear only when the setting papers.publish_figures is on.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final examCode = examCode_example; // String | 
+final year = 56; // int | 
+final limit = 56; // int | 
+
+try {
+    final result = api_instance.listPaperQuestions(examCode, year, limit);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->listPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **examCode** | **String**|  | 
+ **year** | **int**|  | [optional] 
+ **limit** | **int**|  | [optional] [default to 100]
+
+### Return type
+
+[**PaperQuestionList**](PaperQuestionList.md)
 
 ### Authorization
 
@@ -1311,6 +1514,57 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **updateDeskPaperQuestion**
+> DeskPaperQuestion updateDeskPaperQuestion(id, idempotencyKey, deskPaperQuestionPatch)
+
+Fix the text, options, answer or pictures of a pending question. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskPaperQuestionPatch = DeskPaperQuestionPatch(); // DeskPaperQuestionPatch | 
+
+try {
+    final result = api_instance.updateDeskPaperQuestion(id, idempotencyKey, deskPaperQuestionPatch);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->updateDeskPaperQuestion: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **deskPaperQuestionPatch** | [**DeskPaperQuestionPatch**](DeskPaperQuestionPatch.md)|  | [optional] 
+
+### Return type
+
+[**DeskPaperQuestion**](DeskPaperQuestion.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

@@ -10,6 +10,7 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**ingestPaperNotices**](InternalApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
+[**ingestPaperQuestions**](InternalApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
 [**ingestPapers**](InternalApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 [**knownPapers**](InternalApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
 [**runJob**](InternalApi.md#runjob) | **POST** /v1/internal/jobs/{name} | Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
@@ -46,6 +47,49 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**PaperNoticeIngestResult**](PaperNoticeIngestResult.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **ingestPaperQuestions**
+> PaperQuestionIngestResult ingestPaperQuestions(xHeymeyPapersSecret, paperQuestionIngestBody)
+
+Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+
+final api_instance = InternalApi();
+final xHeymeyPapersSecret = xHeymeyPapersSecret_example; // String | 
+final paperQuestionIngestBody = PaperQuestionIngestBody(); // PaperQuestionIngestBody | 
+
+try {
+    final result = api_instance.ingestPaperQuestions(xHeymeyPapersSecret, paperQuestionIngestBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling InternalApi->ingestPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xHeymeyPapersSecret** | **String**|  | 
+ **paperQuestionIngestBody** | [**PaperQuestionIngestBody**](PaperQuestionIngestBody.md)|  | [optional] 
+
+### Return type
+
+[**PaperQuestionIngestResult**](PaperQuestionIngestResult.md)
 
 ### Authorization
 
