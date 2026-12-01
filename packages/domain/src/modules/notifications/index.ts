@@ -11,7 +11,6 @@ import * as badgeSvc from "./application/badges.js";
 import type {
   AlertPreferenceRepository,
   NoticeRepository,
-  NoticeRow,
   OffersConsentReader,
   PushSender,
   PushTokenRepository,

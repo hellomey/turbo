@@ -139,7 +139,7 @@ export async function awardTrophy(d: ProgressionDeps, userId: string, code: stri
 /** The current value of one measure, or null when this server cannot measure it (event trophies, unknown criteria). */
 async function measure(d: ProgressionDeps, userId: string, criteria: string, cache: Map<string, number | null>): Promise<number | null> {
   if (cache.has(criteria)) return cache.get(criteria) ?? null;
-  let v: number | null = null;
+  let v: number | null;
   switch (criteria) {
     case "lamps_lit": v = await d.repo.countXp(userId, "lit"); break;
     case "gold_lamps": v = await d.repo.countXp(userId, "gold"); break;
