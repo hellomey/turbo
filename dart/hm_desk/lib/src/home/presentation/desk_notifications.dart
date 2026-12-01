@@ -26,7 +26,8 @@ class NoticeFilter {
   final int offset;
 
   static const pageSize = 25;
-  bool get active => state != 'all' || type != null || from != null || to != null;
+  bool get active =>
+      state != 'all' || type != null || from != null || to != null;
 
   NoticeFilter copy({
     String? state,
@@ -60,8 +61,9 @@ final deskInboxProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
   ref,
 ) {
   final f = ref.watch(noticeFilterProvider);
-  String? end(DateTime? d) =>
-      d == null ? null : DateTime(d.year, d.month, d.day, 23, 59, 59).toUtc().toIso8601String();
+  String? end(DateTime? d) => d == null
+      ? null
+      : DateTime(d.year, d.month, d.day, 23, 59, 59).toUtc().toIso8601String();
   return ref
       .watch(hmApiProvider)
       .deskNotifications(
@@ -347,10 +349,7 @@ class _NoticeRow extends StatelessWidget {
             ),
             const Padding(
               padding: EdgeInsets.only(top: 6, left: 8),
-              child: Icon(
-                Icons.chevron_right_rounded,
-                color: DeskColors.muted,
-              ),
+              child: Icon(Icons.chevron_right_rounded, color: DeskColors.muted),
             ),
           ],
         ),

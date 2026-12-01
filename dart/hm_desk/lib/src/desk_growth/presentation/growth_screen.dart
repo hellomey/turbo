@@ -25,7 +25,6 @@ const growthHelp = {
   'proPurchases': 'Paid and verified Pro orders.',
 };
 
-
 class GrowthSeries {
   GrowthSeries(Map<String, dynamic> m)
     : key = '${m['key']}',
@@ -121,15 +120,41 @@ class _GrowthScreenState extends ConsumerState<GrowthScreen> {
             onAction: () => ref.invalidate(deskGrowthInsightsProvider(_days)),
           ),
           data: (r) {
-            final days = [for (final x in (r['days'] as List? ?? const [])) '$x'];
+            final days = [
+              for (final x in (r['days'] as List? ?? const [])) '$x',
+            ];
             final order = const [
-              ('signups', 'Sign-ups', 'New accounts with an email. Guests are not counted.'),
-              ('activation', 'Activation', 'New learners who studied within 7 days of signing up.'),
-              ('activeByTrack', 'Active learners by track', 'Learners who started a practice session, by exam.'),
+              (
+                'signups',
+                'Sign-ups',
+                'New accounts with an email. Guests are not counted.',
+              ),
+              (
+                'activation',
+                'Activation',
+                'New learners who studied within 7 days of signing up.',
+              ),
+              (
+                'activeByTrack',
+                'Active learners by track',
+                'Learners who started a practice session, by exam.',
+              ),
               ('mocks', 'Mocks', 'Mocks started and submitted.'),
-              ('retention', 'Retention by sign-up week', 'Share of each week\'s learners who studied in week 1, 2 and 4 after signing up.'),
-              ('referrals', 'Referrals', 'Invite codes claimed, and those that qualified.'),
-              ('proConversion', 'Pro conversion', 'Learners who signed up in this range and paid for Pro.'),
+              (
+                'retention',
+                'Retention by sign-up week',
+                'Share of each week\'s learners who studied in week 1, 2 and 4 after signing up.',
+              ),
+              (
+                'referrals',
+                'Referrals',
+                'Invite codes claimed, and those that qualified.',
+              ),
+              (
+                'proConversion',
+                'Pro conversion',
+                'Learners who signed up in this range and paid for Pro.',
+              ),
               ('feed', 'Feed activity', 'Posts and comments written.'),
             ];
             return Column(
@@ -144,9 +169,8 @@ class _GrowthScreenState extends ConsumerState<GrowthScreen> {
                           help: o.$3,
                           card: cards[o.$1],
                           days: days,
-                          onRetry: () => ref.invalidate(
-                            deskGrowthInsightsProvider(_days),
-                          ),
+                          onRetry: () =>
+                              ref.invalidate(deskGrowthInsightsProvider(_days)),
                         ),
                     ],
                   ),
@@ -242,7 +266,9 @@ class _GrowthCardView extends StatelessWidget {
   );
 
   Widget _signups(Map<String, dynamic> d) {
-    final pts = [for (final p in (d['series'] as List? ?? const [])) (p as num).toInt()];
+    final pts = [
+      for (final p in (d['series'] as List? ?? const [])) (p as num).toInt(),
+    ];
     if (pts.every((p) => p == 0)) return _none();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,8 +289,19 @@ class _GrowthCardView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
-                Expanded(child: Text(r.$1, style: const TextStyle(color: DeskColors.muted))),
-                Text(r.$2, style: const TextStyle(color: DeskColors.text, fontWeight: FontWeight.w800)),
+                Expanded(
+                  child: Text(
+                    r.$1,
+                    style: const TextStyle(color: DeskColors.muted),
+                  ),
+                ),
+                Text(
+                  r.$2,
+                  style: const TextStyle(
+                    color: DeskColors.text,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ],
             ),
           ),
@@ -273,9 +310,15 @@ class _GrowthCardView extends StatelessWidget {
   }
 
   Widget _tracks(Map<String, dynamic> d) {
-    final rows = [for (final r in (d['rows'] as List? ?? const [])) if (r is Map) r.cast<String, dynamic>()];
+    final rows = [
+      for (final r in (d['rows'] as List? ?? const []))
+        if (r is Map) r.cast<String, dynamic>(),
+    ];
     if (rows.isEmpty) return _none();
-    final max = rows.fold<num>(1, (a, r) => (r['value'] as num) > a ? r['value'] as num : a);
+    final max = rows.fold<num>(
+      1,
+      (a, r) => (r['value'] as num) > a ? r['value'] as num : a,
+    );
     return Column(
       children: [
         for (final r in rows)
@@ -283,7 +326,14 @@ class _GrowthCardView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
-                SizedBox(width: 110, child: Text('${r['label']}', overflow: TextOverflow.ellipsis, style: const TextStyle(color: DeskColors.text))),
+                SizedBox(
+                  width: 110,
+                  child: Text(
+                    '${r['label']}',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: DeskColors.text),
+                  ),
+                ),
                 Expanded(
                   child: LinearProgressIndicator(
                     value: (r['value'] as num) / max,
@@ -292,7 +342,17 @@ class _GrowthCardView extends StatelessWidget {
                     minHeight: 8,
                   ),
                 ),
-                SizedBox(width: 44, child: Text('${r['value']}', textAlign: TextAlign.end, style: const TextStyle(color: DeskColors.text, fontWeight: FontWeight.w800))),
+                SizedBox(
+                  width: 44,
+                  child: Text(
+                    '${r['value']}',
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(
+                      color: DeskColors.text,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -301,32 +361,68 @@ class _GrowthCardView extends StatelessWidget {
   }
 
   Widget _retention(Map<String, dynamic> d) {
-    final rows = [for (final r in (d['cohorts'] as List? ?? const [])) if (r is Map) r.cast<String, dynamic>()];
+    final rows = [
+      for (final r in (d['cohorts'] as List? ?? const []))
+        if (r is Map) r.cast<String, dynamic>(),
+    ];
     if (rows.isEmpty) return _none();
     String c(Object? v) => v is num ? '${v.round()}%' : '–';
     const h = TextStyle(color: DeskColors.muted, fontSize: 12);
     return Column(
       children: [
-        const Row(children: [
-          Expanded(flex: 3, child: Text('Week of', style: h)),
-          Expanded(child: Text('Size', style: h)),
-          Expanded(child: Text('Wk 1', style: h)),
-          Expanded(child: Text('Wk 2', style: h)),
-          Expanded(child: Text('Wk 4', style: h)),
-        ]),
+        const Row(
+          children: [
+            Expanded(flex: 3, child: Text('Week of', style: h)),
+            Expanded(child: Text('Size', style: h)),
+            Expanded(child: Text('Wk 1', style: h)),
+            Expanded(child: Text('Wk 2', style: h)),
+            Expanded(child: Text('Wk 4', style: h)),
+          ],
+        ),
         for (final r in rows)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(children: [
-              Expanded(flex: 3, child: Text('${r['weekStart']}', style: const TextStyle(color: DeskColors.text))),
-              Expanded(child: Text('${r['size']}', style: const TextStyle(color: DeskColors.text))),
-              Expanded(child: Text(c(r['w1Pct']), style: const TextStyle(color: DeskColors.text))),
-              Expanded(child: Text(c(r['w2Pct']), style: const TextStyle(color: DeskColors.text))),
-              Expanded(child: Text(c(r['w4Pct']), style: const TextStyle(color: DeskColors.text))),
-            ]),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    '${r['weekStart']}',
+                    style: const TextStyle(color: DeskColors.text),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    '${r['size']}',
+                    style: const TextStyle(color: DeskColors.text),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    c(r['w1Pct']),
+                    style: const TextStyle(color: DeskColors.text),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    c(r['w2Pct']),
+                    style: const TextStyle(color: DeskColors.text),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    c(r['w4Pct']),
+                    style: const TextStyle(color: DeskColors.text),
+                  ),
+                ),
+              ],
+            ),
           ),
         const SizedBox(height: 6),
-        const Text('A dash means that week has not finished for everyone in the group yet.', style: h),
+        const Text(
+          'A dash means that week has not finished for everyone in the group yet.',
+          style: h,
+        ),
       ],
     );
   }

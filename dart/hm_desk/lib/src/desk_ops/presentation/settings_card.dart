@@ -100,10 +100,18 @@ class SettingsCard extends ConsumerWidget {
         data: (d) {
           final items = [
             for (final x in (d['items'] as List? ?? const []))
-              if (x is Map && matchesSearch(q, [x['key'], x['description'], x['group'], x['effect']]))
+              if (x is Map &&
+                  matchesSearch(q, [
+                    x['key'],
+                    x['description'],
+                    x['group'],
+                    x['effect'],
+                  ]))
                 Map<String, dynamic>.from(x),
           ];
-          if (items.isEmpty) return const Text('No setting matches your search.');
+          if (items.isEmpty) {
+            return const Text('No setting matches your search.');
+          }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -119,17 +127,28 @@ class SettingsCard extends ConsumerWidget {
                       children: [
                         Text('${x['description']}'),
                         Text('${x['effect']}'),
-                        Text(changedLine(x), style: const TextStyle(fontSize: 12)),
+                        Text(
+                          changedLine(x),
+                          style: const TextStyle(fontSize: 12),
+                        ),
                         TextButton(
                           key: Key('history-setting-${x['key']}'),
-                          onPressed: () => showChangesDialog(context, ref, 'setting', '${x['key']}'),
+                          onPressed: () => showChangesDialog(
+                            context,
+                            ref,
+                            'setting',
+                            '${x['key']}',
+                          ),
                           child: const Text('History'),
                         ),
                       ],
                     ),
                     trailing: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 160),
-                      child: Text('${x['value']}', overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        '${x['value']}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     onTap: isAdmin ? () => _edit(context, ref, x) : null,
                   ),

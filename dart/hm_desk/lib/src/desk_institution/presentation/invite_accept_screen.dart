@@ -9,9 +9,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../home/presentation/desk_ui.dart';
 
-String _err(Object e) => e is HmApiException
-    ? e.message
-    : 'Something went wrong. Please try again.';
+String _err(Object e) =>
+    e is HmApiException ? e.message : 'Something went wrong. Please try again.';
 
 class InviteAcceptScreen extends ConsumerStatefulWidget {
   const InviteAcceptScreen({super.key, required this.token, this.onDone});
@@ -134,7 +133,9 @@ class _InviteAcceptScreenState extends ConsumerState<InviteAcceptScreen> {
                         const SizedBox(height: 12),
                         DeskButton(
                           key: const Key('invite-go'),
-                          label: _codeSent ? 'Confirm and accept' : 'Send me a code',
+                          label: _codeSent
+                              ? 'Confirm and accept'
+                              : 'Send me a code',
                           busy: _busy,
                           onPressed: _busy
                               ? null

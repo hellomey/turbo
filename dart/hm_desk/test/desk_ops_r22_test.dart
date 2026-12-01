@@ -61,18 +61,13 @@ void main() {
   for (final scale in [1.0, 2.0]) {
     final tag = scale == 1 ? '100' : '200';
     testWidgets('Challenges: list and golden at $tag% text', (tester) async {
-      await _pump(
-        tester,
-        const ChallengesScreen(),
-        [
-          deskChallengesProvider.overrideWith(
-            (_) async => {
-              'items': [_challenge],
-            },
-          ),
-        ],
-        scale: scale,
-      );
+      await _pump(tester, const ChallengesScreen(), [
+        deskChallengesProvider.overrideWith(
+          (_) async => {
+            'items': [_challenge],
+          },
+        ),
+      ], scale: scale);
       expect(find.text('Spring Fest Challenge'), findsOneWidget);
       expect(find.byKey(const Key('publish-spring-fest')), findsOneWidget);
       expect(find.textContaining('SPR-'), findsWidgets);
@@ -83,17 +78,17 @@ void main() {
     });
 
     testWidgets('Finance: payments and golden at $tag% text', (tester) async {
-      await _pump(
-        tester,
-        const FinanceScreen(),
-        [
-          hmApiProvider.overrideWithValue(_FakeApi()),
-          financeRevenueProvider.overrideWith((_) async => <String, dynamic>{'lines': <Object>[]}),
-        ],
-        scale: scale,
-      );
+      await _pump(tester, const FinanceScreen(), [
+        hmApiProvider.overrideWithValue(_FakeApi()),
+        financeRevenueProvider.overrideWith(
+          (_) async => <String, dynamic>{'lines': <Object>[]},
+        ),
+      ], scale: scale);
       expect(find.text('Pro, 1 month'), findsOneWidget);
-      expect(find.byKey(const Key('finance-view-reconciliation')), findsOneWidget);
+      expect(
+        find.byKey(const Key('finance-view-reconciliation')),
+        findsOneWidget,
+      );
       await expectLater(
         find.byType(FinanceScreen),
         matchesGoldenFile('goldens/finance_$tag.png'),
@@ -101,32 +96,44 @@ void main() {
     });
 
     testWidgets('Roles: matrix and golden at $tag% text', (tester) async {
-      await _pump(
-        tester,
-        const RolesScreen(),
-        [
-          roleMatrixProvider.overrideWith(
-            (_) async => {
-              'permissions': [
-                {'key': 'ops.alerts', 'label': 'Approve Exam Alerts', 'group': 'Operations'},
-                {'key': 'finance.view', 'label': 'See payments', 'group': 'Finance'},
-              ],
-              'roles': [
-                {'role': 'OPS', 'permissions': ['ops.alerts']},
-                {'role': 'ADMIN', 'permissions': ['ops.alerts', 'finance.view']},
-              ],
-            },
-          ),
-        ],
-        scale: scale,
-      );
+      await _pump(tester, const RolesScreen(), [
+        roleMatrixProvider.overrideWith(
+          (_) async => {
+            'permissions': [
+              {
+                'key': 'ops.alerts',
+                'label': 'Approve Exam Alerts',
+                'group': 'Operations',
+              },
+              {
+                'key': 'finance.view',
+                'label': 'See payments',
+                'group': 'Finance',
+              },
+            ],
+            'roles': [
+              {
+                'role': 'OPS',
+                'permissions': ['ops.alerts'],
+              },
+              {
+                'role': 'ADMIN',
+                'permissions': ['ops.alerts', 'finance.view'],
+              },
+            ],
+          },
+        ),
+      ], scale: scale);
       expect(find.byKey(const Key('perm-ops.alerts')), findsOneWidget);
       await tester.tap(find.byKey(const Key('perm-finance.view')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('roles-save')), findsOneWidget);
       await tester.tap(find.byKey(const Key('role-ADMIN')));
       await tester.pumpAndSettle();
-      expect(find.text('Admin holds every permission and cannot be edited.'), findsOneWidget);
+      expect(
+        find.text('Admin holds every permission and cannot be edited.'),
+        findsOneWidget,
+      );
       await expectLater(
         find.byType(RolesScreen),
         matchesGoldenFile('goldens/roles_$tag.png'),
@@ -134,13 +141,22 @@ void main() {
     });
   }
 
-  testWidgets('Finance: a 403 says the role does not include it', (tester) async {
-    await _pump(tester, const FinanceScreen(), [hmApiProvider.overrideWithValue(_DeniedApi())]);
-    expect(find.textContaining('Your role does not include this'), findsWidgets);
+  testWidgets('Finance: a 403 says the role does not include it', (
+    tester,
+  ) async {
+    await _pump(tester, const FinanceScreen(), [
+      hmApiProvider.overrideWithValue(_DeniedApi()),
+    ]);
+    expect(
+      find.textContaining('Your role does not include this'),
+      findsWidgets,
+    );
   });
 
   testWidgets('Finance: mobile width has no overflow', (tester) async {
-    await _pump(tester, const FinanceScreen(), [hmApiProvider.overrideWithValue(_FakeApi())], size: const Size(390, 900));
+    await _pump(tester, const FinanceScreen(), [
+      hmApiProvider.overrideWithValue(_FakeApi()),
+    ], size: const Size(390, 900));
     expect(tester.takeException(), isNull);
   });
 }
@@ -169,7 +185,8 @@ class _FakeApi implements HmApi {
   };
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 class _DeniedApi implements HmApi {
@@ -181,8 +198,10 @@ class _DeniedApi implements HmApi {
     String? to,
     String? before,
     int limit = 25,
-  }) async => throw const HmApiException('FORBIDDEN', 'Not allowed', statusCode: 403);
+  }) async =>
+      throw const HmApiException('FORBIDDEN', 'Not allowed', statusCode: 403);
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }

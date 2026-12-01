@@ -187,60 +187,60 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final (v, l) in const [
-            (null, 'All'),
-            ('paid', 'Paid'),
-            ('pending', 'Waiting'),
-            ('failed', 'Not completed'),
-            ('refunded', 'Refunded'),
-          ])
-            ChoiceChip(
-              label: Text(l),
-              selected: _status == v,
-              onSelected: (_) {
-                _status = v;
-                unawaited(_load(reset: true));
-              },
-            ),
-          for (final (v, l) in const [
-            (null, 'Any plan'),
-            ('pro_', 'Pro'),
-            ('exam', 'Exam Pass'),
-            ('sparks', 'Sparks'),
-          ])
-            ChoiceChip(
-              label: Text(l),
-              selected: _plan == v,
-              onSelected: (_) {
-                _plan = v;
-                unawaited(_load(reset: true));
-              },
-            ),
-          ActionChip(
-            key: const Key('finance-dates'),
-            avatar: const Icon(Icons.date_range_rounded, size: 18),
-            label: Text(
-              _range == null
-                  ? 'Any date'
-                  : '${_range!.start.toIso8601String().substring(0, 10)} to ${_range!.end.toIso8601String().substring(0, 10)}',
-            ),
-            onPressed: () async {
-              final r = await showDateRangePicker(
-                context: context,
-                firstDate: DateTime(2026),
-                lastDate: DateTime.now().add(const Duration(days: 1)),
-              );
-              if (r != null) {
-                _range = r;
-                unawaited(_load(reset: true));
-              }
-            },
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (v, l) in const [
+                (null, 'All'),
+                ('paid', 'Paid'),
+                ('pending', 'Waiting'),
+                ('failed', 'Not completed'),
+                ('refunded', 'Refunded'),
+              ])
+                ChoiceChip(
+                  label: Text(l),
+                  selected: _status == v,
+                  onSelected: (_) {
+                    _status = v;
+                    unawaited(_load(reset: true));
+                  },
+                ),
+              for (final (v, l) in const [
+                (null, 'Any plan'),
+                ('pro_', 'Pro'),
+                ('exam', 'Exam Pass'),
+                ('sparks', 'Sparks'),
+              ])
+                ChoiceChip(
+                  label: Text(l),
+                  selected: _plan == v,
+                  onSelected: (_) {
+                    _plan = v;
+                    unawaited(_load(reset: true));
+                  },
+                ),
+              ActionChip(
+                key: const Key('finance-dates'),
+                avatar: const Icon(Icons.date_range_rounded, size: 18),
+                label: Text(
+                  _range == null
+                      ? 'Any date'
+                      : '${_range!.start.toIso8601String().substring(0, 10)} to ${_range!.end.toIso8601String().substring(0, 10)}',
+                ),
+                onPressed: () async {
+                  final r = await showDateRangePicker(
+                    context: context,
+                    firstDate: DateTime(2026),
+                    lastDate: DateTime.now().add(const Duration(days: 1)),
+                  );
+                  if (r != null) {
+                    _range = r;
+                    unawaited(_load(reset: true));
+                  }
+                },
+              ),
+            ],
           ),
-        ],
-      ),
           const SizedBox(height: 12),
           if (_error != null)
             DeskState.error(
@@ -270,7 +270,10 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('${p['productTitle']}', style: Theme.of(context).textTheme.titleSmall),
+                            Text(
+                              '${p['productTitle']}',
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
                             Text(
                               '${deskIst('${p['createdAt']}')} · ${p['email'] ?? 'no email'}',
                               style: const TextStyle(color: DeskColors.muted),
@@ -282,8 +285,14 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(deskInr(p['amountPaise'] as num?), style: Theme.of(context).textTheme.titleMedium),
-                          Text('${p['status']}', style: const TextStyle(color: DeskColors.muted)),
+                          Text(
+                            deskInr(p['amountPaise'] as num?),
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            '${p['status']}',
+                            style: const TextStyle(color: DeskColors.muted),
+                          ),
                         ],
                       ),
                     ],
@@ -495,9 +504,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
   Future<void> _refund() async {
     if (_note.text.trim().length < 5) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Write a note of at least 5 characters.'),
-        ),
+        const SnackBar(content: Text('Write a note of at least 5 characters.')),
       );
       return;
     }

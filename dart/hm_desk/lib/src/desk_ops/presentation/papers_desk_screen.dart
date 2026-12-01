@@ -24,7 +24,14 @@ const _kinds = {
 
 /// Filters of the Desk papers list: every track, any year, status and kind.
 class PapersView {
-  const PapersView({this.status, this.examCode, this.year, this.kind, this.q, this.offset = 0});
+  const PapersView({
+    this.status,
+    this.examCode,
+    this.year,
+    this.kind,
+    this.q,
+    this.offset = 0,
+  });
   final String? status;
   final String? examCode;
   final int? year;
@@ -32,7 +39,13 @@ class PapersView {
   final String? q;
   final int offset;
   static const pageSize = 25;
-  Map<String, Object?> get filter => {'status': status, 'examCode': examCode, 'year': year, 'kind': kind, 'q': q};
+  Map<String, Object?> get filter => {
+    'status': status,
+    'examCode': examCode,
+    'year': year,
+    'kind': kind,
+    'q': q,
+  };
   bool get active => filter.values.any((v) => v != null);
 }
 
@@ -42,14 +55,25 @@ class PapersFilter extends Notifier<PapersView> {
   void set(PapersView v) => state = v;
 }
 
-final papersFilterProvider = NotifierProvider<PapersFilter, PapersView>(PapersFilter.new);
+final papersFilterProvider = NotifierProvider<PapersFilter, PapersView>(
+  PapersFilter.new,
+);
 
-final deskPapersProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) {
+final deskPapersProvider = FutureProvider.autoDispose<Map<String, dynamic>>((
+  ref,
+) {
   final f = ref.watch(papersFilterProvider);
-  return ref.watch(hmApiProvider).deskPapers(
-    status: f.status, examCode: f.examCode, year: f.year, kind: f.kind, q: f.q,
-    offset: f.offset, limit: PapersView.pageSize,
-  );
+  return ref
+      .watch(hmApiProvider)
+      .deskPapers(
+        status: f.status,
+        examCode: f.examCode,
+        year: f.year,
+        kind: f.kind,
+        q: f.q,
+        offset: f.offset,
+        limit: PapersView.pageSize,
+      );
 });
 
 final papersServiceProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
@@ -72,21 +96,42 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
     setState(() => _sel = DeskSelection.none);
   }
 
-  Future<Map<String, dynamic>> _chunk(String action, PapersView f, String? after, bool dry, bool confirmed) {
+  Future<Map<String, dynamic>> _chunk(
+    String action,
+    PapersView f,
+    String? after,
+    bool dry,
+    bool confirmed,
+  ) {
     final api = ref.read(hmApiProvider);
     final ids = _sel.ids.toList()..sort();
     if (_sel.allMatching) {
       return api.bulkDeskPapers({
         'action': action,
-        'filter': {for (final e in f.filter.entries) if (e.value != null) e.key: e.value},
-        'afterId': ?after, 'limit': 100, 'dryRun': dry, 'confirmReviewed': confirmed,
+        'filter': {
+          for (final e in f.filter.entries)
+            if (e.value != null) e.key: e.value,
+        },
+        'afterId': ?after,
+        'limit': 100,
+        'dryRun': dry,
+        'confirmReviewed': confirmed,
       });
     }
     final start = int.tryParse(after ?? '0') ?? 0;
     final end = start + 200 > ids.length ? ids.length : start + 200;
     return api
-        .bulkDeskPapers({'action': action, 'ids': ids.sublist(start, end), 'dryRun': dry, 'confirmReviewed': confirmed})
-        .then((r) => dry ? r : {...r, 'done': end >= ids.length, 'nextAfterId': '$end'});
+        .bulkDeskPapers({
+          'action': action,
+          'ids': ids.sublist(start, end),
+          'dryRun': dry,
+          'confirmReviewed': confirmed,
+        })
+        .then(
+          (r) => dry
+              ? r
+              : {...r, 'done': end >= ids.length, 'nextAfterId': '$end'},
+        );
   }
 
   Future<void> _bulk(String action, int total) async {
@@ -110,7 +155,9 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
                 onChanged: (x) => ok.value = x ?? false,
-                title: const Text('I opened and checked these files. Papers with no year, official source or stored file are skipped.'),
+                title: const Text(
+                  'I opened and checked these files. Papers with no year, official source or stored file are skipped.',
+                ),
               ),
             )
           : null,
@@ -275,7 +322,9 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
           ),
         DeskCard(
           title: 'Papers',
-          subtitle: papers.hasValue ? '${papers.value?['total'] ?? 0} found' : null,
+          subtitle: papers.hasValue
+              ? '${papers.value?['total'] ?? 0} found'
+              : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -283,30 +332,90 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
                 onClear: filter.active ? () => _view(const PapersView()) : null,
                 children: [
                   DeskSelect<String>(
-                    key: const Key('papers-status'), label: 'Status', value: filter.status,
-                    options: const {'hidden': 'Hidden', 'published': 'Published'},
-                    onChanged: (v) => _view(PapersView(status: v, examCode: filter.examCode, year: filter.year, kind: filter.kind, q: filter.q)),
+                    key: const Key('papers-status'),
+                    label: 'Status',
+                    value: filter.status,
+                    options: const {
+                      'hidden': 'Hidden',
+                      'published': 'Published',
+                    },
+                    onChanged: (v) => _view(
+                      PapersView(
+                        status: v,
+                        examCode: filter.examCode,
+                        year: filter.year,
+                        kind: filter.kind,
+                        q: filter.q,
+                      ),
+                    ),
                   ),
                   DeskSelect<String>(
-                    key: const Key('papers-track'), label: 'Track', value: filter.examCode,
+                    key: const Key('papers-track'),
+                    label: 'Track',
+                    value: filter.examCode,
                     options: {
-                      for (final c in (facets?['examCodes'] as List? ?? const []))
-                        if (c is Map) '${c['code']}': '${_exams['${c['code']}'] ?? c['code']} (${c['count']})',
+                      for (final c
+                          in (facets?['examCodes'] as List? ?? const []))
+                        if (c is Map)
+                          '${c['code']}':
+                              '${_exams['${c['code']}'] ?? c['code']} (${c['count']})',
                     },
-                    onChanged: (v) => _view(PapersView(status: filter.status, examCode: v, year: filter.year, kind: filter.kind, q: filter.q)),
+                    onChanged: (v) => _view(
+                      PapersView(
+                        status: filter.status,
+                        examCode: v,
+                        year: filter.year,
+                        kind: filter.kind,
+                        q: filter.q,
+                      ),
+                    ),
                   ),
                   DeskSelect<int>(
-                    key: const Key('papers-year'), label: 'Year', value: filter.year, width: 140,
-                    options: {for (final y in (facets?['years'] as List? ?? const [])) if (y is int) y: '$y'},
-                    onChanged: (v) => _view(PapersView(status: filter.status, examCode: filter.examCode, year: v, kind: filter.kind, q: filter.q)),
+                    key: const Key('papers-year'),
+                    label: 'Year',
+                    value: filter.year,
+                    width: 140,
+                    options: {
+                      for (final y in (facets?['years'] as List? ?? const []))
+                        if (y is int) y: '$y',
+                    },
+                    onChanged: (v) => _view(
+                      PapersView(
+                        status: filter.status,
+                        examCode: filter.examCode,
+                        year: v,
+                        kind: filter.kind,
+                        q: filter.q,
+                      ),
+                    ),
                   ),
                   DeskSelect<String>(
-                    key: const Key('papers-kind'), label: 'Kind', value: filter.kind, options: _kinds,
-                    onChanged: (v) => _view(PapersView(status: filter.status, examCode: filter.examCode, year: filter.year, kind: v, q: filter.q)),
+                    key: const Key('papers-kind'),
+                    label: 'Kind',
+                    value: filter.kind,
+                    options: _kinds,
+                    onChanged: (v) => _view(
+                      PapersView(
+                        status: filter.status,
+                        examCode: filter.examCode,
+                        year: filter.year,
+                        kind: v,
+                        q: filter.q,
+                      ),
+                    ),
                   ),
                   DeskSearchField(
-                    key: const Key('papers-search'), label: 'Search titles',
-                    onChanged: (v) => _view(PapersView(status: filter.status, examCode: filter.examCode, year: filter.year, kind: filter.kind, q: v.isEmpty ? null : v)),
+                    key: const Key('papers-search'),
+                    label: 'Search titles',
+                    onChanged: (v) => _view(
+                      PapersView(
+                        status: filter.status,
+                        examCode: filter.examCode,
+                        year: filter.year,
+                        kind: filter.kind,
+                        q: v.isEmpty ? null : v,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -317,27 +426,56 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
                 total: total,
                 onChanged: (v) => setState(() => _sel = v),
                 actions: [
-                  DeskButton(key: const Key('papers-bulk-publish'), label: 'Publish', icon: Icons.public_rounded, onPressed: () => _bulk('publish', total)),
-                  DeskButton(key: const Key('papers-bulk-hide'), label: 'Hide', primary: false, onPressed: () => _bulk('unpublish', total)),
+                  DeskButton(
+                    key: const Key('papers-bulk-publish'),
+                    label: 'Publish',
+                    icon: Icons.public_rounded,
+                    onPressed: () => _bulk('publish', total),
+                  ),
+                  DeskButton(
+                    key: const Key('papers-bulk-hide'),
+                    label: 'Hide',
+                    primary: false,
+                    onPressed: () => _bulk('unpublish', total),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
               papers.when(
                 loading: () => const DeskLoading(),
-                error: (e, _) => DeskState.error(message: deskError(e), onAction: () => ref.invalidate(deskPapersProvider)),
+                error: (e, _) => DeskState.error(
+                  message: deskError(e),
+                  onAction: () => ref.invalidate(deskPapersProvider),
+                ),
                 data: (_) => items.isEmpty
                     ? DeskState(
-                        message: filter.active ? 'No papers match these filters.' : 'No papers yet. Fetch new papers to start.',
+                        message: filter.active
+                            ? 'No papers match these filters.'
+                            : 'No papers yet. Fetch new papers to start.',
                         actionLabel: filter.active ? 'Clear filters' : null,
-                        onAction: filter.active ? () => _view(const PapersView()) : null,
+                        onAction: filter.active
+                            ? () => _view(const PapersView())
+                            : null,
                       )
                     : Column(
                         children: [
                           for (final p in items) _paperRow(p),
                           DeskPager(
-                            offset: filter.offset, limit: PapersView.pageSize, total: total,
-                            onOffset: (o) => ref.read(papersFilterProvider.notifier).set(PapersView(
-                              status: filter.status, examCode: filter.examCode, year: filter.year, kind: filter.kind, q: filter.q, offset: o)),
+                            offset: filter.offset,
+                            limit: PapersView.pageSize,
+                            total: total,
+                            onOffset: (o) => ref
+                                .read(papersFilterProvider.notifier)
+                                .set(
+                                  PapersView(
+                                    status: filter.status,
+                                    examCode: filter.examCode,
+                                    year: filter.year,
+                                    kind: filter.kind,
+                                    q: filter.q,
+                                    offset: o,
+                                  ),
+                                ),
                           ),
                         ],
                       ),
@@ -354,31 +492,74 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
     return Container(
       key: Key('desk-paper-$id'),
       padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: DeskColors.border))),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: DeskColors.border)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Checkbox(key: Key('pick-paper-$id'), value: _sel.contains(id), onChanged: (_) => setState(() => _sel = _sel.toggle(id))),
+          Checkbox(
+            key: Key('pick-paper-$id'),
+            value: _sel.contains(id),
+            onChanged: (_) => setState(() => _sel = _sel.toggle(id)),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${p['title']}', style: const TextStyle(color: DeskColors.text, fontWeight: FontWeight.w800)),
+                Text(
+                  '${p['title']}',
+                  style: const TextStyle(
+                    color: DeskColors.text,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Wrap(spacing: 6, runSpacing: 4, children: [
-                  DeskChip(_exams['${p['examCode']}'] ?? '${p['examCode']}', color: DeskColors.muted),
-                  DeskChip(_kinds['${p['kind']}'] ?? '${p['kind']}', color: DeskColors.muted),
-                  DeskChip(p['year'] == null ? 'Year unknown' : '${p['year']}', color: p['year'] == null ? DeskColors.warning : DeskColors.muted),
-                  DeskChip(p['status'] == 'published' ? 'Published' : 'Hidden', color: p['status'] == 'published' ? DeskColors.success : DeskColors.info),
-                ]),
-                SelectableText('${p['sourceUrl']}', style: const TextStyle(color: DeskColors.amber, fontSize: 12)),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    DeskChip(
+                      _exams['${p['examCode']}'] ?? '${p['examCode']}',
+                      color: DeskColors.muted,
+                    ),
+                    DeskChip(
+                      _kinds['${p['kind']}'] ?? '${p['kind']}',
+                      color: DeskColors.muted,
+                    ),
+                    DeskChip(
+                      p['year'] == null ? 'Year unknown' : '${p['year']}',
+                      color: p['year'] == null
+                          ? DeskColors.warning
+                          : DeskColors.muted,
+                    ),
+                    DeskChip(
+                      p['status'] == 'published' ? 'Published' : 'Hidden',
+                      color: p['status'] == 'published'
+                          ? DeskColors.success
+                          : DeskColors.info,
+                    ),
+                  ],
+                ),
+                SelectableText(
+                  '${p['sourceUrl']}',
+                  style: const TextStyle(color: DeskColors.amber, fontSize: 12),
+                ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           p['status'] == 'published'
-              ? DeskButton(label: 'Hide', primary: false, onPressed: () => _set(id, 'hidden'))
-              : DeskButton(key: Key('publish-$id'), label: 'Publish', onPressed: () => _set(id, 'published')),
+              ? DeskButton(
+                  label: 'Hide',
+                  primary: false,
+                  onPressed: () => _set(id, 'hidden'),
+                )
+              : DeskButton(
+                  key: Key('publish-$id'),
+                  label: 'Publish',
+                  onPressed: () => _set(id, 'published'),
+                ),
         ],
       ),
     );

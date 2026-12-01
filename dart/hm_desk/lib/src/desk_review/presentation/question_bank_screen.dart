@@ -182,7 +182,8 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
           'dryRun': true,
           ...extra,
         });
-        merged['matched'] = deskInt(merged['matched']) + deskInt(part['matched']);
+        merged['matched'] =
+            deskInt(merged['matched']) + deskInt(part['matched']);
         (merged['skipped'] as List).addAll(
           (part['skipped'] as List? ?? const []).cast<Map<String, dynamic>>(),
         );
@@ -299,10 +300,27 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
           ),
       ],
       stats: [
-        DeskStat(label: 'Draft', value: page.hasValue ? '${c('draft')}' : '–', icon: Icons.edit_note_rounded),
-        DeskStat(label: 'Waiting for review', value: page.hasValue ? '${c('in_review')}' : '–', icon: Icons.hourglass_top_rounded),
-        DeskStat(label: 'Verified', value: page.hasValue ? '${c('published')}' : '–', icon: Icons.verified_outlined, valueColor: DeskColors.success),
-        DeskStat(label: 'Rejected', value: page.hasValue ? '${c('retired')}' : '–', icon: Icons.block_outlined),
+        DeskStat(
+          label: 'Draft',
+          value: page.hasValue ? '${c('draft')}' : '–',
+          icon: Icons.edit_note_rounded,
+        ),
+        DeskStat(
+          label: 'Waiting for review',
+          value: page.hasValue ? '${c('in_review')}' : '–',
+          icon: Icons.hourglass_top_rounded,
+        ),
+        DeskStat(
+          label: 'Verified',
+          value: page.hasValue ? '${c('published')}' : '–',
+          icon: Icons.verified_outlined,
+          valueColor: DeskColors.success,
+        ),
+        DeskStat(
+          label: 'Rejected',
+          value: page.hasValue ? '${c('retired')}' : '–',
+          icon: Icons.block_outlined,
+        ),
       ],
       children: [
         DeskCard(
@@ -348,7 +366,11 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
                   for (final t in topicList)
                     if (f.subjectCode == null ||
                         t['subjectCode'] == f.subjectCode)
-                      DeskChoice('${t['id']}', '${t['name']}', hint: '${t['subject']}'),
+                      DeskChoice(
+                        '${t['id']}',
+                        '${t['name']}',
+                        hint: '${t['subject']}',
+                      ),
                 ],
                 onChanged: (v) => _setFilter(f.copy(topicId: v)),
               ),
@@ -363,7 +385,13 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
                 key: const Key('bank-difficulty'),
                 label: 'Difficulty',
                 value: f.difficulty,
-                options: const {1: '1 easiest', 2: '2', 3: '3', 4: '4', 5: '5 hardest'},
+                options: const {
+                  1: '1 easiest',
+                  2: '2',
+                  3: '3',
+                  4: '4',
+                  5: '5 hardest',
+                },
                 onChanged: (v) => _setFilter(f.copy(difficulty: v)),
               ),
               DeskSelect<String>(

@@ -146,7 +146,10 @@ Future<void> showChangesDialog(
       ),
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Close'),
+      ),
     ],
   ),
 );
@@ -156,5 +159,8 @@ Widget enforcedBadge(Map<String, dynamic> x) => x['enforced'] == true
     ? const SizedBox.shrink()
     : const Padding(
         padding: EdgeInsets.only(top: 4),
-        child: DeskChip('Not read by the server yet', color: DeskColors.warning),
+        child: DeskChip(
+          'Not read by the server yet',
+          color: DeskColors.warning,
+        ),
       );

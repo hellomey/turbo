@@ -151,9 +151,7 @@ class _PersonRow extends StatelessWidget {
     // At large text the button goes under the name, so the name is never cut to a few letters.
     final stacked = MediaQuery.textScalerOf(context).scale(16) / 16 > 1.4;
     final avatar = HmAvatar(
-      id: row.person.avatarId,
-      seed: row.person.avatarSeed,
-      style: row.person.avatarStyle,
+      avatarKey: row.person.avatarKey,
       name: row.person.name,
       size: 48,
     );

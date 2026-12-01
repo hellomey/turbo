@@ -113,7 +113,10 @@ void main() {
     ]);
     expect(find.byKey(const Key('growth-signups')), findsOneWidget);
     expect(find.byType(GrowthBars), findsOneWidget);
-    expect(find.text('These numbers could not be read just now.'), findsOneWidget);
+    expect(
+      find.text('These numbers could not be read just now.'),
+      findsOneWidget,
+    );
     expect(find.text('Nothing yet in this range.'), findsWidgets);
     expect(find.byKey(const Key('growth-range-90')), findsOneWidget);
   });

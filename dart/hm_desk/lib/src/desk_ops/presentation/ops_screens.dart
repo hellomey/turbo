@@ -643,11 +643,23 @@ class FlagsScreen extends ConsumerWidget {
     final q = ref.watch(flagsSearchProvider);
     final flags = [
       for (final x in deskItemsOf(f.value?['flags']))
-        if (matchesSearch(q, [x['key'], x['description'], x['effect'], x['group']])) x,
+        if (matchesSearch(q, [
+          x['key'],
+          x['description'],
+          x['effect'],
+          x['group'],
+        ]))
+          x,
     ];
     final switches = [
       for (final x in deskItemsOf(f.value?['switches']))
-        if (matchesSearch(q, [x['key'], x['description'], x['effect'], x['group']])) x,
+        if (matchesSearch(q, [
+          x['key'],
+          x['description'],
+          x['effect'],
+          x['group'],
+        ]))
+          x,
     ];
     return DeskPage(
       title: 'Flags and switches',
@@ -690,13 +702,25 @@ class FlagsScreen extends ConsumerWidget {
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(s['on'] == true ? 'On: ${s['reason'] ?? ''}' : '${s['key']}'),
+                            Text(
+                              s['on'] == true
+                                  ? 'On: ${s['reason'] ?? ''}'
+                                  : '${s['key']}',
+                            ),
                             Text('${s['effect']}'),
-                            Text(changedLine(s), style: const TextStyle(fontSize: 12)),
+                            Text(
+                              changedLine(s),
+                              style: const TextStyle(fontSize: 12),
+                            ),
                             enforcedBadge(s),
                             TextButton(
                               key: Key('history-switch-${s['key']}'),
-                              onPressed: () => showChangesDialog(context, ref, 'switch', '${s['key']}'),
+                              onPressed: () => showChangesDialog(
+                                context,
+                                ref,
+                                'switch',
+                                '${s['key']}',
+                              ),
                               child: const Text('History'),
                             ),
                           ],
@@ -714,35 +738,48 @@ class FlagsScreen extends ConsumerWidget {
                     : 'Only Admins change flags.',
                 child: Column(
                   children: [
-                    if (flags.isEmpty) const Text('No flag matches your search.'),
+                    if (flags.isEmpty)
+                      const Text('No flag matches your search.'),
                     for (final g in groupItems(flags).entries) ...[
-                    GroupHeading(g.key),
-                    for (final x in g.value)
-                      SwitchListTile(
-                        key: Key('flag-${x['key']}'),
-                        value: x['enabled'] == true,
-                        title: Text('${x['key']}'),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(x['locked'] == true ? '${x['description']} (Founder approval required)' : '${x['description']}'),
-                            Text('${x['effect']}'),
-                            Text(changedLine(x), style: const TextStyle(fontSize: 12)),
-                            enforcedBadge(x),
-                            TextButton(
-                              key: Key('history-flag-${x['key']}'),
-                              onPressed: () => showChangesDialog(context, ref, 'flag', '${x['key']}'),
-                              child: const Text('History'),
-                            ),
-                          ],
+                      GroupHeading(g.key),
+                      for (final x in g.value)
+                        SwitchListTile(
+                          key: Key('flag-${x['key']}'),
+                          value: x['enabled'] == true,
+                          title: Text('${x['key']}'),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                x['locked'] == true
+                                    ? '${x['description']} (Founder approval required)'
+                                    : '${x['description']}',
+                              ),
+                              Text('${x['effect']}'),
+                              Text(
+                                changedLine(x),
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              enforcedBadge(x),
+                              TextButton(
+                                key: Key('history-flag-${x['key']}'),
+                                onPressed: () => showChangesDialog(
+                                  context,
+                                  ref,
+                                  'flag',
+                                  '${x['key']}',
+                                ),
+                                child: const Text('History'),
+                              ),
+                            ],
+                          ),
+                          secondary: x['locked'] == true
+                              ? const Icon(Icons.lock_outline_rounded)
+                              : null,
+                          onChanged: isAdmin && x['locked'] != true
+                              ? (v) => _flag(context, ref, '${x['key']}', v)
+                              : null,
                         ),
-                        secondary: x['locked'] == true
-                            ? const Icon(Icons.lock_outline_rounded)
-                            : null,
-                        onChanged: isAdmin && x['locked'] != true
-                            ? (v) => _flag(context, ref, '${x['key']}', v)
-                            : null,
-                      ),
                     ],
                   ],
                 ),
@@ -874,12 +911,24 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
               : () async {
                   final messenger = ScaffoldMessenger.of(context);
                   try {
-                    final out = await ref.read(hmApiProvider).exportAudit(
-                      q: _action.text.trim().isEmpty ? null : _action.text.trim(),
-                      severity: _severity,
+                    final out = await ref
+                        .read(hmApiProvider)
+                        .exportAudit(
+                          q: _action.text.trim().isEmpty
+                              ? null
+                              : _action.text.trim(),
+                          severity: _severity,
+                        );
+                    await Clipboard.setData(
+                      ClipboardData(text: '${out['csv']}'),
                     );
-                    await Clipboard.setData(ClipboardData(text: '${out['csv']}'));
-                    messenger.showSnackBar(SnackBar(content: Text('Copied ${out['rows']} rows${out['truncated'] == true ? ' (the newest 5,000)' : ''}. The export is in the log.')));
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Copied ${out['rows']} rows${out['truncated'] == true ? ' (the newest 5,000)' : ''}. The export is in the log.',
+                        ),
+                      ),
+                    );
                   } on Object catch (e) {
                     messenger.showSnackBar(SnackBar(content: Text(_err(e))));
                   }

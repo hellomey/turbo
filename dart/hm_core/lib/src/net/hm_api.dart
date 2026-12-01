@@ -1089,20 +1089,24 @@ class HmApi {
       _map(await _get('/v1/people/${Uri.encodeComponent(userId)}'));
 
   /// `GET /v1/people/{userId}/followers` (contract `PersonPage`): newest first, 20 at a time.
-  Future<Map<String, dynamic>> listFollowers(String userId, {String? cursor}) async =>
-      _map(
-        await _get(
-          '/v1/people/${Uri.encodeComponent(userId)}/followers${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
-        ),
-      );
+  Future<Map<String, dynamic>> listFollowers(
+    String userId, {
+    String? cursor,
+  }) async => _map(
+    await _get(
+      '/v1/people/${Uri.encodeComponent(userId)}/followers${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+    ),
+  );
 
   /// `GET /v1/people/{userId}/following` (contract `PersonPage`).
-  Future<Map<String, dynamic>> listFollowing(String userId, {String? cursor}) async =>
-      _map(
-        await _get(
-          '/v1/people/${Uri.encodeComponent(userId)}/following${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
-        ),
-      );
+  Future<Map<String, dynamic>> listFollowing(
+    String userId, {
+    String? cursor,
+  }) async => _map(
+    await _get(
+      '/v1/people/${Uri.encodeComponent(userId)}/following${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+    ),
+  );
 
   /// `GET /v1/search` (contract `SearchResult`). [type]: all | people | posts.
   Future<Map<String, dynamic>> search(
@@ -2449,9 +2453,8 @@ class HmApi {
   );
 
   /// `GET /v1/desk/finance/payments/{id}` (contract `FinanceDetail`).
-  Future<Map<String, dynamic>> financePayment(String id) async => _map(
-    await _get('/v1/desk/finance/payments/${Uri.encodeComponent(id)}'),
-  );
+  Future<Map<String, dynamic>> financePayment(String id) async =>
+      _map(await _get('/v1/desk/finance/payments/${Uri.encodeComponent(id)}'));
 
   /// `POST /v1/desk/finance/payments/{id}/refund`: asks Razorpay from the server. Omit [amountPaise] for the whole rest.
   Future<Map<String, dynamic>> refundFinancePayment(
@@ -2468,10 +2471,12 @@ class HmApi {
   );
 
   /// `GET /v1/desk/finance/summary` (contract `FinanceSummary`).
-  Future<Map<String, dynamic>> financeSummary({String? from, String? to}) async =>
-      _map(
-        await _get('/v1/desk/finance/summary${_query({'from': from, 'to': to})}'),
-      );
+  Future<Map<String, dynamic>> financeSummary({
+    String? from,
+    String? to,
+  }) async => _map(
+    await _get('/v1/desk/finance/summary${_query({'from': from, 'to': to})}'),
+  );
 
   /// `GET /v1/desk/finance/attention` (contract `FinanceAttention`).
   Future<Map<String, dynamic>> financeAttention() async =>
@@ -2886,8 +2891,9 @@ class HmApi {
   );
 
   /// `POST /v1/desk/papers/bulk`: one chunk of a bulk publish or unpublish (contract `DeskPaperBulkBody`).
-  Future<Map<String, dynamic>> bulkDeskPapers(Map<String, Object?> body) async =>
-      _map(await _write('POST', '/v1/desk/papers/bulk', body));
+  Future<Map<String, dynamic>> bulkDeskPapers(
+    Map<String, Object?> body,
+  ) async => _map(await _write('POST', '/v1/desk/papers/bulk', body));
 
   /// `GET /v1/desk/questions`: the question catalogue with filters and paging (contract `DeskQuestionPage`).
   Future<Map<String, dynamic>> deskQuestions({
@@ -2901,8 +2907,9 @@ class HmApi {
   );
 
   /// `POST /v1/desk/questions/bulk`: one chunk of a bulk verify, reject or move (contract `DeskQuestionBulkBody`).
-  Future<Map<String, dynamic>> bulkDeskQuestions(Map<String, Object?> body) async =>
-      _map(await _write('POST', '/v1/desk/questions/bulk', body));
+  Future<Map<String, dynamic>> bulkDeskQuestions(
+    Map<String, Object?> body,
+  ) async => _map(await _write('POST', '/v1/desk/questions/bulk', body));
 
   /// `POST /v1/desk/media/sign`: a short-lived signed Cloudinary upload for a question or option picture.
   Future<Map<String, dynamic>> signDeskMedia(String purpose) async =>
@@ -2940,7 +2947,8 @@ class HmApi {
 
   /// `GET /v1/desk/tours`: ids of guided tours this staff member has seen.
   Future<Set<String>> deskToursSeen() async => {
-    for (final t in (_map(await _get('/v1/desk/tours'))['seen'] as List? ?? const []))
+    for (final t
+        in (_map(await _get('/v1/desk/tours'))['seen'] as List? ?? const []))
       '$t',
   };
 
@@ -2949,8 +2957,18 @@ class HmApi {
       _write('POST', '/v1/desk/tours/seen', {'tour': tour});
 
   /// `GET /v1/desk/ops/changes`: who changed a flag, switch or setting, and from what to what.
-  Future<List<Map<String, dynamic>>> deskChanges(String kind, String key) async => [
-    for (final c in (_map(await _get('/v1/desk/ops/changes${_query({'kind': kind, 'key': key})}'))['items'] as List? ?? const []))
+  Future<List<Map<String, dynamic>>> deskChanges(
+    String kind,
+    String key,
+  ) async => [
+    for (final c
+        in (_map(
+                  await _get(
+                    '/v1/desk/ops/changes${_query({'kind': kind, 'key': key})}',
+                  ),
+                )['items']
+                as List? ??
+            const []))
       if (c is Map) c.cast<String, dynamic>(),
   ];
 

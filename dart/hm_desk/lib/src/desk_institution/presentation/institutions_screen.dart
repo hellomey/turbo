@@ -969,7 +969,11 @@ class _NewInstitution extends ConsumerWidget {
         if (seats != null && end != null)
           'seatPlan': {
             'seats': seats,
-            'startsAt': DateTime.utc(today.year, today.month, today.day).toIso8601String(),
+            'startsAt': DateTime.utc(
+              today.year,
+              today.month,
+              today.day,
+            ).toIso8601String(),
             'endsAt': end.toUtc().toIso8601String(),
             'invoiceRef': v['invoiceRef'],
           },
@@ -1078,12 +1082,25 @@ class _InvitesCard extends ConsumerWidget {
     'active': 'Active',
   };
 
-  Future<void> _act(BuildContext context, WidgetRef ref, Future<Map<String, dynamic>> Function() run, String done) async {
+  Future<void> _act(
+    BuildContext context,
+    WidgetRef ref,
+    Future<Map<String, dynamic>> Function() run,
+    String done,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final r = await run();
       ref.invalidate(_onboardingProvider(id));
-      messenger.showSnackBar(SnackBar(content: Text(r['delivered'] == false ? 'Saved, but the email could not be sent. Try Resend.' : done)));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            r['delivered'] == false
+                ? 'Saved, but the email could not be sent. Try Resend.'
+                : done,
+          ),
+        ),
+      );
     } on Object catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(_msg(e))));
     }
@@ -1096,36 +1113,67 @@ class _InvitesCard extends ConsumerWidget {
     return DeskCard(
       key: const Key('inst-invites'),
       title: 'Onboarding',
-      subtitle: 'Invitations are emailed with a single-use link that expires in 7 days.',
+      subtitle:
+          'Invitations are emailed with a single-use link that expires in 7 days.',
       trailing: data.hasValue
-          ? DeskChip(_status['${data.value!['status']}'] ?? '${data.value!['status']}')
+          ? DeskChip(
+              _status['${data.value!['status']}'] ?? '${data.value!['status']}',
+            )
           : null,
       child: data.when(
         loading: () => const DeskLoading(),
-        error: (e, _) => DeskState.error(message: _msg(e), onAction: () => ref.invalidate(_onboardingProvider(id))),
+        error: (e, _) => DeskState.error(
+          message: _msg(e),
+          onAction: () => ref.invalidate(_onboardingProvider(id)),
+        ),
         data: (d) {
-          final invites = [for (final i in (d['invites'] as List? ?? const [])) if (i is Map) i.cast<String, dynamic>()];
+          final invites = [
+            for (final i in (d['invites'] as List? ?? const []))
+              if (i is Map) i.cast<String, dynamic>(),
+          ];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (invites.isEmpty) const Text('No invitations yet.', style: TextStyle(color: DeskColors.muted)),
+              if (invites.isEmpty)
+                const Text(
+                  'No invitations yet.',
+                  style: TextStyle(color: DeskColors.muted),
+                ),
               for (final i in invites)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text('${i['email']}'),
-                  subtitle: Text('${i['role'] == 'MENTOR' ? 'Mentor' : 'Administrator'} · ${i['status']} · sent ${i['sendCount']}× · expires ${_day('${i['expiresAt']}')}'),
+                  subtitle: Text(
+                    '${i['role'] == 'MENTOR' ? 'Mentor' : 'Administrator'} · ${i['status']} · sent ${i['sendCount']}× · expires ${_day('${i['expiresAt']}')}',
+                  ),
                   trailing: Wrap(
                     children: [
                       if (i['status'] == 'invited' || i['status'] == 'expired')
                         TextButton(
                           key: Key('invite-${i['id']}-resend'),
-                          onPressed: () => _act(context, ref, () => api.resendDeskInstitutionInvite(id, '${i['id']}'), 'Sent again with a fresh link.'),
+                          onPressed: () => _act(
+                            context,
+                            ref,
+                            () => api.resendDeskInstitutionInvite(
+                              id,
+                              '${i['id']}',
+                            ),
+                            'Sent again with a fresh link.',
+                          ),
                           child: const Text('Resend'),
                         ),
                       if (i['status'] == 'invited' || i['status'] == 'expired')
                         TextButton(
                           key: Key('invite-${i['id']}-revoke'),
-                          onPressed: () => _act(context, ref, () => api.revokeDeskInstitutionInvite(id, '${i['id']}'), 'Invitation cancelled.'),
+                          onPressed: () => _act(
+                            context,
+                            ref,
+                            () => api.revokeDeskInstitutionInvite(
+                              id,
+                              '${i['id']}',
+                            ),
+                            'Invitation cancelled.',
+                          ),
                           child: const Text('Revoke'),
                         ),
                     ],
@@ -1141,21 +1189,42 @@ class _InvitesCard extends ConsumerWidget {
                   context: context,
                   builder: (_) => _Form(
                     title: 'Invite someone',
-                    fields: const [('email', 'Email'), ('name', 'Name (optional)')],
-                    type: (set, value, change) => DropdownButtonFormField<String>(
-                      initialValue: value,
-                      decoration: const InputDecoration(labelText: 'Role'),
-                      items: [
-                        if (isAdmin) const DropdownMenuItem(value: 'INSTITUTION_ADMIN', child: Text('Administrator')),
-                        const DropdownMenuItem(value: 'MENTOR', child: Text('Teacher or mentor')),
-                      ],
-                      onChanged: (v) => set(() => change(v)),
-                    ),
+                    fields: const [
+                      ('email', 'Email'),
+                      ('name', 'Name (optional)'),
+                    ],
+                    type: (set, value, change) =>
+                        DropdownButtonFormField<String>(
+                          initialValue: value,
+                          decoration: const InputDecoration(labelText: 'Role'),
+                          items: [
+                            if (isAdmin)
+                              const DropdownMenuItem(
+                                value: 'INSTITUTION_ADMIN',
+                                child: Text('Administrator'),
+                              ),
+                            const DropdownMenuItem(
+                              value: 'MENTOR',
+                              child: Text('Teacher or mentor'),
+                            ),
+                          ],
+                          onChanged: (v) => set(() => change(v)),
+                        ),
                     submit: (v) async {
                       if (v['type'] == null) {
-                        throw const HmApiException('VALIDATION_FAILED', 'Choose a role.');
+                        throw const HmApiException(
+                          'VALIDATION_FAILED',
+                          'Choose a role.',
+                        );
                       }
-                      await api.inviteDeskInstitutionPerson(id, email: '${v['email']}', role: '${v['type']}', contactName: (v['name'] ?? '').isEmpty ? null : v['name']);
+                      await api.inviteDeskInstitutionPerson(
+                        id,
+                        email: '${v['email']}',
+                        role: '${v['type']}',
+                        contactName: (v['name'] ?? '').isEmpty
+                            ? null
+                            : v['name'],
+                      );
                     },
                   ),
                 ).then((_) => ref.invalidate(_onboardingProvider(id))),

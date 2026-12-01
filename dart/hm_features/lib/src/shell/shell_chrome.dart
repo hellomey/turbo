@@ -6,7 +6,8 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../social/application/notices_controller.dart' show noticeAlerterProvider;
+import '../social/application/notices_controller.dart'
+    show noticeAlerterProvider;
 
 // ------------------------------------------------------------------ unread badges (release 2.1)
 

@@ -102,8 +102,7 @@ class PlayTab extends ConsumerWidget {
       color: HmTint.mint,
       onTap:
           onOpenExpo ?? () => _open(context, ref, const ExpoChallengeScreen()),
-      semanticLabel:
-          'Take the live challenge and win a sticker from our staff',
+      semanticLabel: 'Take the live challenge and win a sticker from our staff',
       child: Row(
         children: [
           ClipRRect(

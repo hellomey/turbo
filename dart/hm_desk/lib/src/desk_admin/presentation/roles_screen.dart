@@ -43,10 +43,14 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
-      await ref.read(hmApiProvider).setRolePermissions(_role, perms.toList()..sort());
+      await ref
+          .read(hmApiProvider)
+          .setRolePermissions(_role, perms.toList()..sort());
       ref.invalidate(roleMatrixProvider);
       if (mounted) setState(() => _draft = null);
-      messenger.showSnackBar(const SnackBar(content: Text('Saved. The change is in the audit log.')));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Saved. The change is in the audit log.')),
+      );
     } on Object catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(_err(e))));
     } finally {
@@ -66,12 +70,27 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
       children: [
         data.when(
           loading: () => const DeskLoading(),
-          error: (e, _) => DeskState.error(message: _err(e), onAction: () => ref.invalidate(roleMatrixProvider)),
+          error: (e, _) => DeskState.error(
+            message: _err(e),
+            onAction: () => ref.invalidate(roleMatrixProvider),
+          ),
           data: (m) {
-            final roles = [for (final r in (m['roles'] as List? ?? const [])) if (r is Map) r.cast<String, dynamic>()];
-            final defs = [for (final p in (m['permissions'] as List? ?? const [])) if (p is Map) p.cast<String, dynamic>()];
+            final roles = [
+              for (final r in (m['roles'] as List? ?? const []))
+                if (r is Map) r.cast<String, dynamic>(),
+            ];
+            final defs = [
+              for (final p in (m['permissions'] as List? ?? const []))
+                if (p is Map) p.cast<String, dynamic>(),
+            ];
             final current = {
-              for (final x in ((roles.where((r) => r['role'] == _role).firstOrNull?['permissions'] as List?) ?? const [])) '$x',
+              for (final x
+                  in ((roles
+                              .where((r) => r['role'] == _role)
+                              .firstOrNull?['permissions']
+                          as List?) ??
+                      const []))
+                '$x',
             };
             final perms = _draft ?? current;
             final locked = _role == 'ADMIN';
@@ -101,7 +120,9 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
                 const SizedBox(height: 16),
                 DeskCard(
                   title: _roleNames[_role],
-                  subtitle: locked ? 'Admin holds every permission and cannot be edited.' : '${perms.length} of ${defs.length} permissions',
+                  subtitle: locked
+                      ? 'Admin holds every permission and cannot be edited.'
+                      : '${perms.length} of ${defs.length} permissions',
                   child: Column(
                     children: [
                       for (final g in groups.entries) ...[
@@ -109,7 +130,13 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
                           alignment: Alignment.centerLeft,
                           child: Padding(
                             padding: const EdgeInsets.only(top: 10),
-                            child: Text(g.key, style: const TextStyle(color: DeskColors.muted, fontWeight: FontWeight.w800)),
+                            child: Text(
+                              g.key,
+                              style: const TextStyle(
+                                color: DeskColors.muted,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
                         ),
                         for (final d in g.value)
@@ -122,7 +149,9 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
                                 ? null
                                 : (v) => setState(() {
                                     final next = {...perms};
-                                    v ? next.add('${d['key']}') : next.remove('${d['key']}');
+                                    v
+                                        ? next.add('${d['key']}')
+                                        : next.remove('${d['key']}');
                                     _draft = next;
                                   }),
                           ),
@@ -131,9 +160,20 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
                         const SizedBox(height: 12),
                         Row(
                           children: [
-                            DeskButton(key: const Key('roles-save'), label: 'Save changes', busy: _busy, onPressed: _busy ? null : () => unawaited(_save(_draft!))),
+                            DeskButton(
+                              key: const Key('roles-save'),
+                              label: 'Save changes',
+                              busy: _busy,
+                              onPressed: _busy
+                                  ? null
+                                  : () => unawaited(_save(_draft!)),
+                            ),
                             const SizedBox(width: 8),
-                            DeskButton(label: 'Discard', primary: false, onPressed: () => setState(() => _draft = null)),
+                            DeskButton(
+                              label: 'Discard',
+                              primary: false,
+                              onPressed: () => setState(() => _draft = null),
+                            ),
                           ],
                         ),
                       ],

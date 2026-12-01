@@ -121,7 +121,10 @@ class _DeskSearchFieldState extends State<DeskSearchField> {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(maxWidth: widget.width, minWidth: widget.width < 160 ? widget.width : 160),
+    constraints: BoxConstraints(
+      maxWidth: widget.width,
+      minWidth: widget.width < 160 ? widget.width : 160,
+    ),
     child: TextField(
       controller: _c,
       textInputAction: TextInputAction.search,

@@ -137,9 +137,8 @@ class ChallengesScreen extends ConsumerWidget {
                                   DeskButton(
                                     label: 'Edit',
                                     primary: false,
-                                    onPressed: () => unawaited(
-                                      _form(context, ref, c),
-                                    ),
+                                    onPressed: () =>
+                                        unawaited(_form(context, ref, c)),
                                   ),
                                 if (c['status'] == 'draft')
                                   DeskButton(
@@ -215,15 +214,33 @@ class _ChallengeForm extends ConsumerStatefulWidget {
 }
 
 class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
-  late final _name = TextEditingController(text: '${widget.existing?['name'] ?? ''}');
-  late final _venue = TextEditingController(text: '${widget.existing?['venueTag'] ?? ''}');
-  late final _prefix = TextEditingController(text: '${widget.existing?['codePrefix'] ?? ''}');
-  late final _pass = TextEditingController(text: '${widget.existing?['passPercent'] ?? 60}');
-  late final _count = TextEditingController(text: '${widget.existing?['questionCount'] ?? 10}');
-  late final _time = TextEditingController(text: '${widget.existing?['timeLimitSeconds'] ?? 200}');
-  late final _leaves = TextEditingController(text: '${widget.existing?['maxLeaves'] ?? 1}');
-  late DateTime _start = DateTime.tryParse('${widget.existing?['startsAt']}')?.toLocal() ?? DateTime.now();
-  late DateTime _end = DateTime.tryParse('${widget.existing?['endsAt']}')?.toLocal() ?? DateTime.now().add(const Duration(days: 3));
+  late final _name = TextEditingController(
+    text: '${widget.existing?['name'] ?? ''}',
+  );
+  late final _venue = TextEditingController(
+    text: '${widget.existing?['venueTag'] ?? ''}',
+  );
+  late final _prefix = TextEditingController(
+    text: '${widget.existing?['codePrefix'] ?? ''}',
+  );
+  late final _pass = TextEditingController(
+    text: '${widget.existing?['passPercent'] ?? 60}',
+  );
+  late final _count = TextEditingController(
+    text: '${widget.existing?['questionCount'] ?? 10}',
+  );
+  late final _time = TextEditingController(
+    text: '${widget.existing?['timeLimitSeconds'] ?? 200}',
+  );
+  late final _leaves = TextEditingController(
+    text: '${widget.existing?['maxLeaves'] ?? 1}',
+  );
+  late DateTime _start =
+      DateTime.tryParse('${widget.existing?['startsAt']}')?.toLocal() ??
+      DateTime.now();
+  late DateTime _end =
+      DateTime.tryParse('${widget.existing?['endsAt']}')?.toLocal() ??
+      DateTime.now().add(const Duration(days: 3));
   late bool _block = widget.existing?['blockScreenshots'] as bool? ?? true;
   String? _error;
   bool _busy = false;
@@ -236,7 +253,11 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
       lastDate: DateTime(2035),
     );
     if (d == null) return;
-    setState(() => start ? _start = DateTime(d.year, d.month, d.day, 9) : _end = DateTime(d.year, d.month, d.day, 20));
+    setState(
+      () => start
+          ? _start = DateTime(d.year, d.month, d.day, 9)
+          : _end = DateTime(d.year, d.month, d.day, 20),
+    );
   }
 
   Future<void> _save() async {
@@ -274,7 +295,13 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
     }
   }
 
-  Widget _f(String label, TextEditingController c, {Key? key, bool number = false, String? hint}) => TextField(
+  Widget _f(
+    String label,
+    TextEditingController c, {
+    Key? key,
+    bool number = false,
+    String? hint,
+  }) => TextField(
     key: key,
     controller: c,
     keyboardType: number ? TextInputType.number : null,
@@ -293,11 +320,31 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _f('Name', _name, key: const Key('challenge-name')),
-              _f('Venue or event tag', _venue, key: const Key('challenge-venue')),
-              Row(children: [
-                Expanded(child: TextButton(onPressed: () => unawaited(_pick(true)), child: Text('Starts ${_start.toIso8601String().substring(0, 10)}'))),
-                Expanded(child: TextButton(onPressed: () => unawaited(_pick(false)), child: Text('Ends ${_end.toIso8601String().substring(0, 10)}'))),
-              ]),
+              _f(
+                'Venue or event tag',
+                _venue,
+                key: const Key('challenge-venue'),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => unawaited(_pick(true)),
+                      child: Text(
+                        'Starts ${_start.toIso8601String().substring(0, 10)}',
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => unawaited(_pick(false)),
+                      child: Text(
+                        'Ends ${_end.toIso8601String().substring(0, 10)}',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               _f('Pass mark (%)', _pass, number: true),
               _f('Questions per attempt', _count, number: true),
               _f('Time limit (seconds)', _time, number: true),
@@ -308,19 +355,36 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
                 value: _block,
                 onChanged: (v) => setState(() => _block = v),
               ),
-              _f('Redeem-code prefix', _prefix, key: const Key('challenge-prefix'), hint: live ? 'A live challenge keeps its prefix.' : '2 to 6 capital letters, e.g. SPR gives SPR-7KQX.'),
+              _f(
+                'Redeem-code prefix',
+                _prefix,
+                key: const Key('challenge-prefix'),
+                hint: live
+                    ? 'A live challenge keeps its prefix.'
+                    : '2 to 6 capital letters, e.g. SPR gives SPR-7KQX.',
+              ),
               if (_error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(_error!, style: const TextStyle(color: DeskColors.danger)),
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(color: DeskColors.danger),
+                  ),
                 ),
             ],
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(key: const Key('challenge-save'), onPressed: _busy ? null : () => unawaited(_save()), child: Text(_busy ? 'Saving' : 'Save')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const Key('challenge-save'),
+          onPressed: _busy ? null : () => unawaited(_save()),
+          child: Text(_busy ? 'Saving' : 'Save'),
+        ),
       ],
     );
   }
