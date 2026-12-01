@@ -53,5 +53,6 @@ export const INSTITUTIONS_API = Symbol("INSTITUTIONS_API"); // plan v2 Phase 8
 export const GUARDIAN_API = Symbol("GUARDIAN_API"); // plan v2 Phase 7
 export const GUARDIAN_GRANTS = Symbol("GUARDIAN_GRANTS"); // plan v2 Phase 7: the two calls auth needs
 export const TRACKS_DESK_API = Symbol("TRACKS_DESK_API"); // plan v2 Phase 3
+export const SYLLABUS_DESK_API = Symbol("SYLLABUS_DESK_API"); // r21 bolt B
 export const SETTINGS = Symbol("SETTINGS"); // plan v2: runtime settings reader (liveops), SettingsPort for every module
 export const OTP_MAINTENANCE = Symbol("OTP_MAINTENANCE"); // plan v2: cleanup job

@@ -47,6 +47,7 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "app.android.min_version": { kind: "text", description: "Oldest Android version that may still run. Older apps must update before they continue. Raise only for a breaking change.", default: "0.0.0", maxLength: 20 },
   "app.android.release_notes": { kind: "text", description: "What changed in the latest version, in plain words. Shown in the update dialog.", default: "Fixes and small improvements.", maxLength: 600 },
   "institutions.max_checkout_paise": { kind: "int", description: "Most one online seat-plan checkout may charge, in paise.", default: 50000000, min: 100, max: 1000000000 },
+  "ai.lesson_drafts_enabled": { kind: "int", description: "1 lets Studio ask the AI gateway for lesson drafts (free models first). Drafts are never shown to learners until a reviewer approves them. 0 turns it off.", default: 0, min: 0, max: 1 },
 };
 
 export interface SettingRow {

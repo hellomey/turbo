@@ -38,19 +38,24 @@ StudyMapView studyMapFromJson(Map<String, dynamic> json) {
         code: '${s['code']}',
         name: '${s['name']}',
         order: s['order'] as int? ?? 0,
-        topics: [
-          for (final t in asJsonList(s['topics']))
-            TopicView(
-              id: '${t['id']}',
-              name: '${t['name']}',
-              order: t['order'] as int? ?? 0,
-              hasLesson: t['hasLesson'] == true,
-              lamp: _lamp(t['ring']),
-              examCodes: [
-                for (final c in (t['examCodes'] as List? ?? const [])) '$c',
-              ],
-            ),
-        ]..sort((a, b) => a.order.compareTo(b.order)),
+        topics:
+            [
+              for (final t in asJsonList(s['topics']))
+                TopicView(
+                  id: '${t['id']}',
+                  name: '${t['name']}',
+                  order: t['order'] as int? ?? 0,
+                  hasLesson: t['hasLesson'] == true,
+                  level: '${t['level'] ?? 'core'}',
+                  lamp: _lamp(t['ring']),
+                  examCodes: [
+                    for (final c in (t['examCodes'] as List? ?? const [])) '$c',
+                  ],
+                ),
+            ]..sort((a, b) {
+              final r = levelRank(a.level).compareTo(levelRank(b.level));
+              return r != 0 ? r : a.order.compareTo(b.order);
+            }),
       ),
   ]..sort((a, b) => a.order.compareTo(b.order));
   return StudyMapView(

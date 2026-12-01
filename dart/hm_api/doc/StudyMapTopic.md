@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **code** | **String** |  | 
 **name** | **String** |  | 
 **order** | **int** |  | 
+**level** | [**TopicLevel**](TopicLevel.md) |  | 
 **examCodes** | **List<String>** |  | [default to const []]
 **hasLesson** | **bool** |  | 
 **ring** | [**LampRing**](LampRing.md) |  | 

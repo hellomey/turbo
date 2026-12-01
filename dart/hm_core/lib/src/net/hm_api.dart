@@ -494,6 +494,44 @@ class HmApi {
   Future<Map<String, dynamic>> deskTracks() async =>
       _map(await _get('/v1/desk/tracks'));
 
+  /// `GET /v1/desk/syllabus/{examCode}` (contract `DeskSyllabus`).
+  Future<Map<String, dynamic>> deskSyllabus(String examCode) async =>
+      _map(await _get('/v1/desk/syllabus/${Uri.encodeComponent(examCode)}'));
+
+  /// `POST /v1/desk/syllabus/subjects` (contract `DeskSubject`).
+  Future<Map<String, dynamic>> createDeskSubject(
+    Map<String, Object?> body,
+  ) async => _map(await _write('POST', '/v1/desk/syllabus/subjects', body));
+
+  /// `POST /v1/desk/syllabus/topics` (contract `DeskSyllabusTopic`).
+  Future<Map<String, dynamic>> createDeskTopic(
+    Map<String, Object?> body,
+  ) async => _map(await _write('POST', '/v1/desk/syllabus/topics', body));
+
+  /// `PATCH /v1/desk/syllabus/topics/{topicId}` (contract `DeskSyllabusTopic`).
+  Future<Map<String, dynamic>> updateDeskTopic(
+    String topicId,
+    Map<String, Object?> patch,
+  ) async => _map(
+    await _write(
+      'PATCH',
+      '/v1/desk/syllabus/topics/${Uri.encodeComponent(topicId)}',
+      patch,
+    ),
+  );
+
+  /// `PATCH /v1/desk/syllabus/subjects/{code}` (contract `DeskSubject`).
+  Future<Map<String, dynamic>> updateDeskSubject(
+    String code,
+    Map<String, Object?> patch,
+  ) async => _map(
+    await _write(
+      'PATCH',
+      '/v1/desk/syllabus/subjects/${Uri.encodeComponent(code)}',
+      patch,
+    ),
+  );
+
   /// `PATCH /v1/desk/tracks/{code}` (contract `DeskTrack`).
   Future<Map<String, dynamic>> updateDeskTrack(
     String code,
