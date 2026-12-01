@@ -208,6 +208,8 @@ class ErrorEnvelopeErrorCodeEnum {
   static const NOT_ENOUGH_SPARKS = ErrorEnvelopeErrorCodeEnum._(r'NOT_ENOUGH_SPARKS');
   static const POST_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'POST_NOT_FOUND');
   static const FEED_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'FEED_RESTRICTED');
+  static const IMAGE_UPLOADS_DISABLED = ErrorEnvelopeErrorCodeEnum._(r'IMAGE_UPLOADS_DISABLED');
+  static const IMAGE_UPLOAD_INVALID = ErrorEnvelopeErrorCodeEnum._(r'IMAGE_UPLOAD_INVALID');
   static const SQUAD_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_FOUND');
   static const SQUAD_NOT_MEMBER = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_NOT_MEMBER');
   static const SQUAD_FULL = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_FULL');
@@ -360,6 +362,8 @@ class ErrorEnvelopeErrorCodeEnum {
     NOT_ENOUGH_SPARKS,
     POST_NOT_FOUND,
     FEED_RESTRICTED,
+    IMAGE_UPLOADS_DISABLED,
+    IMAGE_UPLOAD_INVALID,
     SQUAD_NOT_FOUND,
     SQUAD_NOT_MEMBER,
     SQUAD_FULL,
@@ -547,6 +551,8 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'NOT_ENOUGH_SPARKS': return ErrorEnvelopeErrorCodeEnum.NOT_ENOUGH_SPARKS;
         case r'POST_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.POST_NOT_FOUND;
         case r'FEED_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.FEED_RESTRICTED;
+        case r'IMAGE_UPLOADS_DISABLED': return ErrorEnvelopeErrorCodeEnum.IMAGE_UPLOADS_DISABLED;
+        case r'IMAGE_UPLOAD_INVALID': return ErrorEnvelopeErrorCodeEnum.IMAGE_UPLOAD_INVALID;
         case r'SQUAD_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_FOUND;
         case r'SQUAD_NOT_MEMBER': return ErrorEnvelopeErrorCodeEnum.SQUAD_NOT_MEMBER;
         case r'SQUAD_FULL': return ErrorEnvelopeErrorCodeEnum.SQUAD_FULL;

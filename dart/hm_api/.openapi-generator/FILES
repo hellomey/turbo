@@ -24,6 +24,7 @@ doc/AuditEntryView.md
 doc/AuditPage.md
 doc/AuthApi.md
 doc/AutopayView.md
+doc/BadgesSeenBody.md
 doc/BatchProgress.md
 doc/BatchProgressExport.md
 doc/BatchProgressRow.md
@@ -252,6 +253,7 @@ doc/MasteryApi.md
 doc/MasterySummary.md
 doc/MasterySummaryByExamInner.md
 doc/Me.md
+doc/MeBadges.md
 doc/Mistake.md
 doc/MistakePage.md
 doc/MockAllowance.md
@@ -337,6 +339,11 @@ doc/PlatformApi.md
 doc/PostAuthor.md
 doc/PostChatBody.md
 doc/PostComment.md
+doc/PostImage.md
+doc/PostUploadBody.md
+doc/PostUploadTicket.md
+doc/PostViewsBody.md
+doc/PostViewsRecorded.md
 doc/PracticeAnswerBody.md
 doc/PracticeAnswerResult.md
 doc/PracticeApi.md
@@ -382,6 +389,9 @@ doc/Rankings.md
 doc/RankingsMe.md
 doc/RankingsSquadsInner.md
 doc/RazorpayWebhookAck.md
+doc/ReactBody.md
+doc/ReactionCounts.md
+doc/ReactionType.md
 doc/ReadinessApi.md
 doc/ReadinessBar.md
 doc/ReadinessLabel.md
@@ -629,6 +639,7 @@ lib/model/approve_exam_change_body_new_stage_date.dart
 lib/model/audit_entry_view.dart
 lib/model/audit_page.dart
 lib/model/autopay_view.dart
+lib/model/badges_seen_body.dart
 lib/model/batch_progress.dart
 lib/model/batch_progress_export.dart
 lib/model/batch_progress_row.dart
@@ -842,6 +853,7 @@ lib/model/marks.dart
 lib/model/mastery_summary.dart
 lib/model/mastery_summary_by_exam_inner.dart
 lib/model/me.dart
+lib/model/me_badges.dart
 lib/model/mistake.dart
 lib/model/mistake_page.dart
 lib/model/mock_allowance.dart
@@ -922,6 +934,11 @@ lib/model/plan_item_status.dart
 lib/model/post_author.dart
 lib/model/post_chat_body.dart
 lib/model/post_comment.dart
+lib/model/post_image.dart
+lib/model/post_upload_body.dart
+lib/model/post_upload_ticket.dart
+lib/model/post_views_body.dart
+lib/model/post_views_recorded.dart
 lib/model/practice_answer_body.dart
 lib/model/practice_answer_result.dart
 lib/model/practice_mode.dart
@@ -966,6 +983,9 @@ lib/model/rankings.dart
 lib/model/rankings_me.dart
 lib/model/rankings_squads_inner.dart
 lib/model/razorpay_webhook_ack.dart
+lib/model/react_body.dart
+lib/model/reaction_counts.dart
+lib/model/reaction_type.dart
 lib/model/readiness_bar.dart
 lib/model/readiness_label.dart
 lib/model/readiness_meter.dart
@@ -1163,6 +1183,7 @@ test/audit_entry_view_test.dart
 test/audit_page_test.dart
 test/auth_api_test.dart
 test/autopay_view_test.dart
+test/badges_seen_body_test.dart
 test/batch_progress_export_test.dart
 test/batch_progress_row_test.dart
 test/batch_progress_test.dart
@@ -1390,6 +1411,7 @@ test/marks_test.dart
 test/mastery_api_test.dart
 test/mastery_summary_by_exam_inner_test.dart
 test/mastery_summary_test.dart
+test/me_badges_test.dart
 test/me_test.dart
 test/mistake_page_test.dart
 test/mistake_test.dart
@@ -1476,6 +1498,11 @@ test/platform_api_test.dart
 test/post_author_test.dart
 test/post_chat_body_test.dart
 test/post_comment_test.dart
+test/post_image_test.dart
+test/post_upload_body_test.dart
+test/post_upload_ticket_test.dart
+test/post_views_body_test.dart
+test/post_views_recorded_test.dart
 test/practice_answer_body_test.dart
 test/practice_answer_result_test.dart
 test/practice_api_test.dart
@@ -1521,6 +1548,9 @@ test/rankings_me_test.dart
 test/rankings_squads_inner_test.dart
 test/rankings_test.dart
 test/razorpay_webhook_ack_test.dart
+test/react_body_test.dart
+test/reaction_counts_test.dart
+test/reaction_type_test.dart
 test/readiness_api_test.dart
 test/readiness_bar_test.dart
 test/readiness_label_test.dart

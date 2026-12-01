@@ -7,7 +7,7 @@ import '../../feed/application/feed_controller.dart';
 import '../../feed/presentation/feed_screens.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../progress/application/progress_controller.dart';
-import '../../squad/application/chats_provider.dart';
+import '../../shell/shell_chrome.dart';
 import '../../store/application/store_controller.dart';
 
 /// This week's study time, for the side sheet.
@@ -15,7 +15,8 @@ final weekFocusProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
   (ref) => ref.watch(hmApiProvider).focusStats('week'),
 );
 
-/// The Today top bar (plan v2 §4): my photo (opens the side sheet), search, chat.
+/// The app top bar (plan v2 §4): my photo (opens the side sheet), search, chat with its unread count. The shell
+/// keeps it fixed on every main tab; on Today it hides while scrolling down (release 2.1).
 class HomeTopBar extends ConsumerWidget {
   const HomeTopBar({
     super.key,
@@ -63,7 +64,7 @@ class HomeTopBar extends ConsumerWidget {
           Expanded(
             child: Semantics(
               button: true,
-              label: 'Search learners',
+              label: 'Search learners and posts',
               child: InkWell(
                 key: const Key('home-search'),
                 borderRadius: BorderRadius.circular(HmRadius.pill),
@@ -94,14 +95,13 @@ class HomeTopBar extends ConsumerWidget {
           ),
           Builder(
             builder: (context) {
-              final unread = ref.watch(chatUnreadProvider);
+              final unread = ref.watch(badgesProvider.select((b) => b.chats));
               return IconButton(
                 key: const Key('home-chat'),
-                tooltip: unread > 0 ? 'Chats, $unread unread' : 'Chats',
-                icon: Badge(
+                tooltip: hmBadgeLabel('Chats', unread),
+                icon: HmCountBadge(
                   key: const Key('home-chat-badge'),
-                  isLabelVisible: unread > 0,
-                  label: Text(unread > 99 ? '99+' : '$unread'),
+                  count: unread,
                   child: const Icon(Icons.chat_bubble_outline_rounded),
                 ),
                 onPressed: onOpenChat,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../tokens.dart';
 import 'art.dart';
+import 'count_badge.dart';
 
 /// One tab of [HmBottomNav].
 @immutable
@@ -11,6 +12,7 @@ class HmNavItem {
     required this.icon,
     IconData? selectedIcon,
     this.art,
+    this.badgeCount = 0,
   }) : selectedIcon = selectedIcon ?? icon;
 
   final String label;
@@ -19,6 +21,17 @@ class HmNavItem {
 
   /// Bauhaus line icon (BOLT-0110). When set it replaces [icon] and [selectedIcon].
   final HmArtName? art;
+
+  /// Unread count shown as a red badge on the icon (0 hides it). Read aloud as part of the tab label.
+  final int badgeCount;
+
+  HmNavItem withBadge(int count) => HmNavItem(
+    label: label,
+    icon: icon,
+    selectedIcon: selectedIcon,
+    art: art,
+    badgeCount: count,
+  );
 }
 
 /// The five-tab bar (§10.5). Bauhaus (BOLT-0110): a 3 px ink rule on top; the selected tab gets a
@@ -69,7 +82,7 @@ class HmBottomNav extends StatelessWidget {
                       button: true,
                       selected: i == currentIndex,
                       label:
-                          '${items[i].label}, tab ${i + 1} of ${items.length}',
+                          '${hmBadgeLabel(items[i].label, items[i].badgeCount)}, tab ${i + 1} of ${items.length}',
                       onTap: () => onSelect(i),
                       excludeSemantics: true,
                       child: InkWell(
@@ -131,13 +144,16 @@ class _Tab extends StatelessWidget {
             duration: HmMotion.pop,
             curve: HmMotion.spring,
             scale: selected ? 1.1 : 1,
-            child: item.art != null
-                ? HmArt(item.art!, size: 24, color: fg)
-                : Icon(
-                    selected ? item.selectedIcon : item.icon,
-                    color: fg,
-                    size: 24,
-                  ),
+            child: HmCountBadge(
+              count: item.badgeCount,
+              child: item.art != null
+                  ? HmArt(item.art!, size: 24, color: fg)
+                  : Icon(
+                      selected ? item.selectedIcon : item.icon,
+                      color: fg,
+                      size: 24,
+                    ),
+            ),
           ),
           const SizedBox(height: 2),
           Text(

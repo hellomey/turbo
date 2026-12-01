@@ -12,9 +12,13 @@ Name | Type | Description | Notes
 **kind** | **String** |  | 
 **body** | **String** |  | 
 **imageUrl** | **String** |  | 
+**images** | [**List<PostImage>**](PostImage.md) |  | [default to const []]
 **trackCode** | **String** |  | 
 **author** | [**PostAuthor**](PostAuthor.md) |  | 
 **likeCount** | **int** |  | 
+**reactions** | [**ReactionCounts**](ReactionCounts.md) |  | 
+**myReaction** | [**ReactionType**](ReactionType.md) |  | 
+**impressions** | **int** |  | 
 **commentCount** | **int** |  | 
 **repostCount** | **int** |  | 
 **likedByMe** | **bool** |  | 

@@ -68,6 +68,7 @@ describe("job deletion-sweep", () => {
       sessions: { revokeAllForUser: async (id: string, reason: string, actor: { role: string }) => (log.push(`revoke:${id}:${reason}:${actor.role}`), 1) },
       otps: { purgeOtpCodesFor: async (email: string) => (log.push(`otp:${email}`), 3) },
       notifications: { forgetUser: async (id: string) => (log.push(`push:${id}`), 1) },
+      feed: { forgetUser: async (id: string) => (log.push(`photos:${id}`), { imagesRemoved: id === "u1" ? 2 : 0 }) },
       institutions: { eraseLearner: async (id: string) => void log.push(`seat:${id}`) },
       billing: { cancelAllSubscriptions: async (id: string) => (log.push(`mandates:${id}`), id === "u1" ? 1 : 0) },
       outOfTime: () => ++checks > (opts.outOfTimeAfter ?? Number.POSITIVE_INFINITY),
@@ -78,9 +79,9 @@ describe("job deletion-sweep", () => {
   it("schedules idle guests, erases due accounts, and leaves no OTP rows, sessions or push tokens", async () => {
     const s = setup([[{ id: "u1", email: "a@example.test" }, { id: "g1", email: null }]]);
     const r = await deletionSweep(s.deps);
-    expect(r).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 2, otpRowsPurged: 3, sessionsRevoked: 2, pushTokensRemoved: 2, mandatesCancelled: 1 } });
+    expect(r).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 2, otpRowsPurged: 3, sessionsRevoked: 2, pushTokensRemoved: 2, mandatesCancelled: 1, imagesRemoved: 2 } });
     // Before an account goes, its institute seat (and shared progress) ends and every UPI Autopay mandate is stopped.
-    expect(s.log).toEqual(["otp:a@example.test", "seat:u1", "mandates:u1", "seat:g1", "mandates:g1", "revoke:u1:deleted:SYSTEM", "push:u1", "revoke:g1:deleted:SYSTEM", "push:g1"]);
+    expect(s.log).toEqual(["otp:a@example.test", "seat:u1", "mandates:u1", "seat:g1", "mandates:g1", "revoke:u1:deleted:SYSTEM", "push:u1", "photos:u1", "revoke:g1:deleted:SYSTEM", "push:g1", "photos:g1"]);
   });
 
   it("keeps going while batches are full, and stops at the time budget", async () => {
@@ -92,6 +93,6 @@ describe("job deletion-sweep", () => {
   });
 
   it("an empty day is a clean no-op", async () => {
-    expect(await deletionSweep(setup([]).deps)).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0 } });
+    expect(await deletionSweep(setup([]).deps)).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0 } });
   });
 });

@@ -25,6 +25,49 @@ class PersonView {
   );
 }
 
+/// The six reactions, in picker order (release 2.1). Labels are what screen readers say.
+enum Reaction {
+  like('like', 'Like'),
+  support('support', 'Support'),
+  love('love', 'Love'),
+  insightful('insightful', 'Insightful'),
+  funny('funny', 'Funny'),
+  sad('sad', 'Sad');
+
+  const Reaction(this.wire, this.label);
+  final String wire;
+  final String label;
+
+  static Reaction? fromWire(Object? v) {
+    for (final r in values) {
+      if (r.wire == v) return r;
+    }
+    return null;
+  }
+}
+
+@immutable
+class PostImage {
+  const PostImage({
+    required this.url,
+    required this.width,
+    required this.height,
+  });
+
+  /// A signed link that expires in about an hour; reload the feed for a fresh one.
+  final String url;
+  final int width;
+  final int height;
+
+  double get aspect => width > 0 && height > 0 ? width / height : 1;
+
+  static PostImage fromJson(Map<String, dynamic> j) => PostImage(
+    url: '${j['url']}',
+    width: (j['width'] as num?)?.toInt() ?? 0,
+    height: (j['height'] as num?)?.toInt() ?? 0,
+  );
+}
+
 @immutable
 class PostView {
   const PostView({
@@ -42,6 +85,10 @@ class PostView {
     this.isMine = false,
     this.trackCode,
     this.repostOf,
+    this.images = const [],
+    this.reactions = const {},
+    this.myReaction,
+    this.impressions,
   });
 
   final String id;
@@ -60,9 +107,46 @@ class PostView {
   final bool isMine;
   final String? trackCode;
   final PostView? repostOf;
+  final List<PostImage> images;
+
+  /// Count per reaction type; [likeCount] is the total.
+  final Map<Reaction, int> reactions;
+  final Reaction? myReaction;
+
+  /// Unique viewers. Only set on my own posts; the server sends null for everyone else's.
+  final int? impressions;
 
   /// The post the actions act on: the original for a repost.
   PostView get target => repostOf ?? this;
+
+  /// Reaction types with at least one, most used first (ties keep picker order).
+  List<Reaction> get topReactions {
+    final list = Reaction.values.where((r) => (reactions[r] ?? 0) > 0).toList()
+      ..sort((a, b) => (reactions[b] ?? 0).compareTo(reactions[a] ?? 0));
+    return list;
+  }
+
+  /// My reaction changed locally before the server answers: counts move with it.
+  PostView withReaction(Reaction? next) {
+    final counts = Map<Reaction, int>.from(reactions);
+    var total = likeCount;
+    final prev = myReaction;
+    if (prev != null) {
+      counts[prev] = ((counts[prev] ?? 0) - 1).clamp(0, 1 << 30);
+      total -= 1;
+    }
+    if (next != null) {
+      counts[next] = (counts[next] ?? 0) + 1;
+      total += 1;
+    }
+    return copyWith(
+      likeCount: total < 0 ? 0 : total,
+      likedByMe: next != null,
+      reactions: counts,
+      myReaction: next,
+      clearReaction: next == null,
+    );
+  }
 
   PostView copyWith({
     int? likeCount,
@@ -71,6 +155,9 @@ class PostView {
     int? commentCount,
     int? repostCount,
     bool? repostedByMe,
+    Map<Reaction, int>? reactions,
+    Reaction? myReaction,
+    bool clearReaction = false,
   }) => PostView(
     id: id,
     kind: kind,
@@ -86,7 +173,20 @@ class PostView {
     isMine: isMine,
     trackCode: trackCode,
     repostOf: repostOf,
+    images: images,
+    reactions: reactions ?? this.reactions,
+    myReaction: clearReaction ? null : (myReaction ?? this.myReaction),
+    impressions: impressions,
   );
+
+  static Map<Reaction, int> _counts(Object? j) {
+    if (j is! Map) return const {};
+    return {
+      for (final r in Reaction.values)
+        if ((j[r.wire] as num?) != null && (j[r.wire] as num) > 0)
+          r: (j[r.wire] as num).toInt(),
+    };
+  }
 
   static PostView fromJson(Map<String, dynamic> j) => PostView(
     id: '${j['id']}',
@@ -105,6 +205,21 @@ class PostView {
     repostOf: j['repostOf'] is Map
         ? PostView.fromJson(Map<String, dynamic>.from(j['repostOf'] as Map))
         : null,
+    images: [
+      for (final i in (j['images'] as List? ?? const []))
+        if (i is Map) PostImage.fromJson(Map<String, dynamic>.from(i)),
+    ],
+    // Older servers sent only likedByMe: treat it as a like.
+    reactions: j['reactions'] is Map
+        ? _counts(j['reactions'])
+        : {
+            if (((j['likeCount'] as num?)?.toInt() ?? 0) > 0)
+              Reaction.like: (j['likeCount'] as num).toInt(),
+          },
+    myReaction: j.containsKey('myReaction')
+        ? Reaction.fromWire(j['myReaction'])
+        : (j['likedByMe'] == true ? Reaction.like : null),
+    impressions: (j['impressions'] as num?)?.toInt(),
   );
 }
 

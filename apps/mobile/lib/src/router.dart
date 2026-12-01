@@ -186,11 +186,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     id: 'today',
                     steps: Stories.today,
                     child: TodayTab(
-                      topBar: HomeTopBar(
-                        onOpenSheet: () => Scaffold.of(context).openDrawer(),
-                        onOpenSearch: () => context.push('/search'),
-                        onOpenChat: () => context.push('/chats'),
-                      ),
+                      // The shell draws the top bar (fixed, hides on scroll); Today keeps its feed layout.
+                      topBar: const SizedBox.shrink(),
                       onWritePost: () => context.push('/compose'),
                       onOpenStudyMap: () => context.go('/map'),
                       onOpenExamHall: () => context.push('/exam-hall'),

@@ -1,0 +1,119 @@
+import type { FeedStore, ImageRow, ImageStorage, PostRow, ReactionType, UploadRow } from "../../src/modules/feed/index.js";
+
+/** A whole in-memory FeedStore for release 2.1 feed tests (reactions, images, uploads, views, search). */
+export class MemFeedStore implements FeedStore {
+  posts: PostRow[] = [];
+  reactions = new Map<string, ReactionType>(); // `${postId}|${userId}`
+  imgs: ImageRow[] = [];
+  ups: UploadRow[] = [];
+  views = new Set<string>(); // `${postId}|${viewerId}|${day}`
+  saves = new Set<string>();
+  private seq = 0;
+
+  add(p: Partial<PostRow> & { id: string; authorId: string }): PostRow {
+    const row: PostRow = {
+      trackCode: null, kind: "text", body: "hello", imageUrl: null, repostOfId: null, likeCount: 0, commentCount: 0,
+      repostCount: 0, viewerCount: 0, hiddenAt: null, createdAt: new Date(Date.UTC(2026, 11, 1, 6, this.posts.length)), ...p,
+    };
+    this.posts.push(row);
+    return row;
+  }
+
+  async create(p: Omit<PostRow, "id" | "likeCount" | "commentCount" | "repostCount" | "viewerCount" | "hiddenAt">, images: { uploadId: string; position: number; bytes: number; contentType: string }[] = []) {
+    const row = this.add({ ...p, id: `post${++this.seq}` });
+    for (const i of images) {
+      const u = this.ups.find((x) => x.id === i.uploadId && !x.usedAt);
+      if (!u) throw new Error("upload already used");
+      u.usedAt = p.createdAt;
+      this.imgs.push({ postId: row.id, position: i.position, path: u.path, contentType: i.contentType, bytes: i.bytes, width: u.width, height: u.height });
+    }
+    return row;
+  }
+  async get(id: string) { return this.posts.find((p) => p.id === id) ?? null; }
+  async hide(id: string, at: Date) { const p = await this.get(id); if (p) p.hiddenAt = at; }
+  async page(f: { authors: string[] | null; limit: number }) {
+    return this.posts.filter((p) => !p.hiddenAt && (!f.authors || f.authors.includes(p.authorId))).reverse().slice(0, f.limit);
+  }
+  async byIds(ids: string[]) { return this.posts.filter((p) => ids.includes(p.id)); }
+  async authorPostsSince() { return []; }
+  async react(postId: string, userId: string, type: ReactionType | null) {
+    const k = `${postId}|${userId}`;
+    const p = (await this.get(postId))!;
+    if (type === null) { if (this.reactions.delete(k)) p.likeCount--; return; }
+    if (!this.reactions.has(k)) p.likeCount++;
+    this.reactions.set(k, type);
+  }
+  async reactionsOf(userId: string, postIds: string[]) {
+    const out = new Map<string, ReactionType>();
+    for (const [k, t] of this.reactions) { const [pid, uid] = k.split("|"); if (uid === userId && postIds.includes(pid!)) out.set(pid!, t); }
+    return out;
+  }
+  async reactionCounts(postIds: string[]) {
+    const out = new Map<string, Partial<Record<ReactionType, number>>>();
+    for (const [k, t] of this.reactions) {
+      const pid = k.split("|")[0]!;
+      if (!postIds.includes(pid)) continue;
+      const c = out.get(pid) ?? {};
+      c[t] = (c[t] ?? 0) + 1;
+      out.set(pid, c);
+    }
+    return out;
+  }
+  async images(postIds: string[]) { return this.imgs.filter((i) => postIds.includes(i.postId)); }
+  async createUpload(u: Omit<UploadRow, "usedAt">) { const r = { ...u, usedAt: null }; this.ups.push(r); return r; }
+  async uploads(userId: string, ids: string[]) { return this.ups.filter((u) => u.userId === userId && ids.includes(u.id)); }
+  async recordViews(viewerId: string, postIds: string[], day: string) {
+    let n = 0;
+    for (const id of postIds) {
+      const ever = [...this.views].some((v) => v.startsWith(`${id}|${viewerId}|`));
+      const k = `${id}|${viewerId}|${day}`;
+      if (this.views.has(k)) continue;
+      this.views.add(k);
+      n++;
+      if (!ever) (await this.get(id))!.viewerCount++;
+    }
+    return n;
+  }
+  searched: { term: string; limit: number }[] = [];
+  async searchPosts(term: string, limit: number) {
+    this.searched.push({ term, limit });
+    return this.posts.filter((p) => !p.hiddenAt && p.kind !== "repost" && (p.body.toLowerCase().includes(term.toLowerCase()) || p.trackCode === term.toLowerCase())).reverse().slice(0, limit);
+  }
+  async staleUploads(before: Date, limit: number) { return this.ups.filter((u) => !u.usedAt && u.createdAt < before).slice(0, limit); }
+  async deleteUploads(ids: string[]) { this.ups = this.ups.filter((u) => !ids.includes(u.id)); }
+  async forgetUser(userId: string, at: Date) {
+    const mine = this.posts.filter((p) => p.authorId === userId);
+    const paths = [...this.imgs.filter((i) => mine.some((p) => p.id === i.postId)).map((i) => i.path), ...this.ups.filter((u) => u.userId === userId).map((u) => u.path)];
+    for (const p of mine) p.hiddenAt ??= at;
+    this.imgs = this.imgs.filter((i) => !mine.some((p) => p.id === i.postId));
+    this.ups = this.ups.filter((u) => u.userId !== userId);
+    return [...new Set(paths)];
+  }
+  async like() { return true; }
+  async unlike() { return true; }
+  async save(postId: string, userId: string) { this.saves.add(`${postId}|${userId}`); return true; }
+  async unsave(postId: string, userId: string) { return this.saves.delete(`${postId}|${userId}`); }
+  async savedBy(userId: string, ids: string[]) { return new Set(ids.filter((i) => this.saves.has(`${i}|${userId}`))); }
+  async repostedBy() { return new Set<string>(); }
+  async saved() { return []; }
+  async addComment(): Promise<never> { throw new Error("not used"); }
+  async comments() { return []; }
+  async comment() { return null; }
+  async hideComment() {}
+  async follow() { return true; }
+  async unfollow() { return true; }
+  async following() { return []; }
+  async isFollowing() { return false; }
+  async followCounts() { return { followers: 0, following: 0, posts: 0 }; }
+}
+
+/** Fake Supabase Storage: objects are whatever the test says landed. */
+export class MemImageStorage implements ImageStorage {
+  objects = new Map<string, { bytes: number; contentType: string }>();
+  removed: string[] = [];
+  signedUploads: string[] = [];
+  async signUpload(path: string) { this.signedUploads.push(path); return { url: `https://storage.test/upload/${path}?token=t`, expiresAt: new Date(Date.UTC(2026, 11, 1, 7)) }; }
+  async stat(path: string) { return this.objects.get(path) ?? null; }
+  async signRead(paths: string[]) { return new Map(paths.map((p) => [p, `https://storage.test/read/${p}?token=r`])); }
+  async remove(paths: string[]) { this.removed.push(...paths); }
+}
