@@ -219,8 +219,9 @@ export interface PapersApi {
   setStatus(actor: Actor, id: string, status: "hidden" | "published"): Promise<{ id: string; status: string }>;
 }
 
-export function createPapers(deps: ({ prisma: PrismaClient } | { store: papers.PaperStore }) & { audit: AuditApi; now?: () => Date }): PapersApi {
+export function createPapers(deps: ({ prisma: PrismaClient } | { store: papers.PaperStore }) & { audit: AuditApi; now?: () => Date; hosts?: HostLoader }): PapersApi {
   const d: papers.PapersDeps = {
+    ...(deps.hosts ? { hosts: deps.hosts } : {}),
     store: "store" in deps ? deps.store : new PrismaPaperStore(deps.prisma),
     audit: deps.audit,
     now: deps.now ?? (() => new Date()),
@@ -240,6 +241,10 @@ import * as paperQuestions from "./application/paper-questions.js";
 import type { SettingsPort } from "../../shared/settings.js";
 export type { IngestQuestion, PaperOption, PaperQuestionStatus } from "./application/paper-questions.js";
 
+export type { DraftReviewRow, PipelineStore, ReviewSort, SourceRow } from "./application/paper-pipeline.js";
+export type { HostLoader, HostSource } from "./application/paper-hosts.js";
+export { officialHostLoader } from "./application/paper-hosts.js";
+
 export interface PaperQuestionsApi {
   ingest(items: paperQuestions.IngestQuestion[]): ReturnType<typeof paperQuestions.ingest>;
   list(q: Parameters<typeof paperQuestions.list>[1]): ReturnType<typeof paperQuestions.list>;
@@ -248,8 +253,34 @@ export interface PaperQuestionsApi {
   forLearners(q: Parameters<typeof paperQuestions.forLearners>[1]): ReturnType<typeof paperQuestions.forLearners>;
 }
 
-export function createPaperQuestions(deps: { prisma: PrismaClient; audit: AuditApi; settings: SettingsPort }): PaperQuestionsApi {
-  const d: paperQuestions.PaperQuestionsDeps = deps;
+import * as pipeline from "./application/paper-pipeline.js";
+import { officialHostLoader, type HostLoader } from "./application/paper-hosts.js";
+import { PrismaPaperPipelineStore } from "./infrastructure/prisma-paper-pipeline-store.js";
+
+/** Allowlist of official hosts, read from the enabled PaperSource rows (cached five minutes; static list when empty). */
+export function createPaperHostLoader(deps: { prisma: PrismaClient; nowMs?: () => number }): HostLoader {
+  return officialHostLoader(new PrismaPaperPipelineStore(deps.prisma), deps.nowMs ?? (() => Date.now()));
+}
+
+export interface PaperPipelineApi {
+  sources(): ReturnType<typeof pipeline.listSources>;
+  setEnabled(actor: Actor, id: string, enabled: boolean): ReturnType<typeof pipeline.setSourceEnabled>;
+  runNow(actor: Actor, id: string): ReturnType<typeof pipeline.runSourceNow>;
+  confirmTopic(actor: Actor, draftId: string, topicId: string | null): ReturnType<typeof pipeline.confirmTopic>;
+}
+
+export function createPaperPipeline(deps: ({ prisma: PrismaClient } | { store: pipeline.PipelineStore }) & { audit: AuditApi; now?: () => Date }): PaperPipelineApi {
+  const d: pipeline.PipelineDeps = { store: "store" in deps ? deps.store : new PrismaPaperPipelineStore(deps.prisma), audit: deps.audit, now: deps.now ?? (() => new Date()) };
+  return {
+    sources: () => pipeline.listSources(d),
+    setEnabled: (a, id, e) => pipeline.setSourceEnabled(d, a, id, e),
+    runNow: (a, id) => pipeline.runSourceNow(d, a, id),
+    confirmTopic: (a, id, t) => pipeline.confirmTopic(d, a, id, t),
+  };
+}
+
+export function createPaperQuestions(deps: { prisma: PrismaClient; audit: AuditApi; settings: SettingsPort; hosts?: HostLoader }): PaperQuestionsApi {
+  const d: paperQuestions.PaperQuestionsDeps = { ...deps, pipeline: new PrismaPaperPipelineStore(deps.prisma) };
   return {
     ingest: (items) => paperQuestions.ingest(d, items),
     list: (q) => paperQuestions.list(d, q),

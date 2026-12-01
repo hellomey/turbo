@@ -310,17 +310,11 @@ def run_parse(env: Env, job: Job) -> None:
     flags = set(f["flags"] or []) | set(parsed.flags)
     items: list[dict] = []
     keep: list[tuple[ParsedQuestion, int]] = []
-    skipped_e = 0
     for q in parsed.questions:
-        if "E" in q.options:
-            skipped_e += 1  # the contract and Desk hold options A to D only; see README "Known limits"
-            continue
         urls = [env.upload_figure(q.figure_webp)] if q.figure_webp else []
         no = question_no(q, parsed.sections)
         items.append(_item(f, q, no, urls, None, None))
         keep.append((q, no))
-    if skipped_e:
-        flags.add(f"five_option_questions_skipped:{skipped_e}")
     refused: list[str] = []
     for i in range(0, len(items), 50):
         res = env.report_questions(items[i : i + 50])

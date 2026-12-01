@@ -180,13 +180,10 @@ developer machine; hosts not listed were not checked.
 
 ## Known limits
 
-- **Options A to D only.** The API contract and Desk accept four options (A to D). Questions with an option E (banking
-  papers) are not sent; the paper is flagged `five_option_questions_skipped:N`. Extending the contract to five options
-  is needed before banking papers can land (owner: contract and Desk).
+- **Options A to E.** The API contract and Desk accept up to five options, so banking papers with an option E are sent whole.
 - **The API's official-host list** (`OFFICIAL_PAPER_HOSTS` in `packages/domain`) must include every new host, or the API
   refuses the files and drafts (the paper gets an `api_refused:N` flag). Print the hosts with `python -m app.cli hosts`.
-- **Review facts are in side tables.** Confidence, duplicate, topic and the other-language text live in `PaperDraftMeta`
-  (one row per draft). Desk does not show them yet; that needs an API change outside this service.
+- **Review facts are in side tables.** Confidence, duplicate, topic and the other-language text live in `PaperDraftMeta`; Desk shows them in Paper questions, and Paper sources lists and runs the sources.
 - **Storage is Cloudinary** (raw files), as before. Cloudflare R2 or Supabase Storage are not wired in; the PDF volume of
   every exam is large, so watch the Cloudinary quota or move `storage.py` to R2.
 - **OCR is Tesseract only.** ocrmypdf, PaddleOCR and EasyOCR were left out: they need hundreds of MB of models or system

@@ -275,12 +275,12 @@ def test_scanned_pdf_without_tesseract_is_stored_and_flagged_not_lost(store, wor
     assert f["status"] == "needs_ocr_tool" and "ocr_unavailable" in f["flags"]
 
 
-def test_five_option_questions_are_held_back_and_counted(store, world):
+def test_five_option_questions_are_sent_with_all_options(store, world):
     lines = ["1. Which bank is the central bank of India?", "(A) RBI", "(B) SBI", "(C) PNB", "(D) BOB", "(E) None of these"]
     url = f"{BASE}/docs/CTET_Paper-I_Jan2025_QP.pdf"
     world.pdfs = {url: pdf_from_pages([stack(lines)])}
     world.html[f"{BASE}/"] = f'<a href="{url}">CTET January 2025 question paper</a>'
     run_all(make_env(store, world))
     f = store.q('SELECT * FROM "PaperFile"')[0]
-    assert "five_option_questions_skipped:1" in f["flags"] and f["questionCount"] == 0
-    assert count(store, "PaperQuestionDraft") == 0
+    assert not any(x.startswith("five_option") for x in f["flags"]) and f["questionCount"] == 1
+    assert count(store, "PaperQuestionDraft") == 1

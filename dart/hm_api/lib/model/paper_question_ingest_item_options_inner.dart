@@ -134,6 +134,7 @@ class PaperQuestionIngestItemOptionsInnerIdEnum {
   static const B = PaperQuestionIngestItemOptionsInnerIdEnum._(r'B');
   static const C = PaperQuestionIngestItemOptionsInnerIdEnum._(r'C');
   static const D = PaperQuestionIngestItemOptionsInnerIdEnum._(r'D');
+  static const E = PaperQuestionIngestItemOptionsInnerIdEnum._(r'E');
 
   /// List of all possible values in this [enum][PaperQuestionIngestItemOptionsInnerIdEnum].
   static const values = <PaperQuestionIngestItemOptionsInnerIdEnum>[
@@ -141,6 +142,7 @@ class PaperQuestionIngestItemOptionsInnerIdEnum {
     B,
     C,
     D,
+    E,
   ];
 
   static PaperQuestionIngestItemOptionsInnerIdEnum? fromJson(dynamic value) => PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer().decode(value);
@@ -183,6 +185,7 @@ class PaperQuestionIngestItemOptionsInnerIdEnumTypeTransformer {
         case r'B': return PaperQuestionIngestItemOptionsInnerIdEnum.B;
         case r'C': return PaperQuestionIngestItemOptionsInnerIdEnum.C;
         case r'D': return PaperQuestionIngestItemOptionsInnerIdEnum.D;
+        case r'E': return PaperQuestionIngestItemOptionsInnerIdEnum.E;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

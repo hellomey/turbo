@@ -430,6 +430,32 @@ class ApiClient {
           return DeskPaperQuestionListCounts.fromJson(value);
         case 'DeskPaperQuestionPatch':
           return DeskPaperQuestionPatch.fromJson(value);
+        case 'DeskPaperReview':
+          return DeskPaperReview.fromJson(value);
+        case 'DeskPaperReviewDuplicate':
+          return DeskPaperReviewDuplicate.fromJson(value);
+        case 'DeskPaperReviewOther':
+          return DeskPaperReviewOther.fromJson(value);
+        case 'DeskPaperReviewPaper':
+          return DeskPaperReviewPaper.fromJson(value);
+        case 'DeskPaperReviewPaperStages':
+          return DeskPaperReviewPaperStages.fromJson(value);
+        case 'DeskPaperReviewTopic':
+          return DeskPaperReviewTopic.fromJson(value);
+        case 'DeskPaperSource':
+          return DeskPaperSource.fromJson(value);
+        case 'DeskPaperSourceEnableBody':
+          return DeskPaperSourceEnableBody.fromJson(value);
+        case 'DeskPaperSourceEnableResult':
+          return DeskPaperSourceEnableResult.fromJson(value);
+        case 'DeskPaperSourceList':
+          return DeskPaperSourceList.fromJson(value);
+        case 'DeskPaperSourceRunResult':
+          return DeskPaperSourceRunResult.fromJson(value);
+        case 'DeskPaperTopicBody':
+          return DeskPaperTopicBody.fromJson(value);
+        case 'DeskPaperTopicResult':
+          return DeskPaperTopicResult.fromJson(value);
         case 'DeskPayment':
           return DeskPayment.fromJson(value);
         case 'DeskPaymentList':

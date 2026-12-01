@@ -18,6 +18,7 @@ Method | HTTP request | Description
 [**bulkDeskPapers**](DeskApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
 [**bulkDeskQuestions**](DeskApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
 [**cancelDeskSeatPlan**](DeskApi.md#canceldeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel | Role ADMIN. Cancel a seat plan: its seats are removed and their Pro from the seat is revoked. Audited.
+[**confirmDeskPaperQuestionTopic**](DeskApi.md#confirmdeskpaperquestiontopic) | **POST** /v1/desk/paper-questions/{id}/topic | Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.
 [**cosmeticArtworkTicket**](DeskApi.md#cosmeticartworkticket) | **POST** /v1/desk/cosmetics/artwork-ticket | A short-lived signed upload for one artwork image on Cloudinary. 503 ARTWORK_UPLOADS_DISABLED when uploads are not set up. Role OPS or ADMIN.
 [**createAlertDraft**](DeskApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
 [**createDeskBatch**](DeskApi.md#createdeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches | Create a batch with its first invite code. ADMIN, or an INSTITUTION_ADMIN of this institution. Audited.
@@ -64,6 +65,7 @@ Method | HTTP request | Description
 [**listDeskInstitutions**](DeskApi.md#listdeskinstitutions) | **GET** /v1/desk/institutions | ADMIN: every institution. INSTITUTION_ADMIN: only the institutions they administer.
 [**listDeskNotifications**](DeskApi.md#listdesknotifications) | **GET** /v1/desk/notifications | The signed-in staff member's notices (queues their roles can work) with read state, filters and paging.
 [**listDeskPaperQuestions**](DeskApi.md#listdeskpaperquestions) | **GET** /v1/desk/paper-questions | Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
+[**listDeskPaperSources**](DeskApi.md#listdeskpapersources) | **GET** /v1/desk/paper-sources | Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.
 [**listDeskPayments**](DeskApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
 [**listDeskProducts**](DeskApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
 [**listDeskQuestions**](DeskApi.md#listdeskquestions) | **GET** /v1/desk/questions | Every question in the bank with filters (track, subject, topic, status, difficulty, language, source, year, picture, text) and paging. Content editors see their own. Roles CREATOR, REVIEWER, OPS, ADMIN.
@@ -108,6 +110,7 @@ Method | HTTP request | Description
 [**revokeDeskInstitutionInvite**](DeskApi.md#revokedeskinstitutioninvite) | **POST** /v1/desk/institutions/{institutionId}/invites/{inviteId}/revoke | Cancel an invitation; its link stops working. Audited.
 [**revokeStaffRole**](DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
 [**rotateDeskBatchInvite**](DeskApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
+[**runDeskPaperSource**](DeskApi.md#rundeskpapersource) | **POST** /v1/desk/paper-sources/{id}/run | Queue a crawl of one source now. Role OPS or ADMIN. Audited. Refused for a disabled source.
 [**runPapersService**](DeskApi.md#runpapersservice) | **POST** /v1/desk/papers/run | Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
 [**saveCosmetic**](DeskApi.md#savecosmetic) | **POST** /v1/desk/cosmetics | Add or edit one item, including its unlock rule, price and artwork. Disable an item with active=false. Role OPS or ADMIN. Audited.
 [**saveDistractingApp**](DeskApi.md#savedistractingapp) | **POST** /v1/desk/ops/distracting-apps | Add or edit one entry. Essential apps (phone, messages, maps, banking, HeyMey) are refused. Role OPS or ADMIN. Audited.
@@ -116,6 +119,7 @@ Method | HTTP request | Description
 [**savedReplies**](DeskApi.md#savedreplies) | **GET** /v1/desk/support/saved-replies | Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
 [**searchAudit**](DeskApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
 [**sentAlerts**](DeskApi.md#sentalerts) | **GET** /v1/desk/ops/alerts | Exam Alerts already sent, newest first. Role OPS or ADMIN.
+[**setDeskPaperSourceEnabled**](DeskApi.md#setdeskpapersourceenabled) | **POST** /v1/desk/paper-sources/{id}/enabled | Turn a source on or off. Role OPS or ADMIN. Audited.
 [**setFlag**](DeskApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
 [**setPaperStatus**](DeskApi.md#setpaperstatus) | **POST** /v1/desk/papers/{paperId}/status | Publish or hide a paper. Role OPS or ADMIN. Audited.
 [**setReportStatus**](DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
@@ -591,6 +595,57 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **confirmDeskPaperQuestionTopic**
+> DeskPaperTopicResult confirmDeskPaperQuestionTopic(id, idempotencyKey, deskPaperTopicBody)
+
+Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskPaperTopicBody = DeskPaperTopicBody(); // DeskPaperTopicBody | 
+
+try {
+    final result = api_instance.confirmDeskPaperQuestionTopic(id, idempotencyKey, deskPaperTopicBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->confirmDeskPaperQuestionTopic: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **deskPaperTopicBody** | [**DeskPaperTopicBody**](DeskPaperTopicBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskPaperTopicResult**](DeskPaperTopicResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -2799,7 +2854,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listDeskPaperQuestions**
-> DeskPaperQuestionList listDeskPaperQuestions(status, examCode, limit, cursor)
+> DeskPaperQuestionList listDeskPaperQuestions(status, examCode, limit, cursor, sort, maxConfidence, duplicatesOnly)
 
 Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
 
@@ -2818,9 +2873,12 @@ final status = ; // PaperQuestionStatus |
 final examCode = examCode_example; // String | 
 final limit = 56; // int | 
 final cursor = cursor_example; // String | 
+final sort = sort_example; // String | 
+final maxConfidence = 8.14; // num | 
+final duplicatesOnly = duplicatesOnly_example; // String | 
 
 try {
-    final result = api_instance.listDeskPaperQuestions(status, examCode, limit, cursor);
+    final result = api_instance.listDeskPaperQuestions(status, examCode, limit, cursor, sort, maxConfidence, duplicatesOnly);
     print(result);
 } catch (e) {
     print('Exception when calling DeskApi->listDeskPaperQuestions: $e\n');
@@ -2835,10 +2893,56 @@ Name | Type | Description  | Notes
  **examCode** | **String**|  | [optional] 
  **limit** | **int**|  | [optional] [default to 30]
  **cursor** | **String**|  | [optional] 
+ **sort** | **String**|  | [optional] [default to 'default']
+ **maxConfidence** | **num**|  | [optional] 
+ **duplicatesOnly** | **String**|  | [optional] 
 
 ### Return type
 
 [**DeskPaperQuestionList**](DeskPaperQuestionList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listDeskPaperSources**
+> DeskPaperSourceList listDeskPaperSources()
+
+Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+
+try {
+    final result = api_instance.listDeskPaperSources();
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->listDeskPaperSources: $e\n');
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**DeskPaperSourceList**](DeskPaperSourceList.md)
 
 ### Authorization
 
@@ -4991,6 +5095,55 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **runDeskPaperSource**
+> DeskPaperSourceRunResult runDeskPaperSource(id, idempotencyKey)
+
+Queue a crawl of one source now. Role OPS or ADMIN. Audited. Refused for a disabled source.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final id = id_example; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.runDeskPaperSource(id, idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->runDeskPaperSource: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**DeskPaperSourceRunResult**](DeskPaperSourceRunResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **runPapersService**
 > PapersRunResult runPapersService(idempotencyKey)
 
@@ -5385,6 +5538,57 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **setDeskPaperSourceEnabled**
+> DeskPaperSourceEnableResult setDeskPaperSourceEnabled(id, idempotencyKey, deskPaperSourceEnableBody)
+
+Turn a source on or off. Role OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final id = id_example; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskPaperSourceEnableBody = DeskPaperSourceEnableBody(); // DeskPaperSourceEnableBody | 
+
+try {
+    final result = api_instance.setDeskPaperSourceEnabled(id, idempotencyKey, deskPaperSourceEnableBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->setDeskPaperSourceEnabled: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **deskPaperSourceEnableBody** | [**DeskPaperSourceEnableBody**](DeskPaperSourceEnableBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskPaperSourceEnableResult**](DeskPaperSourceEnableResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

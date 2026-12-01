@@ -232,6 +232,7 @@
                   "TOPIC_CODE_TAKEN",
                   "AI_DRAFTS_OFF",
                   "PAPER_QUESTION_DECIDED",
+                  "PAPER_SOURCE_DISABLED",
                   "PAPER_NOT_READY",
                   "PAPER_REVIEW_NOT_CONFIRMED",
                   "MEDIA_UPLOADS_DISABLED",
@@ -10322,7 +10323,8 @@
                     "A",
                     "B",
                     "C",
-                    "D"
+                    "D",
+                    "E"
                   ]
                 },
                 "text": {
@@ -10336,7 +10338,7 @@
               ]
             },
             "minItems": 2,
-            "maxItems": 4
+            "maxItems": 5
           },
           "correctOptionId": {
             "type": [
@@ -10348,6 +10350,7 @@
               "B",
               "C",
               "D",
+              "E",
               null
             ]
           },
@@ -10472,7 +10475,8 @@
                     "A",
                     "B",
                     "C",
-                    "D"
+                    "D",
+                    "E"
                   ]
                 },
                 "text": {
@@ -10521,6 +10525,9 @@
               "string",
               "null"
             ]
+          },
+          "review": {
+            "$ref": "#/components/schemas/DeskPaperReview"
           }
         },
         "required": [
@@ -10548,6 +10555,208 @@
           "rejected"
         ]
       },
+      "DeskPaperReview": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "needsReview": {
+            "type": "boolean"
+          },
+          "ocr": {
+            "type": "boolean"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "duplicate": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "ofId": {
+                "type": "string"
+              },
+              "score": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ofId",
+              "score"
+            ]
+          },
+          "topic": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "method": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "confidence",
+              "method",
+              "confirmed"
+            ]
+          },
+          "other": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "script": {
+                "type": "string"
+              },
+              "stem": {
+                "type": "string"
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "script",
+              "stem",
+              "options"
+            ]
+          },
+          "paper": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "hasTextLayer": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "parseConfidence": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "questionCount": {
+                "type": "integer"
+              },
+              "expectedCount": {
+                "type": "integer"
+              },
+              "flags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "stages": {
+                "type": "object",
+                "properties": {
+                  "crawl": {
+                    "type": "string",
+                    "enum": [
+                      "done",
+                      "pending",
+                      "skipped",
+                      "failed"
+                    ]
+                  },
+                  "ocr": {
+                    "type": "string",
+                    "enum": [
+                      "done",
+                      "pending",
+                      "skipped",
+                      "failed"
+                    ]
+                  },
+                  "parse": {
+                    "type": "string",
+                    "enum": [
+                      "done",
+                      "pending",
+                      "skipped",
+                      "failed"
+                    ]
+                  }
+                },
+                "required": [
+                  "crawl",
+                  "ocr",
+                  "parse"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "hasTextLayer",
+              "parseConfidence",
+              "questionCount",
+              "expectedCount",
+              "flags",
+              "stages"
+            ]
+          }
+        },
+        "required": [
+          "confidence",
+          "needsReview",
+          "ocr",
+          "flags",
+          "duplicate",
+          "topic",
+          "other",
+          "paper"
+        ]
+      },
       "DeskPaperQuestionPatch": {
         "type": "object",
         "properties": {
@@ -10567,7 +10776,8 @@
                     "A",
                     "B",
                     "C",
-                    "D"
+                    "D",
+                    "E"
                   ]
                 },
                 "text": {
@@ -10581,7 +10791,7 @@
               ]
             },
             "minItems": 2,
-            "maxItems": 4
+            "maxItems": 5
           },
           "correctOptionId": {
             "type": [
@@ -10593,6 +10803,7 @@
               "B",
               "C",
               "D",
+              "E",
               null
             ]
           },
@@ -10627,6 +10838,169 @@
           "decision"
         ],
         "additionalProperties": false
+      },
+      "DeskPaperTopicResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "topicId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "topicId"
+        ]
+      },
+      "DeskPaperTopicBody": {
+        "type": "object",
+        "properties": {
+          "topicId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "topicId"
+        ],
+        "additionalProperties": false
+      },
+      "DeskPaperSourceList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskPaperSource"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "DeskPaperSource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "crawlEveryHours": {
+            "type": "integer"
+          },
+          "lastCrawlAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nextCrawlAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "robotsStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "candidates": {
+            "type": "integer"
+          },
+          "files": {
+            "type": "integer"
+          },
+          "drafts": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "hosts",
+          "enabled",
+          "crawlEveryHours",
+          "lastCrawlAt",
+          "nextCrawlAt",
+          "lastStatus",
+          "lastError",
+          "robotsStatus",
+          "candidates",
+          "files",
+          "drafts"
+        ]
+      },
+      "DeskPaperSourceEnableResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "enabled"
+        ]
+      },
+      "DeskPaperSourceEnableBody": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "additionalProperties": false
+      },
+      "DeskPaperSourceRunResult": {
+        "type": "object",
+        "properties": {
+          "queued": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "queued"
+        ]
       },
       "PaperQuestionList": {
         "type": "object",
@@ -10675,7 +11049,8 @@
                     "A",
                     "B",
                     "C",
-                    "D"
+                    "D",
+                    "E"
                   ]
                 },
                 "text": {
@@ -34767,6 +35142,45 @@
             "required": false,
             "name": "cursor",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default",
+                "confidence_asc",
+                "confidence_desc"
+              ],
+              "default": "default"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "required": false,
+            "name": "maxConfidence",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "duplicatesOnly",
+            "in": "query"
           }
         ],
         "responses": {
@@ -35052,6 +35466,430 @@
           },
           "409": {
             "description": "PAPER_QUESTION_DECIDED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/paper-questions/{id}/topic": {
+      "post": {
+        "tags": [
+          "content",
+          "desk"
+        ],
+        "operationId": "confirmDeskPaperQuestionTopic",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 600,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskPaperTopicBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskPaperTopicResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/paper-sources": {
+      "get": {
+        "tags": [
+          "content",
+          "desk"
+        ],
+        "operationId": "listDeskPaperSources",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskPaperSourceList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/paper-sources/{id}/enabled": {
+      "post": {
+        "tags": [
+          "content",
+          "desk"
+        ],
+        "operationId": "setDeskPaperSourceEnabled",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Turn a source on or off. Role OPS or ADMIN. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskPaperSourceEnableBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskPaperSourceEnableResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/paper-sources/{id}/run": {
+      "post": {
+        "tags": [
+          "content",
+          "desk"
+        ],
+        "operationId": "runDeskPaperSource",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Queue a crawl of one source now. Role OPS or ADMIN. Audited. Refused for a disabled source.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskPaperSourceRunResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PAPER_SOURCE_DISABLED",
             "content": {
               "application/json": {
                 "schema": {

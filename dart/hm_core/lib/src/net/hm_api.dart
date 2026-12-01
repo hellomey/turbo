@@ -2992,9 +2992,50 @@ class HmApi {
   Future<Map<String, dynamic>> deskPaperQuestions({
     String status = 'pending',
     String? examCode,
+    String sort = 'default',
+    double? maxConfidence,
+    bool duplicatesOnly = false,
+    String? cursor,
   }) async => _map(
     await _get(
-      '/v1/desk/paper-questions${_query({'status': status, 'examCode': examCode})}',
+      '/v1/desk/paper-questions${_query({'status': status, 'examCode': examCode, 'sort': sort == 'default' ? null : sort, 'maxConfidence': maxConfidence, 'duplicatesOnly': duplicatesOnly ? 'true' : null, 'cursor': cursor})}',
+    ),
+  );
+
+  /// `POST /v1/desk/paper-questions/{id}/topic`: confirm, change or clear (null) a draft's topic.
+  Future<Map<String, dynamic>> confirmDeskPaperTopic(
+    String id,
+    String? topicId,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/paper-questions/${Uri.encodeComponent(id)}/topic',
+      {'topicId': topicId},
+    ),
+  );
+
+  /// `GET /v1/desk/paper-sources` (contract `DeskPaperSourceList`).
+  Future<Map<String, dynamic>> deskPaperSources() async =>
+      _map(await _get('/v1/desk/paper-sources'));
+
+  /// `POST /v1/desk/paper-sources/{id}/enabled`
+  Future<Map<String, dynamic>> setDeskPaperSourceEnabled(
+    String id,
+    bool enabled,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/paper-sources/${Uri.encodeComponent(id)}/enabled',
+      {'enabled': enabled},
+    ),
+  );
+
+  /// `POST /v1/desk/paper-sources/{id}/run`: queue a crawl of one source now.
+  Future<Map<String, dynamic>> runDeskPaperSource(String id) async => _map(
+    await _write(
+      'POST',
+      '/v1/desk/paper-sources/${Uri.encodeComponent(id)}/run',
+      null,
     ),
   );
 

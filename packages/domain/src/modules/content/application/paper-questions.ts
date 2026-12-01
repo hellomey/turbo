@@ -7,9 +7,10 @@ import type { Prisma, PrismaClient } from "@heymey/db";
 import { DomainError } from "../../../shared/errors.js";
 import type { Actor } from "../../../shared/ports.js";
 import type { SettingsPort } from "../../../shared/settings.js";
-import { isCloudinaryUrl, isOfficialPaperUrl } from "./past-papers.js";
+import { reviewDto, type PipelineStore, type ReviewSort } from "./paper-pipeline.js";
+import { isCloudinaryUrl, isOfficialPaperUrl, OFFICIAL_PAPER_HOSTS } from "./past-papers.js";
 
-export type OptionId = "A" | "B" | "C" | "D";
+export type OptionId = "A" | "B" | "C" | "D" | "E"; // banking and other papers print five options
 export type PaperOption = { id: OptionId; text: string };
 export type PaperQuestionStatus = "pending" | "approved" | "rejected";
 
@@ -30,6 +31,10 @@ export interface IngestQuestion {
 export interface PaperQuestionsDeps {
   prisma: PrismaClient;
   settings: SettingsPort;
+  /** Allowlist of official hosts; defaults to the static list. */
+  hosts?: () => Promise<readonly string[]>;
+  /** Review facts from the papers pipeline; without it Desk lists carry no `review`. */
+  pipeline?: PipelineStore;
   audit: { record(e: { actor: Actor; action: string; target: string; before?: unknown; after?: unknown }): Promise<void> };
 }
 
@@ -47,9 +52,9 @@ const deskDto = (r: Row) => ({
 });
 
 /** A question is accepted only when it comes from an official exam-body paper, its answer (if any) is one of its options, and pictures are on Cloudinary. */
-export function refusal(q: IngestQuestion): string | null {
-  if (!isOfficialPaperUrl(q.sourceUrl)) return "source is not an official exam-body site";
-  if (q.answerKeySource !== null && !isOfficialPaperUrl(q.answerKeySource)) return "answer key is not on an official exam-body site";
+export function refusal(q: IngestQuestion, hosts: readonly string[] = OFFICIAL_PAPER_HOSTS): string | null {
+  if (!isOfficialPaperUrl(q.sourceUrl, hosts)) return "source is not an official exam-body site";
+  if (q.answerKeySource !== null && !isOfficialPaperUrl(q.answerKeySource, hosts)) return "answer key is not on an official exam-body site";
   if (q.imageUrls.some((u) => !isCloudinaryUrl(u))) return "pictures must be on Cloudinary";
   const ids = new Set(q.options.map((o) => o.id));
   if (ids.size !== q.options.length) return "duplicate option letters";
@@ -63,8 +68,9 @@ export async function ingest(d: PaperQuestionsDeps, items: IngestQuestion[]) {
   let updated = 0;
   let unchanged = 0;
   const refused: string[] = [];
+  const hosts = await (d.hosts?.() ?? OFFICIAL_PAPER_HOSTS);
   for (const q of items) {
-    const why = refusal(q);
+    const why = refusal(q, hosts);
     if (why) {
       refused.push(`${q.sourceUrl}#${q.questionNo}: ${why}`);
       continue;
@@ -90,20 +96,37 @@ export async function ingest(d: PaperQuestionsDeps, items: IngestQuestion[]) {
   return { created, updated, unchanged, refused };
 }
 
-export async function list(d: PaperQuestionsDeps, q: { status: PaperQuestionStatus; examCode?: string | undefined; limit: number; cursor?: string | undefined }) {
-  const rows = await d.prisma.paperQuestionDraft.findMany({
-    where: { status: q.status, ...(q.examCode ? { examCode: q.examCode } : {}) },
-    orderBy: [{ examCode: "asc" }, { year: "desc" }, { questionNo: "asc" }, { id: "asc" }],
-    take: q.limit + 1,
-    ...(q.cursor ? { cursor: { id: q.cursor }, skip: 1 } : {}),
-  });
-  const more = rows.length > q.limit;
-  const page = more ? rows.slice(0, q.limit) : rows;
+export async function list(
+  d: PaperQuestionsDeps,
+  q: { status: PaperQuestionStatus; examCode?: string | undefined; limit: number; cursor?: string | undefined; sort?: ReviewSort | undefined; maxConfidence?: number | undefined; duplicatesOnly?: boolean | undefined },
+) {
+  const byFacts = d.pipeline !== undefined && ((q.sort ?? "default") !== "default" || q.maxConfidence !== undefined || q.duplicatesOnly === true);
+  let page: Row[];
+  let nextCursor: string | null;
+  if (byFacts) {
+    // Sorted or filtered by review facts: offset paging over ids ranked in the database.
+    const offset = Math.max(0, Number.parseInt(q.cursor ?? "0", 10) || 0);
+    const ranked = await d.pipeline!.rankedDrafts({ status: q.status, examCode: q.examCode, sort: q.sort ?? "default", maxConfidence: q.maxConfidence, duplicatesOnly: q.duplicatesOnly }, offset, q.limit);
+    const found = await d.prisma.paperQuestionDraft.findMany({ where: { id: { in: ranked.ids } } });
+    page = ranked.ids.map((id) => found.find((r) => r.id === id)).filter((r): r is Row => r !== undefined);
+    nextCursor = offset + q.limit < ranked.total ? String(offset + q.limit) : null;
+  } else {
+    const rows = await d.prisma.paperQuestionDraft.findMany({
+      where: { status: q.status, ...(q.examCode ? { examCode: q.examCode } : {}) },
+      orderBy: [{ examCode: "asc" }, { year: "desc" }, { questionNo: "asc" }, { id: "asc" }],
+      take: q.limit + 1,
+      ...(q.cursor ? { cursor: { id: q.cursor }, skip: 1 } : {}),
+    });
+    const more = rows.length > q.limit;
+    page = more ? rows.slice(0, q.limit) : rows;
+    nextCursor = more ? (page[page.length - 1]?.id ?? null) : null;
+  }
   const grouped = await d.prisma.paperQuestionDraft.groupBy({ by: ["status"], _count: { _all: true } });
   const count = (s: string) => grouped.find((g) => g.status === s)?._count._all ?? 0;
+  const reviews = d.pipeline ? await d.pipeline.reviewFor(page.map((r) => r.id)) : new Map();
   return {
-    items: page.map(deskDto),
-    nextCursor: more ? (page[page.length - 1]?.id ?? null) : null,
+    items: page.map((r) => ({ ...deskDto(r), review: reviews.has(r.id) ? reviewDto(reviews.get(r.id)!) : null })),
+    nextCursor,
     counts: { pending: count("pending"), approved: count("approved"), rejected: count("rejected") },
   };
 }
