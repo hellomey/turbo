@@ -9,6 +9,9 @@ import 'buttons.dart';
 import 'mey.dart';
 import 'screen.dart';
 
+/// The decoration behind a celebration card: a confetti burst, shapes rising like lamp sparks, or soft rings.
+enum HmCelebrationStyle { burst, rise, rings }
+
 /// What is being celebrated (§5.1 lamps, §5.2 rank-ups).
 enum HmCelebrationKind {
   lampLit(HmMood.cheer),
@@ -18,9 +21,19 @@ enum HmCelebrationKind {
   weeklyGoal(HmMood.cheer),
   referral(HmMood.wow),
   chest(HmMood.wow),
-  trophy(HmMood.wink);
+  trophy(HmMood.wink),
 
-  const HmCelebrationKind(this.mood);
+  /// Real learning milestones (release 2.3). Each has its own motion so wins do not all look alike.
+  firstLesson(HmMood.cheer, HmCelebrationStyle.rise),
+  activeDays(HmMood.wave, HmCelebrationStyle.rings),
+  personalBest(HmMood.fired, HmCelebrationStyle.burst),
+  hardQuestion(HmMood.wow, HmCelebrationStyle.rings),
+  bonus(HmMood.wow, HmCelebrationStyle.rise);
+
+  const HmCelebrationKind(this.mood, [this.style = HmCelebrationStyle.burst]);
+
+  /// How the decoration moves behind the card.
+  final HmCelebrationStyle style;
 
   /// Mey's mood for this win (plan v2 section 5 mascot table).
   final HmMood mood;
@@ -121,6 +134,9 @@ class _HmCelebrationViewState extends State<HmCelebrationView>
       HmCelebrationKind.mockFinished ||
       HmCelebrationKind.weeklyGoal => p.success,
       HmCelebrationKind.referral => p.blue,
+      HmCelebrationKind.firstLesson => p.flame,
+      HmCelebrationKind.activeDays => p.success,
+      HmCelebrationKind.hardQuestion => p.blue,
       _ => p.gold,
     };
     return Semantics(
@@ -145,11 +161,13 @@ class _HmCelebrationViewState extends State<HmCelebrationView>
                 children: [
                   Positioned.fill(
                     child: CustomPaint(
-                      painter: _ConfettiPainter(t, [
-                        p.gold,
-                        p.primary,
-                        p.blue,
-                      ], p.outline),
+                      painter: _ConfettiPainter(
+                        t,
+                        [p.gold, p.primary, p.blue],
+                        p.outline,
+                        widget.kind.style,
+                        accent,
+                      ),
                     ),
                   ),
                   Center(
@@ -221,9 +239,17 @@ class _HmCelebrationViewState extends State<HmCelebrationView>
 }
 
 class _ConfettiPainter extends CustomPainter {
-  _ConfettiPainter(this.t, this.colors, this.ink);
+  _ConfettiPainter(
+    this.t,
+    this.colors,
+    this.ink, [
+    this.style = HmCelebrationStyle.burst,
+    this.accent,
+  ]);
 
   final double t;
+  final HmCelebrationStyle style;
+  final Color? accent;
   final List<Color> colors;
 
   /// Bauhaus confetti (BOLT-0110): circles, squares and triangles with an ink outline.
@@ -244,16 +270,27 @@ class _ConfettiPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (t <= 0) return;
+    if (style == HmCelebrationStyle.rings) {
+      _rings(canvas, size);
+      return;
+    }
+    final rise = style == HmCelebrationStyle.rise;
     final c = Offset(size.width / 2, size.height * 0.42);
     final reach = size.shortestSide * 0.62;
     final fade = t < 0.75 ? 1.0 : (1 - (t - 0.75) / 0.25);
     for (var i = 0; i < _pieces.length; i++) {
       final pc = _pieces[i];
       final d = reach * pc.speed * Curves.easeOutCubic.transform(t);
-      final pos =
-          c +
-          Offset(math.cos(pc.angle), math.sin(pc.angle)) * d +
-          Offset(0, 120 * t * t);
+      final pos = rise
+          // Sparks drift up from the bottom edge, spread across the width.
+          ? Offset(
+              size.width * (pc.angle / (math.pi * 2)),
+              size.height *
+                  (1.05 - pc.speed * Curves.easeOutCubic.transform(t)),
+            )
+          : c +
+                Offset(math.cos(pc.angle), math.sin(pc.angle)) * d +
+                Offset(0, 120 * t * t);
       final paint = Paint()
         ..color = colors[i % colors.length].withValues(
           alpha: fade.clamp(0.0, 1.0),
@@ -292,6 +329,25 @@ class _ConfettiPainter extends CustomPainter {
     }
   }
 
+  /// Three soft rings that grow from the card and fade: calmer than confetti.
+  void _rings(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height * 0.42);
+    final reach = size.shortestSide * 0.7;
+    for (var i = 0; i < 3; i++) {
+      final local = ((t - i * 0.18) / 0.7).clamp(0.0, 1.0);
+      if (local <= 0) continue;
+      canvas.drawCircle(
+        c,
+        reach * Curves.easeOutCubic.transform(local),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6 * (1 - local) + 1
+          ..color = (accent ?? colors.first).withValues(alpha: 1 - local),
+      );
+    }
+  }
+
   @override
-  bool shouldRepaint(_ConfettiPainter old) => old.t != t || old.ink != ink;
+  bool shouldRepaint(_ConfettiPainter old) =>
+      old.t != t || old.ink != ink || old.style != style;
 }

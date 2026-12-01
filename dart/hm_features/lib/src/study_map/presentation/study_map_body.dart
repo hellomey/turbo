@@ -248,14 +248,18 @@ class StudyMapTab extends ConsumerWidget {
             onRetry: () => ref.invalidate(studyMapProvider(code)),
           ),
           data: (m) => m.subjects.every((s) => s.topics.isEmpty)
-              ? const HmEmptyView(
+              ? HmEmptyView(
                   art: null,
                   kind: HmIllustrationKind.book,
                   title: 'Your syllabus map is being prepared',
                   message:
                       'Our team is mapping this exam from its official '
-                      'syllabus. Meanwhile, practise with the + button and '
-                      'join your mates on Today.',
+                      'syllabus. Meanwhile, you can practise exam questions '
+                      'that are already checked.',
+                  actionLabel: actions == null ? null : 'Practise questions',
+                  onAction: actions == null
+                      ? null
+                      : () => actions!.onPractice(code),
                 )
               : StudyMapBody(
                   map: m,

@@ -58,6 +58,8 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps distracting apps closed during a study focus session the user started."/>
         </service>
+        <!-- Release 2.3: the daily study reminder at the time the learner chose. Not exported. -->
+        <receiver android:name=".ReminderReceiver" android:exported="false"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

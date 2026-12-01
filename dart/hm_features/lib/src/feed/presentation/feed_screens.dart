@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/feedback.dart';
 import '../../common/ports.dart';
+import '../../engage/presentation/next_step_panel.dart';
 import '../application/feed_controller.dart';
 import '../domain/feed_models.dart';
 import '../../social/domain/social_models.dart' show FollowKind;
@@ -65,9 +66,8 @@ class FeedSliver extends ConsumerWidget {
               child: Center(child: CircularProgressIndicator()),
             );
           }
-          return const Padding(
-            padding: EdgeInsets.all(HmSpace.lg),
-            child: Center(child: Text("You're all caught up.")),
+          return const EndOfListNext(
+            line: "You're all caught up. Here is your next study step.",
           );
         }
         return Padding(

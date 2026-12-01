@@ -13,6 +13,9 @@ typedef PracticeRequest = ({
   String? topicId,
   String? subjectCode,
   String? drillId,
+
+  /// Questions in the set; null = the server default (10). 5 is the two-minute session.
+  int? size,
 });
 
 @immutable
@@ -71,6 +74,28 @@ class PracticeState {
       .where((o) => o.value.graded.correct)
       .length;
 
+  /// Questions the server graded in this session.
+  int get gradedCount =>
+      outcomes.values.whereType<Graded<PracticeAnswerView>>().length;
+
+  /// Right answers on level 4 and 5 questions (for the "hard one" milestone).
+  int get hardCorrectCount {
+    final hard = {
+      for (final q in session?.questions ?? const <QuestionView>[])
+        if (q.difficulty >= 4) q.id,
+    };
+    var n = 0;
+    for (final e in outcomes.entries) {
+      final o = e.value;
+      if (hard.contains(e.key) &&
+          o is Graded<PracticeAnswerView> &&
+          o.value.graded.correct) {
+        n++;
+      }
+    }
+    return n;
+  }
+
   int get savedOfflineCount =>
       outcomes.values.whereType<SavedOffline<PracticeAnswerView>>().length;
 
@@ -122,6 +147,7 @@ class PracticeController extends Notifier<PracticeState> {
             topicId: request.topicId,
             subjectCode: request.subjectCode,
             drillId: request.drillId,
+            size: request.size ?? 10,
             idempotencyKey: ref.read(clientActionIdProvider)(),
           );
       _shownAt = _now();
