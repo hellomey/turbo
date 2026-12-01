@@ -13,7 +13,7 @@ import { seeder } from "../../../../packages/db/prisma/seed/catalog.js";
 import { createApiApp } from "../../src/bootstrap.js";
 import { setTestEnv } from "../support/env.js";
 
-const JOBS_SECRET = "test-jobs-secret-0123456789abcdef0123456789abcd";
+const JOBS_SECRET = randomUUID();
 let pg: StartedDb;
 let app: NestFastifyApplication;
 let prisma: PrismaClient;

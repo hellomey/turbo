@@ -112,7 +112,8 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
     ];
     return DeskPage(
       title: 'Studio',
-      subtitle: 'Write original questions and lessons from allowed sources. Every item is checked by a reviewer before it goes live.',
+      subtitle:
+          'Write original questions and lessons from allowed sources. Every item is checked by a reviewer before it goes live.',
       pic: HmPic.meyPencil,
       onRefresh: () async {
         ref.invalidate(studioItemsProvider);
@@ -190,7 +191,8 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
             ),
             data: (_) => rows.isEmpty
                 ? const DeskState(
-                    message: 'Nothing here yet. Start with a new question or lesson.',
+                    message:
+                        'Nothing here yet. Start with a new question or lesson.',
                     pic: HmPic.meyPencil,
                   )
                 : Column(
@@ -516,8 +518,9 @@ class _LessonEditorState extends ConsumerState<LessonEditor> {
     } on Object catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(_err(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_err(e))));
     }
   }
 
@@ -890,8 +893,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       setState(() => _result = r);
     } on Object catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(_err(e))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_err(e))));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -905,7 +909,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final result = _result;
     return DeskPage(
       title: 'Bulk import',
-      subtitle: 'Paste rows from a spreadsheet saved as CSV. Valid rows become drafts; nothing is published by import.',
+      subtitle:
+          'Paste rows from a spreadsheet saved as CSV. Valid rows become drafts; nothing is published by import.',
       pic: HmPic.meyReading,
       actions: [
         DeskButton(

@@ -63,8 +63,9 @@ Future<void> _run(
     done();
   } on Object catch (e) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(_msg(e))));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(_msg(e))));
   }
 }
 
@@ -635,7 +636,8 @@ class _ProgressView extends ConsumerWidget {
     final rows = _list(p?['rows']);
     return DeskPage(
       title: p == null ? 'Batch progress' : '${p['batchName']}',
-      subtitle: 'Only learners who agreed to share appear here, by display name. Study hours are for this week (Monday to Sunday, IST).',
+      subtitle:
+          'Only learners who agreed to share appear here, by display name. Study hours are for this week (Monday to Sunday, IST).',
       pic: HmPic.meySquad,
       onRefresh: () async => refresh(),
       actions: [
@@ -666,8 +668,9 @@ class _ProgressView extends ConsumerWidget {
               );
             } on Object catch (e) {
               if (context.mounted) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(_msg(e))));
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(_msg(e))));
               }
             }
           },
@@ -915,7 +918,8 @@ class _NewInstitution extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => _Form(
     title: 'New institution',
-    hint: 'The contact is emailed a set-up link as the institution administrator. The link works once and expires in 7 days.',
+    hint:
+        'The contact is emailed a set-up link as the institution administrator. The link works once and expires in 7 days.',
     fields: const [
       ('name', 'Name'),
       ('contactName', 'Administrator contact'),
@@ -988,7 +992,8 @@ class _NewBatch extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => _Form(
     title: 'New batch',
-    hint: 'The exam track is the track code, for example tnpsc-group-4. A first invite code is made for you.',
+    hint:
+        'The exam track is the track code, for example tnpsc-group-4. A first invite code is made for you.',
     fields: const [
       ('name', 'Batch name'),
       ('examCode', 'Exam track code'),
@@ -1008,7 +1013,8 @@ class _NewPlan extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => _Form(
     title: 'Add seat plan',
-    hint: 'Enter this only after the invoice is paid. Leave the price empty to use seats times the default seat price from Settings.',
+    hint:
+        'Enter this only after the invoice is paid. Leave the price empty to use seats times the default seat price from Settings.',
     fields: const [
       ('seats', 'Number of seats'),
       ('startsAt', 'Starts, YYYY-MM-DD'),
@@ -1107,7 +1113,8 @@ class _InvitesCard extends ConsumerWidget {
     return DeskCard(
       key: const Key('inst-invites'),
       title: 'Onboarding',
-      subtitle: 'Invitations are emailed with a single-use link that expires in 7 days.',
+      subtitle:
+          'Invitations are emailed with a single-use link that expires in 7 days.',
       trailing: data.hasValue
           ? DeskChip(
               _status['${data.value!['status']}'] ?? '${data.value!['status']}',

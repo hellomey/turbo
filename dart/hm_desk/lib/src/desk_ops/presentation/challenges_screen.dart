@@ -66,7 +66,8 @@ class ChallengesScreen extends ConsumerWidget {
     final api = ref.read(hmApiProvider);
     return DeskPage(
       title: 'Challenges',
-      subtitle: 'Challenges for any season, event or venue. Learners take the one that is live and inside its dates. Each has its own pass mark, time limit, anti-cheat settings and redeem-code prefix.',
+      subtitle:
+          'Challenges for any season, event or venue. Learners take the one that is live and inside its dates. Each has its own pass mark, time limit, anti-cheat settings and redeem-code prefix.',
       pic: HmPic.expoStall,
       onRefresh: () async => ref.invalidate(deskChallengesProvider),
       actions: [
@@ -87,7 +88,8 @@ class ChallengesScreen extends ConsumerWidget {
           data: (_) => items.isEmpty
               ? const DeskCard(
                   child: DeskState(
-                    message: 'No challenges yet. Create one, add its questions, then publish it.',
+                    message:
+                        'No challenges yet. Create one, add its questions, then publish it.',
                   ),
                 )
               : DeskGrid(

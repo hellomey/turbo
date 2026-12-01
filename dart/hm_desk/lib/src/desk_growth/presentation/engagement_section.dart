@@ -75,7 +75,9 @@ class EngagementSection extends ConsumerWidget {
         data.when(
           loading: () => const DeskLoading(),
           error: (e, _) => DeskState.error(
-            message: e is HmApiException ? e.message : 'Engagement numbers could not be loaded. Check your connection and try again.',
+            message: e is HmApiException
+                ? e.message
+                : 'Engagement numbers could not be loaded. Check your connection and try again.',
             onAction: () => ref.invalidate(deskGrowthEngagementProvider(days)),
           ),
           data: (r) {

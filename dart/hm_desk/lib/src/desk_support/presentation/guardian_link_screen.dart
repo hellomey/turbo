@@ -101,7 +101,8 @@ class _GuardianLinkScreenState extends ConsumerState<GuardianLinkScreen> {
     final status = l == null ? null : '${l['status']}';
     return DeskPage(
       title: 'Guardian links',
-      subtitle: 'See whether a parent or guardian approved an under-18 account, and revoke on their request.',
+      subtitle:
+          'See whether a parent or guardian approved an under-18 account, and revoke on their request.',
       pic: HmPic.meyThumbs,
       actions: [
         DeskButton(

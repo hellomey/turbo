@@ -109,7 +109,8 @@ class _StickerCodesScreenState extends ConsumerState<StickerCodesScreen> {
     final hm = context.hm;
     return DeskPage(
       title: 'Sticker codes',
-      subtitle: "Type the code from the visitor's phone, for example HM-7KQX. Each code gets one sticker.",
+      subtitle:
+          "Type the code from the visitor's phone, for example HM-7KQX. Each code gets one sticker.",
       pic: HmPic.meyThumbs,
       children: [
         DeskCard(

@@ -219,8 +219,9 @@ class _QuestionEditorState extends ConsumerState<QuestionEditor> {
     } on Object catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(deskError(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(deskError(e))));
     }
   }
 

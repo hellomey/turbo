@@ -72,7 +72,8 @@ class OpsHomeScreen extends ConsumerWidget {
     ];
     return DeskPage(
       title: 'Ops',
-      subtitle: 'Exam data from official pages, Exam Alerts, and the switches that keep the app safe.',
+      subtitle:
+          'Exam data from official pages, Exam Alerts, and the switches that keep the app safe.',
       pic: HmPic.meyCalendar,
       onRefresh: () async => ref.invalidate(opsSummaryProvider),
       actions: [
@@ -139,7 +140,8 @@ class OpsHomeScreen extends ConsumerWidget {
                 ),
                 data: (_) => sources.isEmpty
                     ? const DeskState(
-                        message: 'No changes reported yet. They appear here when the watcher sees an official page change.',
+                        message:
+                            'No changes reported yet. They appear here when the watcher sees an official page change.',
                       )
                     : Column(
                         children: [
@@ -252,7 +254,8 @@ class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
     final sent = ref.watch(sentAlertsProvider);
     return DeskPage(
       title: 'Exam Alerts',
-      subtitle: 'Write an alert from an official page. A second person checks and publishes it.',
+      subtitle:
+          'Write an alert from an official page. A second person checks and publishes it.',
       pic: HmPic.envelope,
       onRefresh: () async => _refresh(),
       actions: [
@@ -663,7 +666,8 @@ class FlagsScreen extends ConsumerWidget {
     ];
     return DeskPage(
       title: 'Flags and switches',
-      subtitle: 'Turn features on or off. Emergency switches pause games or the store at once.',
+      subtitle:
+          'Turn features on or off. Emergency switches pause games or the store at once.',
       pic: HmPic.meyThink,
       onRefresh: () async => ref.invalidate(flagsProvider),
       actions: const [DeskTourButton(tour: flagsTour)],
@@ -895,7 +899,8 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     final err = _error;
     return DeskPage(
       title: 'Audit log',
-      subtitle: 'Every staff and system action, newest first. Read-only: nothing here can be edited or deleted.',
+      subtitle:
+          'Every staff and system action, newest first. Read-only: nothing here can be edited or deleted.',
       pic: HmPic.meyReading,
       onRefresh: () => _load(reset: true),
       actions: [

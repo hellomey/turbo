@@ -32,6 +32,9 @@ export const OFFICIAL_PAPER_HOSTS: readonly string[] = [
   "www.psc.ap.gov.in", "www.rpsc.rajasthan.gov.in", "www.rrbcdg.gov.in", "www.rrbchennai.gov.in", "www.sbi.co.in",
   "www.ssc.gov.in", "www.tnpsc.gov.in", "www.trb.tn.gov.in", "www.tspsc.gov.in", "www.ugcnet.nta.ac.in",
   "www.uppsc.up.nic.in", "www.upsc.gov.in", "www.wbpsc.gov.in",
+  // Official CDNs of exam-body sites seeded in sql 36 (S3WaaS for NIC-hosted sites, ICAI and ICSI file servers).
+  "cdnbbsr.s3waas.gov.in", "www.cdnbbsr.s3waas.gov.in", "boslive.icai.org", "www.boslive.icai.org", "resource.cdn.icai.org",
+  "www.resource.cdn.icai.org", "icsis3-console.icsi.edu:9002", "www.icsis3-console.icsi.edu:9002",
 ];
 
 export interface PaperRow {

@@ -56,7 +56,8 @@ class ExamChangesScreen extends ConsumerWidget {
     final pending = status == 'pending' ? changes.value : null;
     return DeskPage(
       title: 'Exam changes',
-      subtitle: 'Changes the watcher found on official pages. Check each one against the official site before you approve it.',
+      subtitle:
+          'Changes the watcher found on official pages. Check each one against the official site before you approve it.',
       pic: HmPic.meyCalendar,
       onRefresh: () async => ref.invalidate(examChangesProvider),
       stats: [

@@ -80,8 +80,9 @@ void main() {
     tester,
   ) async {
     await _pump(tester, const GrowthScreen(), [
-      deskGrowthEngagementProvider(30)
-          .overrideWith((_) async => {'cards': <Object>[]}),
+      deskGrowthEngagementProvider(
+        30,
+      ).overrideWith((_) async => {'cards': <Object>[]}),
       deskGrowthInsightsProvider(30).overrideWith(
         (_) async => {
           'range': 30,

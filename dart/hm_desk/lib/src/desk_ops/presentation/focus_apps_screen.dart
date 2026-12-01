@@ -163,7 +163,8 @@ class _FocusAppsDeskScreenState extends ConsumerState<FocusAppsDeskScreen> {
           ),
           data: (_) => DeskCard(
             title: 'Apps',
-            subtitle: 'Changes reach phones within an hour. Every change is in the audit log.',
+            subtitle:
+                'Changes reach phones within an hour. Every change is in the audit log.',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -178,7 +179,8 @@ class _FocusAppsDeskScreenState extends ConsumerState<FocusAppsDeskScreen> {
                 const SizedBox(height: HmSpace.md),
                 if (rows.isEmpty)
                   const DeskState(
-                    message: 'The list is empty. Learners\' apps are sorted by Android\'s own categories until you add some.',
+                    message:
+                        'The list is empty. Learners\' apps are sorted by Android\'s own categories until you add some.',
                   )
                 else if (shown.isEmpty)
                   Text('Nothing matches "${_q.trim()}".')

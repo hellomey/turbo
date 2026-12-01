@@ -374,7 +374,8 @@ void main() {
           'id': '0193a000-0000-7000-8000-0000000000a1',
           'type': 'support',
           'title': '3 help tickets waiting on us',
-          'body': '3 help tickets waiting on us. Open the queue to work through them.',
+          'body':
+              '3 help tickets waiting on us. Open the queue to work through them.',
           'section': 'support',
           'count': 3,
           'read': false,

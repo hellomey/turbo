@@ -935,7 +935,8 @@ class SavedRepliesScreen extends ConsumerWidget {
     final replies = ref.watch(savedRepliesProvider);
     return DeskPage(
       title: 'Saved replies',
-      subtitle: 'Reusable answers. Use {display_name} and it becomes the aspirant\'s name.',
+      subtitle:
+          'Reusable answers. Use {display_name} and it becomes the aspirant\'s name.',
       pic: HmPic.meyThumbs,
       onRefresh: () async => ref.invalidate(savedRepliesProvider),
       actions: [

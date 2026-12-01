@@ -360,7 +360,8 @@ class _CatalogueTabState extends ConsumerState<_CatalogueTab> {
                 ),
                 data: (_) => items.isEmpty
                     ? const DeskState(
-                        message: 'Nothing matches these filters. Clear a filter or add an item.',
+                        message:
+                            'Nothing matches these filters. Clear a filter or add an item.',
                       )
                     : Column(
                         children: [
@@ -615,8 +616,9 @@ class _ItemDialogState extends ConsumerState<_ItemDialog> {
   );
   late final _season = TextEditingController(text: '${_i['seasonTag'] ?? ''}');
   late final _palette = TextEditingController(
-    text: [for (final c in (_i['palette'] as List? ?? const [])) '$c']
-        .join(', '),
+    text: [
+      for (final c in (_i['palette'] as List? ?? const [])) '$c',
+    ].join(', '),
   );
   late final _art = TextEditingController(text: '${_i['artworkUrl'] ?? ''}');
   late final _order = TextEditingController(text: '${_i['sortOrder'] ?? 0}');
@@ -925,7 +927,8 @@ class _ItemDialogState extends ConsumerState<_ItemDialog> {
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: 'Price in Sparks',
-                    helperText: 'Sparks are bought with money. Setting a price here changes nothing about the Sparks packs.',
+                    helperText:
+                        'Sparks are bought with money. Setting a price here changes nothing about the Sparks packs.',
                     errorText: _errors['sparks'],
                   ),
                 ),
@@ -985,7 +988,8 @@ class _ItemDialogState extends ConsumerState<_ItemDialog> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: 'Artwork link (optional)',
-                  helperText: 'Upload below, or paste an https link from Cloudinary or Supabase Storage.',
+                  helperText:
+                      'Upload below, or paste an https link from Cloudinary or Supabase Storage.',
                   errorText: _errors['art'] ?? _uploadError,
                 ),
               ),
@@ -1118,7 +1122,8 @@ class _SparksTabState extends ConsumerState<_SparksTab> {
     final last = (o?['last30Days'] as Map?) ?? const {};
     return DeskPage(
       title: 'Sparks',
-      subtitle: 'Read-only. Sparks are only ever bought, and only spent on cosmetics. Nothing here can add, remove or move Sparks.',
+      subtitle:
+          'Read-only. Sparks are only ever bought, and only spent on cosmetics. Nothing here can add, remove or move Sparks.',
       pic: HmPic.meyThink,
       onRefresh: () async {
         ref.invalidate(_overviewProvider);
@@ -1190,7 +1195,8 @@ class _SparksTabState extends ConsumerState<_SparksTab> {
         if (widget.canSeePacks) _packs(),
         DeskCard(
           title: 'Look up one learner',
-          subtitle: 'For support. Type a user id or an email. Every lookup is written to the audit log.',
+          subtitle:
+              'For support. Type a user id or an email. Every lookup is written to the audit log.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1255,7 +1261,8 @@ class _SparksTabState extends ConsumerState<_SparksTab> {
       final packs = ref.watch(_packsProvider);
       return DeskCard(
         title: 'Sparks packs',
-        subtitle: 'Prices and switches are edited in Finance. Prices include 18% GST.',
+        subtitle:
+            'Prices and switches are edited in Finance. Prices include 18% GST.',
         child: packs.when(
           loading: () => const DeskLoading(),
           error: (e, _) => DeskState.error(

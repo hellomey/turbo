@@ -241,7 +241,8 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
     final facets = papers.value?['facets'] as Map?;
     return DeskPage(
       title: 'Question papers',
-      subtitle: 'Official papers and answer keys for every track, from the exam bodies own sites, stored on Cloudinary. New papers arrive hidden. Publish after checking: only papers with an official source, a stored file and a year can go live.',
+      subtitle:
+          'Official papers and answer keys for every track, from the exam bodies own sites, stored on Cloudinary. New papers arrive hidden. Publish after checking: only papers with an official source, a stored file and a year can go live.',
       pic: HmPic.meyReading,
       onRefresh: () async {
         ref.invalidate(deskPapersProvider);
