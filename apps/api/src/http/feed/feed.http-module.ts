@@ -24,11 +24,6 @@ const log = new Logger("feed");
   providers: [
     {
       provide: FEED_API,
-<<<<<<< HEAD
-      inject: [PRISMA, MODERATION_API, USERS_API, EXAMS_API, SETTINGS, ENV],
-      useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, exams: ExamsApi, settings: SettingsPort, env: ApiEnv) => {
-        const person = (u: { id: string; nickname: string | null; avatarId: number | null; avatarKey?: string | null }): Person => ({
-=======
       inject: [PRISMA, MODERATION_API, USERS_API, EXAMS_API, SETTINGS, ENV, NOTIFICATIONS_API, ECONOMY_API, CLOCK],
       useFactory: (
         prisma: PrismaClient,
@@ -41,8 +36,7 @@ const log = new Logger("feed");
         economy: EconomyProgressionApi,
         clock: Clock,
       ) => {
-        const person = (u: { id: string; nickname: string | null; avatarId: number | null; avatarSeed?: string | null; avatarStyle?: string | null }): Person => ({
->>>>>>> origin/r22/social-trophies
+        const person = (u: { id: string; nickname: string | null; avatarId: number | null; avatarKey?: string | null }): Person => ({
           id: u.id,
           displayName: u.nickname?.trim() || "Learner",
           avatarId: u.avatarId,
