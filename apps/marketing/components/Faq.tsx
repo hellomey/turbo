@@ -9,7 +9,7 @@ const faqs = [
   },
   {
     q: "Which exams does HeyMey cover?",
-    a: "Government exams (UPSC, SSC, banking, railways, TNPSC and other state PSCs, defence, CTET, judicial services), entrance exams (JEE, NEET, CUET, CLAT, NDA), GATE, CAT and placements, professional courses (CA, CS, CMA, UGC NET, NEET-PG) and study abroad (IELTS, GRE, GMAT). TNPSC has the full course today; for other exams you start with the official syllabus map and practice while our team writes and checks the lessons. Exam Alerts come only from official websites, and a person checks every alert before it reaches you.",
+    a: "Government exams (UPSC, SSC, banking, railways, TNPSC and other state PSCs, defence, CTET, TN TET and TRB, judicial services) and professional courses (CA, CS, CMA, UGC NET, CSIR NET). TNPSC has the full course today; for other exams you start with the official syllabus map and practice while our team writes and checks the lessons. Exam Alerts come only from official websites, and a person checks every alert before it reaches you.",
   },
   {
     q: "How does the Study Map and Lamp system work?",

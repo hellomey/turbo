@@ -119,8 +119,9 @@ export function isCloudinaryUrl(url: string) {
   return url.startsWith("https://") && (h === "res.cloudinary.com" || h.endsWith(".cloudinary.com"));
 }
 
-/** Aspirants: published papers, newest year first. */
-export function publishedPapers(d: PapersDeps, examCode: string | null, year: number | null) {
+/** Aspirants: published papers of one exam, newest year first. No exam, no papers: never every exam's (CLAUDE.md 10a.1). */
+export async function publishedPapers(d: PapersDeps, examCode: string | null, year: number | null) {
+  if (!examCode) return [];
   return d.store.list({ status: "published", examCode, year }, 500);
 }
 

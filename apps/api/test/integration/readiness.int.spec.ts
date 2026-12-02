@@ -81,6 +81,11 @@ describe("readiness over HTTP (BOLT-0013)", () => {
     expect((await call("PUT", "/v1/me/exams", { token, body: { mainExamCode: "tnpsc-group-4" } })).statusCode).toBe(200);
     const userId = await userIdOf(email);
     await prisma.userTopicState.create({ data: { userId, topicId: PREAMBLE, litAt: new Date(), steadyLevel: 1, nextDueAt: new Date(Date.now() + 86_400_000) } });
+    // The full Group 4 syllabus has well over 100 topics, so light a few more for coverage to round above 0%.
+    const more = await prisma.topicExamTag.findMany({ where: { examCode: "tnpsc-group-4", topicId: { not: PREAMBLE } }, take: 4, orderBy: { topicId: "asc" } });
+    for (const t of more) {
+      await prisma.userTopicState.create({ data: { userId, topicId: t.topicId, litAt: new Date(), steadyLevel: 1, nextDueAt: new Date(Date.now() + 86_400_000) } });
+    }
 
     const res = await call("GET", "/v1/me/readiness?examCode=tnpsc-group-4", { token });
     expect(res.statusCode).toBe(200);

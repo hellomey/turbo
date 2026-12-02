@@ -305,10 +305,10 @@ export async function feed(d: FeedDeps, viewer: string, q: { tab: "for_you" | "m
     const following = await d.store.following(viewer);
     rows = await d.store.page({ authors: [viewer, ...following], track: null, before, limit: q.limit + 1 });
   } else {
-    // For you: newest posts from learners on my exam track; everyone's posts when I have no track yet.
+    // For you: newest posts from learners on my exam track; everyone's posts only when I have no track yet. An empty
+    // track stays empty: another exam's posts never fill it (CLAUDE.md 10a.1).
     const track = await d.people.trackOf(viewer);
     rows = await d.store.page({ authors: null, track, before, limit: q.limit + 1 });
-    if (rows.length === 0 && !before && track) rows = await d.store.page({ authors: null, track: null, before: null, limit: q.limit + 1 });
   }
   const page = rows.slice(0, q.limit);
   const last = page.at(-1);
