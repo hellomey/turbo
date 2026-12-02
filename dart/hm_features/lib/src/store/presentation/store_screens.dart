@@ -68,6 +68,7 @@ class _StoreBody extends ConsumerWidget {
         .toList();
     final sparks = catalogue.products.where((x) => x.kind == 'sparks').toList();
     final buying = ref.watch(buyControllerProvider);
+    final onPlay = ref.watch(distributionProvider) == Distribution.play;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         HmSpace.lg,
@@ -76,7 +77,7 @@ class _StoreBody extends ConsumerWidget {
         HmSpace.xxl,
       ),
       children: [
-        if (!catalogue.live)
+        if (!catalogue.live && !onPlay)
           Padding(
             padding: const EdgeInsets.only(bottom: HmSpace.md),
             child: HmCard(
@@ -124,7 +125,8 @@ class _StoreBody extends ConsumerWidget {
         ),
         const SizedBox(height: HmSpace.lg),
         Text(
-          '${catalogue.gstNote} Payments are processed by Razorpay. '
+          '${catalogue.gstNote} Payments are processed by '
+          '${onPlay ? 'Google Play' : 'Razorpay'}. '
           'One-time plans end on their own. Auto-renew runs until you stop '
           'it, and the time you paid for stays. Refunds: heymey.app/refunds',
           key: const Key('pro-terms'),

@@ -102,6 +102,7 @@ Class | Method | HTTP request | Description
 *BillingApi* | [**refundFinancePayment**](doc//BillingApi.md#refundfinancepayment) | **POST** /v1/desk/finance/payments/{purchaseId}/refund | Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
 *BillingApi* | [**updateDeskProduct**](doc//BillingApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 *BillingApi* | [**verifyPayment**](doc//BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
+*BillingApi* | [**verifyPlayPurchase**](doc//BillingApi.md#verifyplaypurchase) | **POST** /v1/billing/play/verify | Play Store build only: checks a Google Play purchase token with Google and grants the one-time product once. The token must carry this account's id. Off (PAYMENTS_NOT_SET_UP) until the founder turns on Play Billing.
 *BillingApi* | [**verifySubscription**](doc//BillingApi.md#verifysubscription) | **POST** /v1/billing/subscriptions/{id}/verify | Checks Razorpay's signature (payment_id|subscription_id) after Checkout. Grants the first charge once it is captured; otherwise the webhook does.
 *BillingApi* | [**viewInvoiceDocument**](doc//BillingApi.md#viewinvoicedocument) | **GET** /v1/invoices/doc/{token} | Printable plain HTML invoice for a link token.
 *CalendarApi* | [**createCalendarFeed**](doc//CalendarApi.md#createcalendarfeed) | **POST** /v1/me/calendar-feed | Make a new private calendar link (replaces the old one). Subscribe to it from Google Calendar (Other calendars, From URL) or any calendar app.
@@ -1008,6 +1009,7 @@ Class | Method | HTTP request | Description
  - [PlanItem](doc//PlanItem.md)
  - [PlanItemKind](doc//PlanItemKind.md)
  - [PlanItemStatus](doc//PlanItemStatus.md)
+ - [PlayVerifyResult](doc//PlayVerifyResult.md)
  - [PostAuthor](doc//PostAuthor.md)
  - [PostChatBody](doc//PostChatBody.md)
  - [PostComment](doc//PostComment.md)
@@ -1259,6 +1261,7 @@ Class | Method | HTTP request | Description
  - [UserExamsBody](doc//UserExamsBody.md)
  - [UserExamsMain](doc//UserExamsMain.md)
  - [VerifyPaymentBody](doc//VerifyPaymentBody.md)
+ - [VerifyPlayPurchaseBody](doc//VerifyPlayPurchaseBody.md)
  - [VerifyResult](doc//VerifyResult.md)
  - [WeeklyLeaderboard](doc//WeeklyLeaderboard.md)
 

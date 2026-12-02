@@ -24,6 +24,11 @@ import type { InvoiceStore } from "./application/invoices.js";
 import { PrismaInvoiceStore } from "./infrastructure/prisma-invoice-store.js";
 import { PrismaBillingStore } from "./infrastructure/prisma-billing-store.js";
 import { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
+import * as play from "./application/play.js";
+import type { PlayGateway } from "./application/play.js";
+export type { PlayGateway, PlayProductPurchase } from "./application/play.js";
+export { PLAY_SOURCE } from "./application/play.js";
+export { GooglePlayGateway, googlePlayFromEnv } from "./infrastructure/play-gateway.js";
 
 export type { ReconcileResult } from "./application/payments.js";
 export type { BillingStore, EntitlementKind, EntitlementRow, PaymentGateway, PurchaseRow, PurchaseStatus, SeatPlanHooks } from "./application/payments.js";
@@ -71,6 +76,8 @@ export interface BillingApi extends EntitlementReader {
   // ---- Institute seat plans (institutions calls these through the composition root)
   createSeatOrder(a: { userId: string; email: string | null; institutionId: string; amountPaise: number; description: string }): ReturnType<typeof payments.createSeatOrder>;
   setSeatPlanHooks(h: payments.SeatPlanHooks): void;
+  // ---- Google Play Billing (Play Store build). Off unless BILLING_PLAY=true and a Play service account is set.
+  verifyPlay(userId: string, productId: string, purchaseToken: string): ReturnType<typeof play.verifyPlayPurchase>;
 }
 
 export function createBilling(
@@ -90,6 +97,10 @@ export function createBilling(
     subs?: SubscriptionStore;
     /** Defaults to `gateway` when it speaks the Subscriptions API (RazorpayGateway does). */
     subGateway?: SubscriptionGateway;
+    /** Google Play Developer API (Play Store build). Absent: Play purchases answer PAYMENTS_NOT_SET_UP. */
+    play?: PlayGateway;
+    /** BILLING_PLAY=true. The founder's switch; off by default. */
+    playEnabled?: boolean;
   },
 ): BillingApi {
   const store = "prisma" in deps ? new PrismaBillingStore(deps.prisma) : deps.store;
@@ -158,6 +169,7 @@ export function createBilling(
     cancelAllSubscriptions: (u) => subscriptions.cancelAllFor(d, u),
     createSeatOrder: (a) => payments.createSeatOrder(d, a),
     setSeatPlanHooks: (h) => void (d.seatPlans = h),
+    verifyPlay: (u, productId, token) => play.verifyPlayPurchase(d, { gateway: deps.play, enabled: deps.playEnabled ?? false }, u, productId, token),
   };
 }
 

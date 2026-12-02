@@ -1210,6 +1210,64 @@ class BillingApi {
     return null;
   }
 
+  /// Play Store build only: checks a Google Play purchase token with Google and grants the one-time product once. The token must carry this account's id. Off (PAYMENTS_NOT_SET_UP) until the founder turns on Play Billing.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [VerifyPlayPurchaseBody] verifyPlayPurchaseBody:
+  Future<Response> verifyPlayPurchaseWithHttpInfo(String idempotencyKey, { VerifyPlayPurchaseBody? verifyPlayPurchaseBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/billing/play/verify';
+
+    // ignore: prefer_final_locals
+    Object? postBody = verifyPlayPurchaseBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Play Store build only: checks a Google Play purchase token with Google and grants the one-time product once. The token must carry this account's id. Off (PAYMENTS_NOT_SET_UP) until the founder turns on Play Billing.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [VerifyPlayPurchaseBody] verifyPlayPurchaseBody:
+  Future<PlayVerifyResult?> verifyPlayPurchase(String idempotencyKey, { VerifyPlayPurchaseBody? verifyPlayPurchaseBody, }) async {
+    final response = await verifyPlayPurchaseWithHttpInfo(idempotencyKey,  verifyPlayPurchaseBody: verifyPlayPurchaseBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PlayVerifyResult',) as PlayVerifyResult;
+    
+    }
+    return null;
+  }
+
   /// Checks Razorpay's signature (payment_id|subscription_id) after Checkout. Grants the first charge once it is captured; otherwise the webhook does.
   ///
   /// Note: This method returns the HTTP [Response].

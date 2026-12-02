@@ -1052,6 +1052,8 @@ class ApiClient {
           return PlanItemKindTypeTransformer().decode(value);
         case 'PlanItemStatus':
           return PlanItemStatusTypeTransformer().decode(value);
+        case 'PlayVerifyResult':
+          return PlayVerifyResult.fromJson(value);
         case 'PostAuthor':
           return PostAuthor.fromJson(value);
         case 'PostChatBody':
@@ -1554,6 +1556,8 @@ class ApiClient {
           return UserExamsMain.fromJson(value);
         case 'VerifyPaymentBody':
           return VerifyPaymentBody.fromJson(value);
+        case 'VerifyPlayPurchaseBody':
+          return VerifyPlayPurchaseBody.fromJson(value);
         case 'VerifyResult':
           return VerifyResult.fromJson(value);
         case 'WeeklyLeaderboard':

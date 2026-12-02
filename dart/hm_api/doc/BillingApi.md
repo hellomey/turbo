@@ -30,6 +30,7 @@ Method | HTTP request | Description
 [**refundFinancePayment**](BillingApi.md#refundfinancepayment) | **POST** /v1/desk/finance/payments/{purchaseId}/refund | Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
 [**updateDeskProduct**](BillingApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 [**verifyPayment**](BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
+[**verifyPlayPurchase**](BillingApi.md#verifyplaypurchase) | **POST** /v1/billing/play/verify | Play Store build only: checks a Google Play purchase token with Google and grants the one-time product once. The token must carry this account's id. Off (PAYMENTS_NOT_SET_UP) until the founder turns on Play Billing.
 [**verifySubscription**](BillingApi.md#verifysubscription) | **POST** /v1/billing/subscriptions/{id}/verify | Checks Razorpay's signature (payment_id|subscription_id) after Checkout. Grants the first charge once it is captured; otherwise the webhook does.
 [**viewInvoiceDocument**](BillingApi.md#viewinvoicedocument) | **GET** /v1/invoices/doc/{token} | Printable plain HTML invoice for a link token.
 
@@ -1015,6 +1016,55 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**VerifyResult**](VerifyResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **verifyPlayPurchase**
+> PlayVerifyResult verifyPlayPurchase(idempotencyKey, verifyPlayPurchaseBody)
+
+Play Store build only: checks a Google Play purchase token with Google and grants the one-time product once. The token must carry this account's id. Off (PAYMENTS_NOT_SET_UP) until the founder turns on Play Billing.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = BillingApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final verifyPlayPurchaseBody = VerifyPlayPurchaseBody(); // VerifyPlayPurchaseBody | 
+
+try {
+    final result = api_instance.verifyPlayPurchase(idempotencyKey, verifyPlayPurchaseBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling BillingApi->verifyPlayPurchase: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **verifyPlayPurchaseBody** | [**VerifyPlayPurchaseBody**](VerifyPlayPurchaseBody.md)|  | [optional] 
+
+### Return type
+
+[**PlayVerifyResult**](PlayVerifyResult.md)
 
 ### Authorization
 

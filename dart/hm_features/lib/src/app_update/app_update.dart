@@ -4,12 +4,42 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
+import 'package:in_app_update/in_app_update.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../common/ports.dart';
 
-/// In-app update (release 2.1, item 11). The Android APK is installed from heymey.app, so it gets no store
-/// updates: on start the app asks the server for the latest version and offers it.
+/// The app's Google Play listing. The Play build sends people here when Play's own update screen is unavailable.
+const playListingUrl =
+    'https://play.google.com/store/apps/details?id=app.heymey.heymey_mobile';
+
+/// How "Update now" installs the new version. Sideload: open the APK link the server gives. Play build: Google
+/// Play's own update screen (Play In-App Updates); the Play build never downloads an APK itself (Play policy).
+final updateInstallerProvider = Provider<Future<void> Function(AppUpdate)>((
+  ref,
+) {
+  final opener = ref.watch(linkOpenerProvider);
+  if (ref.watch(distributionProvider) == Distribution.sideload) {
+    return (u) => opener.open(u.downloadUrl);
+  }
+  return (_) async {
+    try {
+      final info = await InAppUpdate.checkForUpdate();
+      if (info.updateAvailability == UpdateAvailability.updateAvailable &&
+          info.immediateUpdateAllowed) {
+        await InAppUpdate.performImmediateUpdate();
+        return;
+      }
+    } on Object {
+      // Not installed by Play (internal app sharing, a test device): the listing still has the update.
+    }
+    await opener.open(playListingUrl);
+  };
+});
+
+/// In-app update (release 2.1, item 11). The sideload APK is installed from heymey.app, so it gets no store
+/// updates: on start the app asks the server for the latest version and offers it. The Play build asks the same
+/// server, then lets Google Play install it ([updateInstallerProvider]).
 enum UpdateLevel { none, soft, hard }
 
 @immutable
@@ -215,9 +245,7 @@ class UpdateDialog extends ConsumerWidget {
                 key: const Key('update-now'),
                 label: 'Update now',
                 onPressed: () {
-                  unawaited(
-                    ref.read(linkOpenerProvider).open(update.downloadUrl),
-                  );
+                  unawaited(ref.read(updateInstallerProvider)(update));
                   Navigator.of(context).pop(true);
                 },
               ),
@@ -245,6 +273,7 @@ class UpdateRequiredScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
+    final play = ref.watch(distributionProvider) == Distribution.play;
     return Scaffold(
       key: const Key('update-required'),
       backgroundColor: p.background,
@@ -272,8 +301,8 @@ class UpdateRequiredScreen extends ConsumerWidget {
                   const SizedBox(height: HmSpace.sm),
                   Text(
                     'This version (${update.current}) no longer works with our server. '
-                    'Install ${update.latest} from heymey.app. Your lamps, plan and progress are saved '
-                    'on your account and will be there after the update.',
+                    'Install ${update.latest} from ${play ? 'Google Play' : 'heymey.app'}. Your lamps, plan '
+                    'and progress are saved on your account and will be there after the update.',
                     textAlign: TextAlign.center,
                     style: text.bodyLarge,
                   ),
@@ -286,9 +315,10 @@ class UpdateRequiredScreen extends ConsumerWidget {
                   const SizedBox(height: HmSpace.xl),
                   HmPrimaryButton(
                     key: const Key('update-required-now'),
-                    label: 'Download the update',
-                    onPressed: () =>
-                        ref.read(linkOpenerProvider).open(update.downloadUrl),
+                    label: play
+                        ? 'Update on Google Play'
+                        : 'Download the update',
+                    onPressed: () => ref.read(updateInstallerProvider)(update),
                   ),
                 ],
               ),

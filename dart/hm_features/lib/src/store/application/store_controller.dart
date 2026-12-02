@@ -1,11 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
 import '../data/checkout.dart';
+import '../data/play_billing.dart';
+import '../../profile/application/profile_controller.dart';
 import '../domain/store_models.dart';
 
 final checkoutProvider = Provider<CheckoutPort>((ref) => createCheckout());
+
+/// Google Play Billing, used only by the Play Store build.
+final playBillingProvider = Provider<PlayBillingPort>(
+  (ref) => InAppPurchasePlayBilling(),
+);
 
 final catalogueProvider = FutureProvider<StoreCatalogue>((ref) async {
   final json = await ref.watch(hmApiProvider).listProducts();
@@ -82,7 +91,79 @@ class BuyFailed extends BuyOutcome {
 class BuyController extends Notifier<String?> {
   /// The product id being bought, or null.
   @override
-  String? build() => null;
+  String? build() {
+    if (_playOn) {
+      // Play purchases finished outside a buy (a slow payment that cleared later, or the app closed before the
+      // server checked it) are sent to the server here. The server grants each purchase once, so repeats are safe.
+      final play = ref.read(playBillingProvider);
+      final sub = play.delivered.listen((p) => unawaited(_verifyPlay(p)));
+      ref.onDispose(sub.cancel);
+      unawaited(play.resync().catchError((Object _) {}));
+    }
+    return null;
+  }
+
+  bool get _playOn =>
+      ref.read(distributionProvider) == Distribution.play &&
+      ref.read(playBillingEnabledProvider);
+
+  Future<void> _verifyPlay(PlayPurchase p) async {
+    if (p.pending) return;
+    try {
+      final result = await ref
+          .read(hmApiProvider)
+          .verifyPlayPurchase(
+            productId: p.productId,
+            purchaseToken: p.purchaseToken,
+          );
+      if (result['status'] != 'pending') {
+        await ref.read(playBillingProvider).finish(p);
+      }
+      if (ref.mounted) ref.invalidate(subscriptionProvider);
+    } on Object {
+      // Left unfinished: Play delivers it again on the next resync.
+    }
+  }
+
+  /// Play Store build: Google Play Billing for one-time products (docs/playstore/billing.md).
+  Future<BuyOutcome> _buyOnPlay(ProductView product) async {
+    if (!ref.read(playBillingEnabledProvider)) {
+      return const BuyFailed(
+        'Buying is not open in the Google Play version of HeyMey yet. '
+        'Everything free keeps working.',
+      );
+    }
+    if (product.recurring) {
+      return const BuyFailed(
+        'Auto-renew is not available in the Google Play version yet. '
+        'Switch off auto-renew to buy the same time once.',
+      );
+    }
+    final me = await ref.read(meProvider.future);
+    final purchase = await ref
+        .read(playBillingProvider)
+        .buy(product.id, accountId: me.id);
+    if (purchase.pending) {
+      return const BuyCancelled(
+        'Google Play is still confirming this payment. It is added to your '
+        'account as soon as Play confirms it; there is nothing more to do.',
+      );
+    }
+    final result = await ref
+        .read(hmApiProvider)
+        .verifyPlayPurchase(
+          productId: product.id,
+          purchaseToken: purchase.purchaseToken,
+        );
+    await ref.read(playBillingProvider).finish(purchase);
+    ref.invalidate(subscriptionProvider);
+    return BuyPaid(
+      SubscriptionView.fromJson(
+        Map<String, dynamic>.from(result['subscription'] as Map),
+      ),
+      processing: result['status'] == 'pending',
+    );
+  }
 
   /// [confirmMandate] shows the server's e-mandate terms before an auto-renewing plan opens Checkout; false stops.
   Future<BuyOutcome> buy(
@@ -93,7 +174,10 @@ class BuyController extends Notifier<String?> {
     state = product.id;
     final api = ref.read(hmApiProvider);
     final checkout = ref.read(checkoutProvider);
+    final onPlay = ref.read(distributionProvider) == Distribution.play;
     try {
+      // The Play build never opens Razorpay: Play policy requires Play Billing for digital goods there.
+      if (onPlay) return await _buyOnPlay(product);
       final Map<String, dynamic> result;
       if (product.recurring) {
         final sub = await api.createSubscription(product.id);

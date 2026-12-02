@@ -2,6 +2,7 @@
 library;
 
 export 'src/config/api_config.dart';
+export 'src/config/distribution.dart';
 export 'src/net/app_version.dart';
 export 'src/net/connectivity.dart';
 export 'src/net/hm_api.dart';

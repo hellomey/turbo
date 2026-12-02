@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req, Res } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
-import { CreateOrderBody, CreateSubscriptionBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, UpdateProductBody, VerifyPaymentBody, z } from "@heymey/contracts";
+import { CreateOrderBody, CreateSubscriptionBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, UpdateProductBody, VerifyPaymentBody, VerifyPlayPurchaseBody, z } from "@heymey/contracts";
 import type { BillingApi } from "@heymey/domain/modules/billing";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import { DomainError } from "@heymey/domain/shared";
@@ -41,6 +41,15 @@ export class BillingController {
     const { userId } = requireAuth(req);
     const b = parse(VerifyPaymentBody, body);
     return this.billing.verify(userId, parse(OrderId, orderId), b.paymentId, b.signature);
+  }
+
+  /** Play Store build: Google decides what the token bought; off until BILLING_PLAY=true (docs/playstore/billing.md). */
+  @Post("v1/billing/play/verify")
+  @HttpCode(200)
+  verifyPlay(@Req() req: HmRequest, @Body() body: unknown) {
+    const { userId } = requireAuth(req);
+    const b = parse(VerifyPlayPurchaseBody, body);
+    return this.billing.verifyPlay(userId, b.productId, b.purchaseToken);
   }
 
   /** UPI Autopay: amount from the server's product, never the app. Minors are refused by PlatformGuard. */
