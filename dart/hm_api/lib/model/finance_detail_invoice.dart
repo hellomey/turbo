@@ -16,8 +16,6 @@ class FinanceDetailInvoice {
     required this.id,
     required this.number,
     required this.totalPaise,
-    required this.taxablePaise,
-    required this.gstPaise,
   });
 
   String id;
@@ -26,37 +24,27 @@ class FinanceDetailInvoice {
 
   int totalPaise;
 
-  int taxablePaise;
-
-  int gstPaise;
-
   @override
   bool operator ==(Object other) => identical(this, other) || other is FinanceDetailInvoice &&
     other.id == id &&
     other.number == number &&
-    other.totalPaise == totalPaise &&
-    other.taxablePaise == taxablePaise &&
-    other.gstPaise == gstPaise;
+    other.totalPaise == totalPaise;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (id.hashCode) +
     (number.hashCode) +
-    (totalPaise.hashCode) +
-    (taxablePaise.hashCode) +
-    (gstPaise.hashCode);
+    (totalPaise.hashCode);
 
   @override
-  String toString() => 'FinanceDetailInvoice[id=$id, number=$number, totalPaise=$totalPaise, taxablePaise=$taxablePaise, gstPaise=$gstPaise]';
+  String toString() => 'FinanceDetailInvoice[id=$id, number=$number, totalPaise=$totalPaise]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'id'] = this.id;
       json[r'number'] = this.number;
       json[r'totalPaise'] = this.totalPaise;
-      json[r'taxablePaise'] = this.taxablePaise;
-      json[r'gstPaise'] = this.gstPaise;
     return json;
   }
 
@@ -78,8 +66,6 @@ class FinanceDetailInvoice {
         assert(json[r'id'] != null, 'Required key "FinanceDetailInvoice[id]" has a null value in JSON.');
         assert(json[r'number'] != null, 'Required key "FinanceDetailInvoice[number]" has a null value in JSON.');
         assert(json[r'totalPaise'] != null, 'Required key "FinanceDetailInvoice[totalPaise]" has a null value in JSON.');
-        assert(json[r'taxablePaise'] != null, 'Required key "FinanceDetailInvoice[taxablePaise]" has a null value in JSON.');
-        assert(json[r'gstPaise'] != null, 'Required key "FinanceDetailInvoice[gstPaise]" has a null value in JSON.');
         return true;
       }());
 
@@ -87,8 +73,6 @@ class FinanceDetailInvoice {
         id: mapValueOfType<String>(json, r'id')!,
         number: mapValueOfType<String>(json, r'number')!,
         totalPaise: mapValueOfType<int>(json, r'totalPaise')!,
-        taxablePaise: mapValueOfType<int>(json, r'taxablePaise')!,
-        gstPaise: mapValueOfType<int>(json, r'gstPaise')!,
       );
     }
     return null;
@@ -139,8 +123,6 @@ class FinanceDetailInvoice {
     'id',
     'number',
     'totalPaise',
-    'taxablePaise',
-    'gstPaise',
   };
 }
 

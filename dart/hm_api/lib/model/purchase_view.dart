@@ -21,6 +21,7 @@ class PurchaseView {
     required this.createdAt,
     required this.paidAt,
     required this.paymentRef,
+    this.refund,
   });
 
   String id;
@@ -39,6 +40,14 @@ class PurchaseView {
 
   String? paymentRef;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  PurchaseViewRefund? refund;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is PurchaseView &&
     other.id == id &&
@@ -48,7 +57,8 @@ class PurchaseView {
     other.status == status &&
     other.createdAt == createdAt &&
     other.paidAt == paidAt &&
-    other.paymentRef == paymentRef;
+    other.paymentRef == paymentRef &&
+    other.refund == refund;
 
   @override
   int get hashCode =>
@@ -60,10 +70,11 @@ class PurchaseView {
     (status.hashCode) +
     (createdAt.hashCode) +
     (paidAt == null ? 0 : paidAt!.hashCode) +
-    (paymentRef == null ? 0 : paymentRef!.hashCode);
+    (paymentRef == null ? 0 : paymentRef!.hashCode) +
+    (refund == null ? 0 : refund!.hashCode);
 
   @override
-  String toString() => 'PurchaseView[id=$id, productId=$productId, title=$title, amountPaise=$amountPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, paymentRef=$paymentRef]';
+  String toString() => 'PurchaseView[id=$id, productId=$productId, title=$title, amountPaise=$amountPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, paymentRef=$paymentRef, refund=$refund]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -86,6 +97,11 @@ class PurchaseView {
       json[r'paymentRef'] = this.paymentRef;
     } else {
       json[r'paymentRef'] = null;
+    }
+    if (this.refund != null) {
+      json[r'refund'] = this.refund;
+    } else {
+      json[r'refund'] = null;
     }
     return json;
   }
@@ -122,6 +138,7 @@ class PurchaseView {
         createdAt: mapDateTime(json, r'createdAt', r'')!,
         paidAt: mapDateTime(json, r'paidAt', r''),
         paymentRef: mapValueOfType<String>(json, r'paymentRef'),
+        refund: PurchaseViewRefund.fromJson(json[r'refund']),
       );
     }
     return null;

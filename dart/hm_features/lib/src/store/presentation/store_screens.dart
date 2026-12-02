@@ -16,7 +16,7 @@ import 'cosmetics_screen.dart';
 import 'pro_plans.dart';
 import 'sparks_shelf.dart';
 
-/// Pro, Exam Pass and Sparks (plan v2 Phase 1). Prices are GST-included and come from the server.
+/// Pro, Exam Pass and Sparks (plan v2 Phase 1). Prices are final and come from the server.
 /// One screen: three plan cards, one auto-renew switch, a pinned pill button and "Not now".
 class StoreScreen extends ConsumerWidget {
   const StoreScreen({super.key, this.onOpenReceipts});
@@ -128,7 +128,7 @@ class _StoreBody extends ConsumerWidget {
         ),
         const SizedBox(height: HmSpace.lg),
         Text(
-          '${catalogue.gstNote} Payments are processed by '
+          '${catalogue.priceNote} Payments are processed by '
           '${onPlay ? 'Google Play' : 'Razorpay'}. '
           'One-time plans end on their own. Auto-renew runs until you stop '
           'it, and the time you paid for stays. Refunds: heymey.app/refunds',
@@ -501,7 +501,7 @@ class _TrustCard extends ConsumerWidget {
           ),
           line(
             Icons.receipt_long_rounded,
-            'Every payment gets a GST invoice in Receipts.',
+            'Every payment gets a receipt in the app and by email.',
           ),
           Align(
             alignment: Alignment.centerLeft,
@@ -923,18 +923,29 @@ class ReceiptsScreen extends ConsumerWidget {
                         key: Key('invoice-${r.id}'),
                         onPressed: () =>
                             _openInvoice(context, ref, invoiceIds[r.id]!),
-                        child: const Text('Invoice'),
+                        child: const Text('Receipt'),
                       ),
                   ],
                 ),
               ),
+            for (final r in s.receipts)
+              if (r.refund != null) _RefundLine(receipt: r, offer: r.refund!),
+            const SizedBox(height: HmSpace.md),
+            Text(
+              'Refunds: your first Pro purchase within 7 days, if you have '
+              'started fewer than 3 full mock tests, and an unused Sparks pack '
+              'within 7 days. Stop auto-renew any time and keep the time you '
+              'paid for.',
+              key: const Key('refund-rule'),
+              style: text.bodySmall,
+            ),
           ],
         ),
       ),
     );
   }
 
-  /// Asks the server for a 10 minute signed link, then opens the printable invoice in the browser.
+  /// Asks the server for a 10 minute signed link, then opens the printable receipt in the browser.
   static Future<void> _openInvoice(
     BuildContext context,
     WidgetRef ref,
@@ -945,7 +956,7 @@ class ReceiptsScreen extends ConsumerWidget {
       final url = await ref.read(hmApiProvider).invoiceUrl(invoiceId);
       final opened = await ref.read(linkOpenerProvider).open(url);
       if (!opened) {
-        messenger.show('Could not open the invoice.', kind: HmToastKind.error);
+        messenger.show('Could not open the receipt.', kind: HmToastKind.error);
       }
     } on Object catch (e) {
       messenger.failure(e);
@@ -958,6 +969,84 @@ class ReceiptsScreen extends ConsumerWidget {
     'failed' => 'Not completed',
     _ => 'Waiting for payment',
   };
+}
+
+/// One purchase the learner can refund from the app, or the plain reason it cannot be refunded any more.
+class _RefundLine extends ConsumerWidget {
+  const _RefundLine({required this.receipt, required this.offer});
+
+  final ReceiptView receipt;
+  final RefundOffer offer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final busy = ref.watch(buyControllerProvider) != null;
+    return HmCard(
+      key: Key('refund-${receipt.id}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(receipt.title, style: text.titleSmall),
+          const SizedBox(height: HmSpace.xs),
+          Text(
+            offer.eligible
+                ? 'You can get a full refund until ${_date(offer.until!)}.'
+                : offer.reason ?? 'This purchase cannot be refunded.',
+            style: text.bodyMedium,
+          ),
+          if (offer.eligible) ...[
+            const SizedBox(height: HmSpace.sm),
+            HmSecondaryButton(
+              key: Key('refund-button-${receipt.id}'),
+              label: 'Get a refund',
+              icon: Icons.undo_rounded,
+              onPressed: busy ? null : () => _confirm(context, ref),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirm(BuildContext context, WidgetRef ref) async {
+    final messenger = HmToast.of(context);
+    final pro = !receipt.productId.startsWith('sparks');
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Get a full refund?'),
+        content: Text(
+          pro
+              ? 'We send ${receipt.amountPaise == null ? 'the full amount' : rupees(receipt.amountPaise!)} back the way you paid. Pro ends now, and auto-renew stops if it was on. Your bank or UPI app usually shows the money in 5 to 7 working days.'
+              : 'We send ${receipt.amountPaise == null ? 'the full amount' : rupees(receipt.amountPaise!)} back the way you paid, and the Sparks from this pack leave your balance. Your bank or UPI app usually shows the money in 5 to 7 working days.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('Keep it'),
+          ),
+          TextButton(
+            key: const Key('refund-confirm'),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('Refund'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    final error = await ref
+        .read(buyControllerProvider.notifier)
+        .refund(receipt.id);
+    if (error == null) {
+      messenger.show(
+        'Refund started. You get a refund receipt by email.',
+        kind: HmToastKind.success,
+      );
+    } else {
+      messenger.show(error, kind: HmToastKind.error);
+    }
+  }
 }
 
 /// The first three lines of what Pro gives, from the catalogue when it has loaded (Desk edits them), else a short default.

@@ -130,7 +130,7 @@ export const institutionRoutes: HmRoute[] = [
     auth: "desk", idempotent: true, security: bearer, rateLimit: perUser(10, 600),
     summary:
       "INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). " +
-      "The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.",
+      "The plan stays pending, with no seats, until the payment is confirmed; then it starts and a receipt is issued to the institution. The buyer gets no Pro.",
     request: { headers: idempotency, params: inst, body: json(SeatPlanCheckoutBody) },
     responses: {
       200: { description: "Order for Razorpay Checkout", ...json(SeatPlanCheckout) },

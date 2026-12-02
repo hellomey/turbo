@@ -12942,7 +12942,7 @@
               "INR"
             ]
           },
-          "gstNote": {
+          "priceNote": {
             "type": "string"
           },
           "proFeatures": {
@@ -12958,7 +12958,7 @@
         "required": [
           "items",
           "currency",
-          "gstNote",
+          "priceNote",
           "proFeatures",
           "live"
         ]
@@ -13198,6 +13198,35 @@
               "string",
               "null"
             ]
+          },
+          "refund": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "eligible": {
+                "type": "boolean"
+              },
+              "until": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "eligible",
+              "until",
+              "reason"
+            ]
           }
         },
         "required": [
@@ -13431,6 +13460,28 @@
           "ok"
         ]
       },
+      "SelfRefundResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "refunded"
+            ]
+          },
+          "amountPaise": {
+            "type": "integer"
+          },
+          "subscription": {
+            "$ref": "#/components/schemas/MySubscription"
+          }
+        },
+        "required": [
+          "status",
+          "amountPaise",
+          "subscription"
+        ]
+      },
       "InvoiceList": {
         "type": "object",
         "properties": {
@@ -13466,43 +13517,25 @@
           "title": {
             "type": "string"
           },
-          "sac": {
-            "type": "string"
-          },
-          "gstRatePct": {
-            "type": "integer"
-          },
           "totalPaise": {
-            "type": "integer"
-          },
-          "taxablePaise": {
-            "type": "integer"
-          },
-          "cgstPaise": {
-            "type": "integer"
-          },
-          "sgstPaise": {
-            "type": "integer"
-          },
-          "igstPaise": {
             "type": "integer"
           },
           "sellerName": {
             "type": "string"
           },
-          "sellerGstin": {
+          "sellerRegistration": {
+            "type": "string"
+          },
+          "supportEmail": {
+            "type": "string"
+          },
+          "buyerName": {
             "type": [
               "string",
               "null"
             ]
           },
-          "sellerAddress": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "buyerState": {
+          "buyerEmail": {
             "type": [
               "string",
               "null"
@@ -13514,7 +13547,27 @@
               "null"
             ]
           },
-          "creditNote": {
+          "paymentMethod": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "periodStart": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "periodEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "refundReceipt": {
             "type": [
               "object",
               "null"
@@ -13526,11 +13579,15 @@
               "issuedAt": {
                 "type": "string",
                 "format": "date-time"
+              },
+              "totalPaise": {
+                "type": "integer"
               }
             },
             "required": [
               "number",
-              "issuedAt"
+              "issuedAt",
+              "totalPaise"
             ]
           }
         },
@@ -13540,19 +13597,17 @@
           "number",
           "issuedAt",
           "title",
-          "sac",
-          "gstRatePct",
           "totalPaise",
-          "taxablePaise",
-          "cgstPaise",
-          "sgstPaise",
-          "igstPaise",
           "sellerName",
-          "sellerGstin",
-          "sellerAddress",
-          "buyerState",
+          "sellerRegistration",
+          "supportEmail",
+          "buyerName",
+          "buyerEmail",
           "paymentRef",
-          "creditNote"
+          "paymentMethod",
+          "periodStart",
+          "periodEnd",
+          "refundReceipt"
         ]
       },
       "InvoiceLink": {
@@ -13651,13 +13706,13 @@
               "$ref": "#/components/schemas/DeskProduct"
             }
           },
-          "gstNote": {
+          "priceNote": {
             "type": "string"
           }
         },
         "required": [
           "items",
-          "gstNote"
+          "priceNote"
         ]
       },
       "DeskProduct": {
@@ -18570,18 +18625,6 @@
               "null"
             ]
           },
-          "netOfGstPaise": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "gstPaise": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
           "refundedPaise": {
             "type": "integer"
           },
@@ -18616,8 +18659,6 @@
           "orderId",
           "paymentId",
           "amountPaise",
-          "netOfGstPaise",
-          "gstPaise",
           "refundedPaise",
           "status",
           "createdAt",
@@ -18646,20 +18687,12 @@
               },
               "totalPaise": {
                 "type": "integer"
-              },
-              "taxablePaise": {
-                "type": "integer"
-              },
-              "gstPaise": {
-                "type": "integer"
               }
             },
             "required": [
               "id",
               "number",
-              "totalPaise",
-              "taxablePaise",
-              "gstPaise"
+              "totalPaise"
             ]
           },
           "entitlement": {
@@ -18826,6 +18859,7 @@
           "duplicate_charge",
           "not_delivered",
           "legal",
+          "goodwill",
           "other"
         ]
       },
@@ -18852,12 +18886,6 @@
           "keptPaise": {
             "type": "integer"
           },
-          "netOfGstPaise": {
-            "type": "integer"
-          },
-          "gstPaise": {
-            "type": "integer"
-          },
           "lines": {
             "type": "array",
             "items": {
@@ -18878,7 +18906,7 @@
                 "refundedPaise": {
                   "type": "integer"
                 },
-                "netOfGstPaise": {
+                "keptPaise": {
                   "type": "integer"
                 }
               },
@@ -18888,7 +18916,7 @@
                 "count",
                 "grossPaise",
                 "refundedPaise",
-                "netOfGstPaise"
+                "keptPaise"
               ]
             }
           }
@@ -18900,8 +18928,6 @@
           "grossPaise",
           "refundedPaise",
           "keptPaise",
-          "netOfGstPaise",
-          "gstPaise",
           "lines"
         ]
       },
@@ -33821,7 +33847,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.",
+        "summary": "Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.",
         "x-heymey-auth": "desk",
         "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [
@@ -39789,7 +39815,7 @@
           "billing"
         ],
         "operationId": "listProducts",
-        "summary": "What can be bought, with GST-included prices in paise.",
+        "summary": "What can be bought, with final prices in paise (nothing is added at checkout).",
         "x-heymey-auth": "public",
         "x-heymey-idempotent": false,
         "responses": {
@@ -40626,6 +40652,141 @@
         }
       }
     },
+    "/v1/me/purchases/{id}/refund": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "operationId": "requestSelfRefund",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 5,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Refunded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelfRefundResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REFUND_NOT_ALLOWED (details.reason says why, in plain words)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "REFUND_FAILED: Razorpay did not accept the refund; nothing changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAYMENTS_NOT_SET_UP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/invoices": {
       "get": {
         "tags": [
@@ -40637,7 +40798,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "My GST invoices, newest first. A refunded one carries its credit note.",
+        "summary": "My payment receipts, newest first. A refunded one carries its refund receipt.",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": false,
         "responses": {
@@ -40705,7 +40866,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "One of my GST invoices as JSON. Someone else's id is NOT_FOUND.",
+        "summary": "One of my receipts as JSON. Someone else's id is NOT_FOUND.",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": false,
         "parameters": [
@@ -40794,7 +40955,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "A 10 minute signed link to the printable invoice page, so the phone's browser can open it.",
+        "summary": "A 10 minute signed link to the printable receipt page, so the phone's browser can open it (print or save as PDF there).",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": true,
         "x-heymey-rate-limit": [
@@ -40904,7 +41065,7 @@
           "billing"
         ],
         "operationId": "viewInvoiceDocument",
-        "summary": "Printable plain HTML invoice for a link token.",
+        "summary": "Printable HTML receipt for a link token.",
         "x-heymey-auth": "public",
         "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [
@@ -41048,7 +41209,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.",
+        "summary": "Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.",
         "x-heymey-auth": "desk",
         "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [
@@ -45501,7 +45662,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.",
+        "summary": "INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a receipt is issued to the institution. The buyer gets no Pro.",
         "x-heymey-auth": "desk",
         "x-heymey-idempotent": true,
         "x-heymey-rate-limit": [
@@ -52527,7 +52688,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.",
+        "summary": "Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.",
         "x-heymey-auth": "desk",
         "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [
@@ -52795,7 +52956,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.",
+        "summary": "CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.",
         "x-heymey-auth": "desk",
         "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [

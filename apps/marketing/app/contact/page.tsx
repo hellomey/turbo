@@ -17,9 +17,7 @@ export default function Page() {
         <br />
         Phone: <Ph>phone number and hours</Ph>
         <br />
-        GSTIN: <Ph>GST number</Ph>
-        <br />
-        Registration number: <Ph>registration number, if any</Ph>
+        MSME (Udyam) registration: UDYAM-TN-03-0218546
       </p>
 
       <h2>Help with the app or a payment</h2>

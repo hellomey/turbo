@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **paidAt** | [**DateTime**](DateTime.md) |  | 
 **paymentRef** | **String** |  | 
+**refund** | [**PurchaseViewRefund**](PurchaseViewRefund.md) |  | [optional] 
 **userId** | **String** |  | 
 **email** | **String** |  | 
 **invoiceNumber** | **String** |  | 

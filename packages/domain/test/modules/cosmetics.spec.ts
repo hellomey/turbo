@@ -92,6 +92,9 @@ class MemSparks implements SparksStore {
   async balance() {
     return this.rows.reduce((n, r) => n + r.delta, 0);
   }
+  async spentSince() {
+    return this.rows.some((r) => r.key.startsWith("spend:"));
+  }
 }
 
 function setup(o: { xp?: number; points?: number; sparks?: number; trophies?: string[] } = {}) {

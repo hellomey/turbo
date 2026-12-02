@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Req } from "@nestjs/common";
 import { FinancePaymentsQuery, FinanceRangeQuery, RefundBody, z } from "@heymey/contracts";
 import type { AuditApi } from "@heymey/domain/modules/audit";
-import { netOfGst, refundDecision, type FinanceDeskApi, type FinancePaymentRow } from "@heymey/domain/modules/billing";
+import { refundDecision, type FinanceDeskApi, type FinancePaymentRow } from "@heymey/domain/modules/billing";
 import type { RolesApi } from "@heymey/domain/modules/roles";
 import type { Clock } from "@heymey/domain/shared";
 import { requirePermission } from "../../platform/permission.js";
@@ -14,7 +14,6 @@ const DAY_MS = 24 * 3600 * 1000;
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 
 function view(p: FinancePaymentRow) {
-  const split = p.amountPaise === null ? null : netOfGst(p.amountPaise);
   return {
     id: p.id,
     userId: p.userId,
@@ -25,8 +24,6 @@ function view(p: FinancePaymentRow) {
     orderId: p.orderId,
     paymentId: p.paymentId,
     amountPaise: p.amountPaise,
-    netOfGstPaise: split?.netPaise ?? null,
-    gstPaise: split?.gstPaise ?? null,
     refundedPaise: p.refundedPaise,
     status: p.status,
     createdAt: p.createdAt.toISOString(),
@@ -113,7 +110,7 @@ export class FinanceController {
     await requirePermission(this.roles, req, "finance.view");
     const { from, to } = this.range(parse(FinanceRangeQuery, query));
     const s = await this.finance.summary(from, to);
-    return { from: from.toISOString(), to: to.toISOString(), count: s.count, grossPaise: s.grossPaise, refundedPaise: s.refundedPaise, keptPaise: s.keptPaise, netOfGstPaise: s.netOfGstPaise, gstPaise: s.gstPaise, lines: s.lines };
+    return { from: from.toISOString(), to: to.toISOString(), count: s.count, grossPaise: s.grossPaise, refundedPaise: s.refundedPaise, keptPaise: s.keptPaise, lines: s.lines };
   }
 
   @Get("v1/desk/finance/attention")

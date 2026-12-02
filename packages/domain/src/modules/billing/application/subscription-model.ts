@@ -50,7 +50,7 @@ export interface SubscriptionGateway {
   cancelSubscription(id: string, atCycleEnd: boolean): Promise<GatewaySubscription>;
   /** HMAC-SHA256(paymentId + "|" + subscriptionId, key secret) === signature, in constant time. */
   verifySubscriptionPayment(subscriptionId: string, paymentId: string, signature: string): boolean;
-  fetchPayment(paymentId: string): Promise<{ status: string; amountPaise: number; currency: string }>;
+  fetchPayment(paymentId: string): Promise<{ status: string; amountPaise: number; currency: string; method?: string | null }>;
 }
 
 export function subscriptionView(s: SubscriptionRow, titles: Map<string, string>) {

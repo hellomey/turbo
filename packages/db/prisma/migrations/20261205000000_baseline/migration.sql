@@ -383,6 +383,9 @@ CREATE TABLE "Invoice" (
     "sgstPaise" INTEGER NOT NULL,
     "igstPaise" INTEGER NOT NULL,
     "paymentRef" TEXT,
+    "paymentMethod" TEXT,
+    "periodStart" TIMESTAMP(3),
+    "periodEnd" TIMESTAMP(3),
 
     CONSTRAINT "Invoice_pkey" PRIMARY KEY ("id")
 );
@@ -3050,12 +3053,12 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('chest.odds',                  '"[{\"points\":5,\"weight\":50},{\"points\":10,\"weight\":30},{\"points\":20,\"weight\":15},{\"points\":50,\"weight\":5}]"'),
   ('feed.post_max_length',        '1500'),
   ('feed.comment_max_length',     '600'),
-  ('billing.gst_note',            '"Prices include 18% GST. You get a receipt by email and in the app."'),
-  ('billing.seller_name',         '""'),
-  ('billing.seller_gstin',        '""'),
-  ('billing.seller_address',      '""'),
-  ('billing.seller_state',        '""'),
-  ('billing.sac_code',            '"999293"'),
+  ('billing.price_note',          '"The price you see is what you pay. Nothing is added at checkout. You get a receipt by email and in the app."'),
+  ('billing.seller_name',         '"HeyMey Technologies"'),
+  ('billing.seller_registration', '"MSME (Udyam) registration: UDYAM-TN-03-0218546"'),
+  ('billing.support_email',       '"support@heymey.app"'),
+  ('billing.refund_window_days',  '7'),
+  ('billing.refund_max_mocks',    '3'),
   ('institutions.seat_price_paise', '0'),
   ('institutions.invite_expiry_days', '30'),
   ('institutions.max_seats_per_plan', '10000'),

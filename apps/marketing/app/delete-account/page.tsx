@@ -45,7 +45,7 @@ export default function Page() {
       <h2>What we keep, and for how long</h2>
       <ul className="lg-list">
         <li>
-          GST invoices and payment records, for as long as Indian tax and accounting law requires. They hold the
+          Payment receipts and records, for as long as Indian tax and accounting law requires. They hold the
           payment details, not your study data.
         </li>
         <li>

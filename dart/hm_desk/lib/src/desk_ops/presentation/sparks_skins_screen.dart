@@ -1263,8 +1263,7 @@ class _SparksTabState extends ConsumerState<_SparksTab> {
       final packs = ref.watch(_packsProvider);
       return DeskCard(
         title: 'Sparks packs',
-        subtitle:
-            'Prices and switches are edited in Finance. Prices include 18% GST.',
+        subtitle: 'Prices and switches are edited in Finance.',
         child: packs.when(
           loading: () => const DeskLoading(),
           error: (e, _) => DeskState.error(

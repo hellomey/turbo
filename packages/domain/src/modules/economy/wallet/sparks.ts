@@ -9,6 +9,8 @@ export interface SparksStore {
   /** Append-only. False if this idempotency key was already used (a repeated webhook). */
   append(a: { userId: string; delta: number; source: "purchase" | "spend" | "reversal"; reference: string; key: string }): Promise<boolean>;
   balance(userId: string): Promise<number>;
+  /** True when a spend row exists for the user at or after `since`. */
+  spentSince(userId: string, since: Date): Promise<boolean>;
 }
 
 export interface SparksWallet {
@@ -19,6 +21,8 @@ export interface SparksWallet {
   /** Spend on a cosmetic. Refused when the balance is too low. Idempotent per key. */
   spend(userId: string, amount: number, itemId: string, key: string): Promise<boolean>;
   balance(userId: string): Promise<number>;
+  /** Any Sparks spent at or after `since` (a pack with spent Sparks is not refundable). */
+  spentSince(userId: string, since: Date): Promise<boolean>;
 }
 
 const positive = (n: number) => {
@@ -41,5 +45,6 @@ export function createSparksWallet(store: SparksStore): SparksWallet {
       return store.append({ userId, delta: -amount, source: "spend", reference: itemId, key: `spend:${key}` });
     },
     balance: (userId) => store.balance(userId),
+    spentSince: (userId, since) => store.spentSince(userId, since),
   };
 }

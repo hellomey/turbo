@@ -2183,7 +2183,7 @@ class DeskApi {
     return null;
   }
 
-  /// CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+  /// CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -2224,7 +2224,7 @@ class DeskApi {
     );
   }
 
-  /// CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+  /// CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
   ///
   /// Parameters:
   ///
@@ -2867,7 +2867,7 @@ class DeskApi {
     return null;
   }
 
-  /// Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+  /// Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -2908,7 +2908,7 @@ class DeskApi {
     );
   }
 
-  /// Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+  /// Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
   ///
   /// Parameters:
   ///
@@ -3756,7 +3756,7 @@ class DeskApi {
     return null;
   }
 
-  /// Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+  /// Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
   Future<Response> listDeskProductsWithHttpInfo() async {
@@ -3784,7 +3784,7 @@ class DeskApi {
     );
   }
 
-  /// Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+  /// Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
   Future<DeskProductList?> listDeskProducts() async {
     final response = await listDeskProductsWithHttpInfo();
     if (response.statusCode >= HttpStatus.badRequest) {
@@ -4396,7 +4396,7 @@ class DeskApi {
     return null;
   }
 
-  /// Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
+  /// Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
   Future<Response> listSettingsWithHttpInfo() async {
@@ -4424,7 +4424,7 @@ class DeskApi {
     );
   }
 
-  /// Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
+  /// Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.
   Future<SettingsList?> listSettings() async {
     final response = await listSettingsWithHttpInfo();
     if (response.statusCode >= HttpStatus.badRequest) {

@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     q: "Is HeyMey available for free?",
-    a: "Yes. The free plan keeps the Study Map, lessons, daily practice, a weekly mock test, the Study Timer, study mates and the daily games. HeyMey Pro adds unlimited mocks, full reports, AI doubt help and offline packs. Pro comes as a one-time plan for 1, 3 or 12 months, or as an auto-renewing plan by UPI Autopay that you can stop any time. Prices include GST and are shown before you pay. Nothing you earn in games can be bought or cashed out.",
+    a: "Yes. The free plan keeps the Study Map, lessons, daily practice, a weekly mock test, the Study Timer, study mates and the daily games. HeyMey Pro adds unlimited mocks, full reports, AI doubt help and offline packs. Pro comes as a one-time plan for 1, 3 or 12 months, or as an auto-renewing plan by UPI Autopay that you can stop any time. The price you see before you pay is the full price. Nothing you earn in games can be bought or cashed out.",
   },
   {
     q: "How do I install HeyMey on Android?",
