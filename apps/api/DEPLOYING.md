@@ -11,3 +11,14 @@ Checks after a deploy:
 
 - `GET https://api.heymey.app/v1/health` returns `{"status":"ok"}`.
 - Desk, Operations, Question papers shows the papers service as Ready or Asleep (not "Not set up").
+
+## Database URLs in production
+
+Both Supabase URLs must carry `sslmode=require`, or the API refuses to boot with `API_BOOT_FAILED`:
+
+- `DATABASE_URL`: transaction pooler, port 6543, ending `?pgbouncer=true&connection_limit=1&sslmode=require`
+- `DIRECT_URL`: session pooler, port 5432, ending `?sslmode=require`
+
+Vercel rebuilds the API only when a commit on `main` changes `apps/api`, `packages` or `pnpm-lock.yaml`
+(see `ignoreCommand` in `vercel.json`). After changing an environment variable, redeploy from the Vercel dashboard or
+push such a change.
