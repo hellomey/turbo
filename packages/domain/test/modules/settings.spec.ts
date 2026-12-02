@@ -100,9 +100,12 @@ describe("settings reader", () => {
 });
 
 describe("seed SQL", () => {
-  it("infra/supabase/sql/10_dynamic_config.sql, 15_billing_v2.sql, 22_mocks_media.sql and 32_pricing_features.sql seed every known setting with its default", async () => {
+  it("infra/supabase/sql/014_seed_settings.sql seeds every known setting with its default", async () => {
     const { readFileSync } = await import("node:fs");
-    const sql = ["10_dynamic_config.sql", "15_billing_v2.sql", "19_avatars.sql", "22_mocks_media.sql", "32_pricing_features.sql"].map((f) => readFileSync(new URL(`../../../../infra/supabase/sql/${f}`, import.meta.url), "utf8")).join("\n");
+    const sql = readFileSync(new URL("../../../../infra/supabase/sql/014_seed_settings.sql", import.meta.url), "utf8")
+      .split(/;\s*$/m)
+      .filter((s) => s.includes('INSERT INTO "Setting"'))
+      .join("\n");
     const seeded = Object.fromEntries([...sql.matchAll(/^\s*\('([a-z_.]+)',\s*'(.*)'\)/gm)].map((m) => [m[1], JSON.parse(m[2]!)]));
     expect(seeded).toEqual(Object.fromEntries(Object.entries(KNOWN_SETTINGS).map(([k, d]) => [k, d.default])));
   });

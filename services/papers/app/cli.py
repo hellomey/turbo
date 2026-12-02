@@ -1,7 +1,7 @@
 """Command line for local runs: `python -m app.cli <command>`.
 
   sources                      list the source registry (from the database when DATABASE_URL is set, else the built-in seed)
-  seed-sql                     print the INSERT statements for infra/supabase/sql/36_papers_pipeline.sql
+  seed-sql                     print the INSERT statements for infra/supabase/sql/020_seed_paper_sources.sql
   hosts                        every host of every enabled source, one per line (for the API's official-host list)
   crawl <source> [--pages N]   read one source and print the PDF candidates it finds; writes nothing
   parse-file <pdf> [--key <pdf>] [--ocr] [--no-figures]

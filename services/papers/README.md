@@ -32,7 +32,7 @@ backed off (failed jobs retry after 2, 4, 8 minutes, then are marked `dead` and 
 | `app/dedupe.py`, `app/mapping.py` | Duplicate detection and syllabus topic mapping. |
 | `app/jobs.py`, `app/store.py` | The five job handlers, the tick loop, and all SQL. |
 | `app/main.py`, `app/cli.py` | HTTP endpoints and the command line. |
-| `../../infra/supabase/sql/36_papers_pipeline.sql` | Tables, the seed of the registry, and the pg_cron schedules. |
+| `../../infra/supabase/sql/010_papers_pipeline.sql`, `020_seed_paper_sources.sql`, `013_jobs_cron.sql` | Tables, the seed of the registry, and the pg_cron schedules. |
 
 ## Run it locally
 
@@ -91,8 +91,8 @@ The service is a Docker web service (`render.yaml`, `Dockerfile`) because OCR ne
    `PAPERS_TICK_SECONDS` (420), `PAPERS_PAGES_PER_CRAWL_JOB` (40), `PAPERS_OCR_PAGES_PER_JOB` (4),
    `PAPERS_MAX_PAGES_PER_FILE` (150), `PAPERS_MAX_PDF_MB` (40), `PAPERS_MAX_NEW_PER_RUN` (150 downloads queued per crawl),
    `PAPERS_MAX_DOWNLOADS_PER_SOURCE_TICK` (8), `PAPERS_INCLUDE_OTHER` (false: papers of exams not in the catalogue are skipped).
-3. Run `infra/supabase/sql/36_papers_pipeline.sql` in the Supabase SQL editor (safe to run again). Before its cron part works:
-   `select vault.create_secret('https://<the Render host>', 'papers_service_url');` (it reuses `jobs_secret` from file 11).
+3. The tables, registry seed and schedules are part of the ordered SQL in `infra/supabase/sql` (see its README). Before
+   the cron part works: `select vault.create_secret('https://<the Render host>', 'papers_service_url');` (it reuses `jobs_secret`).
 4. In the API's Vercel settings, `PAPERS_SERVICE_SECRET` and `PAPERS_SERVICE_URL` stay as before.
 5. Check: `select kind, state, count(*) from "PaperJob" group by 1, 2;` or `GET /internal/pipeline/status` with either secret.
 
@@ -139,7 +139,7 @@ All need the header `x-heymey-jobs-secret` (pg_cron) or `x-heymey-papers-secret`
    `{"exam": "<catalogue code>"}` for a single-exam site, or `{"examRules": [["<regex>", "<catalogue code>"]]}` to pick the
    exam from the link text and file name. Set `enabled` to true. The next due crawl picks it up.
 2. **In code (so the seed stays complete):** add a `_src(...)` line to `SEED` in `app/registry.py`, run
-   `python -m app.cli seed-sql`, and paste the output between the SEED markers in `36_papers_pipeline.sql`
+   `python -m app.cli seed-sql`, and paste the output between the SEED markers in `infra/supabase/sql/020_seed_paper_sources.sql`
    (`tests/test_registry.py` fails if they differ).
 3. **A site that needs its own behaviour:** subclass `GenericAdapter` in `app/adapters.py` (`accept_pdf`, `follow_page`,
    `classify`), register it in `ADAPTERS` under the source name, and add a test with recorded HTML in `tests/fixtures/`.

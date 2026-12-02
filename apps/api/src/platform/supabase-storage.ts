@@ -1,6 +1,6 @@
 import type { ImageStorage } from "@heymey/domain/modules/feed";
 
-/** The private bucket for post images (infra/supabase/sql/18_feed_v2.sql). */
+/** The private bucket for post images (infra/supabase/sql/012_rls_grants.sql). */
 export const POST_IMAGES_BUCKET = "post-images";
 /** Supabase signed upload tokens last two hours; we tell the app one hour, the same as the claim window. */
 const UPLOAD_URL_TTL_MS = 60 * 60 * 1000;

@@ -1,6 +1,6 @@
 """Source registry: which official sites we read, for which exams (r22).
 
-This list is the seed for the `PaperSource` table (infra/supabase/sql/36_papers_pipeline.sql). The table is the live
+This list is the seed for the `PaperSource` table (infra/supabase/sql/020_seed_paper_sources.sql). The table is the live
 registry: staff can switch a source off, change its schedule or add seed URLs there, and the crawler reads it first.
 When the database is not configured (local runs, tests) the crawler falls back to this list.
 
@@ -211,7 +211,7 @@ def rules_exam(text: str, rules) -> str | None:
 
 
 def seed_sql() -> str:
-    """The INSERT statements for 36_papers_pipeline.sql, generated so the SQL file never drifts from this list."""
+    """The INSERT statements for 020_seed_paper_sources.sql, generated so the SQL file never drifts from this list."""
     import json
 
     def q(v: str) -> str:

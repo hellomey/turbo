@@ -44,7 +44,7 @@ model Entitlement {
   @@index([userId, kind])
 }
 
-/// What can be bought (plan v2 §7). Edited in Desk Finance by ADMIN (audited); seeded by infra/supabase/sql/10_dynamic_config.sql.
+/// What can be bought (plan v2 §7). Edited in Desk Finance by ADMIN (audited); seeded by infra/supabase/sql/014_seed_settings.sql.
 /// Orders always take the amount from this row, never from the app.
 model Product {
   id             String    @id // product code, e.g. "pro_1m"

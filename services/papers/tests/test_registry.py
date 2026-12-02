@@ -3,7 +3,8 @@ from pathlib import Path
 
 from app.registry import SEED, rules_exam, seed_sql
 
-SQL = Path(__file__).resolve().parents[3] / "infra" / "supabase" / "sql" / "36_papers_pipeline.sql"
+SQL_DIR = Path(__file__).resolve().parents[3] / "infra" / "supabase" / "sql"
+SQL = SQL_DIR / "020_seed_paper_sources.sql"
 # CLAUDE.md section 6: coaching sites, apps, YouTube, Telegram and paid books are never sources.
 FORBIDDEN = re.compile(r"byju|unacademy|testbook|adda247|gradeup|oliveboard|vedantu|toppr|youtube|youtu\.be|t\.me|telegram|drive\.google|pdfdrive|scribd|examveda|jagran|careers360|embibe", re.I)
 
@@ -43,11 +44,13 @@ def test_exam_rules():
 def test_sql_seed_matches_the_registry():
     text = SQL.read_text(encoding="utf8")
     block = text.split("-- BEGIN SEED", 1)[1].split("-- END SEED", 1)[0]
-    assert seed_sql().strip() in block, "run `python -m app.cli seed-sql` and paste it between the SEED markers in 36_papers_pipeline.sql"
+    assert seed_sql().strip() in block, "run `python -m app.cli seed-sql` and paste it between the SEED markers in 020_seed_paper_sources.sql"
 
 
 def test_sql_is_idempotent_text():
-    text = SQL.read_text(encoding="utf8")
+    text = (SQL_DIR / "010_papers_pipeline.sql").read_text(encoding="utf8")
     assert text.count("CREATE TABLE") == text.count("CREATE TABLE IF NOT EXISTS")
-    assert "DROP TABLE" not in text.upper().replace("UNSCHEDULE", "")
-    assert "papersvc-" in text and "unschedule(jobname) FROM cron.job WHERE jobname LIKE 'heymey" not in text
+    assert "DROP TABLE" not in text.upper()
+    cron = (SQL_DIR / "013_jobs_cron.sql").read_text(encoding="utf8")
+    for job in ("papersvc-enqueue-crawls", "papersvc-tick", "papersvc-retry"):
+        assert f"cron.schedule('{job}'" in cron, job

@@ -1,6 +1,6 @@
 # Render Blueprint for the HeyMey papers service (BOLT-0136, r22). A web service built from the Dockerfile in this
 # folder (Tesseract and the Tamil and Hindi language packs are installed there). It sleeps when idle on the free plan
-# and wakes on the first call: Desk's "Fetch new papers" or the nightly pg_cron call in infra/supabase/sql/36_papers_pipeline.sql.
+# and wakes on the first call: Desk's "Fetch new papers" or the nightly pg_cron call in infra/supabase/sql/013_jobs_cron.sql.
 # OCR of long scanned papers is slow and memory-hungry; if runs are killed for memory, move `plan` to starter.
 # Secrets are set in the Render dashboard, never here.
 services:

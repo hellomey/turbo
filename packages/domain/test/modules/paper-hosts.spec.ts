@@ -5,8 +5,8 @@ import { officialHostLoader } from "../../src/modules/content/application/paper-
 import { isOfficialPaperUrl, OFFICIAL_PAPER_HOSTS } from "../../src/modules/content/application/past-papers.js";
 
 describe("official paper hosts", () => {
-  it("static list covers every host of every source seeded enabled in sql 36", () => {
-    const sql = readFileSync(fileURLToPath(new URL("../../../../infra/supabase/sql/36_papers_pipeline.sql", import.meta.url)), "utf8");
+  it("static list covers every host of every source seeded enabled in sql 020", () => {
+    const sql = readFileSync(fileURLToPath(new URL("../../../../infra/supabase/sql/020_seed_paper_sources.sql", import.meta.url)), "utf8");
     const seed = sql.slice(sql.indexOf("INSERT INTO \"PaperSource\""), sql.indexOf("-- END SEED"));
     const missing: string[] = [];
     for (const line of seed.split("\n")) {

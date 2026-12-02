@@ -1,6 +1,6 @@
 /**
  * What HeyMey sells (plan v2 §7). Products live in the `Product` table and are edited in Desk Finance (ADMIN, audited).
- * CATALOGUE below is only the seed: the founder-approved proposal prices that infra/supabase/sql/10_dynamic_config.sql
+ * CATALOGUE below is only the seed: the founder-approved proposal prices that infra/supabase/sql/014_seed_settings.sql
  * inserts once. Prices are integer paise, 18% GST included. Pro is prepaid and never renews on its own.
  * Sparks buy cosmetics only and are never a prize (money/game firewall).
  */
@@ -52,7 +52,7 @@ export const CATALOGUE: readonly ProductDef[] = [
 ];
 
 /**
- * Recurring products, seeded by infra/supabase/sql/15_billing_v2.sql. Pro autopay uses the same prices as prepaid Pro
+ * Recurring products, seeded by infra/supabase/sql/014_seed_settings.sql. Pro autopay uses the same prices as prepaid Pro
  * (founder to confirm). The track add-on starts switched off: it takes effect only once the founder turns on both the
  * product and the `billing.track_addon_required` setting, so nobody can pay for something that does nothing.
  */
