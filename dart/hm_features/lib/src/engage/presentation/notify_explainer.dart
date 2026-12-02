@@ -189,9 +189,11 @@ String? serverRewardMessage(Map<String, dynamic> r) {
   if (surprise > 0 && milestonePoints > 0) {
     return 'Surprise bonus: $surprise Points, plus $milestonePoints Points for a milestone.';
   }
-  if (surprise > 0)
+  if (surprise > 0) {
     return 'Surprise bonus: $surprise Points for studying today.';
-  if (milestonePoints > 0)
+  }
+  if (milestonePoints > 0) {
     return 'Milestone reached: $milestonePoints Points added.';
+  }
   return null;
 }
