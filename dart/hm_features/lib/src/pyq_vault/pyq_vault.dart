@@ -5,3 +5,5 @@ export 'application/pyq_providers.dart';
 export 'data/pyq_repository.dart';
 export 'presentation/pyq_vault_screen.dart';
 export 'presentation/papers_screen.dart';
+export 'data/descriptive_papers_adapter.dart';
+export 'presentation/descriptive_papers_screen.dart';

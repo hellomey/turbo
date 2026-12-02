@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
+import 'package:hm_core/hm_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/analytics.dart';
@@ -153,8 +154,46 @@ Future<void> afterWin(
     if (!context.mounted) return;
     await celebrateMilestones(context, reached);
     if (!context.mounted) return;
+    await _serverRewards(context, ref);
+    if (!context.mounted) return;
     await NotifyExplainer.maybeShow(context, ref);
   } on Object {
     // Engagement extras are optional.
   }
+}
+
+/// Asks the server which milestones this activity reached and whether today's surprise bonus came up, then says
+/// so in one toast. Points only. Quiet when nothing was earned or the server is unreachable.
+Future<void> _serverRewards(BuildContext context, WidgetRef ref) async {
+  final toast = HmToast.of(context);
+  final Map<String, dynamic> r;
+  try {
+    r = await ref.read(hmApiProvider).checkMilestones();
+  } on Object {
+    return;
+  }
+  final msg = serverRewardMessage(r);
+  if (msg != null) toast.show(msg, kind: HmToastKind.success);
+}
+
+/// The toast text for a `MilestoneCheck` reply, or null when nothing was earned.
+String? serverRewardMessage(Map<String, dynamic> r) {
+  var milestonePoints = 0;
+  final earned = r['earned'];
+  if (earned is List) {
+    for (final e in earned) {
+      if (e is Map && e['points'] is int) milestonePoints += e['points'] as int;
+    }
+  }
+  final surprise = r['surprisePoints'] is int ? r['surprisePoints'] as int : 0;
+  if (surprise > 0 && milestonePoints > 0) {
+    return 'Surprise bonus: $surprise Points, plus $milestonePoints Points for a milestone.';
+  }
+  if (surprise > 0) {
+    return 'Surprise bonus: $surprise Points for studying today.';
+  }
+  if (milestonePoints > 0) {
+    return 'Milestone reached: $milestonePoints Points added.';
+  }
+  return null;
 }

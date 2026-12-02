@@ -122,3 +122,28 @@ extension HmToastFailures on HmToastTarget {
     );
   }
 }
+
+/// A full-screen failure with the reason and, when trying again can help, a retry button. Offline, signed-out and
+/// not-allowed failures each get their own title, so the learner knows what kind of problem it is.
+class HmFailureView extends StatelessWidget {
+  const HmFailureView({super.key, required this.error, this.onRetry});
+
+  final Object error;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = failureOf(error);
+    return HmErrorView(
+      title: switch (f.kind) {
+        HmToastKind.offline => 'No connection',
+        HmToastKind.permission => 'Not available to you',
+        HmToastKind.warning => 'Please wait a moment',
+        _ => 'Could not load this',
+      },
+      mood: f.kind == HmToastKind.offline ? HmMood.worried : HmMood.oops,
+      message: f.message,
+      onRetry: f.retryable || f.kind == HmToastKind.error ? onRetry : null,
+    );
+  }
+}

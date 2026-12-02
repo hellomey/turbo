@@ -108,7 +108,7 @@ void main() {
         );
         expect(
           c.read(planControllerProvider).message,
-          HmApiException.network().message,
+          messageOf(HmApiException.network()),
         );
       },
     );

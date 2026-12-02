@@ -47,10 +47,18 @@ class HeyMeyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final updateRequired = ref.watch(updateRequiredProvider);
+    // A theme cosmetic tints the page; only when signed in, so the catalogue is never fetched before an account.
+    final tint = ref.watch(sessionProvider) == SessionStatus.signedIn
+        ? ref.watch(myThemeTintProvider)
+        : null;
     return MaterialApp.router(
       title: 'HeyMey',
-      theme: HmTheme.light(),
-      darkTheme: HmTheme.dark(),
+      theme: tint == null
+          ? HmTheme.light()
+          : HmTheme.fromPalette(HmPalette.light.tinted(tint)),
+      darkTheme: tint == null
+          ? HmTheme.dark()
+          : HmTheme.fromPalette(HmPalette.dark.tinted(tint)),
       // Warm light by default (BOLT-0117); the learner can pick dark or "follow the phone" in Settings.
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
