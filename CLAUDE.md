@@ -36,21 +36,24 @@ Dates are no longer fixed; the founder sets them. Work follows the phases in the
 | Desk (`apps/desk`, `dart/hm_desk`) | Vercel, `desk.heymey.app` | Staff only. TOTP required. |
 | Marketing (`apps/marketing`, Next.js) | Vercel, `heymey.app` | Includes `/try`, `/waitlist`, `/privacy`, `/terms`, `/refunds`, `/rules` (Game Rules & Odds), `/community-guidelines`. |
 | API (`apps/api`, NestJS + Fastify) | Vercel Functions, Node runtime, Mumbai region (`bom1`) | Serverless adapter. Keep handlers stateless and fast. Check the plan's maximum duration and keep every request well under it. |
-| Database | Supabase Postgres, separate **staging** and **production** projects | Prisma with `DATABASE_URL` = transaction pooler (port 6543, `pgbouncer=true`, `connection_limit=1`) and `DIRECT_URL` = session pooler (port 5432) for migrations. Never the IPv6-only direct host. |
+| Database | Supabase Postgres, separate **staging** and **production** projects | Prisma with `DATABASE_URL` = transaction pooler (port 6543, `pgbouncer=true`, `connection_limit=1`) and `DIRECT_URL` = session pooler (port 5432) for migrations. Never the IPv6-only direct host. Schema: ordered SQL in `infra/supabase/sql/001`–`020` plus a reset script and `manual/grant_staff.sql`; older scripts in `legacy/`; Prisma baseline migration `20261205000000_baseline`. |
 | Background jobs (was BullMQ worker + scheduler) | Supabase Queues (pgmq) + `pg_cron` + `pg_net` calling signed `/internal/jobs/*` endpoints on Vercel | Every one of the 8 old processors becomes an idempotent, chunked HTTP job. Vercel Cron is used only where its plan frequency allows. |
 | Realtime (was `apps/realtime`, Socket.IO) | Supabase Realtime (broadcast + presence) | The server stays authoritative: game and room state live in Postgres and change only through API endpoints. Clients only listen. Check current free-tier connection limits. |
 | Cache, rate limits, idempotency (was Valkey) | Postgres tables with TTL cleanup jobs | Add Upstash Redis free tier only if measurements show the need. |
 | Files | Supabase Storage (content packs, avatars); Cloudflare R2 (APK downloads, backups) | Signed URLs for Pro packs. |
-| Email OTP | Brevo (primary, 300/day), Resend (fallback, 100/day) | Switch with `EMAIL_PROVIDER`. SPF, DKIM and DMARC on heymey.app. Email OTP only, never SMS. |
+| Sign-in | Email OTP only at first sign-up and forgot-password, then password; passkeys (WebAuthn, `credential_manager`); Continue with Google | Never SMS. |
+| Email | Brevo from `notifications@heymey.app` (300/day) → Gmail SMTP `heymeyapp@gmail.com` (500/day) → other providers when quotas run out | SPF, DKIM and DMARC on heymey.app. |
 | Push | Firebase Cloud Messaging | APNs when iOS ships. |
 | AI | `packages/ai-gateway` only: OpenRouter and Gemini, free models first | Budgets, fallbacks, no personal data in prompts, log costs. |
 | Payments | Razorpay (account of HeyMey Technologies; **test mode** now) | Orders for one-time payments, Subscriptions for Pro; the webhook is the source of truth. Keys `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`: test keys in the git-ignored root `.env` (local) and Vercel staging, live keys only in Vercel production. The secret never reaches the app. Flag `billing.live=false` until the founder switches to live keys. Play Store build's billing approach is a founder decision. |
 | Observability | Sentry (Flutter + NestJS), PostHog (after consent), Vercel logs, UptimeRobot | Strip personal data from events. |
-| CI/CD | GitHub Actions → Vercel; `prisma migrate deploy`; APK build; nightly `pg_dump` to R2 | Production deploys only from `main` after CI is green. |
+| CI/CD | GitHub Actions → Vercel; `prisma migrate deploy`; APK build; daily database backup (`db-backup`, see `docs/BACKUP.md`); daily papers job | Production deploys only from `main` after CI is green. |
 
 Free-tier facts every agent must respect:
-- Supabase Free has **no backups** and pauses after a week idle. The nightly dump to R2 is mandatory, and a restore drill
-  must pass before Dec 2.
+- Supabase Free has no backups of its own and pauses after a week idle. The `db-backup` Action copies production into
+  a second Supabase Free project (owned by the founder) every day at 02:00 IST, keeps the dump 7 days as an artifact
+  (and in R2 when configured), and runs a weekly row-count drill. Restore steps: `docs/BACKUP.md`.
+- Free tiers only until real revenue.
 - Vercel Hobby is for **non-commercial** use. Before the first real payment or paid promotion, the founder moves the team
   to Pro. Flag this in the release checklist; do not decide it yourself.
 - Move `infra/` Docker files to `infra/legacy-docker/` with a README. Do not delete git history. Local development runs
@@ -125,6 +128,9 @@ written once and mapped to every track that tests them. A track goes live only w
 **Not allowed:** copying question banks, notes or explanations from coaching institutes, apps, YouTube, Telegram PDFs or
 paid books. When an item cannot be traced to an allowed source, write an original question instead.
 
+**Daily papers job:** a GitHub Action wakes the Render papers service (`services/papers`), which fetches official
+papers, runs OCR, stores images on Cloudinary and auto-checks each item; staff approve checked items in Desk with one
+click. Nothing reaches learners without that human approval.
 **Pipeline:** `scripts/content/scrape-*` → raw files in `content/raw/` (git-ignored) → extract → normalise to the
 `content/` YAML schema → `pnpm content:validate` → human review → `pnpm db:seed:content` (idempotent upserts with stable IDs)
 to staging, then production. Every question stores `source_url`, `source_title`, `retrieved_at`, `exam`, `year`,
@@ -143,7 +149,9 @@ and any change goes to Desk for staff approval before it reaches users.
 
 ## 7. UI and UX standard
 
-- Extend design system v2 in `dart/hm_design` (Nunito, warm light and rich dark themes). Do not start a second system.
+- Extend design system v2 in `dart/hm_design`; reuse its shared premium components. Desk uses `HmRichDark`. Run
+  `pnpm graph` to refresh the graphify knowledge graph.
+- Themes: Nunito, warm light and rich dark themes. Do not start a second system.
 - Use **bento grid** layouts for Today, Readiness, Profile, the Play hub, the Store and the Desk home, with clear hierarchy, generous
   spacing and one hero tile per screen.
 - **Motion:** `flutter_animate` for transitions; Rive or Lottie for celebrations (lamp lighting, Gold, level-up). Durations of
