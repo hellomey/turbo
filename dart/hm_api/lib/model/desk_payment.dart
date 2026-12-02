@@ -21,6 +21,7 @@ class DeskPayment {
     required this.createdAt,
     required this.paidAt,
     required this.paymentRef,
+    this.refund,
     required this.userId,
     required this.email,
     required this.invoiceNumber,
@@ -42,6 +43,14 @@ class DeskPayment {
 
   String paymentRef;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  PurchaseViewRefund? refund;
+
   String userId;
 
   String? email;
@@ -58,6 +67,7 @@ class DeskPayment {
     other.createdAt == createdAt &&
     other.paidAt == paidAt &&
     other.paymentRef == paymentRef &&
+    other.refund == refund &&
     other.userId == userId &&
     other.email == email &&
     other.invoiceNumber == invoiceNumber;
@@ -73,12 +83,13 @@ class DeskPayment {
     (createdAt.hashCode) +
     (paidAt.hashCode) +
     (paymentRef.hashCode) +
+    (refund == null ? 0 : refund!.hashCode) +
     (userId.hashCode) +
     (email == null ? 0 : email!.hashCode) +
     (invoiceNumber == null ? 0 : invoiceNumber!.hashCode);
 
   @override
-  String toString() => 'DeskPayment[id=$id, productId=$productId, title=$title, amountPaise=$amountPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, paymentRef=$paymentRef, userId=$userId, email=$email, invoiceNumber=$invoiceNumber]';
+  String toString() => 'DeskPayment[id=$id, productId=$productId, title=$title, amountPaise=$amountPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, paymentRef=$paymentRef, refund=$refund, userId=$userId, email=$email, invoiceNumber=$invoiceNumber]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -90,6 +101,11 @@ class DeskPayment {
       json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
       json[r'paidAt'] = this.paidAt.toUtc().toIso8601String();
       json[r'paymentRef'] = this.paymentRef;
+    if (this.refund != null) {
+      json[r'refund'] = this.refund;
+    } else {
+      json[r'refund'] = null;
+    }
       json[r'userId'] = this.userId;
     if (this.email != null) {
       json[r'email'] = this.email;
@@ -140,6 +156,7 @@ class DeskPayment {
         createdAt: mapDateTime(json, r'createdAt', r'')!,
         paidAt: mapDateTime(json, r'paidAt', r'')!,
         paymentRef: mapValueOfType<String>(json, r'paymentRef')!,
+        refund: PurchaseViewRefund.fromJson(json[r'refund']),
         userId: mapValueOfType<String>(json, r'userId')!,
         email: mapValueOfType<String>(json, r'email'),
         invoiceNumber: mapValueOfType<String>(json, r'invoiceNumber'),

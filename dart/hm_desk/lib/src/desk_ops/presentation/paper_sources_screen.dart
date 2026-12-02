@@ -207,7 +207,7 @@ class _PaperSourceCardState extends ConsumerState<PaperSourceCard> {
                     child: SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: HmSpinner(size: 20),
                     ),
                   ),
               ],

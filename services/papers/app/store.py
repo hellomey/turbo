@@ -120,10 +120,11 @@ class Store:
     def upsert_candidate(self, c: dict) -> bool:
         """Returns True when the URL was not known before."""
         row = self.one(
-            'INSERT INTO "PaperCandidate" ("url","sourceId","page","linkText","title","examCode","kind","year","language","confidence") '
-            "VALUES (%(url)s,%(source)s,%(page)s,%(text)s,%(title)s,%(exam)s,%(kind)s,%(year)s,%(language)s,%(confidence)s) "
-            'ON CONFLICT ("url") DO UPDATE SET "lastSeenAt" = now() RETURNING (xmax = 0) AS inserted',
-            c,
+            'INSERT INTO "PaperCandidate" ("url","sourceId","page","linkText","title","examCode","kind","year","language","confidence","fetchUrl","fetchSha1") '
+            "VALUES (%(url)s,%(source)s,%(page)s,%(text)s,%(title)s,%(exam)s,%(kind)s,%(year)s,%(language)s,%(confidence)s,%(fetchUrl)s,%(fetchSha1)s) "
+            'ON CONFLICT ("url") DO UPDATE SET "lastSeenAt" = now(), "fetchUrl" = coalesce(EXCLUDED."fetchUrl", "PaperCandidate"."fetchUrl"), "fetchSha1" = coalesce(EXCLUDED."fetchSha1", "PaperCandidate"."fetchSha1") '
+            "RETURNING (xmax = 0) AS inserted",
+            {"fetchUrl": None, "fetchSha1": None, **c},
         )
         return bool(row and row["inserted"])
 
@@ -152,10 +153,10 @@ class Store:
     def add_file(self, f: dict) -> str:
         row = self.one(
             'INSERT INTO "PaperFile" ("sha256","sourceId","sourceUrl","sourcePage","title","examCode","year","kind","language","paperKey",'
-            '"bytes","pages","hasTextLayer","storageUrl","retrievedAt") VALUES (%(sha256)s,%(source)s,%(url)s,%(page)s,%(title)s,%(exam)s,'
-            '%(year)s,%(kind)s,%(language)s,%(paper_key)s,%(bytes)s,%(pages)s,%(text_layer)s,%(storage_url)s,%(retrieved_at)s) '
+            '"bytes","pages","hasTextLayer","storageUrl","retrievedAt","fetchedFrom") VALUES (%(sha256)s,%(source)s,%(url)s,%(page)s,%(title)s,%(exam)s,'
+            '%(year)s,%(kind)s,%(language)s,%(paper_key)s,%(bytes)s,%(pages)s,%(text_layer)s,%(storage_url)s,%(retrieved_at)s,%(fetched_from)s) '
             'ON CONFLICT ("sha256") DO UPDATE SET "updatedAt" = now() RETURNING "id"',
-            f,
+            {"fetched_from": None, **f},
         )
         assert row
         return str(row["id"])
@@ -286,7 +287,7 @@ class Store:
 
     def drafts_of_file(self, file_id: str) -> list[dict]:
         return self.q(
-            'SELECT d."id", d."questionNo", d."stem", d."options", d."status", d."correctOptionId", m."section", m."number", m."seq", m."confidence", m."flags", m."stemHash" '
+            'SELECT d."id", d."questionNo", d."stem", d."options", d."status", d."correctOptionId", d."kind", m."section", m."number", m."seq", m."confidence", m."flags", m."stemHash" '
             'FROM "PaperDraftMeta" m JOIN "PaperQuestionDraft" d ON d."id" = m."draftId" WHERE m."fileId" = %s ORDER BY m."seq"',
             (file_id,),
         )
@@ -295,6 +296,13 @@ class Store:
         self.q(
             'UPDATE "PaperDraftMeta" SET "duplicateOfId" = %s, "duplicateScore" = %s, "topicId" = %s, "mapConfidence" = %s, "mapMethod" = %s, "needsReview" = %s, "updatedAt" = now() WHERE "draftId" = %s',
             (dup_of, dup_score, topic_id, map_conf, method, needs_review, draft_id),
+        )
+
+    def set_review_state(self, draft_id: str, state: str, reasons: list[str]) -> None:
+        """auto_checked or manual (sql 022). A hint for Desk only: the draft's own status stays pending until a person decides."""
+        self.q(
+            'UPDATE "PaperDraftMeta" SET "reviewState" = %s, "autoCheckReasons" = %s, "updatedAt" = now() WHERE "draftId" = %s',
+            (state, reasons, draft_id),
         )
 
     def known_drafts(self, exam: str, file_id: str) -> list[dict]:
@@ -313,6 +321,54 @@ class Store:
             (exam,),
         )
         return [Topic(str(r["id"]), r["code"], r["name"]) for r in rows]
+
+    def log_automation(self, kind: str, ref: str, exam: str | None, summary: str, payload: dict) -> None:
+        """One row in Desk's Automation log (sql 022). A topic tag is logged once per draft and topic."""
+        self.q(
+            'INSERT INTO "AutomationLog" ("kind","ref","examCode","summary","payload") SELECT %s, %s, %s, %s, %s '
+            'WHERE NOT EXISTS (SELECT 1 FROM "AutomationLog" WHERE "kind" = %s AND "ref" = %s AND "payload" = %s AND "undoneAt" IS NULL)',
+            (kind, ref, exam, summary[:300], Jsonb(payload), kind, ref, Jsonb(payload)),
+        )
+
+    # ------------------------------------------------------------ daily runs (sql 022)
+    def start_run(self, trigger: str, exams: list[str], sources: list[str]) -> int:
+        row = self.one('INSERT INTO "PaperRun" ("trigger", "examFilter", "sources") VALUES (%s, %s, %s) RETURNING "id"', (trigger, exams, sources))
+        assert row is not None
+        return int(row["id"])
+
+    def finish_run(self, run_id: int, status: str, summary: dict, error: str | None) -> None:
+        self.q('UPDATE "PaperRun" SET "status" = %s, "summary" = %s, "error" = %s, "finishedAt" = now() WHERE "id" = %s', (status, Jsonb(summary), error, run_id))
+
+    def revive_dead(self, after_hours: int, within_days: int) -> int:
+        """Dead jobs get one fresh set of attempts a day, for two weeks; after that they stay dead and visible."""
+        rows = self.q(
+            "UPDATE \"PaperJob\" SET \"state\" = 'queued', \"attempts\" = 0, \"runAfter\" = now(), \"finishedAt\" = NULL, \"updatedAt\" = now() "
+            "WHERE \"state\" = 'dead' AND \"updatedAt\" < now() - make_interval(hours => %s) AND \"createdAt\" > now() - make_interval(days => %s) RETURNING \"id\"",
+            (after_hours, within_days),
+        )
+        return len(rows)
+
+    def due_jobs(self) -> int:
+        row = self.one("SELECT count(*)::int AS n FROM \"PaperJob\" WHERE \"state\" IN ('queued', 'failed', 'running') AND \"attempts\" < \"maxAttempts\"")
+        return int(row["n"]) if row else 0
+
+    def review_counts(self) -> dict:
+        row = self.one(
+            'SELECT count(*)::int AS drafts, '
+            "count(*) FILTER (WHERE d.\"status\" = 'pending' AND m.\"reviewState\" = 'auto_checked')::int AS auto, "
+            "count(*) FILTER (WHERE d.\"status\" = 'pending' AND m.\"reviewState\" <> 'auto_checked')::int AS manual "
+            'FROM "PaperDraftMeta" m JOIN "PaperQuestionDraft" d ON d."id" = m."draftId"'
+        ) or {}
+        return {"drafts": int(row.get("drafts") or 0), "autoChecked": int(row.get("auto") or 0), "manual": int(row.get("manual") or 0)}
+
+    def notify_desk(self, dedupe_key: str, title: str, body: str, count: int, roles: list[str] | None = None) -> None:
+        """One Desk notification (sql 34), opening Paper questions. Same key twice updates it instead of adding another."""
+        self.q(
+            'INSERT INTO "DeskNotification" ("id","dedupeKey","type","title","body","section","count","roles","createdAt","updatedAt") '
+            "VALUES (gen_random_uuid(), %s, 'papers_run', %s, %s, 'paperQuestions', %s, %s, now(), now()) "
+            'ON CONFLICT ("dedupeKey") DO UPDATE SET "title" = EXCLUDED."title", "body" = EXCLUDED."body", "count" = EXCLUDED."count", "updatedAt" = now()',
+            (dedupe_key, title[:200], body[:1000], count, roles or ["REVIEWER", "OPS", "ADMIN"]),
+        )
 
 
 def retry_at(seconds: int) -> datetime:

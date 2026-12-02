@@ -9,6 +9,8 @@ HeyMey API (which re-checks that every source is an official exam body) and wait
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import os
 import re
 import time
@@ -20,7 +22,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from . import bilingual, descriptive
+from . import autocheck, bilingual, descriptive
 from . import ocr as ocrmod
 from .adapters import discover_source
 from .assign import UNPLACED
@@ -74,6 +76,8 @@ class Env:
     human_fetch: Callable[[str, frozenset, int], tuple[bytes | None, str]] = lambda url, hosts, cap: human_fetch(url, hosts, cap)
     log: Callable[[str], None] = print
     stats: Counter = field(default_factory=Counter)
+    # D-2026-12-02-02: asks the API to publish auto-checked drafts (it does nothing while papers.auto_publish is 0).
+    auto_publish: Callable[[], dict] | None = None
 
 
 class Skip(Exception):
@@ -254,7 +258,8 @@ def run_download(env: Env, job: Job) -> None:
         data, reason = env.human_fetch(job.ref, src.hosts, c["max_pdf_bytes"])
     else:
         session = env.make_session(src)
-        data, reason = fetch_pdf(session, job.ref, c["max_pdf_bytes"])
+        # An Internet Archive copy of an official file is read from its archive address; the official URL stays the source.
+        data, reason = fetch_pdf(session, cand.get("fetchUrl") or job.ref, c["max_pdf_bytes"])
     if data is None:
         permanent = reason in {"robots_or_host_not_allowed", "too_large", "not_pdf", "http_404", "http_403", "http_410"}
         env.store.event(src.name, "too_large" if reason == "too_large" else "not_pdf" if reason == "not_pdf" else "fetch_failed", job.ref, reason)
@@ -262,6 +267,13 @@ def run_download(env: Env, job: Job) -> None:
             env.store.set_candidate(job.ref, "skipped", reason)
             return
         raise RuntimeError(reason)
+    want = cand.get("fetchSha1")
+    # The Wayback CDX index publishes SHA-1 digests; this only matches the copy to its index entry (files are named by SHA-256).
+    if want and base64.b32encode(hashlib.sha1(data, usedforsecurity=False).digest()).decode() != want:  # nosemgrep: python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1
+        # Not the exact bytes the archive indexed for the official address: never stored.
+        env.store.event(src.name, "fetch_failed", job.ref, "archive_digest_mismatch")
+        env.store.set_candidate(job.ref, "skipped", "archive_digest_mismatch")
+        return
     sha = sha256_of(data)
     known = env.store.file_by_sha(sha)
     if known:
@@ -277,7 +289,7 @@ def run_download(env: Env, job: Job) -> None:
         "sha256": sha, "source": src.name, "url": job.ref, "page": cand["page"], "title": cand["title"] or d["title"],
         "exam": cand["examCode"], "year": cand["year"], "kind": cand["kind"], "language": cand["language"],
         "paper_key": paper_key(job.ref), "bytes": len(data), "pages": pages, "text_layer": has_text,
-        "storage_url": stored, "retrieved_at": _now(),
+        "storage_url": stored, "retrieved_at": _now(), "fetched_from": cand.get("fetchUrl"),
     })
     env.store.set_candidate(job.ref, "downloaded", None, fid)
     env.stats["downloaded"] += 1
@@ -567,7 +579,7 @@ def run_map(env: Env, job: Job) -> None:
         opts = {o["id"]: o["text"] for o in (k["options"] or [])}
         index.add(str(k["id"]), k["stem"], opts)
     mapper = TopicMapper(env.store.topics_for_exam(f["examCode"]))
-    dup_count = topic_count = 0
+    dup_count = topic_count = auto_count = 0
     for m in metas:
         did = str(m["id"])
         opts = {o["id"]: o["text"] for o in (m["options"] or [])}
@@ -578,11 +590,24 @@ def run_map(env: Env, job: Job) -> None:
         conf = min(1.0, float(m["confidence"]) + (0.1 if answered else 0.0))
         needs = conf < REVIEW_BELOW or bool(REVIEW_FLAGS & set(m["flags"] or [])) or hit is not None
         env.store.set_dup_and_topic(did, hit[0] if hit else None, hit[1] if hit else None, topic.id if topic else None, tconf if topic else None, METHOD if topic else None, needs)
+        if topic is not None and m["status"] == "pending":
+            env.store.log_automation("topic_tagged", did, f["examCode"], f"Tagged with the syllabus topic {topic.name} by keyword match ({tconf:.2f}).", {"topicId": topic.id})
+        row = rows.get(m["questionNo"]) or {}
+        verdict = autocheck.check(
+            stem=m["stem"], options=list(m["options"] or []),
+            correct=answers.get(did) or m["correctOptionId"],
+            answer_key_source=key_file["sourceUrl"] if did in answers and key_file is not None else row.get("answerKeySource"),
+            image_urls=row.get("imageUrls") or [], confidence=conf, flags=list(m["flags"] or []), duplicate=hit is not None,
+            file_flags=sorted(flags), kind=m.get("kind") or "single_choice",
+        )
+        if m["status"] == "pending":
+            env.store.set_review_state(did, verdict.state, verdict.reasons)
+        auto_count += 1 if verdict.passed and m["status"] == "pending" else 0
         dup_count += 1 if hit else 0
         topic_count += 1 if topic else 0
     paired = pair_languages(env, f)
     env.store.update_file(job.ref, status="mapped", flags=sorted(flags))
-    env.log(f"map {f['sourceUrl']}: answers {len(answers)}, duplicates {dup_count}, topics {topic_count}, tamil pairs {paired}")
+    env.log(f"map {f['sourceUrl']}: answers {len(answers)}, auto-checked {auto_count}, duplicates {dup_count}, topics {topic_count}, tamil pairs {paired}")
 
 
 HANDLERS: dict[str, Callable[[Env, Job], None]] = {

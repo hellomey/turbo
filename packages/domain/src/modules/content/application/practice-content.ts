@@ -69,6 +69,8 @@ export interface PracticeContentDeps {
   store: PracticeContentStore;
   syllabus: { topicsForExam(examCode: string): Promise<TopicRow[]>; topic(topicId: string): Promise<TopicRow | null> };
   randomInt: (maxExclusive: number) => number;
+  /** After a report is stored: an unverified auto-published question with enough reports is taken down (D-2026-12-02-02). */
+  onReported?: ((questionId: string) => Promise<unknown>) | undefined;
 }
 
 export function practiceContent(d: PracticeContentDeps): PracticeContentApi {
@@ -116,6 +118,8 @@ export function practiceContent(d: PracticeContentDeps): PracticeContentApi {
       if (found === "no_question") throw new DomainError("QUESTION_NOT_FOUND");
       if (found === "no_version") throw new DomainError("VALIDATION_FAILED", { field: "questionVersion" });
       const reportId = await d.store.insertReport({ userId, questionId, questionVersion: body.questionVersion, reason: body.reason, note: body.note ?? null });
+      // The take-down check never fails the report: the report is already stored and Desk sees it either way.
+      await d.onReported?.(questionId)?.catch(() => undefined);
       return { reportId, status: "received" };
     },
     async packs(examCode, entitled) {

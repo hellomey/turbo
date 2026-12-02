@@ -23,6 +23,8 @@ Name | Type | Description | Notes
 **parts** | [**List<PaperQuestionPart>**](PaperQuestionPart.md) |  | [default to const []]
 **suggestedAnswer** | **String** |  | 
 **suggestedAnswerSource** | **String** |  | 
+**autoChecked** | **bool** |  | 
+**label** | **String** |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

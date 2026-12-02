@@ -13,19 +13,17 @@ Name | Type | Description | Notes
 **number** | **String** |  | 
 **issuedAt** | [**DateTime**](DateTime.md) |  | 
 **title** | **String** |  | 
-**sac** | **String** |  | 
-**gstRatePct** | **int** |  | 
 **totalPaise** | **int** |  | 
-**taxablePaise** | **int** |  | 
-**cgstPaise** | **int** |  | 
-**sgstPaise** | **int** |  | 
-**igstPaise** | **int** |  | 
 **sellerName** | **String** |  | 
-**sellerGstin** | **String** |  | 
-**sellerAddress** | **String** |  | 
-**buyerState** | **String** |  | 
+**sellerRegistration** | **String** |  | 
+**supportEmail** | **String** |  | 
+**buyerName** | **String** |  | 
+**buyerEmail** | **String** |  | 
 **paymentRef** | **String** |  | 
-**creditNote** | [**InvoiceViewCreditNote**](InvoiceViewCreditNote.md) |  | 
+**paymentMethod** | **String** |  | 
+**periodStart** | [**DateTime**](DateTime.md) |  | 
+**periodEnd** | [**DateTime**](DateTime.md) |  | 
+**refundReceipt** | [**InvoiceViewRefundReceipt**](InvoiceViewRefundReceipt.md) |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

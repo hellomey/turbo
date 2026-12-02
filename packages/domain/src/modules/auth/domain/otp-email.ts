@@ -4,7 +4,7 @@
  * colours below read well on their own, and a `prefers-color-scheme: dark` block swaps them where the client honours it.
  * Colours are the HeyMey tokens in dart/hm_design (ivory, night indigo, temple gold).
  */
-export type OtpPurpose = "login" | "delete_account" | "guardian_action";
+export type OtpPurpose = "login" | "delete_account" | "guardian_action" | "password_reset";
 
 export interface OtpEmail {
   subject: string;
@@ -17,6 +17,7 @@ export const OTP_EXPIRY_MINUTES = 10;
 const REASON: Record<OtpPurpose, string> = {
   login: "Use it to sign in to HeyMey.",
   delete_account: "It confirms deleting your HeyMey account.",
+  password_reset: "Use it to set a new password for your HeyMey account.",
   guardian_action: "It confirms an action on the HeyMey account of the young person you look after, such as deleting it.",
 };
 

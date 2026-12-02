@@ -43,7 +43,7 @@ class AnalyticsEvent {
   }
 }
 
-/// Where batches go. The API sink posts to `POST /v1/analytics/events`.
+/// Where batches go. The API sink posts to `POST /v1/me/events`.
 abstract interface class AnalyticsSink {
   /// True when the server took the batch. False keeps it queued for later.
   Future<bool> send(List<AnalyticsEvent> batch);
@@ -215,12 +215,61 @@ final analyticsAllowedProvider = Provider<bool>((ref) {
   if (ref.watch(sessionProvider) != SessionStatus.signedIn) return false;
   final me = ref.watch(meProvider).value;
   if (me == null || me.isMinor) return false;
-  final choices = ref.watch(dataChoicesProvider).value;
-  return choices?.granted(researchPurpose) ?? false;
+  return ref.watch(analyticsConsentProvider).value?.granted ?? false;
 });
 
-/// The consent purpose that covers product analytics.
-const researchPurpose = 'product_research';
+/// The analytics switch as the server holds it (`/v1/me/analytics-consent`, purpose `product_analytics`).
+class AnalyticsConsentState {
+  const AnalyticsConsentState({
+    required this.granted,
+    required this.title,
+    required this.description,
+  });
+
+  factory AnalyticsConsentState.fromJson(Map<String, dynamic> j) =>
+      AnalyticsConsentState(
+        granted: j['granted'] == true,
+        title: j['title'] is String
+            ? j['title'] as String
+            : 'Share how you use the app',
+        description: j['description'] is String
+            ? j['description'] as String
+            : '',
+      );
+
+  final bool granted;
+  final String title;
+  final String description;
+}
+
+class AnalyticsConsentController extends AsyncNotifier<AnalyticsConsentState> {
+  @override
+  Future<AnalyticsConsentState> build() async {
+    if (ref.watch(sessionProvider) != SessionStatus.signedIn) {
+      return const AnalyticsConsentState(
+        granted: false,
+        title: 'Share how you use the app',
+        description: '',
+      );
+    }
+    return AnalyticsConsentState.fromJson(
+      await ref.read(hmApiProvider).getAnalyticsConsent(),
+    );
+  }
+
+  /// Saves the choice. Throws on failure so the caller can say why; the old value stays.
+  Future<void> set(bool granted) async {
+    final next = AnalyticsConsentState.fromJson(
+      await ref.read(hmApiProvider).putAnalyticsConsent(granted: granted),
+    );
+    state = AsyncData(next);
+  }
+}
+
+final analyticsConsentProvider =
+    AsyncNotifierProvider<AnalyticsConsentController, AnalyticsConsentState>(
+      AnalyticsConsentController.new,
+    );
 
 final analyticsSinkProvider = Provider<AnalyticsSink>(
   (ref) => ApiAnalyticsSink(ref.watch(hmApiProvider)),

@@ -16,12 +16,8 @@ export interface SiteExam {
 export const EXAMS = data as SiteExam[];
 
 export const CATEGORIES: { key: SiteExam["category"]; label: string; blurb: string }[] = [
-  { key: "government", label: "Government jobs", blurb: "UPSC, SSC, banking, railways, state PSCs, defence, teaching and judiciary." },
-  { key: "entrance", label: "Entrance exams", blurb: "JEE, NEET, CUET, CLAT and NDA." },
-  { key: "university", label: "College and university", blurb: "Degree studies, GATE, CAT and placements." },
-  { key: "professional", label: "Professional courses", blurb: "CA, CS, CMA, ACCA, UGC NET and NEET-PG." },
-  { key: "school", label: "School", blurb: "Classes 1 to 12 and board exams." },
-  { key: "others", label: "Study abroad and skills", blurb: "IELTS, GRE, GMAT, languages and certifications." },
+  { key: "government", label: "Government jobs", blurb: "UPSC, SSC, banking, railways, TNPSC and other state PSCs, defence, teaching and judiciary." },
+  { key: "professional", label: "Professional courses", blurb: "CA, CS and CMA at every level, UGC NET and CSIR NET." },
 ];
 
 export function examByCode(code: string): SiteExam | undefined {

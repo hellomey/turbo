@@ -43,6 +43,7 @@ States: `todo`, `doing`, `review`, `blocked`, `done`. Depends lists bolts that m
 | BOLT-0029 | pgmq + `pg_cron` + `pg_net` wiring and request signing for `/internal/jobs/*` | 0026 | Kaaval | Nov 20 | todo | - |
 | BOLT-0030 | Signed APK in GitHub Actions, `dl.heymey.app` on R2, version manifest; Flutter web to `app.heymey.app`; Desk to `desk.heymey.app` | 0026 | Kaaval, Vizhi | Nov 24 | todo | Founder supplies keystore as a GitHub secret |
 | BOLT-0114 | Stall ops: real QR codes, PWA icons, release-signing code path, k6 stall load test, live URL checker, stall-day runbook | - | Kaaval, Vizhi | Dec 1 | review | Founder creates keystore and sets 4 GitHub secrets (SIGNING.md); sticker-code Desk page not built |
+| R24-DB | Clean database rebuild: `reset/00_drop_everything.sql`, ordered SQL 001-020 generated from the Prisma schema, Prisma migrations squashed to one baseline, slot 011 for r24/auth | - | Kaaval, Vizhi | Dec 5 | review | Founder runs the wipe and rebuild (staging first) after a fresh backup |
 
 ### Thoon (backend)
 
@@ -70,6 +71,7 @@ States: `todo`, `doing`, `review`, `blocked`, `done`. Depends lists bolts that m
 | BOLT-0111 | Story onboarding "The Lamplighter", Expo Challenge (`/expo`) with timer, lamp finale and "Collect your sticker", beta line (part of 0040) | Thoon expo API | Vizhi | Nov 28 | review | API built in parallel by Thoon |
 | R21-10 | Release 2.1 item 10: Focus blocking with real app icons and categories (Social, Games, Video, Shopping, Chat, Other); `DistractingApp` list with `GET /v1/focus/distracting-apps`, Desk "Distracting apps" editor (audited), Android icons and categories over the focus channel | - | Vizhi, Kaaval | Dec 1 | review (r21/focus) | Linux goldens generated in Docker; confirm on CI |
 | R22-01 | App guidance: How HeyMey works guided flow (re-openable in Settings > Help), coach marks for Plan, Create and Profile, progressive disclosure on Today and My Plan, no dead ends on Alerts and Readiness | - | Vizhi | Dec 1 | review (r22/app-guidance) | Server-side "seen" flag needs a contract field; Linux goldens generated in Docker |
+| R24-UI | One premium component set for the app and Desk (HmButton, HmTextField, HmListTile, HmPanel, HmDialog, showHmSheet, HmDataTable, HmSpinner, HmStatusChip); rich dark palette shared with Desk; screens migrated off raw SnackBar/AlertDialog/sheets/spinners and literal radii/paddings. Also fixes the graphify skill on Windows (`pnpm graph`) | - | Vizhi | Dec 2 | review (r24/ui) | Goldens regenerated on Linux via goldens/r24-ui |
 
 ### Vilaiyattu (games)
 
@@ -85,6 +87,9 @@ States: `todo`, `doing`, `review`, `blocked`, `done`. Depends lists bolts that m
 
 | Bolt | Work | Depends | Reviewers | Due | State | Blocker |
 | --- | --- | --- | --- | --- | --- | --- |
+| R24-RZP | Razorpay end to end and live readiness: per-mode plan ids (`RAZORPAY_PLAN_IDS`, `test:`/`live:` stored plans), reuse of an unpaid subscription after a closed checkout, HTTP integration test on real Postgres, `tools/razorpay-e2e.mjs`, `docs/RAZORPAY_LIVE.md` | - | Kaaval, Founder | Dec 2 | review (r24/razorpay) | Founder: KYC, live keys, Vercel Pro, BILLING_LIVE switch (no GSTIN needed, 2026-12-02) |
+| R24-RCPT | Receipts not GST invoices (no GSTIN; Udyam line, payment method, period, email copy, refund receipt); self-serve refunds (first Pro within 7 days under 3 full mocks, unspent Sparks within 7 days; Pro ends, auto-renew stops); duplicate payments refunded automatically; partial and goodwill refunds keep Pro; prices net of Razorpay fees (`docs/PRICING.md`), 1-month Pro default; `/refunds` page; SQL 021 | R24-RZP | Kaaval, Founder | Dec 2 | review (r24/receipts) | Founder: approve the price table and refund copy; run 021 on staging |
+| R24-PDF | In-app PDF reader for official and written papers: pdfrx (MIT) page view, hiding bottom toolbar, contents or page thumbnails, light/sepia/dark tint and in-app brightness, page progress with resume, zoom/fit/one-page layout, highlights, per-paper notebook with share, word look-up (HeyMey glossary first). Notes stay on the device | - | Vizhi | Dec 2 | review (r24/pdf-reader) | Goldens via goldens/r24-pdf-reader |
 | BOLT-0045 | Ledger design and ADR (double-entry Sparks, Points, XP) | - | Kaaval, Founder | Nov 18 | todo | - |
 | BOLT-0046 | Economy: Sparks, Points, XP, Trophies, Match chips, daily check-in, cosmetics, Season Pass | 0045 | Kaaval, Founder | Nov 25 | todo | - |
 | BOLT-0047 | Billing: Razorpay test mode, Play Billing, entitlements, restore, spending limits, paywalls with "Not now", `billing.live=false` | 0045 | Kaaval, Founder | Nov 27 | todo | Founder sets prices |

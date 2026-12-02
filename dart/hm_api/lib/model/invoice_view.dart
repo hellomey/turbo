@@ -18,19 +18,17 @@ class InvoiceView {
     required this.number,
     required this.issuedAt,
     required this.title,
-    required this.sac,
-    required this.gstRatePct,
     required this.totalPaise,
-    required this.taxablePaise,
-    required this.cgstPaise,
-    required this.sgstPaise,
-    required this.igstPaise,
     required this.sellerName,
-    required this.sellerGstin,
-    required this.sellerAddress,
-    required this.buyerState,
+    required this.sellerRegistration,
+    required this.supportEmail,
+    required this.buyerName,
+    required this.buyerEmail,
     required this.paymentRef,
-    required this.creditNote,
+    required this.paymentMethod,
+    required this.periodStart,
+    required this.periodEnd,
+    required this.refundReceipt,
   });
 
   String id;
@@ -43,31 +41,27 @@ class InvoiceView {
 
   String title;
 
-  String sac;
-
-  int gstRatePct;
-
   int totalPaise;
-
-  int taxablePaise;
-
-  int cgstPaise;
-
-  int sgstPaise;
-
-  int igstPaise;
 
   String sellerName;
 
-  String? sellerGstin;
+  String sellerRegistration;
 
-  String? sellerAddress;
+  String supportEmail;
 
-  String? buyerState;
+  String? buyerName;
+
+  String? buyerEmail;
 
   String? paymentRef;
 
-  InvoiceViewCreditNote? creditNote;
+  String? paymentMethod;
+
+  DateTime? periodStart;
+
+  DateTime? periodEnd;
+
+  InvoiceViewRefundReceipt? refundReceipt;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is InvoiceView &&
@@ -76,19 +70,17 @@ class InvoiceView {
     other.number == number &&
     other.issuedAt == issuedAt &&
     other.title == title &&
-    other.sac == sac &&
-    other.gstRatePct == gstRatePct &&
     other.totalPaise == totalPaise &&
-    other.taxablePaise == taxablePaise &&
-    other.cgstPaise == cgstPaise &&
-    other.sgstPaise == sgstPaise &&
-    other.igstPaise == igstPaise &&
     other.sellerName == sellerName &&
-    other.sellerGstin == sellerGstin &&
-    other.sellerAddress == sellerAddress &&
-    other.buyerState == buyerState &&
+    other.sellerRegistration == sellerRegistration &&
+    other.supportEmail == supportEmail &&
+    other.buyerName == buyerName &&
+    other.buyerEmail == buyerEmail &&
     other.paymentRef == paymentRef &&
-    other.creditNote == creditNote;
+    other.paymentMethod == paymentMethod &&
+    other.periodStart == periodStart &&
+    other.periodEnd == periodEnd &&
+    other.refundReceipt == refundReceipt;
 
   @override
   int get hashCode =>
@@ -98,22 +90,20 @@ class InvoiceView {
     (number.hashCode) +
     (issuedAt.hashCode) +
     (title.hashCode) +
-    (sac.hashCode) +
-    (gstRatePct.hashCode) +
     (totalPaise.hashCode) +
-    (taxablePaise.hashCode) +
-    (cgstPaise.hashCode) +
-    (sgstPaise.hashCode) +
-    (igstPaise.hashCode) +
     (sellerName.hashCode) +
-    (sellerGstin == null ? 0 : sellerGstin!.hashCode) +
-    (sellerAddress == null ? 0 : sellerAddress!.hashCode) +
-    (buyerState == null ? 0 : buyerState!.hashCode) +
+    (sellerRegistration.hashCode) +
+    (supportEmail.hashCode) +
+    (buyerName == null ? 0 : buyerName!.hashCode) +
+    (buyerEmail == null ? 0 : buyerEmail!.hashCode) +
     (paymentRef == null ? 0 : paymentRef!.hashCode) +
-    (creditNote.hashCode);
+    (paymentMethod == null ? 0 : paymentMethod!.hashCode) +
+    (periodStart == null ? 0 : periodStart!.hashCode) +
+    (periodEnd == null ? 0 : periodEnd!.hashCode) +
+    (refundReceipt.hashCode);
 
   @override
-  String toString() => 'InvoiceView[id=$id, purchaseId=$purchaseId, number=$number, issuedAt=$issuedAt, title=$title, sac=$sac, gstRatePct=$gstRatePct, totalPaise=$totalPaise, taxablePaise=$taxablePaise, cgstPaise=$cgstPaise, sgstPaise=$sgstPaise, igstPaise=$igstPaise, sellerName=$sellerName, sellerGstin=$sellerGstin, sellerAddress=$sellerAddress, buyerState=$buyerState, paymentRef=$paymentRef, creditNote=$creditNote]';
+  String toString() => 'InvoiceView[id=$id, purchaseId=$purchaseId, number=$number, issuedAt=$issuedAt, title=$title, totalPaise=$totalPaise, sellerName=$sellerName, sellerRegistration=$sellerRegistration, supportEmail=$supportEmail, buyerName=$buyerName, buyerEmail=$buyerEmail, paymentRef=$paymentRef, paymentMethod=$paymentMethod, periodStart=$periodStart, periodEnd=$periodEnd, refundReceipt=$refundReceipt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -122,35 +112,41 @@ class InvoiceView {
       json[r'number'] = this.number;
       json[r'issuedAt'] = this.issuedAt.toUtc().toIso8601String();
       json[r'title'] = this.title;
-      json[r'sac'] = this.sac;
-      json[r'gstRatePct'] = this.gstRatePct;
       json[r'totalPaise'] = this.totalPaise;
-      json[r'taxablePaise'] = this.taxablePaise;
-      json[r'cgstPaise'] = this.cgstPaise;
-      json[r'sgstPaise'] = this.sgstPaise;
-      json[r'igstPaise'] = this.igstPaise;
       json[r'sellerName'] = this.sellerName;
-    if (this.sellerGstin != null) {
-      json[r'sellerGstin'] = this.sellerGstin;
+      json[r'sellerRegistration'] = this.sellerRegistration;
+      json[r'supportEmail'] = this.supportEmail;
+    if (this.buyerName != null) {
+      json[r'buyerName'] = this.buyerName;
     } else {
-      json[r'sellerGstin'] = null;
+      json[r'buyerName'] = null;
     }
-    if (this.sellerAddress != null) {
-      json[r'sellerAddress'] = this.sellerAddress;
+    if (this.buyerEmail != null) {
+      json[r'buyerEmail'] = this.buyerEmail;
     } else {
-      json[r'sellerAddress'] = null;
-    }
-    if (this.buyerState != null) {
-      json[r'buyerState'] = this.buyerState;
-    } else {
-      json[r'buyerState'] = null;
+      json[r'buyerEmail'] = null;
     }
     if (this.paymentRef != null) {
       json[r'paymentRef'] = this.paymentRef;
     } else {
       json[r'paymentRef'] = null;
     }
-      json[r'creditNote'] = this.creditNote;
+    if (this.paymentMethod != null) {
+      json[r'paymentMethod'] = this.paymentMethod;
+    } else {
+      json[r'paymentMethod'] = null;
+    }
+    if (this.periodStart != null) {
+      json[r'periodStart'] = this.periodStart!.toUtc().toIso8601String();
+    } else {
+      json[r'periodStart'] = null;
+    }
+    if (this.periodEnd != null) {
+      json[r'periodEnd'] = this.periodEnd!.toUtc().toIso8601String();
+    } else {
+      json[r'periodEnd'] = null;
+    }
+      json[r'refundReceipt'] = this.refundReceipt;
     return json;
   }
 
@@ -174,14 +170,10 @@ class InvoiceView {
         assert(json[r'number'] != null, 'Required key "InvoiceView[number]" has a null value in JSON.');
         assert(json[r'issuedAt'] != null, 'Required key "InvoiceView[issuedAt]" has a null value in JSON.');
         assert(json[r'title'] != null, 'Required key "InvoiceView[title]" has a null value in JSON.');
-        assert(json[r'sac'] != null, 'Required key "InvoiceView[sac]" has a null value in JSON.');
-        assert(json[r'gstRatePct'] != null, 'Required key "InvoiceView[gstRatePct]" has a null value in JSON.');
         assert(json[r'totalPaise'] != null, 'Required key "InvoiceView[totalPaise]" has a null value in JSON.');
-        assert(json[r'taxablePaise'] != null, 'Required key "InvoiceView[taxablePaise]" has a null value in JSON.');
-        assert(json[r'cgstPaise'] != null, 'Required key "InvoiceView[cgstPaise]" has a null value in JSON.');
-        assert(json[r'sgstPaise'] != null, 'Required key "InvoiceView[sgstPaise]" has a null value in JSON.');
-        assert(json[r'igstPaise'] != null, 'Required key "InvoiceView[igstPaise]" has a null value in JSON.');
         assert(json[r'sellerName'] != null, 'Required key "InvoiceView[sellerName]" has a null value in JSON.');
+        assert(json[r'sellerRegistration'] != null, 'Required key "InvoiceView[sellerRegistration]" has a null value in JSON.');
+        assert(json[r'supportEmail'] != null, 'Required key "InvoiceView[supportEmail]" has a null value in JSON.');
         return true;
       }());
 
@@ -191,19 +183,17 @@ class InvoiceView {
         number: mapValueOfType<String>(json, r'number')!,
         issuedAt: mapDateTime(json, r'issuedAt', r'')!,
         title: mapValueOfType<String>(json, r'title')!,
-        sac: mapValueOfType<String>(json, r'sac')!,
-        gstRatePct: mapValueOfType<int>(json, r'gstRatePct')!,
         totalPaise: mapValueOfType<int>(json, r'totalPaise')!,
-        taxablePaise: mapValueOfType<int>(json, r'taxablePaise')!,
-        cgstPaise: mapValueOfType<int>(json, r'cgstPaise')!,
-        sgstPaise: mapValueOfType<int>(json, r'sgstPaise')!,
-        igstPaise: mapValueOfType<int>(json, r'igstPaise')!,
         sellerName: mapValueOfType<String>(json, r'sellerName')!,
-        sellerGstin: mapValueOfType<String>(json, r'sellerGstin'),
-        sellerAddress: mapValueOfType<String>(json, r'sellerAddress'),
-        buyerState: mapValueOfType<String>(json, r'buyerState'),
+        sellerRegistration: mapValueOfType<String>(json, r'sellerRegistration')!,
+        supportEmail: mapValueOfType<String>(json, r'supportEmail')!,
+        buyerName: mapValueOfType<String>(json, r'buyerName'),
+        buyerEmail: mapValueOfType<String>(json, r'buyerEmail'),
         paymentRef: mapValueOfType<String>(json, r'paymentRef'),
-        creditNote: InvoiceViewCreditNote.fromJson(json[r'creditNote']),
+        paymentMethod: mapValueOfType<String>(json, r'paymentMethod'),
+        periodStart: mapDateTime(json, r'periodStart', r''),
+        periodEnd: mapDateTime(json, r'periodEnd', r''),
+        refundReceipt: InvoiceViewRefundReceipt.fromJson(json[r'refundReceipt']),
       );
     }
     return null;
@@ -256,19 +246,17 @@ class InvoiceView {
     'number',
     'issuedAt',
     'title',
-    'sac',
-    'gstRatePct',
     'totalPaise',
-    'taxablePaise',
-    'cgstPaise',
-    'sgstPaise',
-    'igstPaise',
     'sellerName',
-    'sellerGstin',
-    'sellerAddress',
-    'buyerState',
+    'sellerRegistration',
+    'supportEmail',
+    'buyerName',
+    'buyerEmail',
     'paymentRef',
-    'creditNote',
+    'paymentMethod',
+    'periodStart',
+    'periodEnd',
+    'refundReceipt',
   };
 }
 

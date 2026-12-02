@@ -48,23 +48,19 @@ class StaffScreen extends ConsumerWidget {
       builder: (_) => const _AddStaffDialog(),
     );
     if (added == null || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final changed = await ref
           .read(hmApiProvider)
           .grantStaffRole(added.$1, added.$2);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            changed
-                ? '${added.$1} is now ${staffRoleLabel(added.$2)}.'
-                : '${added.$1} already had that role.',
-          ),
-        ),
+      messenger.success(
+        changed
+            ? '${added.$1} is now ${staffRoleLabel(added.$2)}.'
+            : '${added.$1} already had that role.',
       );
       ref.invalidate(staffListProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_message(e))));
+      messenger.show(_message(e), kind: HmToastKind.error);
     }
   }
 
@@ -75,7 +71,7 @@ class StaffScreen extends ConsumerWidget {
     Map<String, dynamic> member,
   ) async {
     final off = member['disabled'] == true;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
@@ -85,15 +81,11 @@ class StaffScreen extends ConsumerWidget {
             reason: off ? null : 'Switched off in Desk',
           );
       ref.invalidate(staffListProvider);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            off ? 'Switched on.' : 'Switched off. Their sessions have ended.',
-          ),
-        ),
+      messenger.success(
+        off ? 'Switched on.' : 'Switched off. Their sessions have ended.',
       );
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_message(e))));
+      messenger.show(_message(e), kind: HmToastKind.error);
     }
   }
 
@@ -106,7 +98,7 @@ class StaffScreen extends ConsumerWidget {
     final email = '${member['email'] ?? 'this person'}';
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => HmDialog(
         title: const Text('Reset authenticator?'),
         content: Text(
           '$email will be signed out of Desk. Next time they sign in with their email code, '
@@ -126,20 +118,16 @@ class StaffScreen extends ConsumerWidget {
       ),
     );
     if (ok != true || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
           .resetStaffAuthenticator('${member['userId']}');
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            '$email will set up a new authenticator at next sign-in.',
-          ),
-        ),
+      messenger.success(
+        '$email will set up a new authenticator at next sign-in.',
       );
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_message(e))));
+      messenger.show(_message(e), kind: HmToastKind.error);
     }
   }
 
@@ -152,7 +140,7 @@ class StaffScreen extends ConsumerWidget {
     final email = '${member['email'] ?? 'this person'}';
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => HmDialog(
         title: Text('Remove ${staffRoleLabel(role)}?'),
         content: Text(
           '$email will lose ${staffRoleLabel(role)} access at once.',
@@ -171,17 +159,15 @@ class StaffScreen extends ConsumerWidget {
       ),
     );
     if (ok != true || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
           .revokeStaffRole('${member['userId']}', role);
-      messenger.showSnackBar(
-        SnackBar(content: Text('Removed ${staffRoleLabel(role)} from $email.')),
-      );
+      messenger.success('Removed ${staffRoleLabel(role)} from $email.');
       ref.invalidate(staffListProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_message(e))));
+      messenger.show(_message(e), kind: HmToastKind.error);
     }
   }
 
@@ -360,7 +346,7 @@ class _AddStaffDialogState extends State<_AddStaffDialog> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return AlertDialog(
+    return HmDialog(
       title: const Text('Add staff'),
       content: SizedBox(
         width: 420,

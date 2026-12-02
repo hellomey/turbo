@@ -1,5 +1,9 @@
 # Restore PostgreSQL
 
+> **Current process (2026-12-02):** the daily `db-backup` Action copies production into a second Supabase
+> project, with a weekly row-count drill and a guarded `db-restore-production` workflow. Follow `docs/BACKUP.md`.
+> The age-encrypted R2 dump process below is the older setup, kept for reference.
+
 Drill: **monthly**, on staging, timed. Record the time and result in `aidlc/operations/`.
 
 Setup (ADR-0014, BOLT-0023): Postgres is on **Supabase**. Backups are `pg_dump` (custom format) files, encrypted

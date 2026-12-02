@@ -1,7 +1,7 @@
 """Command line for local runs: `python -m app.cli <command>`.
 
   sources                      list the source registry (from the database when DATABASE_URL is set, else the built-in seed)
-  seed-sql                     print the INSERT statements for infra/supabase/sql/36_papers_pipeline.sql
+  seed-sql                     print the INSERT statements for infra/supabase/sql/020_seed_paper_sources.sql
   hosts                        every host of every enabled source, one per line (for the API's official-host list)
   crawl <source> [--pages N]   read one source and print the PDF candidates it finds; writes nothing
   parse-file <pdf> [--key <pdf>] [--ocr] [--no-figures]
@@ -9,6 +9,9 @@
   enqueue [--force]            queue crawls for due sources (needs DATABASE_URL)
   tick [--seconds N]           work the queue for N seconds (needs DATABASE_URL, CLOUDINARY_URL, HEYMEY_API_URL, PAPERS_SERVICE_SECRET)
   status                       queue, file and draft counts (needs DATABASE_URL)
+  daily [--exams a,b] [--budget-minutes N] [--trigger T]
+                               one bounded daily run: revive, queue crawls, work the queue, log the run, notify Desk
+  coverage [--markdown]        which official source feeds each catalogue exam, or why none can
 """
 
 from __future__ import annotations
@@ -130,6 +133,35 @@ def cmd_status(_a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_daily(a: argparse.Namespace) -> int:
+    from . import daily
+
+    exams = [e.strip() for e in (a.exams or "").split(",") if e.strip()]
+    env = _with_env()
+    try:
+        out = daily.run_daily(env, trigger=a.trigger, exams=exams, budget_seconds=a.budget_minutes * 60)
+    finally:
+        env.store.close()
+    print(json.dumps(out))
+    # A partial run is normal (the rest waits for tomorrow); only a crash fails the workflow.
+    return 0
+
+
+def cmd_coverage(a: argparse.Namespace) -> int:
+    from .coverage import table
+
+    rows = table()
+    if a.markdown:
+        print("| Exam | Sources | Status | Note |")
+        print("| --- | --- | --- | --- |")
+        for r in rows:
+            print("| " + " | ".join(r) + " |")
+    else:
+        for code, src, status, note in rows:
+            print(f"{code:<20} {status:<9} {src:<28} {note}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m app.cli", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -156,6 +188,14 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--seconds", type=float, default=300)
     t.set_defaults(fn=cmd_tick)
     sub.add_parser("status").set_defaults(fn=cmd_status)
+    dl = sub.add_parser("daily")
+    dl.add_argument("--exams", default="")
+    dl.add_argument("--budget-minutes", type=float, default=300)
+    dl.add_argument("--trigger", default="cli", choices=["schedule", "workflow_dispatch", "desk", "cli"])
+    dl.set_defaults(fn=cmd_daily)
+    cv = sub.add_parser("coverage")
+    cv.add_argument("--markdown", action="store_true")
+    cv.set_defaults(fn=cmd_coverage)
     args = p.parse_args(argv)
     return int(args.fn(args))
 

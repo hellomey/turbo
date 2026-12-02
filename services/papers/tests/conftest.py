@@ -19,17 +19,31 @@ SQL_DIR = Path(__file__).resolve().parents[3] / "infra" / "supabase" / "sql"
 PREREQ = """
 CREATE TABLE "Topic" ("id" uuid PRIMARY KEY, "code" text UNIQUE NOT NULL, "name" text NOT NULL, "retiredAt" timestamptz);
 CREATE TABLE "TopicExamTag" ("topicId" uuid NOT NULL, "examCode" text NOT NULL);
+CREATE TABLE "DeskNotification" ("id" uuid PRIMARY KEY, "dedupeKey" text UNIQUE NOT NULL, "type" text NOT NULL, "title" text NOT NULL,
+  "body" text NOT NULL, "section" text NOT NULL, "count" int NOT NULL DEFAULT 0, "roles" text[], "createdAt" timestamp(3) NOT NULL,
+  "updatedAt" timestamp(3) NOT NULL);
 """
 TABLES = [
     "PaperDraftMeta", "PaperKeyEntry", "PaperPageText", "PaperJob", "PaperCandidate", "PaperFile", "PaperCrawlEvent",
-    "PaperQuestionDraft", "Topic", "TopicExamTag", "PaperUpload",
+    "PaperQuestionDraft", "Topic", "TopicExamTag", "PaperUpload", "PaperRun", "DeskNotification",
 ]
 
 
+def draft_sql() -> str:
+    """PaperQuestionDraft and its indexes, as 003_tracks_content.sql (generated from Prisma) creates them."""
+    stmts = (SQL_DIR / "003_tracks_content.sql").read_text(encoding="utf8").split(";\n")
+    return ";\n".join(s for s in stmts if '"PaperQuestionDraft"' in s and "FOREIGN KEY" not in s) + ";\n"
+
+
 def pipeline_sql() -> str:
-    """The tables part of 36_papers_pipeline.sql (the cron part needs Supabase's pg_cron, pg_net and Vault)."""
-    text = (SQL_DIR / "36_papers_pipeline.sql").read_text(encoding="utf8")
-    return text.split("-- Schedules.", 1)[0]
+    """The tables of 010_papers_pipeline.sql. Its views read Prisma tables this fixture does not create."""
+    text = (SQL_DIR / "010_papers_pipeline.sql").read_text(encoding="utf8")
+    return text.split("-- Views.", 1)[0] + "COMMIT;\n"
+
+
+def seed_sql_file() -> str:
+    """The registry seed, 020_seed_paper_sources.sql."""
+    return (SQL_DIR / "020_seed_paper_sources.sql").read_text(encoding="utf8").split("-- Verify", 1)[0]
 
 
 @pytest.fixture(scope="session")
@@ -40,13 +54,15 @@ def pg_url() -> str:
     with psycopg.connect(url, autocommit=True) as c:
         c.execute("DROP SCHEMA public CASCADE")
         c.execute("CREATE SCHEMA public")
-        c.execute((SQL_DIR / "22_paper_question_drafts.sql").read_text(encoding="utf8"))
+        c.execute(draft_sql())
         c.execute(PREREQ)
         c.execute(pipeline_sql())
         c.execute(pipeline_sql())  # running it twice must be harmless
-        wiring = (SQL_DIR / "42_papers_wiring.sql").read_text(encoding="utf8")
-        c.execute(wiring)
-        c.execute(wiring)
+        c.execute(seed_sql_file())
+        c.execute(seed_sql_file())
+        auto = (SQL_DIR / "022_papers_auto.sql").read_text(encoding="utf8")
+        c.execute(auto)
+        c.execute(auto)
     return url
 
 

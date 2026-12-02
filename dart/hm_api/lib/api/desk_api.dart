@@ -252,6 +252,64 @@ class DeskApi {
     return null;
   }
 
+  /// Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperAutoApproveBody] deskPaperAutoApproveBody:
+  Future<Response> approveAutoCheckedPaperQuestionsWithHttpInfo(String idempotencyKey, { DeskPaperAutoApproveBody? deskPaperAutoApproveBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/paper-questions/approve-auto-checked';
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskPaperAutoApproveBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperAutoApproveBody] deskPaperAutoApproveBody:
+  Future<DeskPaperAutoApproveResult?> approveAutoCheckedPaperQuestions(String idempotencyKey, { DeskPaperAutoApproveBody? deskPaperAutoApproveBody, }) async {
+    final response = await approveAutoCheckedPaperQuestionsWithHttpInfo(idempotencyKey,  deskPaperAutoApproveBody: deskPaperAutoApproveBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperAutoApproveResult',) as DeskPaperAutoApproveResult;
+    
+    }
+    return null;
+  }
+
   /// Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -601,6 +659,122 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'BulkResult',) as BulkResult;
+    
+    }
+    return null;
+  }
+
+  /// Take auto-published questions off learners and back to the review queue. Role REVIEWER, OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperBulkFilter] deskPaperBulkFilter:
+  Future<Response> bulkUnpublishPaperQuestionsWithHttpInfo(String idempotencyKey, { DeskPaperBulkFilter? deskPaperBulkFilter, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/paper-questions/bulk-unpublish';
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskPaperBulkFilter;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Take auto-published questions off learners and back to the review queue. Role REVIEWER, OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperBulkFilter] deskPaperBulkFilter:
+  Future<DeskPaperBulkResult?> bulkUnpublishPaperQuestions(String idempotencyKey, { DeskPaperBulkFilter? deskPaperBulkFilter, }) async {
+    final response = await bulkUnpublishPaperQuestionsWithHttpInfo(idempotencyKey,  deskPaperBulkFilter: deskPaperBulkFilter, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperBulkResult',) as DeskPaperBulkResult;
+    
+    }
+    return null;
+  }
+
+  /// Mark auto-published questions as checked by staff (removes the learner label). Role REVIEWER, OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperBulkFilter] deskPaperBulkFilter:
+  Future<Response> bulkVerifyPaperQuestionsWithHttpInfo(String idempotencyKey, { DeskPaperBulkFilter? deskPaperBulkFilter, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/paper-questions/bulk-verify';
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskPaperBulkFilter;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Mark auto-published questions as checked by staff (removes the learner label). Role REVIEWER, OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskPaperBulkFilter] deskPaperBulkFilter:
+  Future<DeskPaperBulkResult?> bulkVerifyPaperQuestions(String idempotencyKey, { DeskPaperBulkFilter? deskPaperBulkFilter, }) async {
+    final response = await bulkVerifyPaperQuestionsWithHttpInfo(idempotencyKey,  deskPaperBulkFilter: deskPaperBulkFilter, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperBulkResult',) as DeskPaperBulkResult;
     
     }
     return null;
@@ -2183,7 +2357,7 @@ class DeskApi {
     return null;
   }
 
-  /// CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+  /// CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -2224,7 +2398,7 @@ class DeskApi {
     );
   }
 
-  /// CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+  /// CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
   ///
   /// Parameters:
   ///
@@ -2867,7 +3041,7 @@ class DeskApi {
     return null;
   }
 
-  /// Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+  /// Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -2908,7 +3082,7 @@ class DeskApi {
     );
   }
 
-  /// Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+  /// Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
   ///
   /// Parameters:
   ///
@@ -3245,6 +3419,83 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'LessonForReview',) as LessonForReview;
+    
+    }
+    return null;
+  }
+
+  /// Everything the automation did (questions and alerts published, take-downs, topic tags), newest first. Role OPS or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [AutomationKind] kind:
+  ///
+  /// * [String] undone:
+  ///
+  /// * [int] limit:
+  ///
+  /// * [int] offset:
+  Future<Response> listAutomationLogWithHttpInfo({ AutomationKind? kind, String? undone, int? limit, int? offset, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/automation-log';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (kind != null) {
+      queryParams.addAll(_queryParams('', 'kind', kind));
+    }
+    if (undone != null) {
+      queryParams.addAll(_queryParams('', 'undone', undone));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+    if (offset != null) {
+      queryParams.addAll(_queryParams('', 'offset', offset));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Everything the automation did (questions and alerts published, take-downs, topic tags), newest first. Role OPS or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [AutomationKind] kind:
+  ///
+  /// * [String] undone:
+  ///
+  /// * [int] limit:
+  ///
+  /// * [int] offset:
+  Future<DeskAutomationList?> listAutomationLog({ AutomationKind? kind, String? undone, int? limit, int? offset, }) async {
+    final response = await listAutomationLogWithHttpInfo( kind: kind, undone: undone, limit: limit, offset: offset, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskAutomationList',) as DeskAutomationList;
     
     }
     return null;
@@ -3589,7 +3840,9 @@ class DeskApi {
   /// * [num] maxConfidence:
   ///
   /// * [String] duplicatesOnly:
-  Future<Response> listDeskPaperQuestionsWithHttpInfo({ PaperQuestionStatus? status, String? examCode, int? limit, String? cursor, String? sort, num? maxConfidence, String? duplicatesOnly, }) async {
+  ///
+  /// * [PaperReviewState] reviewState:
+  Future<Response> listDeskPaperQuestionsWithHttpInfo({ PaperQuestionStatus? status, String? examCode, int? limit, String? cursor, String? sort, num? maxConfidence, String? duplicatesOnly, PaperReviewState? reviewState, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/desk/paper-questions';
 
@@ -3620,6 +3873,9 @@ class DeskApi {
     }
     if (duplicatesOnly != null) {
       queryParams.addAll(_queryParams('', 'duplicatesOnly', duplicatesOnly));
+    }
+    if (reviewState != null) {
+      queryParams.addAll(_queryParams('', 'reviewState', reviewState));
     }
 
     const contentTypes = <String>[];
@@ -3653,8 +3909,10 @@ class DeskApi {
   /// * [num] maxConfidence:
   ///
   /// * [String] duplicatesOnly:
-  Future<DeskPaperQuestionList?> listDeskPaperQuestions({ PaperQuestionStatus? status, String? examCode, int? limit, String? cursor, String? sort, num? maxConfidence, String? duplicatesOnly, }) async {
-    final response = await listDeskPaperQuestionsWithHttpInfo( status: status, examCode: examCode, limit: limit, cursor: cursor, sort: sort, maxConfidence: maxConfidence, duplicatesOnly: duplicatesOnly, );
+  ///
+  /// * [PaperReviewState] reviewState:
+  Future<DeskPaperQuestionList?> listDeskPaperQuestions({ PaperQuestionStatus? status, String? examCode, int? limit, String? cursor, String? sort, num? maxConfidence, String? duplicatesOnly, PaperReviewState? reviewState, }) async {
+    final response = await listDeskPaperQuestionsWithHttpInfo( status: status, examCode: examCode, limit: limit, cursor: cursor, sort: sort, maxConfidence: maxConfidence, duplicatesOnly: duplicatesOnly, reviewState: reviewState, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -3756,7 +4014,7 @@ class DeskApi {
     return null;
   }
 
-  /// Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+  /// Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
   Future<Response> listDeskProductsWithHttpInfo() async {
@@ -3784,7 +4042,7 @@ class DeskApi {
     );
   }
 
-  /// Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+  /// Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
   Future<DeskProductList?> listDeskProducts() async {
     final response = await listDeskProductsWithHttpInfo();
     if (response.statusCode >= HttpStatus.badRequest) {
@@ -4396,7 +4654,7 @@ class DeskApi {
     return null;
   }
 
-  /// Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
+  /// Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
   Future<Response> listSettingsWithHttpInfo() async {
@@ -4424,7 +4682,7 @@ class DeskApi {
     );
   }
 
-  /// Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
+  /// Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.
   Future<SettingsList?> listSettings() async {
     final response = await listSettingsWithHttpInfo();
     if (response.statusCode >= HttpStatus.badRequest) {
@@ -8344,6 +8602,64 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'TicketUpdated',) as TicketUpdated;
+    
+    }
+    return null;
+  }
+
+  /// Undo listed automatic actions (each at most once). Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskAutomationUndoBody] deskAutomationUndoBody:
+  Future<Response> undoAutomationWithHttpInfo(String idempotencyKey, { DeskAutomationUndoBody? deskAutomationUndoBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/automation-log/undo';
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskAutomationUndoBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Undo listed automatic actions (each at most once). Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskAutomationUndoBody] deskAutomationUndoBody:
+  Future<DeskAutomationUndoResult?> undoAutomation(String idempotencyKey, { DeskAutomationUndoBody? deskAutomationUndoBody, }) async {
+    final response = await undoAutomationWithHttpInfo(idempotencyKey,  deskAutomationUndoBody: deskAutomationUndoBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskAutomationUndoResult',) as DeskAutomationUndoResult;
     
     }
     return null;

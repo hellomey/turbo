@@ -37,7 +37,15 @@ class ProfileTab extends ConsumerWidget {
     this.onOpenPapers,
     this.onOpenSettings,
     this.onOpenJourney,
+    this.onOpenLibrary,
+    this.onOpenWellbeing,
+    this.onOpenCurrentAffairs,
   });
+
+  /// Library (papers, written papers, saved, glossary), Wellbeing and Current affairs. Hidden when null.
+  final VoidCallback? onOpenLibrary;
+  final VoidCallback? onOpenWellbeing;
+  final VoidCallback? onOpenCurrentAffairs;
 
   /// Opens Settings. Hidden when null.
   final VoidCallback? onOpenSettings;
@@ -109,7 +117,20 @@ class ProfileTab extends ConsumerWidget {
       Icons.description_outlined,
       onOpenPapers,
     ),
+    ('profile-library', 'Library', Icons.local_library_outlined, onOpenLibrary),
+    (
+      'profile-current-affairs',
+      'Current affairs',
+      Icons.newspaper_outlined,
+      onOpenCurrentAffairs,
+    ),
     ('profile-squad', 'Squads', Icons.groups_outlined, onOpenSquad),
+    (
+      'profile-wellbeing',
+      'Wellbeing',
+      Icons.favorite_border_rounded,
+      onOpenWellbeing,
+    ),
     ('profile-help', 'Help', Icons.support_agent_outlined, onOpenHelp),
     (
       'profile-limits',
@@ -499,7 +520,7 @@ class _TrophyBadge extends StatelessWidget {
           Container(
             width: 56,
             height: 56,
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(HmSpace.sm),
             decoration: BoxDecoration(
               color: tint,
               borderRadius: BorderRadius.circular(HmRadius.md),
@@ -641,7 +662,7 @@ class DeleteAccountScreen extends ConsumerWidget {
     return HmScreen(
       title: 'Delete account',
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(HmSpace.xl),
         children: switch (state.step) {
           DeleteStep.explain => [
             Text(explanation, style: text.bodyLarge),
@@ -735,7 +756,7 @@ class DataChoicesSection extends ConsumerWidget {
         ),
         choices.when(
           loading: () => const Padding(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.all(HmSpace.lg),
             child: HmLoadingView(label: 'Loading your data choices'),
           ),
           error: (e, _) => HmErrorView(
@@ -825,7 +846,7 @@ class _SaveProgressScreenState extends ConsumerState<SaveProgressScreen> {
     return HmScreen(
       title: 'Save your progress',
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(HmSpace.xl),
         children: switch (state.step) {
           SaveProgressStep.email => [
             Text(

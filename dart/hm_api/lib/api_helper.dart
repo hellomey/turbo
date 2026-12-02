@@ -58,6 +58,9 @@ String parameterToString(dynamic value) {
   if (value is AlertKind) {
     return AlertKindTypeTransformer().encode(value).toString();
   }
+  if (value is AutomationKind) {
+    return AutomationKindTypeTransformer().encode(value).toString();
+  }
   if (value is BulkQuestionAction) {
     return BulkQuestionActionTypeTransformer().encode(value).toString();
   }
@@ -141,6 +144,9 @@ String parameterToString(dynamic value) {
   }
   if (value is PaperQuestionStatus) {
     return PaperQuestionStatusTypeTransformer().encode(value).toString();
+  }
+  if (value is PaperReviewState) {
+    return PaperReviewStateTypeTransformer().encode(value).toString();
   }
   if (value is PaperType) {
     return PaperTypeTypeTransformer().encode(value).toString();

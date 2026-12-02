@@ -75,7 +75,7 @@ class BillingApi {
     return null;
   }
 
-  /// INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.
+  /// INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a receipt is issued to the institution. The buyer gets no Pro.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -114,7 +114,7 @@ class BillingApi {
     );
   }
 
-  /// INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.
+  /// INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a receipt is issued to the institution. The buyer gets no Pro.
   ///
   /// Parameters:
   ///
@@ -138,7 +138,7 @@ class BillingApi {
     return null;
   }
 
-  /// A 10 minute signed link to the printable invoice page, so the phone's browser can open it.
+  /// A 10 minute signed link to the printable receipt page, so the phone's browser can open it (print or save as PDF there).
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -175,7 +175,7 @@ class BillingApi {
     );
   }
 
-  /// A 10 minute signed link to the printable invoice page, so the phone's browser can open it.
+  /// A 10 minute signed link to the printable receipt page, so the phone's browser can open it (print or save as PDF there).
   ///
   /// Parameters:
   ///
@@ -313,7 +313,7 @@ class BillingApi {
     return null;
   }
 
-  /// CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+  /// CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -354,7 +354,7 @@ class BillingApi {
     );
   }
 
-  /// CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+  /// CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
   ///
   /// Parameters:
   ///
@@ -536,7 +536,7 @@ class BillingApi {
     return null;
   }
 
-  /// Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+  /// Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -577,7 +577,7 @@ class BillingApi {
     );
   }
 
-  /// Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+  /// Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
   ///
   /// Parameters:
   ///
@@ -599,7 +599,7 @@ class BillingApi {
     return null;
   }
 
-  /// One of my GST invoices as JSON. Someone else's id is NOT_FOUND.
+  /// One of my receipts as JSON. Someone else's id is NOT_FOUND.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -632,7 +632,7 @@ class BillingApi {
     );
   }
 
-  /// One of my GST invoices as JSON. Someone else's id is NOT_FOUND.
+  /// One of my receipts as JSON. Someone else's id is NOT_FOUND.
   ///
   /// Parameters:
   ///
@@ -740,7 +740,7 @@ class BillingApi {
     return null;
   }
 
-  /// Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+  /// Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
   Future<Response> listDeskProductsWithHttpInfo() async {
@@ -768,7 +768,7 @@ class BillingApi {
     );
   }
 
-  /// Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+  /// Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
   Future<DeskProductList?> listDeskProducts() async {
     final response = await listDeskProductsWithHttpInfo();
     if (response.statusCode >= HttpStatus.badRequest) {
@@ -875,7 +875,7 @@ class BillingApi {
     return null;
   }
 
-  /// My GST invoices, newest first. A refunded one carries its credit note.
+  /// My payment receipts, newest first. A refunded one carries its refund receipt.
   ///
   /// Note: This method returns the HTTP [Response].
   Future<Response> listMyInvoicesWithHttpInfo() async {
@@ -903,7 +903,7 @@ class BillingApi {
     );
   }
 
-  /// My GST invoices, newest first. A refunded one carries its credit note.
+  /// My payment receipts, newest first. A refunded one carries its refund receipt.
   Future<InvoiceList?> listMyInvoices() async {
     final response = await listMyInvoicesWithHttpInfo();
     if (response.statusCode >= HttpStatus.badRequest) {
@@ -919,7 +919,7 @@ class BillingApi {
     return null;
   }
 
-  /// What can be bought, with GST-included prices in paise.
+  /// What can be bought, with final prices in paise (nothing is added at checkout).
   ///
   /// Note: This method returns the HTTP [Response].
   Future<Response> listProductsWithHttpInfo() async {
@@ -947,7 +947,7 @@ class BillingApi {
     );
   }
 
-  /// What can be bought, with GST-included prices in paise.
+  /// What can be bought, with final prices in paise (nothing is added at checkout).
   Future<ProductList?> listProducts() async {
     final response = await listProductsWithHttpInfo();
     if (response.statusCode >= HttpStatus.badRequest) {
@@ -1079,6 +1079,65 @@ class BillingApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'RefundResult',) as RefundResult;
+    
+    }
+    return null;
+  }
+
+  /// Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> requestSelfRefundWithHttpInfo(String id, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/purchases/{id}/refund'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<SelfRefundResult?> requestSelfRefund(String id, String idempotencyKey,) async {
+    final response = await requestSelfRefundWithHttpInfo(id, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SelfRefundResult',) as SelfRefundResult;
     
     }
     return null;
@@ -1331,7 +1390,7 @@ class BillingApi {
     return null;
   }
 
-  /// Printable plain HTML invoice for a link token.
+  /// Printable HTML receipt for a link token.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -1364,7 +1423,7 @@ class BillingApi {
     );
   }
 
-  /// Printable plain HTML invoice for a link token.
+  /// Printable HTML receipt for a link token.
   ///
   /// Parameters:
   ///

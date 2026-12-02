@@ -6,19 +6,29 @@
 // so renaming a topic here never moves a learner's lamps; never change a topic's code.
 //
 // Writes content/syllabus/v2-*.yaml and full-*.yaml (local/staging seeding) and
-// infra/supabase/sql/21_syllabus_full.sql (production, run in the Supabase SQL editor). 09_syllabus_v2.sql is the
-// earlier, already-applied version and is no longer written. Run: node tools/gen-syllabi-v2.mjs
+// infra/supabase/sql/016_seed_syllabus.sql (staging and production, run in the Supabase SQL editor).
+// Run: node tools/gen-syllabi-v2.mjs
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 
 export const LEVELS = ["basics", "core", "advanced", "practice"];
 
 const SSC = ["ssc-cgl", "ssc-chsl", "ssc-mts", "ssc-gd"];
-const BANK = ["ibps-po", "ibps-clerk", "sbi-po", "rbi-grade-b"];
+const BANK = ["ibps-po", "ibps-clerk", "sbi-po", "sbi-clerk", "rbi-grade-b", "rbi-assistant"];
 const RAIL = ["rrb-ntpc", "rrb-group-d", "rrb-alp"];
-const ALL_GOVT = [...SSC, ...BANK, ...RAIL, "upsc-cse", "cds"];
+// State PSC civil services other than TNPSC (founder catalogue 2026-12-02).
+const STATE_PSC = ["kpsc-kas", "kerala-psc-kas", "appsc-group-1", "tgpsc-group-1", "mpsc-rajyaseva", "uppsc-pcs", "bpsc-cce",
+  "rpsc-ras", "wbpsc-wbcs", "mppsc-sse"];
+const DEFENCE = ["cds", "afcat", "nda"];
+const ALL_GOVT = [...SSC, ...BANK, ...RAIL, "upsc-cse", "cds", "afcat", ...STATE_PSC];
 // TNPSC Group 4, 2, 2A and 1 share the "Aptitude and Mental Ability" unit (tnpsc.gov.in scheme of examination).
 const TNPSC = ["tnpsc-group-4", "tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-1"];
+// Every TNPSC exam that sets the General Studies units (syllabus codes 495, 496 and 497, dated 12.12.2024).
+const TNPSC_GS = [...TNPSC, "tnpsc-group-3", "tnpsc-group-7", "tnpsc-group-8", "tnpsc-ctse"];
+const TNPSC_ALL = [...TNPSC_GS, "tnpsc-group-5a"];
+const TET = ["ctet", "tn-tet"];
+const TRB = ["tn-trb-pg", "tn-trb-bt", "tn-trb-poly"];
+const TNPSC_SRC = "https://tnpsc.gov.in/english/syllabus.html";
 const JEE = ["jee", "jee-repeater"];
 const NEET = ["neet-ug", "neet-repeater"];
 const S12 = "school-12-science";
@@ -32,20 +42,23 @@ const AREAS = [
   {
     file: "v2-reasoning", owner: "ssc-cgl", source: "https://ssc.gov.in/",
     subject: { code: "reasoning", name: "Reasoning" },
-    exams: [...SSC, ...BANK, ...RAIL, "placements", "cat", "cds", "clat", "cuet-ug", "gate"],
+    exams: [...SSC, ...BANK, ...RAIL, "afcat", "placements", "cat", "cds", "clat", "cuet-ug", "gate"],
     topics: L(
       ["Analogies", "Classification (odd one out)", "Number and letter series", "Coding and decoding", "Direction sense"],
       ["Blood relations", "Order and ranking", "Syllogism", "Venn diagrams", "Statements and conclusions", "Calendar and clock",
-        "Mirror and water images", "Paper folding and cutting", "Embedded figures"],
+        "Mirror and water images", "Paper folding and cutting", "Embedded figures", "Dice", "Visual reasoning",
+        "Alpha-numeric reasoning"],
       ["Seating arrangement", "Puzzles", "Inequalities", "Input and output"],
       ["Mixed reasoning sets"],
     ),
-    extra: { "Coding and decoding": TNPSC, Puzzles: TNPSC },
+    // TNPSC Part B, Unit II Reasoning: logical reasoning, puzzles, dice, visual reasoning, alpha-numeric reasoning, number series.
+    extra: { "Coding and decoding": TNPSC, Puzzles: TNPSC_GS, Dice: TNPSC_GS, "Visual reasoning": TNPSC_GS, "Alpha-numeric reasoning": TNPSC_GS,
+      "Number and letter series": TNPSC_GS, "Statements and conclusions": TNPSC_GS, Syllogism: ["csir-net"] },
   },
   {
     file: "v2-quant", owner: "ssc-cgl", source: "https://ssc.gov.in/",
     subject: { code: "quant", name: "Quantitative Aptitude" },
-    exams: [...SSC, ...BANK, ...RAIL, "placements", "cat", "cds", "clat", "cuet-ug", "gate"],
+    exams: [...SSC, ...BANK, ...RAIL, "afcat", "placements", "cat", "cds", "clat", "cuet-ug", "gate"],
     topics: L(
       ["Number system", "Simplification and approximation", "HCF and LCM", "Percentage", "Ratio and proportion", "Average"],
       ["Profit, loss and discount", "Simple and compound interest", "Time and work", "Pipes and cisterns",
@@ -54,12 +67,16 @@ const AREAS = [
         "Permutations and combinations", "Data interpretation"],
       ["Mixed quantitative practice"],
     ),
-    extra: { "Simplification and approximation": TNPSC, "HCF and LCM": TNPSC, Mensuration: TNPSC },
+    // TNPSC Part B, Unit I Aptitude: simplification, percentage, HCF, LCM, ratio and proportion, simple and compound
+    // interest, area, volume, time and work.
+    extra: { "Simplification and approximation": TNPSC_GS, "HCF and LCM": TNPSC_GS, Mensuration: TNPSC_GS, Percentage: TNPSC_GS,
+      "Ratio and proportion": TNPSC_GS, "Simple and compound interest": TNPSC_GS, "Time and work": TNPSC_GS,
+      "Data interpretation": ["csir-net"] },
   },
   {
     file: "v2-english", owner: "ssc-cgl", source: "https://ssc.gov.in/",
     subject: { code: "english", name: "English Language" },
-    exams: [...SSC, ...BANK, ...RAIL, "cds", "nda", "clat", "cat", "cuet-ug", "gate", "ielts", "language-learning", "ug-college"],
+    exams: [...SSC, ...BANK, ...RAIL, "cds", "afcat", "nda", "clat", "cat", "cuet-ug", "gate", "ielts", "language-learning", "ug-college"],
     topics: L(
       ["Spelling", "Vocabulary: synonyms and antonyms", "Fill in the blanks"],
       ["One-word substitution", "Idioms and phrases", "Error spotting", "Sentence improvement", "Active and passive voice",
@@ -71,26 +88,29 @@ const AREAS = [
   {
     file: "v2-general-studies", owner: "upsc-cse", source: "https://upsc.gov.in/",
     subject: { code: "general-studies", name: "General Studies" },
-    exams: [...ALL_GOVT, "nda", "ctet", "judicial-services", "tnpsc-group-1"],
+    exams: [...ALL_GOVT, "nda", "ctet", "judicial-services", "tnpsc-group-1", ...TRB],
     topics: L(
       ["Ancient India", "Physical geography", "Indian economy basics", "Physics in daily life", "Chemistry in daily life", "Biology and health"],
       ["Medieval India", "Modern India", "Indian national movement", "Art and culture", "Indian geography", "World geography",
         "Indian Constitution", "Union and state government", "Panchayati Raj and local bodies", "Budget, taxes and banking",
         "Planning and growth"],
-      ["World history", "Rights issues and public policy", "Science and technology developments"],
+      ["World history", "Rights issues and public policy", "Science and technology developments",
+        // UPSC Prelims GS Paper I: "Economic and Social Development - Sustainable Development, Poverty, Inclusion,
+        // Demographics, Social Sector initiatives".
+        "Sustainable development, poverty and inclusion", "Demographics and social sector initiatives"],
       ["General studies previous-pattern practice"],
     ),
   },
   {
     file: "v2-environment", owner: "upsc-cse", source: "https://upsc.gov.in/",
     subject: { code: "environment", name: "Environment and Ecology" },
-    exams: ["upsc-cse", "rbi-grade-b", "cds", "ctet", "tnpsc-group-1"],
+    exams: ["upsc-cse", "rbi-grade-b", "cds", "ctet", "tnpsc-group-1", ...STATE_PSC],
     topics: L(["Ecology and ecosystems"], ["Biodiversity and conservation", "Pollution", "Climate change"], ["Environmental laws and bodies"], []),
   },
   {
     file: "v2-current-affairs", owner: "upsc-cse", source: "https://pib.gov.in/",
     subject: { code: "current-affairs", name: "Current Affairs" },
-    exams: [...ALL_GOVT, "clat", "nda", "cuet-ug", ...TNPSC],
+    exams: [...ALL_GOVT, "clat", "nda", "cuet-ug", ...TNPSC_ALL, "cs-foundation"],
     topics: L(
       ["Important days", "Books and authors", "Awards and honours", "Sports"],
       ["National events", "International events", "Government schemes", "Appointments"],
@@ -101,7 +121,8 @@ const AREAS = [
   {
     file: "v2-csat", owner: "upsc-cse", source: "https://upsc.gov.in/",
     subject: { code: "csat", name: "CSAT (Civil Services Aptitude)" },
-    exams: ["upsc-cse"],
+    // State prelims with a CSAT-style aptitude paper: UPPSC GS II, MPSC Paper II, MPPSC General Aptitude Test, APPSC Paper II.
+    exams: ["upsc-cse", "uppsc-pcs", "mpsc-rajyaseva", "mppsc-sse", "appsc-group-1"],
     topics: L(
       ["Basic numeracy", "Comprehension"],
       ["Logical reasoning and analytical ability", "General mental ability", "Data interpretation (Class X level)"],
@@ -129,7 +150,7 @@ const AREAS = [
   {
     file: "v2-pedagogy", owner: "ctet", source: "https://ctet.nic.in/",
     subject: { code: "pedagogy", name: "Child Development and Pedagogy" },
-    exams: ["ctet"],
+    exams: [...TET, "tn-trb-pg", "tn-trb-bt"],
     topics: L(
       ["Concept of development and learning", "Principles of child development"],
       ["Influence of heredity and environment", "Piaget, Kohlberg and Vygotsky", "Learning and pedagogy"],
@@ -140,7 +161,7 @@ const AREAS = [
   {
     file: "v2-ctet-subjects", owner: "ctet", source: "https://ctet.nic.in/",
     subject: { code: "ctet-content", name: "Teaching Subjects" },
-    exams: ["ctet"],
+    exams: TET,
     topics: L(
       [],
       ["Language I: comprehension and pedagogy", "Language II: comprehension and pedagogy", "Mathematics content and pedagogy",
@@ -151,28 +172,35 @@ const AREAS = [
   },
   // ------------------------------------------------------------------ TNPSC (state-specific units)
   {
-    file: "full-tamil-nadu", owner: "tnpsc-group-4", source: "https://www.tnpsc.gov.in/",
+    retrieved: "2026-12-02", file: "full-tamil-nadu", owner: "tnpsc-group-4", source: TNPSC_SRC,
     subject: { code: "tamil-nadu", name: "Tamil Nadu: History, Culture and Administration" },
-    exams: TNPSC,
+    exams: TNPSC_GS,
+    // Units V (Tamil Nadu part) and VI of the TNPSC General Studies syllabus (codes 495, 496, 497; dated 12.12.2024).
     topics: L(
-      ["Tamil Nadu at a glance"],
+      ["Tamil Nadu at a glance", "Geography of Tamil Nadu and its economic impact"],
       ["History, culture and heritage of Tamil Nadu", "Thirukkural", "Social reform movements in Tamil Nadu",
-        "Development administration in Tamil Nadu", "Welfare schemes of Tamil Nadu"],
-      ["Social justice and the Tamil Nadu development model"],
+        "Development administration in Tamil Nadu", "Welfare schemes of Tamil Nadu",
+        "History of Tamil society and archaeological discoveries", "Tamil literature from the Sangam age to today",
+        "Role of Tamil Nadu in the freedom struggle", "Role of women in the freedom struggle", "Education and health systems in Tamil Nadu",
+        "Political parties and the political system in Tamil Nadu"],
+      ["Social justice and the Tamil Nadu development model", "Justice Party, Self-Respect and Dravidian movements",
+        "Contributions of Thanthai Periyar and Perarignar Anna", "Human development indicators in Tamil Nadu",
+        "Reservation policy and access to social resources", "e-Governance in Tamil Nadu", "Achievements of Tamil Nadu in various fields"],
       ["Tamil Nadu units practice"],
     ),
   },
   {
     file: "full-tamil-language", owner: "tnpsc-group-4", source: "https://www.tnpsc.gov.in/",
     subject: { code: "tamil-language", name: "Tamil Eligibility and Language Paper" },
-    exams: ["tnpsc-group-4", "tnpsc-group-2", "tnpsc-group-2a"],
+    // TNPSC Tamil Eligibility-cum-Scoring Test and Tamil eligibility papers; TN TET Language I; TRB Tamil eligibility part.
+    exams: [...TNPSC_ALL, "tn-tet", ...TRB],
     topics: L(["Tamil letters and words"], ["Tamil grammar", "Tamil literature", "Tamil scholars and their works"], [], ["Tamil paper practice"]),
   },
   // ------------------------------------------------------------------ UPSC mains, banking mains, railways technical
   {
     file: "full-upsc-mains", owner: "upsc-cse", source: "https://upsc.gov.in/",
     subject: { code: "upsc-mains", name: "Civil Services Mains" },
-    exams: ["upsc-cse", "tnpsc-group-1"],
+    exams: ["upsc-cse", "tnpsc-group-1", ...STATE_PSC],
     topics: L(
       ["Answer writing basics"],
       ["Indian society", "Governance and social justice", "International relations", "Internal security and disaster management",
@@ -646,6 +674,178 @@ const AREAS = [
     topics: L(["Setting a learning goal", "Study planning"], ["Digital literacy", "Spreadsheet basics", "Communication skills",
       "Financial literacy"], ["Data analysis basics", "Project management basics"], ["Certification practice tests"]),
   },
+  // ------------------------------------------------------------------ R24: founder catalogue (2026-12-02)
+  // TNPSC General Studies Units I to V, from the official syllabi: code 496 (Group 4, SSLC standard), code 495 (Group 2
+  // and 2A prelims, degree standard) and code 497 (Group 1 prelims), all dated 12.12.2024, retrieved 2026-12-02 from
+  // tnpsc.gov.in/static_pdf/syllabus/. Basics follow the SSLC-standard wording, core and advanced the degree-standard
+  // additions. Unit VI and the Tamil Nadu parts of Unit V live in "tamil-nadu" above; aptitude in "quant" and "reasoning".
+  {
+    retrieved: "2026-12-02", file: "full-tnpsc-gs", owner: "tnpsc-group-4", source: TNPSC_SRC,
+    subject: { code: "tnpsc-gs", name: "TNPSC General Studies" },
+    exams: TNPSC_GS,
+    topics: L(
+      ["Nature of the universe and measurement of physical quantities", "Laws of motion, force, pressure and energy",
+        "Mechanics, electricity, magnetism, light, sound and heat in daily life", "Elements, compounds, acids, bases and salts",
+        "Petroleum products, fertilisers, pesticides and metallurgy", "Classification of living organisms",
+        "Nutrition, health, hygiene and human diseases", "Location and physical features of India",
+        "Monsoon, rainfall, weather and climate", "Rivers and water resources", "Soil, minerals and natural resources",
+        "Forest and wildlife", "Indus Valley Civilisation", "Preamble and salient features of the Constitution",
+        "Union, states and union territories", "Nature of the Indian economy"],
+      ["Evolution, genetics and physiology", "Environmental science and ecology", "Agricultural pattern",
+        "Transport and communication", "Population density and distribution", "Calamities, disaster management and climate change",
+        "Geographical landmarks", "Guptas, Delhi Sultans, Mughals and Marathas", "South Indian history",
+        "National renaissance and early uprisings against British rule", "Indian National Congress and the emergence of leaders",
+        "Different modes of agitation in the freedom struggle", "Characteristics of Indian culture and unity in diversity",
+        "India as a secular state", "Citizenship, fundamental rights, fundamental duties and directive principles",
+        "Union executive and Union legislature", "State executive and state legislature", "Local governments and Panchayat Raj",
+        "Centre-state relations and the spirit of federalism", "Elections, the judiciary and the rule of law",
+        "Corruption in public life, Lokpal and Lokayukta", "Right to Information, consumer protection and human rights",
+        "Empowerment of women", "Five-year plans, the Planning Commission and NITI Aayog",
+        "Sources of revenue, the Reserve Bank of India and the Finance Commission",
+        "Goods and Services Tax and Union-state resource sharing", "Employment generation, land reforms and agriculture",
+        "Science and technology in agriculture", "Industrial growth and rural welfare programmes",
+        "Social problems: population, education, health, employment and poverty"],
+      ["Scientific temper, reasoning and conceptual learning", "Laser, electronics and communications",
+        "Latest inventions in science and technology", "Racial and linguistic groups and major tribes",
+        "Environmental pollution, climate change and green energy", "Age of Vijayanagara and Bahmani kingdoms",
+        "Growth of Satyagraha and militant movements", "Communalism and partition",
+        "Change and continuity in the socio-cultural history of India",
+        "Prominent personalities in arts, science, literature and philosophy", "Fiscal policy and monetary policy",
+        "Structure of the Indian economy", "Public delivery systems and general administration"],
+      ["TNPSC General Studies unit tests"],
+    ),
+  },
+  {
+    // TNPSC Part C General English (Group 2 and 2A prelims, code 495; Group 4, code 496): Units I to VII.
+    retrieved: "2026-12-02", file: "full-tnpsc-general-english", owner: "tnpsc-group-2", source: TNPSC_SRC,
+    subject: { code: "tnpsc-english", name: "TNPSC General English" },
+    exams: ["tnpsc-group-4", "tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-5a"],
+    topics: L(
+      ["Parts of speech and concord", "Tenses", "Synonyms, antonyms, homonyms and homophones",
+        "Singular and plural, abbreviations and compound words"],
+      ["Active and passive voice", "Types of sentences and their transformation", "Main and auxiliary verbs, infinitives, gerunds and participles",
+        "Question tags and sentence patterns", "Simple, compound and complex sentences", "Degrees of comparison",
+        "Direct and indirect speech", "Synthesis of sentences and punctuation", "Collocations, idioms, phrases and phrasal verbs",
+        "One-word substitution and correct usage of words", "Letter writing and jumbled sentences",
+        "Administrative and official technical terms", "Reading comprehension: news, headlines and editorials",
+        "Translation: words, sentences, tense and voice"],
+      ["Figures of speech", "Poetry appreciation (SSLC textbook poems)", "Prose and drama (SSLC textbook lessons)"],
+      ["TNPSC General English practice"],
+    ),
+  },
+  {
+    // Combined Technical Services: the subject paper follows each post's syllabus PDF on tnpsc.gov.in.
+    file: "full-tnpsc-ctse", owner: "tnpsc-ctse", source: TNPSC_SRC,
+    subject: { code: "tnpsc-ctse", name: "TNPSC Technical Subject Paper" },
+    exams: ["tnpsc-ctse"],
+    topics: L(["Reading your post's subject syllabus"], ["Degree and PG standard subject paper", "Diploma and ITI standard subject paper"], [],
+      ["Technical subject paper practice"]),
+  },
+  {
+    // Groups 7 and 8 recruit Executive Officers for the Hindu Religious and Charitable Endowments Department.
+    file: "full-tnpsc-religion", owner: "tnpsc-group-7", source: TNPSC_SRC,
+    subject: { code: "tnpsc-religion", name: "Hindu Religion (Executive Officer posts)" },
+    exams: ["tnpsc-group-7", "tnpsc-group-8"],
+    topics: L(["Hindu religion: basic concepts"], ["Saivism and its literature", "Vaishnavism and its literature", "Temples and festivals of Tamil Nadu"],
+      [], ["Hindu religion paper practice"]),
+  },
+  // State PSC civil services: each state sets its own history, geography, economy and language papers on top of the
+  // shared general studies. One subject per state; topic names only, checked against each commission's notification.
+  ...[
+    ["kpsc-kas", "karnataka", "Karnataka", "https://kpsc.kar.nic.in/", "Kannada"],
+    ["kerala-psc-kas", "kerala", "Kerala", "https://www.keralapsc.gov.in/", "Malayalam"],
+    ["appsc-group-1", "andhra-pradesh", "Andhra Pradesh", "https://psc.ap.gov.in/", "Telugu"],
+    ["tgpsc-group-1", "telangana", "Telangana", "https://www.tspsc.gov.in/", "Telugu"],
+    ["mpsc-rajyaseva", "maharashtra", "Maharashtra", "https://mpsc.gov.in/", "Marathi"],
+    ["uppsc-pcs", "uttar-pradesh", "Uttar Pradesh", "https://uppsc.up.nic.in/", "Hindi"],
+    ["bpsc-cce", "bihar", "Bihar", "https://www.bpsc.bih.nic.in/", "Hindi"],
+    ["rpsc-ras", "rajasthan", "Rajasthan", "https://rpsc.rajasthan.gov.in/", "Hindi"],
+    ["wbpsc-wbcs", "west-bengal", "West Bengal", "https://psc.wb.gov.in/", "Bengali"],
+    ["mppsc-sse", "madhya-pradesh", "Madhya Pradesh", "https://mppsc.mp.gov.in/", "Hindi"],
+  ].map(([exam, code, state, source, lang]) => ({
+    file: `full-psc-${code}`, owner: exam, source,
+    subject: { code: `psc-${code}`, name: `${state}: State General Studies` },
+    exams: [exam],
+    topics: L(
+      [`${state} at a glance`],
+      [`History and culture of ${state}`, `Geography of ${state}`, `Economy of ${state}`, `Polity and administration of ${state}`,
+        `Welfare schemes of ${state}`, `${lang} language paper`],
+      [`Current issues in ${state}`],
+      [`${state} state paper practice`],
+    ),
+  })),
+  {
+    // Defence officer exams: CDS, AFCAT and NDA share the officer selection path through the SSB interview.
+    file: "full-defence", owner: "cds", source: "https://upsc.gov.in/",
+    subject: { code: "defence", name: "Defence Awareness and Officer Selection" },
+    exams: DEFENCE,
+    topics: L(["Indian armed forces: structure and ranks"], ["Defence current affairs", "Military aptitude and spatial reasoning"],
+      ["SSB interview: stages and preparation"], ["Defence paper practice"]),
+  },
+  {
+    // TN TRB: PG and BT Assistant exams test the main subject and educational methodology; polytechnic lecturers the
+    // engineering or science subject.
+    file: "full-tn-trb", owner: "tn-trb-pg", source: "https://www.trb.tn.gov.in/",
+    subject: { code: "tn-trb", name: "TN TRB Subject Papers" },
+    exams: TRB,
+    topics: L(["Reading your subject syllabus"], ["Main subject: PG standard", "Main subject: UG standard", "Educational methodology",
+      "Engineering and science subject paper (polytechnic)"], [], ["TRB subject paper practice"]),
+  },
+  {
+    file: "full-net-paper-2", owner: "ugc-net", source: "https://ugcnet.nta.ac.in/",
+    subject: { code: "net-paper-2", name: "UGC NET Subject Paper" },
+    exams: ["ugc-net"],
+    topics: L(["Choosing your NET subject"], ["Subject paper: core units", "Subject paper: electives and recent developments"], [],
+      ["Subject paper practice"]),
+  },
+  {
+    // CSIR NET: Part A general aptitude for all; Parts B and C in one of the five CSIR subjects.
+    file: "full-csir-net", owner: "csir-net", source: "https://csirnet.nta.ac.in/",
+    subject: { code: "csir-net", name: "CSIR NET" },
+    exams: ["csir-net"],
+    topics: L(["Part A: graphical analysis and numerical ability", "Part A: logical reasoning, series and puzzles"],
+      ["Chemical sciences", "Earth, atmospheric, ocean and planetary sciences", "Life sciences", "Mathematical sciences", "Physical sciences"],
+      ["Part C: higher-order problem solving"], ["CSIR NET paper practice"]),
+  },
+  // CMA stage tracks: papers of the ICMAI Syllabus 2022 (Foundation papers 1 to 4, Intermediate 5 to 12, Final 13 to 20).
+  {
+    file: "full-cma-foundation", owner: "cma-foundation", source: "https://icmai.in/",
+    subject: { code: "cma-foundation", name: "CMA Foundation" },
+    exams: ["cma-foundation"],
+    topics: L(
+      ["Paper 1: Introduction to business laws", "Paper 2: Accounting fundamentals", "Paper 3: Arithmetic and ratios", "Paper 4: Basic concepts of economics"],
+      ["Paper 1: The Indian Contract Act, 1872", "Paper 1: The Sale of Goods Act, 1930", "Paper 1: The Negotiable Instruments Act, 1881",
+        "Paper 1: Business communication", "Paper 2: Accounting for special transactions and final accounts", "Paper 2: Fundamentals of cost accounting",
+        "Paper 3: Algebra and calculus basics", "Paper 3: Statistics: central tendency, dispersion and probability",
+        "Paper 4: Demand, supply, production and cost", "Paper 4: Markets and money", "Paper 4: Fundamentals of management"],
+      ["Paper 3: Correlation, regression and index numbers"],
+      ["CMA Foundation practice"],
+    ),
+  },
+  {
+    file: "full-cma-inter", owner: "cma-inter", source: "https://icmai.in/",
+    subject: { code: "cma-inter", name: "CMA Intermediate" },
+    exams: ["cma-inter"],
+    topics: L(
+      ["Paper 5: Business laws and ethics", "Paper 6: Financial accounting", "Paper 7: Direct and indirect taxation", "Paper 8: Cost accounting"],
+      ["Paper 9: Operations management and strategic management", "Paper 10: Corporate accounting and auditing",
+        "Paper 11: Financial management and business data analytics", "Paper 12: Management accounting"],
+      [], ["CMA Intermediate practice"],
+    ),
+  },
+  {
+    file: "full-cma-final", owner: "cma-final", source: "https://icmai.in/",
+    subject: { code: "cma-final", name: "CMA Final" },
+    exams: ["cma-final"],
+    topics: L(
+      [],
+      ["Paper 13: Corporate and economic laws", "Paper 14: Strategic financial management", "Paper 15: Direct tax laws and international taxation",
+        "Paper 16: Strategic cost management", "Paper 17: Cost and management audit", "Paper 18: Corporate financial reporting",
+        "Paper 19: Indirect tax laws and practice"],
+      ["Paper 20: Elective paper"],
+      ["CMA Final practice"],
+    ),
+  },
 ];
 
 /** A stable UUIDv7-shaped id from the topic code (version nibble 7, variant 8). Never changes for a code. */
@@ -683,14 +883,12 @@ function main() {
 
   const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
   const sql = [
-    "-- Full syllabus outlines, basics to exam practice, for every catalogue track (r21 bolt B).",
-    "-- Generated by tools/gen-syllabi-v2.mjs; edit that file, not this one. Run after 09_syllabus_v2.sql and 18_track_tag_fix.sql.",
-    "-- Safe to run again: new rows are inserted, existing topics keep any Desk rename, reorder or retirement; exam tags are",
-    "-- added, never removed. The columns below match the 20261201100000_topic_levels migration.",
+    "-- 016_seed_syllabus: syllabus outlines, basics to exam practice, for every catalogue track (topic names only).",
+    "-- Generated by tools/gen-syllabi-v2.mjs; edit that file, not this one. Run after 015_seed_tracks.sql (topics are tagged",
+    "-- only to exams that exist). Safe to run again: new rows are inserted, existing topics keep any Desk rename, reorder or",
+    "-- retirement; exam tags are added, never removed. Topics stay drafts until the content team checks them.",
     "",
-    `ALTER TABLE "Topic" ADD COLUMN IF NOT EXISTS "level" TEXT NOT NULL DEFAULT 'core';`,
-    `ALTER TABLE "Topic" ADD COLUMN IF NOT EXISTS "retiredAt" TIMESTAMP(3);`,
-    `DO $$ BEGIN ALTER TABLE "Topic" ADD CONSTRAINT "Topic_level_check" CHECK ("level" IN ('basics', 'core', 'advanced', 'practice')); EXCEPTION WHEN duplicate_object THEN NULL; END $$;`,
+    "BEGIN;",
     "",
   ];
   const codes = new Set();
@@ -703,6 +901,7 @@ function main() {
       "exam:",
       `  code: ${a.owner}`,
       `  official_syllabus_url: ${a.source}`,
+      ...(a.retrieved ? [`  source_retrieved_at: ${a.retrieved}`] : []),
       "review_status: draft",
       "",
       "subjects:",
@@ -732,15 +931,13 @@ function main() {
     writeFileSync(new URL(`../content/syllabus/${a.file}.yaml`, import.meta.url), `${lines.join("\n")}\n`);
     sql.push("");
   }
-  // Topics created by 09_syllabus_v2.sql are all at the default 'core': give them their level once. A topic Desk has
-  // already moved to another level is left alone.
-  sql.push("-- One-time level backfill for topics created by 09_syllabus_v2.sql.");
-  for (const a of areas) {
-    for (const t of a.topics) {
-      if (t.level !== "core") sql.push(`UPDATE "Topic" SET "level" = ${q(t.level)}, "order" = ${t.order} WHERE "id" = ${q(t.id)} AND "level" = 'core';`);
-    }
-  }
-  writeFileSync(new URL("../infra/supabase/sql/21_syllabus_full.sql", import.meta.url), `${sql.join("\n")}\n`);
+  sql.push(
+    "COMMIT;",
+    "",
+    `-- Verify: missing must be 0 (${total} topics).`,
+    `SELECT ${total} AS expected, ${total} - count(*) AS missing FROM "Topic" WHERE "code" IN (${[...codes].map(q).join(", ")});`,
+  );
+  writeFileSync(new URL("../infra/supabase/sql/016_seed_syllabus.sql", import.meta.url), `${sql.join("\n")}\n`);
   console.log(`${areas.length} subject areas, ${total} topics`);
 }
 

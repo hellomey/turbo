@@ -511,7 +511,7 @@ class _SparksConfirm extends StatelessWidget {
   final int balance;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: Text('Buy ${item.name}?'),
     content: Text(
       'This uses ${item.priceSparks} of your $balance Sparks. Sparks cannot be '

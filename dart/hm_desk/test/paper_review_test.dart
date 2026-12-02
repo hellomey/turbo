@@ -19,6 +19,7 @@ class _Api implements HmApi {
     double? maxConfidence,
     bool duplicatesOnly = false,
     String? cursor,
+    String? reviewState,
   }) async {
     queries.add('$sort|$maxConfidence|$duplicatesOnly|$cursor');
     return {

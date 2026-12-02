@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **items** | [**List<Product>**](Product.md) |  | [default to const []]
 **currency** | **String** |  | 
-**gstNote** | **String** |  | 
+**priceNote** | **String** |  | 
 **proFeatures** | **List<String>** |  | [default to const []]
 **live** | **bool** |  | 
 

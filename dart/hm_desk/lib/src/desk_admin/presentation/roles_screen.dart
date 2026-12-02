@@ -40,7 +40,7 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
   bool _busy = false;
 
   Future<void> _save(Set<String> perms) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     setState(() => _busy = true);
     try {
       await ref
@@ -48,11 +48,9 @@ class _RolesScreenState extends ConsumerState<RolesScreen> {
           .setRolePermissions(_role, perms.toList()..sort());
       ref.invalidate(roleMatrixProvider);
       if (mounted) setState(() => _draft = null);
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Saved. The change is in the audit log.')),
-      );
+      messenger.success('Saved. The change is in the audit log.');
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

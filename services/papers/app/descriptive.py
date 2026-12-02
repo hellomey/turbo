@@ -60,7 +60,7 @@ def _fmt(m: float | None) -> str:
 
 
 def is_descriptive(exam_code: str, title: str = "") -> bool:
-    return exam_code.startswith(DESCRIPTIVE_PREFIXES) and not OBJECTIVE_HINT.search(title) and exam_code != "cs-cseet"
+    return exam_code.startswith(DESCRIPTIVE_PREFIXES) and not OBJECTIVE_HINT.search(title) and exam_code != "cs-foundation"
 
 
 def _take_marks(text: str) -> tuple[str, float | None]:

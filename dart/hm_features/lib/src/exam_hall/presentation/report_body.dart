@@ -33,7 +33,7 @@ class ReportBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(HmSpace.lg),
       children: [
         Semantics(
           header: true,

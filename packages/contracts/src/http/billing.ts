@@ -5,7 +5,8 @@ extendZodWithOpenApi(z);
 
 /**
  * Payments with Razorpay (plan v2 Phase 1). Prepaid Pro (no auto-renew), Exam Pass and Sparks packs.
- * Prices are integer paise with 18% GST included. Sparks buy cosmetics only (money/game firewall).
+ * Prices are integer paise and final: nothing is added at checkout (HeyMey has no GSTIN). Sparks buy cosmetics only
+ * (money/game firewall).
  */
 export const RAZORPAY_SIGNATURE_HEADER = "x-razorpay-signature";
 
@@ -34,7 +35,8 @@ export const ProductList = z
   .object({
     items: z.array(Product),
     currency: z.literal("INR"),
-    gstNote: z.string(),
+    /** The line shown under prices, from the `billing.price_note` setting. */
+    priceNote: z.string(),
     /** What Pro gives, one short line each (setting `billing.pro_features`). */
     proFeatures: z.array(z.string()),
     /** False until the founder turns on live payments (`billing.live`); test payments still work in test mode. */
@@ -77,6 +79,11 @@ export const PurchaseView = z
     paidAt: z.iso.datetime().nullable(),
     /** Razorpay payment id, shown on the receipt for support. */
     paymentRef: z.string().nullable(),
+    /**
+     * Self-serve refund (7-day rule). Null when it does not apply (older than the window, already refunded, not a kind the
+     * learner can refund, or refunds are not set up). `eligible: false` carries the plain-words reason to show.
+     */
+    refund: z.object({ eligible: z.boolean(), until: z.iso.datetime().nullable(), reason: z.string().nullable() }).nullable().optional(),
   })
   .openapi("PurchaseView");
 
@@ -87,7 +94,7 @@ export const AutopayView = z
     productId: z.string(),
     title: z.string(),
     status: z.enum(["created", "authenticated", "active", "pending", "halted", "cancelled", "completed", "expired", "paused"]),
-    /** Per charge, GST included. */
+    /** Per charge. */
     amountPaise: z.int(),
     currentPeriodEnd: z.iso.datetime().nullable(),
     /** Null once auto-renew is stopped or the mandate ended. */
@@ -141,6 +148,10 @@ export const SubscriptionVerifyResult = z
   })
   .openapi("SubscriptionVerifyResult");
 
+export const SelfRefundResult = z
+  .object({ status: z.literal("refunded"), amountPaise: z.int(), subscription: MySubscription })
+  .openapi("SelfRefundResult");
+
 export const VerifyResult = z
   .object({ status: z.enum(["paid", "already_paid"]), subscription: MySubscription })
   .openapi("VerifyResult");
@@ -162,7 +173,7 @@ export const DeskPaymentList = z
   })
   .openapi("DeskPaymentList");
 
-/** Desk Finance "Plans and prices" (ADMIN). Prices are integer paise with 18% GST included. */
+/** Desk Finance "Plans and prices" (ADMIN). Prices are integer paise and final. */
 export const DeskProduct = Product.extend({
   active: z.boolean(),
   sortOrder: z.int(),
@@ -172,7 +183,7 @@ export const DeskProduct = Product.extend({
   razorpayPlanId: z.string().nullable(),
 }).openapi("DeskProduct");
 
-export const DeskProductList = z.object({ items: z.array(DeskProduct), gstNote: z.string() }).openapi("DeskProductList");
+export const DeskProductList = z.object({ items: z.array(DeskProduct), priceNote: z.string() }).openapi("DeskProductList");
 
 export const UpdateProductBody = z
   .object({
@@ -188,28 +199,31 @@ export const UpdateProductBody = z
   .strict()
   .openapi("UpdateProductBody");
 
-/** GST invoices. Amounts are integer paise. Seller fields are null until the founder fills the billing.seller_* settings. */
+/** Payment receipts (no GST: HeyMey has no GSTIN). Amounts are integer paise. */
 export const InvoiceView = z
   .object({
     id: z.uuid(),
     purchaseId: z.uuid(),
+    /** Receipt number, HM/2026-27/000001. */
     number: z.string(),
     issuedAt: z.iso.datetime(),
     title: z.string(),
-    sac: z.string(),
-    gstRatePct: z.int(),
     totalPaise: z.int(),
-    taxablePaise: z.int(),
-    cgstPaise: z.int(),
-    sgstPaise: z.int(),
-    igstPaise: z.int(),
     sellerName: z.string(),
-    sellerGstin: z.string().nullable(),
-    sellerAddress: z.string().nullable(),
-    buyerState: z.string().nullable(),
+    /** "MSME (Udyam) registration: ..." */
+    sellerRegistration: z.string(),
+    supportEmail: z.string(),
+    buyerName: z.string().nullable(),
+    buyerEmail: z.string().nullable(),
+    /** Razorpay payment id. */
     paymentRef: z.string().nullable(),
-    /** Set when the payment was refunded. */
-    creditNote: z.object({ number: z.string(), issuedAt: z.iso.datetime() }).nullable(),
+    /** upi | card | netbanking | wallet ...; null when unknown. */
+    paymentMethod: z.string().nullable(),
+    /** The paid time a Pro purchase covers; null for Sparks. */
+    periodStart: z.iso.datetime().nullable(),
+    periodEnd: z.iso.datetime().nullable(),
+    /** Set when the payment was refunded in full. */
+    refundReceipt: z.object({ number: z.string(), issuedAt: z.iso.datetime(), totalPaise: z.int() }).nullable(),
   })
   .openapi("InvoiceView");
 

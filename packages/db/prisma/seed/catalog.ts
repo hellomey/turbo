@@ -5,7 +5,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { parse } from "yaml";
 import type { PrismaClient } from "@heymey/db";
-import { TRACKS } from "./tracks.js";
+import { RETIRED, TRACKS } from "./tracks.js";
 
 const SEED_MARK = "SEED DATA - verify against the official notification.";
 const TNPSC_URL = "https://www.tnpsc.gov.in/";
@@ -375,7 +375,8 @@ async function seedSyllabus(prisma: PrismaClient, syllabi: YamlSyllabus[], examC
       if (!subjects.has(subj.code)) subjects.set(subj.code, { name: subj.name, order: si + 1 });
       subj.topics.forEach((t, ti) => {
         if (!UUID.test(t.id)) throw new Error(`syllabus: topic ${t.code} has a bad id ${t.id}`);
-        const tags = new Set([s.exam.code, ...(t.shared_with ?? [])]);
+        // Tags to retired tracks are skipped: those exams may not exist in a fresh database (founder catalogue 2026-12-02).
+        const tags = new Set([s.exam.code, ...(t.shared_with ?? [])].filter((c) => examCodes.has(c) || !RETIRED.includes(c)));
         for (const c of tags) if (!examCodes.has(c)) throw new Error(`syllabus: topic ${t.code} tags unknown exam ${c}`);
         const existing = topics.get(t.id);
         if (existing && existing.t.code !== t.code) throw new Error(`syllabus: id ${t.id} used by ${existing.t.code} and ${t.code}`);

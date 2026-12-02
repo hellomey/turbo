@@ -198,7 +198,7 @@ class _CoverageCardState extends ConsumerState<CoverageCard> {
                   const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: HmSpinner(size: 20),
                   ),
               ],
             ),
@@ -237,7 +237,7 @@ class _StageBar extends StatelessWidget {
               child: share == null
                   ? const SizedBox.shrink()
                   : ClipRRect(
-                      borderRadius: BorderRadius.circular(99),
+                      borderRadius: BorderRadius.circular(HmRadius.pill),
                       child: LinearProgressIndicator(
                         value: share,
                         minHeight: 8,

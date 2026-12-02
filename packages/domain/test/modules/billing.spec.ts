@@ -71,7 +71,7 @@ function setup(proFeatures?: string) {
     audit: { record: async (e) => void audit.push(e) },
     clock,
     live: false,
-    settings: { int: async (_k, f) => f, text: async (k, f) => (k === "billing.gst_note" ? "GST from settings" : k === "billing.pro_features" && proFeatures !== undefined ? proFeatures : f) },
+    settings: { int: async (_k, f) => f, text: async (k, f) => (k === "billing.price_note" ? "Price note from settings" : k === "billing.pro_features" && proFeatures !== undefined ? proFeatures : f) },
   });
   return { billing, store, clock, audit };
 }
@@ -79,12 +79,12 @@ function setup(proFeatures?: string) {
 const buyer = { userId: U, email: "a@example.com", isGuest: false };
 
 describe("product catalogue from the database", () => {
-  it("lists active products in sort order, with the GST note from settings", async () => {
+  it("lists active products in sort order, with the price note from settings", async () => {
     const { billing, store } = setup();
     store.catalogue.find((p) => p.id === "pro_3m")!.active = false;
     const list = await billing.products();
     expect(list.items.map((p) => p.id)).toEqual(["pro_1m", "pro_12m", "exam_pass", "sparks_100", "sparks_300", "sparks_800"]);
-    expect(list.gstNote).toBe("GST from settings");
+    expect(list.priceNote).toBe("Price note from settings");
   });
 
   it("lists what Pro gives from the pro_features setting, one per line, and falls back to the code default", async () => {
@@ -151,9 +151,9 @@ describe("Desk: plans and prices", () => {
 });
 
 describe("seed SQL", () => {
-  it("infra/supabase/sql/10_dynamic_config.sql seeds exactly the catalogue in code", async () => {
+  it("infra/supabase/sql/014_seed_settings.sql seeds exactly the catalogue in code", async () => {
     const { readFileSync } = await import("node:fs");
-    const sql = readFileSync(new URL("../../../../infra/supabase/sql/10_dynamic_config.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../../../infra/supabase/sql/014_seed_settings.sql", import.meta.url), "utf8");
     const rows = [...sql.matchAll(/^\s*\('([a-z0-9_]+)',\s*'(\w+)',\s*'([^']*)',\s*'([^']*)',\s*(\d+),\s*(\w+),\s*(\w+),\s*(NULL|'[^']*'),\s*(\d+)\)/gm)];
     const seeded = rows.map((m) => ({
       id: m[1], kind: m[2], title: m[3], description: m[4], pricePaise: Number(m[5]),

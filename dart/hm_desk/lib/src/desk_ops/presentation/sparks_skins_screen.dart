@@ -200,13 +200,13 @@ class _CatalogueTabState extends ConsumerState<_CatalogueTab> {
       ref.read(_queryProvider.notifier).set(f(ref.read(_queryProvider)));
 
   Future<void> _run(Future<void> Function() call, String done) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await call();
       ref.invalidate(_catalogueProvider);
-      messenger.showSnackBar(SnackBar(content: Text(done)));
+      messenger.success(done);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
@@ -513,7 +513,7 @@ class _Swatch extends StatelessWidget {
       );
     } else if (art != null) {
       child = ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(HmRadius.sm),
         child: Image.network(
           art,
           width: 44,
@@ -527,7 +527,7 @@ class _Swatch extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(HmRadius.sm),
           gradient: LinearGradient(
             colors: cols.length >= 2
                 ? cols
@@ -802,7 +802,9 @@ class _ItemDialogState extends ConsumerState<_ItemDialog> {
           : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       shape: narrow
           ? const RoundedRectangleBorder()
-          : RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          : RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(HmRadius.lg),
+            ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: 640,
@@ -822,7 +824,7 @@ class _ItemDialogState extends ConsumerState<_ItemDialog> {
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(HmSpace.xl),
             children: [
               Row(
                 children: [
@@ -1025,7 +1027,7 @@ class _ItemDialogState extends ConsumerState<_ItemDialog> {
             ],
           ),
           bottomNavigationBar: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(HmSpace.lg),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -1261,8 +1263,7 @@ class _SparksTabState extends ConsumerState<_SparksTab> {
       final packs = ref.watch(_packsProvider);
       return DeskCard(
         title: 'Sparks packs',
-        subtitle:
-            'Prices and switches are edited in Finance. Prices include 18% GST.',
+        subtitle: 'Prices and switches are edited in Finance.',
         child: packs.when(
           loading: () => const DeskLoading(),
           error: (e, _) => DeskState.error(

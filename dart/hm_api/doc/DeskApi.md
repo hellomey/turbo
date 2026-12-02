@@ -13,12 +13,15 @@ Method | HTTP request | Description
 [**addDeskPaper**](DeskApi.md#adddeskpaper) | **POST** /v1/desk/papers/add | Add one official paper by its address, or upload the PDF when the site refuses automated downloads. The download is queued; the papers service fetches it with a browser agent only because a person asked. Role OPS or ADMIN. Audited.
 [**alertDrafts**](DeskApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
 [**approveAlertDraft**](DeskApi.md#approvealertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/approve | Publish a draft to everyone following the exam. The author cannot approve. Role OPS or ADMIN. Audited.
+[**approveAutoCheckedPaperQuestions**](DeskApi.md#approveautocheckedpaperquestions) | **POST** /v1/desk/paper-questions/approve-auto-checked | Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.
 [**approveExamChange**](DeskApi.md#approveexamchange) | **POST** /v1/desk/exam-changes/{changeId}/approve | Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
 [**archiveSeasonChallenge**](DeskApi.md#archiveseasonchallenge) | **POST** /v1/desk/challenges/{challengeId}/archive | Archive a challenge: learners can no longer start it. Role OPS or ADMIN. Audited.
 [**assignDeskPapers**](DeskApi.md#assigndeskpapers) | **POST** /v1/desk/papers/assign | Put papers on an exam (or accept each suggestion) and queue their download. Role OPS or ADMIN. Audited.
 [**bulkDeskFeed**](DeskApi.md#bulkdeskfeed) | **POST** /v1/desk/feed/bulk | Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
 [**bulkDeskPapers**](DeskApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
 [**bulkDeskQuestions**](DeskApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
+[**bulkUnpublishPaperQuestions**](DeskApi.md#bulkunpublishpaperquestions) | **POST** /v1/desk/paper-questions/bulk-unpublish | Take auto-published questions off learners and back to the review queue. Role REVIEWER, OPS or ADMIN. Audited.
+[**bulkVerifyPaperQuestions**](DeskApi.md#bulkverifypaperquestions) | **POST** /v1/desk/paper-questions/bulk-verify | Mark auto-published questions as checked by staff (removes the learner label). Role REVIEWER, OPS or ADMIN. Audited.
 [**cancelDeskSeatPlan**](DeskApi.md#canceldeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel | Role ADMIN. Cancel a seat plan: its seats are removed and their Pro from the seat is revoked. Audited.
 [**confirmDeskPaperQuestionTopic**](DeskApi.md#confirmdeskpaperquestiontopic) | **POST** /v1/desk/paper-questions/{id}/topic | Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.
 [**cosmeticArtworkTicket**](DeskApi.md#cosmeticartworkticket) | **POST** /v1/desk/cosmetics/artwork-ticket | A short-lived signed upload for one artwork image on Cloudinary. 503 ARTWORK_UPLOADS_DISABLED when uploads are not set up. Role OPS or ADMIN.
@@ -44,7 +47,7 @@ Method | HTTP request | Description
 [**enrollDeskTotp**](DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
 [**exportAudit**](DeskApi.md#exportaudit) | **GET** /v1/desk/admin/audit/export | CSV of audit entries matching the filters (up to 5,000, newest first). Role ADMIN. The export itself is audited.
 [**exportDeskBatchProgress**](DeskApi.md#exportdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/export | The same progress as plain-text CSV: consenting learners only, display names only. Audited.
-[**exportFinancePayments**](DeskApi.md#exportfinancepayments) | **GET** /v1/desk/finance/export | CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+[**exportFinancePayments**](DeskApi.md#exportfinancepayments) | **GET** /v1/desk/finance/export | CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
 [**getDeskBatchProgress**](DeskApi.md#getdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/progress | This week's batch totals and one row per learner who agreed to share. Display names only. Audited.
 [**getDeskGrowth**](DeskApi.md#getdeskgrowth) | **GET** /v1/desk/growth | Desk Growth (plan v2 Phase 4): per-day aggregates for the last 30 IST days. Counts only, no person is named. Role OPS or ADMIN.
 [**getDeskGrowthEngagement**](DeskApi.md#getdeskgrowthengagement) | **GET** /v1/desk/growth/engagement | Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.
@@ -57,13 +60,14 @@ Method | HTTP request | Description
 [**getFinanceAttention**](DeskApi.md#getfinanceattention) | **GET** /v1/desk/finance/attention | Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
 [**getFinancePayment**](DeskApi.md#getfinancepayment) | **GET** /v1/desk/finance/payments/{purchaseId} | One payment with its invoice, access, subscription and refunds. Role FINANCE or ADMIN.
 [**getFinanceReconciliation**](DeskApi.md#getfinancereconciliation) | **GET** /v1/desk/finance/reconciliation | Compares recorded Razorpay payments with the access learners hold: paid without access, refunded still active, stuck. Role FINANCE or ADMIN.
-[**getFinanceSummary**](DeskApi.md#getfinancesummary) | **GET** /v1/desk/finance/summary | Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+[**getFinanceSummary**](DeskApi.md#getfinancesummary) | **GET** /v1/desk/finance/summary | Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
 [**getRoleMatrix**](DeskApi.md#getrolematrix) | **GET** /v1/desk/admin/role-permissions | Role definitions: the catalogue of permissions and what each role holds. Role ADMIN.
 [**getStallStats**](DeskApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
 [**grantStaffRole**](DeskApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
 [**hideDeskFeedItem**](DeskApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 [**inviteDeskInstitutionPerson**](DeskApi.md#invitedeskinstitutionperson) | **POST** /v1/desk/institutions/{institutionId}/invites | Invite an administrator (ADMIN only) or a mentor by email. Audited.
 [**lessonForReview**](DeskApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
+[**listAutomationLog**](DeskApi.md#listautomationlog) | **GET** /v1/desk/automation-log | Everything the automation did (questions and alerts published, take-downs, topic tags), newest first. Role OPS or ADMIN.
 [**listDeskChanges**](DeskApi.md#listdeskchanges) | **GET** /v1/desk/ops/changes | Who changed a flag, switch or setting, when, and from what to what (from the audit log). Role OPS or ADMIN.
 [**listDeskFeed**](DeskApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
 [**listDeskInstitutions**](DeskApi.md#listdeskinstitutions) | **GET** /v1/desk/institutions | ADMIN: every institution. INSTITUTION_ADMIN: only the institutions they administer.
@@ -71,7 +75,7 @@ Method | HTTP request | Description
 [**listDeskPaperQuestions**](DeskApi.md#listdeskpaperquestions) | **GET** /v1/desk/paper-questions | Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
 [**listDeskPaperSources**](DeskApi.md#listdeskpapersources) | **GET** /v1/desk/paper-sources | Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.
 [**listDeskPayments**](DeskApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
-[**listDeskProducts**](DeskApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+[**listDeskProducts**](DeskApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
 [**listDeskQuestions**](DeskApi.md#listdeskquestions) | **GET** /v1/desk/questions | Every question in the bank with filters (track, subject, topic, status, difficulty, language, source, year, picture, text) and paging. Content editors see their own. Roles CREATOR, REVIEWER, OPS, ADMIN.
 [**listDeskToursSeen**](DeskApi.md#listdesktoursseen) | **GET** /v1/desk/tours | Guided tours this staff member has already seen.
 [**listDeskTracks**](DeskApi.md#listdesktracks) | **GET** /v1/desk/tracks | Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
@@ -81,7 +85,7 @@ Method | HTTP request | Description
 [**listFinancePayments**](DeskApi.md#listfinancepayments) | **GET** /v1/desk/finance/payments | Razorpay payments, newest first, filtered by status, plan and date, paged by cursor. Role FINANCE or ADMIN.
 [**listFlags**](DeskApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
 [**listSeasonChallenges**](DeskApi.md#listseasonchallenges) | **GET** /v1/desk/challenges | Seasonal challenges with live attempt, pass and code counts. Role OPS, PUBLISHER or ADMIN.
-[**listSettings**](DeskApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
+[**listSettings**](DeskApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.
 [**listStaff**](DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
 [**lookupStickerCode**](DeskApi.md#lookupstickercode) | **GET** /v1/desk/sticker-codes/{code} | Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
 [**markDeskNotificationsRead**](DeskApi.md#markdesknotificationsread) | **POST** /v1/desk/notifications/read | Mark chosen notices, or all of them, as read.
@@ -148,6 +152,7 @@ Method | HTTP request | Description
 [**supportSummary**](DeskApi.md#supportsummary) | **GET** /v1/desk/support/summary | Support counts and median first reply this week. Role SUPPORT_AGENT or ADMIN.
 [**supportTicket**](DeskApi.md#supportticket) | **GET** /v1/desk/support/tickets/{ticketId} | One ticket with internal notes; the user's email is masked. Role SUPPORT_AGENT or ADMIN.
 [**supportUpdate**](DeskApi.md#supportupdate) | **POST** /v1/desk/support/tickets/update | Assign, unassign, set status or priority on one or more tickets. Audited. Role SUPPORT_AGENT or ADMIN.
+[**undoAutomation**](DeskApi.md#undoautomation) | **POST** /v1/desk/automation-log/undo | Undo listed automatic actions (each at most once). Role OPS or ADMIN. Audited.
 [**updateDeskBatch**](DeskApi.md#updatedeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId} | Rename, change the exam date, or archive a batch. Archiving revokes its invite code. Audited.
 [**updateDeskInstitution**](DeskApi.md#updatedeskinstitution) | **POST** /v1/desk/institutions/{institutionId} | Role ADMIN. Edit contact details or suspend or reactivate. Suspending ends no seat; it stops new joins. Audited.
 [**updateDeskPaperQuestion**](DeskApi.md#updatedeskpaperquestion) | **PATCH** /v1/desk/paper-questions/{id} | Fix the text, options, answer or pictures of a pending question. Audited.
@@ -351,6 +356,55 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **approveAutoCheckedPaperQuestions**
+> DeskPaperAutoApproveResult approveAutoCheckedPaperQuestions(idempotencyKey, deskPaperAutoApproveBody)
+
+Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskPaperAutoApproveBody = DeskPaperAutoApproveBody(); // DeskPaperAutoApproveBody | 
+
+try {
+    final result = api_instance.approveAutoCheckedPaperQuestions(idempotencyKey, deskPaperAutoApproveBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->approveAutoCheckedPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskPaperAutoApproveBody** | [**DeskPaperAutoApproveBody**](DeskPaperAutoApproveBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskPaperAutoApproveResult**](DeskPaperAutoApproveResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -639,6 +693,104 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**BulkResult**](BulkResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkUnpublishPaperQuestions**
+> DeskPaperBulkResult bulkUnpublishPaperQuestions(idempotencyKey, deskPaperBulkFilter)
+
+Take auto-published questions off learners and back to the review queue. Role REVIEWER, OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskPaperBulkFilter = DeskPaperBulkFilter(); // DeskPaperBulkFilter | 
+
+try {
+    final result = api_instance.bulkUnpublishPaperQuestions(idempotencyKey, deskPaperBulkFilter);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->bulkUnpublishPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskPaperBulkFilter** | [**DeskPaperBulkFilter**](DeskPaperBulkFilter.md)|  | [optional] 
+
+### Return type
+
+[**DeskPaperBulkResult**](DeskPaperBulkResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkVerifyPaperQuestions**
+> DeskPaperBulkResult bulkVerifyPaperQuestions(idempotencyKey, deskPaperBulkFilter)
+
+Mark auto-published questions as checked by staff (removes the learner label). Role REVIEWER, OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskPaperBulkFilter = DeskPaperBulkFilter(); // DeskPaperBulkFilter | 
+
+try {
+    final result = api_instance.bulkVerifyPaperQuestions(idempotencyKey, deskPaperBulkFilter);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->bulkVerifyPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskPaperBulkFilter** | [**DeskPaperBulkFilter**](DeskPaperBulkFilter.md)|  | [optional] 
+
+### Return type
+
+[**DeskPaperBulkResult**](DeskPaperBulkResult.md)
 
 ### Authorization
 
@@ -1901,7 +2053,7 @@ Name | Type | Description  | Notes
 # **exportFinancePayments**
 > FinanceExport exportFinancePayments(from, to)
 
-CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
 
 ### Example
 ```dart
@@ -2502,7 +2654,7 @@ Name | Type | Description  | Notes
 # **getFinanceSummary**
 > FinanceSummary getFinanceSummary(from, to)
 
-Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
 
 ### Example
 ```dart
@@ -2830,6 +2982,59 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **listAutomationLog**
+> DeskAutomationList listAutomationLog(kind, undone, limit, offset)
+
+Everything the automation did (questions and alerts published, take-downs, topic tags), newest first. Role OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final kind = ; // AutomationKind | 
+final undone = undone_example; // String | 
+final limit = 56; // int | 
+final offset = 56; // int | 
+
+try {
+    final result = api_instance.listAutomationLog(kind, undone, limit, offset);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->listAutomationLog: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **kind** | [**AutomationKind**](.md)|  | [optional] 
+ **undone** | **String**|  | [optional] 
+ **limit** | **int**|  | [optional] [default to 50]
+ **offset** | **int**|  | [optional] [default to 0]
+
+### Return type
+
+[**DeskAutomationList**](DeskAutomationList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **listDeskChanges**
 > DeskChanges listDeskChanges(kind, key, limit)
 
@@ -3047,7 +3252,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listDeskPaperQuestions**
-> DeskPaperQuestionList listDeskPaperQuestions(status, examCode, limit, cursor, sort, maxConfidence, duplicatesOnly)
+> DeskPaperQuestionList listDeskPaperQuestions(status, examCode, limit, cursor, sort, maxConfidence, duplicatesOnly, reviewState)
 
 Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
 
@@ -3069,9 +3274,10 @@ final cursor = cursor_example; // String |
 final sort = sort_example; // String | 
 final maxConfidence = 8.14; // num | 
 final duplicatesOnly = duplicatesOnly_example; // String | 
+final reviewState = ; // PaperReviewState | 
 
 try {
-    final result = api_instance.listDeskPaperQuestions(status, examCode, limit, cursor, sort, maxConfidence, duplicatesOnly);
+    final result = api_instance.listDeskPaperQuestions(status, examCode, limit, cursor, sort, maxConfidence, duplicatesOnly, reviewState);
     print(result);
 } catch (e) {
     print('Exception when calling DeskApi->listDeskPaperQuestions: $e\n');
@@ -3089,6 +3295,7 @@ Name | Type | Description  | Notes
  **sort** | **String**|  | [optional] [default to 'default']
  **maxConfidence** | **num**|  | [optional] 
  **duplicatesOnly** | **String**|  | [optional] 
+ **reviewState** | [**PaperReviewState**](.md)|  | [optional] 
 
 ### Return type
 
@@ -3194,7 +3401,7 @@ This endpoint does not need any parameter.
 # **listDeskProducts**
 > DeskProductList listDeskProducts()
 
-Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
 
 ### Example
 ```dart
@@ -3684,7 +3891,7 @@ This endpoint does not need any parameter.
 # **listSettings**
 > SettingsList listSettings()
 
-Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
+Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.
 
 ### Example
 ```dart
@@ -6944,6 +7151,55 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**TicketUpdated**](TicketUpdated.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **undoAutomation**
+> DeskAutomationUndoResult undoAutomation(idempotencyKey, deskAutomationUndoBody)
+
+Undo listed automatic actions (each at most once). Role OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskAutomationUndoBody = DeskAutomationUndoBody(); // DeskAutomationUndoBody | 
+
+try {
+    final result = api_instance.undoAutomation(idempotencyKey, deskAutomationUndoBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->undoAutomation: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskAutomationUndoBody** | [**DeskAutomationUndoBody**](DeskAutomationUndoBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskAutomationUndoResult**](DeskAutomationUndoResult.md)
 
 ### Authorization
 

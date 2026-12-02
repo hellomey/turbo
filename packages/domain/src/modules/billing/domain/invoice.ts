@@ -1,9 +1,16 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-/** GST on digital education services is 18%, and every HeyMey price already includes it. */
-export const GST_RATE_PCT = 18;
-export const DEFAULT_SAC = "999293";
+/**
+ * Payment receipts (founder decision 2026-12-02). HeyMey Technologies is below the GST registration threshold and has no
+ * GSTIN, so a receipt is a plain record of payment: no tax lines, no SAC, no GST split. A refund gets a refund receipt.
+ * The database table is still called Invoice; its old tax columns are written as zero and never shown.
+ */
 const IST_MS = 5.5 * 60 * 60 * 1000;
+
+/** Printed on every receipt. Settings `billing.seller_registration` and `billing.support_email` override the last two. */
+export const SELLER_NAME = "HeyMey Technologies";
+export const SELLER_REGISTRATION = "MSME (Udyam) registration: UDYAM-TN-03-0218546";
+export const SUPPORT_EMAIL = "support@heymey.app";
 
 /** Financial year label for a moment in time. India's year starts on 1 April (IST). "2026-27" for 30 Nov 2026. */
 export function financialYear(at: Date): string {
@@ -16,29 +23,8 @@ export function financialYear(at: Date): string {
 export const invoiceNumber = (fy: string, seq: number) => `HM/${fy}/${String(seq).padStart(6, "0")}`;
 export const creditNoteNumber = (fy: string, seq: number) => `HM/CN/${fy}/${String(seq).padStart(6, "0")}`;
 
-export interface GstSplit {
-  taxablePaise: number;
-  cgstPaise: number;
-  sgstPaise: number;
-  igstPaise: number;
-}
-
-const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
-
-/**
- * Splits a GST-inclusive total (integer paise). Taxable = total / 1.18 rounded to the paisa; tax is the rest, so the parts
- * always add up to the total. Same state as the seller: half CGST, half SGST. Any other case (or an unknown state): IGST.
- */
-export function splitGst(totalPaise: number, sellerState: string, buyerState: string | null): GstSplit {
-  const taxablePaise = Math.round((totalPaise * 100) / (100 + GST_RATE_PCT));
-  const tax = totalPaise - taxablePaise;
-  const intra = norm(sellerState) !== "" && norm(sellerState) === norm(buyerState);
-  if (!intra) return { taxablePaise, cgstPaise: 0, sgstPaise: 0, igstPaise: tax };
-  const cgstPaise = Math.floor(tax / 2);
-  return { taxablePaise, cgstPaise, sgstPaise: tax - cgstPaise, igstPaise: 0 };
-}
-
-export interface InvoiceRecord extends GstSplit {
+/** A receipt for one paid purchase. */
+export interface InvoiceRecord {
   id: string;
   purchaseId: string;
   userId: string;
@@ -47,20 +33,21 @@ export interface InvoiceRecord extends GstSplit {
   number: string;
   issuedAt: Date;
   sellerName: string;
-  sellerGstin: string;
-  sellerAddress: string;
-  sellerState: string;
   buyerName: string | null;
   buyerEmail: string | null;
-  buyerState: string | null;
   title: string;
-  sac: string;
-  gstRatePct: number;
   totalPaise: number;
+  /** Razorpay payment id. */
   paymentRef: string | null;
+  /** upi | card | netbanking | wallet | emi ... as Razorpay reports it; null when unknown. */
+  paymentMethod: string | null;
+  /** The paid time a Pro purchase covers; null for Sparks. */
+  periodStart: Date | null;
+  periodEnd: Date | null;
 }
 
-export interface CreditNoteRecord extends GstSplit {
+/** A refund receipt: the full amount of the receipt it reverses. One per receipt. */
+export interface CreditNoteRecord {
   id: string;
   invoiceId: string;
   fy: string;
@@ -70,35 +57,79 @@ export interface CreditNoteRecord extends GstSplit {
   totalPaise: number;
 }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-const rupees = (paise: number) => `Rs ${(paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const date = (d: Date) => new Date(d.getTime() + IST_MS).toISOString().slice(0, 10);
+export interface SellerFacts {
+  registration: string;
+  supportEmail: string;
+}
 
-/** A plain, printable page. Every dynamic value is escaped; there is no script and no outside resource. */
-export function renderInvoiceHtml(inv: InvoiceRecord, cn: CreditNoteRecord | null): string {
-  const row = (label: string, paise: number, show = true) => (show ? `<tr><td>${label}</td><td class="r">${rupees(paise)}</td></tr>` : "");
-  const half = inv.gstRatePct / 2;
+const METHOD: Record<string, string> = { upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet", emi: "EMI", paylater: "Pay later" };
+export const methodLabel = (m: string | null) => (m ? (METHOD[m] ?? m.charAt(0).toUpperCase() + m.slice(1)) : "Razorpay");
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+export const rupeesText = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "30 Nov 2026", in IST. */
+export const dateText = (d: Date) => {
+  const ist = new Date(d.getTime() + IST_MS);
+  return `${ist.getUTCDate()} ${MONTHS[ist.getUTCMonth()]} ${ist.getUTCFullYear()}`;
+};
+
+const SANS = "'Nunito','Segoe UI',Helvetica,Arial,sans-serif";
+
+/** Label and value rows on the receipt, in order. Shared by the page, the email text and the tests. */
+export function receiptLines(inv: InvoiceRecord): [string, string][] {
+  const rows: [string, string][] = [
+    ["Receipt number", inv.number],
+    ["Date", dateText(inv.issuedAt)],
+    ["Billed to", [inv.buyerName, inv.buyerEmail].filter(Boolean).join(", ") || "HeyMey learner"],
+    ["Item", inv.title],
+  ];
+  if (inv.periodStart && inv.periodEnd) rows.push(["Period", `${dateText(inv.periodStart)} to ${dateText(inv.periodEnd)}`]);
+  rows.push(["Paid by", methodLabel(inv.paymentMethod)]);
+  if (inv.paymentRef) rows.push(["Razorpay payment ID", inv.paymentRef]);
+  return rows;
+}
+
+/**
+ * One receipt page, used as the printable page behind a link and as the email body. Table layout with inline styles so
+ * mail clients render it, plus a dark-mode block where the client honours it. Every dynamic value is escaped; there is
+ * no script and no outside resource. Colours are the HeyMey tokens in dart/hm_design (ivory, night indigo, temple gold).
+ */
+export function renderInvoiceHtml(inv: InvoiceRecord, cn: CreditNoteRecord | null, seller: SellerFacts): string {
+  const cell = `font-family:${SANS};font-size:14px;line-height:20px;padding:8px 0;vertical-align:top;`;
+  const row = ([k, v]: [string, string]) =>
+    `<tr><td class="hm-muted" style="${cell}color:#5f5b55;width:42%;">${esc(k)}</td><td class="hm-ink" style="${cell}color:#1c1c1e;font-weight:700;text-align:right;word-break:break-word;">${esc(v)}</td></tr>`;
+  const refund = cn
+    ? `<tr><td colspan="2" style="padding:16px 0 0 0;"><div class="hm-code" style="background-color:#fff8ec;border:1px solid #f2b33d;border-radius:12px;padding:12px 14px;font-family:${SANS};font-size:14px;line-height:20px;color:#1c1c1e;"><b>Refunded in full.</b> Refund receipt ${esc(cn.number)}, ${esc(dateText(cn.issuedAt))}: ${esc(rupeesText(cn.totalPaise))} back to the way you paid.</div></td></tr>`
+    : "";
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Invoice ${esc(inv.number)}</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#111}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid #111;padding:6px 8px;text-align:left}.r{text-align:right}h1{font-size:22px;margin:0}@media print{body{margin:0}}</style></head>
-<body>
-<h1>Tax invoice</h1>
-<p>Invoice no: <b>${esc(inv.number)}</b><br>Date: ${date(inv.issuedAt)}</p>
-<p><b>${esc(inv.sellerName || "HeyMey Technologies")}</b><br>${esc(inv.sellerAddress || "[address pending]")}<br>State: ${esc(inv.sellerState || "[state pending]")}<br>GSTIN: ${esc(inv.sellerGstin || "[GSTIN pending]")}</p>
-<p>Billed to: ${esc(inv.buyerName || inv.buyerEmail || "HeyMey learner")}${inv.buyerEmail && inv.buyerName ? `<br>${esc(inv.buyerEmail)}` : ""}<br>Place of supply: ${esc(inv.buyerState || "Not given")}</p>
-<table><tr><th>Item</th><th>SAC</th><th class="r">Amount</th></tr>
-<tr><td>${esc(inv.title)}</td><td>${esc(inv.sac)}</td><td class="r">${rupees(inv.taxablePaise)}</td></tr></table>
-<table>
-${row("Taxable value", inv.taxablePaise)}
-${row(`CGST ${half}%`, inv.cgstPaise, inv.igstPaise === 0)}
-${row(`SGST ${half}%`, inv.sgstPaise, inv.igstPaise === 0)}
-${row(`IGST ${inv.gstRatePct}%`, inv.igstPaise, inv.igstPaise > 0)}
-<tr><td><b>Total (GST included)</b></td><td class="r"><b>${rupees(inv.totalPaise)}</b></td></tr></table>
-${inv.paymentRef ? `<p>Payment reference: ${esc(inv.paymentRef)}</p>` : ""}
-${cn ? `<p><b>Refunded.</b> Credit note ${esc(cn.number)} dated ${date(cn.issuedAt)} reverses this invoice in full (${rupees(cn.totalPaise)}).</p>` : ""}
-<p>This is a computer-generated invoice.</p>
+<meta name="color-scheme" content="light dark"><meta name="robots" content="noindex,nofollow"><title>Receipt ${esc(inv.number)}</title>
+<style>@media (prefers-color-scheme: dark){.hm-bg{background-color:#0f1230 !important}.hm-card{background-color:#1a1e45 !important;border-color:#2c3170 !important}.hm-code{background-color:#0f1230 !important;color:#fff8ec !important}.hm-ink{color:#fff8ec !important}.hm-muted{color:#b9bcd9 !important}.hm-gold{color:#f2b33d !important}}@media print{.hm-bg{background-color:#ffffff !important}}</style></head>
+<body class="hm-bg" style="margin:0;padding:0;background-color:#fff8ec;">
+<table role="presentation" class="hm-bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fff8ec;"><tr><td align="center" style="padding:32px 12px;">
+<table role="presentation" class="hm-card" width="520" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:520px;background-color:#ffffff;border:1px solid #e8e0d2;border-radius:20px;">
+<tr><td style="padding:28px 32px 0 32px;font-family:${SANS};"><span class="hm-ink" style="font-size:20px;font-weight:800;color:#0f1230;">Hey</span><span class="hm-gold" style="font-size:20px;font-weight:800;color:#9a5800;">Mey</span></td></tr>
+<tr><td class="hm-ink" style="padding:16px 32px 0 32px;font-family:${SANS};font-size:24px;line-height:32px;font-weight:800;color:#1c1c1e;">${cn ? "Payment receipt (refunded)" : "Payment receipt"}</td></tr>
+<tr><td style="padding:12px 32px 4px 32px;font-family:${SANS};"><span class="hm-muted" style="font-size:14px;color:#5f5b55;">Amount paid</span><br><span class="hm-ink" style="font-size:34px;line-height:44px;font-weight:800;color:#0f1230;">${esc(rupeesText(inv.totalPaise))}</span></td></tr>
+<tr><td style="padding:8px 32px 0 32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${receiptLines(inv).map(row).join("")}${refund}</table></td></tr>
+<tr><td style="padding:20px 32px 0 32px;"><div class="hm-card" style="border-top:1px solid #e8e0d2;height:1px;line-height:1px;font-size:0;">&nbsp;</div></td></tr>
+<tr><td class="hm-muted" style="padding:16px 32px 28px 32px;font-family:${SANS};font-size:13px;line-height:20px;color:#5f5b55;"><b class="hm-ink" style="color:#1c1c1e;">${esc(inv.sellerName || SELLER_NAME)}</b><br>${esc(seller.registration)}<br>Questions: ${esc(seller.supportEmail)}<br>This receipt is made by computer and needs no signature.</td></tr>
+</table></td></tr></table>
 </body></html>`;
+}
+
+/** The plain-text part of the receipt email. */
+export function renderInvoiceText(inv: InvoiceRecord, seller: SellerFacts): string {
+  return [
+    `Payment receipt: ${rupeesText(inv.totalPaise)}`,
+    "",
+    ...receiptLines(inv).map(([k, v]) => `${k}: ${v}`),
+    "",
+    inv.sellerName || SELLER_NAME,
+    seller.registration,
+    `Questions: ${seller.supportEmail}`,
+  ].join("\n");
 }
 
 /** Short-lived link token: base64url(`invoiceId.userId.expiresAtMs`) + "." + HMAC-SHA256. */

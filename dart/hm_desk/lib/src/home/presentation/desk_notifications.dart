@@ -121,13 +121,13 @@ class DeskNotificationsScreen extends ConsumerWidget {
   const DeskNotificationsScreen({super.key});
 
   Future<void> _markAll(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref.read(hmApiProvider).markDeskNoticesRead(all: true);
       ref.invalidate(deskInboxProvider);
       ref.invalidate(deskUnreadProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(deskError(e))));
+      messenger.show(deskError(e), kind: HmToastKind.error);
     }
   }
 
@@ -136,7 +136,7 @@ class DeskNotificationsScreen extends ConsumerWidget {
     WidgetRef ref,
     Map<String, dynamic> n,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     final held = ref.read(deskSignInProvider).me?.roles ?? const <String>[];
     final section = DeskSection.values
         .where((s) => s.name == n['section'])
@@ -151,9 +151,7 @@ class DeskNotificationsScreen extends ConsumerWidget {
       }
     }
     if (section == null || !section.openTo(held)) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Your role cannot open that page.')),
-      );
+      messenger.success('Your role cannot open that page.');
       return;
     }
     ref.read(deskSectionProvider.notifier).go(section);
@@ -292,7 +290,7 @@ class _NoticeRow extends StatelessWidget {
     return InkWell(
       key: Key('notice-${notice['id']}'),
       onTap: onOpen,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(HmRadius.md),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
         decoration: const BoxDecoration(

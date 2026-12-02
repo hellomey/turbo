@@ -33,6 +33,26 @@ abstract final class HmColors {
   );
 }
 
+/// The rich dark set, shared by the app's dark theme and Desk (one system, two surfaces). Const so
+/// Desk's `const TextStyle(color: ...)` call sites keep compiling; screens should still prefer `context.hm`.
+abstract final class HmRichDark {
+  static const bg = Color(0xFF15130F);
+  static const surface = Color(0xFF1F1C17);
+  static const raised = Color(0xFF2A261F);
+  static const raised2 = Color(0xFF35302A);
+  static const border = Color(0xFF3D372D);
+  static const text = Color(0xFFF5EFE4);
+  static const muted = Color(0xFFB3AA99);
+  static const amber = Color(0xFFF5A524);
+  static const amberShade = Color(0xFFB36F0A);
+  static const onAmber = Color(0xFF2B1A05);
+  static const amberText = Color(0xFFFFC266);
+  static const success = Color(0xFF3DBE7A);
+  static const warning = Color(0xFFF2C14E);
+  static const danger = Color(0xFFF0645A);
+  static const info = Color(0xFF5AA9F0);
+}
+
 /// The full colour set of one theme (BOLT-0021). Every `on*` / `text*` colour meets WCAG AA (4.5:1)
 /// on the background it is paired with; `test/contrast_test.dart` checks every pair.
 @immutable
@@ -70,6 +90,7 @@ class HmPalette extends ThemeExtension<HmPalette> {
     this.blue = const Color(0xFF9CC2FF),
     this.onBlue = const Color(0xFF000000),
     this.shadow = const Color(0xFFFFFFFF),
+    this.warning = const Color(0xFFB7791F),
   });
 
   final Brightness brightness;
@@ -96,6 +117,9 @@ class HmPalette extends ThemeExtension<HmPalette> {
 
   /// The hard offset shadow behind outlined cards and buttons: no blur (BOLT-0110).
   final Color shadow;
+
+  /// Caution (pending review, a limit close to its cap). Used as an accent, never as body text.
+  final Color warning;
 
   /// Warm light (BOLT-0117), the default and the only theme the app uses: warm white paper, white
   /// cards with soft shadows, lamp-amber actions, mint/coral/sky for right/wrong/info. Matches the
@@ -135,40 +159,42 @@ class HmPalette extends ThemeExtension<HmPalette> {
     shadow: Color(0x1A5A4020),
   );
 
-  /// Bauhaus dark (BOLT-0110): warm near-black paper, cream ink and outlines, brighter primaries.
+  /// Rich dark: warm near-black paper, cream text and the same lamp-amber actions as warm light, so the
+  /// app's dark mode and Desk read as one product. Every value comes from [HmRichDark].
   static const dark = HmPalette(
     brightness: Brightness.dark,
-    background: Color(0xFF16140F),
-    surface: Color(0xFF221F19),
-    surface2: Color(0xFF2C2821),
-    surface3: Color(0xFF38332A),
-    outline: Color(0xFFEDE6D6),
-    text: Color(0xFFF4EFE4),
-    textMuted: Color(0xFFCBC2B0),
-    primary: Color(0xFFFF5446),
-    primaryShade: Color(0xFF000000),
-    onPrimary: Color(0xFF141414),
-    primaryText: Color(0xFFFF8A7F),
-    gold: Color(0xFFFFCF2E),
-    goldShade: Color(0xFF000000),
-    onGold: Color(0xFF141414),
-    goldText: Color(0xFFFFD84D),
-    flame: Color(0xFFFF7A45),
-    steady: Color(0xFF6F9BFF),
-    success: Color(0xFF46D483),
-    successTint: Color(0xFF12301F),
-    onSuccessTint: Color(0xFF8EF0B8),
-    error: Color(0xFFFF6B5E),
-    errorTint: Color(0xFF3D1A17),
+    background: HmRichDark.bg,
+    surface: HmRichDark.surface,
+    surface2: HmRichDark.raised,
+    surface3: HmRichDark.raised2,
+    outline: HmRichDark.border,
+    text: HmRichDark.text,
+    textMuted: HmRichDark.muted,
+    primary: HmRichDark.amber,
+    primaryShade: HmRichDark.amberShade,
+    onPrimary: HmRichDark.onAmber,
+    primaryText: HmRichDark.amberText,
+    gold: HmRichDark.amber,
+    goldShade: HmRichDark.amberShade,
+    onGold: HmRichDark.onAmber,
+    goldText: HmRichDark.amberText,
+    flame: Color(0xFFFF8A3D),
+    steady: HmRichDark.info,
+    success: HmRichDark.success,
+    successTint: Color(0xFF15301F),
+    onSuccessTint: Color(0xFF8EE6B4),
+    error: HmRichDark.danger,
+    errorTint: Color(0xFF3B1C18),
     onErrorTint: Color(0xFFFFB4AB),
-    info: Color(0xFF6F9BFF),
-    infoTint: Color(0xFF1A2440),
-    onInfoTint: Color(0xFFA9C4FF),
-    disabled: Color(0xFF2C2821),
-    onDisabled: Color(0xFFCBC2B0),
-    blue: Color(0xFF6F9BFF),
-    onBlue: Color(0xFF141414),
-    shadow: Color(0xFF000000),
+    info: HmRichDark.info,
+    infoTint: Color(0xFF172638),
+    onInfoTint: Color(0xFFA9CEFF),
+    warning: HmRichDark.warning,
+    disabled: HmRichDark.raised,
+    onDisabled: HmRichDark.muted,
+    blue: HmRichDark.info,
+    onBlue: HmRichDark.onAmber,
+    shadow: Color(0x66000000),
   );
 
   /// High contrast (§10.9): black and white with bright accents.
@@ -202,6 +228,7 @@ class HmPalette extends ThemeExtension<HmPalette> {
     onInfoTint: Color(0xFF9CC2FF),
     disabled: Color(0xFF242424),
     onDisabled: Color(0xFFE6E6E6),
+    warning: Color(0xFFFFE14D),
   );
 
   /// Text/background pairs that must meet WCAG AA. Used by the contrast test.
@@ -236,6 +263,48 @@ class HmPalette extends ThemeExtension<HmPalette> {
 
   @override
   HmPalette copyWith({Color? primary}) => this;
+
+  /// A theme cosmetic: the page and the second surface lean a little toward [tint]. Only those two
+  /// change, by at most 8%, so text contrast and the action colours stay as the tokens set them.
+  HmPalette tinted(Color tint, {double amount = 0.06}) {
+    final a = amount.clamp(0.0, 0.08);
+    Color mix(Color c) => Color.lerp(c, tint, a)!;
+    return HmPalette(
+      brightness: brightness,
+      background: mix(background),
+      surface: surface,
+      surface2: mix(surface2),
+      surface3: surface3,
+      outline: outline,
+      text: text,
+      textMuted: textMuted,
+      primary: primary,
+      primaryShade: primaryShade,
+      onPrimary: onPrimary,
+      primaryText: primaryText,
+      gold: gold,
+      goldShade: goldShade,
+      onGold: onGold,
+      goldText: goldText,
+      flame: flame,
+      steady: steady,
+      success: success,
+      successTint: successTint,
+      onSuccessTint: onSuccessTint,
+      error: error,
+      errorTint: errorTint,
+      onErrorTint: onErrorTint,
+      info: info,
+      infoTint: infoTint,
+      onInfoTint: onInfoTint,
+      disabled: disabled,
+      onDisabled: onDisabled,
+      blue: blue,
+      onBlue: onBlue,
+      shadow: shadow,
+      warning: warning,
+    );
+  }
 
   @override
   HmPalette lerp(HmPalette? other, double t) =>
@@ -300,15 +369,15 @@ abstract final class HmBauhaus {
   static List<BoxShadow> hardShadow(
     HmPalette p, {
     Offset offset = HmBauhaus.shadow,
-  }) => p.brightness == Brightness.light
-      ? [
+  }) => p == HmPalette.highContrast
+      ? [BoxShadow(color: p.shadow, offset: offset)]
+      : [
           BoxShadow(
             color: p.shadow,
             offset: Offset(0, offset.dy + 2),
             blurRadius: offset.dy * 5,
           ),
-        ]
-      : [BoxShadow(color: p.shadow, offset: offset)];
+        ];
 
   /// The standard outlined box: a fill, a 3 px ink outline, a small radius and a hard shadow.
   /// Pass `shadow: false` inside the Exam Hall ([HmPlain]) and for nested boxes.

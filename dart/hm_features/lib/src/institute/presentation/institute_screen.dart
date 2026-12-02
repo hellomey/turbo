@@ -52,7 +52,7 @@ class _MyInstituteCardState extends ConsumerState<MyInstituteCard> {
   Future<void> _leave() async {
     final sure = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => HmDialog(
         title: const Text('Leave this institute?'),
         content: const Text(
           'Your institute stops seeing your progress straight away. '

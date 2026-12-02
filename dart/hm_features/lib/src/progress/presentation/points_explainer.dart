@@ -23,13 +23,12 @@ const pointsExplainerLines = <(String, String)>[
 ];
 
 /// Opens the Points and Trophies explainer as a sheet.
-Future<void> showPointsExplainer(BuildContext context) =>
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (_) => const PointsExplainerSheet(),
-    );
+Future<void> showPointsExplainer(BuildContext context) => showHmSheet<void>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  builder: (_) => const PointsExplainerSheet(),
+);
 
 class PointsExplainerSheet extends StatelessWidget {
   const PointsExplainerSheet({super.key});

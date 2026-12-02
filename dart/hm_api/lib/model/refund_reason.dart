@@ -26,6 +26,7 @@ class RefundReason {
   static const duplicateCharge = RefundReason._(r'duplicate_charge');
   static const notDelivered = RefundReason._(r'not_delivered');
   static const legal = RefundReason._(r'legal');
+  static const goodwill = RefundReason._(r'goodwill');
   static const other = RefundReason._(r'other');
 
   /// List of all possible values in this [enum][RefundReason].
@@ -33,6 +34,7 @@ class RefundReason {
     duplicateCharge,
     notDelivered,
     legal,
+    goodwill,
     other,
   ];
 
@@ -75,6 +77,7 @@ class RefundReasonTypeTransformer {
         case r'duplicate_charge': return RefundReason.duplicateCharge;
         case r'not_delivered': return RefundReason.notDelivered;
         case r'legal': return RefundReason.legal;
+        case r'goodwill': return RefundReason.goodwill;
         case r'other': return RefundReason.other;
         default:
           if (!allowNull) {

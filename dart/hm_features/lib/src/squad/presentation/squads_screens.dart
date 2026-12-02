@@ -155,7 +155,7 @@ class _SquadsHomeState extends ConsumerState<SquadsHome> {
   }
 
   Future<void> _pickDistrict() async {
-    final d = await showModalBottomSheet<String>(
+    final d = await showHmSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -513,7 +513,7 @@ class _CodeDialogState extends State<_CodeDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: const Text('Join with a code'),
     content: TextField(
       key: const Key('squad-code'),
@@ -956,7 +956,7 @@ class _SquadChatState extends ConsumerState<SquadChat> {
   }
 
   Future<void> _report(Map<String, dynamic> m) async {
-    final reason = await showModalBottomSheet<String>(
+    final reason = await showHmSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (c) => SafeArea(
@@ -1034,7 +1034,7 @@ class _SquadChatState extends ConsumerState<SquadChat> {
                             color: mine
                                 ? p.primary.withValues(alpha: 0.16)
                                 : p.surface,
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(HmRadius.md),
                             border: Border.all(
                               color: p.outline.withValues(alpha: 0.4),
                             ),
@@ -1313,7 +1313,7 @@ class _About extends ConsumerWidget {
           onPressed: () async {
             final ok = await showDialog<bool>(
               context: context,
-              builder: (c) => AlertDialog(
+              builder: (c) => HmDialog(
                 title: const Text('Leave this squad?'),
                 content: const Text('You can join again later if it has room.'),
                 actions: [

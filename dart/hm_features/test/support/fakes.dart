@@ -126,16 +126,88 @@ class FakeOnboardingRepository implements OnboardingRepository {
   @override
   Future<int> requestCode(String email) async {
     calls.add('requestCode:$email');
+    final e = requestCodeError;
+    if (e != null) throw e;
     return 60;
   }
 
   @override
-  Future<bool> verifyCode(String email, String code) async {
+  Future<SignInResult> verifyCode(String email, String code) async {
     calls.add('verifyCode');
     verifiedCode = code;
     final e = verifyError;
     if (e != null) throw e;
-    return true;
+    return (isNewUser: codeIsNewUser, needsPassword: codeNeedsPassword);
+  }
+
+  // r24 sign-in
+  /// What the email-code sign-in answers for `needsPassword` (the server says true for a new account).
+  bool codeNeedsPassword = false;
+  bool codeIsNewUser = true;
+  SignInResult passwordResult = (isNewUser: false, needsPassword: false);
+  SignInResult googleResult = (isNewUser: false, needsPassword: false);
+  HmApiException? signInError;
+  HmApiException? requestCodeError;
+  SignInMethodsInfo methods = (google: true, passkey: true);
+  String? savedPassword;
+  (String, String, String)? resetWith;
+
+  void _fail() {
+    final e = signInError;
+    if (e != null) throw e;
+  }
+
+  @override
+  Future<SignInMethodsInfo> signInMethods() async => methods;
+
+  @override
+  Future<SignInResult> loginWithPassword(String email, String password) async {
+    calls.add('loginWithPassword:$email');
+    _fail();
+    return passwordResult;
+  }
+
+  @override
+  Future<void> setPassword(String password) async {
+    calls.add('setPassword');
+    _fail();
+    savedPassword = password;
+  }
+
+  @override
+  Future<int> requestPasswordReset(String email) async {
+    calls.add('requestPasswordReset:$email');
+    return 60;
+  }
+
+  @override
+  Future<SignInResult> resetPassword(
+    String email,
+    String code,
+    String password,
+  ) async {
+    calls.add('resetPassword');
+    _fail();
+    resetWith = (email, code, password);
+    return (isNewUser: false, needsPassword: false);
+  }
+
+  @override
+  Future<SignInResult> signInWithGoogle(String idToken) async {
+    calls.add('google:$idToken');
+    _fail();
+    return googleResult;
+  }
+
+  @override
+  Future<SignInResult?> signInWithPasskey(
+    Future<Map<String, dynamic>?> Function(Map<String, dynamic> options) sign,
+  ) async {
+    final credential = await sign({'challenge': 'c1'});
+    if (credential == null) return null;
+    calls.add('passkey:${credential['id']}');
+    _fail();
+    return (isNewUser: false, needsPassword: false);
   }
 
   @override
@@ -170,6 +242,16 @@ class FakeOnboardingRepository implements OnboardingRepository {
   ) async {
     calls.add('saveExams');
     savedExams = (mainExamCode, otherExamCodes);
+  }
+
+  String? savedAvatar;
+  Object? saveAvatarError;
+
+  @override
+  Future<void> saveAvatar(String avatarKey) async {
+    calls.add('saveAvatar');
+    if (saveAvatarError case final e?) throw e;
+    savedAvatar = avatarKey;
   }
 }
 
@@ -538,6 +620,7 @@ class Harness {
   final FakeProfileRepository profile;
   final tts = FakeTts();
   final links = FakeLinks();
+  final signInPlatform = FakeSignInPlatform();
   final share = FakeShare();
   final tokens = MemoryTokenStore();
   final bool lite;
@@ -548,6 +631,7 @@ class Harness {
 
   List<Override> get overrides => [
     onboardingRepositoryProvider.overrideWithValue(onboarding),
+    signInPlatformProvider.overrideWithValue(signInPlatform),
     guardianRepositoryProvider.overrideWithValue(guardian),
     studyRepositoryProvider.overrideWithValue(study),
     profileRepositoryProvider.overrideWithValue(profile),
@@ -576,4 +660,36 @@ class Harness {
       container.read(onboardingControllerProvider.notifier);
 
   OnboardingState get state => container.read(onboardingControllerProvider);
+}
+
+/// The Google sheet and passkeys without a device: [googleToken] null = the learner closed the sheet.
+class FakeSignInPlatform implements SignInPlatform {
+  String? googleToken = 'google-token';
+  Map<String, dynamic>? assertion = {'id': 'cred-1'};
+  SignInPlatformException? error;
+
+  @override
+  bool supportsGoogle = true;
+
+  @override
+  bool supportsPasskeys = true;
+
+  @override
+  Future<String?> googleIdToken() async {
+    final e = error;
+    if (e != null) throw e;
+    return googleToken;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> createPasskey(
+    Map<String, dynamic> options,
+  ) async => {'id': 'new-cred'};
+
+  @override
+  Future<Map<String, dynamic>?> getPasskey(Map<String, dynamic> options) async {
+    final e = error;
+    if (e != null) throw e;
+    return assertion;
+  }
 }

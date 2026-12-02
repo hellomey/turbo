@@ -1,6 +1,12 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Patch, Post, Query, Req } from "@nestjs/common";
 import {
+  DeskAutomationQuery,
+  DeskAutomationUndoBody,
+  DeskPaperBulkFilter,
+  PaperAutoPublishBody,
+  PaperSetQuery,
+  DeskPaperAutoApproveBody,
   DeskPaperQuestionDecision,
   DeskPaperQuestionPatch,
   DeskPaperQuestionQuery,
@@ -54,10 +60,61 @@ export class PaperQuestionsController {
     return this.api.ingest(parse(PaperQuestionIngestBody, body).items);
   }
 
+  /** Papers service, daily: publishes auto-checked questions only when papers.auto_publish is 1 (D-2026-12-02-02). */
+  @Post("v1/internal/papers/auto-publish")
+  @HttpCode(200)
+  autoPublish(@Headers(PAPERS_SECRET_HEADER) secret: string | undefined, @Body() body: unknown) {
+    const expected = this.env.PAPERS_SERVICE_SECRET;
+    if (!expected || !secret || !timingSafeEqual(digest(expected), digest(secret))) throw new DomainError("WEBHOOK_UNAUTHORIZED");
+    return this.api.autoPublish(parse(PaperAutoPublishBody, body));
+  }
+
+  @Post("v1/desk/paper-questions/bulk-verify")
+  @HttpCode(200)
+  bulkVerify(@Req() req: HmRequest, @Body() body: unknown) {
+    this.reviewer(req);
+    return this.api.bulkVerify(actorOf(req), parse(DeskPaperBulkFilter, body));
+  }
+
+  @Post("v1/desk/paper-questions/bulk-unpublish")
+  @HttpCode(200)
+  bulkUnpublish(@Req() req: HmRequest, @Body() body: unknown) {
+    this.reviewer(req);
+    return this.api.bulkUnpublish(actorOf(req), parse(DeskPaperBulkFilter, body));
+  }
+
+  @Get("v1/desk/automation-log")
+  automationLog(@Req() req: HmRequest, @Query() query: unknown) {
+    this.ops(req);
+    return this.api.automationLog(parse(DeskAutomationQuery, query));
+  }
+
+  @Post("v1/desk/automation-log/undo")
+  @HttpCode(200)
+  undoAutomation(@Req() req: HmRequest, @Body() body: unknown) {
+    this.ops(req);
+    return this.api.undoAutomation(actorOf(req), parse(DeskAutomationUndoBody, body).ids);
+  }
+
+  /** UPSC Mains and other descriptive stages: the official papers of one year, read-only (no mock on a phone). */
+  @Get("v1/papers/sets")
+  paperSet(@Req() req: HmRequest, @Query() query: unknown) {
+    requireAuth(req);
+    return this.api.paperSet(parse(PaperSetQuery, query));
+  }
+
   @Get("v1/desk/paper-questions")
   list(@Req() req: HmRequest, @Query() query: unknown) {
     this.reviewer(req);
     return this.api.list(parse(DeskPaperQuestionQuery, query));
+  }
+
+  /** One reviewer click approves the auto-checked batch; the service never approves on its own. */
+  @Post("v1/desk/paper-questions/approve-auto-checked")
+  @HttpCode(200)
+  approveAutoChecked(@Req() req: HmRequest, @Body() body: unknown) {
+    this.reviewer(req);
+    return this.api.approveAutoChecked(actorOf(req), parse(DeskPaperAutoApproveBody, body));
   }
 
   @Patch("v1/desk/paper-questions/:id")

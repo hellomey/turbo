@@ -5,7 +5,9 @@ import 'package:hm_core/hm_core.dart';
 import '../../eligibility/domain/eligibility_view.dart';
 import '../../guardian/data/guardian_repository.dart';
 import '../data/onboarding_repository.dart';
+import '../data/sign_in_platform.dart';
 import '../domain/age_gate.dart';
+import '../domain/avatar_choice.dart';
 import '../domain/profile_draft.dart';
 
 /// §17.1 steps in Phase 1. Steps 6 (first lamp), 9–11 (plan, squad, alerts) arrive in Phase 2/3
@@ -21,6 +23,15 @@ enum OnboardingStep {
   mapPreview,
   email,
   code,
+
+  /// r24: email + password, with Google, passkey and "Forgot password".
+  signIn,
+
+  /// r24: the first password, right after the first email code.
+  createPassword,
+
+  /// r24: the reset code and a new password.
+  resetPassword,
   consent,
   done,
 }
@@ -43,9 +54,25 @@ class OnboardingState {
     this.isMinor = false,
     this.guardianEmail = '',
     this.guardianPairing,
+    this.methods,
+    this.emailQuotaExhausted = false,
+    this.avatarChoice,
+    this.avatarKey,
   });
 
   static const maxOtherExams = 2;
+
+  /// Which passwordless options the server offers; null until loaded (the buttons stay hidden).
+  final SignInMethodsInfo? methods;
+
+  /// Every email provider is at its daily limit: the email steps point to Google and passkeys instead.
+  final bool emailQuotaExhausted;
+
+  /// The optional picture question. Kept in memory only and never sent: only the avatar key it picks is saved.
+  final AvatarChoice? avatarChoice;
+
+  /// The catalogue key picked for [avatarChoice]; null for "Prefer not to say" (the letter avatar).
+  final String? avatarKey;
 
   final OnboardingStep step;
   final ProfileDraft draft;
@@ -98,7 +125,16 @@ class OnboardingState {
     String? guardianEmail,
     GuardianPairing? guardianPairing,
     bool clearPairing = false,
+    SignInMethodsInfo? methods,
+    bool? emailQuotaExhausted,
+    AvatarChoice? avatarChoice,
+    String? avatarKey,
+    bool clearAvatarKey = false,
   }) => OnboardingState(
+    avatarChoice: avatarChoice ?? this.avatarChoice,
+    avatarKey: clearAvatarKey ? null : (avatarKey ?? this.avatarKey),
+    methods: methods ?? this.methods,
+    emailQuotaExhausted: emailQuotaExhausted ?? this.emailQuotaExhausted,
     step: step ?? this.step,
     draft: draft ?? this.draft,
     result: result ?? this.result,
@@ -130,6 +166,7 @@ final onboardingRepositoryProvider = Provider<OnboardingRepository>(
 /// passes, and the profile is saved only after sign-in and consent.
 class OnboardingController extends Notifier<OnboardingState> {
   OnboardingRepository get _repo => ref.read(onboardingRepositoryProvider);
+  SignInPlatform get _platform => ref.read(signInPlatformProvider);
   GuardianRepository get _guardian => ref.read(guardianRepositoryProvider);
 
   @override
@@ -219,10 +256,18 @@ class OnboardingController extends Notifier<OnboardingState> {
     }
   }
 
-  void startSignIn() => state = const OnboardingState(
-    step: OnboardingStep.email,
-    signInOnly: true,
-  );
+  void startSignIn() {
+    state = OnboardingState(
+      step: OnboardingStep.signIn,
+      signInOnly: true,
+      methods: state.methods,
+    );
+    loadSignInMethods();
+  }
+
+  /// "Sign in with an email code instead": accounts made before passwords existed.
+  void useEmailCode() =>
+      state = state.copyWith(step: OnboardingStep.email, clearError: true);
 
   void back() {
     final s = state.step;
@@ -237,8 +282,10 @@ class OnboardingController extends Notifier<OnboardingState> {
       OnboardingStep.mapPreview =>
         state.draft.askTn ? OnboardingStep.result : OnboardingStep.answers,
       OnboardingStep.email =>
-        state.signInOnly ? OnboardingStep.dob : OnboardingStep.mapPreview,
+        state.signInOnly ? OnboardingStep.signIn : OnboardingStep.mapPreview,
       OnboardingStep.code => OnboardingStep.email,
+      OnboardingStep.signIn => OnboardingStep.dob,
+      OnboardingStep.resetPassword => OnboardingStep.signIn,
       _ => s,
     };
     if (previous == OnboardingStep.dob && state.signInOnly) {
@@ -262,6 +309,27 @@ class OnboardingController extends Notifier<OnboardingState> {
 
   void setPstm(bool pstm) =>
       state = state.copyWith(draft: state.draft.copyWith(pstm: pstm));
+
+  /// The picture is a nice-to-have: a failure here never blocks sign-up, and Profile can change it later.
+  Future<void> _saveAvatar() async {
+    final key = state.avatarKey;
+    if (key == null) return;
+    try {
+      await _repo.saveAvatar(key);
+    } on Object {
+      // Ignored on purpose; see above.
+    }
+  }
+
+  /// The optional picture question: picks a default avatar from the chosen group, or none.
+  void setAvatarChoice(AvatarChoice choice) {
+    final key = choice.defaultAvatarKey(_avatarSeed);
+    state = key == null
+        ? state.copyWith(avatarChoice: choice, clearAvatarKey: true)
+        : state.copyWith(avatarChoice: choice, avatarKey: key);
+  }
+
+  final String _avatarSeed = DateTime.now().microsecondsSinceEpoch.toString();
 
   void toggleSpecialCategory(SpecialCategoryChoice c) {
     final next = {...state.draft.specialCategories};
@@ -341,8 +409,156 @@ class OnboardingController extends Notifier<OnboardingState> {
     state = state.copyWith(step: OnboardingStep.mapPreview);
   }
 
-  void continueToSave() =>
-      state = state.copyWith(step: OnboardingStep.email, clearError: true);
+  void continueToSave() {
+    state = state.copyWith(step: OnboardingStep.email, clearError: true);
+    loadSignInMethods();
+  }
+
+  /// Asks the server which passwordless options it offers. A failure keeps them hidden; email still works.
+  Future<void> loadSignInMethods() async {
+    if (state.methods != null) return;
+    try {
+      final m = await _repo.signInMethods();
+      state = state.copyWith(methods: m);
+    } on Object {
+      // Offline or an older server: email and password still work.
+    }
+  }
+
+  static const _offline =
+      'Could not reach HeyMey. Check your internet and try again.';
+
+  /// Runs one sign-in action: busy while it runs, the server's plain message if it fails.
+  Future<void> _attempt(Future<void> Function() body) async {
+    if (state.busy) return;
+    state = state.copyWith(busy: true, clearError: true);
+    try {
+      await body();
+    } on HmApiException catch (e) {
+      state = state.copyWith(
+        busy: false,
+        error: e.message,
+        emailQuotaExhausted: e.code == 'EMAIL_QUOTA_EXHAUSTED' ? true : null,
+      );
+    } on SignInPlatformException catch (e) {
+      state = state.copyWith(busy: false, error: e.message);
+    } on Object {
+      state = state.copyWith(busy: false, error: _offline);
+    }
+  }
+
+  /// After any sign-in: a password first if the account has none, then consent for a new account.
+  Future<void> _afterSignIn(SignInResult r) async {
+    if (r.needsPassword) {
+      state = state.copyWith(step: OnboardingStep.createPassword, busy: false);
+    } else if (!state.signInOnly || r.isNewUser) {
+      await _toConsent();
+    } else {
+      state = state.copyWith(step: OnboardingStep.done, busy: false);
+    }
+  }
+
+  bool _validEmail(String email) {
+    if (_email.hasMatch(email)) return true;
+    state = state.copyWith(error: 'Please enter a valid email address.');
+    return false;
+  }
+
+  static const minPasswordLength = 8;
+
+  bool _validNewPassword(String password, String confirm) {
+    final error = password.length < minPasswordLength
+        ? 'Use at least $minPasswordLength characters. A short sentence works well.'
+        : password != confirm
+        ? 'The two passwords do not match.'
+        : null;
+    if (error != null) state = state.copyWith(error: error);
+    return error == null;
+  }
+
+  Future<void> signInWithPassword(String email, String password) async {
+    final trimmed = email.trim();
+    if (!_validEmail(trimmed)) return;
+    if (password.isEmpty) {
+      state = state.copyWith(error: 'Please enter your password.');
+      return;
+    }
+    state = state.copyWith(email: trimmed);
+    await _attempt(
+      () async =>
+          _afterSignIn(await _repo.loginWithPassword(trimmed, password)),
+    );
+  }
+
+  /// The first password. Then consent (sign-up) or straight in (sign-in).
+  Future<void> createPassword(String password, String confirm) async {
+    if (!_validNewPassword(password, confirm)) return;
+    await _attempt(() async {
+      try {
+        await _repo.setPassword(password);
+      } on HmApiException catch (e) {
+        // Set from another device a moment ago: nothing to do here.
+        if (e.code != 'PASSWORD_ALREADY_SET') rethrow;
+      }
+      await _afterSignIn((isNewUser: !state.signInOnly, needsPassword: false));
+    });
+  }
+
+  /// Forgot password: emails a reset code (only if the account exists; the answer is the same).
+  Future<void> forgotPassword(String email) async {
+    final trimmed = email.trim();
+    if (!_validEmail(trimmed)) return;
+    state = state.copyWith(email: trimmed);
+    await _attempt(() async {
+      final seconds = await _repo.requestPasswordReset(trimmed);
+      state = state.copyWith(
+        step: OnboardingStep.resetPassword,
+        resendAfterSeconds: seconds,
+        busy: false,
+      );
+    });
+  }
+
+  Future<void> resendResetCode() => _attempt(() async {
+    await _repo.requestPasswordReset(state.email);
+    state = state.copyWith(busy: false);
+  });
+
+  Future<void> resetPassword(
+    String code,
+    String password,
+    String confirm,
+  ) async {
+    final digits = code.replaceAll(RegExp(r'\D'), '');
+    if (digits.length != 6) {
+      state = state.copyWith(error: 'Enter the 6-digit code from the email.');
+      return;
+    }
+    if (!_validNewPassword(password, confirm)) return;
+    await _attempt(
+      () async => _afterSignIn(
+        await _repo.resetPassword(state.email, digits, password),
+      ),
+    );
+  }
+
+  Future<void> signInWithGoogle() => _attempt(() async {
+    final token = await _platform.googleIdToken();
+    if (token == null) {
+      state = state.copyWith(busy: false); // the learner closed the sheet
+      return;
+    }
+    await _afterSignIn(await _repo.signInWithGoogle(token));
+  });
+
+  Future<void> signInWithPasskey() => _attempt(() async {
+    final result = await _repo.signInWithPasskey(_platform.getPasskey);
+    if (result == null) {
+      state = state.copyWith(busy: false);
+      return;
+    }
+    await _afterSignIn(result);
+  });
 
   // ---------------------------------------------------------------- step 7
 
@@ -363,7 +579,11 @@ class OnboardingController extends Notifier<OnboardingState> {
         busy: false,
       );
     } on HmApiException catch (e) {
-      state = state.copyWith(busy: false, error: e.message);
+      state = state.copyWith(
+        busy: false,
+        error: e.message,
+        emailQuotaExhausted: e.code == 'EMAIL_QUOTA_EXHAUSTED' ? true : null,
+      );
     } on Object {
       state = state.copyWith(
         busy: false,
@@ -388,14 +608,11 @@ class OnboardingController extends Notifier<OnboardingState> {
       final pairing = state.guardianPairing;
       if (pairing != null && !state.signInOnly) {
         await _guardian.verifyChildCode(state.email, code, pairing);
-      } else {
-        await _repo.verifyCode(state.email, code);
-      }
-      if (state.signInOnly) {
-        state = state.copyWith(step: OnboardingStep.done, busy: false);
+        // An approved under-18's account is always new, so it has no password yet.
+        await _afterSignIn((isNewUser: true, needsPassword: true));
         return;
       }
-      await _toConsent();
+      await _afterSignIn(await _repo.verifyCode(state.email, code));
     } on HmApiException catch (e) {
       state = state.copyWith(busy: false, error: e.message);
     } on Object {
@@ -455,8 +672,12 @@ class OnboardingController extends Notifier<OnboardingState> {
         for (final p in notice.purposes)
           p.purpose: state.consents[p.purpose] == true,
       });
-      await _repo.saveProfile(state.draft);
-      await _repo.saveExams(state.mainExam!, state.otherExams);
+      // Signing in (not up) with a new Google or passkey account has no answers yet: the app asks for the date
+      // of birth later (PROFILE_REQUIRED) and the exam in the shell.
+      if (state.draft.dateOfBirth != null) await _repo.saveProfile(state.draft);
+      final main = state.mainExam;
+      if (main != null) await _repo.saveExams(main, state.otherExams);
+      await _saveAvatar();
       state = state.copyWith(step: OnboardingStep.done, busy: false);
     } on HmApiException catch (e) {
       state = state.copyWith(busy: false, error: e.message);

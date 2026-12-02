@@ -1,4 +1,4 @@
-// Finance (r22): payments with filters and paging, one payment in detail with its refunds, revenue net of GST, items that
+// Finance (r22): payments with filters and paging, one payment in detail with its refunds, revenue, items that
 // need a person, and a reconciliation of Razorpay records against the access learners hold. FINANCE or ADMIN.
 // Refunds are asked of Razorpay by the server only. Nothing here ever sees a key.
 import 'dart:async';
@@ -95,7 +95,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   }
 
   Future<void> _export() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final out = await ref
           .read(hmApiProvider)
@@ -104,20 +104,16 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
             to: _range?.end.toUtc().toIso8601String(),
           );
       await Clipboard.setData(ClipboardData(text: '${out['csv']}'));
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'Copied ${out['rows']} payments as CSV. Paste into a sheet and save as ${out['filename']}.',
-          ),
-        ),
+      messenger.success(
+        'Copied ${out['rows']} payments as CSV. Paste into a sheet and save as ${out['filename']}.',
       );
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
   Future<void> _open(Map<String, dynamic> p) async {
-    final changed = await showModalBottomSheet<bool>(
+    final changed = await showHmSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: DeskColors.surface,
@@ -131,7 +127,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     return DeskPage(
       title: 'Finance',
       subtitle:
-          'Razorpay payments, GST included in each amount. Refunds follow the published refund rule and go through Razorpay from the server.',
+          'Razorpay payments at the price learners see. Learners refund their first Pro and unused Sparks themselves within 7 days; refunds here are for everything else and go through Razorpay from the server.',
       pic: HmPic.coin,
       onRefresh: () async {
         ref.invalidate(financeRevenueProvider);
@@ -316,7 +312,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     return DeskCard(
       title: 'Revenue, last 30 days',
       subtitle:
-          'Net of GST is what is left after the 18% GST included in each price.',
+          'Kept is what was taken minus refunds. Razorpay\'s fee (about 2.36%) comes off at settlement.',
       child: data.when(
         loading: () => const DeskLoading(),
         error: (e, _) => DeskState.error(
@@ -352,18 +348,16 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
           );
           return Column(
             children: [
-              kv('Taken (incl. GST)', d['grossPaise'] as num?),
+              kv('Taken', d['grossPaise'] as num?),
               kv('Refunded', d['refundedPaise'] as num?),
               kv('Kept', d['keptPaise'] as num?),
-              kv('Net of GST', d['netOfGstPaise'] as num?),
-              kv('GST', d['gstPaise'] as num?),
               const Divider(),
               for (final l in lines)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text('${l['title']}'),
                   subtitle: Text('${l['count']} payments'),
-                  trailing: Text(deskInr(l['netOfGstPaise'] as num?)),
+                  trailing: Text(deskInr(l['keptPaise'] as num?)),
                 ),
             ],
           );
@@ -503,9 +497,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
 
   Future<void> _refund() async {
     if (_note.text.trim().length < 5) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Write a note of at least 5 characters.')),
-      );
+      HmToast.warning(context, 'Write a note of at least 5 characters.');
       return;
     }
     final rupees = double.tryParse(_amount.text.trim());
@@ -523,9 +515,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
     } on Object catch (e) {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_err(e))));
+        HmToast.error(context, _err(e));
       }
     }
   }
@@ -584,15 +574,12 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
         ),
         const SizedBox(height: 10),
         kv('Status', '${p['status']}'),
-        kv(
-          'Amount',
-          '${deskInr(p['amountPaise'] as num?)} (GST ${deskInr(p['gstPaise'] as num?)}, net ${deskInr(p['netOfGstPaise'] as num?)})',
-        ),
+        kv('Amount', deskInr(p['amountPaise'] as num?)),
         kv('Refunded', deskInr(p['refundedPaise'] as num?)),
         kv('Order', '${p['orderId']}'),
         kv('Payment', '${p['paymentId'] ?? 'not yet'}'),
         kv('Learner', '${p['email'] ?? p['userId']}'),
-        kv('Invoice', invoice == null ? 'none' : '${invoice['number']}'),
+        kv('Receipt', invoice == null ? 'none' : '${invoice['number']}'),
         kv(
           'Access',
           ent == null
@@ -631,6 +618,10 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                 child: Text('Paid but not delivered'),
               ),
               DropdownMenuItem(value: 'legal', child: Text('Required by law')),
+              DropdownMenuItem(
+                value: 'goodwill',
+                child: Text('Goodwill (learner keeps Pro)'),
+              ),
               DropdownMenuItem(
                 value: 'other',
                 child: Text('Other (Admin only)'),

@@ -16,6 +16,7 @@ class DeskPaperQuestionListCounts {
     required this.pending,
     required this.approved,
     required this.rejected,
+    required this.autoChecked,
   });
 
   int pending;
@@ -24,27 +25,32 @@ class DeskPaperQuestionListCounts {
 
   int rejected;
 
+  int autoChecked;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is DeskPaperQuestionListCounts &&
     other.pending == pending &&
     other.approved == approved &&
-    other.rejected == rejected;
+    other.rejected == rejected &&
+    other.autoChecked == autoChecked;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (pending.hashCode) +
     (approved.hashCode) +
-    (rejected.hashCode);
+    (rejected.hashCode) +
+    (autoChecked.hashCode);
 
   @override
-  String toString() => 'DeskPaperQuestionListCounts[pending=$pending, approved=$approved, rejected=$rejected]';
+  String toString() => 'DeskPaperQuestionListCounts[pending=$pending, approved=$approved, rejected=$rejected, autoChecked=$autoChecked]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'pending'] = this.pending;
       json[r'approved'] = this.approved;
       json[r'rejected'] = this.rejected;
+      json[r'autoChecked'] = this.autoChecked;
     return json;
   }
 
@@ -66,6 +72,7 @@ class DeskPaperQuestionListCounts {
         assert(json[r'pending'] != null, 'Required key "DeskPaperQuestionListCounts[pending]" has a null value in JSON.');
         assert(json[r'approved'] != null, 'Required key "DeskPaperQuestionListCounts[approved]" has a null value in JSON.');
         assert(json[r'rejected'] != null, 'Required key "DeskPaperQuestionListCounts[rejected]" has a null value in JSON.');
+        assert(json[r'autoChecked'] != null, 'Required key "DeskPaperQuestionListCounts[autoChecked]" has a null value in JSON.');
         return true;
       }());
 
@@ -73,6 +80,7 @@ class DeskPaperQuestionListCounts {
         pending: mapValueOfType<int>(json, r'pending')!,
         approved: mapValueOfType<int>(json, r'approved')!,
         rejected: mapValueOfType<int>(json, r'rejected')!,
+        autoChecked: mapValueOfType<int>(json, r'autoChecked')!,
       );
     }
     return null;
@@ -123,6 +131,7 @@ class DeskPaperQuestionListCounts {
     'pending',
     'approved',
     'rejected',
+    'autoChecked',
   };
 }
 

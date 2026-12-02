@@ -1,10 +1,12 @@
 import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import type { AuditApi } from "@heymey/domain/modules/audit";
-import { createBilling, createFinanceDesk, googlePlayFromEnv, razorpayFromEnv, type BillingApi, type FinanceDeskApi } from "@heymey/domain/modules/billing";
+import { createBilling, createFinanceDesk, googlePlayFromEnv, planIdsFromEnv, razorpayFromEnv, type BillingApi, type FinanceDeskApi } from "@heymey/domain/modules/billing";
 import type { Clock, SettingsPort } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { AUDIT_API, BILLING_API, CLOCK, ENV, FINANCE_DESK_API, PRISMA, SETTINGS } from "../../platform/tokens.js";
+import { httpPlainMailer } from "../../platform/mailer.js";
+import { pgEmailQuota } from "../../platform/pg-stores.js";
 import { BillingController } from "./billing.controller.js";
 import { FinanceController } from "./finance.controller.js";
 
@@ -27,6 +29,12 @@ import { FinanceController } from "./finance.controller.js";
           invoiceLinkSecret: env.INVOICE_LINK_SECRET,
           play: googlePlayFromEnv(env as unknown as Record<string, string | undefined>),
           playEnabled: env.BILLING_PLAY === "true",
+          planIds: planIdsFromEnv(env.RAZORPAY_PLAN_IDS),
+          // Receipts by email through the same Brevo/Resend path as sign-in codes.
+          mailer: { send: (m) => httpPlainMailer(env, undefined, pgEmailQuota(prisma, clock)).send(m) },
+          // Self-serve refund rule: full mock tests started since the payment. Composition root wiring, so billing never
+          // reads Exam Hall's tables itself.
+          mocksSince: (userId, since) => prisma.mockAttempt.count({ where: { userId, startedAt: { gte: since }, mock: { kind: "full" } } }),
         }),
     },
     {

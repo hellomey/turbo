@@ -8,6 +8,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart';
+import '../../readiness/domain/readiness_models.dart';
 import '../application/pro_progress.dart';
 import '../application/store_controller.dart';
 import '../domain/store_models.dart';
@@ -15,7 +16,7 @@ import 'cosmetics_screen.dart';
 import 'pro_plans.dart';
 import 'sparks_shelf.dart';
 
-/// Pro, Exam Pass and Sparks (plan v2 Phase 1). Prices are GST-included and come from the server.
+/// Pro, Exam Pass and Sparks (plan v2 Phase 1). Prices are final and come from the server.
 /// One screen: three plan cards, one auto-renew switch, a pinned pill button and "Not now".
 class StoreScreen extends ConsumerWidget {
   const StoreScreen({super.key, this.onOpenReceipts});
@@ -93,14 +94,16 @@ class _StoreBody extends ConsumerWidget {
             ),
           ),
         _ProHero(subscription: subscription),
-        const SizedBox(height: HmSpace.lg),
-        if (hasPlans) ...[
-          ProPlansSection(catalogue: catalogue, subscription: subscription),
-          const SizedBox(height: HmSpace.lg),
-        ],
-        _WhatChanges(features: catalogue.proFeatures),
         const SizedBox(height: HmSpace.md),
-        const _YourProgress(),
+        _YourProgress(isPro: subscription?.isPro == true),
+        const SizedBox(height: HmSpace.md),
+        _WhatChanges(features: catalogue.proFeatures),
+        if (hasPlans) ...[
+          const SizedBox(height: HmSpace.lg),
+          ProPlansSection(catalogue: catalogue, subscription: subscription),
+        ],
+        const SizedBox(height: HmSpace.md),
+        _TrustCard(onPlay: onPlay),
         for (final a in addons) ...[
           const SizedBox(height: HmSpace.lg),
           _AddonTile(product: a, busy: buying == a.id, enabled: buying == null),
@@ -125,7 +128,7 @@ class _StoreBody extends ConsumerWidget {
         ),
         const SizedBox(height: HmSpace.lg),
         Text(
-          '${catalogue.gstNote} Payments are processed by '
+          '${catalogue.priceNote} Payments are processed by '
           '${onPlay ? 'Google Play' : 'Razorpay'}. '
           'One-time plans end on their own. Auto-renew runs until you stop '
           'it, and the time you paid for stays. Refunds: heymey.app/refunds',
@@ -137,7 +140,7 @@ class _StoreBody extends ConsumerWidget {
   }
 }
 
-/// Mey leads: what Pro is, in one line, with the learner's Pro status when they have it.
+/// Mey leads: what Pro does for this learner's exam, with their Pro status when they have it.
 class _ProHero extends StatelessWidget {
   const _ProHero({required this.subscription});
 
@@ -166,7 +169,9 @@ class _ProHero extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    isPro ? 'You have Pro' : 'Pro gives you more practice',
+                    isPro
+                        ? 'You have Pro'
+                        : 'Practise as much as your exam needs',
                     style: text.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w900,
                     ),
@@ -176,8 +181,9 @@ class _ProHero extends StatelessWidget {
                 Text(
                   isPro && until != null
                       ? 'Until ${_date(until)}. Thank you for backing HeyMey.'
-                      : 'Your lessons, Study Map and daily practice stay free. '
-                            'Pro removes the limits when you need more.',
+                      : 'Pro lifts the daily practice limit, opens every '
+                            'full mock test and shows your whole readiness '
+                            'meter. Pay by the month or save on a longer plan.',
                   style: text.bodyMedium,
                 ),
               ],
@@ -189,9 +195,11 @@ class _ProHero extends StatelessWidget {
   }
 }
 
-/// The learner's own numbers, so the choice is about their study, not ours.
+/// The learner's own numbers, and what Pro would add to them. Only real figures; a missing one shows a dash.
 class _YourProgress extends ConsumerWidget {
-  const _YourProgress();
+  const _YourProgress({required this.isPro});
+
+  final bool isPro;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -203,58 +211,73 @@ class _YourProgress extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Your study so far',
-            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+          Semantics(
+            header: true,
+            child: Text(
+              'Your study so far',
+              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+            ),
           ),
           const SizedBox(height: HmSpace.md),
           switch (progress) {
-            AsyncData(:final value) => Wrap(
-              spacing: HmSpace.lg,
-              runSpacing: HmSpace.md,
+            AsyncData(:final value) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _Figure(
-                  key: const Key('pro-progress-lamps'),
-                  value: value.lampsLit == null
-                      ? '-'
-                      : (value.lampsTotal ?? 0) == 0
-                      ? '${value.lampsLit}'
-                      : '${value.lampsLit} of ${value.lampsTotal}',
-                  label: 'lamps lit',
+                Wrap(
+                  spacing: HmSpace.lg,
+                  runSpacing: HmSpace.md,
+                  children: [
+                    _Figure(
+                      key: const Key('pro-progress-lamps'),
+                      value: value.lampsLit == null
+                          ? '-'
+                          : (value.lampsTotal ?? 0) == 0
+                          ? '${value.lampsLit}'
+                          : '${value.lampsLit} of ${value.lampsTotal}',
+                      label: 'lamps lit',
+                    ),
+                    _Figure(
+                      key: const Key('pro-progress-mocks'),
+                      value: value.mocksDone == null
+                          ? '-'
+                          : '${value.mocksDone}',
+                      label: value.mocksDone == 1
+                          ? 'mock test done'
+                          : 'mock tests done',
+                    ),
+                    _Figure(
+                      key: const Key('pro-progress-hours'),
+                      value: value.focusSecondsThisMonth == null
+                          ? '-'
+                          : _hours(value.focusSecondsThisMonth!),
+                      label: 'focused this month',
+                    ),
+                    _Figure(
+                      key: const Key('pro-progress-readiness'),
+                      value: value.readinessLabel == null
+                          ? '-'
+                          : ReadinessCopy.label(value.readinessLabel!),
+                      label: 'readiness',
+                    ),
+                  ],
                 ),
-                _Figure(
-                  key: const Key('pro-progress-hours'),
-                  value: value.focusSecondsThisMonth == null
-                      ? '-'
-                      : _hours(value.focusSecondsThisMonth!),
-                  label: 'focused this month',
-                ),
-                _Figure(
-                  key: const Key('pro-progress-mocks'),
-                  value: value.mocksDone == null ? '-' : '${value.mocksDone}',
-                  label: value.mocksDone == 1
-                      ? 'mock test done'
-                      : 'mock tests done',
-                ),
+                if (!isPro) ...[
+                  const SizedBox(height: HmSpace.md),
+                  HmMeySays(
+                    key: const Key('pro-mey-says'),
+                    pose: HmPic.meyThumbs,
+                    size: 64,
+                    text: meyProLine(value),
+                  ),
+                ],
               ],
             ),
             AsyncError() => Text(
-              'Your numbers could not load. The plans below still work.',
+              'Your numbers could not load. You can still pick a plan below.',
               style: text.bodyMedium?.copyWith(color: p.textMuted),
             ),
             _ => const HmLoadingView(label: 'Loading your study numbers'),
           },
-          if (progress.value?.isNew == true) ...[
-            const SizedBox(height: HmSpace.md),
-            const HmMeySays(
-              key: Key('pro-new-learner'),
-              pose: HmPic.meyThumbs,
-              size: 64,
-              text:
-                  'You are just getting started. Use the free plan every day for two weeks first. '
-                  'If you keep reaching the daily limits, Pro will be worth it then.',
-            ),
-          ],
         ],
       ),
     );
@@ -265,6 +288,41 @@ class _YourProgress extends ConsumerWidget {
     if (m < 60) return '${m}m';
     return '${m ~/ 60}h ${(m % 60).toString().padLeft(2, '0')}m';
   }
+}
+
+/// What Mey says about Pro, built only from the learner's own numbers.
+@visibleForTesting
+String meyProLine(ProProgress v) {
+  final lit = v.lampsLit ?? 0;
+  final mocks = v.mocksDone ?? 0;
+  final locked = v.lockedReadinessBars ?? 0;
+  final parts = <String>[];
+  if (lit > 0) {
+    parts.add(
+      'You have lit $lit ${lit == 1 ? 'lamp' : 'lamps'}. With Pro you can '
+      'keep practising past the daily limit while it is fresh.',
+    );
+  } else {
+    parts.add(
+      'With Pro you can practise past the daily limit on any topic in '
+      'your syllabus.',
+    );
+  }
+  if (mocks > 0) {
+    parts.add(
+      'You have taken $mocks ${mocks == 1 ? 'mock' : 'mocks'}; Pro opens '
+      'every full mock with a detailed report.',
+    );
+  } else {
+    parts.add('Pro opens every full mock test with a detailed report.');
+  }
+  if (locked > 0) {
+    parts.add(
+      'It also shows the $locked readiness '
+      '${locked == 1 ? 'bar' : 'bars'} you cannot see yet.',
+    );
+  }
+  return parts.join(' ');
 }
 
 class _Figure extends StatelessWidget {
@@ -297,57 +355,174 @@ class _Figure extends StatelessWidget {
   }
 }
 
-/// What changes with Pro, set against what stays free. Plain facts only.
+/// Free and Pro side by side. The Pro lines come from the catalogue (Desk edits them). Plain facts only.
 class _WhatChanges extends StatelessWidget {
   const _WhatChanges({required this.features});
 
   final List<String> features;
 
+  static const _proDefault = [
+    'Unlimited practice and full mock tests',
+    'Full Sunday Report and readiness trend',
+    'AI doubt help',
+  ];
+
+  static const _free = [
+    'Your Study Map and lessons',
+    'Daily practice, up to the daily limit',
+    'Focus timer, plan and mates',
+  ];
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
+    Widget column(String title, List<String> lines, {required bool pro}) =>
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: text.titleSmall?.copyWith(
+                fontWeight: FontWeight.w900,
+                color: pro ? p.primaryText : p.textMuted,
+              ),
+            ),
+            const SizedBox(height: HmSpace.sm),
+            for (final words in lines)
+              Padding(
+                padding: const EdgeInsets.only(bottom: HmSpace.sm),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      pro ? Icons.check_circle_rounded : Icons.check_rounded,
+                      size: 20,
+                      color: pro ? p.primaryText : p.textMuted,
+                    ),
+                    const SizedBox(width: HmSpace.sm),
+                    Expanded(child: Text(words, style: text.bodyMedium)),
+                  ],
+                ),
+              ),
+          ],
+        );
     return HmCard(
       key: const Key('pro-what-changes'),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
             header: true,
             child: Text(
-              'What changes with Pro',
-              textAlign: TextAlign.center,
+              'Free and Pro compared',
               style: text.titleMedium?.copyWith(fontWeight: FontWeight.w900),
             ),
           ),
           const SizedBox(height: HmSpace.md),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: Column(
-              children: [
-                for (final words in features)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: HmSpace.sm),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          size: 20,
-                          color: p.primaryText,
-                        ),
-                        const SizedBox(width: HmSpace.sm),
-                        Expanded(child: Text(words, style: text.bodyMedium)),
-                      ],
-                    ),
-                  ),
-              ],
+          LayoutBuilder(
+            builder: (context, box) {
+              final free = column('Free', _free, pro: false);
+              final pro = column(
+                'Pro: everything in Free, plus',
+                features.isEmpty ? _proDefault : features,
+                pro: true,
+              );
+              // Side by side when there is room; stacked at large text sizes.
+              if (box.maxWidth < 520) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    free,
+                    const Divider(height: HmSpace.lg),
+                    pro,
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: free),
+                  const SizedBox(width: HmSpace.lg),
+                  Expanded(child: pro),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Facts that make paying safe, each one true of how billing works today.
+class _TrustCard extends ConsumerWidget {
+  const _TrustCard({required this.onPlay});
+
+  final bool onPlay;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final p = context.hm;
+    Widget line(IconData icon, String words) => Padding(
+      padding: const EdgeInsets.only(bottom: HmSpace.sm),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(child: Icon(icon, size: 20, color: p.primaryText)),
+          const SizedBox(width: HmSpace.sm),
+          Expanded(child: Text(words, style: text.bodyMedium)),
+        ],
+      ),
+    );
+    return HmCard(
+      key: const Key('pro-trust'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              'Paying for Pro',
+              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w900),
             ),
           ),
-          const Divider(height: HmSpace.lg),
-          Text(
-            'Free, always: your Study Map, lessons, daily practice, focus timer and mates.',
-            textAlign: TextAlign.center,
-            style: text.bodyMedium?.copyWith(color: p.textMuted),
+          const SizedBox(height: HmSpace.md),
+          line(
+            Icons.lock_outline_rounded,
+            onPlay
+                ? 'Google Play handles the payment. HeyMey never sees your card or UPI details.'
+                : 'Razorpay handles the payment. HeyMey never sees your card or UPI details.',
+          ),
+          line(
+            Icons.event_repeat_rounded,
+            'Stop auto-renew any time. You keep Pro until the end of the time you paid for.',
+          ),
+          line(
+            Icons.receipt_long_rounded,
+            'Every payment gets a receipt in the app and by email.',
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('pro-refunds'),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              icon: const Icon(Icons.open_in_new_rounded, size: 18),
+              label: const Text('Read the refund policy'),
+              onPressed: () async {
+                final messenger = HmToast.of(context);
+                final opened = await ref
+                    .read(linkOpenerProvider)
+                    .open('https://heymey.app/refunds');
+                if (!opened) {
+                  messenger.show(
+                    'Could not open the refund policy. It is at heymey.app/refunds.',
+                    kind: HmToastKind.error,
+                  );
+                }
+              },
+            ),
           ),
         ],
       ),
@@ -449,10 +624,7 @@ class _AddonTile extends ConsumerWidget {
           ),
           const SizedBox(width: HmSpace.md),
           if (busy)
-            const SizedBox.square(
-              dimension: 24,
-              child: CircularProgressIndicator(strokeWidth: 3),
-            )
+            const SizedBox.square(dimension: 24, child: HmSpinner())
           else
             Text(
               product.price,
@@ -537,7 +709,7 @@ class _MandateDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return AlertDialog(
+    return HmDialog(
       title: const Text('Auto-renew terms'),
       content: SingleChildScrollView(
         child: Text(
@@ -649,7 +821,7 @@ class _AutopaySection extends ConsumerWidget {
     final messenger = HmToast.of(context);
     final sure = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (dialog) => HmDialog(
         title: const Text('Stop auto-renew?'),
         content: const Text(
           'There will be no further charges. The time you have paid for stays.',
@@ -751,18 +923,29 @@ class ReceiptsScreen extends ConsumerWidget {
                         key: Key('invoice-${r.id}'),
                         onPressed: () =>
                             _openInvoice(context, ref, invoiceIds[r.id]!),
-                        child: const Text('Invoice'),
+                        child: const Text('Receipt'),
                       ),
                   ],
                 ),
               ),
+            for (final r in s.receipts)
+              if (r.refund != null) _RefundLine(receipt: r, offer: r.refund!),
+            const SizedBox(height: HmSpace.md),
+            Text(
+              'Refunds: your first Pro purchase within 7 days, if you have '
+              'started fewer than 3 full mock tests, and an unused Sparks pack '
+              'within 7 days. Stop auto-renew any time and keep the time you '
+              'paid for.',
+              key: const Key('refund-rule'),
+              style: text.bodySmall,
+            ),
           ],
         ),
       ),
     );
   }
 
-  /// Asks the server for a 10 minute signed link, then opens the printable invoice in the browser.
+  /// Asks the server for a 10 minute signed link, then opens the printable receipt in the browser.
   static Future<void> _openInvoice(
     BuildContext context,
     WidgetRef ref,
@@ -773,7 +956,7 @@ class ReceiptsScreen extends ConsumerWidget {
       final url = await ref.read(hmApiProvider).invoiceUrl(invoiceId);
       final opened = await ref.read(linkOpenerProvider).open(url);
       if (!opened) {
-        messenger.show('Could not open the invoice.', kind: HmToastKind.error);
+        messenger.show('Could not open the receipt.', kind: HmToastKind.error);
       }
     } on Object catch (e) {
       messenger.failure(e);
@@ -786,6 +969,84 @@ class ReceiptsScreen extends ConsumerWidget {
     'failed' => 'Not completed',
     _ => 'Waiting for payment',
   };
+}
+
+/// One purchase the learner can refund from the app, or the plain reason it cannot be refunded any more.
+class _RefundLine extends ConsumerWidget {
+  const _RefundLine({required this.receipt, required this.offer});
+
+  final ReceiptView receipt;
+  final RefundOffer offer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final busy = ref.watch(buyControllerProvider) != null;
+    return HmCard(
+      key: Key('refund-${receipt.id}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(receipt.title, style: text.titleSmall),
+          const SizedBox(height: HmSpace.xs),
+          Text(
+            offer.eligible
+                ? 'You can get a full refund until ${_date(offer.until!)}.'
+                : offer.reason ?? 'This purchase cannot be refunded.',
+            style: text.bodyMedium,
+          ),
+          if (offer.eligible) ...[
+            const SizedBox(height: HmSpace.sm),
+            HmSecondaryButton(
+              key: Key('refund-button-${receipt.id}'),
+              label: 'Get a refund',
+              icon: Icons.undo_rounded,
+              onPressed: busy ? null : () => _confirm(context, ref),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirm(BuildContext context, WidgetRef ref) async {
+    final messenger = HmToast.of(context);
+    final pro = !receipt.productId.startsWith('sparks');
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Get a full refund?'),
+        content: Text(
+          pro
+              ? 'We send ${receipt.amountPaise == null ? 'the full amount' : rupees(receipt.amountPaise!)} back the way you paid. Pro ends now, and auto-renew stops if it was on. Your bank or UPI app usually shows the money in 5 to 7 working days.'
+              : 'We send ${receipt.amountPaise == null ? 'the full amount' : rupees(receipt.amountPaise!)} back the way you paid, and the Sparks from this pack leave your balance. Your bank or UPI app usually shows the money in 5 to 7 working days.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('Keep it'),
+          ),
+          TextButton(
+            key: const Key('refund-confirm'),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('Refund'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    final error = await ref
+        .read(buyControllerProvider.notifier)
+        .refund(receipt.id);
+    if (error == null) {
+      messenger.show(
+        'Refund started. You get a refund receipt by email.',
+        kind: HmToastKind.success,
+      );
+    } else {
+      messenger.show(error, kind: HmToastKind.error);
+    }
+  }
 }
 
 /// The first three lines of what Pro gives, from the catalogue when it has loaded (Desk edits them), else a short default.
@@ -809,7 +1070,7 @@ Future<void> showPaywall(
   BuildContext context, {
   required String reason,
   required VoidCallback onSeePlans,
-}) => showModalBottomSheet<void>(
+}) => showHmSheet<void>(
   context: context,
   showDragHandle: true,
   builder: (sheet) {

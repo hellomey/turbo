@@ -9,6 +9,7 @@ import 'package:hm_core/hm_core.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:hm_design/hm_design.dart';
 
 import '../../common/desk_exams.dart';
 import '../../common/desk_kit.dart';
@@ -219,9 +220,7 @@ class _QuestionEditorState extends ConsumerState<QuestionEditor> {
     } on Object catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(deskError(e))));
+      HmToast.error(context, deskError(e));
     }
   }
 
@@ -321,20 +320,18 @@ class _QuestionEditorState extends ConsumerState<QuestionEditor> {
     setState(() => _problems = p);
     if (p.isNotEmpty || _busy) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
           .studioSaveQuestion(_draft(), id: widget.id, submit: submit);
-      messenger.showSnackBar(
-        SnackBar(content: Text(submit ? 'Sent for review.' : 'Draft saved.')),
-      );
+      messenger.success(submit ? 'Sent for review.' : 'Draft saved.');
       widget.onDone();
     } on Object catch (e) {
       if (e is HmApiException && e.problems.isNotEmpty) {
         setState(() => _problems = e.problems);
       }
-      messenger.showSnackBar(SnackBar(content: Text(deskError(e))));
+      messenger.show(deskError(e), kind: HmToastKind.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -365,7 +362,7 @@ class _QuestionEditorState extends ConsumerState<QuestionEditor> {
               onPressed: enabled && _uploading == null
                   ? () async {
                       setState(() => _uploading = '$purpose$label');
-                      final messenger = ScaffoldMessenger.of(context);
+                      final messenger = HmToast.of(context);
                       try {
                         final img = await ref
                             .read(deskImageUploaderProvider)
@@ -374,12 +371,9 @@ class _QuestionEditorState extends ConsumerState<QuestionEditor> {
                           setState(() => set(img.url));
                         }
                       } on Object catch (e) {
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              e is DeskUploadProblem ? e.message : deskError(e),
-                            ),
-                          ),
+                        messenger.show(
+                          e is DeskUploadProblem ? e.message : deskError(e),
+                          kind: HmToastKind.error,
                         );
                       } finally {
                         if (mounted) setState(() => _uploading = null);
@@ -397,7 +391,7 @@ class _QuestionEditorState extends ConsumerState<QuestionEditor> {
         if (url != null) ...[
           const SizedBox(height: 8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(HmRadius.sm),
             child: Image.network(
               url,
               height: 110,
@@ -737,10 +731,10 @@ class _QuestionEditorState extends ConsumerState<QuestionEditor> {
             Container(
               key: const Key('studio-problems'),
               width: double.infinity,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(HmSpace.lg),
               decoration: BoxDecoration(
                 color: DeskColors.danger.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(HmRadius.md),
                 border: Border.all(color: DeskColors.danger),
               ),
               child: Column(
@@ -766,10 +760,10 @@ class _QuestionEditorState extends ConsumerState<QuestionEditor> {
         child: Container(
           key: const Key('studio-preview'),
           constraints: const BoxConstraints(maxWidth: 360),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(HmSpace.lg),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(HmRadius.xl),
             border: Border.all(color: const Color(0xFF0E0C09), width: 7),
           ),
           child: Column(
@@ -797,12 +791,12 @@ class _QuestionEditorState extends ConsumerState<QuestionEditor> {
                 Container(
                   width: double.infinity,
                   margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(HmSpace.md),
                   decoration: BoxDecoration(
                     color: _correct == _letters[i]
                         ? const Color(0xFFD9F5E6)
                         : const Color(0xFFF8F1E4),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(HmRadius.md),
                     border: Border.all(
                       color: _correct == _letters[i]
                           ? DeskColors.success

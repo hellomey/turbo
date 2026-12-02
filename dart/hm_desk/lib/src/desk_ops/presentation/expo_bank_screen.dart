@@ -279,7 +279,7 @@ class _ExpoQuestionEditorState extends ConsumerState<ExpoQuestionEditor> {
         title: Text(widget.question == null ? 'New question' : 'Edit question'),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(HmSpace.xl),
         children: [
           _field(
             'expo-q-set',

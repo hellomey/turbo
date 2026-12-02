@@ -61,15 +61,10 @@ class _ExpoChallengeScreenState extends ConsumerState<ExpoChallengeScreen> {
     if (!mounted) return;
     final n = ref.read(expoControllerProvider.notifier).noteScreenCapture();
     if (n == 0) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text(
-            'A screenshot or screen recording was detected. This attempt will not earn a sticker.',
-          ),
-        ),
-      );
+    HmToast.warning(
+      context,
+      'A screenshot or screen recording was detected. This attempt will not earn a sticker.',
+    );
   }
 
   void _onHide() {

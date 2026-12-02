@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **isNewUser** | **bool** |  | 
 **deletionCancelled** | **bool** |  | 
 **guestProgress** | **String** |  | [optional] 
+**needsPassword** | **bool** |  | [optional] 
 **challengeToken** | **String** |  | 
 **totpEnrolled** | **bool** |  | 
 

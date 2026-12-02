@@ -28,7 +28,7 @@ class FeedSliver extends ConsumerWidget {
         return const SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.all(HmSpace.xl),
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: HmSpinner()),
           ),
         );
       }
@@ -63,7 +63,7 @@ class FeedSliver extends ConsumerWidget {
             Future.microtask(ctrl.loadMore);
             return const Padding(
               padding: EdgeInsets.all(HmSpace.lg),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: HmSpinner()),
             );
           }
           return const EndOfListNext(

@@ -230,6 +230,8 @@ class ApiClient {
           return AuditExport.fromJson(value);
         case 'AuditPage':
           return AuditPage.fromJson(value);
+        case 'AutomationKind':
+          return AutomationKindTypeTransformer().decode(value);
         case 'AutopayView':
           return AutopayView.fromJson(value);
         case 'BadgesSeenBody':
@@ -370,6 +372,14 @@ class ApiClient {
           return DeleteAccountResponse.fromJson(value);
         case 'Deleted':
           return Deleted.fromJson(value);
+        case 'DeskAutomationEntry':
+          return DeskAutomationEntry.fromJson(value);
+        case 'DeskAutomationList':
+          return DeskAutomationList.fromJson(value);
+        case 'DeskAutomationUndoBody':
+          return DeskAutomationUndoBody.fromJson(value);
+        case 'DeskAutomationUndoResult':
+          return DeskAutomationUndoResult.fromJson(value);
         case 'DeskChallenge':
           return DeskChallenge.fromJson(value);
         case 'DeskChanges':
@@ -424,10 +434,20 @@ class ApiClient {
           return DeskPaperAssignBody.fromJson(value);
         case 'DeskPaperAssignResult':
           return DeskPaperAssignResult.fromJson(value);
+        case 'DeskPaperAutoApproveBody':
+          return DeskPaperAutoApproveBody.fromJson(value);
+        case 'DeskPaperAutoApproveResult':
+          return DeskPaperAutoApproveResult.fromJson(value);
+        case 'DeskPaperAutoApproveResultFailedInner':
+          return DeskPaperAutoApproveResultFailedInner.fromJson(value);
         case 'DeskPaperBulkBody':
           return DeskPaperBulkBody.fromJson(value);
         case 'DeskPaperBulkBodyFilter':
           return DeskPaperBulkBodyFilter.fromJson(value);
+        case 'DeskPaperBulkFilter':
+          return DeskPaperBulkFilter.fromJson(value);
+        case 'DeskPaperBulkResult':
+          return DeskPaperBulkResult.fromJson(value);
         case 'DeskPaperCoverage':
           return DeskPaperCoverage.fromJson(value);
         case 'DeskPaperCoverageRow':
@@ -708,6 +728,8 @@ class ApiClient {
           return GlossaryList.fromJson(value);
         case 'GlossaryListItemsInner':
           return GlossaryListItemsInner.fromJson(value);
+        case 'GoogleSignInBody':
+          return GoogleSignInBody.fromJson(value);
         case 'GradedAnswer':
           return GradedAnswer.fromJson(value);
         case 'GrantStaffRoleBody':
@@ -802,8 +824,8 @@ class ApiClient {
           return InvoiceList.fromJson(value);
         case 'InvoiceView':
           return InvoiceView.fromJson(value);
-        case 'InvoiceViewCreditNote':
-          return InvoiceViewCreditNote.fromJson(value);
+        case 'InvoiceViewRefundReceipt':
+          return InvoiceViewRefundReceipt.fromJson(value);
         case 'JobResult':
           return JobResult.fromJson(value);
         case 'JoinInstituteBody':
@@ -1012,6 +1034,10 @@ class ApiClient {
           return OtpVerifyBody.fromJson(value);
         case 'OtpVerifyResponse':
           return OtpVerifyResponse.fromJson(value);
+        case 'PaperAutoPublishBody':
+          return PaperAutoPublishBody.fromJson(value);
+        case 'PaperAutoPublishResult':
+          return PaperAutoPublishResult.fromJson(value);
         case 'PaperIngestBody':
           return PaperIngestBody.fromJson(value);
         case 'PaperIngestItem':
@@ -1044,6 +1070,12 @@ class ApiClient {
           return PaperQuestionPart.fromJson(value);
         case 'PaperQuestionStatus':
           return PaperQuestionStatusTypeTransformer().decode(value);
+        case 'PaperReviewState':
+          return PaperReviewStateTypeTransformer().decode(value);
+        case 'PaperSet':
+          return PaperSet.fromJson(value);
+        case 'PaperSetPaper':
+          return PaperSetPaper.fromJson(value);
         case 'PaperStatusBody':
           return PaperStatusBody.fromJson(value);
         case 'PaperStatusResult':
@@ -1054,6 +1086,22 @@ class ApiClient {
           return PapersRunResult.fromJson(value);
         case 'PapersServiceStatus':
           return PapersServiceStatus.fromJson(value);
+        case 'PasskeyList':
+          return PasskeyList.fromJson(value);
+        case 'PasskeyListItemsInner':
+          return PasskeyListItemsInner.fromJson(value);
+        case 'PasskeyLoginBody':
+          return PasskeyLoginBody.fromJson(value);
+        case 'PasskeyOptions':
+          return PasskeyOptions.fromJson(value);
+        case 'PasskeyRegisterBody':
+          return PasskeyRegisterBody.fromJson(value);
+        case 'PasskeyRegistered':
+          return PasskeyRegistered.fromJson(value);
+        case 'PasswordLoginBody':
+          return PasswordLoginBody.fromJson(value);
+        case 'PasswordResetBody':
+          return PasswordResetBody.fromJson(value);
         case 'PastPaper':
           return PastPaper.fromJson(value);
         case 'PermissionDef':
@@ -1118,6 +1166,8 @@ class ApiClient {
           return PublicProfile.fromJson(value);
         case 'PurchaseView':
           return PurchaseView.fromJson(value);
+        case 'PurchaseViewRefund':
+          return PurchaseViewRefund.fromJson(value);
         case 'PushTokenAck':
           return PushTokenAck.fromJson(value);
         case 'PutAlertSettingsBody':
@@ -1334,6 +1384,8 @@ class ApiClient {
           return SeatPlanStatusTypeTransformer().decode(value);
         case 'SectionResult':
           return SectionResult.fromJson(value);
+        case 'SelfRefundResult':
+          return SelfRefundResult.fromJson(value);
         case 'SendSignalBody':
           return SendSignalBody.fromJson(value);
         case 'SentAlert':
@@ -1344,6 +1396,8 @@ class ApiClient {
           return SessionGranted.fromJson(value);
         case 'SetFlagBody':
           return SetFlagBody.fromJson(value);
+        case 'SetPasswordBody':
+          return SetPasswordBody.fromJson(value);
         case 'SetRolePermissionsBody':
           return SetRolePermissionsBody.fromJson(value);
         case 'SetSettingBody':
@@ -1364,6 +1418,8 @@ class ApiClient {
           return SharePostBody.fromJson(value);
         case 'ShowStudyingBody':
           return ShowStudyingBody.fromJson(value);
+        case 'SignInMethods':
+          return SignInMethods.fromJson(value);
         case 'SignalSent':
           return SignalSent.fromJson(value);
         case 'SiteChangeAck':

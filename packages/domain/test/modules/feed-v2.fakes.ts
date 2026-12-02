@@ -31,8 +31,11 @@ export class MemFeedStore implements FeedStore {
   }
   async get(id: string) { return this.posts.find((p) => p.id === id) ?? null; }
   async hide(id: string, at: Date) { const p = await this.get(id); if (p) p.hiddenAt = at; }
-  async page(f: { authors: string[] | null; limit: number }) {
-    return this.posts.filter((p) => !p.hiddenAt && (!f.authors || f.authors.includes(p.authorId))).reverse().slice(0, f.limit);
+  async page(f: { authors: string[] | null; track?: string | null; limit: number }) {
+    return this.posts
+      .filter((p) => !p.hiddenAt && (!f.authors || f.authors.includes(p.authorId)) && (!f.track || p.trackCode === f.track))
+      .reverse()
+      .slice(0, f.limit);
   }
   async byIds(ids: string[]) { return this.posts.filter((p) => ids.includes(p.id)); }
   async authorPostsSince() { return []; }

@@ -346,26 +346,18 @@ void main() {
   });
 
   group('Pro screen', () {
-    test('new learners are told to use the free plan first', () {
-      expect(const ProProgress(accountDays: 3).isNew, isTrue);
-      expect(
-        const ProProgress(
-          accountDays: 40,
-          lampsLit: 1,
-          studyDaysThisMonth: 2,
-        ).isNew,
-        isTrue,
+    test('Mey speaks from the learner numbers and never says skip Pro', () {
+      final line = meyProLine(
+        const ProProgress(lampsLit: 4, mocksDone: 1, lockedReadinessBars: 2),
       );
-      expect(
-        const ProProgress(
-          accountDays: 40,
-          lampsLit: 12,
-          studyDaysThisMonth: 9,
-        ).isNew,
-        isFalse,
-      );
-      // Missing numbers never invent a "new learner" label for an older account.
-      expect(const ProProgress(accountDays: 40).isNew, isFalse);
+      expect(line, contains('You have lit 4 lamps'));
+      expect(line, contains('You have taken 1 mock'));
+      expect(line, contains('2 readiness bars'));
+      expect(line.toLowerCase(), isNot(contains('free plan')));
+      final empty = meyProLine(const ProProgress());
+      expect(empty, isNot(contains('You have')));
+      expect(const ProProgress().hasStudy, isFalse);
+      expect(const ProProgress(mocksDone: 2).hasStudy, isTrue);
     });
   });
 }

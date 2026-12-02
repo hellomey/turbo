@@ -1,8 +1,9 @@
 // Flags and switches > Settings: business numbers staff can change without a release (referral rewards, check-in
-// reward, feed limits, GST note). Only Admins edit; every key has a range checked by the API and audited.
+// reward, feed limits, price note). Only Admins edit; every key has a range checked by the API and audited.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/desk_ui.dart';
 import 'flags_parts.dart';
@@ -22,10 +23,10 @@ class SettingsCard extends ConsumerWidget {
   ) async {
     final isInt = s['kind'] == 'int';
     final c = TextEditingController(text: '${s['value']}');
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (_) => HmDialog(
         title: Text('${s['key']}'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -62,21 +63,16 @@ class SettingsCard extends ConsumerWidget {
     if (ok != true) return;
     final Object? value = isInt ? int.tryParse(text) : text;
     if (value == null) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Enter a whole number.')),
-      );
+      messenger.show('Enter a whole number.', kind: HmToastKind.warning);
       return;
     }
     try {
       await ref.read(hmApiProvider).setSetting('${s['key']}', value);
       ref.invalidate(settingsProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            e is HmApiException ? e.message : 'Something went wrong.',
-          ),
-        ),
+      messenger.show(
+        e is HmApiException ? e.message : 'Something went wrong.',
+        kind: HmToastKind.error,
       );
     }
   }

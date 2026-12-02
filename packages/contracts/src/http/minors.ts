@@ -35,6 +35,7 @@ export const MINOR_BLOCKED_OPERATIONS = {
   createSubscription: "no_payments",
   verifySubscription: "no_payments",
   cancelSubscription: "no_payments",
+  requestSelfRefund: "no_payments",
   // Referrals: no claim and no code to share.
   claimReferral: "no_referrals",
   getMyReferral: "no_referrals",

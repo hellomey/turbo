@@ -4,10 +4,10 @@ name: papers-service
 
 on:
   pull_request:
-    paths: ["services/papers/**", "infra/supabase/sql/36_papers_pipeline.sql", "infra/supabase/sql/41_papers_priority.sql", ".github/workflows/papers-service.yml"]
+    paths: ["services/papers/**", "infra/supabase/sql/010_papers_pipeline.sql", "infra/supabase/sql/020_seed_paper_sources.sql", "infra/supabase/sql/003_tracks_content.sql", ".github/workflows/papers-service.yml"]
   push:
     branches: [main]
-    paths: ["services/papers/**", "infra/supabase/sql/36_papers_pipeline.sql", "infra/supabase/sql/41_papers_priority.sql", ".github/workflows/papers-service.yml"]
+    paths: ["services/papers/**", "infra/supabase/sql/010_papers_pipeline.sql", "infra/supabase/sql/020_seed_paper_sources.sql", "infra/supabase/sql/003_tracks_content.sql", ".github/workflows/papers-service.yml"]
 
 permissions:
   contents: read

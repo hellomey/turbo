@@ -64,6 +64,13 @@ Only when the path is one or more `https://github.com/...` URLs, or several loca
 
 ### Step 1 - Ensure graphify is installed
 
+**In the HeyMey repo, skip the script below and use `pnpm graph <args>`** (for example `pnpm graph update .`,
+`pnpm graph query "<question>"`). `tools/graphify.mjs` builds `.cache/graphify-venv` with `graphifyy==0.9.92`, the
+version CI pins, using the first real Python it finds (`python`, `py -3`, then `python3`). The generic script below
+breaks on Windows: `python3` there is the Microsoft Store alias, which exits 49 with "Python was not found", so the
+import check, the pip install and the `.graphify_python` write all fail. It also installs an unpinned graphifyy and
+overwrites the committed `graphify-out/.graphify_root` (".") with an absolute local path; do not commit that change.
+
 ```bash
 # Detect the correct Python interpreter (handles uv tool, pipx, venv, system installs)
 PYTHON=""
@@ -82,7 +89,12 @@ if [ -z "$PYTHON" ] && [ -n "$GRAPHIFY_BIN" ]; then
     esac
 fi
 # 3. Fall back to python3
-if [ -z "$PYTHON" ]; then PYTHON="python3"; fi
+if [ -z "$PYTHON" ]; then
+    for _c in python3 python "py -3"; do
+        # `python3` on Windows is a Store alias that exits 49: test that it really runs.
+        if $_c -c "import sys" >/dev/null 2>&1; then PYTHON="$_c"; break; fi
+    done
+fi
 if ! "$PYTHON" -c "import graphify" 2>/dev/null; then
     if command -v uv >/dev/null 2>&1; then
         uv tool install --upgrade graphifyy -q 2>&1 | tail -3

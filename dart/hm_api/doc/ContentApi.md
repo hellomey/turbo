@@ -10,19 +10,25 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**addDeskPaper**](ContentApi.md#adddeskpaper) | **POST** /v1/desk/papers/add | Add one official paper by its address, or upload the PDF when the site refuses automated downloads. The download is queued; the papers service fetches it with a browser agent only because a person asked. Role OPS or ADMIN. Audited.
+[**approveAutoCheckedPaperQuestions**](ContentApi.md#approveautocheckedpaperquestions) | **POST** /v1/desk/paper-questions/approve-auto-checked | Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.
 [**assignDeskPapers**](ContentApi.md#assigndeskpapers) | **POST** /v1/desk/papers/assign | Put papers on an exam (or accept each suggestion) and queue their download. Role OPS or ADMIN. Audited.
+[**autoPublishPaperQuestions**](ContentApi.md#autopublishpaperquestions) | **POST** /v1/internal/papers/auto-publish | Publish auto-checked questions that carry an official key answer, labelled for learners until staff verify them (D-2026-12-02-02).
 [**bulkDeskPapers**](ContentApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
 [**bulkDeskQuestions**](ContentApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
+[**bulkUnpublishPaperQuestions**](ContentApi.md#bulkunpublishpaperquestions) | **POST** /v1/desk/paper-questions/bulk-unpublish | Take auto-published questions off learners and back to the review queue. Role REVIEWER, OPS or ADMIN. Audited.
+[**bulkVerifyPaperQuestions**](ContentApi.md#bulkverifypaperquestions) | **POST** /v1/desk/paper-questions/bulk-verify | Mark auto-published questions as checked by staff (removes the learner label). Role REVIEWER, OPS or ADMIN. Audited.
 [**confirmDeskPaperQuestionTopic**](ContentApi.md#confirmdeskpaperquestiontopic) | **POST** /v1/desk/paper-questions/{id}/topic | Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.
 [**decideDeskPaperQuestion**](ContentApi.md#decidedeskpaperquestion) | **POST** /v1/desk/paper-questions/{id}/decision | Approve or reject a pending question. Only approved questions reach learners. Audited.
 [**deskPapers**](ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 [**getDeskPaperCoverage**](ContentApi.md#getdeskpapercoverage) | **GET** /v1/desk/papers/coverage | Per exam: papers found, downloaded, parsed, drafted, approved and live, with the sources that feed it. Role OPS or ADMIN.
 [**getLesson**](ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
+[**getPaperSet**](ContentApi.md#getpaperset) | **GET** /v1/papers/sets | Official question papers of a descriptive stage (UPSC Mains: Essay, General Studies I-IV, qualifying and optional papers) for one year, read-only. No mock.
 [**ingestPaperNotices**](ContentApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 [**ingestPaperQuestions**](ContentApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
 [**ingestPapers**](ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 [**knownPapers**](ContentApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
 [**lessonForReview**](ContentApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
+[**listAutomationLog**](ContentApi.md#listautomationlog) | **GET** /v1/desk/automation-log | Everything the automation did (questions and alerts published, take-downs, topic tags), newest first. Role OPS or ADMIN.
 [**listContentPacks**](ContentApi.md#listcontentpacks) | **GET** /v1/content/packs | Offline packs for an exam with SHA-256 checksums (§39). Free users: free packs only.
 [**listDeskPaperQuestions**](ContentApi.md#listdeskpaperquestions) | **GET** /v1/desk/paper-questions | Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
 [**listDeskPaperSources**](ContentApi.md#listdeskpapersources) | **GET** /v1/desk/paper-sources | Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.
@@ -52,6 +58,7 @@ Method | HTTP request | Description
 [**studioSubmit**](ContentApi.md#studiosubmit) | **POST** /v1/desk/studio/submit | Send a draft for review. Role CREATOR or ADMIN. Audited.
 [**studioSummary**](ContentApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
 [**studioTopics**](ContentApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
+[**undoAutomation**](ContentApi.md#undoautomation) | **POST** /v1/desk/automation-log/undo | Undo listed automatic actions (each at most once). Role OPS or ADMIN. Audited.
 [**updateDeskPaperQuestion**](ContentApi.md#updatedeskpaperquestion) | **PATCH** /v1/desk/paper-questions/{id} | Fix the text, options, answer or pictures of a pending question. Audited.
 
 
@@ -92,6 +99,55 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**DeskPaperAddResult**](DeskPaperAddResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **approveAutoCheckedPaperQuestions**
+> DeskPaperAutoApproveResult approveAutoCheckedPaperQuestions(idempotencyKey, deskPaperAutoApproveBody)
+
+Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskPaperAutoApproveBody = DeskPaperAutoApproveBody(); // DeskPaperAutoApproveBody | 
+
+try {
+    final result = api_instance.approveAutoCheckedPaperQuestions(idempotencyKey, deskPaperAutoApproveBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->approveAutoCheckedPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskPaperAutoApproveBody** | [**DeskPaperAutoApproveBody**](DeskPaperAutoApproveBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskPaperAutoApproveResult**](DeskPaperAutoApproveResult.md)
 
 ### Authorization
 
@@ -145,6 +201,49 @@ Name | Type | Description  | Notes
 ### Authorization
 
 [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **autoPublishPaperQuestions**
+> PaperAutoPublishResult autoPublishPaperQuestions(xHeymeyPapersSecret, paperAutoPublishBody)
+
+Publish auto-checked questions that carry an official key answer, labelled for learners until staff verify them (D-2026-12-02-02).
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+
+final api_instance = ContentApi();
+final xHeymeyPapersSecret = xHeymeyPapersSecret_example; // String | 
+final paperAutoPublishBody = PaperAutoPublishBody(); // PaperAutoPublishBody | 
+
+try {
+    final result = api_instance.autoPublishPaperQuestions(xHeymeyPapersSecret, paperAutoPublishBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->autoPublishPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xHeymeyPapersSecret** | **String**|  | 
+ **paperAutoPublishBody** | [**PaperAutoPublishBody**](PaperAutoPublishBody.md)|  | [optional] 
+
+### Return type
+
+[**PaperAutoPublishResult**](PaperAutoPublishResult.md)
+
+### Authorization
+
+No authorization required
 
 ### HTTP request headers
 
@@ -239,6 +338,104 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**BulkResult**](BulkResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkUnpublishPaperQuestions**
+> DeskPaperBulkResult bulkUnpublishPaperQuestions(idempotencyKey, deskPaperBulkFilter)
+
+Take auto-published questions off learners and back to the review queue. Role REVIEWER, OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskPaperBulkFilter = DeskPaperBulkFilter(); // DeskPaperBulkFilter | 
+
+try {
+    final result = api_instance.bulkUnpublishPaperQuestions(idempotencyKey, deskPaperBulkFilter);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->bulkUnpublishPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskPaperBulkFilter** | [**DeskPaperBulkFilter**](DeskPaperBulkFilter.md)|  | [optional] 
+
+### Return type
+
+[**DeskPaperBulkResult**](DeskPaperBulkResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkVerifyPaperQuestions**
+> DeskPaperBulkResult bulkVerifyPaperQuestions(idempotencyKey, deskPaperBulkFilter)
+
+Mark auto-published questions as checked by staff (removes the learner label). Role REVIEWER, OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskPaperBulkFilter = DeskPaperBulkFilter(); // DeskPaperBulkFilter | 
+
+try {
+    final result = api_instance.bulkVerifyPaperQuestions(idempotencyKey, deskPaperBulkFilter);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->bulkVerifyPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskPaperBulkFilter** | [**DeskPaperBulkFilter**](DeskPaperBulkFilter.md)|  | [optional] 
+
+### Return type
+
+[**DeskPaperBulkResult**](DeskPaperBulkResult.md)
 
 ### Authorization
 
@@ -496,6 +693,57 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **getPaperSet**
+> PaperSet getPaperSet(examCode, stage, year)
+
+Official question papers of a descriptive stage (UPSC Mains: Essay, General Studies I-IV, qualifying and optional papers) for one year, read-only. No mock.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final examCode = examCode_example; // String | 
+final stage = stage_example; // String | 
+final year = 56; // int | 
+
+try {
+    final result = api_instance.getPaperSet(examCode, stage, year);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->getPaperSet: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **examCode** | **String**|  | 
+ **stage** | **String**|  | [optional] [default to 'mains']
+ **year** | **int**|  | [optional] 
+
+### Return type
+
+[**PaperSet**](PaperSet.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **ingestPaperNotices**
 > PaperNoticeIngestResult ingestPaperNotices(xHeymeyPapersSecret, paperNoticeIngestBody)
 
@@ -713,6 +961,59 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **listAutomationLog**
+> DeskAutomationList listAutomationLog(kind, undone, limit, offset)
+
+Everything the automation did (questions and alerts published, take-downs, topic tags), newest first. Role OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final kind = ; // AutomationKind | 
+final undone = undone_example; // String | 
+final limit = 56; // int | 
+final offset = 56; // int | 
+
+try {
+    final result = api_instance.listAutomationLog(kind, undone, limit, offset);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->listAutomationLog: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **kind** | [**AutomationKind**](.md)|  | [optional] 
+ **undone** | **String**|  | [optional] 
+ **limit** | **int**|  | [optional] [default to 50]
+ **offset** | **int**|  | [optional] [default to 0]
+
+### Return type
+
+[**DeskAutomationList**](DeskAutomationList.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **listContentPacks**
 > ContentPackList listContentPacks(examCode)
 
@@ -761,7 +1062,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listDeskPaperQuestions**
-> DeskPaperQuestionList listDeskPaperQuestions(status, examCode, limit, cursor, sort, maxConfidence, duplicatesOnly)
+> DeskPaperQuestionList listDeskPaperQuestions(status, examCode, limit, cursor, sort, maxConfidence, duplicatesOnly, reviewState)
 
 Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
 
@@ -783,9 +1084,10 @@ final cursor = cursor_example; // String |
 final sort = sort_example; // String | 
 final maxConfidence = 8.14; // num | 
 final duplicatesOnly = duplicatesOnly_example; // String | 
+final reviewState = ; // PaperReviewState | 
 
 try {
-    final result = api_instance.listDeskPaperQuestions(status, examCode, limit, cursor, sort, maxConfidence, duplicatesOnly);
+    final result = api_instance.listDeskPaperQuestions(status, examCode, limit, cursor, sort, maxConfidence, duplicatesOnly, reviewState);
     print(result);
 } catch (e) {
     print('Exception when calling ContentApi->listDeskPaperQuestions: $e\n');
@@ -803,6 +1105,7 @@ Name | Type | Description  | Notes
  **sort** | **String**|  | [optional] [default to 'default']
  **maxConfidence** | **num**|  | [optional] 
  **duplicatesOnly** | **String**|  | [optional] 
+ **reviewState** | [**PaperReviewState**](.md)|  | [optional] 
 
 ### Return type
 
@@ -2148,6 +2451,55 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **undoAutomation**
+> DeskAutomationUndoResult undoAutomation(idempotencyKey, deskAutomationUndoBody)
+
+Undo listed automatic actions (each at most once). Role OPS or ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = ContentApi();
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskAutomationUndoBody = DeskAutomationUndoBody(); // DeskAutomationUndoBody | 
+
+try {
+    final result = api_instance.undoAutomation(idempotencyKey, deskAutomationUndoBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling ContentApi->undoAutomation: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **idempotencyKey** | **String**|  | 
+ **deskAutomationUndoBody** | [**DeskAutomationUndoBody**](DeskAutomationUndoBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskAutomationUndoResult**](DeskAutomationUndoResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

@@ -31,7 +31,7 @@ class MockStartBody extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final blocked = mock.locked || messageIsLimit;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(HmSpace.lg),
       children: [
         Semantics(
           header: true,

@@ -303,7 +303,7 @@ class LimitSheet extends StatelessWidget {
   final VoidCallback onNotNow;
 
   static Future<void> show(BuildContext context, {int? limit}) =>
-      showModalBottomSheet<void>(
+      showHmSheet<void>(
         context: context,
         showDragHandle: true,
         builder: (c) =>

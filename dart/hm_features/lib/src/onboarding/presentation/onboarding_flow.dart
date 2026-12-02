@@ -10,6 +10,7 @@ import 'answers_step.dart';
 import '../../guardian/presentation/minor_steps.dart';
 import 'dob_step.dart';
 import 'later_steps.dart';
+import 'sign_in_steps.dart';
 import 'story_intro.dart';
 
 /// Onboarding (§17.1): value before login. When it finishes the session becomes signed in and the
@@ -52,7 +53,9 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
       OnboardingStep.pickExams ||
       OnboardingStep.mapPreview ||
       OnboardingStep.email ||
-      OnboardingStep.code => true,
+      OnboardingStep.code ||
+      OnboardingStep.signIn ||
+      OnboardingStep.resetPassword => true,
       _ => false,
     };
     if (_intro && step == OnboardingStep.dob) {
@@ -105,6 +108,7 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
     OnboardingStep.mapPreview => 5,
     OnboardingStep.email => 6,
     OnboardingStep.code => 7,
+    OnboardingStep.createPassword => 7,
     OnboardingStep.consent => 8,
     _ => null,
   };
@@ -124,6 +128,9 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
         OnboardingStep.mapPreview => const MapPreviewStep(),
         OnboardingStep.email => const EmailStep(),
         OnboardingStep.code => const CodeStep(),
+        OnboardingStep.signIn => const SignInStep(),
+        OnboardingStep.createPassword => const CreatePasswordStep(),
+        OnboardingStep.resetPassword => const ResetPasswordStep(),
         OnboardingStep.consent => const ConsentStep(),
         OnboardingStep.done => const HmLoadingView(label: 'Opening HeyMey'),
       },

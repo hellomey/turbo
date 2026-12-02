@@ -128,7 +128,7 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
     }
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => HmDialog(
         title: Text(
           '${action == 'hide' ? 'Hide' : 'Restore'} ${ids.length} posts?',
         ),
@@ -151,7 +151,7 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
       ),
     );
     if (ok != true || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final r = await ref
           .read(hmApiProvider)
@@ -160,17 +160,13 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
         for (final x in (r['skipped'] as List? ?? const []))
           if (x is Map) '${x['reason']}: ${x['count']}',
       ];
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            '${r['changed']} changed.${skipped.isEmpty ? '' : ' Skipped: ${skipped.join(', ')}.'}',
-          ),
-        ),
+      messenger.success(
+        '${r['changed']} changed.${skipped.isEmpty ? '' : ' Skipped: ${skipped.join(', ')}.'}',
       );
       setState(() => _sel = DeskSelection.none);
       ref.invalidate(deskFeedProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(deskError(e))));
+      messenger.show(deskError(e), kind: HmToastKind.error);
     }
   }
 
@@ -202,9 +198,7 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
       });
     } on Object catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_err(e))));
+        HmToast.error(context, _err(e));
       }
     } finally {
       if (mounted) setState(() => _loadingMore = false);
@@ -217,7 +211,7 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
       builder: (_) => ModReasonDialog(action: 'hide', guidelines: guidelines),
     );
     if (reason == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
@@ -227,13 +221,9 @@ class _DeskFeedScreenState extends ConsumerState<DeskFeedScreen> {
             reasonShown: reason,
           );
       setState(() => _hiddenNow.add('${post['id']}'));
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Hidden. Learners no longer see this post.'),
-        ),
-      );
+      messenger.success('Hidden. Learners no longer see this post.');
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
@@ -580,7 +570,7 @@ class _PhotosState extends State<_Photos> {
             child: InkWell(
               onTap: blur ? () => setState(() => _reveal = true) : null,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(HmRadius.sm),
                 child: SizedBox.square(
                   dimension: 160,
                   child: ImageFiltered(

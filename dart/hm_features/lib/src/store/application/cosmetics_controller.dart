@@ -25,6 +25,18 @@ final myFrameColoursProvider = Provider<List<Color>?>((ref) {
   return colours != null && colours.length >= 2 ? colours : null;
 });
 
+/// The theme I have on: its first palette colour tints the page ([HmPalette.tinted]). Null for none or offline.
+final myThemeTintProvider = Provider<Color?>((ref) {
+  final c = ref.watch(cosmeticsProvider).value?.equippedOf('theme')?.palette;
+  return c == null || c.isEmpty ? null : c.first;
+});
+
+/// The map skin I have on: its colours wash the Study Map background. Null for none or offline.
+final myMapSkinColoursProvider = Provider<List<Color>?>((ref) {
+  final c = ref.watch(cosmeticsProvider).value?.equippedOf('map_skin')?.palette;
+  return c == null || c.isEmpty ? null : c;
+});
+
 /// What happened to a buy or equip. A null [message] means it worked.
 class CosmeticResult {
   const CosmeticResult.ok() : message = null;

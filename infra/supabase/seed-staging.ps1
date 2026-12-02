@@ -1,5 +1,5 @@
 # Creates the tables (prisma migrate deploy) and seeds the staging Supabase project. Safe to re-run.
-# On a NEW project, run infra/supabase/sql/03_security.sql in the SQL editor afterwards (RLS + revoke anon).
+# On a NEW project, run infra/supabase/sql/012_rls_grants.sql in the SQL editor afterwards (RLS + revoke anon).
 # Run from the repo root:  powershell -ExecutionPolicy Bypass -File infra/supabase/seed-staging.ps1
 # The password is typed here, hidden, and lives only in this process. It is never written to disk.
 $ErrorActionPreference = "Stop"

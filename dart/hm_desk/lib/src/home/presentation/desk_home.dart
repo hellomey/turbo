@@ -14,6 +14,7 @@ import '../../desk_growth/presentation/growth_screen.dart';
 import '../../desk_institution/presentation/institutions_screen.dart';
 import '../../desk_ops/presentation/paper_coverage_screen.dart';
 import '../../desk_ops/presentation/paper_sources_screen.dart';
+import '../../desk_ops/presentation/automation_log_screen.dart';
 import '../../desk_ops/presentation/papers_desk_screen.dart';
 import '../../desk_ops/presentation/sparks_skins_screen.dart';
 import '../../desk_review/presentation/paper_questions_screen.dart';
@@ -124,6 +125,10 @@ enum DeskSection {
     'OPS',
     'ADMIN',
   }),
+  automationLog('Operations', 'Automation log', Icons.smart_toy_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
   focusApps('Operations', 'Distracting apps', Icons.app_blocking_outlined, {
     'OPS',
     'ADMIN',
@@ -180,6 +185,7 @@ enum DeskSection {
     DeskSection.papers => const PapersDeskScreen(),
     DeskSection.paperCoverage => const PaperCoverageScreen(),
     DeskSection.paperSources => const PaperSourcesScreen(),
+    DeskSection.automationLog => const AutomationLogScreen(),
     DeskSection.focusApps => const FocusAppsDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.finance => FinanceScreen(isAdmin: held.contains('ADMIN')),
@@ -384,11 +390,11 @@ class _Sidebar extends StatelessWidget {
               ),
             ),
             Container(
-              margin: const EdgeInsets.all(12),
-              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.all(HmSpace.md),
+              padding: const EdgeInsets.all(HmSpace.md),
               decoration: BoxDecoration(
                 color: DeskColors.surface,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(HmRadius.md),
                 border: Border.all(color: DeskColors.border),
               ),
               child: compact
@@ -474,7 +480,7 @@ class _NavItem extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 14, vertical: 11),
       decoration: BoxDecoration(
         color: active ? const Color(0x2EF5A524) : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(HmRadius.md),
         border: Border.all(
           color: active ? const Color(0xB3F5A524) : Colors.transparent,
         ),
@@ -512,7 +518,7 @@ class _NavItem extends StatelessWidget {
         message: compact ? section.label : '',
         child: InkWell(
           key: Key('nav-${section.name}'),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(HmRadius.md),
           onTap: onTap,
           child: item,
         ),

@@ -73,56 +73,74 @@ Class | Method | HTTP request | Description
 *AuditApi* | [**exportAudit**](doc//AuditApi.md#exportaudit) | **GET** /v1/desk/admin/audit/export | CSV of audit entries matching the filters (up to 5,000, newest first). Role ADMIN. The export itself is audited.
 *AuditApi* | [**searchAudit**](doc//AuditApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
 *AuthApi* | [**deleteAccount**](doc//AuthApi.md#deleteaccount) | **POST** /v1/auth/delete-account | Confirm account deletion with a `delete_account` code. 7-day grace period (§38.7).
+*AuthApi* | [**deletePasskey**](doc//AuthApi.md#deletepasskey) | **DELETE** /v1/auth/passkeys/{credentialId} | Remove a passkey (a lost or replaced phone).
 *AuthApi* | [**enrollDeskTotp**](doc//AuthApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
+*AuthApi* | [**getSignInMethods**](doc//AuthApi.md#getsigninmethods) | **GET** /v1/auth/methods | Which sign-in options this server has configured.
+*AuthApi* | [**listPasskeys**](doc//AuthApi.md#listpasskeys) | **GET** /v1/auth/passkeys | This account's passkeys.
+*AuthApi* | [**loginWithPassword**](doc//AuthApi.md#loginwithpassword) | **POST** /v1/auth/password/login | Email + password. Same INVALID_CREDENTIALS answer for an unknown email or a wrong password.
 *AuthApi* | [**logout**](doc//AuthApi.md#logout) | **POST** /v1/auth/logout | End this session.
 *AuthApi* | [**logoutAll**](doc//AuthApi.md#logoutall) | **POST** /v1/auth/logout-all | Log out of all devices.
+*AuthApi* | [**passkeyLogin**](doc//AuthApi.md#passkeylogin) | **POST** /v1/auth/passkey/login | Finish a passkey sign-in.
+*AuthApi* | [**passkeyLoginOptions**](doc//AuthApi.md#passkeyloginoptions) | **POST** /v1/auth/passkey/login/options | Start a passkey sign-in (discoverable credentials, no email needed).
+*AuthApi* | [**passkeyRegister**](doc//AuthApi.md#passkeyregister) | **POST** /v1/auth/passkey/register | Finish adding a passkey.
+*AuthApi* | [**passkeyRegisterOptions**](doc//AuthApi.md#passkeyregisteroptions) | **POST** /v1/auth/passkey/register/options | Start adding a passkey to this account.
 *AuthApi* | [**refreshSession**](doc//AuthApi.md#refreshsession) | **POST** /v1/auth/refresh | Rotate the refresh token. Re-using an old one revokes the whole session family.
 *AuthApi* | [**requestOtp**](doc//AuthApi.md#requestotp) | **POST** /v1/auth/otp/request | Send a 6-digit code. Always 200: never reveals whether the email has an account.
+*AuthApi* | [**resetPassword**](doc//AuthApi.md#resetpassword) | **POST** /v1/auth/password/reset | Forgot password: a `password_reset` code + new password. Ends every other session and signs in here.
+*AuthApi* | [**setPassword**](doc//AuthApi.md#setpassword) | **POST** /v1/auth/password/set | Set the first password, right after the first email code. Change it later with the reset flow.
+*AuthApi* | [**signInWithGoogle**](doc//AuthApi.md#signinwithgoogle) | **POST** /v1/auth/google | Continue with Google: a verified Google ID token signs in, or creates the account for a new email.
 *AuthApi* | [**startGuestSession**](doc//AuthApi.md#startguestsession) | **POST** /v1/auth/guest | Try HeyMey without an email (18+ only). Guest sessions last 30 days; sign in with email to keep progress.
 *AuthApi* | [**verifyDeskTotp**](doc//AuthApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *AuthApi* | [**verifyOtp**](doc//AuthApi.md#verifyotp) | **POST** /v1/auth/otp/verify | Exchange email + code for a session bound to this device (or a Desk 2FA challenge). With a guest token it keeps the guest progress (see guestProgress).
 *BillingApi* | [**cancelSubscription**](doc//BillingApi.md#cancelsubscription) | **POST** /v1/billing/subscriptions/{id}/cancel | Stop auto-renew in one tap. No further charges; the time already paid for stays. Safe to repeat.
-*BillingApi* | [**checkoutSeatPlan**](doc//BillingApi.md#checkoutseatplan) | **POST** /v1/institutes/{institutionId}/seat-plans/checkout | INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.
-*BillingApi* | [**createInvoiceLink**](doc//BillingApi.md#createinvoicelink) | **POST** /v1/me/invoices/{id}/link | A 10 minute signed link to the printable invoice page, so the phone's browser can open it.
+*BillingApi* | [**checkoutSeatPlan**](doc//BillingApi.md#checkoutseatplan) | **POST** /v1/institutes/{institutionId}/seat-plans/checkout | INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a receipt is issued to the institution. The buyer gets no Pro.
+*BillingApi* | [**createInvoiceLink**](doc//BillingApi.md#createinvoicelink) | **POST** /v1/me/invoices/{id}/link | A 10 minute signed link to the printable receipt page, so the phone's browser can open it (print or save as PDF there).
 *BillingApi* | [**createOrder**](doc//BillingApi.md#createorder) | **POST** /v1/billing/orders | Creates a Razorpay order for one product. The amount comes from the server's catalogue, never the app.
 *BillingApi* | [**createSubscription**](doc//BillingApi.md#createsubscription) | **POST** /v1/billing/subscriptions | Starts an auto-renewing plan (Razorpay subscription; UPI Autopay or card mandate). The amount is the server's price. Returns the Checkout parameters and the mandate terms to show first. One live subscription per kind.
-*BillingApi* | [**exportFinancePayments**](doc//BillingApi.md#exportfinancepayments) | **GET** /v1/desk/finance/export | CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+*BillingApi* | [**exportFinancePayments**](doc//BillingApi.md#exportfinancepayments) | **GET** /v1/desk/finance/export | CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
 *BillingApi* | [**getFinanceAttention**](doc//BillingApi.md#getfinanceattention) | **GET** /v1/desk/finance/attention | Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
 *BillingApi* | [**getFinancePayment**](doc//BillingApi.md#getfinancepayment) | **GET** /v1/desk/finance/payments/{purchaseId} | One payment with its invoice, access, subscription and refunds. Role FINANCE or ADMIN.
 *BillingApi* | [**getFinanceReconciliation**](doc//BillingApi.md#getfinancereconciliation) | **GET** /v1/desk/finance/reconciliation | Compares recorded Razorpay payments with the access learners hold: paid without access, refunded still active, stuck. Role FINANCE or ADMIN.
-*BillingApi* | [**getFinanceSummary**](doc//BillingApi.md#getfinancesummary) | **GET** /v1/desk/finance/summary | Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
-*BillingApi* | [**getMyInvoice**](doc//BillingApi.md#getmyinvoice) | **GET** /v1/me/invoices/{id} | One of my GST invoices as JSON. Someone else's id is NOT_FOUND.
+*BillingApi* | [**getFinanceSummary**](doc//BillingApi.md#getfinancesummary) | **GET** /v1/desk/finance/summary | Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+*BillingApi* | [**getMyInvoice**](doc//BillingApi.md#getmyinvoice) | **GET** /v1/me/invoices/{id} | One of my receipts as JSON. Someone else's id is NOT_FOUND.
 *BillingApi* | [**getMySubscription**](doc//BillingApi.md#getmysubscription) | **GET** /v1/me/subscription | My plan, Pro end date, Sparks balance and receipts.
 *BillingApi* | [**listDeskPayments**](doc//BillingApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
-*BillingApi* | [**listDeskProducts**](doc//BillingApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+*BillingApi* | [**listDeskProducts**](doc//BillingApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
 *BillingApi* | [**listFinancePayments**](doc//BillingApi.md#listfinancepayments) | **GET** /v1/desk/finance/payments | Razorpay payments, newest first, filtered by status, plan and date, paged by cursor. Role FINANCE or ADMIN.
-*BillingApi* | [**listMyInvoices**](doc//BillingApi.md#listmyinvoices) | **GET** /v1/me/invoices | My GST invoices, newest first. A refunded one carries its credit note.
-*BillingApi* | [**listProducts**](doc//BillingApi.md#listproducts) | **GET** /v1/billing/products | What can be bought, with GST-included prices in paise.
+*BillingApi* | [**listMyInvoices**](doc//BillingApi.md#listmyinvoices) | **GET** /v1/me/invoices | My payment receipts, newest first. A refunded one carries its refund receipt.
+*BillingApi* | [**listProducts**](doc//BillingApi.md#listproducts) | **GET** /v1/billing/products | What can be bought, with final prices in paise (nothing is added at checkout).
 *BillingApi* | [**razorpayWebhook**](doc//BillingApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
 *BillingApi* | [**refundFinancePayment**](doc//BillingApi.md#refundfinancepayment) | **POST** /v1/desk/finance/payments/{purchaseId}/refund | Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
+*BillingApi* | [**requestSelfRefund**](doc//BillingApi.md#requestselfrefund) | **POST** /v1/me/purchases/{id}/refund | Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.
 *BillingApi* | [**updateDeskProduct**](doc//BillingApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 *BillingApi* | [**verifyPayment**](doc//BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
 *BillingApi* | [**verifyPlayPurchase**](doc//BillingApi.md#verifyplaypurchase) | **POST** /v1/billing/play/verify | Play Store build only: checks a Google Play purchase token with Google and grants the one-time product once. The token must carry this account's id. Off (PAYMENTS_NOT_SET_UP) until the founder turns on Play Billing.
 *BillingApi* | [**verifySubscription**](doc//BillingApi.md#verifysubscription) | **POST** /v1/billing/subscriptions/{id}/verify | Checks Razorpay's signature (payment_id|subscription_id) after Checkout. Grants the first charge once it is captured; otherwise the webhook does.
-*BillingApi* | [**viewInvoiceDocument**](doc//BillingApi.md#viewinvoicedocument) | **GET** /v1/invoices/doc/{token} | Printable plain HTML invoice for a link token.
+*BillingApi* | [**viewInvoiceDocument**](doc//BillingApi.md#viewinvoicedocument) | **GET** /v1/invoices/doc/{token} | Printable HTML receipt for a link token.
 *CalendarApi* | [**createCalendarFeed**](doc//CalendarApi.md#createcalendarfeed) | **POST** /v1/me/calendar-feed | Make a new private calendar link (replaces the old one). Subscribe to it from Google Calendar (Other calendars, From URL) or any calendar app.
 *CalendarApi* | [**getCalendarFeed**](doc//CalendarApi.md#getcalendarfeed) | **GET** /v1/me/calendar-feed | Whether I have a calendar subscription link. The link itself is shown only when made.
 *CalendarApi* | [**getCalendarFeedIcs**](doc//CalendarApi.md#getcalendarfeedics) | **GET** /v1/calendar/{token}.ics | The calendar (iCalendar, RFC 5545) for a private link: exam dates and planned study blocks for 14 days. Cached 15 minutes.
 *CalendarApi* | [**revokeCalendarFeed**](doc//CalendarApi.md#revokecalendarfeed) | **POST** /v1/me/calendar-feed/revoke | Turn off my calendar link. Calendars subscribed to it stop updating.
 *ContentApi* | [**addDeskPaper**](doc//ContentApi.md#adddeskpaper) | **POST** /v1/desk/papers/add | Add one official paper by its address, or upload the PDF when the site refuses automated downloads. The download is queued; the papers service fetches it with a browser agent only because a person asked. Role OPS or ADMIN. Audited.
+*ContentApi* | [**approveAutoCheckedPaperQuestions**](doc//ContentApi.md#approveautocheckedpaperquestions) | **POST** /v1/desk/paper-questions/approve-auto-checked | Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.
 *ContentApi* | [**assignDeskPapers**](doc//ContentApi.md#assigndeskpapers) | **POST** /v1/desk/papers/assign | Put papers on an exam (or accept each suggestion) and queue their download. Role OPS or ADMIN. Audited.
+*ContentApi* | [**autoPublishPaperQuestions**](doc//ContentApi.md#autopublishpaperquestions) | **POST** /v1/internal/papers/auto-publish | Publish auto-checked questions that carry an official key answer, labelled for learners until staff verify them (D-2026-12-02-02).
 *ContentApi* | [**bulkDeskPapers**](doc//ContentApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
 *ContentApi* | [**bulkDeskQuestions**](doc//ContentApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
+*ContentApi* | [**bulkUnpublishPaperQuestions**](doc//ContentApi.md#bulkunpublishpaperquestions) | **POST** /v1/desk/paper-questions/bulk-unpublish | Take auto-published questions off learners and back to the review queue. Role REVIEWER, OPS or ADMIN. Audited.
+*ContentApi* | [**bulkVerifyPaperQuestions**](doc//ContentApi.md#bulkverifypaperquestions) | **POST** /v1/desk/paper-questions/bulk-verify | Mark auto-published questions as checked by staff (removes the learner label). Role REVIEWER, OPS or ADMIN. Audited.
 *ContentApi* | [**confirmDeskPaperQuestionTopic**](doc//ContentApi.md#confirmdeskpaperquestiontopic) | **POST** /v1/desk/paper-questions/{id}/topic | Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.
 *ContentApi* | [**decideDeskPaperQuestion**](doc//ContentApi.md#decidedeskpaperquestion) | **POST** /v1/desk/paper-questions/{id}/decision | Approve or reject a pending question. Only approved questions reach learners. Audited.
 *ContentApi* | [**deskPapers**](doc//ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *ContentApi* | [**getDeskPaperCoverage**](doc//ContentApi.md#getdeskpapercoverage) | **GET** /v1/desk/papers/coverage | Per exam: papers found, downloaded, parsed, drafted, approved and live, with the sources that feed it. Role OPS or ADMIN.
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
+*ContentApi* | [**getPaperSet**](doc//ContentApi.md#getpaperset) | **GET** /v1/papers/sets | Official question papers of a descriptive stage (UPSC Mains: Essay, General Studies I-IV, qualifying and optional papers) for one year, read-only. No mock.
 *ContentApi* | [**ingestPaperNotices**](doc//ContentApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 *ContentApi* | [**ingestPaperQuestions**](doc//ContentApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
 *ContentApi* | [**ingestPapers**](doc//ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 *ContentApi* | [**knownPapers**](doc//ContentApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
 *ContentApi* | [**lessonForReview**](doc//ContentApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
+*ContentApi* | [**listAutomationLog**](doc//ContentApi.md#listautomationlog) | **GET** /v1/desk/automation-log | Everything the automation did (questions and alerts published, take-downs, topic tags), newest first. Role OPS or ADMIN.
 *ContentApi* | [**listContentPacks**](doc//ContentApi.md#listcontentpacks) | **GET** /v1/content/packs | Offline packs for an exam with SHA-256 checksums (§39). Free users: free packs only.
 *ContentApi* | [**listDeskPaperQuestions**](doc//ContentApi.md#listdeskpaperquestions) | **GET** /v1/desk/paper-questions | Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
 *ContentApi* | [**listDeskPaperSources**](doc//ContentApi.md#listdeskpapersources) | **GET** /v1/desk/paper-sources | Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.
@@ -152,17 +170,21 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**studioSubmit**](doc//ContentApi.md#studiosubmit) | **POST** /v1/desk/studio/submit | Send a draft for review. Role CREATOR or ADMIN. Audited.
 *ContentApi* | [**studioSummary**](doc//ContentApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
 *ContentApi* | [**studioTopics**](doc//ContentApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
+*ContentApi* | [**undoAutomation**](doc//ContentApi.md#undoautomation) | **POST** /v1/desk/automation-log/undo | Undo listed automatic actions (each at most once). Role OPS or ADMIN. Audited.
 *ContentApi* | [**updateDeskPaperQuestion**](doc//ContentApi.md#updatedeskpaperquestion) | **PATCH** /v1/desk/paper-questions/{id} | Fix the text, options, answer or pictures of a pending question. Audited.
 *DeskApi* | [**addDeskInstitutionAdmin**](doc//DeskApi.md#adddeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins | Role ADMIN. Make a person an admin of this institution only. Audited.
 *DeskApi* | [**addDeskPaper**](doc//DeskApi.md#adddeskpaper) | **POST** /v1/desk/papers/add | Add one official paper by its address, or upload the PDF when the site refuses automated downloads. The download is queued; the papers service fetches it with a browser agent only because a person asked. Role OPS or ADMIN. Audited.
 *DeskApi* | [**alertDrafts**](doc//DeskApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
 *DeskApi* | [**approveAlertDraft**](doc//DeskApi.md#approvealertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/approve | Publish a draft to everyone following the exam. The author cannot approve. Role OPS or ADMIN. Audited.
+*DeskApi* | [**approveAutoCheckedPaperQuestions**](doc//DeskApi.md#approveautocheckedpaperquestions) | **POST** /v1/desk/paper-questions/approve-auto-checked | Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.
 *DeskApi* | [**approveExamChange**](doc//DeskApi.md#approveexamchange) | **POST** /v1/desk/exam-changes/{changeId}/approve | Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
 *DeskApi* | [**archiveSeasonChallenge**](doc//DeskApi.md#archiveseasonchallenge) | **POST** /v1/desk/challenges/{challengeId}/archive | Archive a challenge: learners can no longer start it. Role OPS or ADMIN. Audited.
 *DeskApi* | [**assignDeskPapers**](doc//DeskApi.md#assigndeskpapers) | **POST** /v1/desk/papers/assign | Put papers on an exam (or accept each suggestion) and queue their download. Role OPS or ADMIN. Audited.
 *DeskApi* | [**bulkDeskFeed**](doc//DeskApi.md#bulkdeskfeed) | **POST** /v1/desk/feed/bulk | Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
 *DeskApi* | [**bulkDeskPapers**](doc//DeskApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
 *DeskApi* | [**bulkDeskQuestions**](doc//DeskApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
+*DeskApi* | [**bulkUnpublishPaperQuestions**](doc//DeskApi.md#bulkunpublishpaperquestions) | **POST** /v1/desk/paper-questions/bulk-unpublish | Take auto-published questions off learners and back to the review queue. Role REVIEWER, OPS or ADMIN. Audited.
+*DeskApi* | [**bulkVerifyPaperQuestions**](doc//DeskApi.md#bulkverifypaperquestions) | **POST** /v1/desk/paper-questions/bulk-verify | Mark auto-published questions as checked by staff (removes the learner label). Role REVIEWER, OPS or ADMIN. Audited.
 *DeskApi* | [**cancelDeskSeatPlan**](doc//DeskApi.md#canceldeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel | Role ADMIN. Cancel a seat plan: its seats are removed and their Pro from the seat is revoked. Audited.
 *DeskApi* | [**confirmDeskPaperQuestionTopic**](doc//DeskApi.md#confirmdeskpaperquestiontopic) | **POST** /v1/desk/paper-questions/{id}/topic | Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.
 *DeskApi* | [**cosmeticArtworkTicket**](doc//DeskApi.md#cosmeticartworkticket) | **POST** /v1/desk/cosmetics/artwork-ticket | A short-lived signed upload for one artwork image on Cloudinary. 503 ARTWORK_UPLOADS_DISABLED when uploads are not set up. Role OPS or ADMIN.
@@ -188,7 +210,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**enrollDeskTotp**](doc//DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
 *DeskApi* | [**exportAudit**](doc//DeskApi.md#exportaudit) | **GET** /v1/desk/admin/audit/export | CSV of audit entries matching the filters (up to 5,000, newest first). Role ADMIN. The export itself is audited.
 *DeskApi* | [**exportDeskBatchProgress**](doc//DeskApi.md#exportdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/export | The same progress as plain-text CSV: consenting learners only, display names only. Audited.
-*DeskApi* | [**exportFinancePayments**](doc//DeskApi.md#exportfinancepayments) | **GET** /v1/desk/finance/export | CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
+*DeskApi* | [**exportFinancePayments**](doc//DeskApi.md#exportfinancepayments) | **GET** /v1/desk/finance/export | CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
 *DeskApi* | [**getDeskBatchProgress**](doc//DeskApi.md#getdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/progress | This week's batch totals and one row per learner who agreed to share. Display names only. Audited.
 *DeskApi* | [**getDeskGrowth**](doc//DeskApi.md#getdeskgrowth) | **GET** /v1/desk/growth | Desk Growth (plan v2 Phase 4): per-day aggregates for the last 30 IST days. Counts only, no person is named. Role OPS or ADMIN.
 *DeskApi* | [**getDeskGrowthEngagement**](doc//DeskApi.md#getdeskgrowthengagement) | **GET** /v1/desk/growth/engagement | Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.
@@ -201,13 +223,14 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**getFinanceAttention**](doc//DeskApi.md#getfinanceattention) | **GET** /v1/desk/finance/attention | Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
 *DeskApi* | [**getFinancePayment**](doc//DeskApi.md#getfinancepayment) | **GET** /v1/desk/finance/payments/{purchaseId} | One payment with its invoice, access, subscription and refunds. Role FINANCE or ADMIN.
 *DeskApi* | [**getFinanceReconciliation**](doc//DeskApi.md#getfinancereconciliation) | **GET** /v1/desk/finance/reconciliation | Compares recorded Razorpay payments with the access learners hold: paid without access, refunded still active, stuck. Role FINANCE or ADMIN.
-*DeskApi* | [**getFinanceSummary**](doc//DeskApi.md#getfinancesummary) | **GET** /v1/desk/finance/summary | Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.
+*DeskApi* | [**getFinanceSummary**](doc//DeskApi.md#getfinancesummary) | **GET** /v1/desk/finance/summary | Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
 *DeskApi* | [**getRoleMatrix**](doc//DeskApi.md#getrolematrix) | **GET** /v1/desk/admin/role-permissions | Role definitions: the catalogue of permissions and what each role holds. Role ADMIN.
 *DeskApi* | [**getStallStats**](doc//DeskApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
 *DeskApi* | [**grantStaffRole**](doc//DeskApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
 *DeskApi* | [**hideDeskFeedItem**](doc//DeskApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 *DeskApi* | [**inviteDeskInstitutionPerson**](doc//DeskApi.md#invitedeskinstitutionperson) | **POST** /v1/desk/institutions/{institutionId}/invites | Invite an administrator (ADMIN only) or a mentor by email. Audited.
 *DeskApi* | [**lessonForReview**](doc//DeskApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
+*DeskApi* | [**listAutomationLog**](doc//DeskApi.md#listautomationlog) | **GET** /v1/desk/automation-log | Everything the automation did (questions and alerts published, take-downs, topic tags), newest first. Role OPS or ADMIN.
 *DeskApi* | [**listDeskChanges**](doc//DeskApi.md#listdeskchanges) | **GET** /v1/desk/ops/changes | Who changed a flag, switch or setting, when, and from what to what (from the audit log). Role OPS or ADMIN.
 *DeskApi* | [**listDeskFeed**](doc//DeskApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
 *DeskApi* | [**listDeskInstitutions**](doc//DeskApi.md#listdeskinstitutions) | **GET** /v1/desk/institutions | ADMIN: every institution. INSTITUTION_ADMIN: only the institutions they administer.
@@ -215,7 +238,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**listDeskPaperQuestions**](doc//DeskApi.md#listdeskpaperquestions) | **GET** /v1/desk/paper-questions | Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
 *DeskApi* | [**listDeskPaperSources**](doc//DeskApi.md#listdeskpapersources) | **GET** /v1/desk/paper-sources | Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.
 *DeskApi* | [**listDeskPayments**](doc//DeskApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
-*DeskApi* | [**listDeskProducts**](doc//DeskApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.
+*DeskApi* | [**listDeskProducts**](doc//DeskApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
 *DeskApi* | [**listDeskQuestions**](doc//DeskApi.md#listdeskquestions) | **GET** /v1/desk/questions | Every question in the bank with filters (track, subject, topic, status, difficulty, language, source, year, picture, text) and paging. Content editors see their own. Roles CREATOR, REVIEWER, OPS, ADMIN.
 *DeskApi* | [**listDeskToursSeen**](doc//DeskApi.md#listdesktoursseen) | **GET** /v1/desk/tours | Guided tours this staff member has already seen.
 *DeskApi* | [**listDeskTracks**](doc//DeskApi.md#listdesktracks) | **GET** /v1/desk/tracks | Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
@@ -225,7 +248,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**listFinancePayments**](doc//DeskApi.md#listfinancepayments) | **GET** /v1/desk/finance/payments | Razorpay payments, newest first, filtered by status, plan and date, paged by cursor. Role FINANCE or ADMIN.
 *DeskApi* | [**listFlags**](doc//DeskApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
 *DeskApi* | [**listSeasonChallenges**](doc//DeskApi.md#listseasonchallenges) | **GET** /v1/desk/challenges | Seasonal challenges with live attempt, pass and code counts. Role OPS, PUBLISHER or ADMIN.
-*DeskApi* | [**listSettings**](doc//DeskApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
+*DeskApi* | [**listSettings**](doc//DeskApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.
 *DeskApi* | [**listStaff**](doc//DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
 *DeskApi* | [**lookupStickerCode**](doc//DeskApi.md#lookupstickercode) | **GET** /v1/desk/sticker-codes/{code} | Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
 *DeskApi* | [**markDeskNotificationsRead**](doc//DeskApi.md#markdesknotificationsread) | **POST** /v1/desk/notifications/read | Mark chosen notices, or all of them, as read.
@@ -292,6 +315,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**supportSummary**](doc//DeskApi.md#supportsummary) | **GET** /v1/desk/support/summary | Support counts and median first reply this week. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**supportTicket**](doc//DeskApi.md#supportticket) | **GET** /v1/desk/support/tickets/{ticketId} | One ticket with internal notes; the user's email is masked. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**supportUpdate**](doc//DeskApi.md#supportupdate) | **POST** /v1/desk/support/tickets/update | Assign, unassign, set status or priority on one or more tickets. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**undoAutomation**](doc//DeskApi.md#undoautomation) | **POST** /v1/desk/automation-log/undo | Undo listed automatic actions (each at most once). Role OPS or ADMIN. Audited.
 *DeskApi* | [**updateDeskBatch**](doc//DeskApi.md#updatedeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId} | Rename, change the exam date, or archive a batch. Archiving revokes its invite code. Audited.
 *DeskApi* | [**updateDeskInstitution**](doc//DeskApi.md#updatedeskinstitution) | **POST** /v1/desk/institutions/{institutionId} | Role ADMIN. Edit contact details or suspend or reactivate. Suspending ends no seat; it stops new joins. Audited.
 *DeskApi* | [**updateDeskPaperQuestion**](doc//DeskApi.md#updatedeskpaperquestion) | **PATCH** /v1/desk/paper-questions/{id} | Fix the text, options, answer or pictures of a pending question. Audited.
@@ -406,7 +430,7 @@ Class | Method | HTTP request | Description
 *InstitutionsApi* | [**acceptInstitutionInvite**](doc//InstitutionsApi.md#acceptinstitutioninvite) | **POST** /v1/institution-invites/accept | The signed-in invitee accepts. The signed-in email must be the invited one. Works once.
 *InstitutionsApi* | [**addDeskInstitutionAdmin**](doc//InstitutionsApi.md#adddeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins | Role ADMIN. Make a person an admin of this institution only. Audited.
 *InstitutionsApi* | [**cancelDeskSeatPlan**](doc//InstitutionsApi.md#canceldeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel | Role ADMIN. Cancel a seat plan: its seats are removed and their Pro from the seat is revoked. Audited.
-*InstitutionsApi* | [**checkoutSeatPlan**](doc//InstitutionsApi.md#checkoutseatplan) | **POST** /v1/institutes/{institutionId}/seat-plans/checkout | INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a GST invoice is issued to the institution. The buyer gets no Pro.
+*InstitutionsApi* | [**checkoutSeatPlan**](doc//InstitutionsApi.md#checkoutseatplan) | **POST** /v1/institutes/{institutionId}/seat-plans/checkout | INSTITUTION_ADMIN of this institution, or ADMIN. Creates a Razorpay order for seats x months at the Desk seat price (never an amount from the app). The plan stays pending, with no seats, until the payment is confirmed; then it starts and a receipt is issued to the institution. The buyer gets no Pro.
 *InstitutionsApi* | [**createDeskBatch**](doc//InstitutionsApi.md#createdeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches | Create a batch with its first invite code. ADMIN, or an INSTITUTION_ADMIN of this institution. Audited.
 *InstitutionsApi* | [**createDeskInstitution**](doc//InstitutionsApi.md#createdeskinstitution) | **POST** /v1/desk/institutions | Role ADMIN. Create an institution. Audited.
 *InstitutionsApi* | [**createDeskSeatPlan**](doc//InstitutionsApi.md#createdeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans | Role ADMIN. Record a seat plan after an invoice or offline payment. Audited. Price falls back to seats x the Desk default seat price.
@@ -429,6 +453,7 @@ Class | Method | HTTP request | Description
 *InstitutionsApi* | [**rotateDeskBatchInvite**](doc//InstitutionsApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
 *InstitutionsApi* | [**updateDeskBatch**](doc//InstitutionsApi.md#updatedeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId} | Rename, change the exam date, or archive a batch. Archiving revokes its invite code. Audited.
 *InstitutionsApi* | [**updateDeskInstitution**](doc//InstitutionsApi.md#updatedeskinstitution) | **POST** /v1/desk/institutions/{institutionId} | Role ADMIN. Edit contact details or suspend or reactivate. Suspending ends no seat; it stops new joins. Audited.
+*InternalApi* | [**autoPublishPaperQuestions**](doc//InternalApi.md#autopublishpaperquestions) | **POST** /v1/internal/papers/auto-publish | Publish auto-checked questions that carry an official key answer, labelled for learners until staff verify them (D-2026-12-02-02).
 *InternalApi* | [**ingestPaperNotices**](doc//InternalApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 *InternalApi* | [**ingestPaperQuestions**](doc//InternalApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
 *InternalApi* | [**ingestPapers**](doc//InternalApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
@@ -473,7 +498,7 @@ Class | Method | HTTP request | Description
 *OpsApi* | [**discardAlertDraft**](doc//OpsApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 *OpsApi* | [**listDeskChanges**](doc//OpsApi.md#listdeskchanges) | **GET** /v1/desk/ops/changes | Who changed a flag, switch or setting, when, and from what to what (from the audit log). Role OPS or ADMIN.
 *OpsApi* | [**listFlags**](doc//OpsApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
-*OpsApi* | [**listSettings**](doc//OpsApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
+*OpsApi* | [**listSettings**](doc//OpsApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.
 *OpsApi* | [**opsSummary**](doc//OpsApi.md#opssummary) | **GET** /v1/desk/ops/summary | Ops home: exam changes waiting, alert drafts waiting, alerts sent this week, flags on, watched official pages. Role OPS or ADMIN.
 *OpsApi* | [**removeDistractingApp**](doc//OpsApi.md#removedistractingapp) | **POST** /v1/desk/ops/distracting-apps/remove | Remove one entry. Role OPS or ADMIN. Audited.
 *OpsApi* | [**runJob**](doc//OpsApi.md#runjob) | **POST** /v1/internal/jobs/{name} | Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
@@ -606,6 +631,7 @@ Class | Method | HTTP request | Description
  - [AuditEntryView](doc//AuditEntryView.md)
  - [AuditExport](doc//AuditExport.md)
  - [AuditPage](doc//AuditPage.md)
+ - [AutomationKind](doc//AutomationKind.md)
  - [AutopayView](doc//AutopayView.md)
  - [BadgesSeenBody](doc//BadgesSeenBody.md)
  - [BatchProgress](doc//BatchProgress.md)
@@ -676,6 +702,10 @@ Class | Method | HTTP request | Description
  - [DeleteAccountBody](doc//DeleteAccountBody.md)
  - [DeleteAccountResponse](doc//DeleteAccountResponse.md)
  - [Deleted](doc//Deleted.md)
+ - [DeskAutomationEntry](doc//DeskAutomationEntry.md)
+ - [DeskAutomationList](doc//DeskAutomationList.md)
+ - [DeskAutomationUndoBody](doc//DeskAutomationUndoBody.md)
+ - [DeskAutomationUndoResult](doc//DeskAutomationUndoResult.md)
  - [DeskChallenge](doc//DeskChallenge.md)
  - [DeskChanges](doc//DeskChanges.md)
  - [DeskChangesItemsInner](doc//DeskChangesItemsInner.md)
@@ -703,8 +733,13 @@ Class | Method | HTTP request | Description
  - [DeskPaperAddResult](doc//DeskPaperAddResult.md)
  - [DeskPaperAssignBody](doc//DeskPaperAssignBody.md)
  - [DeskPaperAssignResult](doc//DeskPaperAssignResult.md)
+ - [DeskPaperAutoApproveBody](doc//DeskPaperAutoApproveBody.md)
+ - [DeskPaperAutoApproveResult](doc//DeskPaperAutoApproveResult.md)
+ - [DeskPaperAutoApproveResultFailedInner](doc//DeskPaperAutoApproveResultFailedInner.md)
  - [DeskPaperBulkBody](doc//DeskPaperBulkBody.md)
  - [DeskPaperBulkBodyFilter](doc//DeskPaperBulkBodyFilter.md)
+ - [DeskPaperBulkFilter](doc//DeskPaperBulkFilter.md)
+ - [DeskPaperBulkResult](doc//DeskPaperBulkResult.md)
  - [DeskPaperCoverage](doc//DeskPaperCoverage.md)
  - [DeskPaperCoverageRow](doc//DeskPaperCoverageRow.md)
  - [DeskPaperCoverageRowSourcesInner](doc//DeskPaperCoverageRowSourcesInner.md)
@@ -845,6 +880,7 @@ Class | Method | HTTP request | Description
  - [GameRulesSleep](doc//GameRulesSleep.md)
  - [GlossaryList](doc//GlossaryList.md)
  - [GlossaryListItemsInner](doc//GlossaryListItemsInner.md)
+ - [GoogleSignInBody](doc//GoogleSignInBody.md)
  - [GradedAnswer](doc//GradedAnswer.md)
  - [GrantStaffRoleBody](doc//GrantStaffRoleBody.md)
  - [GrowthCard](doc//GrowthCard.md)
@@ -892,7 +928,7 @@ Class | Method | HTTP request | Description
  - [InvoiceLink](doc//InvoiceLink.md)
  - [InvoiceList](doc//InvoiceList.md)
  - [InvoiceView](doc//InvoiceView.md)
- - [InvoiceViewCreditNote](doc//InvoiceViewCreditNote.md)
+ - [InvoiceViewRefundReceipt](doc//InvoiceViewRefundReceipt.md)
  - [JobResult](doc//JobResult.md)
  - [JoinInstituteBody](doc//JoinInstituteBody.md)
  - [JoinRoomBody](doc//JoinRoomBody.md)
@@ -997,6 +1033,8 @@ Class | Method | HTTP request | Description
  - [OtpRequestResponse](doc//OtpRequestResponse.md)
  - [OtpVerifyBody](doc//OtpVerifyBody.md)
  - [OtpVerifyResponse](doc//OtpVerifyResponse.md)
+ - [PaperAutoPublishBody](doc//PaperAutoPublishBody.md)
+ - [PaperAutoPublishResult](doc//PaperAutoPublishResult.md)
  - [PaperIngestBody](doc//PaperIngestBody.md)
  - [PaperIngestItem](doc//PaperIngestItem.md)
  - [PaperIngestResult](doc//PaperIngestResult.md)
@@ -1013,11 +1051,22 @@ Class | Method | HTTP request | Description
  - [PaperQuestionList](doc//PaperQuestionList.md)
  - [PaperQuestionPart](doc//PaperQuestionPart.md)
  - [PaperQuestionStatus](doc//PaperQuestionStatus.md)
+ - [PaperReviewState](doc//PaperReviewState.md)
+ - [PaperSet](doc//PaperSet.md)
+ - [PaperSetPaper](doc//PaperSetPaper.md)
  - [PaperStatusBody](doc//PaperStatusBody.md)
  - [PaperStatusResult](doc//PaperStatusResult.md)
  - [PaperType](doc//PaperType.md)
  - [PapersRunResult](doc//PapersRunResult.md)
  - [PapersServiceStatus](doc//PapersServiceStatus.md)
+ - [PasskeyList](doc//PasskeyList.md)
+ - [PasskeyListItemsInner](doc//PasskeyListItemsInner.md)
+ - [PasskeyLoginBody](doc//PasskeyLoginBody.md)
+ - [PasskeyOptions](doc//PasskeyOptions.md)
+ - [PasskeyRegisterBody](doc//PasskeyRegisterBody.md)
+ - [PasskeyRegistered](doc//PasskeyRegistered.md)
+ - [PasswordLoginBody](doc//PasswordLoginBody.md)
+ - [PasswordResetBody](doc//PasswordResetBody.md)
  - [PastPaper](doc//PastPaper.md)
  - [PermissionDef](doc//PermissionDef.md)
  - [PersonPage](doc//PersonPage.md)
@@ -1050,6 +1099,7 @@ Class | Method | HTTP request | Description
  - [ProfileAnswers](doc//ProfileAnswers.md)
  - [PublicProfile](doc//PublicProfile.md)
  - [PurchaseView](doc//PurchaseView.md)
+ - [PurchaseViewRefund](doc//PurchaseViewRefund.md)
  - [PushTokenAck](doc//PushTokenAck.md)
  - [PutAlertSettingsBody](doc//PutAlertSettingsBody.md)
  - [PutAnalyticsConsentBody](doc//PutAnalyticsConsentBody.md)
@@ -1158,11 +1208,13 @@ Class | Method | HTTP request | Description
  - [SeatPlanRow](doc//SeatPlanRow.md)
  - [SeatPlanStatus](doc//SeatPlanStatus.md)
  - [SectionResult](doc//SectionResult.md)
+ - [SelfRefundResult](doc//SelfRefundResult.md)
  - [SendSignalBody](doc//SendSignalBody.md)
  - [SentAlert](doc//SentAlert.md)
  - [SentAlerts](doc//SentAlerts.md)
  - [SessionGranted](doc//SessionGranted.md)
  - [SetFlagBody](doc//SetFlagBody.md)
+ - [SetPasswordBody](doc//SetPasswordBody.md)
  - [SetRolePermissionsBody](doc//SetRolePermissionsBody.md)
  - [SetSettingBody](doc//SetSettingBody.md)
  - [SetStaffEnabledBody](doc//SetStaffEnabledBody.md)
@@ -1173,6 +1225,7 @@ Class | Method | HTTP request | Description
  - [ShareExpoResultBody](doc//ShareExpoResultBody.md)
  - [SharePostBody](doc//SharePostBody.md)
  - [ShowStudyingBody](doc//ShowStudyingBody.md)
+ - [SignInMethods](doc//SignInMethods.md)
  - [SignalSent](doc//SignalSent.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
  - [SiteChangeWebhookBody](doc//SiteChangeWebhookBody.md)

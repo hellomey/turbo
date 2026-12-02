@@ -47,12 +47,12 @@ class ChallengesScreen extends ConsumerWidget {
     WidgetRef ref,
     Future<Object?> Function() run,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await run();
       ref.invalidate(deskChallengesProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
@@ -311,7 +311,7 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
   @override
   Widget build(BuildContext context) {
     final live = widget.existing?['status'] == 'live';
-    return AlertDialog(
+    return HmDialog(
       title: Text(widget.existing == null ? 'New challenge' : 'Edit challenge'),
       content: SizedBox(
         width: 460,

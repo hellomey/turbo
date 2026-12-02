@@ -214,7 +214,7 @@ class _ChangeExamsScreenState extends ConsumerState<ChangeExamsScreen> {
       ),
     ],
     body: !_loaded
-        ? const Center(child: CircularProgressIndicator())
+        ? const Center(child: HmSpinner())
         : ListView(
             padding: const EdgeInsets.all(HmSpace.lg),
             children: [

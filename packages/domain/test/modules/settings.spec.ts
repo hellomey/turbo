@@ -44,7 +44,7 @@ describe("runtime settings", () => {
     const view = await live.settings();
     const cap = view.find((s) => s.key === "referrals.monthly_cap");
     expect(cap).toMatchObject({ value: 20, default: 20, min: 0, max: 200, kind: "int", updatedAt: null });
-    expect(view.find((s) => s.key === "billing.gst_note")?.value).toBe("Prices include 18% GST. You get a receipt by email and in the app.");
+    expect(view.find((s) => s.key === "billing.price_note")?.value).toBe("The price you see is what you pay. Nothing is added at checkout. You get a receipt by email and in the app.");
   });
 
   it("an admin changes a value inside its range; the change is audited with before and after", async () => {
@@ -59,8 +59,8 @@ describe("runtime settings", () => {
     await expect(live.setSetting(ADMIN, "games.prize_sparks", 10)).rejects.toMatchObject({ code: "NOT_FOUND" });
     await expect(live.setSetting(ADMIN, "referrals.reward_points", 5000)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     await expect(live.setSetting(ADMIN, "referrals.reward_points", 1.5)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
-    await expect(live.setSetting(ADMIN, "billing.gst_note", 7)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
-    await expect(live.setSetting(ADMIN, "billing.gst_note", "  ")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(live.setSetting(ADMIN, "billing.price_note", 7)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(live.setSetting(ADMIN, "billing.price_note", "  ")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
   });
 
   it("only admins change settings", async () => {
@@ -82,7 +82,7 @@ describe("settings reader", () => {
     const read = createSettingsReader({ store, clock: new FakeClock("2026-11-30T06:00:00.000Z") });
     expect(await read.int("referrals.monthly_cap", 20)).toBe(20);
     expect(await read.int("referrals.reward_points", 100)).toBe(100);
-    expect(await read.text("billing.gst_note", "x")).toBe("x");
+    expect(await read.text("billing.price_note", "x")).toBe("x");
   });
 
   it("caches values for 60 seconds", async () => {
@@ -100,9 +100,12 @@ describe("settings reader", () => {
 });
 
 describe("seed SQL", () => {
-  it("infra/supabase/sql/10_dynamic_config.sql, 15_billing_v2.sql, 22_mocks_media.sql and 32_pricing_features.sql seed every known setting with its default", async () => {
+  it("infra/supabase/sql/014_seed_settings.sql seeds every known setting with its default", async () => {
     const { readFileSync } = await import("node:fs");
-    const sql = ["10_dynamic_config.sql", "15_billing_v2.sql", "19_avatars.sql", "22_mocks_media.sql", "32_pricing_features.sql"].map((f) => readFileSync(new URL(`../../../../infra/supabase/sql/${f}`, import.meta.url), "utf8")).join("\n");
+    const sql = readFileSync(new URL("../../../../infra/supabase/sql/014_seed_settings.sql", import.meta.url), "utf8")
+      .split(/;\s*$/m)
+      .filter((s) => s.includes('INSERT INTO "Setting"'))
+      .join("\n");
     const seeded = Object.fromEntries([...sql.matchAll(/^\s*\('([a-z_.]+)',\s*'(.*)'\)/gm)].map((m) => [m[1], JSON.parse(m[2]!)]));
     expect(seeded).toEqual(Object.fromEntries(Object.entries(KNOWN_SETTINGS).map(([k, d]) => [k, d.default])));
   });

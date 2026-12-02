@@ -44,7 +44,7 @@ class _TrackPickerState extends ConsumerState<TrackPicker> {
     return tracks.when(
       loading: () => const Padding(
         padding: EdgeInsets.all(HmSpace.xl),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: HmSpinner()),
       ),
       error: (e, _) => HmErrorView(
         message: messageOf(e),

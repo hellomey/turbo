@@ -21,8 +21,12 @@ class OtpSessionOutcome extends OtpVerifyOutcome {
     required this.isNewUser,
     required this.deletionCancelled,
     this.guestProgress,
+    this.needsPassword = false,
   });
   final bool isNewUser;
+
+  /// The account has no password yet: the app asks for one right after the first email code.
+  final bool needsPassword;
 
   /// Signing in cancelled a pending account deletion (§38 step 7).
   final bool deletionCancelled;
@@ -48,7 +52,10 @@ enum OtpPurpose {
   deleteAccount('delete_account'),
 
   /// A guardian confirms an action on a child's account (plan v2 Phase 7).
-  guardianAction('guardian_action');
+  guardianAction('guardian_action'),
+
+  /// Forgot password: the code that sets a new password.
+  passwordReset('password_reset');
 
   const OtpPurpose(this.wire);
   final String wire;
@@ -254,13 +261,17 @@ class HmApi {
   // ------------------------------------------------------------------ auth (§38)
 
   /// Sends a 6-digit code. Returns the seconds until "Resend" unlocks.
+  ///
+  /// [client] `app` means: no email when the address already has a password (sign in with it instead).
   Future<int> requestOtp(
     String email, {
     OtpPurpose purpose = OtpPurpose.login,
+    ClientKind? client,
   }) async {
     final json = await _write('POST', '/v1/auth/otp/request', {
       'email': email.trim(),
       'purpose': purpose.wire,
+      if (client != null) 'client': client.name,
     });
     final seconds = asJsonMap(json)['resendAfterSeconds'];
     return seconds is int ? seconds : 60;
@@ -291,11 +302,7 @@ class HmApi {
     final map = _map(json);
     if (map['kind'] == 'session') {
       await _storeTokens(map['tokens']);
-      return OtpSessionOutcome(
-        isNewUser: map['isNewUser'] == true,
-        deletionCancelled: map['deletionCancelled'] == true,
-        guestProgress: map['guestProgress'] as String?,
-      );
+      return _sessionOutcome(map);
     }
     if (map['kind'] == 'desk_2fa' && map['challengeToken'] is String) {
       return OtpDeskChallengeOutcome(
@@ -304,6 +311,147 @@ class HmApi {
       );
     }
     throw _unknown;
+  }
+
+  OtpSessionOutcome _sessionOutcome(Map<String, dynamic> map) =>
+      OtpSessionOutcome(
+        isNewUser: map['isNewUser'] == true,
+        deletionCancelled: map['deletionCancelled'] == true,
+        guestProgress: map['guestProgress'] as String?,
+        needsPassword: map['needsPassword'] == true,
+      );
+
+  /// Stores the tokens of a `SessionGranted` answer and returns its outcome.
+  Future<OtpSessionOutcome> _session(Object? json) async {
+    final map = _map(json);
+    if (map['kind'] != 'session') throw _unknown;
+    await _storeTokens(map['tokens']);
+    return _sessionOutcome(map);
+  }
+
+  // ------------------------------------------------------------------ r24 sign-in
+
+  /// `GET /v1/auth/methods`: which sign-in options the server has set up.
+  Future<({bool google, bool passkey, bool emailCodes})> signInMethods() async {
+    final map = _map(await _get('/v1/auth/methods'));
+    return (
+      google: map['google'] == true,
+      passkey: map['passkey'] == true,
+      emailCodes: map['emailCodes'] != false,
+    );
+  }
+
+  /// Email + password. Wrong password and unknown email both answer INVALID_CREDENTIALS.
+  Future<OtpSessionOutcome> loginWithPassword({
+    required String email,
+    required String password,
+    required String deviceId,
+    required ClientPlatform platform,
+  }) async => _session(
+    await _write('POST', '/v1/auth/password/login', {
+      'email': email.trim(),
+      'password': password,
+      'deviceId': deviceId,
+      'platform': platform.name,
+      'client': ClientKind.app.name,
+    }),
+  );
+
+  /// The first password, right after the first email code.
+  Future<void> setPassword(String password) async =>
+      _write('POST', '/v1/auth/password/set', {'password': password});
+
+  /// Forgot password: the `password_reset` code and the new password. Signs out every other device.
+  Future<OtpSessionOutcome> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+    required String deviceId,
+    required ClientPlatform platform,
+  }) async => _session(
+    await _write('POST', '/v1/auth/password/reset', {
+      'email': email.trim(),
+      'code': code,
+      'password': password,
+      'deviceId': deviceId,
+      'platform': platform.name,
+    }),
+  );
+
+  /// Continue with Google: the Google ID token from the platform sign-in sheet.
+  Future<OtpSessionOutcome> signInWithGoogle({
+    required String idToken,
+    required String deviceId,
+    required ClientPlatform platform,
+  }) async => _session(
+    await _write('POST', '/v1/auth/google', {
+      'idToken': idToken,
+      'deviceId': deviceId,
+      'platform': platform.name,
+    }),
+  );
+
+  /// Starts adding a passkey: WebAuthn creation options and the ceremony id to send back.
+  Future<({String ceremonyId, Map<String, dynamic> options})>
+  passkeyRegisterOptions() async => _ceremony(
+    await _write('POST', '/v1/auth/passkey/register/options', null),
+  );
+
+  Future<void> passkeyRegister(
+    String ceremonyId,
+    Map<String, dynamic> credential,
+  ) async => _write('POST', '/v1/auth/passkey/register', {
+    'ceremonyId': ceremonyId,
+    'credential': credential,
+  });
+
+  /// Starts a passkey sign-in (no email needed).
+  Future<({String ceremonyId, Map<String, dynamic> options})>
+  passkeyLoginOptions() async =>
+      _ceremony(await _write('POST', '/v1/auth/passkey/login/options', null));
+
+  Future<OtpSessionOutcome> passkeyLogin({
+    required String ceremonyId,
+    required Map<String, dynamic> credential,
+    required String deviceId,
+    required ClientPlatform platform,
+  }) async => _session(
+    await _write('POST', '/v1/auth/passkey/login', {
+      'ceremonyId': ceremonyId,
+      'credential': credential,
+      'deviceId': deviceId,
+      'platform': platform.name,
+    }),
+  );
+
+  /// This account's passkeys, oldest first.
+  Future<
+    List<({String credentialId, DateTime createdAt, DateTime? lastUsedAt})>
+  >
+  listPasskeys() async => [
+    for (final m in asJsonList(_map(await _get('/v1/auth/passkeys'))['items']))
+      if (m['credentialId'] is String)
+        (
+          credentialId: m['credentialId'] as String,
+          createdAt:
+              DateTime.tryParse('${m['createdAt']}') ??
+              DateTime.fromMillisecondsSinceEpoch(0),
+          lastUsedAt: DateTime.tryParse('${m['lastUsedAt']}'),
+        ),
+  ];
+
+  Future<void> deletePasskey(String credentialId) async => _write(
+    'DELETE',
+    '/v1/auth/passkeys/${Uri.encodeComponent(credentialId)}',
+    null,
+  );
+
+  ({String ceremonyId, Map<String, dynamic> options}) _ceremony(Object? json) {
+    final map = _map(json);
+    final id = map['ceremonyId'];
+    final options = map['options'];
+    if (id is! String || options is! Map<String, dynamic>) throw _unknown;
+    return (ceremonyId: id, options: options);
   }
 
   /// "Try it now" (guest mode): an 18+ visitor starts without an email. The guest tokens are stored.
@@ -445,12 +593,22 @@ class HmApi {
   Future<Map<String, dynamic>> mySubscription() async =>
       _map(await _get('/v1/me/subscription'));
 
+  /// `POST /v1/me/purchases/{id}/refund` (contract `SelfRefundResult`): the
+  /// learner's own full refund under the 7-day rule. The server decides.
+  Future<Map<String, dynamic>> selfRefund(String purchaseId) async => _map(
+    await _write(
+      'POST',
+      '/v1/me/purchases/${Uri.encodeComponent(purchaseId)}/refund',
+      <String, dynamic>{},
+    ),
+  );
+
   /// `GET /v1/me/invoices` (contract `InvoiceList`).
   Future<Map<String, dynamic>> myInvoices() async =>
       _map(await _get('/v1/me/invoices'));
 
   /// `POST /v1/me/invoices/{id}/link` (contract `InvoiceLink`), returned as a
-  /// full URL that opens the printable invoice in a browser for 10 minutes.
+  /// full URL that opens the printable receipt in a browser for 10 minutes.
   Future<String> invoiceUrl(String invoiceId) async {
     final json = _map(
       await _write(
@@ -1584,10 +1742,11 @@ class HmApi {
     ),
   );
 
-  /// `GET /v1/me/notices` (contract `NoticePage` JSON): the in-app inbox, newest first.
+  /// `GET /v1/me/notices?all=true` (contract `NoticePage` JSON): the in-app inbox, newest first, every kind
+  /// (new_follower, nudge, milestone).
   Future<Map<String, dynamic>> listMyNotices({String? cursor}) async => _map(
     await _get(
-      '/v1/me/notices${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+      '/v1/me/notices?all=true${cursor == null ? '' : '&cursor=${Uri.encodeQueryComponent(cursor)}'}',
     ),
   );
 
@@ -1631,11 +1790,36 @@ class HmApi {
   Future<Map<String, dynamic>> getMyNext() async =>
       _map(await _get('/v1/me/next'));
 
-  /// `POST /v1/analytics/events`: a batch of consented product events. The server drops events of minors and
+  /// `POST /v1/me/events`: a batch of consented product events. The server drops events of minors and
   /// of anyone without the product-research consent, whatever the phone sends.
   Future<void> sendAnalyticsEvents(List<Map<String, Object?>> events) async {
-    await _write('POST', '/v1/analytics/events', {'events': events});
+    await _write('POST', '/v1/me/events', {'events': events});
   }
+
+  /// `POST /v1/me/milestones/check` (contract `MilestoneCheck` JSON): call after a finished activity. Records
+  /// milestones reached (Points only, once each) and, once per IST day, the published surprise bonus.
+  Future<Map<String, dynamic>> checkMilestones() async =>
+      _map(await _write('POST', '/v1/me/milestones/check', null));
+
+  /// `GET /v1/rewards/surprise-odds` (contract `SurpriseOdds` JSON): the published odds of the surprise bonus.
+  Future<Map<String, dynamic>> getSurpriseOdds() async =>
+      _map(await _get('/v1/rewards/surprise-odds'));
+
+  /// `GET /v1/me/analytics-consent` (contract `AnalyticsConsent` JSON): the analytics switch and its wording.
+  Future<Map<String, dynamic>> getAnalyticsConsent() async =>
+      _map(await _get('/v1/me/analytics-consent'));
+
+  /// `PUT /v1/me/analytics-consent`: turn product analytics on or off. Under-18 accounts get 403 on `true`.
+  Future<Map<String, dynamic>> putAnalyticsConsent({
+    required bool granted,
+  }) async => _map(
+    await _call(
+      'PUT',
+      '/v1/me/analytics-consent',
+      body: {'granted': granted},
+      idempotent: true,
+    ),
+  );
 
   /// `GET /v1/me/export`: a copy of the learner's own data (DPDP right to access).
   Future<Map<String, dynamic>> exportMyData() async =>
@@ -2916,6 +3100,15 @@ class HmApi {
   Future<void> setFocusGoal(int minutes) =>
       _write('POST', '/v1/focus/goal', {'dailyGoalMinutes': minutes});
 
+  /// `GET /v1/glossary?q=` (contract `GlossaryList`): short meanings of exam terms, written and checked by staff.
+  Future<List<Map<String, dynamic>>> searchGlossary(String? q) async => [
+    for (final i
+        in (_map(await _get('/v1/glossary${_query({'q': q})}'))['items']
+                as List? ??
+            const []))
+      if (i is Map) i.cast<String, dynamic>(),
+  ];
+
   // ---------------------------------------------------------- Past papers (BOLT-0136)
 
   /// `GET /v1/papers`: published official papers and keys, newest year first.
@@ -3055,10 +3248,23 @@ class HmApi {
     double? maxConfidence,
     bool duplicatesOnly = false,
     String? cursor,
+    String? reviewState,
   }) async => _map(
     await _get(
-      '/v1/desk/paper-questions${_query({'status': status, 'examCode': examCode, 'sort': sort == 'default' ? null : sort, 'maxConfidence': maxConfidence, 'duplicatesOnly': duplicatesOnly ? 'true' : null, 'cursor': cursor})}',
+      '/v1/desk/paper-questions${_query({'status': status, 'examCode': examCode, 'sort': sort == 'default' ? null : sort, 'maxConfidence': maxConfidence, 'duplicatesOnly': duplicatesOnly ? 'true' : null, 'cursor': cursor, 'reviewState': reviewState})}',
     ),
+  );
+
+  /// `POST /v1/desk/paper-questions/approve-auto-checked` (contract `DeskPaperAutoApproveResult`): the reviewer's one
+  /// click that approves pending drafts which passed every automatic check.
+  Future<Map<String, dynamic>> approveAutoCheckedPaperQuestions({
+    String? examCode,
+    int limit = 100,
+  }) async => _map(
+    await _write('POST', '/v1/desk/paper-questions/approve-auto-checked', {
+      'examCode': ?examCode,
+      'limit': limit,
+    }),
   );
 
   /// `POST /v1/desk/paper-questions/{id}/topic`: confirm, change or clear (null) a draft's topic.
@@ -3152,13 +3358,72 @@ class HmApi {
     ),
   );
 
-  /// `GET /v1/papers/questions` (contract `PaperQuestionList`): approved questions for an exam.
-  Future<Map<String, dynamic>> listPaperQuestions(
+  /// `GET /v1/papers/sets` (contract `PaperSet`): the official question papers of a descriptive stage (UPSC Mains:
+  /// Essay, General Studies I-IV, qualifying and optional papers) for one year, read-only. There is no mock.
+  Future<Map<String, dynamic>> paperSet(
     String examCode, {
+    String stage = 'mains',
     int? year,
   }) async => _map(
     await _get(
-      '/v1/papers/questions${_query({'examCode': examCode, 'year': year})}',
+      '/v1/papers/sets${_query({'examCode': examCode, 'stage': stage, 'year': year})}',
+    ),
+  );
+
+  /// `POST /v1/desk/paper-questions/bulk-verify` (contract `DeskPaperBulkResult`): staff checked these
+  /// auto-published questions, so the learner label goes away. Filter by exam, year or one official paper.
+  Future<Map<String, dynamic>> bulkVerifyPaperQuestions({
+    String? examCode,
+    int? year,
+    String? sourceUrl,
+  }) async => _map(
+    await _write('POST', '/v1/desk/paper-questions/bulk-verify', {
+      'examCode': ?examCode,
+      'year': ?year,
+      'sourceUrl': ?sourceUrl,
+    }),
+  );
+
+  /// `POST /v1/desk/paper-questions/bulk-unpublish` (contract `DeskPaperBulkResult`): auto-published questions go
+  /// back to the review queue and leave learners.
+  Future<Map<String, dynamic>> bulkUnpublishPaperQuestions({
+    String? examCode,
+    int? year,
+    String? sourceUrl,
+  }) async => _map(
+    await _write('POST', '/v1/desk/paper-questions/bulk-unpublish', {
+      'examCode': ?examCode,
+      'year': ?year,
+      'sourceUrl': ?sourceUrl,
+    }),
+  );
+
+  /// `GET /v1/desk/automation-log` (contract `DeskAutomationList`).
+  Future<Map<String, dynamic>> automationLog({
+    String? kind,
+    bool? undone,
+    int limit = 50,
+    int offset = 0,
+  }) async => _map(
+    await _get(
+      '/v1/desk/automation-log${_query({'kind': kind, 'undone': undone?.toString(), 'limit': limit, 'offset': offset})}',
+    ),
+  );
+
+  /// `POST /v1/desk/automation-log/undo` (contract `DeskAutomationUndoResult`).
+  Future<Map<String, dynamic>> undoAutomation(List<int> ids) async =>
+      _map(await _write('POST', '/v1/desk/automation-log/undo', {'ids': ids}));
+
+  /// `GET /v1/papers/questions` (contract `PaperQuestionList`): approved questions for an exam.
+  /// [kind] is `single_choice` or `descriptive` (UPSC Mains, CA, CS); null returns both.
+  Future<Map<String, dynamic>> listPaperQuestions(
+    String examCode, {
+    int? year,
+    String? kind,
+    int? limit,
+  }) async => _map(
+    await _get(
+      '/v1/papers/questions${_query({'examCode': examCode, 'year': year, 'kind': kind, 'limit': limit})}',
     ),
   );
 
