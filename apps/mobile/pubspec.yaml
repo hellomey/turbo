@@ -24,6 +24,7 @@ dependencies:
     path: ../../dart/hm_features
   flutter_riverpod: ^3.4.3
   go_router: ^18.1.0
+  pdfrx: ^3.2.0
   # NEVER add hm_desk here. Desk-only code is never in the mobile build (blueprint §35).
 
 dev_dependencies:

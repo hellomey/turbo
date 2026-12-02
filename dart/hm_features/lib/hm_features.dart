@@ -38,3 +38,4 @@ export 'src/engage/engage.dart';
 export 'src/common/ports.dart';
 export 'src/common/feedback.dart';
 export 'src/app_update/app_update.dart';
+export 'src/reader/reader.dart';

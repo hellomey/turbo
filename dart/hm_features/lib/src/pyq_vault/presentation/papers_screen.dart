@@ -8,6 +8,7 @@ import '../../study_map/application/study_providers.dart';
 import '../../tracks/application/tracks_provider.dart';
 
 import '../../common/ports.dart';
+import '../../reader/reader.dart';
 import '../../engage/presentation/next_step_panel.dart';
 
 const paperKinds = {
@@ -71,12 +72,22 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
   String? _kind;
 
   Future<void> _open(Map<String, dynamic> p) async {
-    final ok = await ref.read(linkOpenerProvider).open('${p['fileUrl']}');
-    if (!ok && mounted) {
+    final url = '${p['fileUrl']}';
+    if (!url.startsWith('http')) {
       HmToast.of(
         context,
-      ).show('Could not open the PDF.', kind: HmToastKind.error);
+      ).show('This paper has no file yet.', kind: HmToastKind.error);
+      return;
     }
+    final kind = paperKinds[p['kind']];
+    await openPdfReader(
+      context,
+      ReaderDoc(
+        id: url,
+        title: kind == null ? '${p['title']}' : '${p['title']}, $kind',
+        url: url,
+      ),
+    );
   }
 
   @override
