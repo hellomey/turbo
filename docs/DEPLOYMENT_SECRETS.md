@@ -13,8 +13,9 @@ Generate with `openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-48`. Rotate any
 | JWT_ISSUER, EMAIL_PROVIDER, EMAIL_FROM, EMAIL_FROM_NAME, BREVO_API_KEY, RESEND_API_KEY | Existing | |
 | CORS_ORIGINS | `https://app.heymey.app,https://desk.heymey.app,https://heymey.app` | |
 | RAZORPAY_API_KEY, RAZORPAY_SECRET | Razorpay test keys now; live keys only at go-live | Same names the founder uses |
-| RAZORPAY_WEBHOOK_SECRET | The value you type when creating the webhook in Razorpay | Webhook URL: `https://api.heymey.app/v1/webhooks/razorpay`; events `payment.captured`, `payment.failed`, `refund.processed` |
+| RAZORPAY_WEBHOOK_SECRET | The value you type when creating the webhook in Razorpay | Webhook URL: `https://api.heymey.app/v1/webhooks/razorpay`; events `payment.captured`, `payment.failed`, `order.paid`, `refund.created`, `refund.processed` and every `subscription.*` event (UPI Autopay renewals arrive only as `subscription.charged`). Full list: `docs/RAZORPAY_LIVE.md` |
 | BILLING_LIVE | `false` until go-live, then `true` | Live keys with `false` are refused |
+| RAZORPAY_PLAN_IDS | Optional. `pro_sub_1m=plan_..,pro_sub_3m=plan_..,pro_sub_12m=plan_..` from the dashboard of the same mode as the keys | Unset: plans are created on first sale and stored per mode (`test:` / `live:`) |
 | BILLING_PLAY | `false` (default). `true` only after founder decision F3 in docs/playstore/billing.md | Google Play Billing for the Play Store build |
 | GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, GOOGLE_PLAY_PACKAGE_NAME | Play Console service account key (JSON) and `app.heymey.heymey_mobile` | Only when Play Billing is turned on |
 | JOBS_SECRET | 32+ chars; **same value in Supabase Vault** as `jobs_secret` | Scheduled jobs |

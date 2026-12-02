@@ -93,6 +93,8 @@ export interface BillingDeps {
   /** Razorpay subscriptions (UPI Autopay). Absent: subscription routes answer PAYMENTS_NOT_SET_UP. */
   subs?: SubscriptionStore;
   subGateway?: SubscriptionGateway;
+  /** productId -> Razorpay plan id for this environment (RAZORPAY_PLAN_IDS). Wins over the stored plan. */
+  planIds?: Record<string, string>;
   /** Seat-plan orders (institutions). Absent: such an order is never granted. */
   seatPlans?: SeatPlanHooks;
 }

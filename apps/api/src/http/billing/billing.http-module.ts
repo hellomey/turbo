@@ -1,7 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import type { AuditApi } from "@heymey/domain/modules/audit";
-import { createBilling, createFinanceDesk, googlePlayFromEnv, razorpayFromEnv, type BillingApi, type FinanceDeskApi } from "@heymey/domain/modules/billing";
+import { createBilling, createFinanceDesk, googlePlayFromEnv, planIdsFromEnv, razorpayFromEnv, type BillingApi, type FinanceDeskApi } from "@heymey/domain/modules/billing";
 import type { Clock, SettingsPort } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { AUDIT_API, BILLING_API, CLOCK, ENV, FINANCE_DESK_API, PRISMA, SETTINGS } from "../../platform/tokens.js";
@@ -27,6 +27,7 @@ import { FinanceController } from "./finance.controller.js";
           invoiceLinkSecret: env.INVOICE_LINK_SECRET,
           play: googlePlayFromEnv(env as unknown as Record<string, string | undefined>),
           playEnabled: env.BILLING_PLAY === "true",
+          planIds: planIdsFromEnv(env.RAZORPAY_PLAN_IDS),
         }),
     },
     {
