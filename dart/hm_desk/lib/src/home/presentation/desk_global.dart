@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
+import 'package:hm_design/hm_design.dart';
 
 import '../../sign_in/application/desk_sign_in_controller.dart';
 import 'desk_home.dart';
@@ -112,7 +113,7 @@ class DeskSearchButton extends ConsumerWidget {
       child: wide
           ? InkWell(
               key: const Key('desk-search'),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(HmRadius.md),
               onTap: () => open(context, ref),
               child: Container(
                 width: 300,
@@ -121,7 +122,7 @@ class DeskSearchButton extends ConsumerWidget {
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(HmRadius.md),
                   border: Border.all(color: DeskColors.border),
                 ),
                 child: const Row(
@@ -203,7 +204,7 @@ class _DeskCommandPaletteState extends State<DeskCommandPalette> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(HmSpace.md),
               child: TextField(
                 key: const Key('palette-input'),
                 controller: _q,
@@ -235,7 +236,7 @@ class _DeskCommandPaletteState extends State<DeskCommandPalette> {
                     ),
             ),
             const Padding(
-              padding: EdgeInsets.all(10),
+              padding: EdgeInsets.all(HmSpace.md),
               child: Text(
                 'Enter opens the first match · Esc closes',
                 style: TextStyle(color: DeskColors.muted, fontSize: 12),

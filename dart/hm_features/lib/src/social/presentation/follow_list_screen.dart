@@ -252,11 +252,7 @@ class _MoreRow extends StatelessWidget {
                 label: 'Could not load more. Try again',
                 onPressed: onLoad,
               )
-            : const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(strokeWidth: 3),
-              ),
+            : const SizedBox(width: 24, height: 24, child: HmSpinner()),
       ),
     );
   }

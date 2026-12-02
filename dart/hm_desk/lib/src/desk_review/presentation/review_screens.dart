@@ -284,7 +284,7 @@ class _QueueRow extends StatelessWidget {
     return InkWell(
       key: Key('review-row-${item['id']}'),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(HmRadius.sm),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
         decoration: const BoxDecoration(
@@ -432,7 +432,7 @@ class _Drop extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 14),
     decoration: BoxDecoration(
       color: DeskColors.surface,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(HmRadius.md),
       border: Border.all(color: DeskColors.border),
     ),
     child: DropdownButtonHideUnderline(
@@ -528,27 +528,22 @@ class _ReviewItemViewState extends ConsumerState<ReviewItemView> {
 
   Future<void> _decide(String decision) async {
     if (_busy) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     if (decision == 'verify' && !_allChecked) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Tick every checklist item to verify.')),
-      );
+      messenger.success('Tick every checklist item to verify.');
       return;
     }
     if (decision != 'verify' && _note.text.trim().length < 3) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Add a short note so the creator knows what to change.',
-          ),
-        ),
+      messenger.show(
+        'Add a short note so the creator knows what to change.',
+        kind: HmToastKind.warning,
       );
       return;
     }
     if (decision == 'reject') {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (c) => AlertDialog(
+        builder: (c) => HmDialog(
           title: const Text('Reject this item?'),
           content: const Text(
             'It will never be shown to aspirants. The creator sees your note.',
@@ -578,19 +573,15 @@ class _ReviewItemViewState extends ConsumerState<ReviewItemView> {
             decision: decision,
             note: _note.text,
           );
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(switch (decision) {
-            'verify' => 'Verified. It is now live for aspirants.',
-            'needs_changes' => 'Sent back to the creator.',
-            _ => 'Rejected.',
-          }),
-        ),
-      );
+      messenger.success(switch (decision) {
+        'verify' => 'Verified. It is now live for aspirants.',
+        'needs_changes' => 'Sent back to the creator.',
+        _ => 'Rejected.',
+      });
       if (mounted) setState(() => _busy = false);
       widget.onDecided();
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -715,10 +706,10 @@ class _QuestionPreview extends StatelessWidget {
     ];
     const letters = 'ABCDEFGH';
     return Container(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(HmSpace.xxl),
       decoration: BoxDecoration(
         color: _cream,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(HmRadius.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -770,10 +761,10 @@ class _QuestionPreview extends StatelessWidget {
           const SizedBox(height: 18),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(HmSpace.lg),
             decoration: BoxDecoration(
               color: const Color(0xFFE9E1D3),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(HmRadius.md),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -817,7 +808,7 @@ class _OptionTile extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
     decoration: BoxDecoration(
       color: correct ? const Color(0xFFD9F5E6) : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(HmRadius.md),
       border: Border.all(
         color: correct ? DeskColors.success : const Color(0xFF3A3226),
         width: correct ? 2.5 : 1.2,
@@ -856,10 +847,10 @@ class _LessonPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(28),
+    padding: const EdgeInsets.all(HmSpace.xxl),
     decoration: BoxDecoration(
       color: _cream,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(HmRadius.lg),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -880,10 +871,10 @@ class _LessonPreview extends StatelessWidget {
         Center(
           child: Container(
             constraints: const BoxConstraints(maxWidth: 420),
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(HmSpace.xl),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(HmRadius.xl),
               border: Border.all(color: const Color(0xFF2B2418), width: 6),
             ),
             child: Column(
@@ -941,10 +932,10 @@ class _SourcePanel extends StatelessWidget {
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(HmSpace.lg),
             decoration: BoxDecoration(
               color: DeskColors.raised,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(HmRadius.md),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1169,16 +1160,14 @@ class _CorrectionLogScreenState extends ConsumerState<CorrectionLogScreen> {
   String? _selected;
 
   Future<void> _set(String id, String status) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref.read(hmApiProvider).setReportStatus(id, status);
-      messenger.showSnackBar(
-        SnackBar(content: Text('Marked ${reportStatusLabels[status]}.')),
-      );
+      messenger.success('Marked ${reportStatusLabels[status]}.');
       ref.invalidate(reviewReportsProvider);
       ref.invalidate(reviewSummaryProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
@@ -1314,10 +1303,10 @@ class _ReportDetail extends StatelessWidget {
             const SizedBox(height: 12),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(HmSpace.lg),
               decoration: BoxDecoration(
                 color: DeskColors.raised,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(HmRadius.md),
               ),
               child: Text(
                 '${report['stem']}',

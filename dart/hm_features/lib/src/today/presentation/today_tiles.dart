@@ -225,7 +225,7 @@ class _CheckInTileState extends ConsumerState<CheckInTile> {
                 child: _busy
                     ? const SizedBox.square(
                         dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: HmSpinner(size: 20),
                       )
                     : Text(
                         done ? 'Checked in ✓' : 'Check in',

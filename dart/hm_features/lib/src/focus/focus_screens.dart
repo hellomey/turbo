@@ -635,7 +635,7 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
   Future<void> _confirmEnd() async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => HmDialog(
         title: const Text('End this session?'),
         content: const Text('The time you studied so far is saved.'),
         actions: [
@@ -697,7 +697,7 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: HmSpinner(size: 20),
                     )
                   : Icon(
                       _cam == null
@@ -1101,7 +1101,7 @@ class _TextPromptState extends State<_TextPrompt> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: Text(widget.title),
     content: TextField(
       controller: _c,
@@ -1133,7 +1133,7 @@ class _GoalDialog extends StatefulWidget {
 class _GoalDialogState extends State<_GoalDialog> {
   late double _v = widget.initial.clamp(15, 720).toDouble();
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: const Text('Daily study goal'),
     content: Column(
       mainAxisSize: MainAxisSize.min,
