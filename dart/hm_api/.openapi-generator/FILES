@@ -14,6 +14,11 @@ doc/AlertDrafts.md
 doc/AlertKind.md
 doc/AlertSettings.md
 doc/AlertSettingsQuietHours.md
+doc/AnalyticsApi.md
+doc/AnalyticsConsent.md
+doc/AnalyticsEventsAck.md
+doc/AnalyticsEventsBody.md
+doc/AnalyticsEventsBodyEventsInner.md
 doc/AnswerInput.md
 doc/AppVersion.md
 doc/AppealBody.md
@@ -187,11 +192,13 @@ doc/DuelAnswerResult.md
 doc/DuelResult.md
 doc/DuelRules.md
 doc/DuelScoringRow.md
+doc/EarnedMilestone.md
 doc/EarnedTrophy.md
 doc/EconomyApi.md
 doc/EligibilityCheckBody.md
 doc/EligibilityReason.md
 doc/EligibilityResult.md
+doc/EngagementApi.md
 doc/ErrorEnvelope.md
 doc/ErrorEnvelopeError.md
 doc/ExamAlert.md
@@ -344,6 +351,9 @@ doc/Me.md
 doc/MeBadges.md
 doc/MediaSignBody.md
 doc/MediaSignature.md
+doc/MilestoneCheck.md
+doc/MilestoneItem.md
+doc/MilestoneList.md
 doc/Mistake.md
 doc/MistakePage.md
 doc/MockAllowance.md
@@ -381,6 +391,7 @@ doc/ModSummary.md
 doc/ModUserRecord.md
 doc/ModUserRecordUser.md
 doc/ModerationApi.md
+doc/MyDataExport.md
 doc/MyGuardian.md
 doc/MyInstitute.md
 doc/MyInstituteResponse.md
@@ -394,7 +405,11 @@ doc/MyStickerCode.md
 doc/MySubscription.md
 doc/MyTicketThread.md
 doc/MyTickets.md
+doc/NextAction.md
+doc/NextActionKind.md
+doc/NextActions.md
 doc/Notice.md
+doc/NoticeOpened.md
 doc/NoticePage.md
 doc/NoticesRead.md
 doc/NotificationsApi.md
@@ -471,6 +486,7 @@ doc/PublicProfile.md
 doc/PurchaseView.md
 doc/PushTokenAck.md
 doc/PutAlertSettingsBody.md
+doc/PutAnalyticsConsentBody.md
 doc/PutPlanBody.md
 doc/PyqFacets.md
 doc/PyqFacetsSubjectsInner.md
@@ -663,6 +679,7 @@ doc/SundayReportSummary.md
 doc/SupportApi.md
 doc/SupportInbox.md
 doc/SupportSummary.md
+doc/SurpriseOdds.md
 doc/SwitchSet.md
 doc/SyllabusApi.md
 doc/SyncAction.md
@@ -714,6 +731,7 @@ doc/WeeklyLeaderboard.md
 git_push.sh
 lib/api.dart
 lib/api/ai_api.dart
+lib/api/analytics_api.dart
 lib/api/audit_api.dart
 lib/api/auth_api.dart
 lib/api/billing_api.dart
@@ -721,6 +739,7 @@ lib/api/calendar_api.dart
 lib/api/content_api.dart
 lib/api/desk_api.dart
 lib/api/economy_api.dart
+lib/api/engagement_api.dart
 lib/api/exam_hall_api.dart
 lib/api/exams_api.dart
 lib/api/expo_api.dart
@@ -766,6 +785,10 @@ lib/model/alert_drafts.dart
 lib/model/alert_kind.dart
 lib/model/alert_settings.dart
 lib/model/alert_settings_quiet_hours.dart
+lib/model/analytics_consent.dart
+lib/model/analytics_events_ack.dart
+lib/model/analytics_events_body.dart
+lib/model/analytics_events_body_events_inner.dart
 lib/model/answer_input.dart
 lib/model/app_version.dart
 lib/model/appeal_body.dart
@@ -933,6 +956,7 @@ lib/model/duel_answer_result.dart
 lib/model/duel_result.dart
 lib/model/duel_rules.dart
 lib/model/duel_scoring_row.dart
+lib/model/earned_milestone.dart
 lib/model/earned_trophy.dart
 lib/model/eligibility_check_body.dart
 lib/model/eligibility_reason.dart
@@ -1079,6 +1103,9 @@ lib/model/me.dart
 lib/model/me_badges.dart
 lib/model/media_sign_body.dart
 lib/model/media_signature.dart
+lib/model/milestone_check.dart
+lib/model/milestone_item.dart
+lib/model/milestone_list.dart
 lib/model/mistake.dart
 lib/model/mistake_page.dart
 lib/model/mock_allowance.dart
@@ -1115,6 +1142,7 @@ lib/model/mod_sanction.dart
 lib/model/mod_summary.dart
 lib/model/mod_user_record.dart
 lib/model/mod_user_record_user.dart
+lib/model/my_data_export.dart
 lib/model/my_guardian.dart
 lib/model/my_institute.dart
 lib/model/my_institute_response.dart
@@ -1128,7 +1156,11 @@ lib/model/my_sticker_code.dart
 lib/model/my_subscription.dart
 lib/model/my_ticket_thread.dart
 lib/model/my_tickets.dart
+lib/model/next_action.dart
+lib/model/next_action_kind.dart
+lib/model/next_actions.dart
 lib/model/notice.dart
+lib/model/notice_opened.dart
 lib/model/notice_page.dart
 lib/model/notices_read.dart
 lib/model/nudge_body.dart
@@ -1200,6 +1232,7 @@ lib/model/public_profile.dart
 lib/model/purchase_view.dart
 lib/model/push_token_ack.dart
 lib/model/put_alert_settings_body.dart
+lib/model/put_analytics_consent_body.dart
 lib/model/put_plan_body.dart
 lib/model/pyq_facets.dart
 lib/model/pyq_facets_subjects_inner.dart
@@ -1385,6 +1418,7 @@ lib/model/sunday_report_page.dart
 lib/model/sunday_report_summary.dart
 lib/model/support_inbox.dart
 lib/model/support_summary.dart
+lib/model/surprise_odds.dart
 lib/model/switch_set.dart
 lib/model/sync_action.dart
 lib/model/sync_action_one_of.dart
@@ -1441,6 +1475,11 @@ test/alert_drafts_test.dart
 test/alert_kind_test.dart
 test/alert_settings_quiet_hours_test.dart
 test/alert_settings_test.dart
+test/analytics_api_test.dart
+test/analytics_consent_test.dart
+test/analytics_events_ack_test.dart
+test/analytics_events_body_events_inner_test.dart
+test/analytics_events_body_test.dart
 test/answer_input_test.dart
 test/app_version_test.dart
 test/appeal_body_test.dart
@@ -1614,11 +1653,13 @@ test/duel_answer_result_test.dart
 test/duel_result_test.dart
 test/duel_rules_test.dart
 test/duel_scoring_row_test.dart
+test/earned_milestone_test.dart
 test/earned_trophy_test.dart
 test/economy_api_test.dart
 test/eligibility_check_body_test.dart
 test/eligibility_reason_test.dart
 test/eligibility_result_test.dart
+test/engagement_api_test.dart
 test/error_envelope_error_test.dart
 test/error_envelope_test.dart
 test/exam_alert_page_test.dart
@@ -1771,6 +1812,9 @@ test/me_badges_test.dart
 test/me_test.dart
 test/media_sign_body_test.dart
 test/media_signature_test.dart
+test/milestone_check_test.dart
+test/milestone_item_test.dart
+test/milestone_list_test.dart
 test/mistake_page_test.dart
 test/mistake_test.dart
 test/mock_allowance_test.dart
@@ -1808,6 +1852,7 @@ test/mod_summary_test.dart
 test/mod_user_record_test.dart
 test/mod_user_record_user_test.dart
 test/moderation_api_test.dart
+test/my_data_export_test.dart
 test/my_guardian_test.dart
 test/my_institute_response_test.dart
 test/my_institute_test.dart
@@ -1821,6 +1866,10 @@ test/my_sticker_code_test.dart
 test/my_subscription_test.dart
 test/my_ticket_thread_test.dart
 test/my_tickets_test.dart
+test/next_action_kind_test.dart
+test/next_action_test.dart
+test/next_actions_test.dart
+test/notice_opened_test.dart
 test/notice_page_test.dart
 test/notice_test.dart
 test/notices_read_test.dart
@@ -1898,6 +1947,7 @@ test/public_profile_test.dart
 test/purchase_view_test.dart
 test/push_token_ack_test.dart
 test/put_alert_settings_body_test.dart
+test/put_analytics_consent_body_test.dart
 test/put_plan_body_test.dart
 test/pyq_facets_subjects_inner_test.dart
 test/pyq_facets_test.dart
@@ -2090,6 +2140,7 @@ test/sunday_report_test.dart
 test/support_api_test.dart
 test/support_inbox_test.dart
 test/support_summary_test.dart
+test/surprise_odds_test.dart
 test/switch_set_test.dart
 test/syllabus_api_test.dart
 test/sync_action_one_of1_test.dart

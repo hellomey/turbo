@@ -2232,6 +2232,62 @@ class DeskApi {
     return null;
   }
 
+  /// Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [int] days:
+  Future<Response> getDeskGrowthEngagementWithHttpInfo({ int? days, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/growth/engagement';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (days != null) {
+      queryParams.addAll(_queryParams('', 'days', days));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [int] days:
+  Future<DeskGrowthInsights?> getDeskGrowthEngagement({ int? days, }) async {
+    final response = await getDeskGrowthEngagementWithHttpInfo( days: days, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskGrowthInsights',) as DeskGrowthInsights;
+    
+    }
+    return null;
+  }
+
   /// Desk Growth cards for 7, 30 or 90 days: sign-ups, activation, active learners by track, mocks, retention cohorts, referrals, Pro conversion, feed. Aggregates only; a card that cannot be read comes back with ok=false and the rest still load. Role OPS, FINANCE or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].

@@ -6,6 +6,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../home/presentation/desk_ui.dart';
+import 'engagement_section.dart';
 
 final deskGrowthProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
   (ref) => ref.watch(hmApiProvider).deskGrowth(),
@@ -175,6 +176,8 @@ class _GrowthScreenState extends ConsumerState<GrowthScreen> {
                     ],
                   ),
                 ],
+                const SizedBox(height: 28),
+                EngagementSection(days: _days),
               ],
             );
           },

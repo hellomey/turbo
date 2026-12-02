@@ -1,3 +1,4 @@
+import { z } from "@heymey/contracts";
 import { authEnv, baseEnv, cloudinaryEnv, databaseEnv, httpEnv, emailEnv, jobsEnv, loadEnv, papersEnv, razorpayEnv, supabaseStorageEnv, webhookEnv } from "@heymey/config";
 
 export const apiEnvSchema = baseEnv
@@ -10,7 +11,9 @@ export const apiEnvSchema = baseEnv
   .extend(cloudinaryEnv.shape)
   .extend(razorpayEnv.shape)
   .extend(jobsEnv.shape)
-  .extend(supabaseStorageEnv.shape);
+  .extend(supabaseStorageEnv.shape)
+  // r23 push: Firebase Cloud Messaging HTTP v1. Both unset = push off, in-app inbox only.
+  .extend({ FCM_PROJECT_ID: z.string().min(1).optional(), FCM_SERVICE_ACCOUNT_JSON: z.string().min(1).optional() });
 
 export type ApiEnv = ReturnType<typeof loadApiEnv>;
 

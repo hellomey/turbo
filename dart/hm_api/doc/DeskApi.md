@@ -45,6 +45,7 @@ Method | HTTP request | Description
 [**exportFinancePayments**](DeskApi.md#exportfinancepayments) | **GET** /v1/desk/finance/export | CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.
 [**getDeskBatchProgress**](DeskApi.md#getdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/progress | This week's batch totals and one row per learner who agreed to share. Display names only. Audited.
 [**getDeskGrowth**](DeskApi.md#getdeskgrowth) | **GET** /v1/desk/growth | Desk Growth (plan v2 Phase 4): per-day aggregates for the last 30 IST days. Counts only, no person is named. Role OPS or ADMIN.
+[**getDeskGrowthEngagement**](DeskApi.md#getdeskgrowthengagement) | **GET** /v1/desk/growth/engagement | Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.
 [**getDeskGrowthInsights**](DeskApi.md#getdeskgrowthinsights) | **GET** /v1/desk/growth/insights | Desk Growth cards for 7, 30 or 90 days: sign-ups, activation, active learners by track, mocks, retention cohorts, referrals, Pro conversion, feed. Aggregates only; a card that cannot be read comes back with ok=false and the rest still load. Role OPS, FINANCE or ADMIN.
 [**getDeskInstitution**](DeskApi.md#getdeskinstitution) | **GET** /v1/desk/institutions/{institutionId} | Batches, seat plans, seat usage and admins. ADMIN, or an INSTITUTION_ADMIN of this institution.
 [**getDeskInstitutionOnboarding**](DeskApi.md#getdeskinstitutiononboarding) | **GET** /v1/desk/institutions/{institutionId}/onboarding | Onboarding status (invited, accepted, active) and the invitations of one institution.
@@ -1924,6 +1925,53 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**DeskGrowth**](DeskGrowth.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getDeskGrowthEngagement**
+> DeskGrowthInsights getDeskGrowthEngagement(days)
+
+Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final days = 56; // int | 
+
+try {
+    final result = api_instance.getDeskGrowthEngagement(days);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->getDeskGrowthEngagement: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **days** | **int**|  | [optional] 
+
+### Return type
+
+[**DeskGrowthInsights**](DeskGrowthInsights.md)
 
 ### Authorization
 

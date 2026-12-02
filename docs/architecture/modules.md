@@ -45,6 +45,7 @@ graph LR
   games --> liveops
   squads --> moderation
   analytics
+  engagement
   feed --> moderation
   focus --> audit
   guardian --> audit
@@ -95,7 +96,7 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`users`](../../packages/domain/src/modules/users/MODULE.md) | 1 | 70% | yes | User, Consent, PrivacySettings | audit |
 | [`exam-hall`](../../packages/domain/src/modules/exam-hall/MODULE.md) | 2 | 90% | — | Mock, MockAttempt, MockAnswer, MockAllowanceUse, MockRank | content, mastery, billing, exams |
 | [`mastery`](../../packages/domain/src/modules/mastery/MODULE.md) | 2 | 90% | — | UserTopicState, TopicCheck, RingEvent, UserRank | syllabus, content |
-| [`notifications`](../../packages/domain/src/modules/notifications/MODULE.md) | 2 | 70% | — | PushToken, AlertPreference, SendLog, BadgeSeen | users, liveops |
+| [`notifications`](../../packages/domain/src/modules/notifications/MODULE.md) | 2 | 70% | — | PushToken, AlertPreference, SendLog, BadgeSeen, UserNotice | users, liveops |
 | [`plan`](../../packages/domain/src/modules/plan/MODULE.md) | 2 | 70% | — | Plan, PlanExam, PlanItem, StudyLog | syllabus, mastery, exams |
 | [`practice`](../../packages/domain/src/modules/practice/MODULE.md) | 2 | 70% | — | PracticeSession, PracticeAnswer, PracticeDayCounter, MistakeTally, ConceptDrill, ExpoChallenge, StickerCode | content, mastery, billing, feed |
 | [`readiness`](../../packages/domain/src/modules/readiness/MODULE.md) | 2 | 70% | — | ReadinessSnapshot, SundayReport | mastery, practice, exam-hall |
@@ -104,7 +105,8 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`economy`](../../packages/domain/src/modules/economy/MODULE.md) | 3 | 90% | yes | SparksLedger, PointsLedger, TrophyLedger, CosmeticItem, UserCosmetic, UserEquipped, CheckInTrack, Season, SeasonPassProgress, XpAward, UserTrophy, LeaderboardOptIn | audit, liveops |
 | [`games`](../../packages/domain/src/modules/games/MODULE.md) | 3 | 90% | yes | GameRoom, GameResult, OddsConfig (versioned), League, Trophy, DailySpin, ConfidenceDuel | content, economy, liveops |
 | [`squads`](../../packages/domain/src/modules/squads/MODULE.md) | 3 | 70% | — | Squad, SquadMember, ChatMessage, SquadNudge | moderation |
-| [`analytics`](../../packages/domain/src/modules/analytics/MODULE.md) | 4 | 70% | — | AnalyticsEvent (partitioned) | — |
+| [`analytics`](../../packages/domain/src/modules/analytics/MODULE.md) | 4 | 80% | — | AnalyticsEvent, AnalyticsActiveDay, AnalyticsCohort, AnalyticsDaily | — |
+| [`engagement`](../../packages/domain/src/modules/engagement/MODULE.md) | 4 | 90% | — | NotifyTemplate, EngagementProfile, Milestone | — |
 | [`feed`](../../packages/domain/src/modules/feed/MODULE.md) | 4 | 80% | — | Post, PostComment, PostLike, PostSave, Follow, PostReaction, PostUpload, PostImage, PostView | moderation |
 | [`focus`](../../packages/domain/src/modules/focus/MODULE.md) | 4 | 80% | — | FocusSession, StudyTask, FocusSettings, Room, RoomPeer, RoomSignal, CalendarFeed, DistractingApp | audit |
 | [`guardian`](../../packages/domain/src/modules/guardian/MODULE.md) | 4 | 90% | yes | GuardianRequest, GuardianLink | audit, auth, users |

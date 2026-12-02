@@ -130,6 +130,9 @@ String parameterToString(dynamic value) {
   if (value is ModAction) {
     return ModActionTypeTransformer().encode(value).toString();
   }
+  if (value is NextActionKind) {
+    return NextActionKindTypeTransformer().encode(value).toString();
+  }
   if (value is OtpPurpose) {
     return OtpPurposeTypeTransformer().encode(value).toString();
   }

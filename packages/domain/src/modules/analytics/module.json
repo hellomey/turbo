@@ -1,16 +1,21 @@
 {
   "name": "analytics",
-  "summary": "Product analytics event ingestion (partitioned table for Metabase).",
+  "summary": "First-party product analytics: consent-gated event ingestion (adults only, no personal data), daily rollups, TTL cleanup, Desk engagement cards.",
   "owns": [
-    "AnalyticsEvent (partitioned)"
+    "AnalyticsEvent",
+    "AnalyticsActiveDay",
+    "AnalyticsCohort",
+    "AnalyticsDaily"
   ],
   "responsibilities": [
-    "Event ingestion",
-    "no personal data in event payloads"
+    "Event ingestion with analytics consent, adults only",
+    "no personal data in event payloads",
+    "daily rollup: DAU, WAU, retention cohorts, core actions, onboarding funnel, features",
+    "raw events deleted after 30 days"
   ],
   "dependsOn": [],
   "publishes": [],
   "buildWeek": 4,
-  "coverageTarget": 70,
+  "coverageTarget": 80,
   "founderApprovalRequired": false
 }

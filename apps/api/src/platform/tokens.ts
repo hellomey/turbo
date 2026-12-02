@@ -68,3 +68,5 @@ export const FLAG_READER = Symbol("FLAG_READER"); // r22: feature flags and emer
 export const SETTINGS = Symbol("SETTINGS"); // plan v2: runtime settings reader (liveops), SettingsPort for every module
 export const OTP_MAINTENANCE = Symbol("OTP_MAINTENANCE"); // plan v2: cleanup job
 export const COSMETICS_API = Symbol("COSMETICS_API"); // Avatars, skins, frames, themes and the Sparks reports for Desk
+export const ENGAGEMENT_API = Symbol("ENGAGEMENT_API"); // r23: nudge planner, next action, milestones
+export const ANALYTICS_API = Symbol("ANALYTICS_API"); // r23: first-party analytics (consent-gated, adults only)

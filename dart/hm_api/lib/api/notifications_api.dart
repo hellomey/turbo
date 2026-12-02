@@ -155,7 +155,7 @@ class NotificationsApi {
     return null;
   }
 
-  /// The in-app inbox, newest first (for example a new follower), with the unread count.
+  /// The in-app inbox, newest first, with the unread count. Without all=true only new-follower rows (apps before r23); with all=true also nudges and milestones.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -164,7 +164,9 @@ class NotificationsApi {
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<Response> listMyNoticesWithHttpInfo({ String? cursor, int? limit, }) async {
+  ///
+  /// * [String] all:
+  Future<Response> listMyNoticesWithHttpInfo({ String? cursor, int? limit, String? all, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/me/notices';
 
@@ -181,6 +183,9 @@ class NotificationsApi {
     if (limit != null) {
       queryParams.addAll(_queryParams('', 'limit', limit));
     }
+    if (all != null) {
+      queryParams.addAll(_queryParams('', 'all', all));
+    }
 
     const contentTypes = <String>[];
 
@@ -196,15 +201,17 @@ class NotificationsApi {
     );
   }
 
-  /// The in-app inbox, newest first (for example a new follower), with the unread count.
+  /// The in-app inbox, newest first, with the unread count. Without all=true only new-follower rows (apps before r23); with all=true also nudges and milestones.
   ///
   /// Parameters:
   ///
   /// * [String] cursor:
   ///
   /// * [int] limit:
-  Future<NoticePage?> listMyNotices({ String? cursor, int? limit, }) async {
-    final response = await listMyNoticesWithHttpInfo( cursor: cursor, limit: limit, );
+  ///
+  /// * [String] all:
+  Future<NoticePage?> listMyNotices({ String? cursor, int? limit, String? all, }) async {
+    final response = await listMyNoticesWithHttpInfo( cursor: cursor, limit: limit, all: all, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -325,6 +332,65 @@ class NotificationsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'NoticesRead',) as NoticesRead;
+    
+    }
+    return null;
+  }
+
+  /// The learner tapped a notification or inbox row: marks it read and counts the open once. Returns the route to open.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] noticeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> openNoticeWithHttpInfo(String noticeId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/notices/{noticeId}/open'
+      .replaceAll('{noticeId}', noticeId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// The learner tapped a notification or inbox row: marks it read and counts the open once. Returns the route to open.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] noticeId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<NoticeOpened?> openNotice(String noticeId, String idempotencyKey,) async {
+    final response = await openNoticeWithHttpInfo(noticeId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'NoticeOpened',) as NoticeOpened;
     
     }
     return null;

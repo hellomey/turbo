@@ -1,3 +1,4 @@
+import { engagementRoutes } from "./routes-engagement.js";
 import { z } from "../zod.js";
 import { ErrorEnvelope } from "../errors.js";
 import type { HmRoute } from "./common.js";
@@ -1288,4 +1289,6 @@ export const routes: HmRoute[] = [
   ...syllabusDeskRoutes,
   ...deskContentRoutes,
   ...deskOpsRoutes,
+  // r23 engagement
+  ...engagementRoutes,
 ];

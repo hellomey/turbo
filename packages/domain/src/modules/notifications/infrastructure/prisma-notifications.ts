@@ -66,6 +66,7 @@ export class PrismaAlertPreferenceRepository implements AlertPreferenceRepositor
       quietEndMinute: r.quietEndMinute,
       morningAlertMinute: r.morningAlertMinute,
       dailyLimit: r.dailyLimit,
+      nudgeFrequency: r.nudgeFrequency === "off" || r.nudgeFrequency === "few_week" ? r.nudgeFrequency : "daily",
     };
   }
 
@@ -89,7 +90,7 @@ export class PrismaAlertPreferenceRepository implements AlertPreferenceRepositor
   }
 }
 
-type LogRecord = { id: string; userId: string; category: string; templateKey: string; dedupeKey: string; istDay: string; status: string };
+type LogRecord = { id: string; userId: string; category: string; templateKey: string; dedupeKey: string; istDay: string; status: string; title?: string | null; body?: string | null; route?: string | null };
 const toRow = (r: LogRecord): SendLogRow => ({ ...r, category: r.category as AlertCategory, status: r.status as SendStatus });
 
 export class PrismaSendLogRepository implements SendLogRepository {
@@ -125,6 +126,18 @@ export class PrismaSendLogRepository implements SendLogRepository {
   async listHeld(limit: number): Promise<SendLogRow[]> {
     const rows = await this.prisma.sendLog.findMany({ where: { status: "held_quiet" }, orderBy: { createdAt: "asc" }, take: limit });
     return rows.map(toRow);
+  }
+
+  async countPlannedSince(userId: string, since: Date): Promise<number> {
+    return this.prisma.sendLog.count({ where: { userId, createdAt: { gte: since }, templateKey: { startsWith: "nudge." }, status: { in: [...COUNTED_STATUSES] } } });
+  }
+
+  async markOpened(userId: string, dedupeKey: string, at: Date): Promise<boolean> {
+    return (await this.prisma.sendLog.updateMany({ where: { userId, dedupeKey, openedAt: null }, data: { openedAt: at } })).count === 1;
+  }
+
+  async forgetUser(userId: string): Promise<number> {
+    return (await this.prisma.sendLog.deleteMany({ where: { userId } })).count;
   }
 }
 
@@ -162,16 +175,25 @@ export class PrismaNoticeRepository implements NoticeRepository {
     return r.count === 1;
   }
 
-  async page(userId: string, before: { at: Date; id: string } | null, limit: number): Promise<NoticeRow[]> {
+  async page(userId: string, before: { at: Date; id: string } | null, limit: number, kinds?: readonly string[]): Promise<NoticeRow[]> {
     return this.prisma.userNotice.findMany({
-      where: { userId, ...(before ? { OR: [{ createdAt: { lt: before.at } }, { createdAt: before.at, id: { lt: before.id } }] } : {}) },
+      where: { userId, ...(kinds ? { kind: { in: [...kinds] } } : {}), ...(before ? { OR: [{ createdAt: { lt: before.at } }, { createdAt: before.at, id: { lt: before.id } }] } : {}) },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: limit,
     });
   }
 
-  async unread(userId: string): Promise<number> {
-    return this.prisma.userNotice.count({ where: { userId, readAt: null } });
+  async unread(userId: string, kinds?: readonly string[]): Promise<number> {
+    return this.prisma.userNotice.count({ where: { userId, readAt: null, ...(kinds ? { kind: { in: [...kinds] } } : {}) } });
+  }
+
+  async markOneRead(userId: string, id: string, at: Date): Promise<NoticeRow | null> {
+    await this.prisma.userNotice.updateMany({ where: { id, userId, readAt: null }, data: { readAt: at } });
+    return this.prisma.userNotice.findFirst({ where: { id, userId } });
+  }
+
+  async byDedupeKey(dedupeKey: string): Promise<NoticeRow | null> {
+    return this.prisma.userNotice.findUnique({ where: { dedupeKey } });
   }
 
   async markRead(userId: string, at: Date): Promise<number> {

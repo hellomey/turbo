@@ -202,6 +202,14 @@ class ApiClient {
           return AlertSettings.fromJson(value);
         case 'AlertSettingsQuietHours':
           return AlertSettingsQuietHours.fromJson(value);
+        case 'AnalyticsConsent':
+          return AnalyticsConsent.fromJson(value);
+        case 'AnalyticsEventsAck':
+          return AnalyticsEventsAck.fromJson(value);
+        case 'AnalyticsEventsBody':
+          return AnalyticsEventsBody.fromJson(value);
+        case 'AnalyticsEventsBodyEventsInner':
+          return AnalyticsEventsBodyEventsInner.fromJson(value);
         case 'AnswerInput':
           return AnswerInput.fromJson(value);
         case 'AppVersion':
@@ -536,6 +544,8 @@ class ApiClient {
           return DuelRules.fromJson(value);
         case 'DuelScoringRow':
           return DuelScoringRow.fromJson(value);
+        case 'EarnedMilestone':
+          return EarnedMilestone.fromJson(value);
         case 'EarnedTrophy':
           return EarnedTrophy.fromJson(value);
         case 'EligibilityCheckBody':
@@ -828,6 +838,12 @@ class ApiClient {
           return MediaSignBody.fromJson(value);
         case 'MediaSignature':
           return MediaSignature.fromJson(value);
+        case 'MilestoneCheck':
+          return MilestoneCheck.fromJson(value);
+        case 'MilestoneItem':
+          return MilestoneItem.fromJson(value);
+        case 'MilestoneList':
+          return MilestoneList.fromJson(value);
         case 'Mistake':
           return Mistake.fromJson(value);
         case 'MistakePage':
@@ -900,6 +916,8 @@ class ApiClient {
           return ModUserRecord.fromJson(value);
         case 'ModUserRecordUser':
           return ModUserRecordUser.fromJson(value);
+        case 'MyDataExport':
+          return MyDataExport.fromJson(value);
         case 'MyGuardian':
           return MyGuardian.fromJson(value);
         case 'MyInstitute':
@@ -926,8 +944,16 @@ class ApiClient {
           return MyTicketThread.fromJson(value);
         case 'MyTickets':
           return MyTickets.fromJson(value);
+        case 'NextAction':
+          return NextAction.fromJson(value);
+        case 'NextActionKind':
+          return NextActionKindTypeTransformer().decode(value);
+        case 'NextActions':
+          return NextActions.fromJson(value);
         case 'Notice':
           return Notice.fromJson(value);
+        case 'NoticeOpened':
+          return NoticeOpened.fromJson(value);
         case 'NoticePage':
           return NoticePage.fromJson(value);
         case 'NoticesRead':
@@ -1070,6 +1096,8 @@ class ApiClient {
           return PushTokenAck.fromJson(value);
         case 'PutAlertSettingsBody':
           return PutAlertSettingsBody.fromJson(value);
+        case 'PutAnalyticsConsentBody':
+          return PutAnalyticsConsentBody.fromJson(value);
         case 'PutPlanBody':
           return PutPlanBody.fromJson(value);
         case 'PyqFacets':
@@ -1440,6 +1468,8 @@ class ApiClient {
           return SupportInbox.fromJson(value);
         case 'SupportSummary':
           return SupportSummary.fromJson(value);
+        case 'SurpriseOdds':
+          return SurpriseOdds.fromJson(value);
         case 'SwitchSet':
           return SwitchSet.fromJson(value);
         case 'SyncAction':

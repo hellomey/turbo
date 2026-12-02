@@ -20,6 +20,7 @@ class Notice {
     required this.body,
     required this.createdAt,
     required this.read,
+    required this.route,
   });
 
   String id;
@@ -36,6 +37,8 @@ class Notice {
 
   bool read;
 
+  String? route;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is Notice &&
     other.id == id &&
@@ -44,7 +47,8 @@ class Notice {
     other.title == title &&
     other.body == body &&
     other.createdAt == createdAt &&
-    other.read == read;
+    other.read == read &&
+    other.route == route;
 
   @override
   int get hashCode =>
@@ -55,10 +59,11 @@ class Notice {
     (title.hashCode) +
     (body.hashCode) +
     (createdAt.hashCode) +
-    (read.hashCode);
+    (read.hashCode) +
+    (route == null ? 0 : route!.hashCode);
 
   @override
-  String toString() => 'Notice[id=$id, kind=$kind, actorId=$actorId, title=$title, body=$body, createdAt=$createdAt, read=$read]';
+  String toString() => 'Notice[id=$id, kind=$kind, actorId=$actorId, title=$title, body=$body, createdAt=$createdAt, read=$read, route=$route]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -73,6 +78,11 @@ class Notice {
       json[r'body'] = this.body;
       json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
       json[r'read'] = this.read;
+    if (this.route != null) {
+      json[r'route'] = this.route;
+    } else {
+      json[r'route'] = null;
+    }
     return json;
   }
 
@@ -108,6 +118,7 @@ class Notice {
         body: mapValueOfType<String>(json, r'body')!,
         createdAt: mapDateTime(json, r'createdAt', r'')!,
         read: mapValueOfType<bool>(json, r'read')!,
+        route: mapValueOfType<String>(json, r'route'),
       );
     }
     return null;
@@ -162,6 +173,7 @@ class Notice {
     'body',
     'createdAt',
     'read',
+    'route',
   };
 }
 
@@ -179,10 +191,14 @@ class NoticeKindEnum {
   String toJson() => value;
 
   static const newFollower = NoticeKindEnum._(r'new_follower');
+  static const nudge = NoticeKindEnum._(r'nudge');
+  static const milestone = NoticeKindEnum._(r'milestone');
 
   /// List of all possible values in this [enum][NoticeKindEnum].
   static const values = <NoticeKindEnum>[
     newFollower,
+    nudge,
+    milestone,
   ];
 
   static NoticeKindEnum? fromJson(dynamic value) => NoticeKindEnumTypeTransformer().decode(value);
@@ -222,6 +238,8 @@ class NoticeKindEnumTypeTransformer {
     if (data != null) {
       switch (data) {
         case r'new_follower': return NoticeKindEnum.newFollower;
+        case r'nudge': return NoticeKindEnum.nudge;
+        case r'milestone': return NoticeKindEnum.milestone;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
