@@ -59,13 +59,13 @@ class _FocusAppsDeskScreenState extends ConsumerState<FocusAppsDeskScreen> {
   String _q = '';
 
   Future<void> _run(Future<void> Function() call, String done) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await call();
       ref.invalidate(focusAppsDeskProvider);
-      messenger.showSnackBar(SnackBar(content: Text(done)));
+      messenger.success(done);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
@@ -84,7 +84,7 @@ class _FocusAppsDeskScreenState extends ConsumerState<FocusAppsDeskScreen> {
   Future<void> _remove(Map<String, dynamic> e) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => HmDialog(
         title: Text('Remove ${e['name']}?'),
         content: const Text(
           'Learners will see this app under its Android category, or Other, from their next refresh.',
@@ -270,7 +270,7 @@ class _EntryDialogState extends State<_EntryDialog> {
   @override
   Widget build(BuildContext context) {
     final editing = widget.entry != null;
-    return AlertDialog(
+    return HmDialog(
       title: Text(editing ? 'Edit app' : 'Add app'),
       content: SingleChildScrollView(
         child: Column(

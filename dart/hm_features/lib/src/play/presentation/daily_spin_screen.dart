@@ -267,7 +267,7 @@ class _DailySpinScreenState extends ConsumerState<DailySpinScreen>
         ),
       ],
       body: spin.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: HmSpinner()),
         error: (e, _) => Center(
           child: TextButton(
             onPressed: () => ref.invalidate(dailySpinProvider),

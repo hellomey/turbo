@@ -109,7 +109,7 @@ class _GuardianWaitStepState extends ConsumerState<GuardianWaitStep> {
       subtitle:
           'We emailed ${state.guardianEmail}. Ask them to open HeyMey, choose "I am a parent or guardian", and enter the code. The code works for 7 days.',
       children: [
-        const Center(child: CircularProgressIndicator()),
+        const Center(child: HmSpinner()),
         StepError(state.error),
         const SizedBox(height: HmSpace.xl),
         HmPrimaryButton(

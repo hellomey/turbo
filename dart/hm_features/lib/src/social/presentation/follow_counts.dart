@@ -135,11 +135,7 @@ class MyFollowCounts extends ConsumerWidget {
       _ => const SizedBox(
         height: 48,
         child: Center(
-          child: SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
+          child: SizedBox(width: 20, height: 20, child: HmSpinner(size: 20)),
         ),
       ),
     };

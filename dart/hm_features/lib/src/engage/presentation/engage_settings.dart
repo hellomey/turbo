@@ -185,11 +185,7 @@ class _ExportDataTileState extends ConsumerState<ExportDataTile> {
     key: const Key('settings-download-data'),
     minTileHeight: 56,
     leading: _busy
-        ? const SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(strokeWidth: 2.5),
-          )
+        ? const SizedBox(width: 24, height: 24, child: HmSpinner())
         : const Icon(Icons.download_rounded),
     title: const Text(
       'Get a copy of my data',

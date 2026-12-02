@@ -25,7 +25,7 @@ abstract final class NotifyExplainer {
     await ref.read(engageMemoryProvider.notifier).markNotifyAsked();
     track(ref, Ev.notifyPrompt, {'result': 'shown'});
     if (!context.mounted) return false;
-    final yes = await showModalBottomSheet<bool>(
+    final yes = await showHmSheet<bool>(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

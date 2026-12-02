@@ -165,14 +165,14 @@ class _StickerCodesScreenState extends ConsumerState<StickerCodesScreen> {
                   liveRegion: true,
                   child: Container(
                     key: const Key('sticker-code-result'),
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(HmSpace.xl),
                     decoration: BoxDecoration(
                       color: result.give ? hm.successTint : hm.errorTint,
                       border: Border.all(
                         color: result.give ? hm.success : hm.error,
                         width: 2,
                       ),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(HmRadius.md),
                     ),
                     child: Row(
                       children: [

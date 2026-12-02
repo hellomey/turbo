@@ -264,7 +264,7 @@ class _ConfidenceDuelScreenState extends ConsumerState<ConfidenceDuelScreen> {
         ),
         const SizedBox(height: HmSpace.lg),
         rules.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const Center(child: HmSpinner()),
           error: (e, _) => Text(messageOf(e)),
           data: (g) => DuelRulesCard(rules: g.duel),
         ),

@@ -134,10 +134,7 @@ class SparksCard extends StatelessWidget {
     );
     final badge = pack.badge;
     final price = busy
-        ? const SizedBox.square(
-            dimension: 22,
-            child: CircularProgressIndicator(strokeWidth: 3),
-          )
+        ? const SizedBox.square(dimension: 22, child: HmSpinner())
         : _PricePill(label: pack.price);
     return HmCard(
       onTap: enabled ? onTap : null,

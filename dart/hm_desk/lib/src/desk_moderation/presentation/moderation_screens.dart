@@ -129,28 +129,26 @@ class _ModerationScreenState extends ConsumerState<ModerationScreen> {
       builder: (_) => const _LookupDialog(),
     );
     if (email == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final id = await ref.read(hmApiProvider).moderationLookup(email);
       _go(_ModView.record, id);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
   Future<void> _quick(String caseId, String action, String? reason) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
           .moderationDecide(caseId, action: action, reasonShown: reason);
-      messenger.showSnackBar(
-        SnackBar(content: Text('${actionLabels[action]}: done.')),
-      );
+      messenger.success('${actionLabels[action]}: done.');
       ref.invalidate(modCasesProvider);
       ref.invalidate(modSummaryProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
@@ -348,10 +346,10 @@ class _CaseCard extends StatelessWidget {
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(HmSpace.lg),
             decoration: BoxDecoration(
               color: DeskColors.raised,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(HmRadius.md),
               border: Border.all(color: const Color(0x66F0645A)),
             ),
             child: Text(
@@ -408,7 +406,7 @@ class ModReasonDialogState extends State<ModReasonDialog> {
   String? _reason;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: Text('${actionLabels[widget.action]}: reason shown to the user'),
     content: SizedBox(
       width: 520,
@@ -459,7 +457,7 @@ class _LookupDialogState extends State<_LookupDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: const Text('Find a user'),
     content: SizedBox(
       width: 420,
@@ -523,15 +521,13 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
 
   Future<void> _apply() async {
     if (_action != 'dismiss' && _reason == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pick the reason the user will see.')),
-      );
+      HmToast.warning(context, 'Pick the reason the user will see.');
       return;
     }
     if (_action == 'suspend') {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (c) => AlertDialog(
+        builder: (c) => HmDialog(
           title: const Text('Suspend this account for 30 days?'),
           content: const Text(
             'They cannot use squads or chat until it ends or an appeal is upheld.',
@@ -553,7 +549,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
     }
     if (!mounted) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
@@ -563,12 +559,10 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
             reasonShown: _action == 'dismiss' ? null : _reason,
             internalNote: _note.text,
           );
-      messenger.showSnackBar(
-        SnackBar(content: Text('${actionLabels[_action]}: done.')),
-      );
+      messenger.success('${actionLabels[_action]}: done.');
       widget.onBack();
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -610,10 +604,10 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
               Container(
                 width: double.infinity,
                 margin: const EdgeInsets.symmetric(vertical: 8),
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(HmSpace.lg),
                 decoration: BoxDecoration(
                   color: const Color(0x22F0645A),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(HmRadius.md),
                   border: Border.all(color: DeskColors.danger),
                 ),
                 child: Text(
@@ -783,7 +777,7 @@ class UserRecordScreen extends ConsumerWidget {
   ) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => HmDialog(
         title: Text('Lift "${sanctionLabels[s['kind']] ?? s['kind']}" now?'),
         actions: [
           TextButton(
@@ -804,9 +798,7 @@ class UserRecordScreen extends ConsumerWidget {
       ref.invalidate(modRecordProvider(userId));
     } on Object catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_err(e))));
+        HmToast.error(context, _err(e));
       }
     }
   }
@@ -929,24 +921,18 @@ class AppealsScreen extends ConsumerWidget {
     String id,
     String decision,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
           .moderationDecideAppeal(id, decision: decision);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            decision == 'overturn'
-                ? 'Overturned. The limit is lifted.'
-                : 'Upheld.',
-          ),
-        ),
+      messenger.success(
+        decision == 'overturn' ? 'Overturned. The limit is lifted.' : 'Upheld.',
       );
       ref.invalidate(modAppealsProvider);
       ref.invalidate(modSummaryProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 

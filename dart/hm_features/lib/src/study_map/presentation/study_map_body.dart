@@ -307,7 +307,7 @@ extension on StudyMapTab {
         ref.read(studyMapProvider(code)).value,
         lock.id,
       );
-      showModalBottomSheet<void>(
+      showHmSheet<void>(
         context: context,
         showDragHandle: true,
         builder: (c) => _LockedSheet(
@@ -334,7 +334,7 @@ extension on StudyMapTab {
       onOpenTopic(t);
       return;
     }
-    showModalBottomSheet<void>(
+    showHmSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,

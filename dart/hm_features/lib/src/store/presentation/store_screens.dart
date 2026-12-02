@@ -624,10 +624,7 @@ class _AddonTile extends ConsumerWidget {
           ),
           const SizedBox(width: HmSpace.md),
           if (busy)
-            const SizedBox.square(
-              dimension: 24,
-              child: CircularProgressIndicator(strokeWidth: 3),
-            )
+            const SizedBox.square(dimension: 24, child: HmSpinner())
           else
             Text(
               product.price,
@@ -712,7 +709,7 @@ class _MandateDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return AlertDialog(
+    return HmDialog(
       title: const Text('Auto-renew terms'),
       content: SingleChildScrollView(
         child: Text(
@@ -824,7 +821,7 @@ class _AutopaySection extends ConsumerWidget {
     final messenger = HmToast.of(context);
     final sure = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (dialog) => HmDialog(
         title: const Text('Stop auto-renew?'),
         content: const Text(
           'There will be no further charges. The time you have paid for stays.',
@@ -984,7 +981,7 @@ Future<void> showPaywall(
   BuildContext context, {
   required String reason,
   required VoidCallback onSeePlans,
-}) => showModalBottomSheet<void>(
+}) => showHmSheet<void>(
   context: context,
   showDragHandle: true,
   builder: (sheet) {

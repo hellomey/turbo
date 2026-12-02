@@ -20,3 +20,4 @@ docs/business/
 pnpm-lock.yaml
 pubspec.lock
 graphify-out/
+.claude/skills/**/vendor/

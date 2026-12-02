@@ -256,9 +256,7 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
     if (totals != null && mounted) {
       setState(() => _sel = DeskSelection.none);
       ref.invalidate(questionBankProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${totals.changed} questions changed.')),
-      );
+      HmToast.success(context, '${totals.changed} questions changed.');
     }
   }
 
