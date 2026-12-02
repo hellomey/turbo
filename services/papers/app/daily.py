@@ -48,7 +48,7 @@ def run_daily(env: jobs.Env, *, trigger: str, exams: list[str], budget_seconds: 
     run_id = store.start_run(trigger, exams, chosen)
     total: dict = {"ran": Counter(), "failed": 0, "deferred": 0}
     status, error = "ok", None
-    revived = queued = remaining = 0
+    revived = queued = remaining = published = 0
     try:
         revived = store.revive_dead(REVIVE_AFTER_HOURS, REVIVE_WITHIN_DAYS)
         queued = sum(1 for sid in chosen if store.enqueue("crawl", sid, sid, {}, priority=2, key=f"crawl:{sid}:daily:{day}"))
@@ -59,6 +59,12 @@ def run_daily(env: jobs.Env, *, trigger: str, exams: list[str], budget_seconds: 
             if not part.get("ran") and not part.get("deferred"):
                 break  # nothing due: the queue is empty or only holds back-off retries
         remaining = store.due_jobs()
+        if env.auto_publish is not None:
+            try:  # the API decides (setting papers.auto_publish); a failure here never loses the run's work
+                published = int(env.auto_publish().get("published", 0))
+            except Exception as e:
+                env.log(f"auto-publish call failed: {e.__class__.__name__}")
+                status = "partial"
         if total["failed"] or remaining:
             status = "partial"
     except Exception as e:  # recorded, then re-raised so the workflow run is red
@@ -76,6 +82,7 @@ def run_daily(env: jobs.Env, *, trigger: str, exams: list[str], budget_seconds: 
             "left": remaining,
             "newDrafts": max(0, after["drafts"] - before["drafts"]),
             "autoChecked": after["autoChecked"],
+            "autoPublished": published,
             "manual": after["manual"],
         }
         store.finish_run(run_id, status, summary, error)
@@ -98,6 +105,7 @@ def _title(s: dict, status: str) -> str:
 
 def _body(s: dict, status: str, error: str | None) -> str:
     parts = [
+        *([f"{s['autoPublished']} auto-checked questions were published with the learner label."] if s.get("autoPublished") else []),
         f"{s['autoChecked']} pending questions passed every automatic check and can be approved together;",
         f"{s['manual']} need a closer look.",
         f"Sources read: {s['sources']}. Jobs failed: {s['failed']}, still queued: {s['left']}.",

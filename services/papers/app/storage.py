@@ -113,5 +113,14 @@ def report_files(items: list[dict]) -> dict:
     return _post("/v1/internal/papers", items, 60)
 
 
+def auto_publish() -> dict:
+    """D-2026-12-02-02: the API publishes auto-checked drafts with an official key answer when papers.auto_publish is 1."""
+    api = os.environ["HEYMEY_API_URL"].rstrip("/")
+    r = requests.post(f"{api}/v1/internal/papers/auto-publish", json={"limit": 500},
+                      headers={SECRET_HEADER: secret(), "content-type": "application/json"}, timeout=120)
+    r.raise_for_status()
+    return r.json()
+
+
 def report_questions(items: list[dict]) -> dict:
     return _post("/v1/internal/papers/questions", items, 120)

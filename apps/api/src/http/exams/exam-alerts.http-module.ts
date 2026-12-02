@@ -1,10 +1,10 @@
 import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import { createExamAlertsModule } from "@heymey/domain/modules/exams";
-import type { Clock, DomainEvent, EventPublisher } from "@heymey/domain/shared";
+import type { Clock, DomainEvent, EventPublisher, SettingsPort } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import type { JobQueue } from "../../platform/infra.module.js";
-import { CLOCK, ENV, EXAM_ALERTS_API, JOB_QUEUE, PRISMA } from "../../platform/tokens.js";
+import { CLOCK, ENV, EXAM_ALERTS_API, JOB_QUEUE, PRISMA, SETTINGS } from "../../platform/tokens.js";
 import { ExamAlertsController } from "./exam-alerts.controller.js";
 
 /**
@@ -32,9 +32,9 @@ export function jobEventPublisher(jobs: JobQueue): EventPublisher {
   providers: [
     {
       provide: EXAM_ALERTS_API,
-      inject: [PRISMA, CLOCK, JOB_QUEUE, ENV],
-      useFactory: (prisma: PrismaClient, clock: Clock, jobs: JobQueue, env: ApiEnv) =>
-        createExamAlertsModule({ prisma, clock, events: jobEventPublisher(jobs), webhookSecret: env.CHANGEDETECTION_WEBHOOK_SECRET }),
+      inject: [PRISMA, CLOCK, JOB_QUEUE, ENV, SETTINGS],
+      useFactory: (prisma: PrismaClient, clock: Clock, jobs: JobQueue, env: ApiEnv, settings: SettingsPort) =>
+        createExamAlertsModule({ prisma, clock, events: jobEventPublisher(jobs), webhookSecret: env.CHANGEDETECTION_WEBHOOK_SECRET, settings }),
     },
   ],
   exports: [EXAM_ALERTS_API],

@@ -308,6 +308,7 @@ def _env() -> jobs.Env:
         report_files=storage.report_files,
         report_questions=storage.report_questions,
         log=log,
+        auto_publish=storage.auto_publish,
     )
 
 

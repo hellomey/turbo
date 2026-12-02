@@ -12,6 +12,7 @@ import { isCloudinaryUrl, isOfficialPaperUrl, OFFICIAL_PAPER_HOSTS } from "./pas
 
 export type OptionId = "A" | "B" | "C" | "D" | "E"; // banking and other papers print five options
 export type PaperOption = { id: OptionId; text: string };
+export const AUTO_LABEL = "Auto-checked from the official paper";
 export type PaperQuestionStatus = "pending" | "approved" | "rejected";
 
 export type PaperQuestionKind = "single_choice" | "descriptive";
@@ -251,7 +252,11 @@ export async function approveAutoChecked(d: PaperQuestionsDeps, actor: Actor, b:
  * approved but not live; Desk coverage shows the gap. Idempotent: a draft is published once.
  */
 export async function publishAsQuestion(d: PaperQuestionsDeps, r: Row, reviewerId: string | null): Promise<string | null> {
-  if (r.questionId) return r.questionId;
+  if (r.questionId) {
+    // Approved again after a take-down (D-2026-12-02-02): the same learner question goes live again.
+    await d.prisma.question.updateMany({ where: { id: r.questionId, status: "in_review" }, data: { status: "published" } });
+    return r.questionId;
+  }
   const topicId = d.pipeline ? await d.pipeline.topicOf(r.id) : null;
   if (!topicId) return null;
   const descriptive = r.kind === "descriptive";
@@ -283,11 +288,56 @@ export async function forLearners(d: PaperQuestionsDeps, q: { examCode: string; 
     orderBy: [{ year: "desc" }, { questionNo: "asc" }],
     take: q.limit,
   });
+  const auto = (await d.pipeline?.autoUnverified?.(rows.map((r) => r.id))) ?? new Set<string>();
   return {
     items: rows.map((r) => ({
       id: r.id, examCode: r.examCode, year: r.year, questionNo: r.questionNo, stem: r.stem, options: r.options as PaperOption[],
       correctOptionId: r.correctOptionId, imageUrls: figures ? r.imageUrls : [], sourceUrl: r.sourceUrl, sourceTitle: r.sourceTitle,
       ...descFields(r),
+      // Published automatically and not yet checked by staff (D-2026-12-02-02); the app shows the label with "Report a mistake".
+      autoChecked: auto.has(r.id),
+      label: auto.has(r.id) ? AUTO_LABEL : null,
     })),
   };
+}
+
+// ---- Descriptive papers (UPSC Mains and similar): read-only question-paper sets, never a timed mock on a phone
+//      (founder, 2026-12-02). Every sub-paper of one year: Essay, General Studies I-IV, qualifying papers, optionals.
+
+const ROMAN: Record<string, number> = { i: 1, ii: 2, iii: 3, iv: 4, "1": 1, "2": 2, "3": 3, "4": 4 };
+const GS_LABEL = ["", "I", "II", "III", "IV"];
+
+/** Which Mains sub-paper a file is, from its official title or file name. */
+export function mainsPart(title: string): { code: string; order: number; label: string } {
+  const t = title.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  if (/\bessay\b/i.test(t)) return { code: "essay", order: 0, label: "Essay" };
+  const gs = /\b(?:general studies|gs)\b(?: paper)?\s*(iv|iii|ii|i|[1-4])\b/i.exec(t);
+  if (gs) {
+    const n = ROMAN[(gs[1] ?? "").toLowerCase()] ?? 0;
+    return { code: `gs${n}`, order: n, label: `General Studies ${GS_LABEL[n] ?? ""}`.trim() };
+  }
+  const name = t.replace(/\b(qp|csm|upsc|mains?)\b|\b\d{2,6}\b/gi, "").replace(/\s+/g, " ").trim();
+  if (/compulsory|qualifying|indian language|\benglish\b(?! literature)/i.test(t)) return { code: "qualifying", order: 5, label: name };
+  return { code: "optional", order: 6, label: `Optional: ${name}` };
+}
+
+const MAINS = /\bcs[\s_-]?m\b|csm|\bmains?\b|\bessay\b/i;
+
+export async function paperSet(d: PaperQuestionsDeps, q: { examCode: string; stage: "mains"; year?: number | undefined }) {
+  const all = await d.prisma.pastPaper.findMany({
+    where: { examCode: q.examCode, status: "published", kind: "question_paper" },
+    orderBy: [{ year: "desc" }, { title: "asc" }],
+  });
+  const rows = all.filter((r) => MAINS.test(`${r.title} ${r.sourceUrl}`));
+  const years = [...new Set(rows.map((r) => r.year).filter((y): y is number => y !== null))].sort((a, b) => b - a);
+  const year = q.year ?? years[0] ?? null;
+  const papers = rows
+    .filter((r) => r.year === year)
+    .map((r) => {
+      const part = mainsPart(r.title);
+      return { id: r.id, part: part.code, order: part.order, title: part.label, fileUrl: r.fileUrl, sourceUrl: r.sourceUrl, language: r.language ?? null };
+    })
+    .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
+    .map(({ order: _order, ...p }) => p);
+  return { examCode: q.examCode, stage: q.stage, year, years, mock: false as const, papers };
 }

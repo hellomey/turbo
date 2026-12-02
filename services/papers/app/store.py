@@ -322,6 +322,14 @@ class Store:
         )
         return [Topic(str(r["id"]), r["code"], r["name"]) for r in rows]
 
+    def log_automation(self, kind: str, ref: str, exam: str | None, summary: str, payload: dict) -> None:
+        """One row in Desk's Automation log (sql 021). A topic tag is logged once per draft and topic."""
+        self.q(
+            'INSERT INTO "AutomationLog" ("kind","ref","examCode","summary","payload") SELECT %s, %s, %s, %s, %s '
+            'WHERE NOT EXISTS (SELECT 1 FROM "AutomationLog" WHERE "kind" = %s AND "ref" = %s AND "payload" = %s AND "undoneAt" IS NULL)',
+            (kind, ref, exam, summary[:300], Jsonb(payload), kind, ref, Jsonb(payload)),
+        )
+
     # ------------------------------------------------------------ daily runs (sql 021)
     def start_run(self, trigger: str, exams: list[str], sources: list[str]) -> int:
         row = self.one('INSERT INTO "PaperRun" ("trigger", "examFilter", "sources") VALUES (%s, %s, %s) RETURNING "id"', (trigger, exams, sources))

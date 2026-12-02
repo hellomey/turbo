@@ -279,6 +279,10 @@ export const PaperQuestion = z
     parts: z.array(PaperQuestionPart),
     suggestedAnswer: z.string().nullable(),
     suggestedAnswerSource: z.string().nullable(),
+    /** Published automatically and not yet checked by staff (D-2026-12-02-02). Show label with "Report a mistake". */
+    autoChecked: z.boolean(),
+    /** "Auto-checked from the official paper" when autoChecked, otherwise null. */
+    label: z.string().nullable(),
   })
   .openapi("PaperQuestion");
 
@@ -312,8 +316,78 @@ export const PaperNoticeItem = z
 export const PaperNoticeIngestBody = z.object({ items: z.array(PaperNoticeItem).min(1).max(200) }).strict().openapi("PaperNoticeIngestBody");
 
 export const PaperNoticeIngestResult = z
-  .object({ created: z.int(), duplicates: z.int(), refused: z.array(z.string()) })
+  .object({
+    created: z.int(), duplicates: z.int(), refused: z.array(z.string()),
+    /** Alerts published automatically (exam_alerts.auto_publish on, exam and dates read from the official page). */
+    published: z.int().optional(),
+  })
   .openapi("PaperNoticeIngestResult");
+
+// ---------------------------------------------------------------- automation (D-2026-12-02-02)
+
+export const PaperAutoPublishBody = z.object({ limit: z.int().min(1).max(500).default(200) }).strict().openapi("PaperAutoPublishBody");
+export const PaperAutoPublishResult = z.object({ enabled: z.boolean(), published: z.int() }).openapi("PaperAutoPublishResult");
+
+/** Which auto-published questions a bulk action takes: by exam, year or one official paper (all optional). */
+export const DeskPaperBulkFilter = z
+  .object({ examCode: z.string().max(64).optional(), year: z.int().min(1990).max(2100).optional(), sourceUrl: z.string().max(1000).optional() })
+  .strict()
+  .openapi("DeskPaperBulkFilter");
+export const DeskPaperBulkResult = z.object({ count: z.int() }).openapi("DeskPaperBulkResult");
+
+export const AutomationKind = z
+  .enum(["question_published", "question_taken_down", "alert_published", "topic_tagged", "paper_published"])
+  .openapi("AutomationKind");
+export const DeskAutomationQuery = z
+  .object({
+    kind: AutomationKind.optional(),
+    undone: z.enum(["true", "false"]).transform((v) => v === "true").optional(),
+    limit: z.coerce.number().int().min(1).max(200).default(50),
+    offset: z.coerce.number().int().min(0).default(0),
+  })
+  .openapi("DeskAutomationQuery");
+export const DeskAutomationEntry = z
+  .object({
+    id: z.int(), kind: AutomationKind, ref: z.string(), examCode: z.string().nullable(), summary: z.string(),
+    payload: z.record(z.string(), z.unknown()), createdAt: z.string(), undoneAt: z.string().nullable(),
+  })
+  .openapi("DeskAutomationEntry");
+export const DeskAutomationList = z.object({ items: z.array(DeskAutomationEntry), total: z.int() }).openapi("DeskAutomationList");
+export const DeskAutomationUndoBody = z.object({ ids: z.array(z.int().min(1)).min(1).max(200) }).strict().openapi("DeskAutomationUndoBody");
+export const DeskAutomationUndoResult = z.object({ undone: z.int(), skipped: z.int() }).openapi("DeskAutomationUndoResult");
+
+// ---------------------------------------------------------------- descriptive paper sets (UPSC Mains)
+
+/** Descriptive exams are not taken as timed mocks on a phone: the app shows the official question papers, read-only. */
+export const PaperSetQuery = z
+  .object({ examCode: z.string().max(64), stage: z.enum(["mains"]).default("mains"), year: z.coerce.number().int().min(1990).max(2100).optional() })
+  .openapi("PaperSetQuery");
+export const PaperSetPaper = z
+  .object({
+    id: z.string(),
+    /** essay | gs1 | gs2 | gs3 | gs4 | qualifying | optional */
+    part: z.string(),
+    title: z.string(),
+    /** The stored copy of the official PDF (Cloudinary). */
+    fileUrl: z.string(),
+    /** The official address the paper was published at. */
+    sourceUrl: z.string(),
+    language: z.string().nullable(),
+  })
+  .openapi("PaperSetPaper");
+export const PaperSet = z
+  .object({
+    examCode: z.string(),
+    stage: z.enum(["mains"]),
+    /** The year shown; null when nothing is published yet. */
+    year: z.int().nullable(),
+    /** Every year with at least one published sub-paper, newest first. */
+    years: z.array(z.int()),
+    /** Always false: no mock for descriptive papers. */
+    mock: z.literal(false),
+    papers: z.array(PaperSetPaper),
+  })
+  .openapi("PaperSet");
 
 // ---------------------------------------------------------------- Desk: sources and topic confirmation (r22 follow-up)
 

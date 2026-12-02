@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ingestNotices, type ExamAlertsDeps } from "../../src/modules/exams/application/exam-alerts.js";
+import { AUTOMATION_ACTOR_ID, ingestNotices, type ExamAlertsDeps, type NoticeInput } from "../../src/modules/exams/application/exam-alerts.js";
 
 function deps() {
   const rows = new Map<string, { watchUrl: string; title: string | null; diffSummary: string | null }>();
@@ -38,5 +38,43 @@ describe("ingestNotices", () => {
     const { d, rows } = deps();
     await ingestNotices(d, [{ ...notice, examCode: null, dates: [] }]);
     expect([...rows.values()][0]!.diffSummary).toContain("pick it when you approve");
+  });
+});
+
+describe("automatic Exam Alerts (D-2026-12-02-02)", () => {
+  function autoDeps(enabled: boolean) {
+    const { d, rows } = deps();
+    const approved: { changeId: string; reviewerId: string; examCode: string; officialUrl: string; summary: string }[] = [];
+    const logged: string[] = [];
+    const repo = d.repo as unknown as Record<string, unknown>;
+    repo.findChangeByKey = async (_w: string, key: string) => ({ id: `c-${key.slice(0, 6)}`, status: "pending" });
+    repo.findChange = async (id: string) => ({ id, status: "pending" });
+    repo.examIdByCode = async (code: string) => (code === "tnpsc-group-4" || code === "ssc-cgl" ? `e-${code}` : null);
+    repo.approve = async (i: { changeId: string; reviewerId: string; alert: { examCode: string; officialUrl: string; summary: string } }) => {
+      approved.push({ changeId: i.changeId, reviewerId: i.reviewerId, examCode: i.alert.examCode, officialUrl: i.alert.officialUrl, summary: i.alert.summary });
+      return { change: { id: i.changeId, status: "approved" }, alert: { id: "alert-1" }, cycleId: null };
+    };
+    (d as unknown as Record<string, unknown>).events = { publish: async () => {} };
+    (d as unknown as Record<string, unknown>).auto = { enabled: async () => enabled, log: async (ref: string) => { logged.push(ref); } };
+    return { d, rows, approved, logged };
+  }
+
+  it("publishes a notice with an exam and dates from the official page, keeping the source link", async () => {
+    const { d, approved, logged } = autoDeps(true);
+    expect(await ingestNotices(d, [notice])).toMatchObject({ created: 1, published: 1 });
+    expect(approved[0]).toMatchObject({ examCode: "ssc-cgl", officialUrl: "https://ssc.gov.in/a.pdf", reviewerId: AUTOMATION_ACTOR_ID });
+    expect(approved[0]!.summary).toContain("2026-12-30");
+    expect(logged).toEqual(["alert-1"]);
+  });
+
+  it("leaves it pending when off, with no dates, no exam, an unknown exam or a syllabus link", async () => {
+    for (const [enabled, n] of [
+      [false, notice], [true, { ...notice, dates: [] }], [true, { ...notice, examCode: null }],
+      [true, { ...notice, examCode: "nope" }], [true, { ...notice, kind: "syllabus" as const }],
+    ] as [boolean, NoticeInput][]) {
+      const { d, approved } = autoDeps(enabled);
+      expect((await ingestNotices(d, [n])).published ?? 0).toBe(0);
+      expect(approved).toEqual([]);
+    }
   });
 });

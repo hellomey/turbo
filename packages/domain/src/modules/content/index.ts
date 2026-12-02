@@ -74,7 +74,16 @@ export function createPracticeContent(deps: {
   syllabus: Pick<SyllabusApi, "topicsForExam" | "topic">;
   randomInt: (maxExclusive: number) => number;
 }): PracticeContentApi {
-  return practiceContent({ store: new PrismaPracticeContentStore(deps.prisma), syllabus: deps.syllabus, randomInt: deps.randomInt });
+  const automation: automationApp.AutomationDeps = {
+    store: new PrismaAutomationStore(deps.prisma, async () => null), // take-down only: nothing is published from here
+    settings: { int: async (_k, f) => f, text: async (_k, f) => f },
+    audit: { record: async () => {} },
+    now: () => new Date(),
+  };
+  return practiceContent({
+    store: new PrismaPracticeContentStore(deps.prisma), syllabus: deps.syllabus, randomInt: deps.randomInt,
+    onReported: (questionId) => automationApp.onQuestionReported(automation, questionId),
+  });
 }
 
 // ---- BOLT-0112 (stall): published questions of a named content set (Source.setName), with keys for server grading.
@@ -251,10 +260,20 @@ export interface PaperQuestionsApi {
   patch(actor: Actor, id: string, b: Parameters<typeof paperQuestions.patch>[3]): ReturnType<typeof paperQuestions.patch>;
   decide(actor: Actor, id: string, b: Parameters<typeof paperQuestions.decide>[3]): ReturnType<typeof paperQuestions.decide>;
   approveAutoChecked(actor: Actor, b: Parameters<typeof paperQuestions.approveAutoChecked>[2]): ReturnType<typeof paperQuestions.approveAutoChecked>;
+  /** D-2026-12-02-02: publish auto-checked drafts when papers.auto_publish is 1 (papers service, daily). */
+  autoPublish(q: { limit: number }): ReturnType<typeof automationApp.autoPublish>;
+  bulkVerify(actor: Actor, f: automationApp.BulkFilter): ReturnType<typeof automationApp.bulkVerify>;
+  bulkUnpublish(actor: Actor, f: automationApp.BulkFilter): ReturnType<typeof automationApp.bulkUnpublish>;
+  automationLog(q: Parameters<typeof automationApp.listAutomation>[1]): ReturnType<typeof automationApp.listAutomation>;
+  undoAutomation(actor: Actor, ids: number[]): ReturnType<typeof automationApp.undoAutomation>;
+  /** UPSC Mains and other descriptive papers: every sub-paper of one exam year, read-only (no mock). */
+  paperSet(q: Parameters<typeof paperQuestions.paperSet>[1]): ReturnType<typeof paperQuestions.paperSet>;
   forLearners(q: Parameters<typeof paperQuestions.forLearners>[1]): ReturnType<typeof paperQuestions.forLearners>;
 }
 
 import { createHash } from "node:crypto";
+import * as automationApp from "./application/paper-automation.js";
+import { PrismaAutomationStore } from "./infrastructure/prisma-automation-store.js";
 import * as pipeline from "./application/paper-pipeline.js";
 import { officialHostLoader, type HostLoader } from "./application/paper-hosts.js";
 import { PrismaPaperPipelineStore } from "./infrastructure/prisma-paper-pipeline-store.js";
@@ -291,12 +310,22 @@ export function createPaperPipeline(deps: ({ prisma: PrismaClient } | { store: p
 
 export function createPaperQuestions(deps: { prisma: PrismaClient; audit: AuditApi; settings: SettingsPort; hosts?: HostLoader }): PaperQuestionsApi {
   const d: paperQuestions.PaperQuestionsDeps = { ...deps, pipeline: new PrismaPaperPipelineStore(deps.prisma) };
+  const auto: automationApp.AutomationDeps = {
+    store: new PrismaAutomationStore(deps.prisma, (row) => paperQuestions.publishAsQuestion(d, row, null)),
+    settings: deps.settings, audit: deps.audit, now: () => new Date(),
+  };
   return {
     ingest: (items) => paperQuestions.ingest(d, items),
     list: (q) => paperQuestions.list(d, q),
     patch: (a, id, b) => paperQuestions.patch(d, a, id, b),
     decide: (a, id, b) => paperQuestions.decide(d, a, id, b),
     approveAutoChecked: (a, b) => paperQuestions.approveAutoChecked(d, a, b),
+    autoPublish: (q) => automationApp.autoPublish(auto, q),
+    bulkVerify: (a, f) => automationApp.bulkVerify(auto, a, f),
+    bulkUnpublish: (a, f) => automationApp.bulkUnpublish(auto, a, f),
+    automationLog: (q) => automationApp.listAutomation(auto, q),
+    undoAutomation: (a, ids) => automationApp.undoAutomation(auto, a, ids),
+    paperSet: (q) => paperQuestions.paperSet(d, q),
     forLearners: (q) => paperQuestions.forLearners(d, q),
   };
 }
@@ -352,3 +381,6 @@ export function createQuestionAdmin(
     bulk: (a, input, owner) => qadmin.bulkQuestions(d, a, input, owner),
   };
 }
+
+export type { AutomationKind, BulkFilter, LogRow } from "./application/paper-automation.js";
+export type { ReviewState } from "./application/paper-pipeline.js";

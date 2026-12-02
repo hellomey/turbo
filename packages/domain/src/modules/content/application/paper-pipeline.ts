@@ -62,6 +62,8 @@ export interface PipelineStore extends HostSource {
   /** Adds a crawl job unless one with this key exists. Returns whether it was added. */
   enqueueCrawl(sourceId: string, dedupeKey: string): Promise<boolean>;
   reviewFor(draftIds: string[]): Promise<Map<string, DraftReviewRow>>;
+  /** Of these drafts, the ones published automatically and not yet verified by staff (sql 021). */
+  autoUnverified?(draftIds: string[]): Promise<Set<string>>;
   /** Pending drafts that passed every automatic check (sql 021). */
   autoCheckedPending?(): Promise<number>;
   /** Draft ids ordered by the review facts, one page. */

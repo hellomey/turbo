@@ -76,6 +76,8 @@ class Env:
     human_fetch: Callable[[str, frozenset, int], tuple[bytes | None, str]] = lambda url, hosts, cap: human_fetch(url, hosts, cap)
     log: Callable[[str], None] = print
     stats: Counter = field(default_factory=Counter)
+    # D-2026-12-02-02: asks the API to publish auto-checked drafts (it does nothing while papers.auto_publish is 0).
+    auto_publish: Callable[[], dict] | None = None
 
 
 class Skip(Exception):
@@ -587,6 +589,8 @@ def run_map(env: Env, job: Job) -> None:
         conf = min(1.0, float(m["confidence"]) + (0.1 if answered else 0.0))
         needs = conf < REVIEW_BELOW or bool(REVIEW_FLAGS & set(m["flags"] or [])) or hit is not None
         env.store.set_dup_and_topic(did, hit[0] if hit else None, hit[1] if hit else None, topic.id if topic else None, tconf if topic else None, METHOD if topic else None, needs)
+        if topic is not None and m["status"] == "pending":
+            env.store.log_automation("topic_tagged", did, f["examCode"], f"Tagged with the syllabus topic {topic.name} by keyword match ({tconf:.2f}).", {"topicId": topic.id})
         row = rows.get(m["questionNo"]) or {}
         verdict = autocheck.check(
             stem=m["stem"], options=list(m["options"] or []),

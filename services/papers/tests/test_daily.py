@@ -65,3 +65,23 @@ def test_exam_filter_with_no_source_still_logs_a_run(store, world):  # noqa: F81
     out = daily.run_daily(env, trigger="workflow_dispatch", exams=["placements"], budget_seconds=5, now=NOW)
     assert out["sources"] == 0 and out["crawlsQueued"] == 0 and out["status"] == "ok"
     assert store.q('SELECT "examFilter" FROM "PaperRun"')[0]["examFilter"] == ["placements"]
+
+
+def test_daily_run_asks_the_api_to_auto_publish_and_logs_topic_tags(store, world):  # noqa: F811
+    env = make_env(store, world)
+    calls = []
+    env.auto_publish = lambda: calls.append(1) or {"enabled": True, "published": 3}
+    out = daily.run_daily(env, trigger="schedule", exams=[], budget_seconds=60, now=NOW)
+    assert calls == [1] and out["autoPublished"] == 3
+    assert "3 auto-checked questions were published" in store.q('SELECT "body" FROM "DeskNotification"')[0]["body"]
+
+
+def test_auto_publish_failure_marks_the_run_partial(store, world):  # noqa: F811
+    env = make_env(store, world)
+
+    def boom():
+        raise RuntimeError("api down")
+
+    env.auto_publish = boom
+    out = daily.run_daily(env, trigger="schedule", exams=[], budget_seconds=60, now=NOW)
+    assert out["status"] == "partial" and out["autoPublished"] == 0

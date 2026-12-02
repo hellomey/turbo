@@ -46,3 +46,30 @@ UPDATE "PaperSource" SET "seedUrls" = ARRAY['https://icmai.in/ClntStudents/ClntQ
 ALTER TABLE "PaperCandidate" ADD COLUMN IF NOT EXISTS "fetchUrl" TEXT;
 ALTER TABLE "PaperCandidate" ADD COLUMN IF NOT EXISTS "fetchSha1" TEXT;  -- the archive's SHA-1 (base32); a download must match
 ALTER TABLE "PaperFile" ADD COLUMN IF NOT EXISTS "fetchedFrom" TEXT;
+
+-- 5. Automatic publishing (D-2026-12-02-02, behind settings that default to OFF until the founder switches them on:
+--    papers.auto_publish and exam_alerts.auto_publish). An auto-checked draft with an official key answer may be
+--    published without a click; learners see "Auto-checked from the official paper" until staff verify it. Two learner
+--    reports take it down again automatically.
+ALTER TABLE "PaperDraftMeta" ADD COLUMN IF NOT EXISTS "autoPublishedAt" TIMESTAMPTZ;
+ALTER TABLE "PaperDraftMeta" ADD COLUMN IF NOT EXISTS "verifiedAt" TIMESTAMPTZ;
+ALTER TABLE "PaperDraftMeta" ADD COLUMN IF NOT EXISTS "verifiedBy" UUID;
+ALTER TABLE "PaperDraftMeta" ADD COLUMN IF NOT EXISTS "takenDownAt" TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS "PaperDraftMeta_auto_idx" ON "PaperDraftMeta"("autoPublishedAt") WHERE "autoPublishedAt" IS NOT NULL;
+
+-- 6. Everything the automation did, for Desk's Automation log and its bulk undo. One row per action.
+CREATE TABLE IF NOT EXISTS "AutomationLog" (
+  "id" BIGSERIAL NOT NULL,
+  "kind" TEXT NOT NULL,          -- question_published | question_taken_down | alert_published | topic_tagged | paper_published
+  "ref" TEXT NOT NULL,           -- the draft id, exam change id, ...
+  "examCode" TEXT,
+  "summary" TEXT NOT NULL,
+  "payload" JSONB NOT NULL DEFAULT '{}'::jsonb,
+  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "undoneAt" TIMESTAMPTZ,
+  "undoneBy" UUID,
+  CONSTRAINT "AutomationLog_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX IF NOT EXISTS "AutomationLog_kind_createdAt_idx" ON "AutomationLog"("kind", "createdAt" DESC);
+CREATE INDEX IF NOT EXISTS "AutomationLog_ref_idx" ON "AutomationLog"("ref");
+ALTER TABLE "AutomationLog" ENABLE ROW LEVEL SECURITY;

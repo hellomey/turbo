@@ -69,6 +69,15 @@ export class PrismaPaperPipelineStore implements PipelineStore {
     return out;
   }
 
+  async autoUnverified(draftIds: string[]) {
+    if (draftIds.length === 0) return new Set<string>();
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT m."draftId"::text AS id FROM "PaperDraftMeta" m
+      WHERE m."draftId"::text IN (${Prisma.join(draftIds)})
+        AND to_jsonb(m)->>'autoPublishedAt' IS NOT NULL AND to_jsonb(m)->>'verifiedAt' IS NULL`;
+    return new Set(rows.map((r) => r.id));
+  }
+
   /** Reads reviewState through to_jsonb so Desk keeps working before sql 021 has been run (everything is then manual). */
   async autoCheckedPending() {
     const [row] = await this.prisma.$queryRaw<{ n: bigint }[]>`
