@@ -101,6 +101,8 @@ export function createBilling(
     play?: PlayGateway;
     /** BILLING_PLAY=true. The founder's switch; off by default. */
     playEnabled?: boolean;
+    /** RAZORPAY_PLAN_IDS parsed by `planIdsFromEnv`. */
+    planIds?: Record<string, string>;
   },
 ): BillingApi {
   const store = "prisma" in deps ? new PrismaBillingStore(deps.prisma) : deps.store;
@@ -132,6 +134,7 @@ export function createBilling(
     audit: deps.audit,
     clock: deps.clock,
     live: deps.live,
+    ...(deps.planIds ? { planIds: deps.planIds } : {}),
     examDateOf: deps.examDateOf ?? (async () => null),
     subs: "prisma" in deps ? new PrismaSubscriptionStore(deps.prisma) : deps.subs,
     subGateway: deps.subGateway ?? (deps.gateway instanceof RazorpayGateway ? deps.gateway : undefined),
@@ -180,6 +183,15 @@ export function razorpayFromEnv(env: Record<string, string | undefined>): Razorp
     keySecret: env.RAZORPAY_KEY_SECRET ?? env.RAZORPAY_SECRET,
     webhookSecret: env.RAZORPAY_WEBHOOK_SECRET,
   });
+}
+/** RAZORPAY_PLAN_IDS="pro_sub_1m=plan_A,pro_sub_3m=plan_B": Razorpay plan per recurring product for this environment. */
+export function planIdsFromEnv(raw: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const pair of (raw ?? "").split(",")) {
+    const [k, v] = pair.split("=").map((x) => x.trim());
+    if (k && v && /^plan_[A-Za-z0-9]+$/.test(v)) out[k] = v;
+  }
+  return out;
 }
 export * from "./infrastructure/growth-reads.js";
 
