@@ -18,7 +18,13 @@ const BANK = ["ibps-po", "ibps-clerk", "sbi-po", "rbi-grade-b"];
 const RAIL = ["rrb-ntpc", "rrb-group-d", "rrb-alp"];
 const ALL_GOVT = [...SSC, ...BANK, ...RAIL, "upsc-cse", "cds"];
 // TNPSC Group 4, 2, 2A and 1 share the "Aptitude and Mental Ability" unit (tnpsc.gov.in scheme of examination).
-const TNPSC = ["tnpsc-group-4", "tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-1"];
+const TNPSC = ["tnpsc-group-4", "tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-1", "tnpsc-group-3", "tnpsc-group-5a", "tnpsc-group-7", "tnpsc-group-8"];
+// R24 state civil services: each commission's preliminary scheme has general studies, current affairs and mental
+// ability (official notifications linked from each track). State-specific units are not written yet.
+const STATE_PSC = ["kpsc", "keralapsc", "appsc", "tspsc", "mpsc", "uppsc", "bpsc", "rpsc", "wbpsc", "mppsc"];
+// TN TET follows the CTET areas (child development, languages, maths, environmental studies); TRB PG and BT add
+// educational methodology to the main subject; TRB Poly is the engineering subject plus general knowledge.
+const TN_TEACH = ["tn-tet", "trb-pg", "trb-bt"];
 const JEE = ["jee", "jee-repeater"];
 const NEET = ["neet-ug", "neet-repeater"];
 const S12 = "school-12-science";
@@ -32,7 +38,7 @@ const AREAS = [
   {
     file: "v2-reasoning", owner: "ssc-cgl", source: "https://ssc.gov.in/",
     subject: { code: "reasoning", name: "Reasoning" },
-    exams: [...SSC, ...BANK, ...RAIL, "placements", "cat", "cds", "clat", "cuet-ug", "gate"],
+    exams: [...SSC, ...BANK, ...RAIL, "placements", "cat", "cds", "clat", "cuet-ug", "gate", ...STATE_PSC],
     topics: L(
       ["Analogies", "Classification (odd one out)", "Number and letter series", "Coding and decoding", "Direction sense"],
       ["Blood relations", "Order and ranking", "Syllogism", "Venn diagrams", "Statements and conclusions", "Calendar and clock",
@@ -71,7 +77,7 @@ const AREAS = [
   {
     file: "v2-general-studies", owner: "upsc-cse", source: "https://upsc.gov.in/",
     subject: { code: "general-studies", name: "General Studies" },
-    exams: [...ALL_GOVT, "nda", "ctet", "judicial-services", "tnpsc-group-1"],
+    exams: [...ALL_GOVT, "nda", "ctet", "judicial-services", "tnpsc-group-1", ...STATE_PSC, "trb-pg", "trb-bt", "trb-poly"],
     topics: L(
       ["Ancient India", "Physical geography", "Indian economy basics", "Physics in daily life", "Chemistry in daily life", "Biology and health"],
       ["Medieval India", "Modern India", "Indian national movement", "Art and culture", "Indian geography", "World geography",
@@ -90,7 +96,7 @@ const AREAS = [
   {
     file: "v2-current-affairs", owner: "upsc-cse", source: "https://pib.gov.in/",
     subject: { code: "current-affairs", name: "Current Affairs" },
-    exams: [...ALL_GOVT, "clat", "nda", "cuet-ug", ...TNPSC],
+    exams: [...ALL_GOVT, "clat", "nda", "cuet-ug", ...TNPSC, ...STATE_PSC],
     topics: L(
       ["Important days", "Books and authors", "Awards and honours", "Sports"],
       ["National events", "International events", "Government schemes", "Appointments"],
@@ -129,7 +135,7 @@ const AREAS = [
   {
     file: "v2-pedagogy", owner: "ctet", source: "https://ctet.nic.in/",
     subject: { code: "pedagogy", name: "Child Development and Pedagogy" },
-    exams: ["ctet"],
+    exams: ["ctet", ...TN_TEACH],
     topics: L(
       ["Concept of development and learning", "Principles of child development"],
       ["Influence of heredity and environment", "Piaget, Kohlberg and Vygotsky", "Learning and pedagogy"],
@@ -140,7 +146,7 @@ const AREAS = [
   {
     file: "v2-ctet-subjects", owner: "ctet", source: "https://ctet.nic.in/",
     subject: { code: "ctet-content", name: "Teaching Subjects" },
-    exams: ["ctet"],
+    exams: ["ctet", "tn-tet"],
     topics: L(
       [],
       ["Language I: comprehension and pedagogy", "Language II: comprehension and pedagogy", "Mathematics content and pedagogy",
@@ -165,7 +171,7 @@ const AREAS = [
   {
     file: "full-tamil-language", owner: "tnpsc-group-4", source: "https://www.tnpsc.gov.in/",
     subject: { code: "tamil-language", name: "Tamil Eligibility and Language Paper" },
-    exams: ["tnpsc-group-4", "tnpsc-group-2", "tnpsc-group-2a"],
+    exams: ["tnpsc-group-4", "tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-3", "tnpsc-group-5a", "tnpsc-group-7", "tnpsc-group-8", "tn-tet"],
     topics: L(["Tamil letters and words"], ["Tamil grammar", "Tamil literature", "Tamil scholars and their works"], [], ["Tamil paper practice"]),
   },
   // ------------------------------------------------------------------ UPSC mains, banking mains, railways technical

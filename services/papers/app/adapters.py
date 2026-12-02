@@ -295,9 +295,62 @@ class UpscAdapter(GenericAdapter):
     def classify(self, src: Source, link: PaperLink) -> Candidate:
         c = super().classify(src, link)
         t = f"{link.text} {link.url}".lower()
-        exam = "upsc-csat" if re.search(r"csat|paper[\s-]*ii|aptitude", t) and re.search(r"civil|cse|prelim", t) else c.exam
+        exam = c.exam  # CSAT (Prelims paper II) is filed under upsc-cse (founder, 2026-12-02); its title keeps "CSAT"
         kind = "final_key" if "key" in t else "question_paper"
         return _with(c, exam, kind, floor=0.5)
+
+
+class IcmaiAdapter(GenericAdapter):
+    """icmai.in question-paper lists (ClntQuestionPaperList?menuId=1..6, checked live 2026-12-02). Each row is
+    "Paper-N <name>" linking a PDF on cdn.icmai.in under /upload/students/QuestionPaper/<term>/. Papers 1-4 are
+    Foundation, 5-12 Intermediate, 13-20 Final; all file under the cma track with the level in the title. CAT
+    (Certificate in Accounting Technicians) papers on the same site are skipped: they are not the CMA course."""
+
+    name = "icmai"
+
+    def accept_pdf(self, src: Source, path: str, label: str) -> bool:
+        return "/upload/students/questionpaper/" in path.lower()
+
+    def follow_page(self, src: Source, path: str, label: str) -> bool:
+        return "clntquestionpaperlist" in path.lower()
+
+    def classify(self, src: Source, link: PaperLink) -> Candidate:
+        c = super().classify(src, link)
+        m = re.search(r"paper[\s-]*(\d{1,2})", link.text, re.I)
+        n = int(m.group(1)) if m else 0
+        level = "Foundation" if 1 <= n <= 4 else "Intermediate" if 5 <= n <= 12 else "Final" if n >= 13 else ""
+        term = re.search(r"(june|jun|dec|december)[_\s-]*(20\d\d|\d\d)\b", link.url, re.I)
+        if term and c.year is None:
+            y = term.group(2)
+            c.year = int(y) if len(y) == 4 else 2000 + int(y)
+        if level:
+            name = re.split(r"(?<=\S)\s+(?=paper[\s-]*\d)", link.text.strip(), maxsplit=1, flags=re.I)[0]  # row text repeats the name
+            c.title = f"CMA {level} {name}"[:200]
+        return _with(c, "cma", "question_paper")
+
+
+class RpscAdapter(GenericAdapter):
+    """rpsc.rajasthan.gov.in viewcommon?Slice=QP (question papers) and Slice=AK (answer keys), checked live 2026-12-02.
+    Rows are <div class="release-row"> with the title in .release-title, the exam and year in .release-meta and an
+    icon-only download link, so the row text is read from the divs, not the anchor. Exam rules then keep RAS papers;
+    other posts fall to rpsc-other."""
+
+    name = "rpsc"
+
+    def follow_page(self, src: Source, path: str, label: str) -> bool:
+        return False  # the two seed pages list everything
+
+    def table_links(self, soup, page: str, src: Source) -> list[PaperLink] | None:
+        out: list[PaperLink] = []
+        key_page = "slice=ak" in page.lower()
+        for row in soup.select("div.release-row"):
+            a = row.find("a", href=lambda h: bool(h) and h.lower().split("?")[0].endswith(".pdf"))
+            if a is None:
+                continue
+            title = _clean(" ".join(d.get_text(" ") for d in row.select(".release-title, .release-meta")))
+            text = f"{title} {'answer key' if key_page and 'key' not in title.lower() else ''}".strip()
+            out.append(PaperLink(url=urljoin(page, a["href"].strip()), page=page, text=text[:400], source=src.name))
+        return out
 
 
 ADAPTERS: dict[str, GenericAdapter] = {
@@ -308,6 +361,8 @@ ADAPTERS: dict[str, GenericAdapter] = {
     "cbse-academic": CbseAdapter(),
     "icai": IcaiAdapter(),
     "icsi": IcsiAdapter(),
+    "icmai": IcmaiAdapter(),
+    "rpsc": RpscAdapter(),
     "ctet": CtetAdapter(),
     "trb-tn": TrbAdapter(),
     "upsc": UpscAdapter(),

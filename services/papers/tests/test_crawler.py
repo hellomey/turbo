@@ -66,3 +66,15 @@ def test_other_official_sources():
     assert guess_exam("anything", "ctet") == "ctet"
     d = describe(PaperLink(url="https://www.ibps.in/qp/po_prelims_2024.pdf", page="https://www.ibps.in/", text="PO question paper", source="ibps"))
     assert d["exam"] == "ibps-po"
+
+
+def test_tnpsc_r24_groups():
+    from app.crawler import guess_exam
+
+    assert guess_exam("Group III A Services 2024 question paper") == "tnpsc-group-3"
+    assert guess_exam("CCSE V A 2023") == "tnpsc-group-5a"
+    assert guess_exam("Group VII B Services") == "tnpsc-group-7"
+    assert guess_exam("Group VIII Services") == "tnpsc-group-8"
+    assert guess_exam("Group IV Services") == "tnpsc-group-4"
+    assert guess_exam("Group II A Services") == "tnpsc-group-2a"
+    assert guess_exam("Group I Services") == "tnpsc-group-1"

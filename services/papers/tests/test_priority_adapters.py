@@ -136,7 +136,7 @@ def test_upsc_csat_and_keys():
     pdfs, _ = extract_links(body, page, s, a)
     got = [a.classify(s, p) for p in pdfs]
     assert (got[0].exam, got[0].kind) == ("upsc-cse", "final_key")
-    assert (got[1].exam, got[1].kind) == ("upsc-csat", "question_paper")
+    assert (got[1].exam, got[1].kind) == ("upsc-cse", "question_paper")
 
 
 def test_icai_bos_list_rows_carry_course_term_and_paper_name():

@@ -19,13 +19,13 @@ subjects:
         code: quant.simplification-and-approximation
         name: "Simplification and approximation"
         level: basics
-        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds, clat, cuet-ug, gate, tnpsc-group-4, tnpsc-group-2, tnpsc-group-2a, tnpsc-group-1]
+        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds, clat, cuet-ug, gate, tnpsc-group-4, tnpsc-group-2, tnpsc-group-2a, tnpsc-group-1, tnpsc-group-3, tnpsc-group-5a, tnpsc-group-7, tnpsc-group-8]
         source: "https://ssc.gov.in/"
       - id: 7218455b-f237-7ee2-8300-57246a98e8ea
         code: quant.hcf-and-lcm
         name: "HCF and LCM"
         level: basics
-        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds, clat, cuet-ug, gate, tnpsc-group-4, tnpsc-group-2, tnpsc-group-2a, tnpsc-group-1]
+        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds, clat, cuet-ug, gate, tnpsc-group-4, tnpsc-group-2, tnpsc-group-2a, tnpsc-group-1, tnpsc-group-3, tnpsc-group-5a, tnpsc-group-7, tnpsc-group-8]
         source: "https://ssc.gov.in/"
       - id: 0613ed56-0be2-75ee-8a2d-b79e7c3f68a2
         code: quant.percentage
@@ -97,7 +97,7 @@ subjects:
         code: quant.mensuration
         name: "Mensuration"
         level: core
-        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds, clat, cuet-ug, gate, tnpsc-group-4, tnpsc-group-2, tnpsc-group-2a, tnpsc-group-1]
+        shared_with: [ssc-chsl, ssc-mts, ssc-gd, ibps-po, ibps-clerk, sbi-po, rbi-grade-b, rrb-ntpc, rrb-group-d, rrb-alp, placements, cat, cds, clat, cuet-ug, gate, tnpsc-group-4, tnpsc-group-2, tnpsc-group-2a, tnpsc-group-1, tnpsc-group-3, tnpsc-group-5a, tnpsc-group-7, tnpsc-group-8]
         source: "https://ssc.gov.in/"
       - id: 91ba9ee4-7e2d-7fae-84b4-766d7bd5ea84
         code: quant.quadratic-equations

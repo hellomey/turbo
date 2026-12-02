@@ -31,3 +31,12 @@ CREATE TABLE IF NOT EXISTS "PaperRun" (
 );
 CREATE INDEX IF NOT EXISTS "PaperRun_startedAt_idx" ON "PaperRun"("startedAt" DESC);
 ALTER TABLE "PaperRun" ENABLE ROW LEVEL SECURITY;
+
+-- 3. Sources re-pointed after the live check of 2026-12-02 (020 keeps staff-edited seeds on a re-run, so existing
+--    databases get the new seed pages here). Hosts and adapters are refreshed by 020 itself.
+UPDATE "PaperSource" SET "seedUrls" = ARRAY['https://www.keralapsc.gov.in/index.php/answerkey_omrexams', 'https://www.keralapsc.gov.in/previous-question-papers']::text[], "updatedAt" = now() WHERE "id" = 'keralapsc';
+UPDATE "PaperSource" SET "seedUrls" = ARRAY['https://www.tgpsc.gov.in/']::text[], "updatedAt" = now() WHERE "id" = 'tspsc';
+UPDATE "PaperSource" SET "seedUrls" = ARRAY['https://uppsc.up.nic.in/OuterPages/PreQuesPapers.aspx?ID=PrevQues']::text[], "updatedAt" = now() WHERE "id" = 'uppsc';
+UPDATE "PaperSource" SET "seedUrls" = ARRAY['https://bpsc.bihar.gov.in/question-booklets/']::text[], "updatedAt" = now() WHERE "id" = 'bpsc';
+UPDATE "PaperSource" SET "seedUrls" = ARRAY['https://rpsc.rajasthan.gov.in/viewcommon?Slice=QP', 'https://rpsc.rajasthan.gov.in/viewcommon?Slice=AK']::text[], "updatedAt" = now() WHERE "id" = 'rpsc';
+UPDATE "PaperSource" SET "seedUrls" = ARRAY['https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=1', 'https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=2', 'https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=3', 'https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=4', 'https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=5', 'https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=6']::text[], "updatedAt" = now() WHERE "id" = 'icmai';

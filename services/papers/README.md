@@ -215,62 +215,77 @@ approves or rejects each one. Nothing reaches learners before that.
 
 ### Exam coverage (`python -m app.cli coverage --markdown`, checked against the track seed by `tests/test_coverage.py`)
 
+Statuses come from one live crawl per source on 2026-12-02 (robots.txt first, one request per 1.2 s). `manual` means the official source cannot be crawled and Ops adds papers in Desk.
+
 | Exam | Sources | Status | Note |
 | --- | --- | --- | --- |
-| ca | icai | specific | Umbrella track; papers land under ca-foundation, ca-inter or ca-final. |
+| ca | icai | specific | Umbrella track; papers land under the three CA levels. icai live: 25 files on 4 pages. |
 | ca-final | icai | specific |  |
 | ca-foundation | icai | specific |  |
 | ca-inter | icai | specific |  |
-| cs | icsi | specific | Umbrella track; papers land under the three CS levels. |
-| cs-executive | icsi | specific |  |
-| cs-foundation | icsi | specific | CSEET papers. |
-| cs-professional | icsi | specific |  |
-| ctet | ctet, trb-tn | specific | CTET from ctet.nic.in; TN TET papers from trb.tn.gov.in arrive as tn-tet. |
-| tn-tet | trb-tn | specific | TN TET papers. Today shown under the ctet track family; a separate track is a Desk decision. |
-| tnpsc-group-1 | tnpsc | specific |  |
+| cs | icsi | specific | Umbrella track; papers land under the three CS levels. icsi live: 57 files. |
+| cs-executive | icsi | specific | 18 live. |
+| cs-foundation | icsi | specific | CSEET papers (8 live). |
+| cs-professional | icsi | specific | 31 live. |
+| ctet | ctet, trb-tn | specific | ctet.nic.in live: 27 final keys and papers. |
+| tn-tet | trb-tn | specific | trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table. |
+| tnpsc-group-1 | tnpsc | specific | tnpsc.gov.in live: 16 Group 4, 14 Group 1, 4 Group 2, 4 Group 2A, 4 Group 7, 3 Group 8, 2 Group 3 files on the first 3 pages. |
 | tnpsc-group-2 | tnpsc | specific |  |
 | tnpsc-group-2a | tnpsc | specific |  |
 | tnpsc-group-4 | tnpsc | specific |  |
-| trb-bt | trb-tn | specific | TN TRB BT Assistant. No track yet. |
-| trb-pg | trb-tn | specific | TN TRB PG Assistant. No track yet. |
-| trb-poly | trb-tn | specific | TN TRB Polytechnic Lecturer. No track yet. |
-| upsc-cse | upsc | specific | upsc.gov.in may refuse crawlers; refusals are logged and Ops adds papers in Desk. |
+| trb-bt | trb-tn | specific | trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table. |
+| trb-pg | trb-tn | specific | trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table. |
+| trb-poly | trb-tn | specific | trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table. |
+| upsc-cse | upsc | manual | upsc.gov.in answered 403 to robots.txt (2026-12-01 and 2026-12-02): never crawled. CSAT files under upsc-cse. |
 | acca | acca | off | Seeded off: ACCA's terms restrict copying. Founder decision before enabling. |
-| cat | cat | generic | IIMs publish sample papers, rarely full papers. |
-| cds | upsc, afcat | specific |  |
-| clat | clat | generic |  |
-| cma | icmai | generic |  |
-| cuet-ug | cuet | generic |  |
-| gate | gate | generic | The organising IIT changes yearly; update the seed URL each cycle. |
-| ibps-clerk | ibps | specific |  |
-| ibps-po | ibps | specific |  |
+| appsc | appsc | manual | psc.ap.gov.in home page: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
+| bpsc | bpsc | manual | Moved to bpsc.bihar.gov.in; its question-booklets page holds no PDF addresses in HTML. |
+| cat | cat | partial | IIMs publish sample papers, rarely full papers. |
+| cds | upsc, afcat | manual | upsc.gov.in refuses crawlers (403); afcat.cdac.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
+| clat | clat | partial | Generic adapter, not yet run against the live site. |
+| cma | icmai | specific | icmai.in live: 59 question papers (Foundation, Intermediate, Final) on 3 list pages. |
+| cuet-ug | cuet | partial | Generic adapter, not yet run against the live site. |
+| gate | gate | partial | The organising IIT changes yearly; update the seed URL each cycle. |
+| ibps-clerk | ibps | manual | As ibps-po. |
+| ibps-po | ibps | manual | ibps.in home page lists call letters and scores; no question papers or keys were linked. |
 | ielts | ielts, ets, gmac | off | Seeded off: test makers' terms restrict copying. Founder decision before enabling. |
-| jee | jee-main, jee-advanced | generic |  |
-| jee-repeater | jee-main, jee-advanced | generic | Same papers as jee. |
-| judicial-services | madras-hc | generic |  |
+| jee | jee-main, jee-advanced | partial | Generic adapter, not yet run against the live site. |
+| jee-repeater | jee-main, jee-advanced | partial | Same papers as jee. |
+| judicial-services | madras-hc | manual | mhc.tn.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
+| keralapsc | keralapsc | specific | keralapsc.gov.in live: 55 keys on 3 pages; rules keep KAS and LDC (3), other posts are skipped. |
+| kpsc | kpsc | manual | kpsc.kar.nic.in and kpsc.karnataka.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
 | language-learning | - | none | Self-paced track with no conducting body, so there are no official papers. Content is written by staff. |
-| nda | upsc | specific |  |
-| neet-pg | natboard, aiims | generic | natboard refused robots.txt on 2026-12-01: skipped and logged. |
-| neet-repeater | neet-ug | generic | Same papers as neet-ug. |
-| neet-ug | neet-ug | generic | NTA's NEET host refused robots.txt on 2026-12-01: skipped and logged; Ops adds papers by hand. |
+| mppsc | mppsc | manual | mppsc.mp.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
+| mpsc | mpsc | manual | mpsc.gov.in home page held no paper links in its HTML; its papers page was not found from it. |
+| nda | upsc | manual | upsc.gov.in refuses crawlers (403). |
+| neet-pg | natboard, aiims | manual | natboard refused robots.txt on 2026-12-01. |
+| neet-repeater | neet-ug | manual | Same papers as neet-ug. |
+| neet-ug | neet-ug | manual | NTA's NEET host refused robots.txt on 2026-12-01. |
 | pg-masters | - | none | Each university sets its own papers; there is no single official source. Content is written by staff. |
 | placements | - | none | Company tests are private; no official source. Content is written by staff. |
-| rbi-grade-b | rbi | generic |  |
-| rrb-alp | rrb | generic |  |
-| rrb-group-d | rrb | generic |  |
-| rrb-ntpc | rrb | generic |  |
-| sbi-po | sbi | generic |  |
-| school-12-arts | cbse-academic, dge-tn | generic |  |
-| school-12-commerce | cbse-academic, dge-tn | generic |  |
-| school-12-science | cbse-academic, dge-tn | generic |  |
-| school-board-10 | cbse-academic, dge-tn | generic |  |
+| rbi-grade-b | rbi | manual | opportunities.rbi.org.in links recruitments only, no papers. |
+| rpsc | rpsc | specific | rpsc.rajasthan.gov.in live: 275 RAS papers and keys of 2,907 files; other posts are skipped. |
+| rrb-alp | rrb | manual | As rrb-ntpc. |
+| rrb-group-d | rrb | manual | As rrb-ntpc. |
+| rrb-ntpc | rrb | manual | rrbcdg.gov.in and rrbchennai.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
+| sbi-po | sbi | manual | SBI careers pages (4 read live) link notifications only, no papers. |
+| school-12-arts | cbse-academic, dge-tn | partial | Not yet run against the live sites. |
+| school-12-commerce | cbse-academic, dge-tn | partial | Not yet run against the live sites. |
+| school-12-science | cbse-academic, dge-tn | partial | Not yet run against the live sites. |
+| school-board-10 | cbse-academic, dge-tn | partial | Not yet run against the live sites. |
 | school-middle | - | none | No board exam below Class 10, so no official papers. Write from NCERT and Samacheer Kalvi. |
 | school-primary | - | none | No board exam below Class 10, so no official papers. Write from NCERT and Samacheer Kalvi. |
 | self-study | - | none | Self-paced track with no conducting body, so there are no official papers. Content is written by staff. |
-| ssc-cgl | ssc | specific |  |
-| ssc-chsl | ssc | specific |  |
-| ssc-gd | ssc | specific |  |
-| ssc-mts | ssc | specific |  |
+| ssc-cgl | ssc | manual | ssc.gov.in: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
+| ssc-chsl | ssc | manual | ssc.gov.in: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
+| ssc-gd | ssc | manual | ssc.gov.in: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
+| ssc-mts | ssc | manual | ssc.gov.in: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
+| tnpsc-group-3 | tnpsc | specific |  |
+| tnpsc-group-5a | tnpsc | partial | Rule tested; no Group 5A file on the first 3 pages. The daily run reads deeper pages. |
+| tnpsc-group-7 | tnpsc | specific |  |
+| tnpsc-group-8 | tnpsc | specific |  |
+| tspsc | tspsc | manual | tgpsc.gov.in serves keys through downloadresponcesheet?accessId= links, not PDF addresses. |
 | ug-college | - | none | Each university sets its own papers; there is no single official source. Content is written by staff. |
-| ugc-net | ugcnet, csirnet | generic |  |
-| upsc-csat | upsc | specific | UPSC Prelims paper II, filed under upsc-cse in Desk. |
+| ugc-net | ugcnet, csirnet | specific | Live: 179 UGC NET and 7 CSIR NET keys and papers. |
+| uppsc | uppsc | partial | uppsc.up.nic.in previous-papers page live: 49 files, none PCS on page 1; later pages are ASP.NET postbacks the crawler cannot follow. |
+| wbpsc | wbpsc | manual | wbpsc.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
