@@ -28,7 +28,11 @@ export const FILES = [
   ["006_billing.sql", "Billing and institutions: products, purchases, subscriptions, invoices, refunds, institutions, seats.", ["billing", "institutions"]],
   ["007_social_feed.sql", "Social: feed, follows, squads and chat, moderation, support tickets.", ["feed", "squads", "moderation", "support"]],
   ["008_engagement.sql", "Engagement: notifications, Exam Alerts, focus and study rooms, live ops, analytics, AI.", ["notifications", "engagement", "focus", "liveops", "analytics", "ai", "marketplace"]],
+  ["011_auth_methods.sql", "Sign-in methods beyond email OTP: passwords, passkeys (WebAuthn) and their challenges, per-provider daily email send counters. Runs after 010 and before 012 (RLS).", ["auth-methods"]],
 ];
+
+/** Models built by a later file of their own instead of their module's file, to keep each file small and focused. */
+const MOVED = { PasswordCredential: "auth-methods", Passkey: "auth-methods", PasskeyChallenge: "auth-methods", EmailSendCount: "auth-methods" };
 
 function prismaDdl() {
   const cwd = new URL("packages/db/", root);
@@ -47,13 +51,13 @@ function ownership() {
   for (const f of readdirSync(schemaDir).filter((f) => f.endsWith(".prisma"))) {
     const mod = f.replace(/\.prisma$/, "");
     const text = readFileSync(new URL(f, schemaDir), "utf8");
-    for (const m of text.matchAll(/^(model|enum) (\w+) \{([\s\S]*?)^\}/gm)) owner.set(m[2], mod);
+    for (const m of text.matchAll(/^(model|enum) (\w+) \{([\s\S]*?)^\}/gm)) owner.set(m[2], MOVED[m[2]] ?? mod);
   }
   for (const f of readdirSync(schemaDir).filter((f) => f.endsWith(".prisma"))) {
-    const mod = f.replace(/\.prisma$/, "");
     const text = readFileSync(new URL(f, schemaDir), "utf8");
-    for (const m of text.matchAll(/^model \w+ \{([\s\S]*?)^\}/gm)) {
-      for (const line of m[1].split("\n")) {
+    for (const m of text.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)) {
+      const mod = owner.get(m[1]);
+      for (const line of m[2].split("\n")) {
         const type = line.trim().split(/\s+/)[1]?.replace(/[?[\]]/g, "");
         if (type && owner.has(type)) (enumUsers.get(type) ?? enumUsers.set(type, new Set()).get(type)).add(mod);
       }
@@ -145,9 +149,25 @@ export function build(ddl) {
       "-- What the Prisma schema cannot express (infra/supabase/sql/009_constraints_functions.sql).",
       inner.trim(),
       "",
+      "-- Reference rows the app needs to start (the ones the squashed migrations carried), copied from seed files 014,",
+      "-- 018 and 019 so a database built by `prisma migrate deploy` (CI, local) behaves like one built from the SQL files.",
+      ...baselineSeeds(),
+      "",
     ].join("\n"),
   );
   return out;
+}
+
+const SEEDED = ["Setting", "TrophyDef", "RolePermission", "Challenge", "CosmeticItem", "DistractingApp"];
+function baselineSeeds() {
+  return ["014_seed_settings.sql", "018_seed_cosmetics.sql", "019_seed_distracting_apps.sql"].flatMap((f) =>
+    readFileSync(new URL(f, sqlDir), "utf8")
+      .replace(/\r\n/g, "\n")
+      .split(/;\n/)
+      .map((s) => s.split("\n").filter((l) => !l.startsWith("--")).join("\n").trim())
+      .filter((s) => SEEDED.some((t) => s.startsWith(`INSERT INTO "${t}"`)))
+      .map((s) => `${s};`),
+  );
 }
 
 function main() {

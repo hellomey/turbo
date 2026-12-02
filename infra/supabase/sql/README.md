@@ -2,7 +2,9 @@
 
 These files build the whole HeyMey database from nothing, in order, in the Supabase SQL editor. The same database is
 what `prisma migrate deploy` builds from the single baseline migration in
-`packages/db/prisma/migrations/20261205000000_baseline`, so the two never drift.
+`packages/db/prisma/migrations/20261205000000_baseline`, so the two never drift. The baseline also carries the reference
+rows the app needs to start (settings, trophies, role permissions, the Expo Challenge, cosmetics, distracting apps),
+copied from 014, 018 and 019, so CI and local databases behave like a rebuilt project.
 
 Every file is one paste and one **Run**. Each one:
 
@@ -31,7 +33,7 @@ Staging first. Production only after staging rebuilt cleanly and the app was smo
 | 8 | `008_engagement.sql` | Notifications, Exam Alerts, focus and study rooms, live ops, analytics, AI. | `missing = 0` |
 | 9 | `009_constraints_functions.sql` | What Prisma cannot express: partial unique indexes, check constraints, the append-only audit log trigger, the default-avatar trigger. | `7 / 4 / 3` |
 | 10 | `010_papers_pipeline.sql` | Tables and views of the Python papers service (no Prisma model). | `missing = 0` |
-| 11 | `011_auth_methods.sql` | Slot for the sign-in methods from branch `r24/auth` (passwords, passkeys, Google, email send counters). Empty until that branch lands. | `empty slot` |
+| 11 | `011_auth_methods.sql` | Sign-in methods beyond email OTP: password credentials, passkeys (WebAuthn) and their challenges, per-provider daily email send counters. | `missing = 0` |
 | 12 | `012_rls_grants.sql` | Row Level Security on every table, no rights for `anon` and `authenticated`, the private `post-images` bucket. | `tables_without_rls = 0`, `client_table_grants = 0` |
 | 13 | `013_jobs_cron.sql` | The job functions and the 15 pg_cron schedules (API jobs and papers service). Needs the Vault secrets below to actually call anything. | `jobs = 15` and the secret names found |
 | 14 | `014_seed_settings.sql` | Price list, runtime settings, trophies, Desk role permissions, the Expo Challenge season, nudge templates. | every count above 0 |
@@ -86,12 +88,12 @@ pnpm --filter @heymey/db exec prisma migrate status          # "Database schema 
 Expand, migrate, contract, as always. Edit `packages/db/prisma/schema/*.prisma`, then:
 
 1. `pnpm --filter @heymey/db exec prisma migrate dev --name <change>` creates the next migration (local database).
-2. `node tools/gen-supabase-sql.mjs` regenerates files 002-008 and the baseline from the schema; `--check` fails when
+2. `node tools/gen-supabase-sql.mjs` regenerates files 002-008, 011 and the baseline from the schema; `--check` fails when
    they are out of date. For a project that is already live, run the new migration's SQL in the editor (or let
    `prisma migrate deploy` run it from CI after a fresh backup); the regenerated files are for future clean builds.
 3. Anything Prisma cannot express goes in `009_constraints_functions.sql` between the BASELINE markers.
 
-Generated files: 002-008 and the baseline (`tools/gen-supabase-sql.mjs`), 015 (`tools/gen-tracks-sql.mts`), 016
+Generated files: 002-008, 011 and the baseline (`tools/gen-supabase-sql.mjs`), 015 (`tools/gen-tracks-sql.mts`), 016
 (`tools/gen-syllabi-v2.mjs`), 018 (`tools/gen-cosmetics-sql.mjs`), the SEED block of 020 (`python -m app.cli seed-sql`
 in `services/papers`). Edit the source, not the output.
 

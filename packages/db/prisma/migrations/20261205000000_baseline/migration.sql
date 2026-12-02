@@ -117,6 +117,15 @@ CREATE TABLE "JobQueueItem" (
 );
 
 -- CreateTable
+CREATE TABLE "EmailSendCount" (
+    "provider" TEXT NOT NULL,
+    "dayKey" TEXT NOT NULL,
+    "count" INTEGER NOT NULL DEFAULT 0,
+
+    CONSTRAINT "EmailSendCount_pkey" PRIMARY KEY ("provider","dayKey")
+);
+
+-- CreateTable
 CREATE TABLE "AnalyticsEvent" (
     "id" BIGSERIAL NOT NULL,
     "userId" UUID NOT NULL,
@@ -244,6 +253,42 @@ CREATE TABLE "TwoFactor" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "TwoFactor_pkey" PRIMARY KEY ("userId")
+);
+
+-- CreateTable
+CREATE TABLE "PasswordCredential" (
+    "userId" UUID NOT NULL,
+    "hash" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "PasswordCredential_pkey" PRIMARY KEY ("userId")
+);
+
+-- CreateTable
+CREATE TABLE "Passkey" (
+    "id" TEXT NOT NULL,
+    "userId" UUID NOT NULL,
+    "publicKey" TEXT NOT NULL,
+    "counter" BIGINT NOT NULL DEFAULT 0,
+    "transports" TEXT[] DEFAULT ARRAY[]::TEXT[],
+    "deviceType" TEXT,
+    "backedUp" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "lastUsedAt" TIMESTAMP(3),
+
+    CONSTRAINT "Passkey_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "PasskeyChallenge" (
+    "id" UUID NOT NULL,
+    "challenge" TEXT NOT NULL,
+    "userId" UUID,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "PasskeyChallenge_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -2276,6 +2321,12 @@ CREATE UNIQUE INDEX "RefreshToken_tokenHash_key" ON "RefreshToken"("tokenHash");
 CREATE INDEX "RefreshToken_sessionId_idx" ON "RefreshToken"("sessionId");
 
 -- CreateIndex
+CREATE INDEX "Passkey_userId_idx" ON "Passkey"("userId");
+
+-- CreateIndex
+CREATE INDEX "PasskeyChallenge_expiresAt_idx" ON "PasskeyChallenge"("expiresAt");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Purchase_storeTxnId_key" ON "Purchase"("storeTxnId");
 
 -- CreateIndex
@@ -2986,3 +3037,193 @@ $$ LANGUAGE plpgsql;
 DROP TRIGGER IF EXISTS "User_default_avatar" ON "User";
 CREATE TRIGGER "User_default_avatar" BEFORE INSERT ON "User"
   FOR EACH ROW EXECUTE FUNCTION hm_user_default_avatar();
+
+-- Reference rows the app needs to start (the ones the squashed migrations carried), copied from seed files 014,
+-- 018 and 019 so a database built by `prisma migrate deploy` (CI, local) behaves like one built from the SQL files.
+INSERT INTO "Setting" ("key", "value") VALUES
+  ('referrals.reward_points',     '100'),
+  ('referrals.days_to_qualify',   '3'),
+  ('referrals.monthly_cap',       '20'),
+  ('referrals.claim_window_days', '14'),
+  ('economy.check_in_points',     '10'),
+  ('economy.check_in_xp',         '5'),
+  ('chest.odds',                  '"[{\"points\":5,\"weight\":50},{\"points\":10,\"weight\":30},{\"points\":20,\"weight\":15},{\"points\":50,\"weight\":5}]"'),
+  ('feed.post_max_length',        '1500'),
+  ('feed.comment_max_length',     '600'),
+  ('billing.gst_note',            '"Prices include 18% GST. You get a receipt by email and in the app."'),
+  ('billing.seller_name',         '""'),
+  ('billing.seller_gstin',        '""'),
+  ('billing.seller_address',      '""'),
+  ('billing.seller_state',        '""'),
+  ('billing.sac_code',            '"999293"'),
+  ('institutions.seat_price_paise', '0'),
+  ('institutions.invite_expiry_days', '30'),
+  ('institutions.max_seats_per_plan', '10000'),
+  ('rooms.stun_urls',             '"stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302,stun:stun.cloudflare.com:3478"'),
+  ('rooms.turn_url',              '""'),
+  ('rooms.turn_username',         '""'),
+  ('rooms.turn_credential',       '""')
+ON CONFLICT ("key") DO NOTHING;
+INSERT INTO "Setting" ("key", "value") VALUES
+  ('billing.autopay_enabled',         '1'),
+  ('billing.track_addon_required',    '0'),
+  ('ai.lesson_drafts_enabled',        '0'),
+  ('papers.publish_figures',          '0'),
+  ('institutions.max_checkout_paise', '50000000'),
+  ('billing.pre_debit_notice',        '"Before each auto-renew charge, your bank or UPI app sends you a pre-debit notice at least 24 hours ahead with the amount and date. Stop auto-renew here any time; the time you have paid for stays."')
+ON CONFLICT ("key") DO NOTHING;
+INSERT INTO "Setting" ("key", "value") VALUES
+  ('app.android.latest_version', '"0.0.0"'),
+  ('app.android.min_version', '"0.0.0"'),
+  ('app.android.release_notes', '"Fixes and small improvements."')
+ON CONFLICT ("key") DO NOTHING;
+INSERT INTO "Setting" ("key", "value") VALUES
+  ('exam_hall.free_full_mocks_per_week', '1')
+ON CONFLICT ("key") DO NOTHING;
+INSERT INTO "Setting" ("key", "value") VALUES
+  ('billing.pro_features', '"Unlimited practice and full mock tests\nFull Sunday Report and readiness trend\nAI doubt help\nOffline study packs\nDetailed study statistics"')
+ON CONFLICT ("key") DO NOTHING;
+INSERT INTO "TrophyDef" ("code", "title", "description", "hint", "tier", "criteria", "threshold", "rewardPoints", "sortOrder") VALUES
+  ('first_lamp',      'First lamp lit',        'You lit your first lamp on the Study Map.',           'Pass a Lit check on any topic.',                          'bronze', 'lamps_lit',         1,  10,  10),
+  ('first_gold',      'First Gold',            'A lamp of yours turned Gold.',                        'Keep a lit topic steady until it earns Gold.',            'silver', 'gold_lamps',        1,  25,  20),
+  ('subject_lit',     'A whole subject lit',   'Every lamp in one subject is lit.',                   'Light every topic of one subject.',                       'silver', 'event',             1,  25,  30),
+  ('first_mock',      'First mock finished',   'You finished a mock in the Exam Hall.',               'Answer at least one question in a mock and submit it.',   'bronze', 'mocks_finished',    1,  10,  40),
+  ('five_study_days', 'Five study days',       'You studied on five different days.',                 'Study on five different days. They need not be in a row.', 'bronze', 'study_days',        5,  15,  50),
+  ('study_days_7',    'A week of study',       'You studied on seven different days.',                'Study on seven different days.',                          'silver', 'study_days',        7,  20,  55),
+  ('study_days_30',   'Thirty study days',     'You studied on thirty different days.',               'Study on thirty different days.',                         'gold',   'study_days',        30, 60,  58),
+  ('lamps_10',        'Ten lamps lit',         'Ten lamps are lit on your Study Map.',                'Light ten topics.',                                       'silver', 'lamps_lit',         10, 25,  60),
+  ('lamps_50',        'Fifty lamps lit',       'Fifty lamps are lit on your Study Map.',              'Light fifty topics.',                                     'gold',   'lamps_lit',         50, 50,  65),
+  ('mocks_5',         'Five mocks finished',   'You finished five mocks.',                            'Finish five mocks.',                                      'silver', 'mocks_finished',    5,  25,  70),
+  ('mock_score_60',   'A mock above 60%',      'You scored 60% or more in a mock.',                   'Score 60% or more in one mock.',                          'silver', 'best_mock_percent', 60, 25,  75),
+  ('mock_score_80',   'A mock above 80%',      'You scored 80% or more in a mock.',                   'Score 80% or more in one mock.',                          'gold',   'best_mock_percent', 80, 50,  78),
+  ('level_5',         'Level 5',               'You reached level 5.',                                'Earn XP from lessons, checks and mocks.',                 'silver', 'level',             5,  25,  80),
+  ('first_post',      'First post',            'You shared your first post with other learners.',     'Write a post in the feed.',                               'bronze', 'posts',             1,  10,  90),
+  ('followers_10',    'Ten followers',         'Ten learners follow you.',                            'Share useful posts. Learners choose to follow you.',      'silver', 'followers',         10, 25,  95),
+  ('followers_50',    'Fifty followers',       'Fifty learners follow you.',                          'Share useful posts. Learners choose to follow you.',      'gold',   'followers',         50, 50,  98),
+  ('first_referral',  'First friend invited',  'A friend you invited has started studying.',          'Invite a friend. It counts once they have studied on a few days.', 'bronze', 'referrals',  1,  20,  100),
+  ('referrals_5',     'Five friends invited',  'Five friends you invited have started studying.',     'Invite friends who then study on a few days.',            'gold',   'referrals',         5,  50,  105),
+  ('expo_challenge',  'Expo Challenge finished', 'You finished the Expo Challenge.',                  'Finish the Expo Challenge at the stall.',                 'bronze', 'event',             1,  0,   110)
+ON CONFLICT ("code") DO NOTHING;
+INSERT INTO "RolePermission" ("role", "permission") VALUES
+  ('SUPPORT_AGENT', 'support.tickets'), ('SUPPORT_AGENT', 'codes.redeem'),
+  ('MODERATOR', 'moderation.queue'), ('MODERATOR', 'feed.moderate'),
+  ('REVIEWER', 'review.queue'), ('REVIEWER', 'papers.review'),
+  ('PUBLISHER', 'studio.edit'), ('PUBLISHER', 'review.queue'), ('PUBLISHER', 'challenges.questions'),
+  ('CREATOR', 'studio.edit'),
+  ('OPS', 'ops.alerts'), ('OPS', 'ops.flags'), ('OPS', 'growth.view'), ('OPS', 'tracks.edit'), ('OPS', 'codes.redeem'),
+  ('OPS', 'challenges.manage'), ('OPS', 'challenges.questions'),
+  ('FINANCE', 'finance.view'), ('FINANCE', 'finance.export'), ('FINANCE', 'finance.refund'), ('FINANCE', 'growth.view'),
+  ('INSTITUTION_ADMIN', 'institutions.own'),
+  ('ADMIN', 'support.tickets'), ('ADMIN', 'moderation.queue'), ('ADMIN', 'feed.moderate'), ('ADMIN', 'review.queue'),
+  ('ADMIN', 'papers.review'), ('ADMIN', 'studio.edit'), ('ADMIN', 'ops.alerts'), ('ADMIN', 'ops.flags'),
+  ('ADMIN', 'growth.view'), ('ADMIN', 'tracks.edit'), ('ADMIN', 'finance.view'), ('ADMIN', 'finance.export'),
+  ('ADMIN', 'finance.refund'), ('ADMIN', 'institutions.manage'), ('ADMIN', 'institutions.own'),
+  ('ADMIN', 'staff.manage'), ('ADMIN', 'audit.view'), ('ADMIN', 'audit.export'), ('ADMIN', 'codes.redeem'),
+  ('ADMIN', 'challenges.manage'), ('ADMIN', 'challenges.questions')
+ON CONFLICT DO NOTHING;
+INSERT INTO "Challenge" ("id", "slug", "name", "venueTag", "setName", "startsAt", "endsAt", "passPercent", "questionCount",
+  "timeLimitSeconds", "blockScreenshots", "maxLeaves", "codePrefix", "status", "perExamSets")
+VALUES ('019a0000-0000-7000-8000-000000000e01', 'expo-challenge', 'Expo Challenge', 'expo', 'expo-challenge-1',
+  '2026-11-27 00:00:00', '2027-12-31 00:00:00', 60, 10, 200, true, 1, 'HM', 'live', true)
+ON CONFLICT DO NOTHING;
+INSERT INTO "CosmeticItem"
+  ("key", "kind", "name", "description", "rarity", "unlockRule", "pricePoints", "priceSparks", "minLevel", "trophyCode", "seasonTag", "collection", "bundledAsset", "palette", "sortOrder")
+VALUES
+  ('f_backwards_cap_wavy', 'avatar', 'Backwards cap wavy', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/backwards_cap_wavy.webp', ARRAY[]::text[], 1),
+  ('f_braids_diya', 'avatar', 'Braids diya', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/braids_diya.webp', ARRAY[]::text[], 2),
+  ('f_braids_diya_deep', 'avatar', 'Braids diya deep', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/braids_diya_deep.webp', ARRAY[]::text[], 3),
+  ('f_cornrows_diya', 'avatar', 'Cornrows diya', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/cornrows_diya.webp', ARRAY[]::text[], 4),
+  ('f_double_puffs_headphones', 'avatar', 'Double puffs headphones', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/double_puffs_headphones.webp', ARRAY[]::text[], 5),
+  ('f_double_puffs_jacket', 'avatar', 'Double puffs jacket', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/double_puffs_jacket.webp', ARRAY[]::text[], 6),
+  ('f_glasses_bob', 'avatar', 'Glasses bob', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/glasses_bob.webp', ARRAY[]::text[], 7),
+  ('f_glasses_bob_deep', 'avatar', 'Glasses bob deep', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/glasses_bob_deep.webp', ARRAY[]::text[], 8),
+  ('f_hair_bun_vest', 'avatar', 'Hair bun vest', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/hair_bun_vest.webp', ARRAY[]::text[], 9),
+  ('f_hair_bun_vest_deep', 'avatar', 'Hair bun vest deep', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/hair_bun_vest_deep.webp', ARRAY[]::text[], 10),
+  ('f_ponytail_dark', 'avatar', 'Ponytail dark', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/ponytail_dark.webp', ARRAY[]::text[], 11),
+  ('f_ponytail_light', 'avatar', 'Ponytail light', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/ponytail_light.webp', ARRAY[]::text[], 12),
+  ('f_wavy_blonde', 'avatar', 'Wavy blonde', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/wavy_blonde.webp', ARRAY[]::text[], 13),
+  ('f_wavy_ginger', 'avatar', 'Wavy ginger', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'female', 'female/wavy_ginger.webp', ARRAY[]::text[], 14),
+  ('m_backwards_cap_deep', 'avatar', 'Backwards cap deep', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/backwards_cap_deep.webp', ARRAY[]::text[], 15),
+  ('m_backwards_cap_headphones', 'avatar', 'Backwards cap headphones', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/backwards_cap_headphones.webp', ARRAY[]::text[], 16),
+  ('m_beanie_shaggy', 'avatar', 'Beanie shaggy', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/beanie_shaggy.webp', ARRAY[]::text[], 17),
+  ('m_beanie_short', 'avatar', 'Beanie short', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/beanie_short.webp', ARRAY[]::text[], 18),
+  ('m_blonde_undercut', 'avatar', 'Blonde undercut', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/blonde_undercut.webp', ARRAY[]::text[], 19),
+  ('m_curly_black_diya', 'avatar', 'Curly black diya', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/curly_black_diya.webp', ARRAY[]::text[], 20),
+  ('m_curly_brown_diya', 'avatar', 'Curly brown diya', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/curly_brown_diya.webp', ARRAY[]::text[], 21),
+  ('m_curtain_headband_diya', 'avatar', 'Curtain headband diya', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/curtain_headband_diya.webp', ARRAY[]::text[], 22),
+  ('m_glasses_parted', 'avatar', 'Glasses parted', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/glasses_parted.webp', ARRAY[]::text[], 23),
+  ('m_messy_dark', 'avatar', 'Messy dark', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/messy_dark.webp', ARRAY[]::text[], 24),
+  ('m_short_braids_vest', 'avatar', 'Short braids vest', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/short_braids_vest.webp', ARRAY[]::text[], 25),
+  ('m_short_brown', 'avatar', 'Short brown', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/short_brown.webp', ARRAY[]::text[], 26),
+  ('m_side_part_vest', 'avatar', 'Side part vest', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/side_part_vest.webp', ARRAY[]::text[], 27),
+  ('m_wavy_parted_sweater', 'avatar', 'Wavy parted sweater', '', 'common', 'free', NULL, NULL, NULL, NULL, NULL, 'male', 'male/wavy_parted_sweater.webp', ARRAY[]::text[], 28),
+  ('frame_amber_ring', 'frame', 'Amber ring', 'The plain ring every profile starts with.', 'common', 'free', NULL, NULL, NULL, NULL, NULL, NULL, NULL, ARRAY['#F59E0B','#FFD36E']::text[], 10),
+  ('frame_neem_leaf', 'frame', 'Neem leaf', 'A green ring that wraps your picture like leaves.', 'common', 'points', 150, NULL, NULL, NULL, NULL, NULL, NULL, ARRAY['#2F7D4F','#9BD3A8']::text[], 20),
+  ('frame_kolam', 'frame', 'Kolam', 'A white and rust ring drawn like a doorstep kolam.', 'rare', 'points', 300, NULL, NULL, NULL, NULL, NULL, NULL, ARRAY['#B5472B','#F6E7D4','#B5472B']::text[], 30),
+  ('frame_monsoon', 'frame', 'Monsoon blue', 'A cool ring for learners who reach level 5.', 'rare', 'xp_level', NULL, NULL, 5, NULL, NULL, NULL, NULL, ARRAY['#2563A8','#8EC5F2']::text[], 40),
+  ('frame_first_lamp', 'frame', 'First lamp', 'Given for lighting your first lamp.', 'rare', 'trophy', NULL, NULL, NULL, 'first_lamp', NULL, NULL, NULL, ARRAY['#F59E0B','#FFF1C2','#F59E0B']::text[], 50),
+  ('frame_gold_lamp', 'frame', 'Gold lamp', 'Given for earning your first Gold.', 'epic', 'trophy', NULL, NULL, NULL, 'first_gold', NULL, NULL, NULL, ARRAY['#B8860B','#FFE08A','#B8860B']::text[], 60),
+  ('frame_midnight_oil', 'frame', 'Midnight oil', 'A deep blue and gold ring. Cosmetic only.', 'epic', 'sparks', NULL, 40, NULL, NULL, NULL, NULL, NULL, ARRAY['#1E2A5A','#F5C451']::text[], 70),
+  ('frame_season_one', 'frame', 'Season one ring', 'Comes with the Season Pass when the first season opens.', 'epic', 'season_pass', NULL, NULL, NULL, NULL, 'season-1', NULL, NULL, ARRAY['#7A3E1D','#F2B66B']::text[], 80),
+  ('skin_brass_lamp', 'skin', 'Brass lamp', 'The lamp every Study Map starts with.', 'common', 'free', NULL, NULL, NULL, NULL, NULL, NULL, NULL, ARRAY['#C98A1B','#FFD36E']::text[], 90),
+  ('skin_clay_diya', 'skin', 'Clay diya', 'A small clay lamp with a warm, low flame.', 'common', 'points', 250, NULL, NULL, NULL, NULL, NULL, NULL, ARRAY['#B5602B','#FFB36B']::text[], 100),
+  ('skin_paper_lantern', 'skin', 'Paper lantern', 'A soft lantern that glows in cream and rose.', 'rare', 'points', 500, NULL, NULL, NULL, NULL, NULL, NULL, ARRAY['#E8A0A0','#FFF3E0']::text[], 110),
+  ('skin_firefly_jar', 'skin', 'Firefly jar', 'Reach level 10 to light your lamps like a jar of fireflies.', 'rare', 'xp_level', NULL, NULL, 10, NULL, NULL, NULL, NULL, ARRAY['#9ACD32','#F4F8C4']::text[], 120),
+  ('skin_glass_oil', 'skin', 'Glass oil lamp', 'A clear glass lamp with a steady blue-gold flame. Cosmetic only.', 'epic', 'sparks', NULL, 60, NULL, NULL, NULL, NULL, NULL, ARRAY['#5BA8D6','#FFE08A']::text[], 130),
+  ('theme_warm_paper', 'theme', 'Warm paper', 'The standard HeyMey look.', 'common', 'free', NULL, NULL, NULL, NULL, NULL, NULL, NULL, ARRAY['#FFF8EC','#F59E0B']::text[], 140),
+  ('theme_filter_coffee', 'theme', 'Filter coffee', 'Browns and cream, easy on the eyes at night.', 'common', 'points', 300, NULL, NULL, NULL, NULL, NULL, NULL, ARRAY['#4A3224','#E8D5B7']::text[], 150),
+  ('theme_marina_dusk', 'theme', 'Marina dusk', 'Soft blues that fade to orange.', 'rare', 'points', 600, NULL, NULL, NULL, NULL, NULL, NULL, ARRAY['#33507A','#F2A65A']::text[], 160),
+  ('theme_midnight_ink', 'theme', 'Midnight ink', 'A near-black theme with ink-blue accents. Cosmetic only.', 'epic', 'sparks', NULL, 50, NULL, NULL, NULL, NULL, NULL, ARRAY['#0F1626','#6C8CD5']::text[], 170),
+  ('theme_pongal_harvest', 'theme', 'Pongal harvest', 'A harvest-gold theme that comes with the Season Pass.', 'epic', 'season_pass', NULL, NULL, NULL, NULL, 'season-1', NULL, NULL, ARRAY['#F2C14E','#8C4A1F']::text[], 180),
+  ('map_standard', 'map_skin', 'Standard map', 'The Study Map as it first appears.', 'common', 'free', NULL, NULL, NULL, NULL, NULL, NULL, NULL, ARRAY['#FFF8EC','#E9C46A']::text[], 190),
+  ('map_hill_station', 'map_skin', 'Hill station', 'Misty green paths between your lamps.', 'rare', 'points', 400, NULL, NULL, NULL, NULL, NULL, NULL, ARRAY['#5E8C61','#DDE8D5']::text[], 200),
+  ('map_old_library', 'map_skin', 'Old library', 'Shelves and warm wood. Given after five study days.', 'rare', 'trophy', NULL, NULL, NULL, 'five_study_days', NULL, NULL, NULL, ARRAY['#7B4F2C','#F3E2C7']::text[], 210),
+  ('map_delta_fields', 'map_skin', 'Delta fields', 'Green rice fields and channels. Reach level 8.', 'rare', 'xp_level', NULL, NULL, 8, NULL, NULL, NULL, NULL, ARRAY['#6FA84A','#F3F0C2']::text[], 220),
+  ('map_night_harbour', 'map_skin', 'Night harbour', 'A calm harbour at night, with lamps on the water. Cosmetic only.', 'epic', 'sparks', NULL, 80, NULL, NULL, NULL, NULL, NULL, ARRAY['#14213D','#FCA311']::text[], 230)
+ON CONFLICT ("key") DO NOTHING;
+INSERT INTO "DistractingApp" ("packageName", "name", "category", "defaultBlocked") VALUES
+  ('com.instagram.android', 'Instagram', 'social', true),
+  ('com.instagram.lite', 'Instagram Lite', 'social', true),
+  ('com.instagram.barcelona', 'Threads', 'social', true),
+  ('com.facebook.katana', 'Facebook', 'social', true),
+  ('com.facebook.lite', 'Facebook Lite', 'social', true),
+  ('com.snapchat.android', 'Snapchat', 'social', true),
+  ('com.twitter.android', 'X', 'social', true),
+  ('com.reddit.frontpage', 'Reddit', 'social', true),
+  ('com.pinterest', 'Pinterest', 'social', true),
+  ('in.mohalla.sharechat', 'ShareChat', 'social', true),
+  ('in.mohalla.video', 'Moj', 'social', true),
+  ('com.eterno.shortvideos', 'Josh', 'social', true),
+  ('com.tumblr', 'Tumblr', 'social', true),
+  ('com.google.android.youtube', 'YouTube', 'video', true),
+  ('com.netflix.mediaclient', 'Netflix', 'video', true),
+  ('in.startv.hotstar', 'JioHotstar', 'video', true),
+  ('com.amazon.avod.thirdpartyclient', 'Prime Video', 'video', true),
+  ('com.mxtech.videoplayer.ad', 'MX Player', 'video', true),
+  ('com.graymatrix.did', 'ZEE5', 'video', true),
+  ('com.sonyliv', 'Sony LIV', 'video', true),
+  ('tv.twitch.android.app', 'Twitch', 'video', true),
+  ('com.dts.freefireth', 'Free Fire', 'games', true),
+  ('com.dts.freefiremax', 'Free Fire MAX', 'games', true),
+  ('com.pubg.imobile', 'BGMI', 'games', true),
+  ('com.supercell.clashofclans', 'Clash of Clans', 'games', true),
+  ('com.supercell.clashroyale', 'Clash Royale', 'games', true),
+  ('com.supercell.brawlstars', 'Brawl Stars', 'games', true),
+  ('com.king.candycrushsaga', 'Candy Crush Saga', 'games', true),
+  ('com.ludo.king', 'Ludo King', 'games', true),
+  ('com.activision.callofduty.shooter', 'Call of Duty: Mobile', 'games', true),
+  ('com.kiloo.subwaysurf', 'Subway Surfers', 'games', true),
+  ('com.mojang.minecraftpe', 'Minecraft', 'games', true),
+  ('com.roblox.client', 'Roblox', 'games', true),
+  ('com.miniclip.eightballpool', '8 Ball Pool', 'games', true),
+  ('com.flipkart.android', 'Flipkart', 'shopping', true),
+  ('in.amazon.mShop.android.shopping', 'Amazon', 'shopping', true),
+  ('com.myntra.android', 'Myntra', 'shopping', true),
+  ('com.meesho.supply', 'Meesho', 'shopping', true),
+  ('com.ril.ajio', 'AJIO', 'shopping', true),
+  ('com.whatsapp', 'WhatsApp', 'chat', false),
+  ('com.whatsapp.w4b', 'WhatsApp Business', 'chat', false),
+  ('org.telegram.messenger', 'Telegram', 'chat', false),
+  ('com.discord', 'Discord', 'chat', false),
+  ('com.facebook.orca', 'Messenger', 'chat', false)
+ON CONFLICT ("packageName") DO NOTHING;
