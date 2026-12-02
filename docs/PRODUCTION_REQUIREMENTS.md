@@ -22,7 +22,7 @@ Owner: founder. Status: living checklist, kept with the code. Items marked **[yo
 
 ## 2. Secrets and environment variables (only in Vercel, Supabase, GitHub, Render settings; never in git, never in chat)
 
-API (Vercel): `DATABASE_URL` (transaction pooler, 6543, `pgbouncer=true`, `connection_limit=1`), `DIRECT_URL` (session pooler, 5432), JWT keys,
+API (Vercel): `DATABASE_URL` (transaction pooler, 6543, `pgbouncer=true`, `connection_limit=1`, `sslmode=require`), `DIRECT_URL` (session pooler, 5432, `sslmode=require`), JWT keys,
 `CORS_ORIGINS`, `EMAIL_PROVIDER` plus Brevo/Resend keys, `RAZORPAY_API_KEY`/`RAZORPAY_SECRET` (or `_KEY_ID`/`_KEY_SECRET`),
 `RAZORPAY_WEBHOOK_SECRET`, `BILLING_LIVE` (`false` until the founder switches), `JOBS_SECRET` (32+ chars, same value in Supabase Vault),
 `PAPERS_SERVICE_URL`, `PAPERS_SERVICE_SECRET`, `MIN_APP_VERSION`, `TRUST_PROXY_HOPS` (check on staging; probably `1`), AI keys, FCM credentials.

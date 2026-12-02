@@ -6,7 +6,7 @@ Generate with `openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-48`. Rotate any
 
 | Name | Value / source | Notes |
 | --- | --- | --- |
-| DATABASE_URL | Supabase transaction pooler (port 6543) with `?pgbouncer=true&connection_limit=1` | Per environment |
+| DATABASE_URL | Supabase transaction pooler (port 6543) with `?pgbouncer=true&connection_limit=1&sslmode=require` (the API will not boot in production without sslmode) | Per environment |
 | DIRECT_URL | Supabase session pooler (port 5432) | Migrations only |
 | JWT_PRIVATE_KEY | Existing PEM (already set). **Do not rotate**: every user would be signed out | |
 | OTP_PEPPER, TOTP_ENC_KEY | Existing (already set). **Do not rotate** (breaks Desk TOTP) | |
