@@ -265,32 +265,33 @@ class StudyMapTab extends ConsumerWidget {
               : _MapSkin(
                   colours: ref.watch(myMapSkinColoursProvider),
                   child: StudyMapBody(
-                  map: m,
-                  lite: ref.watch(liteModeProvider),
-                  onOpenTopic: onStartCheck == null
-                      ? onOpenTopic
-                      : (t) => _openTopic(context, ref, code, t),
-                  header: actions == null && onStartCheck == null
-                      ? null
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (actions != null)
-                              StudyActionsRow(
-                                actions: actions!,
-                                examCode: code,
-                              ),
-                            if (onStartCheck != null)
-                              _ContinueCard(
-                                map: m,
-                                path: ref
-                                    .watch(learningPathProvider(code))
-                                    .value,
-                                onTap: (t) => _openTopic(context, ref, code, t),
-                              ),
-                          ],
-                        ),
-                ),
+                    map: m,
+                    lite: ref.watch(liteModeProvider),
+                    onOpenTopic: onStartCheck == null
+                        ? onOpenTopic
+                        : (t) => _openTopic(context, ref, code, t),
+                    header: actions == null && onStartCheck == null
+                        ? null
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (actions != null)
+                                StudyActionsRow(
+                                  actions: actions!,
+                                  examCode: code,
+                                ),
+                              if (onStartCheck != null)
+                                _ContinueCard(
+                                  map: m,
+                                  path: ref
+                                      .watch(learningPathProvider(code))
+                                      .value,
+                                  onTap: (t) =>
+                                      _openTopic(context, ref, code, t),
+                                ),
+                            ],
+                          ),
+                  ),
                 ),
         );
       },

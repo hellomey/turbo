@@ -86,7 +86,8 @@ class _DescriptivePapersScreenState
             if (_year == null || x.year == _year) x,
         ];
         return RefreshIndicator(
-          onRefresh: () async => ref.invalidate(descriptivePapersProvider(exam)),
+          onRefresh: () async =>
+              ref.invalidate(descriptivePapersProvider(exam)),
           child: ListView(
             key: const Key('descriptive-papers'),
             padding: const EdgeInsets.all(HmSpace.lg),
@@ -190,7 +191,11 @@ class DescriptivePaperScreen extends ConsumerWidget {
 
   final DescriptivePaper paper;
 
-  Future<void> _openLink(BuildContext context, WidgetRef ref, String url) async {
+  Future<void> _openLink(
+    BuildContext context,
+    WidgetRef ref,
+    String url,
+  ) async {
     final toast = HmToast.of(context);
     final ok = await ref.read(linkOpenerProvider).open(url);
     if (!ok) {
@@ -217,7 +222,8 @@ class DescriptivePaperScreen extends ConsumerWidget {
             runSpacing: HmSpace.xs,
             children: [
               HmTag(label: examName(paper.examCode), dense: true),
-              if (paper.year != null) HmTag(label: '${paper.year}', dense: true),
+              if (paper.year != null)
+                HmTag(label: '${paper.year}', dense: true),
               if (total != null)
                 HmTag(label: '${_marks(total)} marks in all', dense: true),
               HmTag(

@@ -521,9 +521,10 @@ class _AnalyticsSwitch extends ConsumerWidget {
               AsyncError() =>
                 'Could not load this setting. Check your connection and open Settings again.',
               AsyncLoading() when v == null => 'Loading...',
-              _ => v!.description.isEmpty
-                  ? 'Counts of what you open and finish. No name, email or what you type.'
-                  : v.description,
+              _ =>
+                v!.description.isEmpty
+                    ? 'Counts of what you open and finish. No name, email or what you type.'
+                    : v.description,
             },
       value: !isMinor && (v?.granted ?? false),
       onChanged: isMinor || v == null

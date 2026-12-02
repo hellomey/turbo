@@ -109,14 +109,10 @@ class ApiDescriptivePapersRepository implements DescriptivePapersRepository {
       // The PDF links are extra; the questions alone are enough to read the paper.
       pdfs = const [];
     }
-    return groupDescriptivePapers(
-      examCode,
-      [
-        for (final q in (page['items'] as List? ?? const []))
-          if (q is Map) q.cast<String, dynamic>(),
-      ],
-      pdfs,
-    );
+    return groupDescriptivePapers(examCode, [
+      for (final q in (page['items'] as List? ?? const []))
+        if (q is Map) q.cast<String, dynamic>(),
+    ], pdfs);
   }
 }
 
@@ -141,7 +137,8 @@ List<DescriptivePaper> groupDescriptivePapers(
   for (final r in rows) {
     if (r['kind'] != null && r['kind'] != 'descriptive') continue;
     final title = '${r['sourceTitle'] ?? ''}'.trim();
-    final key = '${r['year'] ?? 'na'}|${title.isEmpty ? 'Question paper' : title}';
+    final key =
+        '${r['year'] ?? 'na'}|${title.isEmpty ? 'Question paper' : title}';
     (groups[key] ??= []).add(r);
   }
   final out = <DescriptivePaper>[];
@@ -204,7 +201,9 @@ List<DescriptivePaper> groupDescriptivePapers(
 String _paperOrder(String title) {
   final t = title.toLowerCase();
   if (t.contains('essay')) return '0';
-  final gs = RegExp(r'general studies(?:\s*[-–:]?\s*(?:paper)?\s*)([ivx]+|\d)').firstMatch(t);
+  final gs = RegExp(
+    r'general studies(?:\s*[-–:]?\s*(?:paper)?\s*)([ivx]+|\d)',
+  ).firstMatch(t);
   if (gs != null) {
     const roman = {'i': 1, 'ii': 2, 'iii': 3, 'iv': 4};
     final n = roman[gs.group(1)] ?? int.tryParse(gs.group(1)!) ?? 9;

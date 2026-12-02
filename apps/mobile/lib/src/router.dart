@@ -113,13 +113,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Previous year question papers (BOLT-0136).
       GoRoute(
         path: '/papers',
-        builder: (context, _) =>
-            PapersScreen(
-              onOpenMocks: () => context.push('/exam-hall'),
-              onOpenWritten: (exam) => context.push(
-                exam == null ? '/papers/written' : '/papers/written?exam=$exam',
-              ),
-            ),
+        builder: (context, _) => PapersScreen(
+          onOpenMocks: () => context.push('/exam-hall'),
+          onOpenWritten: (exam) => context.push(
+            exam == null ? '/papers/written' : '/papers/written?exam=$exam',
+          ),
+        ),
       ),
       GoRoute(
         path: '/library',

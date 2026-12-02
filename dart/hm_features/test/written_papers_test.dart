@@ -52,7 +52,11 @@ final _rows = [
     'Answer the following.',
     year: 2023,
     parts: [
-      {'label': '(a)', 'text': 'Trace the growth of temple architecture.', 'marks': 10},
+      {
+        'label': '(a)',
+        'text': 'Trace the growth of temple architecture.',
+        'marks': 10,
+      },
       {'label': '(b)', 'text': 'Comment on monsoon variability.', 'marks': 15},
     ],
   ),
@@ -94,19 +98,25 @@ void main() {
       expect(wordLimitOf('Explain briefly.'), isNull);
     });
 
-    test('groups by year and sub-paper, Essay then GS in order, skips objective', () {
-      final papers = groupDescriptivePapers('upsc-cse', _rows, const []);
-      expect([for (final p in papers) '${p.year} ${p.title}'], [
-        '2024 Essay',
-        '2024 General Studies Paper II',
-        '2023 General Studies Paper I',
-      ]);
-      final gs2 = papers[1];
-      expect([for (final q in gs2.questions) q.number], [1, 2]);
-      expect(gs2.totalMarks, 25);
-      expect(gs2.questions.first.wordLimit, 150);
-      expect(papers[2].questions.single.totalMarks, 25);
-    });
+    test(
+      'groups by year and sub-paper, Essay then GS in order, skips objective',
+      () {
+        final papers = groupDescriptivePapers('upsc-cse', _rows, const []);
+        expect(
+          [for (final p in papers) '${p.year} ${p.title}'],
+          [
+            '2024 Essay',
+            '2024 General Studies Paper II',
+            '2023 General Studies Paper I',
+          ],
+        );
+        final gs2 = papers[1];
+        expect([for (final q in gs2.questions) q.number], [1, 2]);
+        expect(gs2.totalMarks, 25);
+        expect(gs2.questions.first.wordLimit, 150);
+        expect(papers[2].questions.single.totalMarks, 25);
+      },
+    );
   });
 
   Future<void> pump(
@@ -168,7 +178,10 @@ void main() {
   });
 
   test('server reward toast text', () {
-    expect(serverRewardMessage({'earned': <Object>[], 'surprisePoints': null}), isNull);
+    expect(
+      serverRewardMessage({'earned': <Object>[], 'surprisePoints': null}),
+      isNull,
+    );
     expect(
       serverRewardMessage({
         'earned': [

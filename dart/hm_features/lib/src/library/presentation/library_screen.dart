@@ -104,9 +104,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           ),
                           Text(
                             s.$3,
-                            style: text.bodySmall?.copyWith(
-                              color: p.textMuted,
-                            ),
+                            style: text.bodySmall?.copyWith(color: p.textMuted),
                           ),
                         ],
                       ),
