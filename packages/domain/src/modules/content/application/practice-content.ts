@@ -118,7 +118,8 @@ export function practiceContent(d: PracticeContentDeps): PracticeContentApi {
       if (found === "no_question") throw new DomainError("QUESTION_NOT_FOUND");
       if (found === "no_version") throw new DomainError("VALIDATION_FAILED", { field: "questionVersion" });
       const reportId = await d.store.insertReport({ userId, questionId, questionVersion: body.questionVersion, reason: body.reason, note: body.note ?? null });
-      await d.onReported?.(questionId);
+      // The take-down check never fails the report: the report is already stored and Desk sees it either way.
+      await d.onReported?.(questionId)?.catch(() => undefined);
       return { reportId, status: "received" };
     },
     async packs(examCode, entitled) {

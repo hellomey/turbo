@@ -268,7 +268,8 @@ def run_download(env: Env, job: Job) -> None:
             return
         raise RuntimeError(reason)
     want = cand.get("fetchSha1")
-    if want and base64.b32encode(hashlib.sha1(data).digest()).decode() != want:
+    # The Wayback CDX index publishes SHA-1 digests; this only matches the copy to its index entry (files are named by SHA-256).
+    if want and base64.b32encode(hashlib.sha1(data, usedforsecurity=False).digest()).decode() != want:  # nosemgrep: python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1
         # Not the exact bytes the archive indexed for the official address: never stored.
         env.store.event(src.name, "fetch_failed", job.ref, "archive_digest_mismatch")
         env.store.set_candidate(job.ref, "skipped", "archive_digest_mismatch")

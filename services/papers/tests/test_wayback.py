@@ -54,7 +54,8 @@ def test_download_reads_the_archive_copy_and_keeps_the_official_url(store, world
 
     world.pdfs[archive] = data = text_paper(inline=True)
     c = next(c for c in cands() if c.url == official)
-    c.fetch_sha1 = base64.b32encode(hashlib.sha1(data).digest()).decode()  # these test bytes stand in for the archived ones
+    # The archive index uses SHA-1; these test bytes stand in for the archived ones.
+    c.fetch_sha1 = base64.b32encode(hashlib.sha1(data, usedforsecurity=False).digest()).decode()  # nosemgrep: python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1
     store.upsert_candidate(c.as_row())
     store.enqueue("download", official, "upsc-wayback", {})
     env = make_env(store, world)

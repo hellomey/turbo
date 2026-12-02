@@ -39,6 +39,8 @@ export class PrismaAutomationStore implements AutomationStore {
   }
 
   async autoDraftOfQuestion(questionId: string) {
+    // Most reported questions never came from a paper draft: answer from the Prisma table without touching sql 021 columns.
+    if (!(await this.prisma.paperQuestionDraft.findFirst({ where: { questionId }, select: { id: true } }))) return null;
     const rows = await this.prisma.$queryRaw<{ id: string; verified: boolean; down: boolean }[]>`
       SELECT d."id"::text AS id, m."verifiedAt" IS NOT NULL AS verified, (m."takenDownAt" IS NOT NULL AND d."status" <> 'approved') AS down
       FROM "PaperQuestionDraft" d JOIN "PaperDraftMeta" m ON m."draftId" = d."id"
