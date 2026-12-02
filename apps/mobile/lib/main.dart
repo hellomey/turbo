@@ -4,6 +4,7 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:hm_features/hm_features.dart';
 
+import 'src/reader/pdfrx_surface.dart';
 import 'src/router.dart';
 import 'src/shell.dart';
 
@@ -30,6 +31,8 @@ void main() {
           (ref) =>
               (_) => ref.read(routerProvider).go('/today'),
         ),
+        // The in-app PDF reader draws pages with pdfrx (MIT, pdfium).
+        readerSurfaceProvider.overrideWithValue(pdfrxSurface),
         liteModeProvider.overrideWith(
           (ref) => ref.watch(sessionProvider) == SessionStatus.signedIn
               ? (ref.watch(meProvider).value?.liteMode ?? false)

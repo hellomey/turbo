@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/feedback.dart';
 import '../../common/ports.dart';
+import '../../reader/reader.dart';
 import '../../study_map/application/study_providers.dart';
 import '../../tracks/application/tracks_provider.dart';
 import '../data/descriptive_papers_adapter.dart';
@@ -249,7 +250,14 @@ class DescriptivePaperScreen extends ConsumerWidget {
               key: const Key('descriptive-open-pdf'),
               label: 'Open the official PDF',
               icon: Icons.picture_as_pdf_outlined,
-              onPressed: () => _openLink(context, ref, paper.pdfUrl!),
+              onPressed: () => openPdfReader(
+                context,
+                ReaderDoc(
+                  id: paper.pdfUrl!,
+                  title: paper.title,
+                  url: paper.pdfUrl!,
+                ),
+              ),
             ),
           if (paper.sourceUrl.startsWith('http')) ...[
             const SizedBox(height: HmSpace.sm),
