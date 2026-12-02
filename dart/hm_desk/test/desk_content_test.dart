@@ -425,6 +425,7 @@ void main() {
       ) async {
         await _pump(tester, const DeskNotificationsScreen(), [
           deskInboxProvider.overrideWith((ref) async => inbox),
+          deskNowProvider.overrideWithValue(() => DateTime.utc(2026, 12, 2, 6)),
         ], text: scale);
         await expectLater(
           find.byType(DeskNotificationsScreen),
