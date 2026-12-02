@@ -52,6 +52,9 @@ class NoticeFilterNotifier extends Notifier<NoticeFilter> {
   void set(NoticeFilter f) => state = f;
 }
 
+/// The clock the inbox uses for "5 min ago" labels. Tests pin it.
+final deskNowProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 final noticeFilterProvider =
     NotifierProvider<NoticeFilterNotifier, NoticeFilter>(
       NoticeFilterNotifier.new,
@@ -164,7 +167,7 @@ class DeskNotificationsScreen extends ConsumerWidget {
     final unread = deskInt(inbox.value?['unread']);
     final total = deskInt(inbox.value?['total']);
     final rows = deskItems(inbox.value);
-    final now = DateTime.now();
+    final now = ref.watch(deskNowProvider)();
     return DeskPage(
       title: 'Notifications',
       subtitle:
