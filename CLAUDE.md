@@ -131,7 +131,11 @@ to staging, then production. Every question stores `source_url`, `source_title`,
 `question_no`, `answer_key_source`, `review_status` and `reviewed_by`. Only `verified` items reach users. Items still
 unverified show the label "practice set, not official". Every item has a "Report a mistake" action feeding the Correction Log.
 Official previous-year papers may be extracted in full into our database and shown to learners as PYQs and real-paper
-mocks (founder decision D-2026-12-02-01; no lawyer gate). Admin/Ops review in Desk remains the publish gate.
+mocks (founder decision D-2026-12-02-01; no lawyer gate). **Auto-publish (D-2026-12-02-02):** a question from an official
+paper that passes every automatic check and has an answer from the official key may publish without a human click,
+labelled "Auto-checked from the official paper". Two learner reports send it back to the manual queue. Ops verifies
+in bulk afterwards in Desk (Automation log, with bulk undo). A question with no official answer never auto-publishes.
+UPSC Mains and other descriptive papers are shown read-only as question papers, never as phone mocks.
 **Priority exams for testers:** CA, CS, TNPSC, UPSC, TET, TRB. **Free tiers only** until revenue (Vercel Hobby, Supabase
 Free, Render free with ~50 s cold start): design jobs to be chunked, idempotent and cold-start tolerant.
 **Release flow:** everything lands in `dev`; `main` is merged only after the founder has set env vars and run SQL.
@@ -139,7 +143,8 @@ The Android app must stay Play Store ready (see `docs/playstore/`).
 
 **Exam data:** eligibility rules, age limits, community relaxations, exam patterns, negative marking and dates come only
 from official notifications. Store the notification URL and date on each rule. A watcher job checks official pages daily,
-and any change goes to Desk for staff approval before it reaches users.
+and any change goes to Desk. A parsed official notice with an exam, dates and a known exam code may auto-publish
+with its official link (D-2026-12-02-02); anything else waits for staff approval.
 
 ## 7. UI and UX standard
 
