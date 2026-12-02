@@ -31,6 +31,8 @@ import type {
   SecretBox,
   TokenService,
   TotpService,
+  GoogleIdTokenVerifier,
+  WebAuthnService,
 } from "./ports.js";
 
 export type TokenPairView = z.infer<typeof TokenPair>;
@@ -54,6 +56,9 @@ export interface AuthDeps {
   oneTimeTokens: OneTimeTokenStore;
   /** Guardian grants (plan v2 Phase 7): lets an approved under-18 sign in to a new, restricted account. */
   minors?: MinorGrants;
+  /** r24: passkeys and Google sign-in; absent when the server is not configured for them. */
+  webauthn?: WebAuthnService;
+  google?: GoogleIdTokenVerifier;
 }
 
 export interface MinorGrants {
@@ -72,6 +77,8 @@ export interface RequestOtpInput {
   /** The signed-in caller, if any (required for `delete_account`). */
   callerUserId?: string | null;
   ip?: string | null;
+  /** r24: the app skips the email when the address already has a password. */
+  client?: "app" | "desk" | undefined;
 }
 
 export async function requestOtp(d: AuthDeps, input: RequestOtpInput): Promise<{ resendAfterSeconds: number }> {
@@ -89,6 +96,17 @@ export async function requestOtp(d: AuthDeps, input: RequestOtpInput): Promise<{
     AUTH_POLICY.otpPerEmailWindowSeconds,
   );
   if (!rl.allowed) throw new DomainError("RATE_LIMITED", { retryAfterSeconds: rl.retryAfterSeconds });
+
+  // r24: no email when it could not be used: a reset for an unknown address, or an app sign-up code for an address
+  // that already has a password. The answer stays the same, so this reveals nothing.
+  if (input.purpose === "password_reset" || (input.purpose === "login" && input.client === "app")) {
+    const user = await d.users.findByEmail(email);
+    const live = user && !user.deletedAt ? user : null;
+    if (input.purpose === "password_reset" && !live) return { resendAfterSeconds: AUTH_POLICY.resendAfterSeconds };
+    if (input.purpose === "login" && live && (await d.repos.passwords.find(live.id))) {
+      return { resendAfterSeconds: AUTH_POLICY.resendAfterSeconds };
+    }
+  }
 
   const now = d.clock.now();
   const code = d.crypto.otpCode();
@@ -118,7 +136,7 @@ async function refuseUntryable(d: AuthDeps, otp: OtpRecord | null, now: Date): P
  * §38 "max 5 tries per code" holds under concurrency (SEC-M1): every try first RESERVES an attempt with one atomic
  * conditional update, and only a caller holding a reservation runs the (slow) argon2 compare.
  */
-async function checkCode(d: AuthDeps, email: string, purpose: Purpose, code: string): Promise<OtpRecord> {
+export async function checkCode(d: AuthDeps, email: string, purpose: Purpose, code: string): Promise<OtpRecord> {
   const otp = await d.repos.otps.latest(email, purpose);
   const now = d.clock.now();
   if (!otp || otpStatus(otp, now) !== "ok") return refuseUntryable(d, otp, now);
@@ -140,7 +158,7 @@ async function checkCode(d: AuthDeps, email: string, purpose: Purpose, code: str
   return otp;
 }
 
-async function consume(d: AuthDeps, otp: OtpRecord): Promise<void> {
+export async function consume(d: AuthDeps, otp: OtpRecord): Promise<void> {
   if (!(await d.repos.otps.markUsed(otp.id, d.clock.now()))) throw new DomainError("OTP_EXPIRED");
 }
 
@@ -163,12 +181,12 @@ export async function verifyOtp(d: AuthDeps, input: VerifyOtpInput): Promise<Otp
   const otp = await checkCode(d, email, "login", input.code);
 
   const existing = await d.users.findByEmail(email);
-  const device = await d.repos.devices.find(input.deviceId);
-  if (device && device.userId !== existing?.id && !(await isLiveGuest(d, device.userId))) {
-    // One device, one account (§18). The code stays unused so the user can retry from their own device.
-    throw new DomainError("VALIDATION_FAILED", { field: "deviceId", reason: "device belongs to another account" });
+  await refuseSignIn(d, existing, input.deviceId);
+  // r24: the email code is for the first sign-up only. Once a password exists the app signs in with it (Desk keeps
+  // its email code + authenticator). Checked before the code is used, so nothing changes.
+  if (input.client === "app" && existing && !existing.deletedAt && (await d.repos.passwords.find(existing.id))) {
+    throw new DomainError("PASSWORD_LOGIN_REQUIRED");
   }
-  if (existing?.pausedByGuardianAt && !existing.deletedAt) throw new DomainError("ACCOUNT_PAUSED");
   const pairing = input.guardianPairing;
   if (pairing) {
     // Only a brand-new email can become an approved minor account. No pairing for a Desk sign-in, a guest or an existing account.
@@ -179,7 +197,43 @@ export async function verifyOtp(d: AuthDeps, input: VerifyOtpInput): Promise<Otp
     await d.minors.assertRedeemable({ requestId: pairing.requestId, secret: pairing.secret, childEmail: email });
   }
   await consume(d, otp);
+  return completeSignIn(d, email, existing, input, { pairing, askPassword: true });
+}
+
+type UserView = Awaited<ReturnType<UsersApi["findByEmail"]>>;
+
+/** One device, one account (§18); a paused account cannot sign in. Throws before anything is used up. */
+export async function refuseSignIn(d: AuthDeps, existing: UserView, deviceId: string): Promise<void> {
+  const device = await d.repos.devices.find(deviceId);
+  if (device && device.userId !== existing?.id && !(await isLiveGuest(d, device.userId))) {
+    throw new DomainError("VALIDATION_FAILED", { field: "deviceId", reason: "device belongs to another account" });
+  }
+  if (existing?.pausedByGuardianAt && !existing.deletedAt) throw new DomainError("ACCOUNT_PAUSED");
+}
+
+export interface SignInTarget {
+  callerUserId?: string | null | undefined;
+  deviceId: string;
+  platform: "android" | "ios" | "web";
+  client: "app" | "desk";
+}
+
+/**
+ * Everything after the email is proven (code, password, passkey or Google): Desk challenge, guest upgrade, account
+ * creation for a new email, deletion cancel, device binding and the session. `askPassword` sets `needsPassword` for
+ * app sessions of accounts without a password (the email-code path only).
+ */
+export async function completeSignIn(
+  d: AuthDeps,
+  email: string,
+  existing: UserView,
+  input: SignInTarget,
+  opts: { pairing?: { requestId: string; secret: string } | undefined; askPassword: boolean },
+): Promise<OtpVerifyView> {
+  const pairing = opts.pairing;
   const now = d.clock.now();
+  const withPassword = async <T extends { kind: "session" }>(userId: string, view: T): Promise<T> =>
+    opts.askPassword ? { ...view, needsPassword: !(await d.repos.passwords.find(userId)) } : { ...view, needsPassword: false };
 
   if (input.client === "desk") {
     if (!existing || existing.deletedAt) throw new DomainError("DESK_NOT_ALLOWED");
@@ -197,7 +251,7 @@ export async function verifyOtp(d: AuthDeps, input: VerifyOtpInput): Promise<Otp
     await bindDevice(d, input.deviceId, guestId, input.platform, now);
     await d.repos.sessions.revokeAllForUser(guestId, "logout", now); // the short guest session ends here
     const tokens = await issueSession(d, guestId, input.deviceId, false);
-    return { kind: "session", tokens, isNewUser: false, deletionCancelled: false, guestProgress: "kept" };
+    return withPassword(guestId, { kind: "session", tokens, isNewUser: false, deletionCancelled: false, guestProgress: "kept" as const });
   }
 
   const { user, created } = existing ? { user: existing, created: false } : await d.users.findOrCreateByEmail(email);
@@ -214,12 +268,12 @@ export async function verifyOtp(d: AuthDeps, input: VerifyOtpInput): Promise<Otp
   const deletionCancelled = created ? false : await d.users.cancelDeletion(user.id);
   await bindDevice(d, input.deviceId, user.id, input.platform, now);
   const tokens = await issueSession(d, user.id, input.deviceId, false);
-  if (!guestId) return { kind: "session", tokens, isNewUser: created, deletionCancelled };
+  if (!guestId) return withPassword(user.id, { kind: "session" as const, tokens, isNewUser: created, deletionCancelled });
   // The email already has an account. Study data lives in many modules, so it is not moved: the guest account is
   // signed out and goes into the normal deletion path, and the app says the guest progress was not merged.
   await d.users.requestDeletion(guestId, SYSTEM);
   await revokeAllForUser(d, guestId, "deleted", SYSTEM);
-  return { kind: "session", tokens, isNewUser: created, deletionCancelled, guestProgress: "not_merged" };
+  return withPassword(user.id, { kind: "session" as const, tokens, isNewUser: created, deletionCancelled, guestProgress: "not_merged" as const });
 }
 
 // ---------------------------------------------------------------- guest mode (D-2026-11-27)
@@ -230,7 +284,7 @@ export interface GuestSessionInput {
   ageConfirmed18: boolean;
 }
 
-async function isLiveGuest(d: AuthDeps, userId: string): Promise<boolean> {
+export async function isLiveGuest(d: AuthDeps, userId: string): Promise<boolean> {
   const u = await d.users.getById(userId);
   return Boolean(u?.isGuest && !u.deletedAt && !u.deletionRequestedAt);
 }
@@ -260,7 +314,7 @@ export async function startGuestSession(d: AuthDeps, input: GuestSessionInput): 
 
 // ---------------------------------------------------------------- sessions (§37, D-2026-10-20-11)
 
-async function issueSession(
+export async function issueSession(
   d: AuthDeps,
   userId: string,
   deviceId: string,

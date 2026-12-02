@@ -25,6 +25,7 @@
   "dependencies": {
     "@heymey/contracts": "workspace:*",
     "@heymey/db": "workspace:*",
+    "@simplewebauthn/server": "^14.1.0",
     "argon2": "^0.45.1",
     "jose": "^6.2.12",
     "otplib": "^13.5.0"

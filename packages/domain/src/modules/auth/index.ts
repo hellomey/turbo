@@ -9,6 +9,7 @@ import type { Actor, RateLimiter } from "../../shared/ports.js";
 import type { AuditApi } from "../audit/index.js";
 import type { UsersApi } from "../users/index.js";
 import * as svc from "./application/auth-service.js";
+import * as signin from "./application/sign-in-service.js";
 import type {
   AccessContext,
   AuthCrypto,
@@ -17,8 +18,10 @@ import type {
   OtpHasher,
   OtpMailer,
   RevokeReason,
+  GoogleIdTokenVerifier,
   RoleDirectory,
   SecretBox,
+  WebAuthnService,
   TokenService,
   TotpService,
 } from "./application/ports.js";
@@ -41,7 +44,12 @@ export type {
   DeviceRecord,
   RefreshTokenRecord,
   TwoFactorRecord,
+  PasskeyRecord,
+  GoogleIdTokenVerifier,
+  WebAuthnService,
 } from "./application/ports.js";
+export type { PasswordLoginInput, PasswordResetInput, GoogleSignInInput, PasskeyLoginInput } from "./application/sign-in-service.js";
+export { GoogleJwksVerifier, SimpleWebAuthnService, type WebAuthnConfig } from "./infrastructure/sign-in-adapters.js";
 export type { GuestSessionInput, RequestOtpInput, VerifyOtpInput, TokenPairView, SessionGrantedView, OtpVerifyView } from "./application/auth-service.js";
 export { AUTH_POLICY, composeOtpEmail, isDisposableEmail, normalizeEmail } from "./domain/policy.js";
 export { jobQueueOtpMailer, OTP_EMAIL_QUEUE, type JobQueueLike } from "./infrastructure/job-queue-mailer.js";
@@ -78,6 +86,10 @@ export interface AuthModuleDeps {
   crypto?: AuthCrypto;
   /** Guardian grants (plan v2 Phase 7). */
   minors?: svc.MinorGrants;
+  /** r24: passkeys. Absent = passkey routes answer SIGN_IN_METHOD_UNAVAILABLE. */
+  webauthn?: WebAuthnService;
+  /** r24: Continue with Google. Absent = SIGN_IN_METHOD_UNAVAILABLE. */
+  google?: GoogleIdTokenVerifier;
 }
 
 export interface AuthApi {
@@ -102,6 +114,18 @@ export interface AuthApi {
   purgeOtpCodesFor(email: string): Promise<number>;
   /** Scheduled GC (SEC-M3): delete OTP rows created before `olderThan`. Returns how many. */
   purgeExpiredOtpCodes(olderThan: Date): Promise<number>;
+  // r24 sign-in
+  signInMethods(): { password: boolean; google: boolean; passkey: boolean; emailCodes: boolean };
+  loginWithPassword(input: signin.PasswordLoginInput): Promise<svc.OtpVerifyView>;
+  setPassword(userId: string, password: string, actor: Actor): Promise<{ ok: true }>;
+  resetPassword(input: signin.PasswordResetInput, actor: Actor): Promise<svc.SessionGrantedView>;
+  signInWithGoogle(input: signin.GoogleSignInInput): Promise<svc.SessionGrantedView>;
+  passkeyRegisterOptions(userId: string): Promise<{ ceremonyId: string; options: Record<string, unknown> }>;
+  passkeyRegister(userId: string, ceremonyId: string, credential: Record<string, unknown>, actor: Actor): Promise<{ credentialId: string }>;
+  passkeyLoginOptions(): Promise<{ ceremonyId: string; options: Record<string, unknown> }>;
+  passkeyLogin(input: signin.PasskeyLoginInput): Promise<svc.SessionGrantedView>;
+  listPasskeys(userId: string): Promise<{ items: { credentialId: string; createdAt: string; lastUsedAt: string | null }[] }>;
+  deletePasskey(userId: string, credentialId: string, actor: Actor): Promise<{ ok: true }>;
 }
 
 export function createAuthModule(deps: AuthModuleDeps): AuthApi {
@@ -131,6 +155,8 @@ export function createAuthModule(deps: AuthModuleDeps): AuthApi {
     crypto: deps.crypto ?? nodeAuthCrypto,
     oneTimeTokens: deps.oneTimeTokens,
     ...(deps.minors ? { minors: deps.minors } : {}),
+    ...(deps.webauthn ? { webauthn: deps.webauthn } : {}),
+    ...(deps.google ? { google: deps.google } : {}),
   };
 
   return {
@@ -149,6 +175,17 @@ export function createAuthModule(deps: AuthModuleDeps): AuthApi {
     revokeAllForUser: (userId, reason, actor) => svc.revokeAllForUser(d, userId, reason, actor),
     purgeOtpCodesFor: (email) => svc.purgeOtpCodesFor(d, email),
     purgeExpiredOtpCodes: (olderThan) => svc.purgeExpiredOtpCodes(d, olderThan),
+    signInMethods: () => ({ password: true, google: Boolean(d.google), passkey: Boolean(d.webauthn), emailCodes: true }),
+    loginWithPassword: (input) => signin.loginWithPassword(d, input),
+    setPassword: (userId, password, actor) => signin.setPassword(d, userId, password, actor),
+    resetPassword: (input, actor) => signin.resetPassword(d, input, actor),
+    signInWithGoogle: (input) => signin.signInWithGoogle(d, input),
+    passkeyRegisterOptions: (userId) => signin.passkeyRegisterOptions(d, userId),
+    passkeyRegister: (userId, ceremonyId, credential, actor) => signin.passkeyRegister(d, userId, ceremonyId, credential, actor),
+    passkeyLoginOptions: () => signin.passkeyLoginOptions(d),
+    passkeyLogin: (input) => signin.passkeyLogin(d, input),
+    listPasskeys: (userId) => signin.listPasskeys(d, userId),
+    deletePasskey: (userId, credentialId, actor) => signin.deletePasskey(d, userId, credentialId, actor),
   };
 }
 

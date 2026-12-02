@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@heymey/db";
 import type { OneTimeTokenStore } from "@heymey/domain/modules/auth";
-import type { RateLimiter } from "@heymey/domain/shared";
+import { istDayKey, type Clock, type RateLimiter } from "@heymey/domain/shared";
+import type { EmailQuota } from "./mailer.js";
 
 /**
  * Postgres-backed platform stores. They replace Valkey (rate limits, idempotency, one-time tokens) and BullMQ (jobs)
@@ -113,13 +114,35 @@ export class PgJobQueue implements JobQueue {
  * `limit` per table per call so one call stays short. Returns how many rows went from each table.
  */
 export async function purgeExpiredPlatformRows(prisma: PrismaClient, limit: number) {
-  const [idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms] = await Promise.all([
+  const [idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms, emailCounts, passkeyCeremonies] = await Promise.all([
     prisma.$executeRaw`DELETE FROM "IdempotencyRecord" WHERE ctid IN (SELECT ctid FROM "IdempotencyRecord" WHERE "expiresAt" < now() LIMIT ${limit})`,
     prisma.$executeRaw`DELETE FROM "RateLimitCounter" WHERE ctid IN (SELECT ctid FROM "RateLimitCounter" WHERE "resetAt" < now() LIMIT ${limit})`,
     prisma.$executeRaw`DELETE FROM "OneTimeToken" WHERE ctid IN (SELECT ctid FROM "OneTimeToken" WHERE "expiresAt" < now() LIMIT ${limit})`,
     // Cam study rooms (ADR 0016): signalling text lives at most 10 minutes; rooms past their end time are closed.
     prisma.$executeRaw`DELETE FROM "RoomSignal" WHERE ctid IN (SELECT ctid FROM "RoomSignal" WHERE "createdAt" < now() - interval '10 minutes' LIMIT ${limit})`,
     prisma.$executeRaw`UPDATE "Room" SET "status" = 'closed', "closedAt" = now(), "closedBy" = 'time' WHERE "id" IN (SELECT "id" FROM "Room" WHERE "status" = 'open' AND "endsAt" < now() LIMIT ${limit})`,
+    // r24: daily email counts are kept a week; passkey ceremonies live 5 minutes.
+    prisma.$executeRaw`DELETE FROM "EmailSendCount" WHERE "dayKey" < to_char((now() AT TIME ZONE 'Asia/Kolkata') - interval '7 days', 'YYYY-MM-DD')`,
+    prisma.$executeRaw`DELETE FROM "PasskeyChallenge" WHERE ctid IN (SELECT ctid FROM "PasskeyChallenge" WHERE "expiresAt" < now() LIMIT ${limit})`,
   ]);
-  return { idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms };
+  return { idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms, emailCounts, passkeyCeremonies };
+}
+
+/**
+ * Daily email counter per provider (r24). One atomic upsert: counts the send only while the provider is under
+ * `limit` for today's IST day, and answers whether it did. The day comes from the injected clock.
+ */
+export function pgEmailQuota(prisma: PrismaClient, clock: Clock): EmailQuota {
+  return {
+    async reserve(provider, limit) {
+      if (limit <= 0) return false;
+      const day = istDayKey(clock.now());
+      const rows = await prisma.$queryRaw<{ count: number }[]>`
+        INSERT INTO "EmailSendCount" ("provider", "dayKey", "count") VALUES (${provider}, ${day}, 1)
+        ON CONFLICT ("provider", "dayKey") DO UPDATE SET "count" = "EmailSendCount"."count" + 1
+        WHERE "EmailSendCount"."count" < ${limit}
+        RETURNING "count"`;
+      return rows.length > 0;
+    },
+  };
 }

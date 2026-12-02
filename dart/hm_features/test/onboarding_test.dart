@@ -581,7 +581,10 @@ void main() {
       final h = await pumpFlow(tester);
       await tester.tap(find.text('I already have an account'));
       await tester.pumpAndSettle();
-      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.text('Sign in'), findsWidgets);
+      // An account from before passwords: the email code path is still there.
+      h.onboarding.codeIsNewUser = false;
+      await tapKey(tester, 'use-email-code');
       await tester.enterText(
         find.byKey(const Key('email-field')),
         'priya@example.com',
@@ -598,6 +601,7 @@ void main() {
     testWidgets('an invalid email is caught before sending', (tester) async {
       final h = await pumpFlow(tester);
       h.controller.startSignIn();
+      h.controller.useEmailCode();
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('email-field')),

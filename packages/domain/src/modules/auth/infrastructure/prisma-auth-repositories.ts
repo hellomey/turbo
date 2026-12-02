@@ -245,5 +245,50 @@ export function createPrismaAuthRepositories(prisma: PrismaClient): AuthReposito
     sessions: new PrismaSessionRepository(prisma),
     refreshTokens: new PrismaRefreshTokenRepository(prisma),
     twoFactors: new PrismaTwoFactorRepository(prisma),
+    passwords: {
+      async find(userId) {
+        return prisma.passwordCredential.findUnique({ where: { userId }, select: { hash: true } });
+      },
+      async save(userId, hash, at) {
+        await prisma.passwordCredential.upsert({ where: { userId }, create: { userId, hash, createdAt: at, updatedAt: at }, update: { hash, updatedAt: at } });
+      },
+      async createIfAbsent(userId, hash, at) {
+        const r = await prisma.passwordCredential.createMany({ data: [{ userId, hash, createdAt: at, updatedAt: at }], skipDuplicates: true });
+        return r.count === 1;
+      },
+    },
+    passkeys: {
+      async find(id) {
+        const p = await prisma.passkey.findUnique({ where: { id } });
+        return p ? { ...p, counter: Number(p.counter) } : null;
+      },
+      async listForUser(userId) {
+        const rows = await prisma.passkey.findMany({ where: { userId }, orderBy: { createdAt: "asc" } });
+        return rows.map((p) => ({ ...p, counter: Number(p.counter) }));
+      },
+      async create(i) {
+        await prisma.passkey.create({
+          data: { id: i.id, userId: i.userId, publicKey: i.publicKey, counter: BigInt(i.counter), transports: i.transports, deviceType: i.deviceType, backedUp: i.backedUp, createdAt: i.at },
+        });
+      },
+      async markUsed(id, counter, at) {
+        await prisma.passkey.update({ where: { id }, data: { counter: BigInt(counter), lastUsedAt: at } });
+      },
+      async remove(id, userId) {
+        return (await prisma.passkey.deleteMany({ where: { id, userId } })).count > 0;
+      },
+    },
+    ceremonies: {
+      async create(i) {
+        return prisma.passkeyChallenge.create({ data: i, select: { id: true } });
+      },
+      async take(id, now) {
+        // Delete-and-return in one statement: two requests cannot both use the same challenge.
+        const rows = await prisma.$queryRaw<{ challenge: string; userId: string | null; expiresAt: Date }[]>`
+          DELETE FROM "PasskeyChallenge" WHERE "id" = ${id}::uuid RETURNING "challenge", "userId"::text AS "userId", "expiresAt"`;
+        const r = rows[0];
+        return r && r.expiresAt > now ? { challenge: r.challenge, userId: r.userId } : null;
+      },
+    },
   };
 }
