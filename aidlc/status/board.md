@@ -87,6 +87,7 @@ States: `todo`, `doing`, `review`, `blocked`, `done`. Depends lists bolts that m
 
 | Bolt | Work | Depends | Reviewers | Due | State | Blocker |
 | --- | --- | --- | --- | --- | --- | --- |
+| R24-RZP | Razorpay end to end and live readiness: per-mode plan ids (`RAZORPAY_PLAN_IDS`, `test:`/`live:` stored plans), reuse of an unpaid subscription after a closed checkout, HTTP integration test on real Postgres, `tools/razorpay-e2e.mjs`, `docs/RAZORPAY_LIVE.md` | - | Kaaval, Founder | Dec 2 | review (r24/razorpay) | Founder: KYC, live keys, GSTIN, Vercel Pro, BILLING_LIVE switch |
 | BOLT-0045 | Ledger design and ADR (double-entry Sparks, Points, XP) | - | Kaaval, Founder | Nov 18 | todo | - |
 | BOLT-0046 | Economy: Sparks, Points, XP, Trophies, Match chips, daily check-in, cosmetics, Season Pass | 0045 | Kaaval, Founder | Nov 25 | todo | - |
 | BOLT-0047 | Billing: Razorpay test mode, Play Billing, entitlements, restore, spending limits, paywalls with "Not now", `billing.live=false` | 0045 | Kaaval, Founder | Nov 27 | todo | Founder sets prices |

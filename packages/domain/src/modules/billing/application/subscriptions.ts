@@ -37,9 +37,20 @@ function need(d: BillingDeps): { subs: SubscriptionStore; gw: SubscriptionGatewa
 
 const SYSTEM = { userId: null, role: "SYSTEM" } as const;
 
-/** The product's Razorpay plan, created on first use. Two racing first calls may make two plans; either one works. */
+/**
+ * The product's Razorpay plan. RAZORPAY_PLAN_IDS (per environment) wins; otherwise the plan is created on first use and
+ * stored as `<mode>:<planId>`, so a test-mode plan is never reused after the switch to live keys (plans do not cross
+ * modes). An untagged legacy value counts as test. Two racing first calls may make two plans; either one works.
+ */
 async function planIdOf(d: BillingDeps, p: ProductDef): Promise<string> {
-  if (p.razorpayPlanId) return p.razorpayPlanId;
+  const pinned = d.planIds?.[p.id];
+  if (pinned) return pinned;
+  const mode = isLiveKey(d.gateway.keyId) ? "live" : "test";
+  const stored = p.razorpayPlanId;
+  if (stored) {
+    const [m, id] = stored.includes(":") ? stored.split(":", 2) : ["test", stored];
+    if (m === mode && id) return id;
+  }
   const { subs, gw } = need(d);
   const period = planPeriodOf(p.days);
   if (!period) throw new DomainError("VALIDATION_FAILED", { field: "productId", reason: "unsupported period" });
@@ -49,9 +60,9 @@ async function planIdOf(d: BillingDeps, p: ProductDef): Promise<string> {
   } catch {
     throw new DomainError("PAYMENT_GATEWAY_ERROR");
   }
-  await subs.setPlanId(p.id, plan.id);
+  await subs.setPlanId(p.id, `${mode}:${plan.id}`);
   d.catalogue.invalidate();
-  await d.audit.record({ actor: SYSTEM, action: "billing.plan_created", target: `product:${p.id}`, after: { razorpayPlanId: plan.id, pricePaise: p.pricePaise } });
+  await d.audit.record({ actor: SYSTEM, action: "billing.plan_created", target: `product:${p.id}`, after: { razorpayPlanId: plan.id, mode, pricePaise: p.pricePaise } });
   return plan.id;
 }
 
@@ -67,12 +78,23 @@ export async function createSubscription(d: BillingDeps, user: { userId: string;
   if (!period) throw new DomainError("VALIDATION_FAILED", { field: "productId", reason: "unsupported period" });
   const all = await d.catalogue.all();
   const kindOf = (id: string) => all.find((p) => p.id === id)?.kind;
-  // Stale "created" rows (checkout opened, never finished) do not block; anything that can still charge does.
+  // A "created" row is a checkout that was closed before the mandate was set up. The same plan reuses it (so tapping
+  // again after "Not now" works); another plan cancels it now. Stale ones (over an hour) are ignored. Anything that can
+  // still charge blocks.
   const now = d.clock.now();
-  const blocking = (await subs.subscriptionsOf(user.userId)).some(
-    (s) => LIVE.includes(s.status) && kindOf(s.productId) === product.kind && !(s.status === "created" && now.getTime() - s.createdAt.getTime() > 3_600_000),
-  );
-  if (blocking) throw new DomainError("SUBSCRIPTION_EXISTS");
+  const mine = (await subs.subscriptionsOf(user.userId)).filter((s) => LIVE.includes(s.status) && kindOf(s.productId) === product.kind);
+  if (mine.some((s) => s.status !== "created")) throw new DomainError("SUBSCRIPTION_EXISTS");
+  const unpaid = mine.filter((s) => now.getTime() - s.createdAt.getTime() <= 3_600_000);
+  const reuse = unpaid.find((s) => s.productId === product.id && s.amountPaise === product.pricePaise);
+  if (reuse) return checkoutView(d, reuse, product, user.email);
+  for (const s of unpaid) {
+    try {
+      await gw.cancelSubscription(s.razorpaySubscriptionId, false);
+    } catch {
+      throw new DomainError("PAYMENT_GATEWAY_ERROR");
+    }
+    await subs.updateSubscription(s.id, { status: "cancelled", nextChargeAt: null }, now);
+  }
   // The add-on extends Pro to more tracks; without Pro it would unlock nothing.
   if (product.kind === "track_addon" && (await entitlementOf(d, user.userId)) !== "pro") throw new DomainError("PRO_REQUIRED", { feature: "track_addon" });
   const planId = await planIdOf(d, product);
@@ -99,16 +121,20 @@ export async function createSubscription(d: BillingDeps, user: { userId: string;
     createdAt: now,
   });
   await d.audit.record({ actor: { userId: user.userId, role: "USER" }, action: "billing.subscription_created", target: `subscription:${row.id}`, after: { productId: product.id, amountPaise: product.pricePaise } });
+  return checkoutView(d, row, product, user.email);
+}
+
+function checkoutView(d: BillingDeps, row: SubscriptionRow, product: ProductDef, email: string) {
   return {
     id: row.id,
-    subscriptionId: sub.id,
+    subscriptionId: row.razorpaySubscriptionId,
     productId: product.id,
     amountPaise: product.pricePaise,
     currency: "INR" as const,
     keyId: d.gateway.keyId,
     name: "HeyMey",
     description: product.title,
-    prefillEmail: user.email,
+    prefillEmail: email,
     mandateTerms: mandateTerms(product),
   };
 }

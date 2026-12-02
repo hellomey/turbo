@@ -218,6 +218,8 @@ export const razorpayEnv = z.object({
   RAZORPAY_WEBHOOK_SECRET: z.string().min(8).optional(),
   /** Founder switch: true only with live keys. Test mode works either way. */
   BILLING_LIVE: z.enum(["true", "false"]).default("false"),
+  /** Optional per-environment Razorpay plans: "pro_sub_1m=plan_A,pro_sub_3m=plan_B,pro_sub_12m=plan_C". Unset = created on first use. */
+  RAZORPAY_PLAN_IDS: z.string().regex(/^[a-z0-9_]+=plan_[A-Za-z0-9]+(,[a-z0-9_]+=plan_[A-Za-z0-9]+)*$/).optional(),
   /** Signs the 10 minute invoice links. Without it, invoice links are refused. Use 32+ random characters. */
   INVOICE_LINK_SECRET: z.string().min(32).optional(),
   /** Founder switch for Google Play Billing in the Play Store build (docs/playstore/billing.md). Off by default. */
