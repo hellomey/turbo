@@ -40,3 +40,9 @@ UPDATE "PaperSource" SET "seedUrls" = ARRAY['https://uppsc.up.nic.in/OuterPages/
 UPDATE "PaperSource" SET "seedUrls" = ARRAY['https://bpsc.bihar.gov.in/question-booklets/']::text[], "updatedAt" = now() WHERE "id" = 'bpsc';
 UPDATE "PaperSource" SET "seedUrls" = ARRAY['https://rpsc.rajasthan.gov.in/viewcommon?Slice=QP', 'https://rpsc.rajasthan.gov.in/viewcommon?Slice=AK']::text[], "updatedAt" = now() WHERE "id" = 'rpsc';
 UPDATE "PaperSource" SET "seedUrls" = ARRAY['https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=1', 'https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=2', 'https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=3', 'https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=4', 'https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=5', 'https://icmai.in/ClntStudents/ClntQuestionPaperList?menuId=6']::text[], "updatedAt" = now() WHERE "id" = 'icmai';
+
+-- 4. Files read from an Internet Archive copy of an official address (bodies that refuse crawlers, such as UPSC).
+--    "url" / "sourceUrl" stay the OFFICIAL address; these columns record the copy the bytes were read from.
+ALTER TABLE "PaperCandidate" ADD COLUMN IF NOT EXISTS "fetchUrl" TEXT;
+ALTER TABLE "PaperCandidate" ADD COLUMN IF NOT EXISTS "fetchSha1" TEXT;  -- the archive's SHA-1 (base32); a download must match
+ALTER TABLE "PaperFile" ADD COLUMN IF NOT EXISTS "fetchedFrom" TEXT;

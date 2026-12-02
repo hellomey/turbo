@@ -120,10 +120,11 @@ class Store:
     def upsert_candidate(self, c: dict) -> bool:
         """Returns True when the URL was not known before."""
         row = self.one(
-            'INSERT INTO "PaperCandidate" ("url","sourceId","page","linkText","title","examCode","kind","year","language","confidence") '
-            "VALUES (%(url)s,%(source)s,%(page)s,%(text)s,%(title)s,%(exam)s,%(kind)s,%(year)s,%(language)s,%(confidence)s) "
-            'ON CONFLICT ("url") DO UPDATE SET "lastSeenAt" = now() RETURNING (xmax = 0) AS inserted',
-            c,
+            'INSERT INTO "PaperCandidate" ("url","sourceId","page","linkText","title","examCode","kind","year","language","confidence","fetchUrl","fetchSha1") '
+            "VALUES (%(url)s,%(source)s,%(page)s,%(text)s,%(title)s,%(exam)s,%(kind)s,%(year)s,%(language)s,%(confidence)s,%(fetchUrl)s,%(fetchSha1)s) "
+            'ON CONFLICT ("url") DO UPDATE SET "lastSeenAt" = now(), "fetchUrl" = coalesce(EXCLUDED."fetchUrl", "PaperCandidate"."fetchUrl"), "fetchSha1" = coalesce(EXCLUDED."fetchSha1", "PaperCandidate"."fetchSha1") '
+            "RETURNING (xmax = 0) AS inserted",
+            {"fetchUrl": None, "fetchSha1": None, **c},
         )
         return bool(row and row["inserted"])
 
@@ -152,10 +153,10 @@ class Store:
     def add_file(self, f: dict) -> str:
         row = self.one(
             'INSERT INTO "PaperFile" ("sha256","sourceId","sourceUrl","sourcePage","title","examCode","year","kind","language","paperKey",'
-            '"bytes","pages","hasTextLayer","storageUrl","retrievedAt") VALUES (%(sha256)s,%(source)s,%(url)s,%(page)s,%(title)s,%(exam)s,'
-            '%(year)s,%(kind)s,%(language)s,%(paper_key)s,%(bytes)s,%(pages)s,%(text_layer)s,%(storage_url)s,%(retrieved_at)s) '
+            '"bytes","pages","hasTextLayer","storageUrl","retrievedAt","fetchedFrom") VALUES (%(sha256)s,%(source)s,%(url)s,%(page)s,%(title)s,%(exam)s,'
+            '%(year)s,%(kind)s,%(language)s,%(paper_key)s,%(bytes)s,%(pages)s,%(text_layer)s,%(storage_url)s,%(retrieved_at)s,%(fetched_from)s) '
             'ON CONFLICT ("sha256") DO UPDATE SET "updatedAt" = now() RETURNING "id"',
-            f,
+            {"fetched_from": None, **f},
         )
         assert row
         return str(row["id"])

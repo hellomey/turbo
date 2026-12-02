@@ -9,6 +9,8 @@ HeyMey API (which re-checks that every source is an official exam body) and wait
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import os
 import re
 import time
@@ -254,7 +256,8 @@ def run_download(env: Env, job: Job) -> None:
         data, reason = env.human_fetch(job.ref, src.hosts, c["max_pdf_bytes"])
     else:
         session = env.make_session(src)
-        data, reason = fetch_pdf(session, job.ref, c["max_pdf_bytes"])
+        # An Internet Archive copy of an official file is read from its archive address; the official URL stays the source.
+        data, reason = fetch_pdf(session, cand.get("fetchUrl") or job.ref, c["max_pdf_bytes"])
     if data is None:
         permanent = reason in {"robots_or_host_not_allowed", "too_large", "not_pdf", "http_404", "http_403", "http_410"}
         env.store.event(src.name, "too_large" if reason == "too_large" else "not_pdf" if reason == "not_pdf" else "fetch_failed", job.ref, reason)
@@ -262,6 +265,12 @@ def run_download(env: Env, job: Job) -> None:
             env.store.set_candidate(job.ref, "skipped", reason)
             return
         raise RuntimeError(reason)
+    want = cand.get("fetchSha1")
+    if want and base64.b32encode(hashlib.sha1(data).digest()).decode() != want:
+        # Not the exact bytes the archive indexed for the official address: never stored.
+        env.store.event(src.name, "fetch_failed", job.ref, "archive_digest_mismatch")
+        env.store.set_candidate(job.ref, "skipped", "archive_digest_mismatch")
+        return
     sha = sha256_of(data)
     known = env.store.file_by_sha(sha)
     if known:
@@ -277,7 +286,7 @@ def run_download(env: Env, job: Job) -> None:
         "sha256": sha, "source": src.name, "url": job.ref, "page": cand["page"], "title": cand["title"] or d["title"],
         "exam": cand["examCode"], "year": cand["year"], "kind": cand["kind"], "language": cand["language"],
         "paper_key": paper_key(job.ref), "bytes": len(data), "pages": pages, "text_layer": has_text,
-        "storage_url": stored, "retrieved_at": _now(),
+        "storage_url": stored, "retrieved_at": _now(), "fetched_from": cand.get("fetchUrl"),
     })
     env.store.set_candidate(job.ref, "downloaded", None, fid)
     env.stats["downloaded"] += 1

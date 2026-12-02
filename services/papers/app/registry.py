@@ -123,6 +123,17 @@ SEED: tuple[Source, ...] = (
             (r"civil services|\bcse\b|prelim", "upsc-cse"),
         ),
     ),
+    _src(
+        "upsc-wayback",
+        ("https://web.archive.org/cdx/search/cdx?url=upsc.gov.in/sites/default/files/&matchType=prefix&filter=statuscode:200"
+         "&filter=mimetype:application/pdf&collapse=urlkey&fl=original,timestamp,length,digest&limit=50000",),
+        adapter="wayback",
+        max_pages=1,
+        crawl_every_hours=168,
+        body="UPSC (official files, read from Internet Archive copies of upsc.gov.in)",
+        notes="upsc.gov.in refuses crawlers (403). The Wayback Machine's copies of its own PDFs are used instead; the official URL is kept as the source.",
+        extra_hosts=("upsc.gov.in",),
+    ),
     _src("afcat", ("https://afcat.cdac.in/",), exam="cds", body="Indian Air Force"),
     _src("sbi", ("https://bank.sbi/web/careers", "https://sbi.co.in/web/careers"), exam="sbi-po", body="State Bank of India"),
     _src("rbi", ("https://opportunities.rbi.org.in/Scripts/Recruitments.aspx",), exam="rbi-grade-b", body="Reserve Bank of India"),
