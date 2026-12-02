@@ -57,7 +57,7 @@ def test_a_short_jobs_secret_is_never_accepted(monkeypatch):
 def test_cli_coverage_table(capsys):
     assert cli.main(["coverage", "--markdown"]) == 0
     out = capsys.readouterr().out
-    assert out.startswith("| Exam |") and "| tnpsc-group-4 | tnpsc | specific |" in out and "placements" in out
+    assert out.startswith("| Exam |") and "| tnpsc-group-4 | tnpsc | specific |" in out and "tnpsc-ctse" in out
 
 
 def test_archive_pdf_to_supabase_storage(monkeypatch):

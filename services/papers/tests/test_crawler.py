@@ -7,7 +7,7 @@ def test_exam():
     assert guess_exam("07_2026_GR_II_GS_ENGLISH") == "tnpsc-group-2"
     assert guess_exam("Group II A Services") == "tnpsc-group-2a"
     assert guess_exam("COMBINED CIVIL SERVICES EXAMINATION - I IN GROUP - I and IA SERVICES") == "tnpsc-group-1"
-    assert guess_exam("COMBINED TECHNICAL SERVICES EXAMINATION IN ITI LEVEL - II") == "tnpsc-other"
+    assert guess_exam("COMBINED TECHNICAL SERVICES EXAMINATION IN ITI LEVEL - II") == "tnpsc-ctse"
 
 
 def test_kind_year_language():

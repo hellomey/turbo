@@ -50,10 +50,10 @@ def test_state_psc_rules_keep_civil_services_only():
 
 
 def test_nta_net_links_as_seen_live():
-    """ugcnet.nta.ac.in and csirnet.nta.ac.in (live 2026-12-02): subject-wise final keys and CSIR keys file under ugc-net."""
-    for source, url, text, kind in (
-        ("ugcnet", "https://ugcnet.nta.ac.in/images/UGC_JUNE_2025_FINALKEY/046.pdf", "Adult Education/ Continuing Education (046)", "final_key"),
-        ("csirnet", "https://csirnet.nta.ac.in/images/FINAL_KEY_CSIR_JUNE_2025.pdf", "CSIR JUNE 2025 : FINAL ANSWER KEY", "final_key"),
+    """ugcnet.nta.ac.in and csirnet.nta.ac.in (live 2026-12-02): UGC keys file under ugc-net, CSIR keys under csir-net."""
+    for source, url, text, kind, exam in (
+        ("ugcnet", "https://ugcnet.nta.ac.in/images/UGC_JUNE_2025_FINALKEY/046.pdf", "Adult Education/ Continuing Education (046)", "final_key", "ugc-net"),
+        ("csirnet", "https://csirnet.nta.ac.in/images/FINAL_KEY_CSIR_JUNE_2025.pdf", "CSIR JUNE 2025 : FINAL ANSWER KEY", "final_key", "csir-net"),
     ):
         d = describe(PaperLink(url=url, page=f"https://{source}.nta.ac.in/", text=text, source=source))
-        assert d["exam"] == "ugc-net" and d["kind"] == kind and d["year"] == 2025
+        assert d["exam"] == exam and d["kind"] == kind and d["year"] == 2025
