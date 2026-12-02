@@ -258,3 +258,14 @@ describe("image posts (release 2.1)", () => {
     expect((await s.store.get(p!.id))?.hiddenAt).not.toBeNull();
   });
 });
+
+// CLAUDE.md 10a.1: no screen shows another exam's content. "For you" stays on the learner's exam even when it is empty.
+describe("For you stays on the learner's exam (R24)", () => {
+  it("never falls back to posts from other exams", async () => {
+    const s = setup();
+    s.store.add({ id: "other", authorId: B, trackCode: "ssc-cgl" });
+    expect((await s.feed.feed(A, { tab: "for_you", limit: 10 })).items).toEqual([]);
+    s.store.add({ id: "mine", authorId: C, trackCode: "tnpsc-group-4" });
+    expect((await s.feed.feed(A, { tab: "for_you", limit: 10 })).items.map((i) => i.id)).toEqual(["mine"]);
+  });
+});

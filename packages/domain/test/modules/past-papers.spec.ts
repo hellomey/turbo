@@ -27,7 +27,7 @@ function setup() {
     (!f.kind || r.kind === f.kind) &&
     (!f.q || r.title.toLowerCase().includes(f.q.toLowerCase()));
   const store: PaperStore = {
-    list: async (f) => [...rows.values()].filter((r) => !f.status || r.status === f.status),
+    list: async (f) => [...rows.values()].filter((r) => (!f.status || r.status === f.status) && (!f.examCode || r.examCode === f.examCode)),
     upsert: async (p, at) => {
       const old = [...rows.values()].find((r) => r.sourceUrl === p.sourceUrl);
       if (!old) {
@@ -102,7 +102,10 @@ describe("Past papers (BOLT-0136)", () => {
     expect((await p.ingest([good])).unchanged).toBe(1);
     expect((await p.ingest([{ ...good, sha256: "b".repeat(64) }])).updated).toBe(1);
     await p.setStatus(actor, "p1", "published");
-    expect((await p.published(null, null)).map((x) => x.title)).toEqual([good.title]);
+    expect((await p.published("tnpsc-group-4", null)).map((x) => x.title)).toEqual([good.title]);
+    // No exam chosen: an empty list, never every exam's papers.
+    expect(await p.published(null, null)).toEqual([]);
+    expect(await p.published("ssc-cgl", null)).toEqual([]);
     await expect(p.setStatus(actor, "nope", "published")).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
@@ -177,6 +180,8 @@ describe("Desk papers across tracks and bulk publish (r22)", () => {
     await papers.bulk(actor, { action: "publish", ids: [...rows.keys()], limit: 100, confirmReviewed: true, dryRun: false });
     const back = await papers.bulk(actor, { action: "unpublish", filter: { examCode: "tnpsc-group-4" }, limit: 100, confirmReviewed: false, dryRun: false });
     expect(back.changed).toBe(1);
-    expect((await papers.published(null, null)).map((p) => p.examCode).sort()).toEqual(["ibps-po", "ssc-cgl"]);
+    expect(await papers.published("tnpsc-group-4", null)).toEqual([]);
+    expect((await papers.published("ssc-cgl", null)).map((p) => p.examCode)).toEqual(["ssc-cgl"]);
+    expect((await papers.published("ibps-po", null)).map((p) => p.examCode)).toEqual(["ibps-po"]);
   });
 });

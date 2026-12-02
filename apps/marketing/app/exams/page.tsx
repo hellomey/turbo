@@ -4,9 +4,9 @@ import { StallShell } from "../../components/stall/Shell";
 import { CATEGORIES, EXAMS } from "../../lib/exams";
 
 export const metadata: Metadata = {
-  title: "Exams on HeyMey: UPSC, SSC, Banking, Railways, TNPSC, JEE, NEET, CA and more",
+  title: "Exams on HeyMey: TNPSC, UPSC, SSC, Banking, Railways, CA, CS and more",
   description:
-    "Every exam you can prepare for on HeyMey, by category: government jobs, entrance exams, university, professional courses, school and study abroad.",
+    "Every exam you can prepare for on HeyMey, by category: government jobs and professional courses.",
   alternates: { canonical: "/exams" },
 };
 

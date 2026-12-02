@@ -1,7 +1,7 @@
 // Writes infra/supabase/sql/015_seed_tracks.sql from packages/db/prisma/seed/tracks.ts plus the first five exams below
 // (plan v2 Phase 3), and the marketing site's exam list. Run: npx tsx tools/gen-tracks-sql.mts
 import { writeFileSync } from "node:fs";
-import { TRACKS } from "../packages/db/prisma/seed/tracks.ts";
+import { RETIRED, TRACKS } from "../packages/db/prisma/seed/tracks.ts";
 
 // The first five exams (TNPSC and SSC launch tracks). Level and minimum qualification follow each notification.
 const FIRST = [
@@ -44,6 +44,12 @@ TRACKS.forEach((t, i) => {
     "",
   );
 });
+// Tracks retired from the catalogue (founder decision 2026-12-02): hidden from learners, rows and data kept.
+lines.push(
+  "-- Retired tracks: archived, never deleted (learners and content may still reference them).",
+  `UPDATE "Exam" SET "status" = 'archived', "updatedAt" = now() WHERE "code" IN (${RETIRED.map(q).join(", ")}) AND "status" <> 'archived';`,
+  "",
+);
 const total = FIRST.length + TRACKS.length;
 lines.push(
   "COMMIT;",
