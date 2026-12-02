@@ -142,6 +142,8 @@ paper that passes every automatic check and has an answer from the official key 
 labelled "Auto-checked from the official paper". Two learner reports send it back to the manual queue. Ops verifies
 in bulk afterwards in Desk (Automation log, with bulk undo). A question with no official answer never auto-publishes.
 UPSC Mains and other descriptive papers are shown read-only as question papers, never as phone mocks.
+Learners see only official PYQs; other material is a reference for original, reviewed questions only, never copied
+and never with watermarks removed (D-2026-12-02-03, `docs/content/MOCKS_AND_PYQ_POLICY.md`).
 **Priority exams for testers:** CA, CS, TNPSC, UPSC, TET, TRB. **Free tiers only** until revenue (Vercel Hobby, Supabase
 Free, Render free with ~50 s cold start): design jobs to be chunked, idempotent and cold-start tolerant.
 **Release flow:** everything lands in `dev`; `main` is merged only after the founder has set env vars and run SQL.
