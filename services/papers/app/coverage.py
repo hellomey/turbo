@@ -29,9 +29,10 @@ PRIORITY = ("ca", "ca-foundation", "ca-inter", "ca-final", "cs", "cs-foundation"
 
 _NONE_SELF = "Self-paced track with no conducting body, so there are no official papers. Content is written by staff."
 _NONE_UNI = "Each university sets its own papers; there is no single official source. Content is written by staff."
-_TNPSC = "tnpsc.gov.in live: 16 Group 4, 14 Group 1, 4 Group 2, 4 Group 2A, 4 Group 7, 3 Group 8, 2 Group 3 files on the first 3 pages."
-_TRB = "trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table."
+_TNPSC = "tnpsc.gov.in, all 181 listing pages read 2026-12-02: Group 1 42 papers + 9 keys (11 years, 2011-2025), Group 2 9 + 4, Group 2A 4 keys, Group 3 2 keys, Group 4 4 papers + 12 keys (10 years, 2011-2025), Group 5A 8 + 1, Group 7 4 keys, Group 8 3 keys."
+_TRB = "trb.tn.gov.in, all 6 listing pages read 2026-12-02: TN TET keys 2013-2022 (notification 01/2022 now recognised by its pedagogy paper). PG, BT and Poly rows do not name the post, so they wait in Desk for Ops to assign."
 _UNREACHABLE = "did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile."
+_SSC = "ssc.gov.in JSON API (the page itself is JavaScript): 42 answer-key notices and 1 model paper on 2026-12-02 (CGL 2024, CHSL 2023-24, MTS 2024, GD 2024-26). SSC publishes keys mostly behind candidate login, so few question papers."
 _SPA = "the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand."
 
 COVERAGE: dict[str, Coverage] = {
@@ -49,15 +50,15 @@ COVERAGE: dict[str, Coverage] = {
     "tnpsc-group-2a": Coverage(("tnpsc",), "specific"),
     "tnpsc-group-3": Coverage(("tnpsc",), "specific"),
     "tnpsc-group-4": Coverage(("tnpsc",), "specific"),
-    "tnpsc-group-5a": Coverage(("tnpsc",), "partial", "Rule tested; no Group 5A file on the first 3 pages. The daily run reads deeper pages."),
+    "tnpsc-group-5a": Coverage(("tnpsc",), "specific"),
     "tnpsc-group-7": Coverage(("tnpsc",), "specific"),
     "tnpsc-group-8": Coverage(("tnpsc",), "specific"),
     "upsc-cse": Coverage(("upsc-wayback",), "specific", "Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 22 prelims and CSAT papers, 434 mains papers, 24 keys. CSAT files under upsc-cse."),
     "ctet": Coverage(("ctet", "trb-tn"), "specific", "ctet.nic.in live: 27 final keys and papers."),
     "tn-tet": Coverage(("trb-tn",), "specific", _TRB),
-    "trb-pg": Coverage(("trb-tn",), "specific", _TRB),
-    "trb-bt": Coverage(("trb-tn",), "specific", _TRB),
-    "trb-poly": Coverage(("trb-tn",), "specific", _TRB),
+    "trb-pg": Coverage(("trb-tn",), "partial", _TRB),
+    "trb-bt": Coverage(("trb-tn",), "partial", _TRB),
+    "trb-poly": Coverage(("trb-tn",), "partial", _TRB),
     # Entrance (not in the r24 live list).
     "jee": Coverage(("jee-main", "jee-advanced"), "partial", "Generic adapter, not yet run against the live site."),
     "jee-repeater": Coverage(("jee-main", "jee-advanced"), "partial", "Same papers as jee."),
@@ -69,10 +70,10 @@ COVERAGE: dict[str, Coverage] = {
     "gate": Coverage(("gate",), "partial", "The organising IIT changes yearly; update the seed URL each cycle."),
     "cat": Coverage(("cat",), "partial", "IIMs publish sample papers, rarely full papers."),
     # Government.
-    "ssc-cgl": Coverage(("ssc",), "manual", "ssc.gov.in: " + _SPA),
-    "ssc-chsl": Coverage(("ssc",), "manual", "ssc.gov.in: " + _SPA),
-    "ssc-mts": Coverage(("ssc",), "manual", "ssc.gov.in: " + _SPA),
-    "ssc-gd": Coverage(("ssc",), "manual", "ssc.gov.in: " + _SPA),
+    "ssc-cgl": Coverage(("ssc",), "partial", _SSC),
+    "ssc-chsl": Coverage(("ssc",), "partial", _SSC),
+    "ssc-mts": Coverage(("ssc",), "partial", _SSC),
+    "ssc-gd": Coverage(("ssc",), "partial", _SSC),
     "ibps-po": Coverage(("ibps",), "manual", "ibps.in home page lists call letters and scores; no question papers or keys were linked."),
     "ibps-clerk": Coverage(("ibps",), "manual", "As ibps-po."),
     "sbi-po": Coverage(("sbi",), "manual", "SBI careers pages (4 read live) link notifications only, no papers."),

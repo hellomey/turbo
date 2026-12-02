@@ -406,3 +406,13 @@ Recorded by: Claude (Thedal, r24/papers-v3).
 Pending: the matching edit to CLAUDE.md section 6 ("Only verified items reach users"; "any change goes to Desk for
 staff approval before it reaches users") is left to the founder or Kural; a sub-agent does not edit CLAUDE.md.
 Suggested wording is in the PR description.
+
+- D-2026-12-02-03. Learners see only OFFICIAL previous-year questions. Third-party and academic material may be used
+  only as a reference (topics, difficulty, style) for ORIGINAL questions written by staff or generated through
+  packages/ai-gateway and reviewed by a person; never copied, never watermark-stripped. Mocks follow the official
+  exam pattern; descriptive exams get read-only official paper sets, not phone mocks. Working rule:
+  docs/content/MOCKS_AND_PYQ_POLICY.md.
+Decided by: founder (relayed by the orchestrator on 2026-12-02). Recorded by: Claude (Thedal, r24/papers-v4).
+Pending: the one-line CLAUDE.md section 6 addition is left to the orchestrator, who has committed section 6 edits on
+this branch before; suggested line: "Learners see only official PYQs; other material is a reference for original,
+reviewed questions only (D-2026-12-02-03, docs/content/MOCKS_AND_PYQ_POLICY.md)."

@@ -228,14 +228,14 @@ Statuses come from one live crawl per source on 2026-12-02 (robots.txt first, on
 | cs-foundation | icsi | specific | CSEET papers (8 live). |
 | cs-professional | icsi | specific | 31 live. |
 | ctet | ctet, trb-tn | specific | ctet.nic.in live: 27 final keys and papers. |
-| tn-tet | trb-tn | specific | trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table. |
-| tnpsc-group-1 | tnpsc | specific | tnpsc.gov.in live: 16 Group 4, 14 Group 1, 4 Group 2, 4 Group 2A, 4 Group 7, 3 Group 8, 2 Group 3 files on the first 3 pages. |
+| tn-tet | trb-tn | specific | trb.tn.gov.in, all 6 listing pages read 2026-12-02: TN TET keys 2013-2022 (notification 01/2022 now recognised by its pedagogy paper). PG, BT and Poly rows do not name the post, so they wait in Desk for Ops to assign. |
+| tnpsc-group-1 | tnpsc | specific | tnpsc.gov.in, all 181 listing pages read 2026-12-02: Group 1 42 papers + 9 keys (11 years, 2011-2025), Group 2 9 + 4, Group 2A 4 keys, Group 3 2 keys, Group 4 4 papers + 12 keys (10 years, 2011-2025), Group 5A 8 + 1, Group 7 4 keys, Group 8 3 keys. |
 | tnpsc-group-2 | tnpsc | specific |  |
 | tnpsc-group-2a | tnpsc | specific |  |
 | tnpsc-group-4 | tnpsc | specific |  |
-| trb-bt | trb-tn | specific | trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table. |
-| trb-pg | trb-tn | specific | trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table. |
-| trb-poly | trb-tn | specific | trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table. |
+| trb-bt | trb-tn | partial | trb.tn.gov.in, all 6 listing pages read 2026-12-02: TN TET keys 2013-2022 (notification 01/2022 now recognised by its pedagogy paper). PG, BT and Poly rows do not name the post, so they wait in Desk for Ops to assign. |
+| trb-pg | trb-tn | partial | trb.tn.gov.in, all 6 listing pages read 2026-12-02: TN TET keys 2013-2022 (notification 01/2022 now recognised by its pedagogy paper). PG, BT and Poly rows do not name the post, so they wait in Desk for Ops to assign. |
+| trb-poly | trb-tn | partial | trb.tn.gov.in, all 6 listing pages read 2026-12-02: TN TET keys 2013-2022 (notification 01/2022 now recognised by its pedagogy paper). PG, BT and Poly rows do not name the post, so they wait in Desk for Ops to assign. |
 | upsc-cse | upsc-wayback | specific | Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 22 prelims and CSAT papers, 434 mains papers, 24 keys. CSAT files under upsc-cse. |
 | acca | acca | off | Seeded off: ACCA's terms restrict copying. Founder decision before enabling. |
 | appsc | appsc | manual | psc.ap.gov.in home page: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
@@ -276,12 +276,12 @@ Statuses come from one live crawl per source on 2026-12-02 (robots.txt first, on
 | school-middle | - | none | No board exam below Class 10, so no official papers. Write from NCERT and Samacheer Kalvi. |
 | school-primary | - | none | No board exam below Class 10, so no official papers. Write from NCERT and Samacheer Kalvi. |
 | self-study | - | none | Self-paced track with no conducting body, so there are no official papers. Content is written by staff. |
-| ssc-cgl | ssc | manual | ssc.gov.in: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
-| ssc-chsl | ssc | manual | ssc.gov.in: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
-| ssc-gd | ssc | manual | ssc.gov.in: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
-| ssc-mts | ssc | manual | ssc.gov.in: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
+| ssc-cgl | ssc | partial | ssc.gov.in JSON API (the page itself is JavaScript): 42 answer-key notices and 1 model paper on 2026-12-02 (CGL 2024, CHSL 2023-24, MTS 2024, GD 2024-26). SSC publishes keys mostly behind candidate login, so few question papers. |
+| ssc-chsl | ssc | partial | ssc.gov.in JSON API (the page itself is JavaScript): 42 answer-key notices and 1 model paper on 2026-12-02 (CGL 2024, CHSL 2023-24, MTS 2024, GD 2024-26). SSC publishes keys mostly behind candidate login, so few question papers. |
+| ssc-gd | ssc | partial | ssc.gov.in JSON API (the page itself is JavaScript): 42 answer-key notices and 1 model paper on 2026-12-02 (CGL 2024, CHSL 2023-24, MTS 2024, GD 2024-26). SSC publishes keys mostly behind candidate login, so few question papers. |
+| ssc-mts | ssc | partial | ssc.gov.in JSON API (the page itself is JavaScript): 42 answer-key notices and 1 model paper on 2026-12-02 (CGL 2024, CHSL 2023-24, MTS 2024, GD 2024-26). SSC publishes keys mostly behind candidate login, so few question papers. |
 | tnpsc-group-3 | tnpsc | specific |  |
-| tnpsc-group-5a | tnpsc | partial | Rule tested; no Group 5A file on the first 3 pages. The daily run reads deeper pages. |
+| tnpsc-group-5a | tnpsc | specific |  |
 | tnpsc-group-7 | tnpsc | specific |  |
 | tnpsc-group-8 | tnpsc | specific |  |
 | tspsc | tspsc | manual | tgpsc.gov.in serves keys through downloadresponcesheet?accessId= links, not PDF addresses. |

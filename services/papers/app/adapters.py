@@ -235,7 +235,8 @@ class CtetAdapter(GenericAdapter):
 
 
 _TRB_EXAM = (
-    (r"tn\s*tet|teachers?\s+eligibility|\btet\b", "tn-tet"),
+    # "Child development and pedagogy" is a TET paper section; a notification with it is TN TET (01/2022 on 2026-12-02).
+    (r"tn\s*tet|teachers?\s+eligibility|\btet\b|child\s+development\s+and\s+pedagogy", "tn-tet"),
     (r"post\s*graduate|\bpg\b|p\.g\.", "trb-pg"),
     (r"polytechnic|lecturer", "trb-poly"),
     (r"graduate\s+assistant|b\.?t\.?\s*assistant|\bbt\b", "trb-bt"),
@@ -436,10 +437,65 @@ class WaybackAdapter(GenericAdapter):
         return out
 
 
+class SscAdapter(GenericAdapter):
+    """ssc.gov.in is a JavaScript app; its lists come from the site's own JSON API (checked 2026-12-02 by watching the
+    page's requests): /api/general-website/portal/records?contentType=answer-key | model-questions. Each record
+    carries its PDFs as attachments served under /api/attachment/<path>. No browser is needed. robots.txt: none (404).
+    Answer-key records are SSC's tentative-key notices; exams are read from the headline (CGL, CHSL, MTS, GD)."""
+
+    name = "ssc"
+    api_owns_seeds = True
+    ATTRS = "id,headline,examId,examYear,contentType,startDate,endDate,language,createdAt"
+    BASE = "https://ssc.gov.in/api/general-website/portal/records"
+
+    def list_url(self, content_type: str, page: int) -> str:
+        return (f"{self.BASE}?page={page}&limit=50&contentType={content_type}&key=createdAt&order=DESC"
+                f"&isAttachment=true&attributes={self.ATTRS}&language=english")
+
+    def api_discover(self, session, src: Source, log, budget: int) -> tuple[list[Candidate], int]:
+        out: list[Candidate] = []
+        read = 0
+        for ct in ("answer-key", "model-questions"):
+            for page in range(1, 101):
+                if read >= budget:
+                    return out, read
+                url = self.list_url(ct, page)
+                if not session.allowed(url):
+                    return out, read
+                r = session.get(url)
+                read += 1
+                data = r.json() if r.ok else {}
+                found = self.candidates_from_records(src, url, data)
+                out.extend(found)
+                if not data.get("data"):  # the API pages by 10 whatever limit is asked; an empty page is the end
+                    break
+        return out, read
+
+    def candidates_from_records(self, src: Source, page: str, data: dict) -> list[Candidate]:
+        out: list[Candidate] = []
+        for rec in data.get("data") or []:
+            head = str(rec.get("headline") or "")
+            for att in rec.get("attachments") or []:
+                path = str(att.get("path") or "").replace("\\", "/")
+                if not path.lower().endswith(".pdf"):
+                    continue
+                url = f"https://ssc.gov.in/api/attachment/{path.lstrip('/')}"
+                text = f"{head} {att.get('fileName') or ''} {rec.get('examYear') or ''}"
+                c = self.classify(src, PaperLink(url=url, page=page, text=text, source=src.name))
+                if rec.get("contentType") == "model-questions":
+                    c.kind = "question_paper"
+                elif c.kind == "question_paper":
+                    c.kind = "answer_key"
+                if c.year is None and str(rec.get("examYear") or "").isdigit():
+                    c.year = int(rec["examYear"])
+                out.append(_with(c, floor=0.6))
+        return out
+
+
 ADAPTERS: dict[str, GenericAdapter] = {
     "generic": GenericAdapter(),
     "tnpsc": TnpscAdapter(),
-    "ssc": GenericAdapter(),
+    "ssc": SscAdapter(),
     "ibps": GenericAdapter(),
     "cbse-academic": CbseAdapter(),
     "icai": IcaiAdapter(),
