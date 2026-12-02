@@ -1,4 +1,4 @@
-import { Controller, Get, Inject, Param, Query } from "@nestjs/common";
+import { Controller, Get, Header, Inject, Param, Query } from "@nestjs/common";
 import { ExamCode, GlossaryQuery } from "@heymey/contracts";
 import type { ContentApi } from "@heymey/domain/modules/content";
 import type { ExamsApi } from "@heymey/domain/modules/exams";
@@ -19,6 +19,8 @@ export class SyllabusController {
   ) {}
 
   @Get("v1/exams/:code/study-map")
+  // Not per user: cache at the Vercel edge.
+  @Header("Cache-Control", "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400")
   studyMap(@Param("code") code: string) {
     return this.syllabus.studyMap(parse(ExamCode, code), {
       publishedExamCodes: () => this.exams.publishedCodes(),
@@ -27,6 +29,8 @@ export class SyllabusController {
   }
 
   @Get("v1/glossary")
+  // Not per user: cache at the Vercel edge.
+  @Header("Cache-Control", "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400")
   glossary(@Query() query: unknown) {
     return this.syllabus.glossary(parse(GlossaryQuery, query).q);
   }
