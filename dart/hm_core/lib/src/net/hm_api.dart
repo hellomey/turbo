@@ -593,12 +593,22 @@ class HmApi {
   Future<Map<String, dynamic>> mySubscription() async =>
       _map(await _get('/v1/me/subscription'));
 
+  /// `POST /v1/me/purchases/{id}/refund` (contract `SelfRefundResult`): the
+  /// learner's own full refund under the 7-day rule. The server decides.
+  Future<Map<String, dynamic>> selfRefund(String purchaseId) async => _map(
+    await _write(
+      'POST',
+      '/v1/me/purchases/${Uri.encodeComponent(purchaseId)}/refund',
+      <String, dynamic>{},
+    ),
+  );
+
   /// `GET /v1/me/invoices` (contract `InvoiceList`).
   Future<Map<String, dynamic>> myInvoices() async =>
       _map(await _get('/v1/me/invoices'));
 
   /// `POST /v1/me/invoices/{id}/link` (contract `InvoiceLink`), returned as a
-  /// full URL that opens the printable invoice in a browser for 10 minutes.
+  /// full URL that opens the printable receipt in a browser for 10 minutes.
   Future<String> invoiceUrl(String invoiceId) async {
     final json = _map(
       await _write(

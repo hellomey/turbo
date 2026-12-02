@@ -65,7 +65,7 @@ class _Api implements HmApi {
   Future<Map<String, dynamic>> listProducts() async => {
     'items': items,
     'currency': 'INR',
-    'gstNote': 'Prices include 18% GST.',
+    'priceNote': 'The price you see is what you pay.',
     'proFeatures': ['Unlimited practice and full mock tests', 'AI doubt help'],
     'live': false,
   };
@@ -294,7 +294,7 @@ void main() {
   );
 
   testWidgets(
-    'one screen: auto-renew starts on, the button pays through UPI Autopay for the recommended plan',
+    'one screen: starts on 1 month with auto-renew on, and the button pays through UPI Autopay',
     (tester) async {
       final api = _Api(_full);
       final checkout = _Checkout();
@@ -306,16 +306,16 @@ void main() {
         isTrue,
       );
       expect(
-        find.textContaining('It renews on 1 Dec 2027 for ₹999'),
+        find.textContaining('It renews on 31 Dec 2026 for ₹149'),
         findsOneWidget,
       );
       expect(find.textContaining('Stop in one tap'), findsOneWidget);
       await tester.tap(find.byKey(const Key('pro-continue')));
       await _settle(tester);
-      expect(find.text('Terms for pro_sub_12m.'), findsOneWidget);
+      expect(find.text('Terms for pro_sub_1m.'), findsOneWidget);
       await tester.tap(find.byKey(const Key('mandate-agree')));
       await _settle(tester);
-      expect(api.calls, ['subscription:pro_sub_12m', 'verify-sub:sub-1']);
+      expect(api.calls, ['subscription:pro_sub_1m', 'verify-sub:sub-1']);
       expect(checkout.opened, ['sub_rzp_1']);
     },
   );
@@ -365,9 +365,9 @@ void main() {
     'time already paid for counts: the end date starts from the current Pro end',
     (tester) async {
       await _pump(tester, _Api(_full, pro: true));
-      expect(find.text('Extend Pro · ₹999'), findsOneWidget);
-      // Pro until 2027-02-01, plus 365 days.
-      expect(find.textContaining('1 Feb 2028'), findsOneWidget);
+      expect(find.text('Extend Pro · ₹149'), findsOneWidget);
+      // Pro until 2027-02-01, plus 30 days.
+      expect(find.textContaining('3 Mar 2027'), findsOneWidget);
     },
   );
 
@@ -391,7 +391,7 @@ void main() {
       await tester.tap(find.byKey(const Key('pro-continue')));
       await _settle(tester);
       expect(checkout.opened, ['order_1']);
-      expect(api.calls, ['order:pro_12m']);
+      expect(api.calls, ['order:pro_1m']);
       expect(find.textContaining('Card declined by the bank.'), findsOneWidget);
       expect(find.text('Pro is on'), findsNothing);
     },

@@ -7,7 +7,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:hm_features/hm_features.dart';
 
 const _terms =
-    'You authorise HeyMey Technologies to charge Rs 149 (GST included) every month through UPI Autopay or your card until you stop it.';
+    'You authorise HeyMey Technologies to charge Rs 129 every month through UPI Autopay or your card until you stop it.';
 
 Map<String, dynamic> _sub({required bool stopped}) => {
   'plan': 'pro',
@@ -58,7 +58,7 @@ class _FakeApi implements HmApi {
       },
     ],
     'currency': 'INR',
-    'gstNote': 'Prices include 18% GST.',
+    'priceNote': 'The price you see is what you pay.',
     'live': false,
   };
 

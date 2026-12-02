@@ -1,8 +1,9 @@
 import { DomainError } from "../../../shared/errors.js";
 import type { Actor, Clock, SettingsPort } from "../../../shared/index.js";
 import { issueCreditNote, issueInvoice, type InvoiceDeps } from "./invoices.js";
-import { DEFAULT_PRO_FEATURES, GST_NOTE, PRICE_MAX_PAISE, PRO_FEATURES_MAX, PRICE_MIN_PAISE, SEAT_PLAN_PRODUCT, isRecurring, type ProductDef, type ProductPatch } from "../domain/catalogue.js";
+import { DEFAULT_PRO_FEATURES, PRICE_NOTE, PRICE_MAX_PAISE, PRO_FEATURES_MAX, PRICE_MIN_PAISE, SEAT_PLAN_PRODUCT, isRecurring, type ProductDef, type ProductPatch } from "../domain/catalogue.js";
 import { SUB_SOURCE, subscriptionView, type SubscriptionGateway, type SubscriptionStore } from "./subscription-model.js";
+import type { RefundGateway, RefundReason } from "./finance-desk.js";
 
 export type EntitlementKind = "pro" | "exam_pass" | "track_addon";
 
@@ -72,6 +73,19 @@ export interface PaymentGateway {
   verifyWebhook(rawBody: string, signature: string): boolean;
 }
 
+export interface RefundState {
+  eligible: boolean;
+  until: string | null;
+  reason: string | null;
+}
+
+export interface RefundLog {
+  addRefund(r: { purchaseId: string; amountPaise: number; reason: RefundReason; note: string; requestedBy: string; at: Date }): Promise<string>;
+  finishRefund(id: string, r: { status: "processed" | "failed"; razorpayRefundId: string | null; error: string | null }): Promise<void>;
+  /** Sum of refunds that did not fail, in paise. */
+  refundedPaise(purchaseId: string): Promise<number>;
+}
+
 export interface BillingDeps {
   store: BillingStore;
   gateway: PaymentGateway;
@@ -79,6 +93,8 @@ export interface BillingDeps {
     creditPurchase(userId: string, amount: number, ref: string): Promise<boolean>;
     reversePurchase(userId: string, amount: number, ref: string): Promise<boolean>;
     balance(userId: string): Promise<number>;
+    /** True when the user spent any Sparks at or after `since`. Absent: Sparks self-serve refunds are off. */
+    spentSince?(userId: string, since: Date): Promise<boolean>;
   };
   /** The user's nearest exam date, for the Exam Pass. Null when none is set. */
   examDateOf(userId: string): Promise<Date | null>;
@@ -88,8 +104,16 @@ export interface BillingDeps {
   /** The product table, cached briefly by the composition root; `invalidate` drops the cache after a Desk edit. */
   catalogue: { all(): Promise<ProductDef[]>; invalidate(): void };
   settings: SettingsPort;
-  /** GST invoices. Absent in tests that do not care about them. */
+  /** Payment receipts. Absent in tests that do not care about them. */
   invoicing?: InvoiceDeps;
+  /** Razorpay refunds (self-serve refunds, duplicate payments). Absent: nothing is refunded automatically. */
+  refunds?: RefundGateway;
+  /** The Refund table, shared with Desk Finance. Absent: self-serve refunds are off. */
+  refundLog?: RefundLog;
+  /** Full mock tests the learner started since a moment (Exam Hall answers it). Absent: Pro self-serve refunds are off. */
+  mocksSince?: (userId: string, since: Date) => Promise<number>;
+  /** Self-serve refund state per purchase (self-refund.ts, set by the composition root to avoid an import cycle). */
+  refundStatesOf?: (rows: PurchaseRow[]) => Promise<Map<string, RefundState>>;
   /** Razorpay subscriptions (UPI Autopay). Absent: subscription routes answer PAYMENTS_NOT_SET_UP. */
   subs?: SubscriptionStore;
   subGateway?: SubscriptionGateway;
@@ -121,15 +145,15 @@ async function productOf(d: BillingDeps, id: string): Promise<ProductDef | undef
 }
 
 export async function listProducts(d: BillingDeps) {
-  const [rows, gstNote, features] = await Promise.all([
+  const [rows, priceNote, features] = await Promise.all([
     d.catalogue.all(),
-    d.settings.text("billing.gst_note", GST_NOTE),
+    d.settings.text("billing.price_note", PRICE_NOTE),
     d.settings.text("billing.pro_features", DEFAULT_PRO_FEATURES.join("\n")),
   ]);
   return {
     items: sorted(rows.filter((p) => p.active)).map(publicProduct),
     currency: "INR" as const,
-    gstNote,
+    priceNote,
     /** What Pro gives, from the `billing.pro_features` setting (one per line), so Desk can edit it without a release. */
     proFeatures: features.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, PRO_FEATURES_MAX),
     live: d.live,
@@ -138,10 +162,10 @@ export async function listProducts(d: BillingDeps) {
 
 /** Desk Finance: every product with its state. */
 export async function deskProducts(d: BillingDeps) {
-  const [rows, gstNote] = await Promise.all([d.store.products(), d.settings.text("billing.gst_note", GST_NOTE)]);
+  const [rows, priceNote] = await Promise.all([d.store.products(), d.settings.text("billing.price_note", PRICE_NOTE)]);
   return {
     items: sorted(rows).map((p) => ({ ...publicProduct(p), active: p.active, sortOrder: p.sortOrder, updatedBy: p.updatedBy, updatedAt: p.updatedAt, razorpayPlanId: p.razorpayPlanId ?? null })),
-    gstNote,
+    priceNote,
   };
 }
 
@@ -255,12 +279,13 @@ export async function mySubscription(d: BillingDeps, userId: string) {
   ]);
   const until = proUntil(ents, now);
   const addon = addonUntil(ents, now);
+  const refunds = d.refundStatesOf ? await d.refundStatesOf(purchases) : new Map<string, RefundState>();
   return {
     plan: until ? ("pro" as const) : ("free" as const),
     proUntil: until ? until.toISOString() : null,
     addonUntil: addon ? addon.toISOString() : null,
     sparks,
-    purchases: purchases.map((p) => view(p, titles)),
+    purchases: purchases.map((p) => ({ ...view(p, titles), refund: refunds.get(p.id) ?? null })),
     // "created" rows are checkouts never finished: nothing to show or stop.
     autopay: subs.filter((s) => s.status !== "created").map((s) => subscriptionView(s, titles)),
     preDebitNotice,
@@ -356,16 +381,44 @@ export async function createSeatOrder(d: BillingDeps, a: { userId: string; email
   };
 }
 
+export interface ReceiptExtras {
+  buyerName?: string;
+  method?: string | null;
+  periodStart?: Date | null;
+  periodEnd?: Date | null;
+}
+
+/** Razorpay's payment method (upi, card ...) for the receipt. Best effort: unknown is fine. */
+async function methodOf(d: BillingDeps, paymentId: string | null, given: string | null | undefined): Promise<string | null> {
+  if (given) return given;
+  if (!paymentId?.startsWith("pay_") || !d.subGateway) return null;
+  try {
+    return (await d.subGateway.fetchPayment(paymentId)).method ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * The GST invoice (or, after a refund, the credit note) for an order. Keyed by the purchase, so webhook replays and the
+ * The receipt (or, after a refund, the refund receipt) for an order. Keyed by the purchase, so webhook replays and the
  * repair path in `grant` never make a second one. A failure is audited and never blocks the grant; a replay tries again.
  */
-async function invoiceFor(d: BillingDeps, row: PurchaseRow, title: string, paymentId: string | null, credit = false, buyerName?: string): Promise<void> {
+async function invoiceFor(d: BillingDeps, row: PurchaseRow, title: string, paymentId: string | null, credit = false, x: ReceiptExtras = {}): Promise<void> {
   if (!d.invoicing || row.amountPaise === null) return;
   try {
-    const p = { id: row.id, userId: row.userId, title, totalPaise: row.amountPaise, paymentRef: paymentId ?? row.paymentId, ...(buyerName ? { buyerName } : {}) };
+    const ref = paymentId ?? row.paymentId;
+    const p = {
+      id: row.id,
+      userId: row.userId,
+      title,
+      totalPaise: row.amountPaise,
+      paymentRef: ref,
+      ...(x.buyerName ? { buyerName: x.buyerName } : {}),
+      periodStart: x.periodStart ?? null,
+      periodEnd: x.periodEnd ?? null,
+    };
     if (credit) await issueCreditNote(d.invoicing, p);
-    else await issueInvoice(d.invoicing, p);
+    else if (!(await d.invoicing.invoices.byPurchase(row.id))) await issueInvoice(d.invoicing, { ...p, paymentMethod: await methodOf(d, ref, x.method) });
   } catch {
     await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: credit ? "billing.credit_note_failed" : "billing.invoice_failed", target: `order:${row.orderId}` });
   }
@@ -378,7 +431,7 @@ const entitlementKindOf = (kind: ProductDef["kind"]): EntitlementKind => (kind =
  * Grants what the order (or subscription charge) bought, exactly once (markPaid is the gate). Sparks come only from a
  * Sparks pack: Pro, the add-on, subscriptions and seat plans never credit Sparks (money/game firewall).
  */
-export async function grant(d: BillingDeps, row: PurchaseRow, paymentId: string, raw: unknown): Promise<boolean> {
+export async function grant(d: BillingDeps, row: PurchaseRow, paymentId: string, raw: unknown, method?: string | null): Promise<boolean> {
   const now = d.clock.now();
   const fresh = await d.store.markPaid(row.orderId, paymentId, now, raw);
   // A repeat (retry or webhook after checkout) repairs a crash between "paid" and "granted": every step below is
@@ -388,10 +441,11 @@ export async function grant(d: BillingDeps, row: PurchaseRow, paymentId: string,
     // An institute's seats, never Pro for the buyer. The invoice is made out to the institution.
     const plan = d.seatPlans ? await d.seatPlans.paid(row.orderId) : null;
     if (!plan) throw new DomainError("INTERNAL_ERROR", { reason: "seat plan missing" });
-    await invoiceFor(d, row, plan.title, paymentId, false, plan.buyerName);
+    await invoiceFor(d, row, plan.title, paymentId, false, { buyerName: plan.buyerName, method });
   } else {
     const product = await productOf(d, row.productId);
     if (!product) throw new DomainError("INTERNAL_ERROR", { reason: "product missing" });
+    let period: { periodStart: Date; periodEnd: Date } | null = null;
     if (product.kind === "sparks") {
       await d.sparks.creditPurchase(row.userId, product.sparks ?? 0, row.orderId);
     } else {
@@ -411,10 +465,11 @@ export async function grant(d: BillingDeps, row: PurchaseRow, paymentId: string,
           endsAt = new Date(Math.max(floor.getTime(), Math.min(endsAt.getTime(), examEnd.getTime())));
         }
       }
-      const already = (await d.store.entitlementsOf(row.userId)).some((e) => e.source === row.orderId);
+      const already = (await d.store.entitlementsOf(row.userId)).find((e) => e.source === row.orderId);
       if (!already) await d.store.addEntitlement({ userId: row.userId, kind, startsAt, endsAt, source: row.orderId });
+      period = already ? { periodStart: already.startsAt, periodEnd: already.endsAt ?? endsAt } : { periodStart: startsAt, periodEnd: endsAt };
     }
-    await invoiceFor(d, row, product.title, paymentId);
+    await invoiceFor(d, row, product.title, paymentId, false, { method, ...(period ?? {}) });
   }
   if (!fresh) return false;
   await d.audit.record({
@@ -439,8 +494,8 @@ export async function verifyPayment(d: BillingDeps, userId: string, orderId: str
 interface RazorpayEvent {
   event?: string;
   payload?: {
-    payment?: { entity?: { id?: string; order_id?: string; subscription_id?: string; status?: string; amount?: number; currency?: string } };
-    refund?: { entity?: { id?: string; payment_id?: string } };
+    payment?: { entity?: { id?: string; order_id?: string; subscription_id?: string; status?: string; amount?: number; currency?: string; method?: string; amount_refunded?: number } };
+    refund?: { entity?: { id?: string; payment_id?: string; amount?: number; notes?: Record<string, string> | unknown[] } };
     subscription?: { entity?: { id?: string; status?: string; current_end?: number; charge_at?: number } };
   };
 }
@@ -472,6 +527,13 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
     return { ok: true };
   }
   const key = row.orderId;
+  // A second payment on an order that is already settled is a duplicate charge: it goes straight back, untouched by grants.
+  const dupId = payment?.id && row.paymentId && payment.id !== row.paymentId && !key.startsWith(SUB_SOURCE) ? payment.id : null;
+  const duplicate = dupId !== null;
+  if (dupId && (e.event === "payment.captured" || e.event === "order.paid")) {
+    if (row.status === "paid" || row.status === "refunded") await refundDuplicate(d, row, dupId, payment?.amount ?? row.amountPaise);
+    return { ok: true };
+  }
   if ((e.event === "payment.captured" || e.event === "order.paid") && payment?.id) {
     // Grant only for the full catalogue amount in INR. Anything else is audited and left for staff.
     const amountOk = payment.amount === undefined || payment.amount === row.amountPaise;
@@ -485,27 +547,60 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
       });
       return { ok: true };
     }
-    await grant(d, row, payment.id, { via: "webhook", event: e.event, paymentId: payment.id });
+    await grant(d, row, payment.id, { via: "webhook", event: e.event, paymentId: payment.id }, payment.method ?? null);
   } else if (e.event === "payment.failed" && row.status === "pending") {
     await d.store.markFailed(key, { event: e.event, paymentId: payment?.id ?? null });
-  } else if (e.event === "refund.processed" || e.event === "refund.created") {
-    if (await d.store.markRefunded(key, d.clock.now(), { event: e.event })) {
-      let title: string;
-      if (row.productId === SEAT_PLAN_PRODUCT) {
-        // The institute's plan ends and its learners' seat Pro goes with it.
-        await d.seatPlans?.refunded(key);
-        title = "Institute seat plan";
-      } else {
-        const product = await productOf(d, row.productId);
-        if (product?.kind === "sparks") await d.sparks.reversePurchase(row.userId, product.sparks ?? 0, key);
-        else await d.store.revokeBySource(key, d.clock.now());
-        title = product?.title ?? row.productId;
-      }
-      await invoiceFor(d, row, title, row.paymentId, true);
-      await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "billing.refunded", target: `order:${key}` });
+  } else if ((e.event === "refund.processed" || e.event === "refund.created") && !duplicate) {
+    const refund = e.payload?.refund?.entity;
+    const refundedSoFar = payment?.amount_refunded ?? refund?.amount;
+    const notes = refund?.notes && !Array.isArray(refund.notes) ? (refund.notes as Record<string, string>) : {};
+    if (refundedSoFar !== undefined && row.amountPaise !== null && refundedSoFar < row.amountPaise) {
+      // A partial (goodwill) refund: the learner keeps what they bought until it ends.
+      await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "billing.partial_refund", target: `order:${key}`, after: { refundedPaise: refundedSoFar } });
+    } else {
+      await applyRefund(d, row, { keepAccess: notes.keep_access === "1" });
     }
   }
   return { ok: true };
+}
+
+/**
+ * A full refund is final: the purchase becomes refunded, Pro from it ends now (or Sparks from it are taken back), and a
+ * refund receipt is issued. Runs once (markRefunded is the gate), so the self-serve path and the webhook that follows it
+ * never apply it twice. `keepAccess` is a staff goodwill refund: the money goes back and the time paid for stays.
+ */
+export async function applyRefund(d: BillingDeps, row: PurchaseRow, o: { keepAccess: boolean }): Promise<boolean> {
+  const key = row.orderId;
+  if (!(await d.store.markRefunded(key, d.clock.now(), { keepAccess: o.keepAccess }))) return false;
+  let title: string;
+  if (row.productId === SEAT_PLAN_PRODUCT) {
+    // The institute's plan ends and its learners' seat Pro goes with it.
+    await d.seatPlans?.refunded(key);
+    title = "Institute seat plan";
+  } else {
+    const product = await productOf(d, row.productId);
+    if (product?.kind === "sparks") await d.sparks.reversePurchase(row.userId, product.sparks ?? 0, key);
+    else if (!o.keepAccess) await d.store.revokeBySource(key, d.clock.now());
+    title = product?.title ?? row.productId;
+  }
+  await invoiceFor(d, row, title, row.paymentId, true);
+  await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "billing.refunded", target: `order:${key}`, after: { keepAccess: o.keepAccess } });
+  return true;
+}
+
+/** Sends a duplicate payment back in full. Without refund keys it is audited for staff. A replay is refused by Razorpay and audited. */
+async function refundDuplicate(d: BillingDeps, row: PurchaseRow, paymentId: string, amountPaise: number | null): Promise<void> {
+  const target = `order:${row.orderId}`;
+  if (!d.refunds?.configured || !amountPaise) {
+    await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "billing.duplicate_payment", target, after: { paymentId, amountPaise } });
+    return;
+  }
+  try {
+    const r = await d.refunds.refundPayment({ paymentId, amountPaise, notes: { order: row.orderId, reason: "duplicate_charge" } });
+    await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "billing.duplicate_refunded", target, after: { paymentId, amountPaise, refundRef: r.id } });
+  } catch {
+    await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "billing.duplicate_refund_failed", target, after: { paymentId, amountPaise } });
+  }
 }
 
 export interface ReconcileResult {

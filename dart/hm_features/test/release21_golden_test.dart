@@ -55,7 +55,7 @@ void main() {
       product('sparks_300', 'sparks', 7900, null, sparks: 300),
       product('sparks_800', 'sparks', 19900, null, sparks: 800),
     ],
-    gstNote: 'Prices include 18% GST.',
+    priceNote: 'The price you see is what you pay.',
     proFeatures: const [
       'Unlimited practice and full mock tests',
       'Full Sunday Report and readiness trend',

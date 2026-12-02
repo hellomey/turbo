@@ -19,6 +19,7 @@ import {
   RazorpayWebhookAck,
   VerifyPaymentBody,
   VerifyResult,
+  SelfRefundResult,
   PlayVerifyResult,
   VerifyPlayPurchaseBody,
 } from "./billing.js";
@@ -35,7 +36,7 @@ export const billingRoutes: HmRoute[] = [
   {
     method: "get", path: "/v1/billing/products", tags: ["billing"], operationId: "listProducts",
     auth: "public", idempotent: false,
-    summary: "What can be bought, with GST-included prices in paise.",
+    summary: "What can be bought, with final prices in paise (nothing is added at checkout).",
     responses: { 200: { description: "Products", ...json(ProductList) }, 429: err("Rate limited") },
   },
   {
@@ -119,15 +120,31 @@ export const billingRoutes: HmRoute[] = [
     responses: { 200: { description: "Subscription", ...json(MySubscription) }, ...authErrors },
   },
   {
+    method: "post", path: "/v1/me/purchases/{id}/refund", tags: ["billing"], operationId: "requestSelfRefund",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: perUser(5, 3600),
+    summary:
+      "Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.",
+    request: { headers: idempotency, params: z.object({ id: z.uuid() }) },
+    responses: {
+      200: { description: "Refunded", ...json(SelfRefundResult) },
+      ...authErrors,
+      404: err("NOT_FOUND"),
+      409: err("REFUND_NOT_ALLOWED (details.reason says why, in plain words)"),
+      502: err("REFUND_FAILED: Razorpay did not accept the refund; nothing changed"),
+      503: err("PAYMENTS_NOT_SET_UP"),
+    },
+  },
+  {
     method: "get", path: "/v1/me/invoices", tags: ["billing"], operationId: "listMyInvoices",
     auth: "user", idempotent: false, security: bearer,
-    summary: "My GST invoices, newest first. A refunded one carries its credit note.",
+    summary: "My payment receipts, newest first. A refunded one carries its refund receipt.",
     responses: { 200: { description: "Invoices", ...json(InvoiceList) }, ...authErrors },
   },
   {
     method: "get", path: "/v1/me/invoices/{id}", tags: ["billing"], operationId: "getMyInvoice",
     auth: "user", idempotent: false, security: bearer,
-    summary: "One of my GST invoices as JSON. Someone else's id is NOT_FOUND.",
+    summary: "One of my receipts as JSON. Someone else's id is NOT_FOUND.",
     request: { params: z.object({ id: z.uuid() }) },
     responses: { 200: { description: "Invoice", ...json(InvoiceView) }, ...authErrors, 404: err("NOT_FOUND") },
   },
@@ -135,7 +152,7 @@ export const billingRoutes: HmRoute[] = [
     method: "post", path: "/v1/me/invoices/{id}/link", tags: ["billing"], operationId: "createInvoiceLink",
     auth: "user", idempotent: true, security: bearer,
     rateLimit: perUser(30, 600),
-    summary: "A 10 minute signed link to the printable invoice page, so the phone's browser can open it.",
+    summary: "A 10 minute signed link to the printable receipt page, so the phone's browser can open it (print or save as PDF there).",
     request: { headers: idempotency, params: z.object({ id: z.uuid() }) },
     responses: { 200: { description: "Link", ...json(InvoiceLink) }, ...authErrors, 404: err("NOT_FOUND"), 503: err("PAYMENTS_NOT_SET_UP") },
   },
@@ -144,7 +161,7 @@ export const billingRoutes: HmRoute[] = [
     // The signed token is the credential. Served as text/html with a locked-down CSP, no caching, no referrer.
     auth: "public", idempotent: false,
     rateLimit: [{ scope: "ip", limit: 60, windowSeconds: 600 }],
-    summary: "Printable plain HTML invoice for a link token.",
+    summary: "Printable HTML receipt for a link token.",
     request: { params: z.object({ token: z.string().min(20).max(400) }) },
     responses: { 200: { description: "HTML page", content: { "text/html": { schema: z.string() } } }, 404: err("NOT_FOUND"), 429: err("Rate limited") },
   },
@@ -159,7 +176,7 @@ export const billingRoutes: HmRoute[] = [
     method: "get", path: "/v1/desk/billing/products", tags: ["billing", "desk"], operationId: "listDeskProducts",
     auth: "desk", idempotent: false, security: bearer,
     rateLimit: perUser(120, 600),
-    summary: "Desk Finance plans and prices: every product, switched off ones too, with the GST note. Role FINANCE or ADMIN.",
+    summary: "Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.",
     responses: { 200: { description: "Products", ...json(DeskProductList) }, ...authErrors },
   },
   {

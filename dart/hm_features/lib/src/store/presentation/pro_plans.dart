@@ -24,15 +24,16 @@ class ProSelection {
   ProductView get product => plan.productFor(autoRenew: autoRenew);
 }
 
-/// The plan the screen starts on: the one the server badges (for example "Best value"), else the first.
-/// Exam Pass is never the default.
+/// The plan the screen starts on: the shortest length (1 month), so a first-time learner never starts on the
+/// biggest payment. The server's badge stays a quiet label only. Exam Pass is never the default.
 ProSelection? resolveSelection(List<ProPlan> plans, PlanChoice choice) {
   if (plans.isEmpty) return null;
   final lengths = plans.where((p) => p.any.kind != 'exam_pass').toList();
-  final fallback = lengths.firstWhere(
-    (p) => p.badge != null,
-    orElse: () => lengths.isEmpty ? plans.first : lengths.first,
-  );
+  final fallback = lengths.isEmpty
+      ? plans.first
+      : lengths.reduce(
+          (a, b) => (b.days ?? 1 << 30) < (a.days ?? 1 << 30) ? b : a,
+        );
   final plan = plans.firstWhere(
     (p) => p.key == choice.planKey,
     orElse: () => fallback,
@@ -105,8 +106,8 @@ class ProPlansSection extends ConsumerWidget {
         ),
         const SizedBox(height: HmSpace.xs),
         Text(
-          'Prices include GST. Pick a length, then decide below whether it '
-          'renews.',
+          'The price you see is what you pay. Pick a length, then decide '
+          'below whether it renews.',
           style: text.bodyMedium?.copyWith(color: p.textMuted),
         ),
         const SizedBox(height: HmSpace.md),

@@ -1,6 +1,6 @@
 -- 014_seed_settings: reference data the app reads at run time. Run after 013. Safe to run again: every row is inserted
 -- only if missing, so a value staff changed in Desk is never overwritten.
---   Product         the price list (founder-approved prices; Desk Finance edits them). The domain tests in
+--   Product         the price list (final prices, nothing added at checkout; docs/PRICING.md; Desk Finance edits them). The domain tests in
 --                   packages/domain/test/modules/billing*.spec.ts check these rows against the catalogue in code.
 --   Setting         runtime settings; a missing key falls back to the default in code
 --                   (packages/domain/src/modules/liveops/application/settings.ts). Rows give Desk a "last changed" trail.
@@ -14,13 +14,13 @@ BEGIN;
 
 -- From legacy/10_dynamic_config.sql.
 INSERT INTO "Product" ("id", "kind", "title", "description", "pricePaise", "days", "sparks", "badge", "sortOrder") VALUES
-  ('pro_1m',     'pro',       'Pro for 1 month',   'Unlimited practice and mocks, full reports, AI doubt help, offline packs. Does not renew on its own.', 14900, 30,   NULL, NULL,         10),
-  ('pro_3m',     'pro',       'Pro for 3 months',  'Everything in Pro for 90 days. Does not renew on its own.',                                           39900, 90,   NULL, NULL,         20),
-  ('pro_12m',    'pro',       'Pro for 12 months', 'Everything in Pro for 365 days. Does not renew on its own.',                                          99900, 365,  NULL, 'Best value', 30),
-  ('exam_pass',  'exam_pass', 'Exam Pass',         'Pro until your exam date, up to 12 months. Pay once.',                                                49900, 365,  NULL, NULL,         40),
+  ('pro_1m',     'pro',       'Pro for 1 month',   'Unlimited practice and mocks, full reports, AI doubt help, offline packs. Does not renew on its own.', 12900, 30,   NULL, NULL,         10),
+  ('pro_3m',     'pro',       'Pro for 3 months',  'Everything in Pro for 90 days. Does not renew on its own.',                                           33900, 90,   NULL, NULL,         20),
+  ('pro_12m',    'pro',       'Pro for 12 months', 'Everything in Pro for 365 days. Does not renew on its own.',                                          84900, 365,  NULL, 'Best value', 30),
+  ('exam_pass',  'exam_pass', 'Exam Pass',         'Pro until your exam date, up to 12 months. Pay once.',                                                42900, 365,  NULL, NULL,         40),
   ('sparks_100', 'sparks',    '100 Sparks',        'For avatar frames, themes and Map skins. Cosmetic only.',                                             2900,  NULL, 100,  NULL,         50),
-  ('sparks_300', 'sparks',    '300 Sparks',        'For avatar frames, themes and Map skins. Cosmetic only.',                                             7900,  NULL, 300,  NULL,         60),
-  ('sparks_800', 'sparks',    '800 Sparks',        'For avatar frames, themes and Map skins. Cosmetic only.',                                             19900, NULL, 800,  NULL,         70)
+  ('sparks_300', 'sparks',    '300 Sparks',        'For avatar frames, themes and Map skins. Cosmetic only.',                                             6900,  NULL, 300,  NULL,         60),
+  ('sparks_800', 'sparks',    '800 Sparks',        'For avatar frames, themes and Map skins. Cosmetic only.',                                             16900, NULL, 800,  NULL,         70)
 ON CONFLICT ("id") DO NOTHING;
 
 -- From legacy/10_dynamic_config.sql.
@@ -36,12 +36,12 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('chest.odds',                  '"[{\"points\":5,\"weight\":50},{\"points\":10,\"weight\":30},{\"points\":20,\"weight\":15},{\"points\":50,\"weight\":5}]"'),
   ('feed.post_max_length',        '1500'),
   ('feed.comment_max_length',     '600'),
-  ('billing.gst_note',            '"Prices include 18% GST. You get a receipt by email and in the app."'),
-  ('billing.seller_name',         '""'),
-  ('billing.seller_gstin',        '""'),
-  ('billing.seller_address',      '""'),
-  ('billing.seller_state',        '""'),
-  ('billing.sac_code',            '"999293"'),
+  ('billing.price_note',          '"The price you see is what you pay. Nothing is added at checkout. You get a receipt by email and in the app."'),
+  ('billing.seller_name',         '"HeyMey Technologies"'),
+  ('billing.seller_registration', '"MSME (Udyam) registration: UDYAM-TN-03-0218546"'),
+  ('billing.support_email',       '"support@heymey.app"'),
+  ('billing.refund_window_days',  '7'),
+  ('billing.refund_max_mocks',    '3'),
   ('institutions.seat_price_paise', '0'),
   ('institutions.invite_expiry_days', '30'),
   ('institutions.max_seats_per_plan', '10000'),
@@ -52,12 +52,12 @@ INSERT INTO "Setting" ("key", "value") VALUES
 ON CONFLICT ("key") DO NOTHING;
 
 -- From legacy/15_billing_v2.sql.
--- Recurring products. Pro autopay mirrors the prepaid Pro prices (founder to confirm in Desk). The add-on is seeded OFF:
+-- Recurring products. Pro autopay mirrors the prepaid Pro prices. The add-on is seeded OFF:
 -- turn it on in Desk together with the setting billing.track_addon_required = 1, never one without the other.
 INSERT INTO "Product" ("id", "kind", "title", "description", "pricePaise", "days", "sparks", "badge", "sortOrder", "active") VALUES
-  ('pro_sub_1m', 'pro_sub', 'Pro monthly, auto-renew', 'Everything in Pro. Renews every month by UPI Autopay or card until you stop it. Stop any time in one tap.', 14900, 30, NULL, NULL, 15, true),
-  ('pro_sub_3m', 'pro_sub', 'Pro every 3 months, auto-renew', 'Everything in Pro. Renews every 3 months by UPI Autopay or card until you stop it.', 39900, 90, NULL, NULL, 25, true),
-  ('pro_sub_12m', 'pro_sub', 'Pro yearly, auto-renew', 'Everything in Pro. Renews every year by UPI Autopay or card until you stop it.', 99900, 365, NULL, NULL, 35, true),
+  ('pro_sub_1m', 'pro_sub', 'Pro monthly, auto-renew', 'Everything in Pro. Renews every month by UPI Autopay or card until you stop it. Stop any time in one tap.', 12900, 30, NULL, NULL, 15, true),
+  ('pro_sub_3m', 'pro_sub', 'Pro every 3 months, auto-renew', 'Everything in Pro. Renews every 3 months by UPI Autopay or card until you stop it.', 33900, 90, NULL, NULL, 25, true),
+  ('pro_sub_12m', 'pro_sub', 'Pro yearly, auto-renew', 'Everything in Pro. Renews every year by UPI Autopay or card until you stop it.', 84900, 365, NULL, NULL, 35, true),
   ('track_addon_1m', 'track_addon', 'Extra tracks add-on', 'Pro readiness bars and trend on your 2nd and 3rd track, not only your main one. Renews monthly until you stop it.', 4900, 30, NULL, NULL, 45, false)
 ON CONFLICT ("id") DO NOTHING;
 

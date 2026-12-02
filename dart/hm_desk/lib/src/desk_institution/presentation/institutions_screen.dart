@@ -1011,7 +1011,7 @@ class _NewPlan extends ConsumerWidget {
       ('seats', 'Number of seats'),
       ('startsAt', 'Starts, YYYY-MM-DD'),
       ('endsAt', 'Ends, YYYY-MM-DD'),
-      ('price', 'Total price in rupees, GST included (optional)'),
+      ('price', 'Total price in rupees (optional)'),
       ('invoiceRef', 'Invoice number'),
     ],
     submit: (v) {

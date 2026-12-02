@@ -6,8 +6,9 @@ import { csvLine } from "../../audit/index.js";
  * Desk Finance: payment list and detail, refunds, revenue, items that need attention, reconciliation and CSV export.
  * Roles are checked by the caller (FINANCE or ADMIN). Razorpay keys never reach this layer: refunds go through a gateway port.
  */
-export const REFUND_REASONS = ["duplicate_charge", "not_delivered", "legal", "other"] as const;
-export type RefundReason = (typeof REFUND_REASONS)[number];
+export const REFUND_REASONS = ["duplicate_charge", "not_delivered", "legal", "goodwill", "other"] as const;
+/** Staff reasons, plus "self_serve" for a learner's own refund from the app (self-refund.ts). */
+export type RefundReason = (typeof REFUND_REASONS)[number] | "self_serve";
 
 export interface FinancePaymentRow {
   id: string;
@@ -50,7 +51,7 @@ export interface RefundRow {
 
 export interface FinanceDetail {
   payment: FinancePaymentRow;
-  invoice: { id: string; number: string; totalPaise: number; taxablePaise: number; gstPaise: number } | null;
+  invoice: { id: string; number: string; totalPaise: number } | null;
   entitlement: { kind: string; startsAt: Date; endsAt: Date | null; revokedAt: Date | null } | null;
   subscription: { razorpaySubscriptionId: string; status: string } | null;
   refunds: RefundRow[];
@@ -93,12 +94,6 @@ export interface ReconcileInput {
   createdAt: Date;
 }
 
-/** Total including GST -> the part that is revenue and the part owed as tax. Matches the invoice rule (rate 18). */
-export function netOfGst(totalPaise: number, ratePct = 18): { netPaise: number; gstPaise: number } {
-  const net = Math.round((totalPaise * 100) / (100 + ratePct));
-  return { netPaise: net, gstPaise: totalPaise - net };
-}
-
 export interface RefundFacts {
   status: string;
   productKind: string;
@@ -112,9 +107,10 @@ export interface RefundFacts {
 }
 
 /**
- * The documented rule (refunds page): double charge or not delivered: full refund. Sparks: not refundable unless the law
- * requires it. Pro, Exam Pass and auto-renew: the founder has not set a window yet, so those go through reason "other",
- * which only an Admin may use. A partial refund can never exceed what is left.
+ * Staff refunds (the learner's own 7-day refund needs no staff: self-refund.ts). Double charge or not delivered: full
+ * refund, access ends. Goodwill: any amount up to what is left, and the learner keeps the time paid for. Sparks: only when
+ * the law requires it (an unspent pack is refunded by the learner in the app). "other" stays Admin only. A partial refund
+ * can never exceed what is left.
  */
 export function refundDecision(f: RefundFacts): { ok: true; amountPaise: number } | { ok: false; reason: string } {
   if (f.status !== "paid") return { ok: false, reason: "Only a paid payment can be refunded." };
@@ -174,27 +170,20 @@ export function summarizeRevenue(rows: readonly Pick<FinancePaymentRow, "product
   const lines = [...by.values()].sort((a, b) => b.grossPaise - a.grossPaise);
   const gross = lines.reduce((s, l) => s + l.grossPaise, 0);
   const refunded = lines.reduce((s, l) => s + l.refundedPaise, 0);
-  const kept = gross - refunded;
-  const { netPaise, gstPaise } = netOfGst(kept);
   return {
     grossPaise: gross,
     refundedPaise: refunded,
-    keptPaise: kept,
-    netOfGstPaise: netPaise,
-    gstPaise,
+    keptPaise: gross - refunded,
     count: lines.reduce((s, l) => s + l.count, 0),
-    lines: lines.map((l) => ({ ...l, netOfGstPaise: netOfGst(l.grossPaise - l.refundedPaise).netPaise })),
+    lines: lines.map((l) => ({ ...l, keptPaise: l.grossPaise - l.refundedPaise })),
   };
 }
 
 const rupees = (p: number | null) => (p === null ? "" : (p / 100).toFixed(2));
 
 export function paymentsCsv(rows: readonly FinancePaymentRow[]): string {
-  const head = csvLine(["Date", "Order", "Payment", "Product", "Status", "Amount incl GST (INR)", "Net of GST (INR)", "GST (INR)", "Refunded (INR)", "Invoice"]);
-  const body = rows.map((r) => {
-    const g = r.amountPaise === null ? null : netOfGst(r.amountPaise);
-    return csvLine([r.createdAt.toISOString(), r.orderId, r.paymentId, r.productTitle, r.status, rupees(r.amountPaise), rupees(g?.netPaise ?? null), rupees(g?.gstPaise ?? null), rupees(r.refundedPaise), r.invoiceNumber]);
-  });
+  const head = csvLine(["Date", "Order", "Payment", "Product", "Status", "Amount (INR)", "Refunded (INR)", "Receipt"]);
+  const body = rows.map((r) => csvLine([r.createdAt.toISOString(), r.orderId, r.paymentId, r.productTitle, r.status, rupees(r.amountPaise), rupees(r.refundedPaise), r.invoiceNumber]));
   return [head, ...body].join("\r\n") + "\r\n";
 }
 
@@ -208,7 +197,7 @@ export interface FinanceDeps {
 export async function requestRefund(
   d: FinanceDeps,
   actor: Actor,
-  input: { purchaseId: string; amountPaise: number | null; reason: RefundReason; note: string },
+  input: { purchaseId: string; amountPaise: number | null; reason: (typeof REFUND_REASONS)[number]; note: string },
   actorIsAdmin: boolean,
 ) {
   const detail = await d.store.detail(input.purchaseId);
@@ -229,7 +218,9 @@ export async function requestRefund(
   const at = d.now();
   const refundId = await d.store.addRefund({ purchaseId: p.id, amountPaise: decision.amountPaise, reason: input.reason, note: input.note, requestedBy: actor.userId ?? "", at });
   try {
-    const r = await d.gateway.refundPayment({ paymentId: p.paymentId, amountPaise: decision.amountPaise, notes: { purchase: p.id, reason: input.reason } });
+    // Goodwill keeps access: the webhook reads keep_access and leaves the paid time in place.
+    const notes: Record<string, string> = { purchase: p.id, reason: input.reason, ...(input.reason === "goodwill" ? { keep_access: "1" } : {}) };
+    const r = await d.gateway.refundPayment({ paymentId: p.paymentId, amountPaise: decision.amountPaise, notes });
     await d.store.finishRefund(refundId, { status: "processed", razorpayRefundId: r.id, error: null });
     await d.audit.record({
       actor,

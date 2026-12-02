@@ -804,8 +804,8 @@ class ApiClient {
           return InvoiceList.fromJson(value);
         case 'InvoiceView':
           return InvoiceView.fromJson(value);
-        case 'InvoiceViewCreditNote':
-          return InvoiceViewCreditNote.fromJson(value);
+        case 'InvoiceViewRefundReceipt':
+          return InvoiceViewRefundReceipt.fromJson(value);
         case 'JobResult':
           return JobResult.fromJson(value);
         case 'JoinInstituteBody':
@@ -1136,6 +1136,8 @@ class ApiClient {
           return PublicProfile.fromJson(value);
         case 'PurchaseView':
           return PurchaseView.fromJson(value);
+        case 'PurchaseViewRefund':
+          return PurchaseViewRefund.fromJson(value);
         case 'PushTokenAck':
           return PushTokenAck.fromJson(value);
         case 'PutAlertSettingsBody':
@@ -1352,6 +1354,8 @@ class ApiClient {
           return SeatPlanStatusTypeTransformer().decode(value);
         case 'SectionResult':
           return SectionResult.fromJson(value);
+        case 'SelfRefundResult':
+          return SelfRefundResult.fromJson(value);
         case 'SendSignalBody':
           return SendSignalBody.fromJson(value);
         case 'SentAlert':

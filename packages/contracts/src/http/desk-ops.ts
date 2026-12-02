@@ -24,7 +24,8 @@ export const DeskGrowthInsights = z
 
 // ---------------------------------------------------------------------------------------------------- Finance
 
-export const RefundReason = z.enum(["duplicate_charge", "not_delivered", "legal", "other"]).openapi("RefundReason");
+/** goodwill: any amount, the learner keeps the time paid for. other: Admin only. */
+export const RefundReason = z.enum(["duplicate_charge", "not_delivered", "legal", "goodwill", "other"]).openapi("RefundReason");
 
 export const FinancePayment = z
   .object({
@@ -37,8 +38,6 @@ export const FinancePayment = z
     orderId: z.string(),
     paymentId: z.string().nullable(),
     amountPaise: z.number().int().nullable(),
-    netOfGstPaise: z.number().int().nullable(),
-    gstPaise: z.number().int().nullable(),
     refundedPaise: z.number().int(),
     status: z.string(),
     createdAt: z.iso.datetime(),
@@ -73,7 +72,7 @@ export const FinanceRefund = z
 export const FinanceDetail = z
   .object({
     payment: FinancePayment,
-    invoice: z.object({ id: z.uuid(), number: z.string(), totalPaise: z.number().int(), taxablePaise: z.number().int(), gstPaise: z.number().int() }).nullable(),
+    invoice: z.object({ id: z.uuid(), number: z.string(), totalPaise: z.number().int() }).nullable(),
     entitlement: z.object({ kind: z.string(), startsAt: z.iso.datetime(), endsAt: z.iso.datetime().nullable(), revokedAt: z.iso.datetime().nullable() }).nullable(),
     subscription: z.object({ razorpaySubscriptionId: z.string(), status: z.string() }).nullable(),
     refunds: z.array(FinanceRefund),
@@ -104,9 +103,7 @@ export const FinanceSummary = z
     grossPaise: z.number().int(),
     refundedPaise: z.number().int(),
     keptPaise: z.number().int(),
-    netOfGstPaise: z.number().int(),
-    gstPaise: z.number().int(),
-    lines: z.array(z.object({ productId: z.string(), title: z.string(), count: z.number().int(), grossPaise: z.number().int(), refundedPaise: z.number().int(), netOfGstPaise: z.number().int() })),
+    lines: z.array(z.object({ productId: z.string(), title: z.string(), count: z.number().int(), grossPaise: z.number().int(), refundedPaise: z.number().int(), keptPaise: z.number().int() })),
   })
   .openapi("FinanceSummary");
 

@@ -9,7 +9,7 @@ Owner: founder. Status: living checklist, kept with the code. Items marked **[yo
 | --- | --- | --- |
 | **[you]** Vercel (3-4 projects: api, marketing, app, desk) | Hosting | **Move the team to Pro before the first real payment**: Hobby is non-commercial. Region `bom1` for the API. |
 | **[you]** Supabase, two projects (staging, production) | Database, Vault, cron, queues | Free tier has **no backups** and pauses when idle. Use Pro for production, or keep the nightly dump to R2 mandatory. |
-| **[you]** Razorpay (HeyMey Technologies) | Payments | Test mode now. For live: KYC complete, bank account, GST details, webhook configured. |
+| **[you]** Razorpay (HeyMey Technologies) | Payments | Test mode now. For live: KYC complete, bank account, webhook configured. No GST registration while under the threshold (2026-12-02). |
 | **[you]** Cloudflare R2 | APK downloads, nightly `pg_dump` backups | Separate bucket for backups, no public access. |
 | **[you]** Brevo (primary) and Resend (fallback) | Email OTP, receipts | Verify the sending domain: SPF, DKIM, DMARC on heymey.app. |
 | **[you]** Firebase (FCM) | Push notifications | `google-services.json` for the Android app; server key in Vercel only. |
@@ -50,7 +50,7 @@ Then: grant staff roles (`04_grant_staff`), set TOTP for staff, run seeds only o
 
 - Real text for `/privacy`, `/terms`, `/refunds`, `/community-guidelines`, `/rules` (Game Rules & Odds). Today `/privacy` and `/terms` are drafts and `/refunds` does not exist; Razorpay verification and users expect them. Include business name, address, contact email, grievance officer (IT Rules 2021), GST number.
 - **DPDP Act:** consent before analytics, notice of purposes, data deletion flow (built), no personal data to AI, under-18 only via guardian consent (Phase 7). Appoint who answers data requests.
-- **Consumer rules:** prices include 18% GST; GST invoices for every payment (invoice generation and numbering to be built with Finance); no hidden charges, no fake urgency, cancel/stop in one tap; refund policy matches Razorpay behaviour (full vs partial refunds decision).
+- **Consumer rules:** prices are final (no GST: under the threshold, no GSTIN); a receipt for every payment, in the app and by email; no hidden charges, no fake urgency, cancel/stop in one tap; self-serve 7-day refunds as on `/refunds` (decided 2026-12-02).
 - **Online Gaming Act 2025:** firewall tests stay green on every change; odds page published and signed off by the founder.
 - Past papers: lawyer's answer per exam body on how much may be shown. UPSC, JEE Main and NEET sites block bots, so those papers are added by hand or skipped.
 - Trademark/logo, app store policies, accessibility statement.
@@ -93,5 +93,5 @@ No deploys during stall hours; critical fixes only, after hours.
 ## 10. Known open items (tracked)
 
 Guardians and under-18 accounts (Phase 7); institutions and seats (Phase 8); cam study rooms: measure how often phones fail to connect without TURN, and the polling load on Vercel and Supabase (ADR 0016);
-GST invoice numbering and PDF; push credentials; iOS (APNs, App Store); remove the old `apps/worker` and Docker files after the jobs are proven;
+Receipt PDF (today a printable HTML page; the browser saves it as PDF); push credentials; iOS (APNs, App Store); remove the old `apps/worker` and Docker files after the jobs are proven;
 signed Pro-pack links; glossary and Final Stretch content; the `TRUST_PROXY_HOPS` check; a decision on partial-refund behaviour; humanizer pass on all new copy.

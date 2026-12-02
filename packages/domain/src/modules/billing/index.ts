@@ -25,17 +25,20 @@ import { PrismaInvoiceStore } from "./infrastructure/prisma-invoice-store.js";
 import { PrismaBillingStore } from "./infrastructure/prisma-billing-store.js";
 import { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
 import * as play from "./application/play.js";
+import * as selfRefund from "./application/self-refund.js";
+import type { RefundGateway } from "./application/finance-desk.js";
 import type { PlayGateway } from "./application/play.js";
 export type { PlayGateway, PlayProductPurchase } from "./application/play.js";
 export { PLAY_SOURCE } from "./application/play.js";
 export { GooglePlayGateway, googlePlayFromEnv } from "./infrastructure/play-gateway.js";
 
 export type { ReconcileResult } from "./application/payments.js";
-export type { BillingStore, EntitlementKind, EntitlementRow, PaymentGateway, PurchaseRow, PurchaseStatus, SeatPlanHooks } from "./application/payments.js";
+export type { BillingStore, EntitlementKind, EntitlementRow, PaymentGateway, PurchaseRow, PurchaseStatus, RefundLog, RefundState, SeatPlanHooks } from "./application/payments.js";
+export { selfRefundCheck, type SelfRefundFacts, type SelfRefundCheck } from "./application/self-refund.js";
 export { PRE_DEBIT_NOTICE } from "./application/payments.js";
 export type { GatewaySubscription, SubscriptionGateway, SubscriptionRow, SubscriptionStore, SubStatus } from "./application/subscriptions.js";
 export { SUB_SOURCE } from "./application/subscriptions.js";
-export { CATALOGUE, RECURRING_SEED, RECURRING_KINDS, SEAT_PLAN_PRODUCT, isRecurring, planPeriodOf, GST_NOTE, DEFAULT_PRO_FEATURES, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
+export { CATALOGUE, RECURRING_SEED, RECURRING_KINDS, SEAT_PLAN_PRODUCT, isRecurring, planPeriodOf, PRICE_NOTE, DEFAULT_PRO_FEATURES, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
 export type { InvoiceStore } from "./application/invoices.js";
 export * from "./domain/invoice.js";
 export { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
@@ -56,13 +59,15 @@ export interface BillingApi extends EntitlementReader {
   /** Ends the Pro of `seat:<seatId>`. Idempotent. */
   revokeSeat(seatId: string): Promise<void>;
   desk(f: { status: PurchaseStatus | null; limit: number }): ReturnType<typeof payments.deskPayments>;
-  /** GST invoices (read side). Issuing happens inside the paid and refund paths. */
+  /** Payment receipts (read side). Issuing happens inside the paid and refund paths. */
   myInvoices(userId: string): ReturnType<typeof invoices.listMyInvoices>;
   myInvoice(userId: string, id: string): ReturnType<typeof invoices.getMyInvoice>;
   /** Short-lived signed path to the printable page; the caller prefixes its API base URL. */
   invoiceLink(userId: string, id: string): ReturnType<typeof invoices.invoiceLink>;
   /** The printable page for a link token (no bearer token; the signature is the credential). */
   invoiceDocument(token: string): Promise<string>;
+  /** The learner's own full refund within the 7-day rule (self-refund.ts). */
+  selfRefund(userId: string, purchaseId: string): ReturnType<typeof selfRefund.requestSelfRefund>;
   /** Job `payments-reconcile`: settle purchases stuck pending by asking Razorpay (see payments.reconcilePending). */
   reconcile(opts: { olderThanMs: number; limit: number; deadline: () => boolean }): Promise<payments.ReconcileResult & { subsSynced: number; subErrors: number }>;
   /** Pro features on a track: the main one needs Pro; tracks 2 and 3 also need the add-on once it is required. */
@@ -92,7 +97,14 @@ export function createBilling(
     invoiceStore?: InvoiceStore;
     /** Secret for invoice links (INVOICE_LINK_SECRET). Without it, links are refused. */
     invoiceLinkSecret?: string;
-    buyerStateOf?: (userId: string) => Promise<string | null>;
+    /** Emails each new receipt to the buyer. */
+    mailer?: invoices.InvoiceDeps["mailer"];
+    /** Defaults to `gateway` when it can refund (RazorpayGateway can). */
+    refunds?: RefundGateway;
+    /** Memory mode only; Prisma mode uses the Refund table. */
+    refundLog?: payments.RefundLog;
+    /** Mock tests started since a moment, from Exam Hall (wired by the composition root). Absent: Pro self-refunds are off. */
+    mocksSince?: (userId: string, since: Date) => Promise<number>;
     /** Memory mode only; Prisma mode builds its own. */
     subs?: SubscriptionStore;
     /** Defaults to `gateway` when it speaks the Subscriptions API (RazorpayGateway does). */
@@ -118,7 +130,7 @@ export function createBilling(
   };
   const invoiceStore = "prisma" in deps ? new PrismaInvoiceStore(deps.prisma) : deps.invoiceStore;
   const invoicing: invoices.InvoiceDeps | undefined = invoiceStore
-    ? { invoices: invoiceStore, settings: deps.settings ?? codeDefaults, clock: deps.clock, linkSecret: deps.invoiceLinkSecret, buyerStateOf: deps.buyerStateOf }
+    ? { invoices: invoiceStore, settings: deps.settings ?? codeDefaults, clock: deps.clock, linkSecret: deps.invoiceLinkSecret, ...(deps.mailer ? { mailer: deps.mailer } : {}) }
     : undefined;
   const need = () => {
     if (!invoicing) throw new Error("invoices are not configured");
@@ -138,7 +150,11 @@ export function createBilling(
     examDateOf: deps.examDateOf ?? (async () => null),
     subs: "prisma" in deps ? new PrismaSubscriptionStore(deps.prisma) : deps.subs,
     subGateway: deps.subGateway ?? (deps.gateway instanceof RazorpayGateway ? deps.gateway : undefined),
+    refunds: deps.refunds ?? (deps.gateway instanceof RazorpayGateway ? deps.gateway : undefined),
+    refundLog: "prisma" in deps ? new PrismaFinanceStore(deps.prisma) : deps.refundLog,
+    ...(deps.mocksSince ? { mocksSince: deps.mocksSince } : {}),
   };
+  d.refundStatesOf = (rows) => selfRefund.refundStates(d, rows);
   return {
     products: () => payments.listProducts(d),
     deskProducts: () => payments.deskProducts(d),
@@ -160,6 +176,7 @@ export function createBilling(
     myInvoice: (u, id) => invoices.getMyInvoice(need(), u, id),
     invoiceLink: (u, id) => invoices.invoiceLink(need(), u, id),
     invoiceDocument: (t) => invoices.renderByToken(need(), t),
+    selfRefund: (u, id) => selfRefund.requestSelfRefund(d, u, id),
     reconcile: async (o) => {
       const r = await payments.reconcilePending(d, o);
       const s = await subscriptions.reconcileSubscriptions(d, { limit: o.limit, deadline: o.deadline });
@@ -199,7 +216,7 @@ export * from "./infrastructure/growth-reads.js";
 import * as finance from "./application/finance-desk.js";
 import { PrismaFinanceStore } from "./infrastructure/prisma-finance-store.js";
 export type { FinancePaymentRow, FinanceDetail, FinanceListFilter, AttentionRow, ReconciliationReport, RefundReason } from "./application/finance-desk.js";
-export { REFUND_REASONS, refundDecision, netOfGst, reconcile, summarizeRevenue, paymentsCsv } from "./application/finance-desk.js";
+export { REFUND_REASONS, refundDecision, reconcile, summarizeRevenue, paymentsCsv } from "./application/finance-desk.js";
 
 export interface FinanceDeskApi {
   list(f: finance.FinanceListFilter): Promise<{ items: finance.FinancePaymentRow[]; nextBefore: string | null }>;
@@ -207,7 +224,7 @@ export interface FinanceDeskApi {
   refund(
     actor: Actor,
     actorIsAdmin: boolean,
-    input: { purchaseId: string; amountPaise: number | null; reason: finance.RefundReason; note: string },
+    input: { purchaseId: string; amountPaise: number | null; reason: (typeof finance.REFUND_REASONS)[number]; note: string },
   ): ReturnType<typeof finance.requestRefund>;
   summary(from: Date, to: Date): Promise<ReturnType<typeof finance.summarizeRevenue>>;
   attention(): Promise<finance.AttentionRow[]>;

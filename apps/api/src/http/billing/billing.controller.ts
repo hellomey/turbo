@@ -87,6 +87,13 @@ export class BillingController {
     return this.billing.subscription(requireAuth(req).userId);
   }
 
+  /** The learner's own refund (7-day rule). Every check is on the server; the app only shows the result. */
+  @Post("v1/me/purchases/:id/refund")
+  @HttpCode(200)
+  selfRefund(@Req() req: HmRequest, @Param("id") id: string) {
+    return this.billing.selfRefund(requireAuth(req).userId, parse(z.uuid(), id));
+  }
+
   @Get("v1/me/invoices")
   invoices(@Req() req: HmRequest) {
     return this.billing.myInvoices(requireAuth(req).userId);

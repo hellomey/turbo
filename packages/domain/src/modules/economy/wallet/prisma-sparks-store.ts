@@ -16,4 +16,8 @@ export class PrismaSparksStore implements SparksStore {
     const r = await this.prisma.sparksLedger.aggregate({ where: { userId }, _sum: { delta: true } });
     return r._sum.delta ?? 0;
   }
+
+  async spentSince(userId: string, since: Date) {
+    return (await this.prisma.sparksLedger.count({ where: { userId, source: "spend", createdAt: { gte: since } } })) > 0;
+  }
 }

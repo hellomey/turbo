@@ -152,7 +152,7 @@ const sign = (body: string) => createHmac("sha256", WEBHOOK_SECRET).update(body)
 const subSig = (paymentId: string, subId: string) => createHmac("sha256", KEY_SECRET).update(`${paymentId}|${subId}`).digest("hex");
 const unix = (d: Date) => Math.floor(d.getTime() / 1000);
 
-function chargedEvent(subId: string, paymentId: string, amount = 14_900, currency = "INR", currentEnd?: Date) {
+function chargedEvent(subId: string, paymentId: string, amount = 12_900, currency = "INR", currentEnd?: Date) {
   return JSON.stringify({
     event: "subscription.charged",
     payload: {
@@ -175,11 +175,11 @@ describe("UPI Autopay subscriptions: creating", () => {
     await subscribed(h, "pro_sub_1m", V);
     const plans = h.rp.calls.filter((c) => c.path === "/plans");
     expect(plans).toHaveLength(1);
-    expect(plans[0]!.body).toMatchObject({ period: "monthly", interval: 1, item: { amount: 14_900, currency: "INR" } });
+    expect(plans[0]!.body).toMatchObject({ period: "monthly", interval: 1, item: { amount: 12_900, currency: "INR" } });
     const created = h.rp.calls.filter((c) => c.path === "/subscriptions");
     expect(created[0]!.body).toMatchObject({ plan_id: "plan_1", total_count: 60, customer_notify: 1, notify_info: { notify_email: "a@example.test" }, notes: { userId: "u1", productId: "pro_sub_1m" } });
-    expect(c).toMatchObject({ subscriptionId: "sub_2", amountPaise: 14_900, currency: "INR", keyId: "rzp_test_subs1234", prefillEmail: "a@example.test" });
-    expect(c.mandateTerms).toContain("Rs 149");
+    expect(c).toMatchObject({ subscriptionId: "sub_2", amountPaise: 12_900, currency: "INR", keyId: "rzp_test_subs1234", prefillEmail: "a@example.test" });
+    expect(c.mandateTerms).toContain("Rs 129");
     expect(c.mandateTerms).toContain("pre-debit notice");
     expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlanId).toBe("test:plan_1");
   });
@@ -217,7 +217,7 @@ describe("UPI Autopay subscriptions: creating", () => {
     await expect(h.billing.createOrder(U, "pro_sub_1m")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     await expect(h.billing.createSubscription(U, "pro_1m")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     await expect(h.billing.createSubscription(U, "sparks_100")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
-    await expect(h.billing.createOrder(U, "pro_1m")).resolves.toMatchObject({ amountPaise: 14_900 });
+    await expect(h.billing.createOrder(U, "pro_1m")).resolves.toMatchObject({ amountPaise: 12_900 });
   });
 
   it("refuses guests, live keys while billing.live is off, the autopay switch off, and a second live subscription", async () => {
@@ -230,7 +230,7 @@ describe("UPI Autopay subscriptions: creating", () => {
     await expect(subscribed(h, "pro_sub_12m")).rejects.toMatchObject({ code: "SUBSCRIPTION_EXISTS" });
     await h.billing.cancelSubscription("u1", c.id);
     h.subs.rows[0]!.status = "cancelled";
-    await expect(subscribed(h, "pro_sub_12m")).resolves.toMatchObject({ amountPaise: 99_900 });
+    await expect(subscribed(h, "pro_sub_12m")).resolves.toMatchObject({ amountPaise: 84_900 });
   });
 
   it("closing checkout and tapping again reuses the unpaid subscription instead of answering SUBSCRIPTION_EXISTS", async () => {
@@ -273,14 +273,14 @@ describe("UPI Autopay subscriptions: charges", () => {
   it("checkout verify grants a captured first charge once; a later webhook for it changes nothing", async () => {
     const h = harness();
     const c = await subscribed(h);
-    h.rp.payments.set("pay_1", { status: "captured", amount: 14_900, currency: "INR" });
+    h.rp.payments.set("pay_1", { status: "captured", amount: 12_900, currency: "INR" });
     const end = new Date(h.clock.now().getTime() + 30 * DAY);
     h.rp.subs.set(c.subscriptionId, { status: "active", current_end: unix(end), charge_at: unix(end) });
     const r = await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
     expect(r.status).toBe("paid");
     expect(r.subscription.plan).toBe("pro");
     expect(r.subscription.autopay[0]).toMatchObject({ status: "active", nextChargeAt: end.toISOString(), canCancel: true });
-    const body = chargedEvent(c.subscriptionId, "pay_1", 14_900, "INR", end);
+    const body = chargedEvent(c.subscriptionId, "pay_1", 12_900, "INR", end);
     await h.billing.webhook(body, sign(body));
     await h.billing.webhook(body, sign(body));
     expect(h.store.rows.filter((x) => x.orderId === "sub:pay_1")).toHaveLength(1);
@@ -291,7 +291,7 @@ describe("UPI Autopay subscriptions: charges", () => {
   it("a payment not captured yet answers processing and grants nothing", async () => {
     const h = harness();
     const c = await subscribed(h);
-    h.rp.payments.set("pay_1", { status: "authorized", amount: 14_900, currency: "INR" });
+    h.rp.payments.set("pay_1", { status: "authorized", amount: 12_900, currency: "INR" });
     h.rp.subs.set(c.subscriptionId, { status: "authenticated" });
     const r = await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
     expect(r.status).toBe("processing");
@@ -311,13 +311,13 @@ describe("UPI Autopay subscriptions: charges", () => {
     expect(ents.map((e) => e.source)).toEqual(["sub:pay_1", "sub:pay_2"]);
     expect(ents[1]!.endsAt!.getTime() - Date.parse("2026-11-30T06:00:00.000Z")).toBe(60 * DAY);
     expect(h.sparksCredits).toEqual([]);
-    expect(h.store.rows.map((r) => r.amountPaise)).toEqual([14_900, 14_900]);
+    expect(h.store.rows.map((r) => r.amountPaise)).toEqual([12_900, 12_900]);
   });
 
   it("a charge for a different amount or currency is audited and grants nothing", async () => {
     const h = harness();
     const c = await subscribed(h);
-    for (const body of [chargedEvent(c.subscriptionId, "pay_1", 100), chargedEvent(c.subscriptionId, "pay_2", 14_900, "USD")]) await h.billing.webhook(body, sign(body));
+    for (const body of [chargedEvent(c.subscriptionId, "pay_1", 100), chargedEvent(c.subscriptionId, "pay_2", 12_900, "USD")]) await h.billing.webhook(body, sign(body));
     expect(proEnds(h)).toHaveLength(0);
     expect(h.audits.filter((a) => a.action === "billing.amount_mismatch")).toHaveLength(2);
   });
@@ -333,7 +333,7 @@ describe("UPI Autopay subscriptions: charges", () => {
   it("payment.captured carrying the subscription grants once, and subscription.charged for it adds nothing", async () => {
     const h = harness();
     const c = await subscribed(h);
-    const captured = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_9", subscription_id: c.subscriptionId, order_id: "order_rzp_internal", amount: 14_900, currency: "INR" } } } });
+    const captured = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_9", subscription_id: c.subscriptionId, order_id: "order_rzp_internal", amount: 12_900, currency: "INR" } } } });
     await h.billing.webhook(captured, sign(captured));
     await h.billing.webhook(captured, sign(captured));
     const charged = chargedEvent(c.subscriptionId, "pay_9");
@@ -413,8 +413,8 @@ describe("UPI Autopay subscriptions: stopping", () => {
   it("reconcile settles a charge row left pending by a crash, from the captured payment", async () => {
     const h = harness();
     const c = await subscribed(h);
-    await h.store.createPending({ userId: "u1", productId: "pro_sub_1m", orderId: "sub:pay_7", amountPaise: 14_900, at: h.clock.now() });
-    h.rp.payments.set("pay_7", { status: "captured", amount: 14_900, currency: "INR" });
+    await h.store.createPending({ userId: "u1", productId: "pro_sub_1m", orderId: "sub:pay_7", amountPaise: 12_900, at: h.clock.now() });
+    h.rp.payments.set("pay_7", { status: "captured", amount: 12_900, currency: "INR" });
     h.rp.subs.set(c.subscriptionId, { status: "active" });
     h.clock.advance(2 * 3_600_000);
     const r = await h.billing.reconcile({ olderThanMs: 3_600_000, limit: 50, deadline: () => false });

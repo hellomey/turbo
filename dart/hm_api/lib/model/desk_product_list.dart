@@ -14,31 +14,31 @@ class DeskProductList {
   /// Returns a new [DeskProductList] instance.
   DeskProductList({
     this.items = const [],
-    required this.gstNote,
+    required this.priceNote,
   });
 
   List<DeskProduct> items;
 
-  String gstNote;
+  String priceNote;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is DeskProductList &&
     _deepEquality.equals(other.items, items) &&
-    other.gstNote == gstNote;
+    other.priceNote == priceNote;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (items.hashCode) +
-    (gstNote.hashCode);
+    (priceNote.hashCode);
 
   @override
-  String toString() => 'DeskProductList[items=$items, gstNote=$gstNote]';
+  String toString() => 'DeskProductList[items=$items, priceNote=$priceNote]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'items'] = this.items;
-      json[r'gstNote'] = this.gstNote;
+      json[r'priceNote'] = this.priceNote;
     return json;
   }
 
@@ -58,13 +58,13 @@ class DeskProductList {
           assert(json.containsKey(key), 'Required key "DeskProductList[$key]" is missing from JSON.');
         });
         assert(json[r'items'] != null, 'Required key "DeskProductList[items]" has a null value in JSON.');
-        assert(json[r'gstNote'] != null, 'Required key "DeskProductList[gstNote]" has a null value in JSON.');
+        assert(json[r'priceNote'] != null, 'Required key "DeskProductList[priceNote]" has a null value in JSON.');
         return true;
       }());
 
       return DeskProductList(
         items: DeskProduct.listFromJson(json[r'items']),
-        gstNote: mapValueOfType<String>(json, r'gstNote')!,
+        priceNote: mapValueOfType<String>(json, r'priceNote')!,
       );
     }
     return null;
@@ -113,7 +113,7 @@ class DeskProductList {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'items',
-    'gstNote',
+    'priceNote',
   };
 }
 

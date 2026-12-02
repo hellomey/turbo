@@ -11,7 +11,9 @@ Nothing here is done by an agent. Until the last step, production keeps `BILLING
    working days). Check it under Account & Settings > Bank account.
 3. **UPI Autopay / e-mandate** is enabled on the account (Subscriptions needs it; ask Razorpay support if the
    Subscriptions tab shows it as not activated). Without it, Pro auto-renew fails; one-time Pro and Sparks still work.
-4. **GST registration** done and the GSTIN known (needed for invoices, section 4).
+4. **No GST registration** (founder decision 2026-12-02): HeyMey is under the ₹20 lakh threshold, so payments get a
+   plain receipt with the Udyam registration, not a tax invoice (section 4). If yearly turnover nears ₹20 lakh,
+   register for GST first and revisit `docs/PRICING.md`.
 5. **Vercel plan.** Vercel Hobby is for non-commercial use only. Taking real money on it breaks its terms. Moving the
    team to Vercel Pro before the first live payment is a **founder decision** (CLAUDE.md section 3). Recommended: move.
 6. **Public pages** live and linked from the Razorpay website-details form: `https://heymey.app/terms`,
@@ -37,8 +39,7 @@ Plan ids are per Razorpay mode: a test plan does not exist in live mode. Two way
 - **Automatic (default).** Leave `RAZORPAY_PLAN_IDS` unset. The first live sale of each recurring product creates its
   plan from the server price and stores it as `live:<planId>` on the product row. Test plans are stored as
   `test:<planId>` and are never reused with live keys, so no clean-up is needed.
-- **Pinned.** Create the plans in the live dashboard (Subscriptions > Plans), with exactly the server price (GST
-  included) and these periods, then set `RAZORPAY_PLAN_IDS` in Vercel production:
+- **Pinned.** Create the plans in the live dashboard (Subscriptions > Plans), with exactly the server price and these periods, then set `RAZORPAY_PLAN_IDS` in Vercel production:
 
   | Product          | Period  | Interval |
   | ---------------- | ------- | -------- |
@@ -66,21 +67,25 @@ Account & Settings > Webhooks > Add new webhook, **in live mode**:
 - Alert email: the founder's ops address.
 
 The webhook is the source of truth. Every delivery is verified (HMAC-SHA256 of the raw body) and is idempotent:
-a repeated delivery never creates a second ledger row, entitlement or invoice.
+a repeated delivery never creates a second ledger row, entitlement or receipt.
 
-## 4. GST invoice fields (Founder fills; app settings table, editable by Admin)
+## 4. Receipts and refunds (settings table, editable by Admin; defaults already set)
 
-| Setting                  | Value                                                        |
-| ------------------------ | ------------------------------------------------------------ |
-| `billing.seller_name`    | HeyMey Technologies (legal name as on the GST certificate)   |
-| `billing.seller_gstin`   | the 15-character GSTIN. Empty means invoices print no GSTIN. |
-| `billing.seller_address` | registered address                                           |
-| `billing.seller_state`   | state of registration (decides CGST+SGST vs IGST)            |
-| `billing.sac_code`       | SAC for the service (confirm with the CA)                    |
-| `billing.gst_note`       | the "prices include GST" line shown on the store             |
+| Setting                       | Default                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `billing.seller_name`         | HeyMey Technologies                                                      |
+| `billing.seller_registration` | MSME (Udyam) registration: UDYAM-TN-03-0218546                           |
+| `billing.support_email`       | support@heymey.app                                                       |
+| `billing.price_note`          | the line under prices: the price you see is what you pay                 |
+| `billing.refund_window_days`  | 7: days after paying in which a learner can refund from the app          |
+| `billing.refund_max_mocks`    | 3: a first Pro is refundable only below this many full mocks since paying |
 
-Invoices copy these values when issued; a later change never rewrites an old invoice. Fill them **before** the first
-live sale.
+Every payment gets a receipt (no tax lines), in the app and by email; a full refund gets a refund receipt. A receipt
+copies the seller name when issued, so a later change never rewrites an old one. Refunds need no staff: the learner
+refunds a first Pro (7 days, fewer than 3 full mocks) or an unspent Sparks pack (7 days) in the app; a second payment
+on a paid order is refunded automatically; Razorpay returns payments that were never captured on its own. Desk Finance
+refunds are only for the rest (goodwill keeps Pro until the period ends). A database built before 2 Dec 2026 needs
+`infra/supabase/sql/021_receipts_and_prices.sql` once.
 
 ## 5. Switch (Founder, Vercel production environment only)
 
@@ -104,10 +109,10 @@ Redeploy production after changing variables (Vercel applies env changes on the 
 
 ## 6. First live payment
 
-1. Founder buys the cheapest Sparks pack with a real UPI id. Check: Desk Finance shows it paid, one invoice with the
-   GSTIN, the webhook log shows `200`.
-2. Refund it from Desk Finance. Check: purchase refunded, Sparks reversed, credit note issued, refund visible on the
-   dashboard.
+1. Founder buys the cheapest Sparks pack with a real UPI id. Check: Desk Finance shows it paid, one receipt with the
+   Udyam line arrives by email, the webhook log shows `200`.
+2. Refund it from the app (Receipts, Get a refund). Check: purchase refunded, Sparks reversed, refund receipt emailed,
+   refund visible on the dashboard.
 3. Subscribe to Pro monthly, then cancel auto-renew in the app. Check: Pro stays until the period end; the dashboard
    shows the subscription cancelled at cycle end.
 

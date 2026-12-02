@@ -112,6 +112,9 @@ CREATE TABLE IF NOT EXISTS "Invoice" (
     "sgstPaise" INTEGER NOT NULL,
     "igstPaise" INTEGER NOT NULL,
     "paymentRef" TEXT,
+    "paymentMethod" TEXT,
+    "periodStart" TIMESTAMP(3),
+    "periodEnd" TIMESTAMP(3),
 
     CONSTRAINT "Invoice_pkey" PRIMARY KEY ("id")
 );

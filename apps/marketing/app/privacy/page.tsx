@@ -21,7 +21,7 @@ export default function Page() {
         <li>Exam setup: the exams you choose, your exam dates, your age or date of birth where an exam&apos;s eligibility rules need it, and your daily study goal.</li>
         <li>Study activity: answers, mock results, mistakes, lamps lit, plans, focus sessions and your readiness score.</li>
         <li>Social content: posts, comments, messages in groups, reports you send and the people you follow or add as mates.</li>
-        <li>Purchases: what you bought, the amount, the payment status and your GST invoice. Card, UPI and bank details go to Razorpay. We never see or store them.</li>
+        <li>Purchases: what you bought, the amount, the payment status and your receipt. Card, UPI and bank details go to Razorpay. We never see or store them.</li>
         <li>Support: messages you send us and our replies.</li>
         <li>Device and technical data: device type, app version, a push notification token and crash reports.</li>
         <li>Analytics, only if you agree: which screens you use, so we can fix what confuses people.</li>
@@ -32,7 +32,7 @@ export default function Page() {
       <ul className="lg-list">
         <li>To run your account and sign you in.</li>
         <li>To build your Study Map, plan, readiness score and Sunday Report.</li>
-        <li>To take payments, give you what you bought and issue GST invoices.</li>
+        <li>To take payments, give you what you bought and send receipts.</li>
         <li>To send exam alerts, reminders and the emails you asked for.</li>
         <li>To keep the feed, groups and chat safe, and to act on reports.</li>
         <li>To find and fix bugs, and to improve the app (analytics, only with your consent).</li>

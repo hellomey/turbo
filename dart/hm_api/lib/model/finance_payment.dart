@@ -22,8 +22,6 @@ class FinancePayment {
     required this.orderId,
     required this.paymentId,
     required this.amountPaise,
-    required this.netOfGstPaise,
-    required this.gstPaise,
     required this.refundedPaise,
     required this.status,
     required this.createdAt,
@@ -49,10 +47,6 @@ class FinancePayment {
 
   int? amountPaise;
 
-  int? netOfGstPaise;
-
-  int? gstPaise;
-
   int refundedPaise;
 
   String status;
@@ -74,8 +68,6 @@ class FinancePayment {
     other.orderId == orderId &&
     other.paymentId == paymentId &&
     other.amountPaise == amountPaise &&
-    other.netOfGstPaise == netOfGstPaise &&
-    other.gstPaise == gstPaise &&
     other.refundedPaise == refundedPaise &&
     other.status == status &&
     other.createdAt == createdAt &&
@@ -94,8 +86,6 @@ class FinancePayment {
     (orderId.hashCode) +
     (paymentId == null ? 0 : paymentId!.hashCode) +
     (amountPaise == null ? 0 : amountPaise!.hashCode) +
-    (netOfGstPaise == null ? 0 : netOfGstPaise!.hashCode) +
-    (gstPaise == null ? 0 : gstPaise!.hashCode) +
     (refundedPaise.hashCode) +
     (status.hashCode) +
     (createdAt.hashCode) +
@@ -103,7 +93,7 @@ class FinancePayment {
     (invoiceNumber == null ? 0 : invoiceNumber!.hashCode);
 
   @override
-  String toString() => 'FinancePayment[id=$id, userId=$userId, email=$email, productId=$productId, productTitle=$productTitle, productKind=$productKind, orderId=$orderId, paymentId=$paymentId, amountPaise=$amountPaise, netOfGstPaise=$netOfGstPaise, gstPaise=$gstPaise, refundedPaise=$refundedPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, invoiceNumber=$invoiceNumber]';
+  String toString() => 'FinancePayment[id=$id, userId=$userId, email=$email, productId=$productId, productTitle=$productTitle, productKind=$productKind, orderId=$orderId, paymentId=$paymentId, amountPaise=$amountPaise, refundedPaise=$refundedPaise, status=$status, createdAt=$createdAt, paidAt=$paidAt, invoiceNumber=$invoiceNumber]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -127,16 +117,6 @@ class FinancePayment {
       json[r'amountPaise'] = this.amountPaise;
     } else {
       json[r'amountPaise'] = null;
-    }
-    if (this.netOfGstPaise != null) {
-      json[r'netOfGstPaise'] = this.netOfGstPaise;
-    } else {
-      json[r'netOfGstPaise'] = null;
-    }
-    if (this.gstPaise != null) {
-      json[r'gstPaise'] = this.gstPaise;
-    } else {
-      json[r'gstPaise'] = null;
     }
       json[r'refundedPaise'] = this.refundedPaise;
       json[r'status'] = this.status;
@@ -191,8 +171,6 @@ class FinancePayment {
         orderId: mapValueOfType<String>(json, r'orderId')!,
         paymentId: mapValueOfType<String>(json, r'paymentId'),
         amountPaise: mapValueOfType<int>(json, r'amountPaise'),
-        netOfGstPaise: mapValueOfType<int>(json, r'netOfGstPaise'),
-        gstPaise: mapValueOfType<int>(json, r'gstPaise'),
         refundedPaise: mapValueOfType<int>(json, r'refundedPaise')!,
         status: mapValueOfType<String>(json, r'status')!,
         createdAt: mapDateTime(json, r'createdAt', r'')!,
@@ -254,8 +232,6 @@ class FinancePayment {
     'orderId',
     'paymentId',
     'amountPaise',
-    'netOfGstPaise',
-    'gstPaise',
     'refundedPaise',
     'status',
     'createdAt',
