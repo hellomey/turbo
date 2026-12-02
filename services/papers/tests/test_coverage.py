@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from app.coverage import COVERAGE, NOT_IN_CATALOGUE, PRIORITY, sources_for, table
+from app.coverage import COVERAGE, NOT_IN_CATALOGUE, PENDING_TRACKS, PRIORITY, sources_for, table
 from app.registry import SEED
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -25,7 +25,7 @@ def test_every_catalogue_exam_is_covered_or_explained():
     assert len(codes) > 40 and "tnpsc-group-4" in codes and "ca-final" in codes
     missing = sorted(codes - set(COVERAGE))
     assert missing == [], f"add these exams to app/coverage.py: {missing}"
-    stale = sorted(set(COVERAGE) - codes)
+    stale = sorted(set(COVERAGE) - codes - set(PENDING_TRACKS))
     assert stale == [], f"not in the track seed any more: {stale}"
 
 

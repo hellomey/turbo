@@ -37,7 +37,7 @@ Staging first. Production only after staging rebuilt cleanly and the app was smo
 | 12 | `012_rls_grants.sql` | Row Level Security on every table, no rights for `anon` and `authenticated`, the private `post-images` bucket. | `tables_without_rls = 0`, `client_table_grants = 0` |
 | 13 | `013_jobs_cron.sql` | The job functions and the 15 pg_cron schedules (API jobs and papers service). Needs the Vault secrets below to actually call anything. | `jobs = 15` and the secret names found |
 | 14 | `014_seed_settings.sql` | Price list, runtime settings, trophies, Desk role permissions, the Expo Challenge season, nudge templates. | every count above 0 |
-| 15 | `015_seed_tracks.sql` | The exam catalogue (70 tracks). | `missing = 0` |
+| 15 | `015_seed_tracks.sql` | The exam catalogue (52 tracks). | `missing = 0` |
 | 16 | `016_seed_syllabus.sql` | Syllabus outlines, basics to exam practice (710 topics). | `missing = 0` |
 | 17 | `017_seed_exam_patterns.sql` | Official exam patterns for five exams. Each applies only once that exam's "written / paper-1" paper exists (Desk, Tracks); run it again after creating them. | `patterns_in_place` of 5 |
 | 18 | `018_seed_cosmetics.sql` | The cosmetics catalogue (avatars, frames, lamp skins, themes, map skins). Must exist before the first sign-up. | `missing = 0` |

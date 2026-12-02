@@ -114,8 +114,13 @@ COVERAGE: dict[str, Coverage] = {
     "self-study": Coverage((), "none", _NONE_SELF),
 }
 
-# Exam codes adapters emit that are not tracks. Empty since r24: TN TET and TRB are tracks, CSAT files under upsc-cse.
+# Exam codes adapters emit that are not tracks. CSAT files under upsc-cse since r24.
 NOT_IN_CATALOGUE: dict[str, Coverage] = {}
+
+# Exams covered above whose tracks are being added on the r24/exams branch (TNPSC groups 3, 5A, 7, 8, TN TET, TRB,
+# state civil services). Their drafts are collected now and wait in Desk until the track exists.
+PENDING_TRACKS = ("tnpsc-group-3", "tnpsc-group-5a", "tnpsc-group-7", "tnpsc-group-8", "tn-tet", "trb-pg", "trb-bt", "trb-poly",
+                  "kpsc", "keralapsc", "appsc", "tspsc", "mpsc", "uppsc", "bpsc", "rpsc", "wbpsc", "mppsc")
 
 
 def sources_for(exam: str) -> tuple[str, ...]:

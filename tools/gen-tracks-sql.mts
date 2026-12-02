@@ -27,7 +27,7 @@ const lines = [
 const insert = (vals: string) =>
   `INSERT INTO "Exam" ("id","code","name","conductingBody","level","minQualification","fullPrep","category","audience","sortOrder","description","stages","patternMode","patternQuestions","patternMinutes","negativeMarking","officialUrl","notificationUrl","status","sourceUrl","createdAt","updatedAt")
 VALUES (gen_random_uuid(), ${vals}, now(), now())`;
-const upsert = `ON CONFLICT ("code") DO UPDATE SET "name" = EXCLUDED."name", "category" = EXCLUDED."category", "audience" = EXCLUDED."audience", "sortOrder" = EXCLUDED."sortOrder", "conductingBody" = EXCLUDED."conductingBody", "level" = EXCLUDED."level", "minQualification" = EXCLUDED."minQualification", "officialUrl" = EXCLUDED."officialUrl", "notificationUrl" = coalesce(EXCLUDED."notificationUrl", "Exam"."notificationUrl"), "updatedAt" = now();`;
+const upsert = `ON CONFLICT ("code") DO UPDATE SET "name" = EXCLUDED."name", "category" = EXCLUDED."category", "audience" = EXCLUDED."audience", "sortOrder" = EXCLUDED."sortOrder", "conductingBody" = EXCLUDED."conductingBody", "level" = EXCLUDED."level", "minQualification" = EXCLUDED."minQualification", "officialUrl" = EXCLUDED."officialUrl", "updatedAt" = now();`;
 // sortOrder 100 is the column default these five always had.
 FIRST.forEach((t) => {
   lines.push(
@@ -39,7 +39,7 @@ FIRST.forEach((t) => {
 TRACKS.forEach((t, i) => {
   const p = t.pattern;
   lines.push(
-    insert(`${q(t.code)}, ${q(t.name)}, ${q(t.conductingBody)}, ${q(t.level)}, ${q(t.minQualification)}, false, ${q(t.category)}, ${q(t.audience)}, ${i + 1}, ${q(`${t.description} ${VERIFY}`)}, ARRAY[]::text[], ${q(p?.mode ?? "cbt")}, ${p ? p.questions : "NULL"}, ${p ? p.minutes : "NULL"}, ${p ? p.negative : false}, ${q(t.officialUrl)}, ${q(t.notificationUrl ?? null)}, 'published', ${q(t.officialUrl)}`),
+    insert(`${q(t.code)}, ${q(t.name)}, ${q(t.conductingBody)}, ${q(t.level)}, ${q(t.minQualification)}, false, ${q(t.category)}, ${q(t.audience)}, ${i + 1}, ${q(`${t.description} ${VERIFY}`)}, ARRAY[]::text[], ${q(p?.mode ?? "cbt")}, ${p ? p.questions : "NULL"}, ${p ? p.minutes : "NULL"}, ${p ? p.negative : false}, ${q(t.officialUrl)}, NULL, 'published', ${q(t.officialUrl)}`),
     upsert,
     "",
   );
