@@ -140,9 +140,18 @@ def guess_exam(text: str, source: str = "tnpsc") -> str:
             return hit
     if src is not None and src.exam:
         return src.exam
-    if src is not None and src.adapter == "generic":
+    if src is not None and (src.adapter == "generic" or src.exam_rules):
         return f"{src.name}-other"
     t = re.sub(r"\bgr\b", "group", t)
+    # R24 tracks: Groups 3, 5A, 7 and 8 (checked before the shorter group patterns they would otherwise match).
+    if re.search(r"group[\s-]*(viii|8)\b", t):
+        return "tnpsc-group-8"
+    if re.search(r"group[\s-]*(vii|7)[\s-]*[ab]?\b", t):
+        return "tnpsc-group-7"
+    if re.search(r"group[\s-]*(v|5)[\s-]*a\b|ccse[\s-]*(v|5)\s*a\b", t):
+        return "tnpsc-group-5a"
+    if re.search(r"group[\s-]*(iii|3)[\s-]*a?\b|ccse[\s-]*(iii|3)\b", t):
+        return "tnpsc-group-3"
     if re.search(r"group[\s-]*(iv|4)\b|ccse[\s-]*(iv|4)|\bvao\b", t):
         return "tnpsc-group-4"
     if re.search(r"group[\s-]*(ii|2)\s*a\b|group[\s-]*iia\b|group[\s-]*2a\b", t):
@@ -162,6 +171,11 @@ def guess_year(text: str, filename: str = "") -> int | None:
     # Rows list notification, exam, key and result dates; the earliest is the exam's own year.
     years = [int(y) for y in re.findall(r"(?<!\d)(19[89]\d|20[0-4]\d)(?!\d)", text)]
     return min(years) if years else None
+
+
+def _folder(url: str) -> str:
+    parts = urlparse(url).path.rsplit("/", 2)
+    return parts[-2] if len(parts) == 3 else ""
 
 
 def guess_kind(text: str, page: str = "", filename: str = "") -> str:
@@ -270,8 +284,9 @@ def describe(link: PaperLink) -> dict:
     title = words if 8 <= len(words) <= 200 else name.replace("_", " ")
     return {
         "exam": guess_exam(context, link.source),
-        "kind": guess_kind(row, link.page, name),
-        "year": guess_year(row, name),
+        # The folder counts too: NTA files subject keys as .../UGC_JUNE_2025_FINALKEY/046.pdf.
+        "kind": guess_kind(row, link.page, f"{_folder(link.url)} {name}"),
+        "year": guess_year(row, name) or guess_year(_folder(link.url)),
         "language": guess_language(context),
         "title": (title or "TNPSC paper")[:200],
     }

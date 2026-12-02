@@ -40,13 +40,14 @@ export class PrismaPaperPipelineStore implements PipelineStore {
     if (draftIds.length === 0) return out;
     const rows = await this.prisma.$queryRaw<
       {
-        draftId: string; confidence: number; needsReview: boolean; ocr: boolean; flags: string[]; duplicateOfId: string | null; duplicateScore: number | null;
+        draftId: string; confidence: number; needsReview: boolean; reviewState: string; autoCheckReasons: string[]; ocr: boolean; flags: string[]; duplicateOfId: string | null; duplicateScore: number | null;
         topicId: string | null; topicName: string | null; mapConfidence: number | null; mapMethod: string | null;
         altScript: string; altStem: string; altOptions: Record<string, string>;
         fileId: string | null; fStatus: string | null; hasTextLayer: boolean | null; parseConfidence: number | null; questionCount: number | null; expectedCount: number | null; fFlags: string[] | null;
       }[]
     >`
-      SELECT m."draftId"::text AS "draftId", m."confidence", m."needsReview", m."ocr", m."flags", m."duplicateOfId"::text AS "duplicateOfId", m."duplicateScore",
+      SELECT m."draftId"::text AS "draftId", m."confidence", m."needsReview", coalesce(to_jsonb(m)->>'reviewState', 'manual') AS "reviewState",
+             ARRAY(SELECT jsonb_array_elements_text(coalesce(to_jsonb(m)->'autoCheckReasons', '[]'::jsonb))) AS "autoCheckReasons", m."ocr", m."flags", m."duplicateOfId"::text AS "duplicateOfId", m."duplicateScore",
              m."topicId"::text AS "topicId", t."name" AS "topicName", m."mapConfidence", m."mapMethod", m."altScript", m."altStem", m."altOptions",
              f."id"::text AS "fileId", f."status" AS "fStatus", f."hasTextLayer", f."parseConfidence", f."questionCount", f."expectedCount", f."flags" AS "fFlags"
       FROM "PaperDraftMeta" m
@@ -56,6 +57,7 @@ export class PrismaPaperPipelineStore implements PipelineStore {
     for (const r of rows) {
       out.set(r.draftId, {
         confidence: r.confidence, needsReview: r.needsReview, ocr: r.ocr, flags: r.flags ?? [],
+        reviewState: r.reviewState === "auto_checked" ? "auto_checked" : "manual", autoCheckReasons: r.autoCheckReasons ?? [],
         duplicateOfId: r.duplicateOfId, duplicateScore: r.duplicateScore,
         topic: r.topicId ? { id: r.topicId, name: r.topicName ?? "", confidence: r.mapConfidence, method: r.mapMethod } : null,
         altScript: r.altScript, altStem: r.altStem, altOptions: r.altOptions ?? {},
@@ -67,11 +69,29 @@ export class PrismaPaperPipelineStore implements PipelineStore {
     return out;
   }
 
+  async autoUnverified(draftIds: string[]) {
+    if (draftIds.length === 0) return new Set<string>();
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT m."draftId"::text AS id FROM "PaperDraftMeta" m
+      WHERE m."draftId"::text IN (${Prisma.join(draftIds)})
+        AND to_jsonb(m)->>'autoPublishedAt' IS NOT NULL AND to_jsonb(m)->>'verifiedAt' IS NULL`;
+    return new Set(rows.map((r) => r.id));
+  }
+
+  /** Reads reviewState through to_jsonb so Desk keeps working before sql 021 has been run (everything is then manual). */
+  async autoCheckedPending() {
+    const [row] = await this.prisma.$queryRaw<{ n: bigint }[]>`
+      SELECT count(*) AS n FROM "PaperDraftMeta" m JOIN "PaperQuestionDraft" d ON d."id" = m."draftId"
+      WHERE d."status" = 'pending' AND to_jsonb(m)->>'reviewState' = 'auto_checked'`;
+    return Number(row?.n ?? 0);
+  }
+
   async rankedDrafts(f: RankFilter, offset: number, limit: number) {
     const where = Prisma.sql`d."status" = ${f.status}
       ${f.examCode ? Prisma.sql`AND d."examCode" = ${f.examCode}` : Prisma.empty}
       ${f.maxConfidence !== undefined ? Prisma.sql`AND m."confidence" <= ${f.maxConfidence}` : Prisma.empty}
-      ${f.duplicatesOnly ? Prisma.sql`AND m."duplicateOfId" IS NOT NULL` : Prisma.empty}`;
+      ${f.duplicatesOnly ? Prisma.sql`AND m."duplicateOfId" IS NOT NULL` : Prisma.empty}
+      ${f.reviewState ? Prisma.sql`AND coalesce(to_jsonb(m)->>'reviewState', 'manual') = ${f.reviewState}` : Prisma.empty}`;
     const order = f.sort === "confidence_desc" ? Prisma.sql`m."confidence" DESC, d."id"` : Prisma.sql`m."confidence" ASC, d."id"`;
     const [rows, total] = await Promise.all([
       this.prisma.$queryRaw<{ id: string }[]>`

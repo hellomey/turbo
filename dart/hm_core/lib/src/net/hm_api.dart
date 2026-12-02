@@ -3203,10 +3203,23 @@ class HmApi {
     double? maxConfidence,
     bool duplicatesOnly = false,
     String? cursor,
+    String? reviewState,
   }) async => _map(
     await _get(
-      '/v1/desk/paper-questions${_query({'status': status, 'examCode': examCode, 'sort': sort == 'default' ? null : sort, 'maxConfidence': maxConfidence, 'duplicatesOnly': duplicatesOnly ? 'true' : null, 'cursor': cursor})}',
+      '/v1/desk/paper-questions${_query({'status': status, 'examCode': examCode, 'sort': sort == 'default' ? null : sort, 'maxConfidence': maxConfidence, 'duplicatesOnly': duplicatesOnly ? 'true' : null, 'cursor': cursor, 'reviewState': reviewState})}',
     ),
+  );
+
+  /// `POST /v1/desk/paper-questions/approve-auto-checked` (contract `DeskPaperAutoApproveResult`): the reviewer's one
+  /// click that approves pending drafts which passed every automatic check.
+  Future<Map<String, dynamic>> approveAutoCheckedPaperQuestions({
+    String? examCode,
+    int limit = 100,
+  }) async => _map(
+    await _write('POST', '/v1/desk/paper-questions/approve-auto-checked', {
+      'examCode': ?examCode,
+      'limit': limit,
+    }),
   );
 
   /// `POST /v1/desk/paper-questions/{id}/topic`: confirm, change or clear (null) a draft's topic.
@@ -3299,6 +3312,62 @@ class HmApi {
       body,
     ),
   );
+
+  /// `GET /v1/papers/sets` (contract `PaperSet`): the official question papers of a descriptive stage (UPSC Mains:
+  /// Essay, General Studies I-IV, qualifying and optional papers) for one year, read-only. There is no mock.
+  Future<Map<String, dynamic>> paperSet(
+    String examCode, {
+    String stage = 'mains',
+    int? year,
+  }) async => _map(
+    await _get(
+      '/v1/papers/sets${_query({'examCode': examCode, 'stage': stage, 'year': year})}',
+    ),
+  );
+
+  /// `POST /v1/desk/paper-questions/bulk-verify` (contract `DeskPaperBulkResult`): staff checked these
+  /// auto-published questions, so the learner label goes away. Filter by exam, year or one official paper.
+  Future<Map<String, dynamic>> bulkVerifyPaperQuestions({
+    String? examCode,
+    int? year,
+    String? sourceUrl,
+  }) async => _map(
+    await _write('POST', '/v1/desk/paper-questions/bulk-verify', {
+      'examCode': ?examCode,
+      'year': ?year,
+      'sourceUrl': ?sourceUrl,
+    }),
+  );
+
+  /// `POST /v1/desk/paper-questions/bulk-unpublish` (contract `DeskPaperBulkResult`): auto-published questions go
+  /// back to the review queue and leave learners.
+  Future<Map<String, dynamic>> bulkUnpublishPaperQuestions({
+    String? examCode,
+    int? year,
+    String? sourceUrl,
+  }) async => _map(
+    await _write('POST', '/v1/desk/paper-questions/bulk-unpublish', {
+      'examCode': ?examCode,
+      'year': ?year,
+      'sourceUrl': ?sourceUrl,
+    }),
+  );
+
+  /// `GET /v1/desk/automation-log` (contract `DeskAutomationList`).
+  Future<Map<String, dynamic>> automationLog({
+    String? kind,
+    bool? undone,
+    int limit = 50,
+    int offset = 0,
+  }) async => _map(
+    await _get(
+      '/v1/desk/automation-log${_query({'kind': kind, 'undone': undone?.toString(), 'limit': limit, 'offset': offset})}',
+    ),
+  );
+
+  /// `POST /v1/desk/automation-log/undo` (contract `DeskAutomationUndoResult`).
+  Future<Map<String, dynamic>> undoAutomation(List<int> ids) async =>
+      _map(await _write('POST', '/v1/desk/automation-log/undo', {'ids': ids}));
 
   /// `GET /v1/papers/questions` (contract `PaperQuestionList`): approved questions for an exam.
   Future<Map<String, dynamic>> listPaperQuestions(

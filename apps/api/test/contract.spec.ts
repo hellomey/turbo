@@ -49,6 +49,8 @@ describe("contract", () => {
       "/v1/internal/papers",
       // r21 bolt D: same caller; drafts upsert by (paper address, question number), so a repeat changes nothing.
       "/v1/internal/papers/questions",
+      // D-2026-12-02-02: same caller; only pending drafts are claimed (status guard), so a repeat publishes nothing twice.
+      "/v1/internal/papers/auto-publish",
       // r21 bolt C: same papers-service caller; each notice is deduplicated by a hash of its link and title.
       "/v1/internal/papers/notices",
       // Plan v2 Phase 1: Razorpay webhooks are signed over the raw body and keyed by order id; a repeat changes nothing.

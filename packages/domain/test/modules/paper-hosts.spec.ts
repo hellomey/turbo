@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { officialHostLoader } from "../../src/modules/content/application/paper-hosts.js";
-import { isOfficialPaperUrl, OFFICIAL_PAPER_HOSTS } from "../../src/modules/content/application/past-papers.js";
+import { ARCHIVE_HOSTS, isOfficialPaperUrl, OFFICIAL_PAPER_HOSTS } from "../../src/modules/content/application/past-papers.js";
 
 describe("official paper hosts", () => {
   it("static list covers every host of every source seeded enabled in sql 020", () => {
@@ -12,11 +12,15 @@ describe("official paper hosts", () => {
     for (const line of seed.split("\n")) {
       const hosts = /ARRAY\[([^\]]*)\]::text\[\], '[a-z]+', '\{/.exec(line)?.[1];
       if (!hosts || /, (false), '/.test(line.slice(line.indexOf("::jsonb")))) continue; // sources seeded off are left to the table
-      for (const m of hosts.matchAll(/'([^']+)'/g)) if (!OFFICIAL_PAPER_HOSTS.includes(m[1]!)) missing.push(m[1]!);
+      for (const m of hosts.matchAll(/'([^']+)'/g)) {
+        if (ARCHIVE_HOSTS.includes(m[1]!)) continue; // bytes are read there, but it is never accepted as a source
+        if (!OFFICIAL_PAPER_HOSTS.includes(m[1]!)) missing.push(m[1]!);
+      }
     }
     expect(missing).toEqual([]);
     expect(isOfficialPaperUrl("https://www.rrbcdg.gov.in/a.pdf")).toBe(true);
     expect(isOfficialPaperUrl("https://bank.sbi/x.pdf")).toBe(true);
+    expect(isOfficialPaperUrl("https://web.archive.org/web/2020id_/https://upsc.gov.in/a.pdf")).toBe(false);
   });
 
   it("reads hosts from the source table, caches them, and refreshes after the ttl", async () => {

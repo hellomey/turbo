@@ -42,10 +42,15 @@ class Candidate:
     language: str | None
     title: str
     confidence: float
+    # Where the bytes are read from when it is not `url` itself (an Internet Archive copy of an official file).
+    fetch_url: str | None = None
+    # The archive's own SHA-1 of that copy (base32, from the CDX index): the download must match it byte for byte.
+    fetch_sha1: str | None = None
 
     def as_row(self) -> dict:
         return {"url": self.url, "source": self.source, "page": self.page, "text": self.text[:400], "title": self.title,
-                "exam": self.exam, "kind": self.kind, "year": self.year, "language": self.language, "confidence": self.confidence}
+                "exam": self.exam, "kind": self.kind, "year": self.year, "language": self.language, "confidence": self.confidence,
+                "fetchUrl": self.fetch_url, "fetchSha1": self.fetch_sha1}
 
 
 class GenericAdapter:
@@ -170,7 +175,7 @@ class IcsiAdapter(GenericAdapter):
         for card in data.get("cards") or []:
             prog = str(card.get("programme") or "")
             if re.search(r"cseet|entrance", prog, re.I):
-                exam = "cs-cseet"
+                exam = "cs-foundation"  # CSEET: the catalogue code is cs-foundation
             elif re.search(r"professional", prog, re.I):
                 exam = "cs-professional"
             else:
@@ -295,9 +300,140 @@ class UpscAdapter(GenericAdapter):
     def classify(self, src: Source, link: PaperLink) -> Candidate:
         c = super().classify(src, link)
         t = f"{link.text} {link.url}".lower()
-        exam = "upsc-csat" if re.search(r"csat|paper[\s-]*ii|aptitude", t) and re.search(r"civil|cse|prelim", t) else c.exam
+        exam = c.exam  # CSAT (Prelims paper II) is filed under upsc-cse (founder, 2026-12-02); its title keeps "CSAT"
         kind = "final_key" if "key" in t else "question_paper"
         return _with(c, exam, kind, floor=0.5)
+
+
+class IcmaiAdapter(GenericAdapter):
+    """icmai.in question-paper lists (ClntQuestionPaperList?menuId=1..6, checked live 2026-12-02). Each row is
+    "Paper-N <name>" linking a PDF on cdn.icmai.in under /upload/students/QuestionPaper/<term>/. Papers 1-4 are
+    Foundation, 5-12 Intermediate, 13-20 Final; all file under the cma track with the level in the title. CAT
+    (Certificate in Accounting Technicians) papers on the same site are skipped: they are not the CMA course."""
+
+    name = "icmai"
+
+    def accept_pdf(self, src: Source, path: str, label: str) -> bool:
+        return "/upload/students/questionpaper/" in path.lower()
+
+    def follow_page(self, src: Source, path: str, label: str) -> bool:
+        return "clntquestionpaperlist" in path.lower()
+
+    def classify(self, src: Source, link: PaperLink) -> Candidate:
+        c = super().classify(src, link)
+        m = re.search(r"paper[\s-]*(\d{1,2})", link.text, re.I)
+        n = int(m.group(1)) if m else 0
+        level = "Foundation" if 1 <= n <= 4 else "Intermediate" if 5 <= n <= 12 else "Final" if n >= 13 else ""
+        term = re.search(r"(june|jun|dec|december)[_\s-]*(20\d\d|\d\d)\b", link.url, re.I)
+        if term and c.year is None:
+            y = term.group(2)
+            c.year = int(y) if len(y) == 4 else 2000 + int(y)
+        if level:
+            name = re.split(r"(?<=\S)\s+(?=paper[\s-]*\d)", link.text.strip(), maxsplit=1, flags=re.I)[0]  # row text repeats the name
+            c.title = f"CMA {level} {name}"[:200]
+        return _with(c, "cma", "question_paper")
+
+
+class RpscAdapter(GenericAdapter):
+    """rpsc.rajasthan.gov.in viewcommon?Slice=QP (question papers) and Slice=AK (answer keys), checked live 2026-12-02.
+    Rows are <div class="release-row"> with the title in .release-title, the exam and year in .release-meta and an
+    icon-only download link, so the row text is read from the divs, not the anchor. Exam rules then keep RAS papers;
+    other posts fall to rpsc-other."""
+
+    name = "rpsc"
+
+    def follow_page(self, src: Source, path: str, label: str) -> bool:
+        return False  # the two seed pages list everything
+
+    def table_links(self, soup, page: str, src: Source) -> list[PaperLink] | None:
+        out: list[PaperLink] = []
+        key_page = "slice=ak" in page.lower()
+        for row in soup.select("div.release-row"):
+            a = row.find("a", href=lambda h: bool(h) and h.lower().split("?")[0].endswith(".pdf"))
+            if a is None:
+                continue
+            title = _clean(" ".join(d.get_text(" ") for d in row.select(".release-title, .release-meta")))
+            text = f"{title} {'answer key' if key_page and 'key' not in title.lower() else ''}".strip()
+            out.append(PaperLink(url=urljoin(page, a["href"].strip()), page=page, text=text[:400], source=src.name))
+        return out
+
+
+_UPSC_SKIP = re.compile(
+    r"noti|result|rslt|cut.?off|marks|admit|e-?ac|ecard|corrigendum|fee|ticker|press|schedule|time.?table|interview|reco|"
+    r"centre|center|advt|notice|withheld|roll|instruction|syllabus|faq|dsp|tentative.?date", re.I)
+_UPSC_EXAM = (
+    # Letters must not touch the code ("EconomicsPaper" holds "csP"); digits, _ - % and space may.
+    (re.compile(r"(?<![a-z])(cs[-_ ]?[pm]|csat)(?![a-z])|civil.?serv", re.I), "upsc-cse"),
+    (re.compile(r"(?<![a-z])nda(?![a-z])", re.I), "nda"),
+    (re.compile(r"(?<![a-z])cdse?(?![a-z])", re.I), "cds"),
+)
+_UPSC_KEY = re.compile(r"a(ns)?[-_ ]?key|answer[-_ ]?key|ans[-_]?key", re.I)
+_UPSC_PAPER = re.compile(r"\bqp\b|qp[-_]|paper|question|\bgs\b|gs[-_]|csat|gat|math|english|gen.?knw|gk", re.I)
+
+
+class WaybackAdapter(GenericAdapter):
+    """Official files of a body that refuses crawlers, read from the Internet Archive's copies of its own site.
+
+    upsc.gov.in answers 403 to robots.txt and to pages, so it is never contacted. Its files were archived by the
+    Wayback Machine at their official addresses; the seed is a CDX query (one request lists every archived PDF under
+    /sites/default/files/), and each file is fetched raw from web.archive.org/web/<timestamp>id_/<official url>.
+    The candidate keeps the OFFICIAL url (that is what learners and Desk see as the source), and `fetch_url` records
+    the archive copy it was read from. web.archive.org has no robots.txt (404 on 2026-12-02), which RFC 9309 reads as
+    no restrictions; requests still go one per 1.2 seconds with the crawler's own name. Only question papers and
+    official answer keys of CSE, NDA and CDS are kept; notices, results and other exams are skipped."""
+
+    name = "wayback"
+    api_owns_seeds = True
+
+    def api_discover(self, session, src: Source, log, budget: int) -> tuple[list[Candidate], int]:
+        out: list[Candidate] = []
+        read = 0
+        for seed in src.seeds[:budget]:
+            if not session.allowed(seed):
+                continue
+            r = session.get(seed, timeout=180)
+            read += 1
+            if r.ok:
+                out.extend(self.candidates_from_cdx(src, r.text))
+            else:
+                log(f"wayback: CDX HTTP {r.status_code}")
+        return out, read
+
+    def candidates_from_cdx(self, src: Source, text: str) -> list[Candidate]:
+        best: dict[str, tuple[str, str, str | None]] = {}
+        for line in text.splitlines():
+            parts = line.split()
+            if len(parts) < 2 or not parts[0].lower().split("?")[0].endswith(".pdf"):
+                continue
+            original, stamp = parts[0], parts[1]
+            digest = parts[3] if len(parts) > 3 and re.fullmatch(r"[A-Z2-7]{32}", parts[3]) else None
+            name = urlparse(original).path.rsplit("/", 1)[-1]
+            official = f"https://upsc.gov.in/sites/default/files/{name}"
+            if official not in best or stamp > best[official][1]:
+                best[official] = (original, stamp, digest)
+        out: list[Candidate] = []
+        for official, (original, stamp, digest) in sorted(best.items()):
+            name = official.rsplit("/", 1)[-1]
+            label = re.sub(r"[_]+", " ", name[:-4])
+            if _UPSC_SKIP.search(name):
+                continue
+            plain = re.sub(r"(?i)prov|ans|key|qp", " ", name)  # "AnsKeyCSP-19" -> "   CSP-19"
+            exam = next((code for rx, code in _UPSC_EXAM if rx.search(plain)), None)
+            is_key = bool(_UPSC_KEY.search(name))
+            if exam is None or not (is_key or _UPSC_PAPER.search(name)):
+                continue
+            link = PaperLink(url=official, page=src.seeds[0], text=f"UPSC {label}", source=src.name)
+            c = self.classify(src, link)
+            kind = ("answer_key" if re.search(r"prov|tentative", name, re.I) else "final_key") if is_key else "question_paper"
+            c.exam, c.kind = exam, kind
+            if c.year is None:
+                y = re.search(r"(?<![0-9])(1\d|2\d)(?![0-9])", re.sub(r"\d{6,}", "", label))
+                c.year = 2000 + int(y.group(1)) if y else None
+            c.fetch_url = f"https://web.archive.org/web/{stamp}id_/{original}"
+            c.fetch_sha1 = digest
+            c.confidence = max(c.confidence, 0.6)
+            out.append(c)
+        return out
 
 
 ADAPTERS: dict[str, GenericAdapter] = {
@@ -308,6 +444,9 @@ ADAPTERS: dict[str, GenericAdapter] = {
     "cbse-academic": CbseAdapter(),
     "icai": IcaiAdapter(),
     "icsi": IcsiAdapter(),
+    "icmai": IcmaiAdapter(),
+    "rpsc": RpscAdapter(),
+    "wayback": WaybackAdapter(),
     "ctet": CtetAdapter(),
     "trb-tn": TrbAdapter(),
     "upsc": UpscAdapter(),
@@ -383,6 +522,8 @@ def discover_source(
             note("robots_skip", s, ",".join(f"{h}={v}" for h, v in session.robots_status.items()))
         return Discovery([], 0, "skipped_by_robots", [], list(visited))
     api = getattr(adapter, "api_discover", None)
+    if getattr(adapter, "api_owns_seeds", False):
+        visited.update(src.seeds)  # the API call reads the seeds; never fetch them again as pages
     if api is not None and not queue:
         try:
             cands, n = api(session, src, log, budget)

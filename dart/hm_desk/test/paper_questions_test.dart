@@ -33,6 +33,7 @@ class _Api implements HmApi {
     double? maxConfidence,
     bool duplicatesOnly = false,
     String? cursor,
+    String? reviewState,
   }) async => <String, dynamic>{
     'items': <Object?>[],
     'counts': <String, Object?>{},

@@ -45,6 +45,10 @@ export class PrismaExamAlertsRepository implements ExamAlertsRepository {
     }
   }
 
+  async findChangeByKey(watchUuid: string, changeId: string) {
+    return this.prisma.examWatchChange.findUnique({ where: { watchUuid_changeId: { watchUuid, changeId } }, select: { id: true, status: true } });
+  }
+
   async listChanges(status: ExamChangeStatus, cursor: string | undefined, limit: number) {
     const after = cursorId(cursor);
     const rows = await this.prisma.examWatchChange.findMany({
