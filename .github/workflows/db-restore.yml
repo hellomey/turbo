@@ -45,7 +45,7 @@ jobs:
         run: pg_dump "$PRIMARY_DIRECT_URL" --schema=public --no-owner -Fc -Z 9 -f pre-restore.dump
 
       - name: Keep the safety dump (7 days)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pre-restore-${{ github.run_id }}
           path: pre-restore.dump
