@@ -10683,12 +10683,16 @@
               },
               "rejected": {
                 "type": "integer"
+              },
+              "autoChecked": {
+                "type": "integer"
               }
             },
             "required": [
               "pending",
               "approved",
-              "rejected"
+              "rejected",
+              "autoChecked"
             ]
           }
         },
@@ -10863,6 +10867,15 @@
           },
           "needsReview": {
             "type": "boolean"
+          },
+          "reviewState": {
+            "$ref": "#/components/schemas/PaperReviewState"
+          },
+          "autoCheckReasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "ocr": {
             "type": "boolean"
@@ -11044,12 +11057,21 @@
         "required": [
           "confidence",
           "needsReview",
+          "reviewState",
+          "autoCheckReasons",
           "ocr",
           "flags",
           "duplicate",
           "topic",
           "other",
           "paper"
+        ]
+      },
+      "PaperReviewState": {
+        "type": "string",
+        "enum": [
+          "manual",
+          "auto_checked"
         ]
       },
       "DeskPaperQuestionPatch": {
@@ -11132,6 +11154,56 @@
         "required": [
           "decision"
         ],
+        "additionalProperties": false
+      },
+      "DeskPaperAutoApproveResult": {
+        "type": "object",
+        "properties": {
+          "approved": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ]
+            }
+          },
+          "remaining": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "approved",
+          "failed",
+          "remaining"
+        ]
+      },
+      "DeskPaperAutoApproveBody": {
+        "type": "object",
+        "properties": {
+          "examCode": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 100
+          }
+        },
         "additionalProperties": false
       },
       "DeskPaperTopicResult": {
@@ -36407,6 +36479,14 @@
             "required": false,
             "name": "duplicatesOnly",
             "in": "query"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/PaperReviewState"
+            },
+            "required": false,
+            "name": "reviewState",
+            "in": "query"
           }
         ],
         "responses": {
@@ -36692,6 +36772,102 @@
           },
           "409": {
             "description": "PAPER_QUESTION_DECIDED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/paper-questions/approve-auto-checked": {
+      "post": {
+        "tags": [
+          "content",
+          "desk"
+        ],
+        "operationId": "approveAutoCheckedPaperQuestions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskPaperAutoApproveBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Batch result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskPaperAutoApproveResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
             "content": {
               "application/json": {
                 "schema": {

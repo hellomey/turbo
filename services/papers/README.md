@@ -204,3 +204,73 @@ robots.txt, which is not the same thing as permission to republish.
 Each legacy run also reads the seed pages of every official source and reports notifications, exam-date or calendar pages
 and syllabus PDFs to `POST /v1/internal/papers/notices`. They arrive in Desk, Exam changes, as pending items; a person
 approves or rejects each one. Nothing reaches learners before that.
+
+## Daily automation (r24)
+
+`.github/workflows/papers-daily.yml` runs `python -m app.cli daily` on the Actions runner at 03:00 IST (21:30 UTC): dead jobs from earlier days are revived (once a day, for two weeks), one crawl per enabled source is queued (date-keyed, so a second run the same day queues nothing), the queue is worked for up to 300 minutes, a `PaperRun` row is written and one Desk notification goes to reviewers. Manual runs take an exam filter. A `render` mode wakes the Render service instead.
+
+**Auto-check** (`app/autocheck.py`, sql 43): after mapping, each pending draft is `auto_checked` only if the answer came from an official key and is an option, it has 4 or 5 non-empty options, no OCR damage, a picture when the stem mentions a figure, no duplicate, confidence at least 0.85, no warning flags and an unambiguous key. Otherwise it stays `manual` with the failed checks in `autoCheckReasons`. Auto-check never approves: Desk shows an "Approve all N" card that a reviewer confirms; each approval is audited.
+
+**Archive:** with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set, each PDF is also stored in the private Storage bucket `papers` (create it first).
+
+### Exam coverage (`python -m app.cli coverage --markdown`, checked against the track seed by `tests/test_coverage.py`)
+
+| Exam | Sources | Status | Note |
+| --- | --- | --- | --- |
+| ca | icai | specific | Umbrella track; papers land under ca-foundation, ca-inter or ca-final. |
+| ca-final | icai | specific |  |
+| ca-foundation | icai | specific |  |
+| ca-inter | icai | specific |  |
+| cs | icsi | specific | Umbrella track; papers land under the three CS levels. |
+| cs-executive | icsi | specific |  |
+| cs-foundation | icsi | specific | CSEET papers. |
+| cs-professional | icsi | specific |  |
+| ctet | ctet, trb-tn | specific | CTET from ctet.nic.in; TN TET papers from trb.tn.gov.in arrive as tn-tet. |
+| tn-tet | trb-tn | specific | TN TET papers. Today shown under the ctet track family; a separate track is a Desk decision. |
+| tnpsc-group-1 | tnpsc | specific |  |
+| tnpsc-group-2 | tnpsc | specific |  |
+| tnpsc-group-2a | tnpsc | specific |  |
+| tnpsc-group-4 | tnpsc | specific |  |
+| trb-bt | trb-tn | specific | TN TRB BT Assistant. No track yet. |
+| trb-pg | trb-tn | specific | TN TRB PG Assistant. No track yet. |
+| trb-poly | trb-tn | specific | TN TRB Polytechnic Lecturer. No track yet. |
+| upsc-cse | upsc | specific | upsc.gov.in may refuse crawlers; refusals are logged and Ops adds papers in Desk. |
+| acca | acca | off | Seeded off: ACCA's terms restrict copying. Founder decision before enabling. |
+| cat | cat | generic | IIMs publish sample papers, rarely full papers. |
+| cds | upsc, afcat | specific |  |
+| clat | clat | generic |  |
+| cma | icmai | generic |  |
+| cuet-ug | cuet | generic |  |
+| gate | gate | generic | The organising IIT changes yearly; update the seed URL each cycle. |
+| ibps-clerk | ibps | specific |  |
+| ibps-po | ibps | specific |  |
+| ielts | ielts, ets, gmac | off | Seeded off: test makers' terms restrict copying. Founder decision before enabling. |
+| jee | jee-main, jee-advanced | generic |  |
+| jee-repeater | jee-main, jee-advanced | generic | Same papers as jee. |
+| judicial-services | madras-hc | generic |  |
+| language-learning | - | none | Self-paced track with no conducting body, so there are no official papers. Content is written by staff. |
+| nda | upsc | specific |  |
+| neet-pg | natboard, aiims | generic | natboard refused robots.txt on 2026-12-01: skipped and logged. |
+| neet-repeater | neet-ug | generic | Same papers as neet-ug. |
+| neet-ug | neet-ug | generic | NTA's NEET host refused robots.txt on 2026-12-01: skipped and logged; Ops adds papers by hand. |
+| pg-masters | - | none | Each university sets its own papers; there is no single official source. Content is written by staff. |
+| placements | - | none | Company tests are private; no official source. Content is written by staff. |
+| rbi-grade-b | rbi | generic |  |
+| rrb-alp | rrb | generic |  |
+| rrb-group-d | rrb | generic |  |
+| rrb-ntpc | rrb | generic |  |
+| sbi-po | sbi | generic |  |
+| school-12-arts | cbse-academic, dge-tn | generic |  |
+| school-12-commerce | cbse-academic, dge-tn | generic |  |
+| school-12-science | cbse-academic, dge-tn | generic |  |
+| school-board-10 | cbse-academic, dge-tn | generic |  |
+| school-middle | - | none | No board exam below Class 10, so no official papers. Write from NCERT and Samacheer Kalvi. |
+| school-primary | - | none | No board exam below Class 10, so no official papers. Write from NCERT and Samacheer Kalvi. |
+| self-study | - | none | Self-paced track with no conducting body, so there are no official papers. Content is written by staff. |
+| ssc-cgl | ssc | specific |  |
+| ssc-chsl | ssc | specific |  |
+| ssc-gd | ssc | specific |  |
+| ssc-mts | ssc | specific |  |
+| ug-college | - | none | Each university sets its own papers; there is no single official source. Content is written by staff. |
+| ugc-net | ugcnet, csirnet | generic |  |
+| upsc-csat | upsc | specific | UPSC Prelims paper II, filed under upsc-cse in Desk. |

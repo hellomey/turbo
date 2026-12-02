@@ -7,7 +7,7 @@ import type { Prisma, PrismaClient } from "@heymey/db";
 import { DomainError } from "../../../shared/errors.js";
 import type { Actor } from "../../../shared/ports.js";
 import type { SettingsPort } from "../../../shared/settings.js";
-import { reviewDto, type PipelineStore, type ReviewSort } from "./paper-pipeline.js";
+import { reviewDto, type PipelineStore, type ReviewSort, type ReviewState } from "./paper-pipeline.js";
 import { isCloudinaryUrl, isOfficialPaperUrl, OFFICIAL_PAPER_HOSTS } from "./past-papers.js";
 
 export type OptionId = "A" | "B" | "C" | "D" | "E"; // banking and other papers print five options
@@ -126,16 +126,20 @@ export async function ingest(d: PaperQuestionsDeps, items: IngestQuestion[]) {
 
 export async function list(
   d: PaperQuestionsDeps,
-  q: { status: PaperQuestionStatus; examCode?: string | undefined; limit: number; cursor?: string | undefined; sort?: ReviewSort | undefined; maxConfidence?: number | undefined; duplicatesOnly?: boolean | undefined },
+  q: {
+    status: PaperQuestionStatus; examCode?: string | undefined; limit: number; cursor?: string | undefined; sort?: ReviewSort | undefined;
+    maxConfidence?: number | undefined; duplicatesOnly?: boolean | undefined; reviewState?: ReviewState | undefined;
+  },
 ) {
   const pipeline = d.pipeline;
-  const byFacts = pipeline !== undefined && ((q.sort ?? "default") !== "default" || q.maxConfidence !== undefined || q.duplicatesOnly === true);
+  const byFacts = pipeline !== undefined
+    && ((q.sort ?? "default") !== "default" || q.maxConfidence !== undefined || q.duplicatesOnly === true || q.reviewState !== undefined);
   let page: Awaited<ReturnType<PrismaClient["paperQuestionDraft"]["findMany"]>>;
   let nextCursor: string | null;
   if (byFacts) {
     // Sorted or filtered by review facts: offset paging over ids ranked in the database.
     const offset = Math.max(0, Number.parseInt(q.cursor ?? "0", 10) || 0);
-    const ranked = await pipeline.rankedDrafts({ status: q.status, examCode: q.examCode, sort: q.sort ?? "default", maxConfidence: q.maxConfidence, duplicatesOnly: q.duplicatesOnly }, offset, q.limit);
+    const ranked = await pipeline.rankedDrafts({ status: q.status, examCode: q.examCode, sort: q.sort ?? "default", maxConfidence: q.maxConfidence, duplicatesOnly: q.duplicatesOnly, reviewState: q.reviewState }, offset, q.limit);
     const found = await d.prisma.paperQuestionDraft.findMany({ where: { id: { in: ranked.ids } } });
     page = [];
     for (const id of ranked.ids) {
@@ -157,10 +161,11 @@ export async function list(
   const grouped = await d.prisma.paperQuestionDraft.groupBy({ by: ["status"], _count: { _all: true } });
   const count = (s: string) => grouped.find((g) => g.status === s)?._count._all ?? 0;
   const reviews = pipeline ? await pipeline.reviewFor(page.map((r) => r.id)) : new Map();
+  const autoChecked = (await pipeline?.autoCheckedPending?.()) ?? 0;
   return {
     items: page.map((r) => ({ ...deskDto(r), review: ((v) => (v ? reviewDto(v) : null))(reviews.get(r.id)) })),
     nextCursor,
-    counts: { pending: count("pending"), approved: count("approved"), rejected: count("rejected") },
+    counts: { pending: count("pending"), approved: count("approved"), rejected: count("rejected"), autoChecked },
   };
 }
 
@@ -212,6 +217,32 @@ export async function decide(d: PaperQuestionsDeps, actor: Actor, id: string, b:
   }
   await d.audit.record({ actor, action: `paper_question.${b.decision}`, target: `paper_question:${id}`, before: deskDto(before), after: deskDto(row) });
   return deskDto(row);
+}
+
+/**
+ * Desk's "Approve all auto-checked": approves, one by one through `decide`, the pending drafts the papers pipeline
+ * marked auto_checked (official key answer, 4-5 options, no OCR damage, figure present, no duplicate). A person's
+ * click is the approval; nothing is approved without it. Each question keeps its own audit record, and the batch gets
+ * one more. A draft that cannot be approved (for example no answer after all) is reported and left pending.
+ */
+export async function approveAutoChecked(d: PaperQuestionsDeps, actor: Actor, b: { examCode?: string | undefined; limit: number }) {
+  const pipeline = d.pipeline;
+  if (!pipeline) return { approved: 0, failed: [] as { id: string; reason: string }[], remaining: 0 };
+  const filter = { status: "pending", examCode: b.examCode, sort: "confidence_desc" as const, reviewState: "auto_checked" as const };
+  const { ids } = await pipeline.rankedDrafts(filter, 0, b.limit);
+  let approved = 0;
+  const failed: { id: string; reason: string }[] = [];
+  for (const id of ids) {
+    try {
+      await decide(d, actor, id, { decision: "approve", note: "Approved with the auto-checked batch" });
+      approved += 1;
+    } catch (e) {
+      failed.push({ id, reason: e instanceof DomainError ? e.code : "ERROR" });
+    }
+  }
+  const remaining = (await pipeline.rankedDrafts(filter, 0, 1)).total;
+  await d.audit.record({ actor, action: "paper_question.batch_approved", target: "paper_questions:auto_checked", after: { approved, failed: failed.length, examCode: b.examCode ?? null } });
+  return { approved, failed, remaining };
 }
 
 /**

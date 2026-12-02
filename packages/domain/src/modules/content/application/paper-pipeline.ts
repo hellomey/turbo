@@ -26,9 +26,15 @@ export interface SourceRow {
   drafts: number;
 }
 
+export type ReviewState = "manual" | "auto_checked";
+
 export interface DraftReviewRow {
   confidence: number;
   needsReview: boolean;
+  /** auto_checked: every automatic check passed (sql 43). Still pending until a person approves. */
+  reviewState?: ReviewState;
+  /** The automatic checks this draft failed, for the reviewer. */
+  autoCheckReasons?: string[];
   ocr: boolean;
   flags: string[];
   duplicateOfId: string | null;
@@ -47,6 +53,7 @@ export interface RankFilter {
   sort: ReviewSort;
   maxConfidence?: number | undefined;
   duplicatesOnly?: boolean | undefined;
+  reviewState?: ReviewState | undefined;
 }
 
 export interface PipelineStore extends HostSource {
@@ -55,6 +62,8 @@ export interface PipelineStore extends HostSource {
   /** Adds a crawl job unless one with this key exists. Returns whether it was added. */
   enqueueCrawl(sourceId: string, dedupeKey: string): Promise<boolean>;
   reviewFor(draftIds: string[]): Promise<Map<string, DraftReviewRow>>;
+  /** Pending drafts that passed every automatic check (sql 43). */
+  autoCheckedPending?(): Promise<number>;
   /** Draft ids ordered by the review facts, one page. */
   rankedDrafts(f: RankFilter, offset: number, limit: number): Promise<{ ids: string[]; total: number }>;
   /** Marks the suggested (or a chosen) topic as confirmed by a reviewer; null clears it. False when the draft has no review row. */
@@ -132,6 +141,8 @@ export function reviewDto(r: DraftReviewRow) {
   return {
     confidence: r.confidence,
     needsReview: r.needsReview,
+    reviewState: r.reviewState ?? "manual",
+    autoCheckReasons: r.autoCheckReasons ?? [],
     ocr: r.ocr,
     flags: r.flags,
     duplicate: r.duplicateOfId ? { ofId: r.duplicateOfId, score: r.duplicateScore } : null,

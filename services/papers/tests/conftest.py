@@ -19,10 +19,13 @@ SQL_DIR = Path(__file__).resolve().parents[3] / "infra" / "supabase" / "sql"
 PREREQ = """
 CREATE TABLE "Topic" ("id" uuid PRIMARY KEY, "code" text UNIQUE NOT NULL, "name" text NOT NULL, "retiredAt" timestamptz);
 CREATE TABLE "TopicExamTag" ("topicId" uuid NOT NULL, "examCode" text NOT NULL);
+CREATE TABLE "DeskNotification" ("id" uuid PRIMARY KEY, "dedupeKey" text UNIQUE NOT NULL, "type" text NOT NULL, "title" text NOT NULL,
+  "body" text NOT NULL, "section" text NOT NULL, "count" int NOT NULL DEFAULT 0, "roles" text[], "createdAt" timestamp(3) NOT NULL,
+  "updatedAt" timestamp(3) NOT NULL);
 """
 TABLES = [
     "PaperDraftMeta", "PaperKeyEntry", "PaperPageText", "PaperJob", "PaperCandidate", "PaperFile", "PaperCrawlEvent",
-    "PaperQuestionDraft", "Topic", "TopicExamTag", "PaperUpload",
+    "PaperQuestionDraft", "Topic", "TopicExamTag", "PaperUpload", "PaperRun", "DeskNotification",
 ]
 
 
@@ -47,6 +50,9 @@ def pg_url() -> str:
         wiring = (SQL_DIR / "42_papers_wiring.sql").read_text(encoding="utf8")
         c.execute(wiring)
         c.execute(wiring)
+        auto = (SQL_DIR / "43_papers_auto.sql").read_text(encoding="utf8")
+        c.execute(auto)
+        c.execute(auto)
     return url
 
 

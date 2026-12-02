@@ -190,6 +190,8 @@ import {
   DeskPaperTopicBody,
   DeskPaperTopicResult,
   DeskPaperQuestionDecision,
+  DeskPaperAutoApproveBody,
+  DeskPaperAutoApproveResult,
   DeskPaperQuestionList,
   DeskPaperQuestionPatch,
   DeskPaperQuestionQuery,
@@ -1184,6 +1186,13 @@ export const routes: HmRoute[] = [
     summary: "Approve or reject a pending question. Only approved questions reach learners. Audited.",
     request: { headers: idempotency, params: z.object({ id: z.uuid() }), body: json(DeskPaperQuestionDecision) },
     responses: { 200: { description: "Decided", ...json(DeskPaperQuestion) }, ...authErrors, 404: err("NOT_FOUND"), 409: err("PAPER_QUESTION_DECIDED") },
+  },
+  {
+    method: "post", path: "/v1/desk/paper-questions/approve-auto-checked", tags: ["content", "desk"], operationId: "approveAutoCheckedPaperQuestions",
+    auth: "desk", idempotent: true, security: bearer, rateLimit: [{ scope: "user", limit: 30, windowSeconds: 600 }],
+    summary: "Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.",
+    request: { headers: idempotency, body: json(DeskPaperAutoApproveBody) },
+    responses: { 200: { description: "Batch result", ...json(DeskPaperAutoApproveResult) }, ...authErrors },
   },
   {
     method: "post", path: "/v1/desk/paper-questions/{id}/topic", tags: ["content", "desk"], operationId: "confirmDeskPaperQuestionTopic",

@@ -146,11 +146,17 @@ export const PaperQuestionStatus = z.enum(["pending", "approved", "rejected"]).o
 
 const Stage = z.enum(["done", "pending", "skipped", "failed"]);
 
+export const PaperReviewState = z.enum(["manual", "auto_checked"]).openapi("PaperReviewState");
+
 /** What the papers pipeline knows about a draft: how sure the reader was, duplicates, topic, other-language text, and the paper's progress. */
 export const DeskPaperReview = z
   .object({
     confidence: z.number().min(0).max(1),
     needsReview: z.boolean(),
+    /** auto_checked: passed every automatic check and can be approved with the batch; still pending until a person does. */
+    reviewState: PaperReviewState,
+    /** The automatic checks this draft failed (empty when auto-checked). */
+    autoCheckReasons: z.array(z.string()),
     ocr: z.boolean(),
     flags: z.array(z.string()),
     duplicate: z.object({ ofId: z.string(), score: z.number().nullable() }).nullable(),
@@ -210,6 +216,8 @@ export const DeskPaperQuestionQuery = z
     sort: z.enum(["default", "confidence_asc", "confidence_desc"]).default("default"),
     maxConfidence: z.coerce.number().min(0).max(1).optional(),
     duplicatesOnly: z.enum(["true", "false"]).transform((v) => v === "true").optional(),
+    /** Only drafts in this review state (sql 43). */
+    reviewState: PaperReviewState.optional(),
   })
   .openapi("DeskPaperQuestionQuery");
 
@@ -217,9 +225,25 @@ export const DeskPaperQuestionList = z
   .object({
     items: z.array(DeskPaperQuestion),
     nextCursor: z.string().nullable(),
-    counts: z.object({ pending: z.int(), approved: z.int(), rejected: z.int() }),
+    /** autoChecked: pending drafts that passed every automatic check. */
+    counts: z.object({ pending: z.int(), approved: z.int(), rejected: z.int(), autoChecked: z.int() }),
   })
   .openapi("DeskPaperQuestionList");
+
+/** "Approve all auto-checked": a reviewer's one click approves up to `limit` auto-checked drafts, each audited. */
+export const DeskPaperAutoApproveBody = z
+  .object({ examCode: z.string().max(64).optional(), limit: z.int().min(1).max(200).default(100) })
+  .strict()
+  .openapi("DeskPaperAutoApproveBody");
+
+export const DeskPaperAutoApproveResult = z
+  .object({
+    approved: z.int(),
+    failed: z.array(z.object({ id: z.string(), reason: z.string() })),
+    /** Auto-checked drafts still pending after this batch (more than `limit`, or ones that could not be approved). */
+    remaining: z.int(),
+  })
+  .openapi("DeskPaperAutoApproveResult");
 
 export const DeskPaperQuestionPatch = z
   .object({

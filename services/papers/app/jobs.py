@@ -20,7 +20,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from . import bilingual, descriptive
+from . import autocheck, bilingual, descriptive
 from . import ocr as ocrmod
 from .adapters import discover_source
 from .assign import UNPLACED
@@ -567,7 +567,7 @@ def run_map(env: Env, job: Job) -> None:
         opts = {o["id"]: o["text"] for o in (k["options"] or [])}
         index.add(str(k["id"]), k["stem"], opts)
     mapper = TopicMapper(env.store.topics_for_exam(f["examCode"]))
-    dup_count = topic_count = 0
+    dup_count = topic_count = auto_count = 0
     for m in metas:
         did = str(m["id"])
         opts = {o["id"]: o["text"] for o in (m["options"] or [])}
@@ -578,11 +578,22 @@ def run_map(env: Env, job: Job) -> None:
         conf = min(1.0, float(m["confidence"]) + (0.1 if answered else 0.0))
         needs = conf < REVIEW_BELOW or bool(REVIEW_FLAGS & set(m["flags"] or [])) or hit is not None
         env.store.set_dup_and_topic(did, hit[0] if hit else None, hit[1] if hit else None, topic.id if topic else None, tconf if topic else None, METHOD if topic else None, needs)
+        row = rows.get(m["questionNo"]) or {}
+        verdict = autocheck.check(
+            stem=m["stem"], options=list(m["options"] or []),
+            correct=answers.get(did) or m["correctOptionId"],
+            answer_key_source=key_file["sourceUrl"] if did in answers and key_file is not None else row.get("answerKeySource"),
+            image_urls=row.get("imageUrls") or [], confidence=conf, flags=list(m["flags"] or []), duplicate=hit is not None,
+            file_flags=sorted(flags), kind=m.get("kind") or "single_choice",
+        )
+        if m["status"] == "pending":
+            env.store.set_review_state(did, verdict.state, verdict.reasons)
+        auto_count += 1 if verdict.passed and m["status"] == "pending" else 0
         dup_count += 1 if hit else 0
         topic_count += 1 if topic else 0
     paired = pair_languages(env, f)
     env.store.update_file(job.ref, status="mapped", flags=sorted(flags))
-    env.log(f"map {f['sourceUrl']}: answers {len(answers)}, duplicates {dup_count}, topics {topic_count}, tamil pairs {paired}")
+    env.log(f"map {f['sourceUrl']}: answers {len(answers)}, auto-checked {auto_count}, duplicates {dup_count}, topics {topic_count}, tamil pairs {paired}")
 
 
 HANDLERS: dict[str, Callable[[Env, Job], None]] = {

@@ -82,7 +82,7 @@ def test_suggested_answers_land_on_question_numbers_and_parts():
 
 def test_which_exams_are_descriptive():
     assert is_descriptive("ca-final") and is_descriptive("cs-executive")
-    assert not is_descriptive("cs-cseet") and not is_descriptive("tnpsc-group-4")
+    assert not is_descriptive("cs-foundation") and not is_descriptive("tnpsc-group-4")
     assert not is_descriptive("ca-foundation", "Paper 3 MCQ Business Mathematics")
 
 
