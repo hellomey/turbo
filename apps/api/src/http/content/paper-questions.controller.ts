@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Patch, Post, Query, Req } from "@nestjs/common";
 import {
+  DeskPaperAutoApproveBody,
   DeskPaperQuestionDecision,
   DeskPaperQuestionPatch,
   DeskPaperQuestionQuery,
@@ -58,6 +59,14 @@ export class PaperQuestionsController {
   list(@Req() req: HmRequest, @Query() query: unknown) {
     this.reviewer(req);
     return this.api.list(parse(DeskPaperQuestionQuery, query));
+  }
+
+  /** One reviewer click approves the auto-checked batch; the service never approves on its own. */
+  @Post("v1/desk/paper-questions/approve-auto-checked")
+  @HttpCode(200)
+  approveAutoChecked(@Req() req: HmRequest, @Body() body: unknown) {
+    this.reviewer(req);
+    return this.api.approveAutoChecked(actorOf(req), parse(DeskPaperAutoApproveBody, body));
   }
 
   @Patch("v1/desk/paper-questions/:id")

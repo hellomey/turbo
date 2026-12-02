@@ -76,7 +76,7 @@ def test_icsi_reads_the_sites_own_json_api():
     d = discover_source(sess, s, print, max_pages=2)
     assert d.status == "ok" and d.pages == 2
     assert d.candidates and all(c.url.endswith(".pdf") for c in d.candidates)
-    assert {c.exam for c in d.candidates} == {"cs-cseet"} and all(c.year == 2026 for c in d.candidates)
+    assert {c.exam for c in d.candidates} == {"cs-foundation"} and all(c.year == 2026 for c in d.candidates)
     assert all(c.url.split("/")[2] in s.hosts for c in d.candidates), "the PDF host (with port) must be an allowed host"
 
 

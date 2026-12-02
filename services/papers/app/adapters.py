@@ -170,7 +170,7 @@ class IcsiAdapter(GenericAdapter):
         for card in data.get("cards") or []:
             prog = str(card.get("programme") or "")
             if re.search(r"cseet|entrance", prog, re.I):
-                exam = "cs-cseet"
+                exam = "cs-foundation"  # CSEET: the catalogue code is cs-foundation
             elif re.search(r"professional", prog, re.I):
                 exam = "cs-professional"
             else:

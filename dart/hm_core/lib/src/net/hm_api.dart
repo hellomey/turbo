@@ -3203,10 +3203,23 @@ class HmApi {
     double? maxConfidence,
     bool duplicatesOnly = false,
     String? cursor,
+    String? reviewState,
   }) async => _map(
     await _get(
-      '/v1/desk/paper-questions${_query({'status': status, 'examCode': examCode, 'sort': sort == 'default' ? null : sort, 'maxConfidence': maxConfidence, 'duplicatesOnly': duplicatesOnly ? 'true' : null, 'cursor': cursor})}',
+      '/v1/desk/paper-questions${_query({'status': status, 'examCode': examCode, 'sort': sort == 'default' ? null : sort, 'maxConfidence': maxConfidence, 'duplicatesOnly': duplicatesOnly ? 'true' : null, 'cursor': cursor, 'reviewState': reviewState})}',
     ),
+  );
+
+  /// `POST /v1/desk/paper-questions/approve-auto-checked` (contract `DeskPaperAutoApproveResult`): the reviewer's one
+  /// click that approves pending drafts which passed every automatic check.
+  Future<Map<String, dynamic>> approveAutoCheckedPaperQuestions({
+    String? examCode,
+    int limit = 100,
+  }) async => _map(
+    await _write('POST', '/v1/desk/paper-questions/approve-auto-checked', {
+      'examCode': ?examCode,
+      'limit': limit,
+    }),
   );
 
   /// `POST /v1/desk/paper-questions/{id}/topic`: confirm, change or clear (null) a draft's topic.

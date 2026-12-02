@@ -250,6 +250,7 @@ export interface PaperQuestionsApi {
   list(q: Parameters<typeof paperQuestions.list>[1]): ReturnType<typeof paperQuestions.list>;
   patch(actor: Actor, id: string, b: Parameters<typeof paperQuestions.patch>[3]): ReturnType<typeof paperQuestions.patch>;
   decide(actor: Actor, id: string, b: Parameters<typeof paperQuestions.decide>[3]): ReturnType<typeof paperQuestions.decide>;
+  approveAutoChecked(actor: Actor, b: Parameters<typeof paperQuestions.approveAutoChecked>[2]): ReturnType<typeof paperQuestions.approveAutoChecked>;
   forLearners(q: Parameters<typeof paperQuestions.forLearners>[1]): ReturnType<typeof paperQuestions.forLearners>;
 }
 
@@ -295,6 +296,7 @@ export function createPaperQuestions(deps: { prisma: PrismaClient; audit: AuditA
     list: (q) => paperQuestions.list(d, q),
     patch: (a, id, b) => paperQuestions.patch(d, a, id, b),
     decide: (a, id, b) => paperQuestions.decide(d, a, id, b),
+    approveAutoChecked: (a, b) => paperQuestions.approveAutoChecked(d, a, b),
     forLearners: (q) => paperQuestions.forLearners(d, q),
   };
 }
