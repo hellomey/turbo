@@ -99,7 +99,7 @@ Local development runs `pnpm dev` against the staging Supabase project. Free tie
 
 ## Database (Supabase, staging and production)
 
-- `DATABASE_URL`: transaction pooler, port 6543, with `pgbouncer=true&connection_limit=1`.
+- `DATABASE_URL`: transaction pooler, port 6543, with `pgbouncer=true&connection_limit=1&sslmode=require`. `DIRECT_URL` also needs `?sslmode=require`; production refuses to boot without it.
 - `DIRECT_URL`: session pooler, port 5432, for migrations. Never the IPv6-only direct host.
 - Fresh project: run `infra/supabase/sql/001`–`020` in order (a reset script is alongside), then
   `infra/supabase/sql/manual/grant_staff.sql` for staff. Old scripts are kept in `infra/supabase/sql/legacy/`.
