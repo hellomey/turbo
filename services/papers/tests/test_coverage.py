@@ -48,8 +48,7 @@ def test_sources_exist_and_reasons_are_written():
 def test_priority_exams_have_specific_adapters():
     for code in PRIORITY:
         c = COVERAGE[code]
-        # UPSC refuses crawlers (403 on robots.txt), so it is the one documented exception.
-        assert c.status == "specific" or (code == "upsc-cse" and "403" in c.note), code
+        assert c.status == "specific", code
 
 
 def test_sources_for_and_table():

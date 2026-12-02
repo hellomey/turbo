@@ -11,10 +11,10 @@ NOW = datetime(2026, 12, 3, 21, 30, tzinfo=timezone.utc)
 
 
 def test_select_sources_by_exam():
-    enabled = ["ctet", "icai", "tnpsc", "upsc"]
+    enabled = ["ctet", "icai", "tnpsc", "upsc-wayback"]
     assert daily.select_sources(enabled, []) == enabled
     assert daily.select_sources(enabled, ["tnpsc-group-4"]) == ["tnpsc"]
-    assert daily.select_sources(enabled, ["ca-final", "nda"]) == ["icai", "upsc"]
+    assert daily.select_sources(enabled, ["ca-final", "nda"]) == ["icai", "upsc-wayback"]
     assert daily.select_sources(enabled, ["placements"]) == []
 
 

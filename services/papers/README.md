@@ -236,12 +236,12 @@ Statuses come from one live crawl per source on 2026-12-02 (robots.txt first, on
 | trb-bt | trb-tn | specific | trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table. |
 | trb-pg | trb-tn | specific | trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table. |
 | trb-poly | trb-tn | specific | trb.tn.gov.in live: 21 TN TET files on the first 4 pages; PG, BT and Poly rows come from the same answer-key table. |
-| upsc-cse | upsc | manual | upsc.gov.in answered 403 to robots.txt (2026-12-01 and 2026-12-02): never crawled. CSAT files under upsc-cse. |
+| upsc-cse | upsc-wayback | specific | Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 22 prelims and CSAT papers, 434 mains papers, 24 keys. CSAT files under upsc-cse. |
 | acca | acca | off | Seeded off: ACCA's terms restrict copying. Founder decision before enabling. |
 | appsc | appsc | manual | psc.ap.gov.in home page: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
 | bpsc | bpsc | manual | Moved to bpsc.bihar.gov.in; its question-booklets page holds no PDF addresses in HTML. |
 | cat | cat | partial | IIMs publish sample papers, rarely full papers. |
-| cds | upsc, afcat | manual | upsc.gov.in refuses crawlers (403); afcat.cdac.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
+| cds | upsc-wayback, afcat | specific | Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 48 papers, 41 keys. afcat.cdac.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
 | clat | clat | partial | Generic adapter, not yet run against the live site. |
 | cma | icmai | specific | icmai.in live: 59 question papers (Foundation, Intermediate, Final) on 3 list pages. |
 | cuet-ug | cuet | partial | Generic adapter, not yet run against the live site. |
@@ -257,7 +257,7 @@ Statuses come from one live crawl per source on 2026-12-02 (robots.txt first, on
 | language-learning | - | none | Self-paced track with no conducting body, so there are no official papers. Content is written by staff. |
 | mppsc | mppsc | manual | mppsc.mp.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
 | mpsc | mpsc | manual | mpsc.gov.in home page held no paper links in its HTML; its papers page was not found from it. |
-| nda | upsc | manual | upsc.gov.in refuses crawlers (403). |
+| nda | upsc-wayback | specific | Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 40 papers, 35 keys. |
 | neet-pg | natboard, aiims | manual | natboard refused robots.txt on 2026-12-01. |
 | neet-repeater | neet-ug | manual | Same papers as neet-ug. |
 | neet-ug | neet-ug | manual | NTA's NEET host refused robots.txt on 2026-12-01. |

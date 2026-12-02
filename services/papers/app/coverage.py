@@ -52,7 +52,7 @@ COVERAGE: dict[str, Coverage] = {
     "tnpsc-group-5a": Coverage(("tnpsc",), "partial", "Rule tested; no Group 5A file on the first 3 pages. The daily run reads deeper pages."),
     "tnpsc-group-7": Coverage(("tnpsc",), "specific"),
     "tnpsc-group-8": Coverage(("tnpsc",), "specific"),
-    "upsc-cse": Coverage(("upsc",), "manual", "upsc.gov.in answered 403 to robots.txt (2026-12-01 and 2026-12-02): never crawled. CSAT files under upsc-cse."),
+    "upsc-cse": Coverage(("upsc-wayback",), "specific", "Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 22 prelims and CSAT papers, 434 mains papers, 24 keys. CSAT files under upsc-cse."),
     "ctet": Coverage(("ctet", "trb-tn"), "specific", "ctet.nic.in live: 27 final keys and papers."),
     "tn-tet": Coverage(("trb-tn",), "specific", _TRB),
     "trb-pg": Coverage(("trb-tn",), "specific", _TRB),
@@ -65,7 +65,7 @@ COVERAGE: dict[str, Coverage] = {
     "neet-repeater": Coverage(("neet-ug",), "manual", "Same papers as neet-ug."),
     "cuet-ug": Coverage(("cuet",), "partial", "Generic adapter, not yet run against the live site."),
     "clat": Coverage(("clat",), "partial", "Generic adapter, not yet run against the live site."),
-    "nda": Coverage(("upsc",), "manual", "upsc.gov.in refuses crawlers (403)."),
+    "nda": Coverage(("upsc-wayback",), "specific", "Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 40 papers, 35 keys."),
     "gate": Coverage(("gate",), "partial", "The organising IIT changes yearly; update the seed URL each cycle."),
     "cat": Coverage(("cat",), "partial", "IIMs publish sample papers, rarely full papers."),
     # Government.
@@ -80,7 +80,7 @@ COVERAGE: dict[str, Coverage] = {
     "rrb-ntpc": Coverage(("rrb",), "manual", "rrbcdg.gov.in and rrbchennai.gov.in " + _UNREACHABLE),
     "rrb-group-d": Coverage(("rrb",), "manual", "As rrb-ntpc."),
     "rrb-alp": Coverage(("rrb",), "manual", "As rrb-ntpc."),
-    "cds": Coverage(("upsc", "afcat"), "manual", "upsc.gov.in refuses crawlers (403); afcat.cdac.in " + _UNREACHABLE),
+    "cds": Coverage(("upsc-wayback", "afcat"), "specific", "Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 48 papers, 41 keys. afcat.cdac.in " + _UNREACHABLE),
     "judicial-services": Coverage(("madras-hc",), "manual", "mhc.tn.gov.in " + _UNREACHABLE),
     # State PSCs (r24).
     "kpsc": Coverage(("kpsc",), "manual", "kpsc.kar.nic.in and kpsc.karnataka.gov.in " + _UNREACHABLE),
