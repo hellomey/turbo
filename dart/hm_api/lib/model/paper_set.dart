@@ -29,7 +29,8 @@ class PaperSet {
 
   List<int> years;
 
-  PaperSetMockEnum mock;
+  /// Always false: descriptive papers are read-only, never a phone mock.
+  bool mock;
 
   List<PaperSetPaper> papers;
 
@@ -100,7 +101,7 @@ class PaperSet {
         years: json[r'years'] is Iterable
             ? (json[r'years'] as Iterable).cast<int>().toList(growable: false)
             : const [],
-        mock: PaperSetMockEnum.fromJson(json[r'mock'])!,
+        mock: mapValueOfType<bool>(json, r'mock')!,
         papers: PaperSetPaper.listFromJson(json[r'papers']),
       );
     }
@@ -226,77 +227,6 @@ class PaperSetStageEnumTypeTransformer {
 
   /// Singleton [PaperSetStageEnumTypeTransformer] instance.
   static PaperSetStageEnumTypeTransformer? _instance;
-}
-
-
-
-class PaperSetMockEnum {
-  /// Instantiate a new enum with the provided [value].
-  const PaperSetMockEnum._(this.value);
-
-  /// The underlying value of this enum member.
-  final bool value;
-
-  @override
-  String toString() => value.toString();
-
-  bool toJson() => value;
-
-  static const false_ = PaperSetMockEnum._('false');
-
-  /// List of all possible values in this [enum][PaperSetMockEnum].
-  static const values = <PaperSetMockEnum>[
-    false_,
-  ];
-
-  static PaperSetMockEnum? fromJson(dynamic value) => PaperSetMockEnumTypeTransformer().decode(value);
-
-  static List<PaperSetMockEnum> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <PaperSetMockEnum>[];
-    if (json is List && json.isNotEmpty) {
-      for (final row in json) {
-        final value = PaperSetMockEnum.fromJson(row);
-        if (value != null) {
-          result.add(value);
-        }
-      }
-    }
-    return result.toList(growable: growable);
-  }
-}
-
-/// Transformation class that can [encode] an instance of [PaperSetMockEnum] to bool,
-/// and [decode] dynamic data back to [PaperSetMockEnum].
-class PaperSetMockEnumTypeTransformer {
-  factory PaperSetMockEnumTypeTransformer() => _instance ??= const PaperSetMockEnumTypeTransformer._();
-
-  const PaperSetMockEnumTypeTransformer._();
-
-  bool encode(PaperSetMockEnum data) => data.value;
-
-  /// Decodes a [dynamic value][data] to a PaperSetMockEnum.
-  ///
-  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
-  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
-  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
-  ///
-  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
-  /// and users are still using an old app with the old code.
-  PaperSetMockEnum? decode(dynamic data, {bool allowNull = true}) {
-    if (data != null) {
-      switch (data) {
-        case 'false': return PaperSetMockEnum.false_;
-        default:
-          if (!allowNull) {
-            throw ArgumentError('Unknown enum value to decode: $data');
-          }
-      }
-    }
-    return null;
-  }
-
-  /// Singleton [PaperSetMockEnumTypeTransformer] instance.
-  static PaperSetMockEnumTypeTransformer? _instance;
 }
 
 

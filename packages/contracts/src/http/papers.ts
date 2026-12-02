@@ -384,7 +384,7 @@ export const PaperSet = z
     /** Every year with at least one published sub-paper, newest first. */
     years: z.array(z.int()),
     /** Always false: no mock for descriptive papers. */
-    mock: z.literal(false),
+    mock: z.boolean().describe("Always false: descriptive papers are read-only, never a phone mock."),
     papers: z.array(PaperSetPaper),
   })
   .openapi("PaperSet");

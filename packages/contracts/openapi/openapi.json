@@ -12137,9 +12137,7 @@
           },
           "mock": {
             "type": "boolean",
-            "enum": [
-              false
-            ]
+            "description": "Always false: descriptive papers are read-only, never a phone mock."
           },
           "papers": {
             "type": "array",
