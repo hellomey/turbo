@@ -27,6 +27,12 @@ class DeskPaperQuestion {
     this.imageUrls = const [],
     required this.status,
     required this.reviewNote,
+    required this.kind,
+    required this.marks,
+    this.parts = const [],
+    required this.suggestedAnswer,
+    required this.suggestedAnswerSource,
+    required this.questionId,
     this.review,
   });
 
@@ -58,6 +64,18 @@ class DeskPaperQuestion {
 
   String? reviewNote;
 
+  PaperQuestionKind kind;
+
+  num? marks;
+
+  List<PaperQuestionPart> parts;
+
+  String? suggestedAnswer;
+
+  String? suggestedAnswerSource;
+
+  String? questionId;
+
   ///
   /// Please note: This property should have been non-nullable! Since the specification file
   /// does not include a default value (using the "default:" property), however, the generated
@@ -82,6 +100,12 @@ class DeskPaperQuestion {
     _deepEquality.equals(other.imageUrls, imageUrls) &&
     other.status == status &&
     other.reviewNote == reviewNote &&
+    other.kind == kind &&
+    other.marks == marks &&
+    _deepEquality.equals(other.parts, parts) &&
+    other.suggestedAnswer == suggestedAnswer &&
+    other.suggestedAnswerSource == suggestedAnswerSource &&
+    other.questionId == questionId &&
     other.review == review;
 
   @override
@@ -101,10 +125,16 @@ class DeskPaperQuestion {
     (imageUrls.hashCode) +
     (status.hashCode) +
     (reviewNote == null ? 0 : reviewNote!.hashCode) +
+    (kind.hashCode) +
+    (marks == null ? 0 : marks!.hashCode) +
+    (parts.hashCode) +
+    (suggestedAnswer == null ? 0 : suggestedAnswer!.hashCode) +
+    (suggestedAnswerSource == null ? 0 : suggestedAnswerSource!.hashCode) +
+    (questionId == null ? 0 : questionId!.hashCode) +
     (review == null ? 0 : review!.hashCode);
 
   @override
-  String toString() => 'DeskPaperQuestion[id=$id, examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, answerKeySource=$answerKeySource, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle, retrievedAt=$retrievedAt, imageUrls=$imageUrls, status=$status, reviewNote=$reviewNote, review=$review]';
+  String toString() => 'DeskPaperQuestion[id=$id, examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, answerKeySource=$answerKeySource, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle, retrievedAt=$retrievedAt, imageUrls=$imageUrls, status=$status, reviewNote=$reviewNote, kind=$kind, marks=$marks, parts=$parts, suggestedAnswer=$suggestedAnswer, suggestedAnswerSource=$suggestedAnswerSource, questionId=$questionId, review=$review]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -137,6 +167,28 @@ class DeskPaperQuestion {
       json[r'reviewNote'] = this.reviewNote;
     } else {
       json[r'reviewNote'] = null;
+    }
+      json[r'kind'] = this.kind;
+    if (this.marks != null) {
+      json[r'marks'] = this.marks;
+    } else {
+      json[r'marks'] = null;
+    }
+      json[r'parts'] = this.parts;
+    if (this.suggestedAnswer != null) {
+      json[r'suggestedAnswer'] = this.suggestedAnswer;
+    } else {
+      json[r'suggestedAnswer'] = null;
+    }
+    if (this.suggestedAnswerSource != null) {
+      json[r'suggestedAnswerSource'] = this.suggestedAnswerSource;
+    } else {
+      json[r'suggestedAnswerSource'] = null;
+    }
+    if (this.questionId != null) {
+      json[r'questionId'] = this.questionId;
+    } else {
+      json[r'questionId'] = null;
     }
     if (this.review != null) {
       json[r'review'] = this.review;
@@ -171,6 +223,8 @@ class DeskPaperQuestion {
         assert(json[r'retrievedAt'] != null, 'Required key "DeskPaperQuestion[retrievedAt]" has a null value in JSON.');
         assert(json[r'imageUrls'] != null, 'Required key "DeskPaperQuestion[imageUrls]" has a null value in JSON.');
         assert(json[r'status'] != null, 'Required key "DeskPaperQuestion[status]" has a null value in JSON.');
+        assert(json[r'kind'] != null, 'Required key "DeskPaperQuestion[kind]" has a null value in JSON.');
+        assert(json[r'parts'] != null, 'Required key "DeskPaperQuestion[parts]" has a null value in JSON.');
         return true;
       }());
 
@@ -191,6 +245,14 @@ class DeskPaperQuestion {
             : const [],
         status: PaperQuestionStatus.fromJson(json[r'status'])!,
         reviewNote: mapValueOfType<String>(json, r'reviewNote'),
+        kind: PaperQuestionKind.fromJson(json[r'kind'])!,
+        marks: json[r'marks'] == null
+            ? null
+            : num.parse('${json[r'marks']}'),
+        parts: PaperQuestionPart.listFromJson(json[r'parts']),
+        suggestedAnswer: mapValueOfType<String>(json, r'suggestedAnswer'),
+        suggestedAnswerSource: mapValueOfType<String>(json, r'suggestedAnswerSource'),
+        questionId: mapValueOfType<String>(json, r'questionId'),
         review: DeskPaperReview.fromJson(json[r'review']),
       );
     }
@@ -253,6 +315,12 @@ class DeskPaperQuestion {
     'imageUrls',
     'status',
     'reviewNote',
+    'kind',
+    'marks',
+    'parts',
+    'suggestedAnswer',
+    'suggestedAnswerSource',
+    'questionId',
   };
 }
 

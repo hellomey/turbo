@@ -239,9 +239,9 @@ export function createPapers(deps: ({ prisma: PrismaClient } | { store: papers.P
 // ---- r21 bolt D: questions read from official papers (drafts, Desk review, learner list).
 import * as paperQuestions from "./application/paper-questions.js";
 import type { SettingsPort } from "../../shared/settings.js";
-export type { IngestQuestion, PaperOption, PaperQuestionStatus } from "./application/paper-questions.js";
+export type { IngestQuestion, PaperOption, PaperPart, PaperQuestionKind, PaperQuestionStatus } from "./application/paper-questions.js";
 
-export type { DraftReviewRow, PipelineStore, ReviewSort, SourceRow } from "./application/paper-pipeline.js";
+export type { AddPaperRow, CoverageRow, DraftReviewRow, PipelineStore, ReviewSort, SourceRow, UnplacedRow } from "./application/paper-pipeline.js";
 export type { HostLoader, HostSource } from "./application/paper-hosts.js";
 export { officialHostLoader } from "./application/paper-hosts.js";
 
@@ -253,6 +253,7 @@ export interface PaperQuestionsApi {
   forLearners(q: Parameters<typeof paperQuestions.forLearners>[1]): ReturnType<typeof paperQuestions.forLearners>;
 }
 
+import { createHash } from "node:crypto";
 import * as pipeline from "./application/paper-pipeline.js";
 import { officialHostLoader, type HostLoader } from "./application/paper-hosts.js";
 import { PrismaPaperPipelineStore } from "./infrastructure/prisma-paper-pipeline-store.js";
@@ -267,6 +268,10 @@ export interface PaperPipelineApi {
   setEnabled(actor: Actor, id: string, enabled: boolean): ReturnType<typeof pipeline.setSourceEnabled>;
   runNow(actor: Actor, id: string): ReturnType<typeof pipeline.runSourceNow>;
   confirmTopic(actor: Actor, draftId: string, topicId: string | null): ReturnType<typeof pipeline.confirmTopic>;
+  coverage(): ReturnType<typeof pipeline.coverage>;
+  unplaced(q: Parameters<typeof pipeline.unplaced>[1]): ReturnType<typeof pipeline.unplaced>;
+  assign(actor: Actor, b: Parameters<typeof pipeline.assign>[2]): ReturnType<typeof pipeline.assign>;
+  addPaper(actor: Actor, b: Parameters<typeof pipeline.addPaper>[2]): ReturnType<typeof pipeline.addPaper>;
 }
 
 export function createPaperPipeline(deps: ({ prisma: PrismaClient } | { store: pipeline.PipelineStore }) & { audit: AuditApi; now?: () => Date }): PaperPipelineApi {
@@ -276,6 +281,10 @@ export function createPaperPipeline(deps: ({ prisma: PrismaClient } | { store: p
     setEnabled: (a, id, e) => pipeline.setSourceEnabled(d, a, id, e),
     runNow: (a, id) => pipeline.runSourceNow(d, a, id),
     confirmTopic: (a, id, t) => pipeline.confirmTopic(d, a, id, t),
+    coverage: () => pipeline.coverage(d),
+    unplaced: (q) => pipeline.unplaced(d, q),
+    assign: (a, b) => pipeline.assign(d, a, b),
+    addPaper: (a, b) => pipeline.addPaper(d, a, b, (buf) => createHash("sha256").update(buf).digest("hex")),
   };
 }
 

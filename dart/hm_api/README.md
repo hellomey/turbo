@@ -109,11 +109,14 @@ Class | Method | HTTP request | Description
 *CalendarApi* | [**getCalendarFeed**](doc//CalendarApi.md#getcalendarfeed) | **GET** /v1/me/calendar-feed | Whether I have a calendar subscription link. The link itself is shown only when made.
 *CalendarApi* | [**getCalendarFeedIcs**](doc//CalendarApi.md#getcalendarfeedics) | **GET** /v1/calendar/{token}.ics | The calendar (iCalendar, RFC 5545) for a private link: exam dates and planned study blocks for 14 days. Cached 15 minutes.
 *CalendarApi* | [**revokeCalendarFeed**](doc//CalendarApi.md#revokecalendarfeed) | **POST** /v1/me/calendar-feed/revoke | Turn off my calendar link. Calendars subscribed to it stop updating.
+*ContentApi* | [**addDeskPaper**](doc//ContentApi.md#adddeskpaper) | **POST** /v1/desk/papers/add | Add one official paper by its address, or upload the PDF when the site refuses automated downloads. The download is queued; the papers service fetches it with a browser agent only because a person asked. Role OPS or ADMIN. Audited.
+*ContentApi* | [**assignDeskPapers**](doc//ContentApi.md#assigndeskpapers) | **POST** /v1/desk/papers/assign | Put papers on an exam (or accept each suggestion) and queue their download. Role OPS or ADMIN. Audited.
 *ContentApi* | [**bulkDeskPapers**](doc//ContentApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
 *ContentApi* | [**bulkDeskQuestions**](doc//ContentApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
 *ContentApi* | [**confirmDeskPaperQuestionTopic**](doc//ContentApi.md#confirmdeskpaperquestiontopic) | **POST** /v1/desk/paper-questions/{id}/topic | Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.
 *ContentApi* | [**decideDeskPaperQuestion**](doc//ContentApi.md#decidedeskpaperquestion) | **POST** /v1/desk/paper-questions/{id}/decision | Approve or reject a pending question. Only approved questions reach learners. Audited.
 *ContentApi* | [**deskPapers**](doc//ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
+*ContentApi* | [**getDeskPaperCoverage**](doc//ContentApi.md#getdeskpapercoverage) | **GET** /v1/desk/papers/coverage | Per exam: papers found, downloaded, parsed, drafted, approved and live, with the sources that feed it. Role OPS or ADMIN.
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
 *ContentApi* | [**ingestPaperNotices**](doc//ContentApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 *ContentApi* | [**ingestPaperQuestions**](doc//ContentApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
@@ -124,6 +127,7 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**listDeskPaperQuestions**](doc//ContentApi.md#listdeskpaperquestions) | **GET** /v1/desk/paper-questions | Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
 *ContentApi* | [**listDeskPaperSources**](doc//ContentApi.md#listdeskpapersources) | **GET** /v1/desk/paper-sources | Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.
 *ContentApi* | [**listDeskQuestions**](doc//ContentApi.md#listdeskquestions) | **GET** /v1/desk/questions | Every question in the bank with filters (track, subject, topic, status, difficulty, language, source, year, picture, text) and paging. Content editors see their own. Roles CREATOR, REVIEWER, OPS, ADMIN.
+*ContentApi* | [**listDeskUnplacedPapers**](doc//ContentApi.md#listdeskunplacedpapers) | **GET** /v1/desk/papers/unplaced | Papers the crawler could not place on an exam (tnpsc-other, trb-tn-other) with a suggested exam. Role OPS or ADMIN.
 *ContentApi* | [**listPaperQuestions**](doc//ContentApi.md#listpaperquestions) | **GET** /v1/papers/questions | Approved questions read from official papers for an exam. Pictures appear only when the setting papers.publish_figures is on.
 *ContentApi* | [**listPapers**](doc//ContentApi.md#listpapers) | **GET** /v1/papers | Previous year question papers and answer keys from tnpsc.gov.in, newest year first. Published papers only.
 *ContentApi* | [**papersServiceStatus**](doc//ContentApi.md#papersservicestatus) | **GET** /v1/desk/papers/service | Whether the papers service is set up and awake, and its last run. Role OPS or ADMIN.
@@ -150,10 +154,12 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**studioTopics**](doc//ContentApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
 *ContentApi* | [**updateDeskPaperQuestion**](doc//ContentApi.md#updatedeskpaperquestion) | **PATCH** /v1/desk/paper-questions/{id} | Fix the text, options, answer or pictures of a pending question. Audited.
 *DeskApi* | [**addDeskInstitutionAdmin**](doc//DeskApi.md#adddeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins | Role ADMIN. Make a person an admin of this institution only. Audited.
+*DeskApi* | [**addDeskPaper**](doc//DeskApi.md#adddeskpaper) | **POST** /v1/desk/papers/add | Add one official paper by its address, or upload the PDF when the site refuses automated downloads. The download is queued; the papers service fetches it with a browser agent only because a person asked. Role OPS or ADMIN. Audited.
 *DeskApi* | [**alertDrafts**](doc//DeskApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
 *DeskApi* | [**approveAlertDraft**](doc//DeskApi.md#approvealertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/approve | Publish a draft to everyone following the exam. The author cannot approve. Role OPS or ADMIN. Audited.
 *DeskApi* | [**approveExamChange**](doc//DeskApi.md#approveexamchange) | **POST** /v1/desk/exam-changes/{changeId}/approve | Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
 *DeskApi* | [**archiveSeasonChallenge**](doc//DeskApi.md#archiveseasonchallenge) | **POST** /v1/desk/challenges/{challengeId}/archive | Archive a challenge: learners can no longer start it. Role OPS or ADMIN. Audited.
+*DeskApi* | [**assignDeskPapers**](doc//DeskApi.md#assigndeskpapers) | **POST** /v1/desk/papers/assign | Put papers on an exam (or accept each suggestion) and queue their download. Role OPS or ADMIN. Audited.
 *DeskApi* | [**bulkDeskFeed**](doc//DeskApi.md#bulkdeskfeed) | **POST** /v1/desk/feed/bulk | Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
 *DeskApi* | [**bulkDeskPapers**](doc//DeskApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
 *DeskApi* | [**bulkDeskQuestions**](doc//DeskApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
@@ -189,6 +195,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**getDeskGrowthInsights**](doc//DeskApi.md#getdeskgrowthinsights) | **GET** /v1/desk/growth/insights | Desk Growth cards for 7, 30 or 90 days: sign-ups, activation, active learners by track, mocks, retention cohorts, referrals, Pro conversion, feed. Aggregates only; a card that cannot be read comes back with ok=false and the rest still load. Role OPS, FINANCE or ADMIN.
 *DeskApi* | [**getDeskInstitution**](doc//DeskApi.md#getdeskinstitution) | **GET** /v1/desk/institutions/{institutionId} | Batches, seat plans, seat usage and admins. ADMIN, or an INSTITUTION_ADMIN of this institution.
 *DeskApi* | [**getDeskInstitutionOnboarding**](doc//DeskApi.md#getdeskinstitutiononboarding) | **GET** /v1/desk/institutions/{institutionId}/onboarding | Onboarding status (invited, accepted, active) and the invitations of one institution.
+*DeskApi* | [**getDeskPaperCoverage**](doc//DeskApi.md#getdeskpapercoverage) | **GET** /v1/desk/papers/coverage | Per exam: papers found, downloaded, parsed, drafted, approved and live, with the sources that feed it. Role OPS or ADMIN.
 *DeskApi* | [**getDeskSyllabus**](doc//DeskApi.md#getdesksyllabus) | **GET** /v1/desk/syllabus/{examCode} | One exam's syllabus by subject and level, retired topics included.
 *DeskApi* | [**getDeskUnread**](doc//DeskApi.md#getdeskunread) | **GET** /v1/desk/notifications/unread | How many unread notices the signed-in staff member has (the bell).
 *DeskApi* | [**getFinanceAttention**](doc//DeskApi.md#getfinanceattention) | **GET** /v1/desk/finance/attention | Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
@@ -212,6 +219,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**listDeskQuestions**](doc//DeskApi.md#listdeskquestions) | **GET** /v1/desk/questions | Every question in the bank with filters (track, subject, topic, status, difficulty, language, source, year, picture, text) and paging. Content editors see their own. Roles CREATOR, REVIEWER, OPS, ADMIN.
 *DeskApi* | [**listDeskToursSeen**](doc//DeskApi.md#listdesktoursseen) | **GET** /v1/desk/tours | Guided tours this staff member has already seen.
 *DeskApi* | [**listDeskTracks**](doc//DeskApi.md#listdesktracks) | **GET** /v1/desk/tracks | Desk Tracks (plan v2): every exam in the catalogue with its review state. Role OPS or ADMIN.
+*DeskApi* | [**listDeskUnplacedPapers**](doc//DeskApi.md#listdeskunplacedpapers) | **GET** /v1/desk/papers/unplaced | Papers the crawler could not place on an exam (tnpsc-other, trb-tn-other) with a suggested exam. Role OPS or ADMIN.
 *DeskApi* | [**listExamChanges**](doc//DeskApi.md#listexamchanges) | **GET** /v1/desk/exam-changes | Ops queue of official-site changes waiting for a human check. Role OPS or ADMIN (checked in the handler).
 *DeskApi* | [**listExpoQuestions**](doc//DeskApi.md#listexpoquestions) | **GET** /v1/desk/expo/questions | Expo Challenge question bank, newest first, with active counts per set. Role OPS, ADMIN or PUBLISHER.
 *DeskApi* | [**listFinancePayments**](doc//DeskApi.md#listfinancepayments) | **GET** /v1/desk/finance/payments | Razorpay payments, newest first, filtered by status, plan and date, paged by cursor. Role FINANCE or ADMIN.
@@ -691,8 +699,16 @@ Class | Method | HTTP request | Description
  - [DeskNoticePage](doc//DeskNoticePage.md)
  - [DeskNoticeRead](doc//DeskNoticeRead.md)
  - [DeskNoticeReadBody](doc//DeskNoticeReadBody.md)
+ - [DeskPaperAddBody](doc//DeskPaperAddBody.md)
+ - [DeskPaperAddResult](doc//DeskPaperAddResult.md)
+ - [DeskPaperAssignBody](doc//DeskPaperAssignBody.md)
+ - [DeskPaperAssignResult](doc//DeskPaperAssignResult.md)
  - [DeskPaperBulkBody](doc//DeskPaperBulkBody.md)
  - [DeskPaperBulkBodyFilter](doc//DeskPaperBulkBodyFilter.md)
+ - [DeskPaperCoverage](doc//DeskPaperCoverage.md)
+ - [DeskPaperCoverageRow](doc//DeskPaperCoverageRow.md)
+ - [DeskPaperCoverageRowSourcesInner](doc//DeskPaperCoverageRowSourcesInner.md)
+ - [DeskPaperCoverageTotals](doc//DeskPaperCoverageTotals.md)
  - [DeskPaperList](doc//DeskPaperList.md)
  - [DeskPaperListCounts](doc//DeskPaperListCounts.md)
  - [DeskPaperListFacets](doc//DeskPaperListFacets.md)
@@ -745,6 +761,8 @@ Class | Method | HTTP request | Description
  - [DeskTrackList](doc//DeskTrackList.md)
  - [DeskTrackListCounts](doc//DeskTrackListCounts.md)
  - [DeskTrackPatch](doc//DeskTrackPatch.md)
+ - [DeskUnplacedList](doc//DeskUnplacedList.md)
+ - [DeskUnplacedPaper](doc//DeskUnplacedPaper.md)
  - [DeskUnread](doc//DeskUnread.md)
  - [DistractingApp](doc//DistractingApp.md)
  - [DistractingAppList](doc//DistractingAppList.md)
@@ -991,7 +1009,9 @@ Class | Method | HTTP request | Description
  - [PaperQuestionIngestItem](doc//PaperQuestionIngestItem.md)
  - [PaperQuestionIngestItemOptionsInner](doc//PaperQuestionIngestItemOptionsInner.md)
  - [PaperQuestionIngestResult](doc//PaperQuestionIngestResult.md)
+ - [PaperQuestionKind](doc//PaperQuestionKind.md)
  - [PaperQuestionList](doc//PaperQuestionList.md)
+ - [PaperQuestionPart](doc//PaperQuestionPart.md)
  - [PaperQuestionStatus](doc//PaperQuestionStatus.md)
  - [PaperStatusBody](doc//PaperStatusBody.md)
  - [PaperStatusResult](doc//PaperStatusResult.md)

@@ -16,9 +16,15 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 
+import requests
+
+from . import bilingual, descriptive
 from . import ocr as ocrmod
 from .adapters import discover_source
+from .assign import UNPLACED
+from .assign import suggest as suggest_exam
 from .crawler import PaperLink, PoliteSession, describe
 from .dedupe import DupIndex, stem_hash
 from .mapping import METHOD, TopicMapper
@@ -65,6 +71,7 @@ class Env:
     report_files: Callable[[list[dict]], dict]
     report_questions: Callable[[list[dict]], dict]
     make_session: Callable[[Source], PoliteSession] = lambda src: PoliteSession(src.hosts)
+    human_fetch: Callable[[str, frozenset, int], tuple[bytes | None, str]] = lambda url, hosts, cap: human_fetch(url, hosts, cap)
     log: Callable[[str], None] = print
     stats: Counter = field(default_factory=Counter)
 
@@ -104,6 +111,27 @@ def fetch_pdf(session: PoliteSession, url: str, max_bytes: int) -> tuple[bytes |
     declared = int(r.headers.get("content-length") or 0)
     if declared > max_bytes:
         return None, "too_large"
+    buf = bytearray()
+    for chunk in r.iter_content(64 * 1024):
+        buf.extend(chunk)
+        if len(buf) > max_bytes:
+            return None, "too_large"
+    raw = bytes(buf)
+    return (raw, "") if raw.startswith(b"%PDF") else (None, "not_pdf")
+
+
+# A person in Desk pasted this official address (UPSC and a few others answer 403 to any crawler). The file is fetched
+# once, with an ordinary browser User-Agent, only because a human asked for it; the host must still be an official
+# host of the source. Crawls never use this.
+BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+
+
+def human_fetch(url: str, hosts: frozenset | set, max_bytes: int, get=requests.get) -> tuple[bytes | None, str]:
+    if urlparse(url).netloc.lower() not in hosts or urlparse(url).scheme != "https":
+        return None, "robots_or_host_not_allowed"
+    r = get(url, headers={"User-Agent": BROWSER_UA, "Accept": "application/pdf,*/*"}, stream=True, timeout=120)
+    if not r.ok:
+        return None, f"http_{r.status_code}"
     buf = bytearray()
     for chunk in r.iter_content(64 * 1024):
         buf.extend(chunk)
@@ -180,6 +208,10 @@ def run_crawl(env: Env, job: Job) -> None:
         existing = env.store.candidate(cand.url) or {}
         if existing.get("state") not in (None, "new", "failed"):
             continue
+        if cand.exam in UNPLACED:
+            hit = suggest_exam(f"{cand.title} {cand.text}")
+            if hit:
+                env.store.set_suggestion(cand.url, hit[0], hit[1])
         if cand.exam.endswith("-other") and not c["include_other"]:
             env.store.set_candidate(cand.url, "skipped", "exam not in the catalogue")
             continue
@@ -212,8 +244,17 @@ def run_download(env: Env, job: Job) -> None:
     if src is None or not src.enabled:
         env.store.set_candidate(job.ref, "skipped", "source is off")
         return
-    session = env.make_session(src)
-    data, reason = fetch_pdf(session, job.ref, c["max_pdf_bytes"])
+    upload = job.payload.get("upload")
+    data: bytes | None
+    if upload:
+        data, reason = env.store.upload_bytes(str(upload)), ""
+        if data is None or not data.startswith(b"%PDF"):
+            data, reason = None, "not_pdf"
+    elif job.payload.get("human"):
+        data, reason = env.human_fetch(job.ref, src.hosts, c["max_pdf_bytes"])
+    else:
+        session = env.make_session(src)
+        data, reason = fetch_pdf(session, job.ref, c["max_pdf_bytes"])
     if data is None:
         permanent = reason in {"robots_or_host_not_allowed", "too_large", "not_pdf", "http_404", "http_403", "http_410"}
         env.store.event(src.name, "too_large" if reason == "too_large" else "not_pdf" if reason == "not_pdf" else "fetch_failed", job.ref, reason)
@@ -305,6 +346,12 @@ def run_parse(env: Env, job: Job) -> None:
         return
     if f["kind"] != "question_paper":
         env.store.update_file(job.ref, status="parsed")
+        if f["kind"] == "suggested_answer":
+            for paper in env.store.sibling_files(f["examCode"], f["year"], ("question_paper",)):
+                env.store.enqueue("map", str(paper["id"]), f["sourceId"], {}, priority=6, key=f"map:{paper['id']}:{job.ref}")
+        return
+    if descriptive.is_descriptive(f["examCode"], f["title"]):
+        parse_descriptive(env, f, data, ocr_lines)
         return
     parsed = extract_paper(data, None, 300, ocr_lines or None, c["max_pages_per_file"])
     flags = set(f["flags"] or []) | set(parsed.flags)
@@ -342,6 +389,111 @@ def run_parse(env: Env, job: Job) -> None:
     env.store.enqueue("map", job.ref, f["sourceId"], {}, priority=6, key=f"map:{job.ref}:self")
 
 
+def _file_lines(data: bytes, ocr_lines: dict, max_pages: int) -> list[str]:
+    text = key_text(data, max_pages) + "\n" + lines_text([ln for ls in ocr_lines.values() for ln in ls])
+    return text.splitlines()
+
+
+def _desc_item(file: dict, q: descriptive.DescQuestion, answer: str | None, answer_url: str | None) -> dict:
+    year = file["year"] if file["year"] and 1990 <= file["year"] <= 2100 else None
+    return {
+        "examCode": file["examCode"], "year": year, "questionNo": q.number, "kind": "descriptive",
+        "stem": q.stem()[:8000], "options": [], "correctOptionId": None, "answerKeySource": None,
+        "marks": q.total_marks, "parts": [{"label": p.label, "text": p.text[:4000], "marks": p.marks} for p in q.parts][:20],
+        "suggestedAnswer": answer[:20000] if answer else None, "suggestedAnswerSource": answer_url if answer else None,
+        "sourceUrl": file["sourceUrl"], "sourceTitle": file["title"][:300], "retrievedAt": iso(file["retrievedAt"]), "imageUrls": [],
+    }
+
+
+def parse_descriptive(env: Env, f: dict, data: bytes, ocr_lines: dict) -> None:
+    """A CA or CS paper: questions with sub-parts and marks, no options. Answers come later, in the map step, from the
+    official suggested-answer file."""
+    c = cfg()
+    qs = [q for q in descriptive.split_questions(_file_lines(data, ocr_lines, c["max_pages_per_file"])) if len(q.stem()) >= 8]
+    flags = set(f["flags"] or []) | {"descriptive"}
+    if not qs:
+        env.store.update_file(str(f["id"]), status="parsed", flags=sorted(flags | {"no_questions_found"}), question_count=0)
+        return
+    items = [_desc_item(f, q, None, None) for q in qs]
+    for i in range(0, len(items), 50):
+        res = env.report_questions(items[i : i + 50])
+        if res.get("refused"):
+            flags.add(f"api_refused:{len(res['refused'])}")
+    ids = {r["questionNo"]: str(r["id"]) for r in env.store.draft_rows(f["sourceUrl"])}
+    saved = 0
+    for q in qs:
+        did = ids.get(q.number)
+        if not did:
+            continue
+        env.store.save_meta({
+            "draft": did, "file": str(f["id"]), "section": 0, "number": q.number, "seq": q.number, "confidence": 0.7,
+            "needs_review": True, "flags": ["descriptive"], "ocr": bool(ocr_lines), "alt_stem": "", "alt_options": {}, "alt_script": "",
+            "stem_hash": stem_hash(q.stem(), {}),
+        })
+        saved += 1
+    env.stats["drafts"] += saved
+    env.store.update_file(str(f["id"]), status="parsed", question_count=saved, expected_count=len(qs), flags=sorted(flags))
+    env.store.enqueue("map", str(f["id"]), f["sourceId"], {}, priority=6, key=f"map:{f['id']}:self")
+
+
+def map_descriptive(env: Env, f: dict) -> None:
+    """Link the official suggested-answer file to this paper and put each answer on its question number."""
+    c = cfg()
+    flags = set(f["flags"] or [])
+    answer_files = env.store.sibling_files(f["examCode"], f["year"], ("suggested_answer",))
+    best = descriptive.best_answer_file(f, answer_files)
+    if best is None:
+        flags.add("no_suggested_answer" if not answer_files else "ambiguous_suggested_answer")
+        env.store.update_file(str(f["id"]), status="mapped", flags=sorted(flags))
+        return
+    env.store.link_answer_file(str(f["id"]), str(best["id"]))
+    ans_lines = _file_lines(env.fetch_stored(best["storageUrl"]), env.store.page_text(str(best["id"])), c["max_pages_per_file"])
+    answers = descriptive.answers_by_number(ans_lines)
+    qs = descriptive.split_questions(_file_lines(env.fetch_stored(f["storageUrl"]), env.store.page_text(str(f["id"])), c["max_pages_per_file"]))
+    rows = {r["questionNo"]: r for r in env.store.draft_rows(f["sourceUrl"])}
+    batch = []
+    for q in qs:
+        row = rows.get(q.number)
+        ans = descriptive.answer_for(q, answers)
+        if row is None or row["status"] != "pending" or not ans:
+            continue
+        batch.append(_desc_item(f, q, ans, best["sourceUrl"]))
+    for i in range(0, len(batch), 50):
+        env.report_questions(batch[i : i + 50])
+    flags.discard("no_suggested_answer")
+    flags.discard("ambiguous_suggested_answer")
+    flags = {x for x in flags if not x.startswith("answers_missing:")}
+    if len(batch) < len(rows):
+        flags.add(f"answers_missing:{len(rows) - len(batch)}")
+    env.store.update_file(str(f["id"]), status="mapped", flags=sorted(flags))
+    env.log(f"map {f['sourceUrl']}: suggested answers {len(batch)} of {len(rows)}")
+
+
+def pair_languages(env: Env, f: dict) -> int:
+    """When this paper has a Tamil twin (a separate PDF), put the Tamil text beside each English draft."""
+    files = env.store.sibling_files(f["examCode"], f["year"], ("question_paper",))
+    mine = str(f["id"])
+    pairs = [p for p in bilingual.pair_files(files) if mine in (str(p.english["id"]), str(p.tamil["id"]))]
+    if not pairs:
+        return 0
+    p = pairs[0]
+    env.store.link_language_pair(str(p.english["id"]), str(p.tamil["id"]))
+
+    def shape(m: dict) -> dict:
+        return {"id": m["id"], "number": m["number"], "stem": m["stem"], "options": {o["id"]: o["text"] for o in (m["options"] or [])}}
+
+    english = [shape(m) for m in env.store.drafts_of_file(str(p.english["id"]))]
+    tamil = [shape(m) for m in env.store.drafts_of_file(str(p.tamil["id"]))]
+    if not english or not tamil:
+        return 0  # the twin is not parsed yet; its own map job pairs them
+    got, skipped = bilingual.pair_questions(english, tamil)
+    for q in got:
+        env.store.set_alt(q.english_id, "ta", q.tamil_stem, q.tamil_options)
+    if skipped:
+        env.store.event(f["sourceId"], "language_pair_partial", f["sourceUrl"], ",".join(skipped)[:500])
+    return len(got)
+
+
 def _best_key(store: Store, paper: dict) -> tuple[dict | None, str]:
     keys = store.sibling_files(paper["examCode"], paper["year"], KEY_KINDS)
     keys = [k for k in keys if store.key(str(k["id"]))]
@@ -362,6 +514,9 @@ def run_map(env: Env, job: Job) -> None:
     if f is None:
         raise Skip("unknown file")
     if f["kind"] != "question_paper":
+        return
+    if descriptive.is_descriptive(f["examCode"], f["title"]):
+        map_descriptive(env, f)
         return
     metas = env.store.drafts_of_file(job.ref)
     if not metas:
@@ -425,8 +580,9 @@ def run_map(env: Env, job: Job) -> None:
         env.store.set_dup_and_topic(did, hit[0] if hit else None, hit[1] if hit else None, topic.id if topic else None, tconf if topic else None, METHOD if topic else None, needs)
         dup_count += 1 if hit else 0
         topic_count += 1 if topic else 0
+    paired = pair_languages(env, f)
     env.store.update_file(job.ref, status="mapped", flags=sorted(flags))
-    env.log(f"map {f['sourceUrl']}: answers {len(answers)}, duplicates {dup_count}, topics {topic_count}")
+    env.log(f"map {f['sourceUrl']}: answers {len(answers)}, duplicates {dup_count}, topics {topic_count}, tamil pairs {paired}")
 
 
 HANDLERS: dict[str, Callable[[Env, Job], None]] = {

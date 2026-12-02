@@ -127,6 +127,15 @@ class Store:
         )
         return bool(row and row["inserted"])
 
+    def set_suggestion(self, url: str, exam: str, confidence: float) -> None:
+        """An exam suggested for an unplaced row; Ops confirms it in Desk."""
+        self.q('UPDATE "PaperCandidate" SET "suggestedExam" = %s, "suggestedConfidence" = %s WHERE "url" = %s', (exam, confidence, url))
+
+    def upload_bytes(self, sha: str) -> bytes | None:
+        """A PDF a person uploaded in Desk (PaperUpload), by its SHA-256."""
+        row = self.one('SELECT "data" FROM "PaperUpload" WHERE "sha256" = %s', (sha,))
+        return bytes(row["data"]) if row else None
+
     def candidate(self, url: str) -> dict | None:
         return self.one('SELECT * FROM "PaperCandidate" WHERE "url" = %s', (url,))
 
@@ -162,6 +171,15 @@ class Store:
             sets.append(f'"{cols[k]}" = %s')
             args.append(v)
         self.q(f'UPDATE "PaperFile" SET {", ".join(sets)}, "updatedAt" = now() WHERE "id" = %s', (*args, file_id))
+
+    def link_answer_file(self, paper_id: str, answer_id: str) -> None:
+        self.q('UPDATE "PaperFile" SET "answerFileId" = %s, "updatedAt" = now() WHERE "id" = %s', (answer_id, paper_id))
+
+    def link_language_pair(self, english_id: str, tamil_id: str) -> None:
+        self.q(
+            'UPDATE "PaperFile" SET "languagePairId" = CASE WHEN "id" = %s THEN %s::uuid ELSE %s::uuid END, "updatedAt" = now() WHERE "id" IN (%s, %s)',
+            (english_id, tamil_id, english_id, english_id, tamil_id),
+        )
 
     def sibling_files(self, exam: str, year: int | None, kind: tuple[str, ...]) -> list[dict]:
         return self.q('SELECT * FROM "PaperFile" WHERE "examCode" = %s AND "year" IS NOT DISTINCT FROM %s AND "kind" = ANY(%s)', (exam, year, list(kind)))
@@ -257,6 +275,13 @@ class Store:
             'ON CONFLICT ("draftId") DO UPDATE SET "confidence" = EXCLUDED."confidence", "needsReview" = EXCLUDED."needsReview", "flags" = EXCLUDED."flags", '
             '"ocr" = EXCLUDED."ocr", "altStem" = EXCLUDED."altStem", "altOptions" = EXCLUDED."altOptions", "altScript" = EXCLUDED."altScript", "stemHash" = EXCLUDED."stemHash", "updatedAt" = now()',
             {**m, "alt_options": Jsonb(m["alt_options"])},
+        )
+
+    def set_alt(self, draft_id: str, script: str, stem: str, options: dict[str, str]) -> None:
+        """Other-language text of one draft (the Tamil version of an English question)."""
+        self.q(
+            'UPDATE "PaperDraftMeta" SET "altScript" = %s, "altStem" = %s, "altOptions" = %s, "updatedAt" = now() WHERE "draftId" = %s',
+            (script, stem[:4000], Jsonb(options), draft_id),
         )
 
     def drafts_of_file(self, file_id: str) -> list[dict]:

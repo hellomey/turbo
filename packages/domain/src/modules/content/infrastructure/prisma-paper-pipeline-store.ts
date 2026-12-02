@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from "@heymey/db";
-import type { DraftReviewRow, PipelineStore, RankFilter, SourceRow } from "../application/paper-pipeline.js";
+import type { AddPaperRow, CoverageRow, DraftReviewRow, PipelineStore, RankFilter, SourceRow, UnplacedRow } from "../application/paper-pipeline.js";
 
 /** The pipeline tables belong to services/papers (sql 36) and are not Prisma models, so they are read with raw SQL. */
 export class PrismaPaperPipelineStore implements PipelineStore {
@@ -89,5 +89,72 @@ export class PrismaPaperPipelineStore implements PipelineStore {
         ? await this.prisma.$executeRaw`UPDATE "PaperDraftMeta" SET "topicId" = NULL, "mapConfidence" = NULL, "mapMethod" = 'reviewer', "updatedAt" = now() WHERE "draftId"::text = ${draftId}`
         : await this.prisma.$executeRaw`UPDATE "PaperDraftMeta" SET "topicId" = ${topicId}::uuid, "mapConfidence" = 1, "mapMethod" = 'reviewer', "updatedAt" = now() WHERE "draftId"::text = ${draftId}`;
     return n > 0;
+  }
+
+  async topicOf(draftId: string) {
+    const r = await this.prisma.$queryRaw<{ t: string | null }[]>`SELECT "topicId"::text AS t FROM "PaperDraftMeta" WHERE "draftId"::text = ${draftId}`;
+    return r[0]?.t ?? null;
+  }
+
+  async coverage(): Promise<CoverageRow[]> {
+    return this.prisma.$queryRaw<CoverageRow[]>`
+      SELECT "examCode", "found", "papersFound", "keysFound", "downloaded", "parsed", "drafted", "approved", "live" FROM "PaperCoverage"`;
+  }
+
+  async coverageSources() {
+    return this.prisma.$queryRaw<{ examCode: string; sourceId: string }[]>`SELECT "examCode", "sourceId" FROM "PaperCoverageSource" ORDER BY 1, 2`;
+  }
+
+  async unplaced(sourceId: string | undefined, offset: number, limit: number) {
+    const where = Prisma.sql`"examCode" IN ('tnpsc-other', 'trb-tn-other') ${sourceId ? Prisma.sql`AND "sourceId" = ${sourceId}` : Prisma.empty}`;
+    const [items, total] = await Promise.all([
+      this.prisma.$queryRaw<UnplacedRow[]>`
+        SELECT "url", "sourceId", "title", "linkText", "examCode", "kind", "year", "suggestedExam", "suggestedConfidence"
+        FROM "PaperCandidate" WHERE ${where} ORDER BY "suggestedExam" NULLS LAST, "url" LIMIT ${limit} OFFSET ${offset}`,
+      this.prisma.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n FROM "PaperCandidate" WHERE ${where}`,
+    ]);
+    return { items, total: Number(total[0]?.n ?? 0) };
+  }
+
+  async assign(url: string, examCode: string, actorId: string | null) {
+    return this.prisma.$transaction(async (tx) => {
+      const n = await tx.$executeRaw`
+        UPDATE "PaperCandidate" SET "examCode" = ${examCode}, "assignedBy" = ${actorId}::uuid, "assignedAt" = now(),
+               "state" = CASE WHEN "state" = 'skipped' THEN 'new' ELSE "state" END, "reason" = NULL
+        WHERE "url" = ${url} AND "examCode" IN ('tnpsc-other', 'trb-tn-other')`;
+      if (n === 0) return { assigned: false, queued: false };
+      await tx.$executeRaw`UPDATE "PaperFile" SET "examCode" = ${examCode}, "updatedAt" = now() WHERE "sourceUrl" = ${url}`;
+      await tx.$executeRaw`UPDATE "PaperQuestionDraft" SET "examCode" = ${examCode}, "updatedAt" = now() WHERE "sourceUrl" = ${url} AND "status" = 'pending'`;
+      const q = await tx.$executeRaw`
+        INSERT INTO "PaperJob" ("kind", "sourceId", "ref", "payload", "priority", "dedupeKey")
+        SELECT 'download', c."sourceId", c."url", '{}'::jsonb, 3, 'download:assigned:' || md5(c."url")
+        FROM "PaperCandidate" c WHERE c."url" = ${url} AND c."fileId" IS NULL
+        ON CONFLICT ("dedupeKey") DO NOTHING`;
+      if (q > 0) await tx.$executeRaw`UPDATE "PaperCandidate" SET "state" = 'queued' WHERE "url" = ${url}`;
+      return { assigned: true, queued: q > 0 };
+    });
+  }
+
+  async addPaper(p: AddPaperRow, upload: { sha256: string; data: Buffer } | null, actorId: string | null) {
+    return this.prisma.$transaction(async (tx) => {
+      if (upload) {
+        await tx.$executeRaw`
+          INSERT INTO "PaperUpload" ("sha256", "data", "bytes", "sourceId", "officialUrl", "uploadedBy")
+          VALUES (${upload.sha256}, ${upload.data}, ${upload.data.length}, ${p.sourceId}, ${p.url}, ${actorId}::uuid)
+          ON CONFLICT ("sha256") DO NOTHING`;
+      }
+      await tx.$executeRaw`
+        INSERT INTO "PaperCandidate" ("url", "sourceId", "page", "linkText", "title", "examCode", "kind", "year", "language", "confidence", "state", "addedBy")
+        VALUES (${p.url}, ${p.sourceId}, ${p.url}, 'added in Desk', ${p.title}, ${p.examCode}, ${p.kind}, ${p.year}, ${p.language}, 1, 'queued', ${actorId}::uuid)
+        ON CONFLICT ("url") DO UPDATE SET "examCode" = EXCLUDED."examCode", "kind" = EXCLUDED."kind", "year" = EXCLUDED."year",
+          "title" = EXCLUDED."title", "language" = EXCLUDED."language", "addedBy" = EXCLUDED."addedBy", "lastSeenAt" = now()`;
+      const payload = JSON.stringify(upload ? { upload: upload.sha256 } : { human: true });
+      const key = `download:desk:${upload ? upload.sha256 : p.url}`;
+      const n = await tx.$executeRaw`
+        INSERT INTO "PaperJob" ("kind", "sourceId", "ref", "payload", "priority", "dedupeKey")
+        VALUES ('download', ${p.sourceId}, ${p.url}, ${payload}::jsonb, 1, ${key})
+        ON CONFLICT ("dedupeKey") DO NOTHING`;
+      return n > 0;
+    });
   }
 }

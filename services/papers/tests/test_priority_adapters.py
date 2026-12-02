@@ -137,3 +137,22 @@ def test_upsc_csat_and_keys():
     got = [a.classify(s, p) for p in pdfs]
     assert (got[0].exam, got[0].kind) == ("upsc-cse", "final_key")
     assert (got[1].exam, got[1].kind) == ("upsc-csat", "question_paper")
+
+
+def test_icai_bos_list_rows_carry_course_term_and_paper_name():
+    s = src("icai")
+    page = "https://boslive.icai.org/education_content_rtp_list.php?c=Final&content_year=May, 2026"
+    a = adapter_for(s)
+    pdfs, _ = extract_links(html("icai_bos_rtp_list.html"), page, s, a)
+    assert [p.url.rsplit("/", 1)[-1] for p in pdfs] == ["90001bos-final-may2026-p1.pdf", "90002bos-final-may2026-p2.pdf"]
+    assert pdfs[0].text == "Final RTP May, 2026 Paper-1 : Financial Reporting"
+    c = a.classify(s, pdfs[0])
+    assert (c.exam, c.kind, c.year) == ("ca-final", "rtp", 2026)
+
+
+def test_icai_bos_index_pages_still_use_plain_anchors():
+    s = src("icai")
+    a = adapter_for(s)
+    body = '<a href="/education_content_rtp_list.php?c=Final&content_year=May, 2026">May, 2026</a>'
+    pdfs, pages = extract_links(body, "https://boslive.icai.org/education_content_rtp.php?c=Final", s, a)
+    assert pdfs == [] and pages and "_list.php" in pages[0]

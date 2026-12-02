@@ -5,6 +5,9 @@ import {
   DeskPaperQuestionPatch,
   DeskPaperQuestionQuery,
   DeskPaperSourceEnableBody,
+  DeskPaperAddBody,
+  DeskPaperAssignBody,
+  DeskUnplacedQuery,
   DeskPaperTopicBody,
   PAPERS_SECRET_HEADER,
   PaperQuestionIngestBody,
@@ -95,6 +98,33 @@ export class PaperQuestionsController {
   run(@Req() req: HmRequest, @Param("id") id: string) {
     this.ops(req);
     return this.pipeline.runNow(actorOf(req), id.slice(0, 64));
+  }
+
+  @Get("v1/desk/papers/coverage")
+  coverage(@Req() req: HmRequest) {
+    this.ops(req);
+    return this.pipeline.coverage();
+  }
+
+  @Get("v1/desk/papers/unplaced")
+  unplaced(@Req() req: HmRequest, @Query() query: unknown) {
+    this.ops(req);
+    return this.pipeline.unplaced(parse(DeskUnplacedQuery, query));
+  }
+
+  @Post("v1/desk/papers/assign")
+  @HttpCode(200)
+  assign(@Req() req: HmRequest, @Body() body: unknown) {
+    this.ops(req);
+    return this.pipeline.assign(actorOf(req), parse(DeskPaperAssignBody, body));
+  }
+
+  /** Enqueue only: the papers service downloads it on its next tick, so this request never waits on Render. */
+  @Post("v1/desk/papers/add")
+  @HttpCode(200)
+  add(@Req() req: HmRequest, @Body() body: unknown) {
+    this.ops(req);
+    return this.pipeline.addPaper(actorOf(req), parse(DeskPaperAddBody, body));
   }
 
   @Get("v1/papers/questions")
