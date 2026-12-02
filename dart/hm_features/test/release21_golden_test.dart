@@ -101,6 +101,8 @@ void main() {
             studyDaysThisMonth: 3,
             mocksDone: 1,
             accountDays: 6,
+            readinessLabel: ReadinessLabelView.building,
+            lockedReadinessBars: 2,
           ),
         ),
       ],
