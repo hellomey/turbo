@@ -37,7 +37,15 @@ class ProfileTab extends ConsumerWidget {
     this.onOpenPapers,
     this.onOpenSettings,
     this.onOpenJourney,
+    this.onOpenLibrary,
+    this.onOpenWellbeing,
+    this.onOpenCurrentAffairs,
   });
+
+  /// Library (papers, written papers, saved, glossary), Wellbeing and Current affairs. Hidden when null.
+  final VoidCallback? onOpenLibrary;
+  final VoidCallback? onOpenWellbeing;
+  final VoidCallback? onOpenCurrentAffairs;
 
   /// Opens Settings. Hidden when null.
   final VoidCallback? onOpenSettings;
@@ -109,7 +117,20 @@ class ProfileTab extends ConsumerWidget {
       Icons.description_outlined,
       onOpenPapers,
     ),
+    ('profile-library', 'Library', Icons.local_library_outlined, onOpenLibrary),
+    (
+      'profile-current-affairs',
+      'Current affairs',
+      Icons.newspaper_outlined,
+      onOpenCurrentAffairs,
+    ),
     ('profile-squad', 'Squads', Icons.groups_outlined, onOpenSquad),
+    (
+      'profile-wellbeing',
+      'Wellbeing',
+      Icons.favorite_border_rounded,
+      onOpenWellbeing,
+    ),
     ('profile-help', 'Help', Icons.support_agent_outlined, onOpenHelp),
     (
       'profile-limits',

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../alerts/application/alerts_controller.dart';
 import '../../alerts/domain/alert_models.dart';
 import '../../common/feedback.dart';
+import '../../engage/application/analytics.dart';
 import '../../engage/presentation/engage_settings.dart';
 import '../application/profile_controller.dart';
 import '../application/settings_controller.dart';
@@ -189,6 +190,7 @@ class _SettingsList extends ConsumerWidget {
                                   .set(on),
                             ),
                     ),
+                    _AnalyticsSwitch(isMinor: user.isMinor, save: _save),
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: HmSpace.md),
                       child: DataChoicesSection(),
@@ -495,6 +497,41 @@ class _Switch extends StatelessWidget {
       activeThumbColor: Colors.white,
       value: value,
       onChanged: onChanged,
+    );
+  }
+}
+
+/// Product analytics, off until the learner turns it on. Under-18 accounts cannot turn it on.
+class _AnalyticsSwitch extends ConsumerWidget {
+  const _AnalyticsSwitch({required this.isMinor, required this.save});
+
+  final bool isMinor;
+  final Future<void> Function(BuildContext, Future<void> Function()) save;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.watch(analyticsConsentProvider);
+    final v = c.value;
+    return _Switch(
+      tileKey: const Key('settings-analytics'),
+      label: v?.title ?? 'Share how you use the app',
+      help: isMinor
+          ? 'Off for learners under 18. It cannot be turned on.'
+          : switch (c) {
+              AsyncError() =>
+                'Could not load this setting. Check your connection and open Settings again.',
+              AsyncLoading() when v == null => 'Loading...',
+              _ => v!.description.isEmpty
+                  ? 'Counts of what you open and finish. No name, email or what you type.'
+                  : v.description,
+            },
+      value: !isMinor && (v?.granted ?? false),
+      onChanged: isMinor || v == null
+          ? null
+          : (on) => save(
+              context,
+              () => ref.read(analyticsConsentProvider.notifier).set(on),
+            ),
     );
   }
 }

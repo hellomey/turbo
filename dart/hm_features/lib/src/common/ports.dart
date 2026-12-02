@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hm_core/hm_core.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import 'feedback.dart';
 
 /// Opens a web page outside the app (official notifications, textbook links).
 abstract interface class LinkOpener {
@@ -61,9 +62,9 @@ final shareServiceProvider = Provider<ShareService>(
   (ref) => const SharePlusService(),
 );
 
-/// The simple-English message to show for any failure.
-String messageOf(Object error) =>
-    error is HmApiException ? error.message : HmApiException.unknownMessage;
+/// The simple-English message to show for any failure: offline, slow network, signed out, not allowed and server
+/// problems each get their own reason (see [failureOf]); other server messages are kept as written.
+String messageOf(Object error) => failureOf(error).message;
 
 /// Grievance contact and legal pages (DPDP, blueprint §23, §30).
 const grievanceEmail = 'grievance@heymey.app';

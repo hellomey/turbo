@@ -114,7 +114,36 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/papers',
         builder: (context, _) =>
-            PapersScreen(onOpenMocks: () => context.push('/exam-hall')),
+            PapersScreen(
+              onOpenMocks: () => context.push('/exam-hall'),
+              onOpenWritten: (exam) => context.push(
+                exam == null ? '/papers/written' : '/papers/written?exam=$exam',
+              ),
+            ),
+      ),
+      GoRoute(
+        path: '/library',
+        builder: (context, _) => LibraryScreen(
+          onOpenPapers: () => context.push('/papers'),
+          onOpenWritten: () => context.push('/papers/written'),
+          onOpenSaved: () => context.push('/saved'),
+        ),
+      ),
+      GoRoute(path: '/wellbeing', builder: (_, _) => const WellbeingScreen()),
+      GoRoute(
+        path: '/current-affairs',
+        builder: (context, _) =>
+            CurrentAffairsScreen(onOpenAlerts: () => context.go('/alerts')),
+      ),
+      GoRoute(
+        path: '/staff',
+        builder: (_, _) => const StaffQuickActionsScreen(),
+      ),
+      // Written (descriptive) papers to read: UPSC Mains, CA, CS (r24).
+      GoRoute(
+        path: '/papers/written',
+        builder: (_, s) =>
+            DescriptivePapersScreen(examCode: s.uri.queryParameters['exam']),
       ),
       // Study Timer (BOLT-0134).
       GoRoute(
@@ -309,6 +338,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               onOpenPapers: () => context.push('/papers'),
               onOpenSettings: () => context.push('/settings'),
               onOpenJourney: () => context.push('/journey'),
+              onOpenLibrary: () => context.push('/library'),
+              onOpenWellbeing: () => context.push('/wellbeing'),
+              onOpenCurrentAffairs: () => context.push('/current-affairs'),
             ),
           ),
         ),

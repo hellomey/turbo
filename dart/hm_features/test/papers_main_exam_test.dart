@@ -26,6 +26,8 @@ class _FakeApi implements HmApi {
   Future<Map<String, dynamic>> listPaperQuestions(
     String examCode, {
     int? year,
+    String? kind,
+    int? limit,
   }) async => {'items': paperQuestions};
 
   @override

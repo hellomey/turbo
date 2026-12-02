@@ -1732,10 +1732,11 @@ class HmApi {
     ),
   );
 
-  /// `GET /v1/me/notices` (contract `NoticePage` JSON): the in-app inbox, newest first.
+  /// `GET /v1/me/notices?all=true` (contract `NoticePage` JSON): the in-app inbox, newest first, every kind
+  /// (new_follower, nudge, milestone).
   Future<Map<String, dynamic>> listMyNotices({String? cursor}) async => _map(
     await _get(
-      '/v1/me/notices${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+      '/v1/me/notices?all=true${cursor == null ? '' : '&cursor=${Uri.encodeQueryComponent(cursor)}'}',
     ),
   );
 
@@ -1779,11 +1780,36 @@ class HmApi {
   Future<Map<String, dynamic>> getMyNext() async =>
       _map(await _get('/v1/me/next'));
 
-  /// `POST /v1/analytics/events`: a batch of consented product events. The server drops events of minors and
+  /// `POST /v1/me/events`: a batch of consented product events. The server drops events of minors and
   /// of anyone without the product-research consent, whatever the phone sends.
   Future<void> sendAnalyticsEvents(List<Map<String, Object?>> events) async {
-    await _write('POST', '/v1/analytics/events', {'events': events});
+    await _write('POST', '/v1/me/events', {'events': events});
   }
+
+  /// `POST /v1/me/milestones/check` (contract `MilestoneCheck` JSON): call after a finished activity. Records
+  /// milestones reached (Points only, once each) and, once per IST day, the published surprise bonus.
+  Future<Map<String, dynamic>> checkMilestones() async =>
+      _map(await _write('POST', '/v1/me/milestones/check', null));
+
+  /// `GET /v1/rewards/surprise-odds` (contract `SurpriseOdds` JSON): the published odds of the surprise bonus.
+  Future<Map<String, dynamic>> getSurpriseOdds() async =>
+      _map(await _get('/v1/rewards/surprise-odds'));
+
+  /// `GET /v1/me/analytics-consent` (contract `AnalyticsConsent` JSON): the analytics switch and its wording.
+  Future<Map<String, dynamic>> getAnalyticsConsent() async =>
+      _map(await _get('/v1/me/analytics-consent'));
+
+  /// `PUT /v1/me/analytics-consent`: turn product analytics on or off. Under-18 accounts get 403 on `true`.
+  Future<Map<String, dynamic>> putAnalyticsConsent({
+    required bool granted,
+  }) async => _map(
+    await _call(
+      'PUT',
+      '/v1/me/analytics-consent',
+      body: {'granted': granted},
+      idempotent: true,
+    ),
+  );
 
   /// `GET /v1/me/export`: a copy of the learner's own data (DPDP right to access).
   Future<Map<String, dynamic>> exportMyData() async =>
@@ -3064,6 +3090,15 @@ class HmApi {
   Future<void> setFocusGoal(int minutes) =>
       _write('POST', '/v1/focus/goal', {'dailyGoalMinutes': minutes});
 
+  /// `GET /v1/glossary?q=` (contract `GlossaryList`): short meanings of exam terms, written and checked by staff.
+  Future<List<Map<String, dynamic>>> searchGlossary(String? q) async => [
+    for (final i
+        in (_map(await _get('/v1/glossary${_query({'q': q})}'))['items']
+                as List? ??
+            const []))
+      if (i is Map) i.cast<String, dynamic>(),
+  ];
+
   // ---------------------------------------------------------- Past papers (BOLT-0136)
 
   /// `GET /v1/papers`: published official papers and keys, newest year first.
@@ -3301,12 +3336,15 @@ class HmApi {
   );
 
   /// `GET /v1/papers/questions` (contract `PaperQuestionList`): approved questions for an exam.
+  /// [kind] is `single_choice` or `descriptive` (UPSC Mains, CA, CS); null returns both.
   Future<Map<String, dynamic>> listPaperQuestions(
     String examCode, {
     int? year,
+    String? kind,
+    int? limit,
   }) async => _map(
     await _get(
-      '/v1/papers/questions${_query({'examCode': examCode, 'year': year})}',
+      '/v1/papers/questions${_query({'examCode': examCode, 'year': year, 'kind': kind, 'limit': limit})}',
     ),
   );
 
