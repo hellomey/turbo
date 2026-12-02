@@ -208,11 +208,11 @@ class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
   }
 
   Future<void> _act(String id, bool approve) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     if (approve) {
       final ok = await showDialog<bool>(
         context: context,
-        builder: (c) => AlertDialog(
+        builder: (c) => HmDialog(
           title: const Text('Publish this alert?'),
           content: const Text(
             'Everyone following this exam gets it now. Check the official page first.',
@@ -239,12 +239,10 @@ class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
       } else {
         await api.discardAlertDraft(id);
       }
-      messenger.showSnackBar(
-        SnackBar(content: Text(approve ? 'Published.' : 'Discarded.')),
-      );
+      messenger.success(approve ? 'Published.' : 'Discarded.');
       _refresh();
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
@@ -472,7 +470,7 @@ class _ComposeAlertState extends ConsumerState<_ComposeAlert> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: const Text('Write an Exam Alert'),
     content: SizedBox(
       width: 560,
@@ -535,10 +533,10 @@ class _ComposeAlertState extends ConsumerState<_ComposeAlert> {
             const SizedBox(height: 12),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(HmSpace.lg),
               decoration: BoxDecoration(
                 color: DeskColors.raised,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(HmRadius.md),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -607,12 +605,12 @@ class FlagsScreen extends ConsumerWidget {
     String key,
     bool v,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref.read(hmApiProvider).setFlag(key, v);
       ref.invalidate(flagsProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
@@ -631,12 +629,12 @@ class FlagsScreen extends ConsumerWidget {
       if (reason == null) return;
     }
     if (!context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref.read(hmApiProvider).setSwitch(key, on, reason: reason);
       ref.invalidate(flagsProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
@@ -811,7 +809,7 @@ class _ReasonPromptState extends State<_ReasonPrompt> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: const Text('Why are you turning this on?'),
     content: TextField(
       key: const Key('switch-reason'),
@@ -912,7 +910,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
           onPressed: _rows.isEmpty
               ? null
               : () async {
-                  final messenger = ScaffoldMessenger.of(context);
+                  final messenger = HmToast.of(context);
                   try {
                     final out = await ref
                         .read(hmApiProvider)
@@ -925,15 +923,11 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                     await Clipboard.setData(
                       ClipboardData(text: '${out['csv']}'),
                     );
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Copied ${out['rows']} rows${out['truncated'] == true ? ' (the newest 5,000)' : ''}. The export is in the log.',
-                        ),
-                      ),
+                    messenger.success(
+                      'Copied ${out['rows']} rows${out['truncated'] == true ? ' (the newest 5,000)' : ''}. The export is in the log.',
                     );
                   } on Object catch (e) {
-                    messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+                    messenger.show(_err(e), kind: HmToastKind.error);
                   }
                 },
         ),
@@ -1095,10 +1089,10 @@ class _AuditRow extends StatelessWidget {
               Container(
                 width: double.infinity,
                 margin: const EdgeInsets.only(top: 8),
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(HmSpace.md),
                 decoration: BoxDecoration(
                   color: DeskColors.raised,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(HmRadius.sm),
                 ),
                 child: SelectableText(
                   'device: ${r['userAgent'] ?? 'unknown'} · network ${r['ipHash'] ?? 'unknown'} · request ${r['requestId'] ?? '–'}\nbefore: ${enc.convert(r['before'])}\nafter: ${enc.convert(r['after'])}',

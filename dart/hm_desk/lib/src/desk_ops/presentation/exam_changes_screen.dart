@@ -139,7 +139,7 @@ class _ChangeCard extends ConsumerWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(HmSpace.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -215,12 +215,12 @@ class _ChangeCard extends ConsumerWidget {
     Future<Object?> Function() action,
     String done,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await action();
-      messenger.showSnackBar(SnackBar(content: Text(done)));
+      messenger.success(done);
     } on HmApiException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      messenger.show(e.message, kind: HmToastKind.error);
     }
     ref.invalidate(examChangesProvider);
   }
@@ -264,7 +264,7 @@ class _ApproveDialogState extends State<_ApproveDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: const Text('Publish an Exam Alert'),
     content: SizedBox(
       width: 480,
@@ -362,7 +362,7 @@ class _RejectDialogState extends State<_RejectDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: const Text('Reject this change'),
     content: TextField(
       controller: _reason,

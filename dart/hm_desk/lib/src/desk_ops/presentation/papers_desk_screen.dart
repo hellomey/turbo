@@ -196,21 +196,17 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
 
   Future<void> _run() async {
     setState(() => _starting = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final r = await ref.read(hmApiProvider).runPapersService();
-      messenger.showSnackBar(SnackBar(content: Text('${r['message']}')));
+      messenger.success('${r['message']}');
       _watch();
     } on HmApiException catch (e) {
       // The free instance may still be waking up; the fetch usually starts anyway. Keep watching.
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            e.isNetwork
-                ? 'Waking the papers service. Status updates here in a minute.'
-                : e.message,
-          ),
-        ),
+      messenger.success(
+        e.isNetwork
+            ? 'Waking the papers service. Status updates here in a minute.'
+            : e.message,
       );
       if (e.isNetwork) _watch();
     } finally {
@@ -219,12 +215,12 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
   }
 
   Future<void> _set(String id, String status) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref.read(hmApiProvider).setPaperStatus(id, status);
       ref.invalidate(deskPapersProvider);
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 

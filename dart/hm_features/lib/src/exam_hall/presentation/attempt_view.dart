@@ -167,7 +167,7 @@ class _OmrSheet extends StatelessWidget {
     final qs = session.questions;
     return ListView.separated(
       key: const Key('omr-sheet'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(HmSpace.lg),
       itemCount: qs.length,
       separatorBuilder: (_, _) => const Divider(height: 24),
       itemBuilder: (context, i) {
@@ -301,7 +301,7 @@ class _CbtView extends StatelessWidget {
     final section = session.sectionNameOf(q.id);
     return ListView(
       key: const Key('cbt-view'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(HmSpace.lg),
       children: [
         if (section != null) Text(section, style: text.labelLarge),
         Semantics(
@@ -330,7 +330,7 @@ class _CbtView extends StatelessWidget {
                     ? scheme.secondaryContainer
                     : scheme.surface,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(HmRadius.sm),
                   side: BorderSide(
                     color: answer.chosen.contains(q.options[o].id)
                         ? scheme.secondary
@@ -346,7 +346,7 @@ class _CbtView extends StatelessWidget {
                       minHeight: HmSizes.minTapTarget,
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(HmSpace.md),
                       child: Row(
                         children: [
                           Icon(
@@ -525,7 +525,7 @@ Future<bool> confirmSubmit(BuildContext context, MockSession session) async {
     barrierDismissible: true,
     barrierLabel: 'Close',
     transitionDuration: Duration.zero,
-    pageBuilder: (context, _, _) => AlertDialog(
+    pageBuilder: (context, _, _) => HmDialog(
       title: const Text('Submit this mock?'),
       content: Text(
         'Answered: ${session.answeredCount}. '

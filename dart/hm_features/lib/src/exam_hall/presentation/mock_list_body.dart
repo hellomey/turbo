@@ -36,7 +36,7 @@ class MockListBody extends StatelessWidget {
         if (m.kind != MockKindView.stateMockSunday) m,
     ];
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(HmSpace.lg),
       children: [
         Semantics(
           header: true,

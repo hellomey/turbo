@@ -172,33 +172,45 @@ class ExamAlertsBody extends StatelessWidget {
 }
 
 /// Card colours by kind: news is blue, date changes coral, results mint, answer keys amber, hall tickets cream.
-({Color fill, Color band, Color dot}) _tone(ExamAlertKindView k) => switch (k) {
-  ExamAlertKindView.notification => (
-    fill: const Color(0xFFD7E8FB),
-    band: const Color(0xFFC0DAF7),
-    dot: const Color(0xFF6AAEF0),
-  ),
-  ExamAlertKindView.dateChange => (
-    fill: const Color(0xFFFFA48F),
-    band: const Color(0xFFF7846C),
-    dot: const Color(0xFFF2645A),
-  ),
-  ExamAlertKindView.result => (
-    fill: HmTint.mint,
-    band: const Color(0xFFC9ECD8),
-    dot: const Color(0xFF2BB673),
-  ),
-  ExamAlertKindView.answerKey => (
-    fill: HmTint.amber,
-    band: const Color(0xFFFCE0B0),
-    dot: const Color(0xFFF5A524),
-  ),
-  ExamAlertKindView.admitCard || ExamAlertKindView.other => (
-    fill: const Color(0xFFEDEAE4),
-    band: Colors.white,
-    dot: const Color(0xFFC9C4BC),
-  ),
-};
+/// In dark themes the pastels become tints of the dot colour over the surface, so cream text stays readable.
+({Color fill, Color band, Color dot}) _tone(ExamAlertKindView k, HmPalette p) {
+  final light = _lightTone(k);
+  if (p.brightness == Brightness.light) return light;
+  return (
+    fill: Color.alphaBlend(light.dot.withValues(alpha: 0.16), p.surface),
+    band: Color.alphaBlend(light.dot.withValues(alpha: 0.28), p.surface),
+    dot: light.dot,
+  );
+}
+
+({Color fill, Color band, Color dot}) _lightTone(ExamAlertKindView k) =>
+    switch (k) {
+      ExamAlertKindView.notification => (
+        fill: const Color(0xFFD7E8FB),
+        band: const Color(0xFFC0DAF7),
+        dot: const Color(0xFF6AAEF0),
+      ),
+      ExamAlertKindView.dateChange => (
+        fill: const Color(0xFFFFA48F),
+        band: const Color(0xFFF7846C),
+        dot: const Color(0xFFF2645A),
+      ),
+      ExamAlertKindView.result => (
+        fill: HmTint.mint,
+        band: const Color(0xFFC9ECD8),
+        dot: const Color(0xFF2BB673),
+      ),
+      ExamAlertKindView.answerKey => (
+        fill: HmTint.amber,
+        band: const Color(0xFFFCE0B0),
+        dot: const Color(0xFFF5A524),
+      ),
+      ExamAlertKindView.admitCard || ExamAlertKindView.other => (
+        fill: const Color(0xFFEDEAE4),
+        band: Colors.white,
+        dot: const Color(0xFFC9C4BC),
+      ),
+    };
 
 String _site(String url) {
   final host = Uri.tryParse(url)?.host ?? '';
@@ -222,7 +234,7 @@ class _TimelineRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
-    final tone = _tone(alert.kind);
+    final tone = _tone(alert.kind, p);
     final a = alert;
     final site = _site(a.officialUrl);
     return IntrinsicHeight(
@@ -236,7 +248,9 @@ class _TimelineRow extends StatelessWidget {
                 dot: tone.dot,
                 first: first,
                 last: last,
-                line: const Color(0xFFCFC6B8),
+                line: p.brightness == Brightness.light
+                    ? const Color(0xFFCFC6B8)
+                    : p.outline,
               ),
             ),
           ),
@@ -291,9 +305,7 @@ class _TimelineRow extends StatelessWidget {
                                   if (site.isNotEmpty)
                                     HmTag(
                                       label: 'Official · $site',
-                                      color: Colors.white.withValues(
-                                        alpha: 0.85,
-                                      ),
+                                      color: p.surface.withValues(alpha: 0.85),
                                       textColor: p.text,
                                       dense: true,
                                     ),

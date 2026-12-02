@@ -95,7 +95,7 @@ class ChestCard extends ConsumerWidget {
 }
 
 /// The chest sheet: the public odds, one button to open, then the prize with Mey.
-Future<void> showChestSheet(BuildContext context) => showModalBottomSheet<void>(
+Future<void> showChestSheet(BuildContext context) => showHmSheet<void>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,

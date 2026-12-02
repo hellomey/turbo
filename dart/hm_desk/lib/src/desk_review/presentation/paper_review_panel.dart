@@ -2,6 +2,7 @@
 // topic (the reviewer accepts it), the other-language text, and how far the paper got (crawl -> OCR -> parse).
 // Colour is never the only signal: every chip carries words.
 import 'package:material_ui/material_ui.dart';
+import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/desk_ui.dart';
 
@@ -144,10 +145,10 @@ class _PaperReviewPanelState extends State<PaperReviewPanel> {
             Container(
               key: const Key('pq-other-text'),
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(HmSpace.md),
               decoration: BoxDecoration(
                 color: DeskColors.raised,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(HmRadius.sm),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
