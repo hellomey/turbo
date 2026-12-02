@@ -49,6 +49,9 @@ Thumbs.db
 .claude/settings.local.json
 *.iml
 graphify-out/cache/
+# graphify holds this lock only while a rebuild runs, then deletes it: never track it.
+graphify-out/.rebuild.lock
+graphify-out/.graphify_python
 .cache/
 
 # scraped raw material, normalised into content/ before commit (CLAUDE.md section 6)

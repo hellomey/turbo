@@ -182,7 +182,7 @@ class _ChecklistView extends ConsumerWidget {
     WidgetRef ref,
     ExpoChecklist list,
   ) async {
-    final done = await showModalBottomSheet<ExpoChecklist>(
+    final done = await showHmSheet<ExpoChecklist>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

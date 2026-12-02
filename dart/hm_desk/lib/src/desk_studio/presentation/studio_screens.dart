@@ -437,10 +437,10 @@ class _Problems extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     key: const Key('studio-problems'),
     width: double.infinity,
-    padding: const EdgeInsets.all(14),
+    padding: const EdgeInsets.all(HmSpace.lg),
     decoration: BoxDecoration(
       color: DeskColors.danger.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(HmRadius.md),
       border: Border.all(color: DeskColors.danger),
     ),
     child: Column(
@@ -461,10 +461,10 @@ class _PhoneFrame extends StatelessWidget {
   Widget build(BuildContext context) => Center(
     child: Container(
       constraints: const BoxConstraints(maxWidth: 360),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(HmSpace.lg),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(HmRadius.xl),
         border: Border.all(color: const Color(0xFF0E0C09), width: 7),
       ),
       child: child,
@@ -518,9 +518,7 @@ class _LessonEditorState extends ConsumerState<LessonEditor> {
     } on Object catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_err(e))));
+      HmToast.error(context, _err(e));
     }
   }
 
@@ -557,7 +555,7 @@ class _LessonEditorState extends ConsumerState<LessonEditor> {
     setState(() => _problems = p);
     if (p.isNotEmpty || _busy) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
@@ -572,15 +570,13 @@ class _LessonEditorState extends ConsumerState<LessonEditor> {
             id: widget.id,
             submit: submit,
           );
-      messenger.showSnackBar(
-        SnackBar(content: Text(submit ? 'Sent for review.' : 'Draft saved.')),
-      );
+      messenger.success(submit ? 'Sent for review.' : 'Draft saved.');
       widget.onDone();
     } on Object catch (e) {
       if (e is HmApiException && e.problems.isNotEmpty) {
         setState(() => _problems = e.problems);
       }
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -882,9 +878,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final valid = [for (final r in _rows) ?r.draft];
     if (valid.isEmpty || _busy) return;
     if (valid.length > 200) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Import up to 200 rows at a time.')),
-      );
+      HmToast.success(context, 'Import up to 200 rows at a time.');
       return;
     }
     setState(() => _busy = true);
@@ -893,9 +887,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       setState(() => _result = r);
     } on Object catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_err(e))));
+        HmToast.error(context, _err(e));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

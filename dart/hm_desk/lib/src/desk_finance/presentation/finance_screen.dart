@@ -95,7 +95,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   }
 
   Future<void> _export() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final out = await ref
           .read(hmApiProvider)
@@ -104,20 +104,16 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
             to: _range?.end.toUtc().toIso8601String(),
           );
       await Clipboard.setData(ClipboardData(text: '${out['csv']}'));
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'Copied ${out['rows']} payments as CSV. Paste into a sheet and save as ${out['filename']}.',
-          ),
-        ),
+      messenger.success(
+        'Copied ${out['rows']} payments as CSV. Paste into a sheet and save as ${out['filename']}.',
       );
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
   Future<void> _open(Map<String, dynamic> p) async {
-    final changed = await showModalBottomSheet<bool>(
+    final changed = await showHmSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: DeskColors.surface,
@@ -503,9 +499,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
 
   Future<void> _refund() async {
     if (_note.text.trim().length < 5) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Write a note of at least 5 characters.')),
-      );
+      HmToast.warning(context, 'Write a note of at least 5 characters.');
       return;
     }
     final rupees = double.tryParse(_amount.text.trim());
@@ -523,9 +517,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
     } on Object catch (e) {
       if (mounted) {
         setState(() => _busy = false);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_err(e))));
+        HmToast.error(context, _err(e));
       }
     }
   }

@@ -358,7 +358,7 @@ class GameRulesScreen extends ConsumerWidget {
     return HmScreen(
       title: 'Rules & odds',
       body: rules.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: HmSpinner()),
         error: (e, _) => Center(
           child: TextButton(
             onPressed: () => ref.invalidate(gameRulesProvider),
@@ -366,7 +366,7 @@ class GameRulesScreen extends ConsumerWidget {
           ),
         ),
         data: (g) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(HmSpace.lg),
           children: [
             Text(
               'Games are free. You never pay or stake anything, and nothing '

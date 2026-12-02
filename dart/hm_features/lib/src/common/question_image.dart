@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hm_design/hm_design.dart';
 
 /// A picture or diagram on a question or an option (release 2.1). Tap to open it full screen and pinch to zoom.
 /// The description is read by screen readers and shown in place of the picture when it cannot load (offline),
@@ -45,11 +46,11 @@ class _QuestionImageState extends State<QuestionImage> {
       button: true,
       child: InkWell(
         onTap: _open,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(HmRadius.md),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: widget.maxHeight),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(HmRadius.md),
             child: Image.network(
               widget.url,
               key: ValueKey(_attempt),
@@ -70,10 +71,10 @@ class _QuestionImageState extends State<QuestionImage> {
                     ),
               errorBuilder: (context, _, _) => Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(HmSpace.md),
                 decoration: BoxDecoration(
                   border: Border.all(color: scheme.outline),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(HmRadius.md),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,7 +121,7 @@ class _ZoomView extends StatelessWidget {
                 semanticLabel: label,
                 fit: BoxFit.contain,
                 errorBuilder: (context, _, _) => Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(HmSpace.xl),
                   child: Text(label),
                 ),
               ),
@@ -128,7 +129,7 @@ class _ZoomView extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(HmSpace.lg),
           child: Text(
             'Pinch to zoom. $label',
             style: Theme.of(context).textTheme.bodySmall,

@@ -63,9 +63,7 @@ Future<void> _run(
     done();
   } on Object catch (e) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(_msg(e))));
+    HmToast.error(context, _msg(e));
   }
 }
 
@@ -77,7 +75,7 @@ Future<bool> _confirm(
 ) async =>
     await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => HmDialog(
         title: Text(title),
         content: Text(body),
         actions: [
@@ -668,9 +666,7 @@ class _ProgressView extends ConsumerWidget {
               );
             } on Object catch (e) {
               if (context.mounted) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(_msg(e))));
+                HmToast.error(context, _msg(e));
               }
             }
           },
@@ -768,7 +764,7 @@ class _CsvDialog extends StatelessWidget {
   final String csv;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: Text(filename),
     content: SizedBox(
       width: 560,
@@ -786,11 +782,7 @@ class _CsvDialog extends StatelessWidget {
         onPressed: () async {
           await Clipboard.setData(ClipboardData(text: csv));
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Copied. Paste it into a spreadsheet.'),
-              ),
-            );
+            HmToast.success(context, 'Copied. Paste it into a spreadsheet.');
           }
         },
         child: const Text('Copy'),
@@ -844,7 +836,7 @@ class _FormState extends State<_Form> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: Text(widget.title),
     content: SingleChildScrollView(
       child: SizedBox(
@@ -1088,21 +1080,18 @@ class _InvitesCard extends ConsumerWidget {
     Future<Map<String, dynamic>> Function() run,
     String done,
   ) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final r = await run();
       ref.invalidate(_onboardingProvider(id));
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            r['delivered'] == false
-                ? 'Saved, but the email could not be sent. Try Resend.'
-                : done,
-          ),
-        ),
+      messenger.show(
+        r['delivered'] == false
+            ? 'Saved, but the email could not be sent. Try Resend.'
+            : done,
+        kind: HmToastKind.error,
       );
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_msg(e))));
+      messenger.show(_msg(e), kind: HmToastKind.error);
     }
   }
 

@@ -3,19 +3,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hm_design/hm_design.dart';
 
-abstract final class DeskColors {
-  static const bg = Color(0xFF15130F);
-  static const surface = Color(0xFF1F1C17);
-  static const raised = Color(0xFF2A261F);
-  static const border = Color(0x993A342A);
-  static const text = Color(0xFFF5EFE4);
-  static const muted = Color(0xFFA89F8F);
-  static const amber = Color(0xFFF5A524);
-  static const success = Color(0xFF3DBE7A);
-  static const warning = Color(0xFFF2C14E);
-  static const danger = Color(0xFFF0645A);
-  static const info = Color(0xFF5AA9F0);
-}
+/// Desk colours are the design system's rich dark set ([HmRichDark]), the same values the app's dark
+/// theme uses. Kept as a name so existing `DeskColors.x` call sites stay const.
+typedef DeskColors = HmRichDark;
 
 /// Width breakpoints for the shell and grids.
 abstract final class DeskBreak {
@@ -125,7 +115,7 @@ class DeskHero extends StatelessWidget {
         return Container(
           constraints: const BoxConstraints(minHeight: 170),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(HmRadius.lg),
             gradient: const LinearGradient(
               colors: [Color(0xFF4A1D0E), Color(0xFF9A5310), DeskColors.amber],
               stops: [0, 0.55, 1],
@@ -215,7 +205,7 @@ class _StatTile extends StatelessWidget {
       key: Key('stat-${s.label}'),
       onTap: s.onTap,
       semanticLabel: '${s.label}: ${s.value}',
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(HmSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -269,7 +259,7 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-/// A bento card: surface, thin border, 20 px radius.
+/// A bento card: surface, hairline border, 20 dp corners. Built on [HmPanel] so Desk and the app share it.
 class DeskCard extends StatelessWidget {
   const DeskCard({
     super.key,
@@ -277,7 +267,7 @@ class DeskCard extends StatelessWidget {
     this.title,
     this.subtitle,
     this.trailing,
-    this.padding = const EdgeInsets.all(22),
+    this.padding = const EdgeInsets.all(HmSpace.xl),
     this.onTap,
     this.semanticLabel,
   });
@@ -291,64 +281,15 @@ class DeskCard extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
-    Widget body = Padding(
-      padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (title != null) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title!,
-                    style: const TextStyle(
-                      color: DeskColors.text,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
-            if (subtitle != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  subtitle!,
-                  style: const TextStyle(color: DeskColors.muted),
-                ),
-              ),
-            const SizedBox(height: 14),
-          ],
-          child,
-        ],
-      ),
-    );
-    if (onTap != null) {
-      body = InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: body,
-      );
-    }
-    return Semantics(
-      label: semanticLabel,
-      button: onTap != null,
-      child: Material(
-        color: DeskColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: DeskColors.border),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: body,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => HmPanel(
+    title: title,
+    subtitle: subtitle,
+    trailing: trailing,
+    padding: padding,
+    onTap: onTap,
+    semanticLabel: semanticLabel,
+    child: child,
+  );
 }
 
 /// Lays cards out in columns that collapse on narrow screens. [flex] gives each card's share on wide screens.
@@ -393,6 +334,7 @@ class DeskGrid extends StatelessWidget {
   }
 }
 
+/// Desk's button: the design system's compact [HmButton] (amber filled, or outlined when not [primary]).
 class DeskButton extends StatelessWidget {
   const DeskButton({
     super.key,
@@ -410,68 +352,17 @@ class DeskButton extends StatelessWidget {
   final bool busy;
 
   @override
-  Widget build(BuildContext context) {
-    final fg = primary ? const Color(0xFF2B1A05) : DeskColors.text;
-    final child = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (busy)
-          SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2, color: fg),
-          )
-        else if (icon != null)
-          Icon(icon, size: 18, color: fg),
-        if (busy || icon != null) const SizedBox(width: 8),
-        Text(
-          label,
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            fontSize: 15,
-            color: fg,
-          ),
-        ),
-      ],
-    );
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
-    );
-    const pad = EdgeInsets.symmetric(horizontal: 20, vertical: 14);
-    if (!primary) {
-      return OutlinedButton(
-        onPressed: busy ? null : onPressed,
-        style: OutlinedButton.styleFrom(
-          padding: pad,
-          shape: shape,
-          side: const BorderSide(color: Color(0xCCF5EFE4)),
-          foregroundColor: DeskColors.text,
-        ),
-        child: child,
-      );
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: onPressed == null
-            ? null
-            : const [BoxShadow(color: Color(0xFFB36F0A), offset: Offset(0, 3))],
-      ),
-      child: FilledButton(
-        onPressed: busy ? null : onPressed,
-        style: FilledButton.styleFrom(
-          padding: pad,
-          shape: shape,
-          backgroundColor: DeskColors.amber,
-          disabledBackgroundColor: DeskColors.raised,
-        ),
-        child: child,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => primary
+      ? HmButton(label: label, onPressed: onPressed, icon: icon, busy: busy)
+      : HmButton.secondary(
+          label: label,
+          onPressed: onPressed,
+          icon: icon,
+          busy: busy,
+        );
 }
 
-/// A small coloured status chip.
+/// A small coloured status chip ([HmStatusChip]).
 class DeskChip extends StatelessWidget {
   const DeskChip(
     this.label, {
@@ -484,23 +375,8 @@ class DeskChip extends StatelessWidget {
   final bool solid;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: solid ? color : color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: solid ? const Color(0xFF2B1A05) : color,
-          fontWeight: FontWeight.w800,
-          fontSize: 13,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      HmStatusChip(label, color: color, solid: solid);
 }
 
 /// Empty, error and loading states with Mey.
@@ -559,8 +435,8 @@ class DeskLoading extends StatelessWidget {
   const DeskLoading({super.key});
   @override
   Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.all(48),
-    child: Center(child: CircularProgressIndicator(color: DeskColors.amber)),
+    padding: EdgeInsets.all(HmSpace.xxxl),
+    child: Center(child: HmSpinner(label: 'Loading')),
   );
 }
 
@@ -586,7 +462,7 @@ class DeskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(HmRadius.sm),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
         decoration: const BoxDecoration(

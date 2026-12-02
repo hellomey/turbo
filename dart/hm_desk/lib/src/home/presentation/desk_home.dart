@@ -384,11 +384,11 @@ class _Sidebar extends StatelessWidget {
               ),
             ),
             Container(
-              margin: const EdgeInsets.all(12),
-              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.all(HmSpace.md),
+              padding: const EdgeInsets.all(HmSpace.md),
               decoration: BoxDecoration(
                 color: DeskColors.surface,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(HmRadius.md),
                 border: Border.all(color: DeskColors.border),
               ),
               child: compact
@@ -474,7 +474,7 @@ class _NavItem extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 14, vertical: 11),
       decoration: BoxDecoration(
         color: active ? const Color(0x2EF5A524) : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(HmRadius.md),
         border: Border.all(
           color: active ? const Color(0xB3F5A524) : Colors.transparent,
         ),
@@ -512,7 +512,7 @@ class _NavItem extends StatelessWidget {
         message: compact ? section.label : '',
         child: InkWell(
           key: Key('nav-${section.name}'),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(HmRadius.md),
           onTap: onTap,
           child: item,
         ),

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:hm_design/hm_design.dart';
 
 import '../home/presentation/desk_ui.dart';
 
@@ -203,7 +204,7 @@ class DeskDateField extends StatelessWidget {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 190, minWidth: 150),
     child: InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(HmRadius.sm),
       onTap: () async {
         final now = DateTime.now();
         final d = await showDatePicker(
@@ -302,7 +303,7 @@ class DeskPicker<T> extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width, minWidth: 200),
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(HmRadius.sm),
         onTap: enabled && !loading
             ? () async {
                 final picked = await showDialog<_Picked<T>>(
@@ -325,11 +326,11 @@ class DeskPicker<T> extends StatelessWidget {
             enabled: enabled,
             suffixIcon: loading
                 ? const Padding(
-                    padding: EdgeInsets.all(12),
+                    padding: EdgeInsets.all(HmSpace.md),
                     child: SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: HmSpinner(size: 20),
                     ),
                   )
                 : const Icon(Icons.unfold_more_rounded, size: 20),
@@ -383,11 +384,11 @@ class _PickerDialogState<T> extends State<_PickerDialog<T>> {
     ];
     return Dialog(
       backgroundColor: DeskColors.surface,
-      insetPadding: const EdgeInsets.all(16),
+      insetPadding: const EdgeInsets.all(HmSpace.lg),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520, maxHeight: 560),
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(HmSpace.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,7 +416,7 @@ class _PickerDialogState<T> extends State<_PickerDialog<T>> {
               Flexible(
                 child: shown.isEmpty
                     ? Padding(
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(HmSpace.xl),
                         child: Text(
                           widget.choices.isEmpty
                               ? widget.emptyText
@@ -505,7 +506,7 @@ class DeskBulkBar extends StatelessWidget {
         color: selection.isEmpty
             ? Colors.transparent
             : DeskColors.amber.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(HmRadius.md),
         border: Border.all(color: DeskColors.border),
       ),
       child: Wrap(
@@ -705,8 +706,8 @@ class _BulkDialogState extends State<_BulkDialog> {
     switch (_phase) {
       case _Phase.loading:
         body = const Padding(
-          padding: EdgeInsets.all(24),
-          child: Center(child: CircularProgressIndicator()),
+          padding: EdgeInsets.all(HmSpace.xl),
+          child: Center(child: HmSpinner()),
         );
       case _Phase.failed:
         body = Text(
@@ -784,7 +785,7 @@ class _BulkDialogState extends State<_BulkDialog> {
           ],
         );
     }
-    return AlertDialog(
+    return HmDialog(
       backgroundColor: DeskColors.surface,
       title: Text(widget.title),
       content: ConstrainedBox(
@@ -897,7 +898,7 @@ class _TourDialogState extends State<_TourDialog> {
     return Dialog(
       key: const Key('tour-dialog'),
       backgroundColor: DeskColors.surface,
-      insetPadding: const EdgeInsets.all(16),
+      insetPadding: const EdgeInsets.all(HmSpace.lg),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: Padding(
@@ -937,7 +938,7 @@ class _TourDialogState extends State<_TourDialog> {
                       height: 52,
                       decoration: BoxDecoration(
                         color: DeskColors.amber.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(HmRadius.md),
                       ),
                       child: Icon(s.icon, color: DeskColors.amber, size: 28),
                     ),
@@ -973,7 +974,7 @@ class _TourDialogState extends State<_TourDialog> {
                       margin: const EdgeInsets.only(right: 6),
                       decoration: BoxDecoration(
                         color: d == _i ? DeskColors.amber : DeskColors.border,
-                        borderRadius: BorderRadius.circular(99),
+                        borderRadius: BorderRadius.circular(HmRadius.pill),
                       ),
                     ),
                   const Spacer(),

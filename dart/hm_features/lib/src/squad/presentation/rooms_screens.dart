@@ -128,7 +128,7 @@ class RoomsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: HmSpace.md),
             if (rooms.isLoading && rooms.value == null)
-              const Center(child: CircularProgressIndicator())
+              const Center(child: HmSpinner())
             else if (rooms.hasError)
               Text(errorText(rooms.error!), key: const Key('rooms-error'))
             else if (items.isEmpty)
@@ -224,7 +224,7 @@ class _RoomCodeDialogState extends State<_RoomCodeDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: const Text('Join with a code'),
     content: TextField(
       key: const Key('room-code-field'),
@@ -515,7 +515,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   }
 
   Future<void> _report() async {
-    final reason = await showModalBottomSheet<String>(
+    final reason = await showHmSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (c) => SafeArea(

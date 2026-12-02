@@ -168,7 +168,7 @@ void _snack(BuildContext context, String msg) => HmToast.of(context).show(msg);
 
 Future<void> _menu(BuildContext context, WidgetRef ref, PostView post) async {
   final actions = ref.read(postActionsProvider);
-  final choice = await showModalBottomSheet<String>(
+  final choice = await showHmSheet<String>(
     context: context,
     showDragHandle: true,
     builder: (sheet) => SafeArea(
@@ -217,30 +217,29 @@ Future<void> _menu(BuildContext context, WidgetRef ref, PostView post) async {
 }
 
 /// The report reasons moderation understands.
-Future<String?> pickReportReason(BuildContext context) =>
-    showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (value, label) in const [
-              ('spam', 'Spam or advertising'),
-              ('harassment', 'Bullying or harassment'),
-              ('hate', 'Hate or abuse'),
-              ('cheating', 'Leaked paper or cheating'),
-              ('self_harm', 'Someone may be at risk'),
-              ('other', 'Something else'),
-            ])
-              ListTile(
-                title: Text(label),
-                onTap: () => Navigator.of(sheet).pop(value),
-              ),
-          ],
-        ),
-      ),
-    );
+Future<String?> pickReportReason(BuildContext context) => showHmSheet<String>(
+  context: context,
+  showDragHandle: true,
+  builder: (sheet) => SafeArea(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (value, label) in const [
+          ('spam', 'Spam or advertising'),
+          ('harassment', 'Bullying or harassment'),
+          ('hate', 'Hate or abuse'),
+          ('cheating', 'Leaked paper or cheating'),
+          ('self_harm', 'Someone may be at risk'),
+          ('other', 'Something else'),
+        ])
+          ListTile(
+            title: Text(label),
+            onTap: () => Navigator.of(sheet).pop(value),
+          ),
+      ],
+    ),
+  ),
+);
 
 class _Header extends StatelessWidget {
   const _Header({required this.post, required this.onMenu});

@@ -365,7 +365,7 @@ class _PaperQuestionCardState extends ConsumerState<PaperQuestionCard> {
                     Stack(
                       children: [
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(HmRadius.sm),
                           child: Image.network(
                             u,
                             key: Key('pq-image-$u'),

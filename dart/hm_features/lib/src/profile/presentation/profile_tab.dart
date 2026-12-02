@@ -499,7 +499,7 @@ class _TrophyBadge extends StatelessWidget {
           Container(
             width: 56,
             height: 56,
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(HmSpace.sm),
             decoration: BoxDecoration(
               color: tint,
               borderRadius: BorderRadius.circular(HmRadius.md),
@@ -641,7 +641,7 @@ class DeleteAccountScreen extends ConsumerWidget {
     return HmScreen(
       title: 'Delete account',
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(HmSpace.xl),
         children: switch (state.step) {
           DeleteStep.explain => [
             Text(explanation, style: text.bodyLarge),
@@ -735,7 +735,7 @@ class DataChoicesSection extends ConsumerWidget {
         ),
         choices.when(
           loading: () => const Padding(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.all(HmSpace.lg),
             child: HmLoadingView(label: 'Loading your data choices'),
           ),
           error: (e, _) => HmErrorView(
@@ -825,7 +825,7 @@ class _SaveProgressScreenState extends ConsumerState<SaveProgressScreen> {
     return HmScreen(
       title: 'Save your progress',
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(HmSpace.xl),
         children: switch (state.step) {
           SaveProgressStep.email => [
             Text(

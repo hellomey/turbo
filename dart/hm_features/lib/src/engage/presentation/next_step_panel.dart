@@ -287,7 +287,7 @@ abstract final class CompletionSheet {
     BuildContext context, {
     required ActivityDone done,
     Widget? extra,
-  }) => showModalBottomSheet<NextAction>(
+  }) => showHmSheet<NextAction>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
