@@ -62,13 +62,15 @@ export const valkeyEnv = z.object({
 });
 
 /**
- * Transactional email from the API. Primary: Gmail SMTP (about 500 mails a day). Fallback: Brevo over HTTPS (300 a day),
- * tried automatically when the primary fails. Resend is also supported. Switch with EMAIL_PROVIDER / EMAIL_FALLBACK_PROVIDER.
+ * Transactional email from the API (r24). Primary: Brevo over HTTPS from EMAIL_FROM (300 a day on the free plan).
+ * Fallback: Gmail SMTP (about 500 a day), tried when Brevo fails or its daily count is used up. Daily counts per
+ * provider live in Postgres ("EmailSendCount"); when every provider is at its limit the API answers
+ * EMAIL_QUOTA_EXHAUSTED and the app offers Google or a passkey. Resend is also supported. docs/ENV_SETUP.md "Auth".
  * For Gmail use an App Password (Google account > Security > 2-Step Verification > App passwords), not the account password.
  */
 export const emailEnv = z.object({
-  EMAIL_PROVIDER: z.enum(["smtp", "brevo", "resend"]).default("smtp"),
-  EMAIL_FALLBACK_PROVIDER: z.enum(["smtp", "brevo", "resend", "none"]).default("brevo"),
+  EMAIL_PROVIDER: z.enum(["smtp", "brevo", "resend"]).default("brevo"),
+  EMAIL_FALLBACK_PROVIDER: z.enum(["smtp", "brevo", "resend", "none"]).default("smtp"),
   SMTP_HOST: z.string().default("smtp.gmail.com"),
   SMTP_PORT: z.coerce.number().int().default(465),
   SMTP_SECURE: z.stringbool().default(true),
@@ -76,8 +78,14 @@ export const emailEnv = z.object({
   SMTP_PASS: z.string().optional(),
   BREVO_API_KEY: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
-  /** Gmail only sends as the signed-in account (or a verified alias), so this should equal SMTP_USER. */
-  EMAIL_FROM: z.string().default("no-reply@heymey.app"),
+  /** Sender for Brevo and Resend (a verified sender/domain there). */
+  EMAIL_FROM: z.string().default("notifications@heymey.app"),
+  /** Sender for Gmail SMTP. Gmail only sends as the signed-in account or a verified alias; defaults to SMTP_USER. */
+  SMTP_FROM: z.string().optional(),
+  /** Stop before the provider's free daily quota (IST day). */
+  BREVO_DAILY_LIMIT: z.coerce.number().int().min(0).default(300),
+  SMTP_DAILY_LIMIT: z.coerce.number().int().min(0).default(500),
+  RESEND_DAILY_LIMIT: z.coerce.number().int().min(0).default(100),
   EMAIL_FROM_NAME: z.string().default("HeyMey"),
 });
 
@@ -141,6 +149,19 @@ export const authEnv = z.object({
   OTP_PEPPER: z.string().min(32),
   /** 32-byte key (base64) for AES-256-GCM encryption of Desk TOTP secrets at rest. */
   TOTP_ENC_KEY: z.string().refine((v) => Buffer.from(v, "base64").length === 32, "must be 32 bytes, base64"),
+  /**
+   * r24 Continue with Google: comma-separated OAuth client IDs whose ID tokens we accept (the Web client, which the
+   * Android app also uses as its server client ID, plus the Android client). Unset = Google sign-in is off.
+   */
+  GOOGLE_OAUTH_CLIENT_IDS: z.string().optional(),
+  /** r24 passkeys: the WebAuthn relying party. Unset WEBAUTHN_ORIGINS = passkeys are off. */
+  WEBAUTHN_RP_ID: z.string().default("heymey.app"),
+  WEBAUTHN_RP_NAME: z.string().default("HeyMey"),
+  /**
+   * Comma-separated allowed origins: https://app.heymey.app for the web app and android:apk-key-hash:<base64url
+   * SHA-256 of the app signing certificate> for the Android app (docs/ENV_SETUP.md "Auth").
+   */
+  WEBAUTHN_ORIGINS: z.string().optional(),
 });
 
 export const smtpEnv = z.object({

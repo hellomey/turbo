@@ -137,7 +137,47 @@ export interface TwoFactorRepository {
   reseal(userId: string, expectedEnc: string, secretEnc: string): Promise<void>;
 }
 
+/** r24: one argon2id password hash per account. */
+export interface PasswordRepository {
+  find(userId: string): Promise<{ hash: string } | null>;
+  /** Creates or replaces the hash. */
+  save(userId: string, hash: string, at: Date): Promise<void>;
+  /** Creates the hash only if the account has none. False if one already exists. */
+  createIfAbsent(userId: string, hash: string, at: Date): Promise<boolean>;
+}
+
+export interface PasskeyRecord {
+  /** Credential ID, base64url. */
+  id: string;
+  userId: string;
+  /** COSE public key, base64url. */
+  publicKey: string;
+  counter: number;
+  transports: string[];
+  createdAt: Date;
+  lastUsedAt: Date | null;
+}
+
+export interface PasskeyRepository {
+  find(id: string): Promise<PasskeyRecord | null>;
+  listForUser(userId: string): Promise<PasskeyRecord[]>;
+  create(input: Omit<PasskeyRecord, "lastUsedAt" | "createdAt"> & { deviceType: string | null; backedUp: boolean; at: Date }): Promise<void>;
+  markUsed(id: string, counter: number, at: Date): Promise<void>;
+  /** Deletes the passkey if it belongs to `userId`. */
+  remove(id: string, userId: string): Promise<boolean>;
+}
+
+/** A WebAuthn ceremony in flight: the issued challenge, single use. */
+export interface PasskeyCeremonyRepository {
+  create(input: { challenge: string; userId: string | null; expiresAt: Date }): Promise<{ id: string }>;
+  /** Deletes and returns the ceremony if it exists and has not expired at `now`. Null otherwise (single use). */
+  take(id: string, now: Date): Promise<{ challenge: string; userId: string | null } | null>;
+}
+
 export interface AuthRepositories {
+  passwords: PasswordRepository;
+  passkeys: PasskeyRepository;
+  ceremonies: PasskeyCeremonyRepository;
   otps: OtpRepository;
   devices: DeviceRepository;
   sessions: SessionRepository;
@@ -215,4 +255,33 @@ export interface OtpMailer {
 export interface RoleDirectory {
   rolesOf(userId: string): Promise<Role[]>;
   grant(input: { userId: string; role: Role; actor: Actor }): Promise<unknown>;
+}
+
+/**
+ * WebAuthn ceremonies (@simplewebauthn/server in production). JSON in, JSON out: the options go to the platform
+ * authenticator unchanged, and its response comes back unchanged. Verification returns null for anything invalid.
+ */
+export interface WebAuthnService {
+  registrationOptions(input: { userId: string; userName: string; excludeIds: string[] }): Promise<{ options: Record<string, unknown>; challenge: string }>;
+  verifyRegistration(input: { response: Record<string, unknown>; challenge: string }): Promise<{
+    id: string;
+    publicKey: string;
+    counter: number;
+    transports: string[];
+    deviceType: string | null;
+    backedUp: boolean;
+  } | null>;
+  authenticationOptions(): Promise<{ options: Record<string, unknown>; challenge: string }>;
+  /** The credential ID the response claims, read before verification to look the passkey up. */
+  credentialIdOf(response: Record<string, unknown>): string | null;
+  verifyAuthentication(input: {
+    response: Record<string, unknown>;
+    challenge: string;
+    credential: Pick<PasskeyRecord, "id" | "publicKey" | "counter" | "transports">;
+  }): Promise<{ newCounter: number } | null>;
+}
+
+/** Verifies a Google ID token (signature against Google's keys, issuer, audience = our client IDs, expiry). */
+export interface GoogleIdTokenVerifier {
+  verify(idToken: string): Promise<{ email: string; emailVerified: boolean } | null>;
 }

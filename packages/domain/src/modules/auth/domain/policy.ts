@@ -36,6 +36,11 @@ export const AUTH_POLICY = {
   totpPendingProtectMs: 10 * MINUTE,
   /** SEC-M3 (§38.7, §23): OTP rows (email + request IP) are deleted after 24 hours. */
   otpRetentionMs: DAY,
+  /** r24: wrong-password guard per email (credential stuffing). The route also limits per IP. */
+  passwordLoginPerEmailLimit: 10,
+  passwordLoginPerEmailWindowSeconds: 15 * 60,
+  /** r24: a WebAuthn challenge is valid once, for 5 minutes. */
+  passkeyCeremonyTtlMs: 5 * MINUTE,
 } as const;
 
 /** Is the user's Desk TOTP locked at `now`? (SEC-H2) */

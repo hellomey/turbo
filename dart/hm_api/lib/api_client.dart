@@ -708,6 +708,8 @@ class ApiClient {
           return GlossaryList.fromJson(value);
         case 'GlossaryListItemsInner':
           return GlossaryListItemsInner.fromJson(value);
+        case 'GoogleSignInBody':
+          return GoogleSignInBody.fromJson(value);
         case 'GradedAnswer':
           return GradedAnswer.fromJson(value);
         case 'GrantStaffRoleBody':
@@ -1054,6 +1056,22 @@ class ApiClient {
           return PapersRunResult.fromJson(value);
         case 'PapersServiceStatus':
           return PapersServiceStatus.fromJson(value);
+        case 'PasskeyList':
+          return PasskeyList.fromJson(value);
+        case 'PasskeyListItemsInner':
+          return PasskeyListItemsInner.fromJson(value);
+        case 'PasskeyLoginBody':
+          return PasskeyLoginBody.fromJson(value);
+        case 'PasskeyOptions':
+          return PasskeyOptions.fromJson(value);
+        case 'PasskeyRegisterBody':
+          return PasskeyRegisterBody.fromJson(value);
+        case 'PasskeyRegistered':
+          return PasskeyRegistered.fromJson(value);
+        case 'PasswordLoginBody':
+          return PasswordLoginBody.fromJson(value);
+        case 'PasswordResetBody':
+          return PasswordResetBody.fromJson(value);
         case 'PastPaper':
           return PastPaper.fromJson(value);
         case 'PermissionDef':
@@ -1344,6 +1362,8 @@ class ApiClient {
           return SessionGranted.fromJson(value);
         case 'SetFlagBody':
           return SetFlagBody.fromJson(value);
+        case 'SetPasswordBody':
+          return SetPasswordBody.fromJson(value);
         case 'SetRolePermissionsBody':
           return SetRolePermissionsBody.fromJson(value);
         case 'SetSettingBody':
@@ -1364,6 +1384,8 @@ class ApiClient {
           return SharePostBody.fromJson(value);
         case 'ShowStudyingBody':
           return ShowStudyingBody.fromJson(value);
+        case 'SignInMethods':
+          return SignInMethods.fromJson(value);
         case 'SignalSent':
           return SignalSent.fromJson(value);
         case 'SiteChangeAck':

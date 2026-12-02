@@ -18,6 +18,7 @@ class SessionGranted {
     required this.isNewUser,
     required this.deletionCancelled,
     this.guestProgress,
+    this.needsPassword,
   });
 
   SessionGrantedKindEnum kind;
@@ -30,13 +31,22 @@ class SessionGranted {
 
   SessionGrantedGuestProgressEnum? guestProgress;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? needsPassword;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is SessionGranted &&
     other.kind == kind &&
     other.tokens == tokens &&
     other.isNewUser == isNewUser &&
     other.deletionCancelled == deletionCancelled &&
-    other.guestProgress == guestProgress;
+    other.guestProgress == guestProgress &&
+    other.needsPassword == needsPassword;
 
   @override
   int get hashCode =>
@@ -45,10 +55,11 @@ class SessionGranted {
     (tokens.hashCode) +
     (isNewUser.hashCode) +
     (deletionCancelled.hashCode) +
-    (guestProgress == null ? 0 : guestProgress!.hashCode);
+    (guestProgress == null ? 0 : guestProgress!.hashCode) +
+    (needsPassword == null ? 0 : needsPassword!.hashCode);
 
   @override
-  String toString() => 'SessionGranted[kind=$kind, tokens=$tokens, isNewUser=$isNewUser, deletionCancelled=$deletionCancelled, guestProgress=$guestProgress]';
+  String toString() => 'SessionGranted[kind=$kind, tokens=$tokens, isNewUser=$isNewUser, deletionCancelled=$deletionCancelled, guestProgress=$guestProgress, needsPassword=$needsPassword]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -60,6 +71,11 @@ class SessionGranted {
       json[r'guestProgress'] = this.guestProgress;
     } else {
       json[r'guestProgress'] = null;
+    }
+    if (this.needsPassword != null) {
+      json[r'needsPassword'] = this.needsPassword;
+    } else {
+      json[r'needsPassword'] = null;
     }
     return json;
   }
@@ -92,6 +108,7 @@ class SessionGranted {
         isNewUser: mapValueOfType<bool>(json, r'isNewUser')!,
         deletionCancelled: mapValueOfType<bool>(json, r'deletionCancelled')!,
         guestProgress: SessionGrantedGuestProgressEnum.fromJson(json[r'guestProgress']),
+        needsPassword: mapValueOfType<bool>(json, r'needsPassword'),
       );
     }
     return null;

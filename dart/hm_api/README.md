@@ -73,11 +73,22 @@ Class | Method | HTTP request | Description
 *AuditApi* | [**exportAudit**](doc//AuditApi.md#exportaudit) | **GET** /v1/desk/admin/audit/export | CSV of audit entries matching the filters (up to 5,000, newest first). Role ADMIN. The export itself is audited.
 *AuditApi* | [**searchAudit**](doc//AuditApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
 *AuthApi* | [**deleteAccount**](doc//AuthApi.md#deleteaccount) | **POST** /v1/auth/delete-account | Confirm account deletion with a `delete_account` code. 7-day grace period (§38.7).
+*AuthApi* | [**deletePasskey**](doc//AuthApi.md#deletepasskey) | **DELETE** /v1/auth/passkeys/{credentialId} | Remove a passkey (a lost or replaced phone).
 *AuthApi* | [**enrollDeskTotp**](doc//AuthApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
+*AuthApi* | [**getSignInMethods**](doc//AuthApi.md#getsigninmethods) | **GET** /v1/auth/methods | Which sign-in options this server has configured.
+*AuthApi* | [**listPasskeys**](doc//AuthApi.md#listpasskeys) | **GET** /v1/auth/passkeys | This account's passkeys.
+*AuthApi* | [**loginWithPassword**](doc//AuthApi.md#loginwithpassword) | **POST** /v1/auth/password/login | Email + password. Same INVALID_CREDENTIALS answer for an unknown email or a wrong password.
 *AuthApi* | [**logout**](doc//AuthApi.md#logout) | **POST** /v1/auth/logout | End this session.
 *AuthApi* | [**logoutAll**](doc//AuthApi.md#logoutall) | **POST** /v1/auth/logout-all | Log out of all devices.
+*AuthApi* | [**passkeyLogin**](doc//AuthApi.md#passkeylogin) | **POST** /v1/auth/passkey/login | Finish a passkey sign-in.
+*AuthApi* | [**passkeyLoginOptions**](doc//AuthApi.md#passkeyloginoptions) | **POST** /v1/auth/passkey/login/options | Start a passkey sign-in (discoverable credentials, no email needed).
+*AuthApi* | [**passkeyRegister**](doc//AuthApi.md#passkeyregister) | **POST** /v1/auth/passkey/register | Finish adding a passkey.
+*AuthApi* | [**passkeyRegisterOptions**](doc//AuthApi.md#passkeyregisteroptions) | **POST** /v1/auth/passkey/register/options | Start adding a passkey to this account.
 *AuthApi* | [**refreshSession**](doc//AuthApi.md#refreshsession) | **POST** /v1/auth/refresh | Rotate the refresh token. Re-using an old one revokes the whole session family.
 *AuthApi* | [**requestOtp**](doc//AuthApi.md#requestotp) | **POST** /v1/auth/otp/request | Send a 6-digit code. Always 200: never reveals whether the email has an account.
+*AuthApi* | [**resetPassword**](doc//AuthApi.md#resetpassword) | **POST** /v1/auth/password/reset | Forgot password: a `password_reset` code + new password. Ends every other session and signs in here.
+*AuthApi* | [**setPassword**](doc//AuthApi.md#setpassword) | **POST** /v1/auth/password/set | Set the first password, right after the first email code. Change it later with the reset flow.
+*AuthApi* | [**signInWithGoogle**](doc//AuthApi.md#signinwithgoogle) | **POST** /v1/auth/google | Continue with Google: a verified Google ID token signs in, or creates the account for a new email.
 *AuthApi* | [**startGuestSession**](doc//AuthApi.md#startguestsession) | **POST** /v1/auth/guest | Try HeyMey without an email (18+ only). Guest sessions last 30 days; sign in with email to keep progress.
 *AuthApi* | [**verifyDeskTotp**](doc//AuthApi.md#verifydesktotp) | **POST** /v1/auth/desk/totp/verify | Complete Desk sign-in with the authenticator code.
 *AuthApi* | [**verifyOtp**](doc//AuthApi.md#verifyotp) | **POST** /v1/auth/otp/verify | Exchange email + code for a session bound to this device (or a Desk 2FA challenge). With a guest token it keeps the guest progress (see guestProgress).
@@ -845,6 +856,7 @@ Class | Method | HTTP request | Description
  - [GameRulesSleep](doc//GameRulesSleep.md)
  - [GlossaryList](doc//GlossaryList.md)
  - [GlossaryListItemsInner](doc//GlossaryListItemsInner.md)
+ - [GoogleSignInBody](doc//GoogleSignInBody.md)
  - [GradedAnswer](doc//GradedAnswer.md)
  - [GrantStaffRoleBody](doc//GrantStaffRoleBody.md)
  - [GrowthCard](doc//GrowthCard.md)
@@ -1018,6 +1030,14 @@ Class | Method | HTTP request | Description
  - [PaperType](doc//PaperType.md)
  - [PapersRunResult](doc//PapersRunResult.md)
  - [PapersServiceStatus](doc//PapersServiceStatus.md)
+ - [PasskeyList](doc//PasskeyList.md)
+ - [PasskeyListItemsInner](doc//PasskeyListItemsInner.md)
+ - [PasskeyLoginBody](doc//PasskeyLoginBody.md)
+ - [PasskeyOptions](doc//PasskeyOptions.md)
+ - [PasskeyRegisterBody](doc//PasskeyRegisterBody.md)
+ - [PasskeyRegistered](doc//PasskeyRegistered.md)
+ - [PasswordLoginBody](doc//PasswordLoginBody.md)
+ - [PasswordResetBody](doc//PasswordResetBody.md)
  - [PastPaper](doc//PastPaper.md)
  - [PermissionDef](doc//PermissionDef.md)
  - [PersonPage](doc//PersonPage.md)
@@ -1163,6 +1183,7 @@ Class | Method | HTTP request | Description
  - [SentAlerts](doc//SentAlerts.md)
  - [SessionGranted](doc//SessionGranted.md)
  - [SetFlagBody](doc//SetFlagBody.md)
+ - [SetPasswordBody](doc//SetPasswordBody.md)
  - [SetRolePermissionsBody](doc//SetRolePermissionsBody.md)
  - [SetSettingBody](doc//SetSettingBody.md)
  - [SetStaffEnabledBody](doc//SetStaffEnabledBody.md)
@@ -1173,6 +1194,7 @@ Class | Method | HTTP request | Description
  - [ShareExpoResultBody](doc//ShareExpoResultBody.md)
  - [SharePostBody](doc//SharePostBody.md)
  - [ShowStudyingBody](doc//ShowStudyingBody.md)
+ - [SignInMethods](doc//SignInMethods.md)
  - [SignalSent](doc//SignalSent.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
  - [SiteChangeWebhookBody](doc//SiteChangeWebhookBody.md)

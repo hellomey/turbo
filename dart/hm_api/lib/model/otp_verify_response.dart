@@ -18,6 +18,7 @@ class OtpVerifyResponse {
     required this.isNewUser,
     required this.deletionCancelled,
     this.guestProgress,
+    this.needsPassword,
     required this.challengeToken,
     required this.totpEnrolled,
   });
@@ -32,6 +33,14 @@ class OtpVerifyResponse {
 
   OtpVerifyResponseGuestProgressEnum? guestProgress;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? needsPassword;
+
   String challengeToken;
 
   bool totpEnrolled;
@@ -43,6 +52,7 @@ class OtpVerifyResponse {
     other.isNewUser == isNewUser &&
     other.deletionCancelled == deletionCancelled &&
     other.guestProgress == guestProgress &&
+    other.needsPassword == needsPassword &&
     other.challengeToken == challengeToken &&
     other.totpEnrolled == totpEnrolled;
 
@@ -54,11 +64,12 @@ class OtpVerifyResponse {
     (isNewUser.hashCode) +
     (deletionCancelled.hashCode) +
     (guestProgress == null ? 0 : guestProgress!.hashCode) +
+    (needsPassword == null ? 0 : needsPassword!.hashCode) +
     (challengeToken.hashCode) +
     (totpEnrolled.hashCode);
 
   @override
-  String toString() => 'OtpVerifyResponse[kind=$kind, tokens=$tokens, isNewUser=$isNewUser, deletionCancelled=$deletionCancelled, guestProgress=$guestProgress, challengeToken=$challengeToken, totpEnrolled=$totpEnrolled]';
+  String toString() => 'OtpVerifyResponse[kind=$kind, tokens=$tokens, isNewUser=$isNewUser, deletionCancelled=$deletionCancelled, guestProgress=$guestProgress, needsPassword=$needsPassword, challengeToken=$challengeToken, totpEnrolled=$totpEnrolled]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -70,6 +81,11 @@ class OtpVerifyResponse {
       json[r'guestProgress'] = this.guestProgress;
     } else {
       json[r'guestProgress'] = null;
+    }
+    if (this.needsPassword != null) {
+      json[r'needsPassword'] = this.needsPassword;
+    } else {
+      json[r'needsPassword'] = null;
     }
       json[r'challengeToken'] = this.challengeToken;
       json[r'totpEnrolled'] = this.totpEnrolled;
@@ -106,6 +122,7 @@ class OtpVerifyResponse {
         isNewUser: mapValueOfType<bool>(json, r'isNewUser')!,
         deletionCancelled: mapValueOfType<bool>(json, r'deletionCancelled')!,
         guestProgress: OtpVerifyResponseGuestProgressEnum.fromJson(json[r'guestProgress']),
+        needsPassword: mapValueOfType<bool>(json, r'needsPassword'),
         challengeToken: mapValueOfType<String>(json, r'challengeToken')!,
         totpEnrolled: mapValueOfType<bool>(json, r'totpEnrolled')!,
       );
