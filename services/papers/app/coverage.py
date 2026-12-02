@@ -24,11 +24,9 @@ class Coverage:
     note: str = ""
 
 
-PRIORITY = ("ca", "ca-foundation", "ca-inter", "ca-final", "cs", "cs-foundation", "cs-executive", "cs-professional",
-            "tnpsc-group-1", "tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-4", "upsc-cse", "ctet", "tn-tet", "trb-pg", "trb-bt", "trb-poly")
+PRIORITY = ("ca-foundation", "ca-inter", "ca-final", "cs-foundation", "cs-executive", "cs-professional",
+            "tnpsc-group-1", "tnpsc-group-2", "tnpsc-group-2a", "tnpsc-group-4", "upsc-cse", "ctet", "tn-tet", "tn-trb-pg", "tn-trb-bt", "tn-trb-poly")
 
-_NONE_SELF = "Self-paced track with no conducting body, so there are no official papers. Content is written by staff."
-_NONE_UNI = "Each university sets its own papers; there is no single official source. Content is written by staff."
 _TNPSC = "tnpsc.gov.in, all 181 listing pages read 2026-12-02: Group 1 42 papers + 9 keys (11 years, 2011-2025), Group 2 9 + 4, Group 2A 4 keys, Group 3 2 keys, Group 4 4 papers + 12 keys (10 years, 2011-2025), Group 5A 8 + 1, Group 7 4 keys, Group 8 3 keys."
 _TRB = "trb.tn.gov.in, all 6 listing pages read 2026-12-02: TN TET keys 2013-2022 (notification 01/2022 now recognised by its pedagogy paper). PG, BT and Poly rows do not name the post, so they wait in Desk for Ops to assign."
 _UNREACHABLE = "did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile."
@@ -37,11 +35,9 @@ _SPA = "the page is built by JavaScript and its HTML holds no paper links; Ops a
 
 COVERAGE: dict[str, Coverage] = {
     # Priority: CA, CS, TNPSC, UPSC, TET, TRB.
-    "ca": Coverage(("icai",), "specific", "Umbrella track; papers land under the three CA levels. icai live: 25 files on 4 pages."),
     "ca-foundation": Coverage(("icai",), "specific"),
     "ca-inter": Coverage(("icai",), "specific"),
     "ca-final": Coverage(("icai",), "specific"),
-    "cs": Coverage(("icsi",), "specific", "Umbrella track; papers land under the three CS levels. icsi live: 57 files."),
     "cs-foundation": Coverage(("icsi",), "specific", "CSEET papers (8 live)."),
     "cs-executive": Coverage(("icsi",), "specific", "18 live."),
     "cs-professional": Coverage(("icsi",), "specific", "31 live."),
@@ -56,19 +52,11 @@ COVERAGE: dict[str, Coverage] = {
     "upsc-cse": Coverage(("upsc-wayback",), "specific", "Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 22 prelims and CSAT papers, 434 mains papers, 24 keys. CSAT files under upsc-cse."),
     "ctet": Coverage(("ctet", "trb-tn"), "specific", "ctet.nic.in live: 27 final keys and papers."),
     "tn-tet": Coverage(("trb-tn",), "specific", _TRB),
-    "trb-pg": Coverage(("trb-tn",), "partial", _TRB),
-    "trb-bt": Coverage(("trb-tn",), "partial", _TRB),
-    "trb-poly": Coverage(("trb-tn",), "partial", _TRB),
+    "tn-trb-pg": Coverage(("trb-tn",), "partial", _TRB),
+    "tn-trb-bt": Coverage(("trb-tn",), "partial", _TRB),
+    "tn-trb-poly": Coverage(("trb-tn",), "partial", _TRB),
     # Entrance (not in the r24 live list).
-    "jee": Coverage(("jee-main", "jee-advanced"), "partial", "Generic adapter, not yet run against the live site."),
-    "jee-repeater": Coverage(("jee-main", "jee-advanced"), "partial", "Same papers as jee."),
-    "neet-ug": Coverage(("neet-ug",), "manual", "NTA's NEET host refused robots.txt on 2026-12-01."),
-    "neet-repeater": Coverage(("neet-ug",), "manual", "Same papers as neet-ug."),
-    "cuet-ug": Coverage(("cuet",), "partial", "Generic adapter, not yet run against the live site."),
-    "clat": Coverage(("clat",), "partial", "Generic adapter, not yet run against the live site."),
     "nda": Coverage(("upsc-wayback",), "specific", "Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 40 papers, 35 keys."),
-    "gate": Coverage(("gate",), "partial", "The organising IIT changes yearly; update the seed URL each cycle."),
-    "cat": Coverage(("cat",), "partial", "IIMs publish sample papers, rarely full papers."),
     # Government.
     "ssc-cgl": Coverage(("ssc",), "partial", _SSC),
     "ssc-chsl": Coverage(("ssc",), "partial", _SSC),
@@ -95,24 +83,27 @@ COVERAGE: dict[str, Coverage] = {
     "wbpsc": Coverage(("wbpsc",), "manual", "wbpsc.gov.in " + _UNREACHABLE),
     "mppsc": Coverage(("mppsc",), "manual", "mppsc.mp.gov.in " + _UNREACHABLE),
     # Professional.
-    "cma": Coverage(("icmai",), "specific", "icmai.in live: 59 question papers (Foundation, Intermediate, Final) on 3 list pages."),
     "ugc-net": Coverage(("ugcnet", "csirnet"), "specific", "Live: 179 UGC NET and 7 CSIR NET keys and papers."),
-    "neet-pg": Coverage(("natboard", "aiims"), "manual", "natboard refused robots.txt on 2026-12-01."),
-    "acca": Coverage(("acca",), "off", "Seeded off: ACCA's terms restrict copying. Founder decision before enabling."),
-    "ielts": Coverage(("ielts", "ets", "gmac"), "off", "Seeded off: test makers' terms restrict copying. Founder decision before enabling."),
     # School (under-18 tracks wait for the guardian flow; papers can still be collected as drafts).
-    "school-board-10": Coverage(("cbse-academic", "dge-tn"), "partial", "Not yet run against the live sites."),
-    "school-12-science": Coverage(("cbse-academic", "dge-tn"), "partial", "Not yet run against the live sites."),
-    "school-12-commerce": Coverage(("cbse-academic", "dge-tn"), "partial", "Not yet run against the live sites."),
-    "school-12-arts": Coverage(("cbse-academic", "dge-tn"), "partial", "Not yet run against the live sites."),
-    "school-middle": Coverage((), "none", "No board exam below Class 10, so no official papers. Write from NCERT and Samacheer Kalvi."),
-    "school-primary": Coverage((), "none", "No board exam below Class 10, so no official papers. Write from NCERT and Samacheer Kalvi."),
     # No official previous papers.
-    "ug-college": Coverage((), "none", _NONE_UNI),
-    "pg-masters": Coverage((), "none", _NONE_UNI),
-    "placements": Coverage((), "none", "Company tests are private; no official source. Content is written by staff."),
-    "language-learning": Coverage((), "none", _NONE_SELF),
-    "self-study": Coverage((), "none", _NONE_SELF),
+    "tnpsc-ctse": Coverage(("tnpsc",), "specific", "Combined Technical Services papers and keys on tnpsc.gov.in, placed by the crawler's CTSE rule."),
+    "afcat": Coverage(("afcat",), "manual", "afcat.cdac.in " + _UNREACHABLE),
+    "sbi-clerk": Coverage(("sbi",), "manual", "As sbi-po: SBI careers pages link notifications only, no papers."),
+    "rbi-assistant": Coverage(("rbi",), "manual", "As rbi-grade-b: opportunities.rbi.org.in links recruitments only, no papers."),
+    "kpsc-kas": Coverage(("kpsc",), "manual", "kpsc.kar.nic.in and kpsc.karnataka.gov.in " + _UNREACHABLE),
+    "kerala-psc-kas": Coverage(("keralapsc",), "specific", "keralapsc.gov.in live: 55 keys on 3 pages; rules keep KAS and LDC (3), other posts are skipped."),
+    "appsc-group-1": Coverage(("appsc",), "manual", "psc.ap.gov.in home page: " + _SPA),
+    "tgpsc-group-1": Coverage(("tspsc",), "manual", "tgpsc.gov.in serves keys through downloadresponcesheet?accessId= links, not PDF addresses."),
+    "mpsc-rajyaseva": Coverage(("mpsc",), "manual", "mpsc.gov.in home page held no paper links in its HTML; its papers page was not found from it."),
+    "uppsc-pcs": Coverage(("uppsc",), "partial", "uppsc.up.nic.in previous-papers page live: 49 files, none PCS on page 1; later pages are ASP.NET postbacks the crawler cannot follow."),
+    "bpsc-cce": Coverage(("bpsc",), "manual", "Moved to bpsc.bihar.gov.in; its question-booklets page holds no PDF addresses in HTML."),
+    "rpsc-ras": Coverage(("rpsc",), "specific", "rpsc.rajasthan.gov.in live: 275 RAS papers and keys of 2,907 files; other posts are skipped."),
+    "wbpsc-wbcs": Coverage(("wbpsc",), "manual", "wbpsc.gov.in " + _UNREACHABLE),
+    "mppsc-sse": Coverage(("mppsc",), "manual", "mppsc.mp.gov.in " + _UNREACHABLE),
+    "cma-foundation": Coverage(("icmai",), "specific"),
+    "cma-inter": Coverage(("icmai",), "specific"),
+    "cma-final": Coverage(("icmai",), "specific"),
+    "csir-net": Coverage(("csirnet",), "specific", "csirnet.nta.ac.in live: 7 CSIR NET keys and papers."),
 }
 
 # Exam codes adapters emit that are not tracks. CSAT files under upsc-cse since r24.
@@ -120,7 +111,7 @@ NOT_IN_CATALOGUE: dict[str, Coverage] = {}
 
 # Exams covered above whose tracks are being added on the r24/exams branch (TNPSC groups 3, 5A, 7, 8, TN TET, TRB,
 # state civil services). Their drafts are collected now and wait in Desk until the track exists.
-PENDING_TRACKS = ("tnpsc-group-3", "tnpsc-group-5a", "tnpsc-group-7", "tnpsc-group-8", "tn-tet", "trb-pg", "trb-bt", "trb-poly",
+PENDING_TRACKS = ("tnpsc-group-3", "tnpsc-group-5a", "tnpsc-group-7", "tnpsc-group-8", "tn-tet",
                   "kpsc", "keralapsc", "appsc", "tspsc", "mpsc", "uppsc", "bpsc", "rpsc", "wbpsc", "mppsc")
 
 

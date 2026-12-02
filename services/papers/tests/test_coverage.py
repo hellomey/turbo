@@ -49,7 +49,7 @@ def test_priority_exams_have_specific_adapters():
     for code in PRIORITY:
         c = COVERAGE[code]
         # TRB PG, BT and Poly rows do not name the post on trb.tn.gov.in, so Ops assigns them.
-        assert c.status == "specific" or code in {"trb-pg", "trb-bt", "trb-poly"}, code
+        assert c.status == "specific" or code in {"tn-trb-pg", "tn-trb-bt", "tn-trb-poly"}, code
 
 
 def test_sources_for_and_table():
