@@ -129,7 +129,7 @@ class _ReaderToolbarState extends State<ReaderToolbar> {
                   key: const Key('reader-scrubber'),
                   min: 1,
                   max: total.toDouble(),
-                  divisions: total - 1,
+                  divisions: total <= 30 ? total - 1 : null,
                   value: (_drag ?? widget.page.toDouble()).clamp(
                     1,
                     total.toDouble(),
@@ -271,17 +271,16 @@ class SelectionBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (canHighlight)
+              if (canHighlight) ...[
+                Text(
+                  'Highlight',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        'Highlight',
-                        style: Theme.of(context).textTheme.labelLarge,
-                      ),
-                    ),
                     for (final c in HighlightColour.values)
                       _Swatch(colour: c, onTap: () => onHighlight(c)),
+                    const Spacer(),
                     IconButton(
                       tooltip: 'Close',
                       icon: const Icon(Icons.close_rounded),
@@ -289,6 +288,7 @@ class SelectionBar extends StatelessWidget {
                     ),
                   ],
                 ),
+              ],
               Wrap(
                 spacing: HmSpace.sm,
                 runSpacing: HmSpace.xs,
