@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Post, Req } from "@nestjs/common";
-import { GrantStaffRoleBody, ResetStaffTotpBody, RevokeStaffRoleBody } from "@heymey/contracts";
+import { GrantStaffRoleBody, ResetStaffTotpBody, RevokeStaffRoleBody, SetRolePermissionsBody, SetStaffEnabledBody } from "@heymey/contracts";
 import type { AuthApi } from "@heymey/domain/modules/auth";
 import type { RolesApi } from "@heymey/domain/modules/roles";
 import { DomainError } from "@heymey/domain/shared";
@@ -8,8 +8,9 @@ import { parse } from "../../platform/zod.js";
 import { AUTH_API, ROLES_API } from "../../platform/tokens.js";
 
 /**
- * Admin Desk staff management (BOLT-0123). Thin: Desk session, rate limits and Idempotency-Key come from the contract
- * entry; the ADMIN check is here; grants and revokes are audited in the roles module.
+ * Admin Desk staff management (BOLT-0123, r22). Thin: Desk session, rate limits and Idempotency-Key come from the contract
+ * entry; the ADMIN check is here; grants, revokes, role definitions and switching staff off are audited with before and
+ * after in the roles module. Nobody can switch off or remove themselves, or the last Admin.
  */
 @Controller()
 export class StaffController {
@@ -28,8 +29,15 @@ export class StaffController {
   async list(@Req() req: HmRequest) {
     this.admin(req);
     const members = await this.roles.listStaff();
+    const off = await this.roles.disabledAmong(members.map((m) => m.userId));
     return {
-      members: members.map((m) => ({ ...m, roles: m.roles.map((r) => ({ role: r.role, grantedAt: r.grantedAt.toISOString() })) })),
+      members: members.map((m) => ({
+        ...m,
+        roles: m.roles.map((r) => ({ role: r.role, grantedAt: r.grantedAt.toISOString() })),
+        disabled: off.has(m.userId),
+        disabledAt: off.get(m.userId)?.at.toISOString() ?? null,
+        disabledReason: off.get(m.userId)?.reason ?? null,
+      })),
     };
   }
 
@@ -55,5 +63,31 @@ export class StaffController {
     this.admin(req);
     const { userId, role } = parse(RevokeStaffRoleBody, body);
     return { changed: await this.roles.revoke(actorOf(req), userId, role) };
+  }
+
+  /** Switch a staff member off or on. Switching off also ends their sessions, so it takes effect at once. */
+  @Post("v1/desk/admin/staff/status")
+  @HttpCode(200)
+  async setEnabled(@Req() req: HmRequest, @Body() body: unknown) {
+    this.admin(req);
+    const b = parse(SetStaffEnabledBody, body);
+    const actor = actorOf(req);
+    const r = await this.roles.setStaffEnabled(actor, b.userId, b.enabled, b.reason ?? null);
+    if (r.changed && !b.enabled) await this.auth.revokeAllForUser(b.userId, "logout_all", actor);
+    return r;
+  }
+
+  @Get("v1/desk/admin/role-permissions")
+  async matrix(@Req() req: HmRequest) {
+    this.admin(req);
+    return this.roles.matrix();
+  }
+
+  @Post("v1/desk/admin/role-permissions")
+  @HttpCode(200)
+  async setPermissions(@Req() req: HmRequest, @Body() body: unknown) {
+    this.admin(req);
+    const b = parse(SetRolePermissionsBody, body);
+    return this.roles.setPermissions(actorOf(req), b.role, b.permissions);
   }
 }

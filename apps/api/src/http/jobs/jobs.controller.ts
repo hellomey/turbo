@@ -12,11 +12,15 @@ import type { ReadinessApi } from "@heymey/domain/modules/readiness";
 import type { ReferralsApi } from "@heymey/domain/modules/referrals";
 import type { GuardianApi } from "@heymey/domain/modules/guardian";
 import type { InstitutionsApi } from "@heymey/domain/modules/institutions";
+import type { AnalyticsApi } from "@heymey/domain/modules/analytics";
+import type { EngagementApi } from "@heymey/domain/modules/engagement";
 import type { PrismaClient } from "@heymey/db";
 import { DomainError, type Clock } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { purgeExpiredPlatformRows } from "../../platform/pg-stores.js";
 import {
+  ANALYTICS_API,
+  ENGAGEMENT_API,
   AUDIT_API,
   AUTH_API,
   BILLING_API,
@@ -34,6 +38,7 @@ import {
   USERS_API,
 } from "../../platform/tokens.js";
 import { deletionSweep, fanOutExamAlerts } from "./job-work.js";
+import { forgetEngagement } from "../engagement/my-data-export.js";
 
 /** Each call stops starting new work after this, well under the Vercel function limit (25 s). */
 const BUDGET_MS = 15_000;
@@ -41,7 +46,6 @@ const SUNDAY_REPORTS_PER_CALL = 150;
 const CLEANUP_ROWS_PER_TABLE = 5_000;
 const REFERRALS_PER_PAGE = 100;
 const SNAPSHOTS_PER_CALL = 200;
-const REMINDERS_PER_CALL = 1_000;
 /** A purchase still pending after this long is asked about at Razorpay. */
 const RECONCILE_AFTER_MS = 3_600_000;
 const RECONCILE_PAGE = 50;
@@ -49,6 +53,12 @@ const RECONCILE_PAGE = 50;
 const SEATS_PER_PAGE = 200;
 /** Unposted photo uploads deleted per cleanup call. */
 const UPLOADS_PER_CALL = 200;
+/** Learners considered per notify-plan call (one state read per 100). */
+const NUDGES_PER_CALL = 1_000;
+/** Profiles recomputed per engagement-refresh call. */
+const PROFILES_PER_CALL = 500;
+/** Raw analytics rows deleted per table per cleanup call. */
+const ANALYTICS_PURGE_ROWS = 5_000;
 
 function sameSecret(expected: string | undefined, provided: string | undefined) {
   if (!expected || !provided) return false;
@@ -79,6 +89,8 @@ export class JobsController {
     @Inject(GUARDIAN_API) private readonly guardian: GuardianApi,
     @Inject(INSTITUTIONS_API) private readonly institutions: InstitutionsApi,
     @Inject(FEED_API) private readonly feed: FeedApi,
+    @Inject(ENGAGEMENT_API) private readonly engagement: EngagementApi,
+    @Inject(ANALYTICS_API) private readonly analytics: AnalyticsApi,
   ) {}
 
   @Post("v1/internal/jobs/:name")
@@ -112,8 +124,11 @@ export class JobsController {
         const guardianRequests = await this.guardian.sweepExpired();
         // Photos picked in the composer but never posted are deleted after a day.
         const unpostedImages = await this.feed.sweepUploads(UPLOADS_PER_CALL);
-        const counts = { ...rows, otpCodes, guardianRequests, unpostedImages };
-        return { done: Object.values(rows).every((n) => n < CLEANUP_ROWS_PER_TABLE) && unpostedImages < UPLOADS_PER_CALL, counts };
+        // Raw product events live 30 days, active-day rows 120 (r23).
+        const analytics = await this.analytics.purge(ANALYTICS_PURGE_ROWS);
+        const counts = { ...rows, otpCodes, guardianRequests, unpostedImages, analyticsEvents: analytics.events, analyticsActiveDays: analytics.activeDays };
+        const analyticsDone = analytics.events < ANALYTICS_PURGE_ROWS && analytics.activeDays < ANALYTICS_PURGE_ROWS;
+        return { done: Object.values(rows).every((n) => n < CLEANUP_ROWS_PER_TABLE) && unpostedImages < UPLOADS_PER_CALL && analyticsDone, counts };
       }
       case "readiness-snapshot": {
         const r = await this.readiness.snapshotAll({ maxWritten: SNAPSHOTS_PER_CALL });
@@ -126,9 +141,20 @@ export class JobsController {
           notifications: this.notifications,
           outOfTime: () => this.clock.now().getTime() - started >= BUDGET_MS,
         });
-      case "study-reminders": {
-        const r = await this.notifications.sendStudyReminders({ maxUsers: REMINDERS_PER_CALL });
+      // r23: the planner replaced the fixed morning reminder; the old name runs the planner so an old schedule never
+      // sends a second notification on the same day.
+      case "study-reminders":
+      case "notify-plan": {
+        const r = await this.engagement.planNudges({ maxUsers: NUDGES_PER_CALL });
         return { done: r.done, counts: { users: r.users, ...r.outcomes } };
+      }
+      case "engagement-refresh": {
+        const r = await this.engagement.refreshProfiles({ maxUsers: PROFILES_PER_CALL });
+        return { done: r.done, counts: { users: r.users } };
+      }
+      case "analytics-rollup": {
+        const r = await this.analytics.rollup();
+        return { done: true, counts: r };
       }
       case "payments-reconcile": {
         const r = await this.billing.reconcile({
@@ -148,6 +174,7 @@ export class JobsController {
           feed: this.feed,
           institutions: this.institutions,
           billing: this.billing,
+          engagement: { forgetUser: (id) => forgetEngagement(this.engagement, this.analytics, id) },
           outOfTime: () => this.clock.now().getTime() - started >= BUDGET_MS,
         });
       case "institutions-sweep": {

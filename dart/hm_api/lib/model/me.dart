@@ -18,8 +18,7 @@ class Me {
     required this.isGuest,
     required this.nickname,
     required this.avatarId,
-    required this.avatarSeed,
-    required this.avatarStyle,
+    required this.avatarKey,
     required this.district,
     required this.calmMode,
     required this.liteMode,
@@ -40,17 +39,14 @@ class Me {
 
   String? nickname;
 
-  /// Built-in avatar 1-12; null = initial
+  /// Legacy numbered avatar. No longer drawn; use avatarKey.
   ///
   /// Minimum value: 1
   /// Maximum value: 12
   int? avatarId;
 
-  /// DiceBear seed; the app draws the avatar on the device. null = use avatarId or the initial
-  String? avatarSeed;
-
-  /// Avatar colour set, e.g. thumbs or thumbs-sunrise
-  String? avatarStyle;
+  /// Catalogue key of the avatar picture, e.g. f_braids_diya. null = show the first letter of the name
+  String? avatarKey;
 
   District? district;
 
@@ -78,8 +74,7 @@ class Me {
     other.isGuest == isGuest &&
     other.nickname == nickname &&
     other.avatarId == avatarId &&
-    other.avatarSeed == avatarSeed &&
-    other.avatarStyle == avatarStyle &&
+    other.avatarKey == avatarKey &&
     other.district == district &&
     other.calmMode == calmMode &&
     other.liteMode == liteMode &&
@@ -98,8 +93,7 @@ class Me {
     (isGuest.hashCode) +
     (nickname == null ? 0 : nickname!.hashCode) +
     (avatarId == null ? 0 : avatarId!.hashCode) +
-    (avatarSeed == null ? 0 : avatarSeed!.hashCode) +
-    (avatarStyle == null ? 0 : avatarStyle!.hashCode) +
+    (avatarKey == null ? 0 : avatarKey!.hashCode) +
     (district == null ? 0 : district!.hashCode) +
     (calmMode.hashCode) +
     (liteMode == null ? 0 : liteMode!.hashCode) +
@@ -111,7 +105,7 @@ class Me {
     (createdAt.hashCode);
 
   @override
-  String toString() => 'Me[id=$id, email=$email, isGuest=$isGuest, nickname=$nickname, avatarId=$avatarId, avatarSeed=$avatarSeed, avatarStyle=$avatarStyle, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards, isMinor=$isMinor, profile=$profile, roles=$roles, deletionScheduledFor=$deletionScheduledFor, createdAt=$createdAt]';
+  String toString() => 'Me[id=$id, email=$email, isGuest=$isGuest, nickname=$nickname, avatarId=$avatarId, avatarKey=$avatarKey, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards, isMinor=$isMinor, profile=$profile, roles=$roles, deletionScheduledFor=$deletionScheduledFor, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -132,15 +126,10 @@ class Me {
     } else {
       json[r'avatarId'] = null;
     }
-    if (this.avatarSeed != null) {
-      json[r'avatarSeed'] = this.avatarSeed;
+    if (this.avatarKey != null) {
+      json[r'avatarKey'] = this.avatarKey;
     } else {
-      json[r'avatarSeed'] = null;
-    }
-    if (this.avatarStyle != null) {
-      json[r'avatarStyle'] = this.avatarStyle;
-    } else {
-      json[r'avatarStyle'] = null;
+      json[r'avatarKey'] = null;
     }
     if (this.district != null) {
       json[r'district'] = this.district;
@@ -198,8 +187,7 @@ class Me {
         isGuest: mapValueOfType<bool>(json, r'isGuest')!,
         nickname: mapValueOfType<String>(json, r'nickname'),
         avatarId: mapValueOfType<int>(json, r'avatarId'),
-        avatarSeed: mapValueOfType<String>(json, r'avatarSeed'),
-        avatarStyle: mapValueOfType<String>(json, r'avatarStyle'),
+        avatarKey: mapValueOfType<String>(json, r'avatarKey'),
         district: District.fromJson(json[r'district']),
         calmMode: mapValueOfType<bool>(json, r'calmMode')!,
         liteMode: mapValueOfType<bool>(json, r'liteMode'),
@@ -261,8 +249,7 @@ class Me {
     'isGuest',
     'nickname',
     'avatarId',
-    'avatarSeed',
-    'avatarStyle',
+    'avatarKey',
     'district',
     'calmMode',
     'liteMode',

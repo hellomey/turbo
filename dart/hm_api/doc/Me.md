@@ -12,9 +12,8 @@ Name | Type | Description | Notes
 **email** | **String** | null for a guest (no email yet) | 
 **isGuest** | **bool** |  | 
 **nickname** | **String** |  | 
-**avatarId** | **int** | Built-in avatar 1-12; null = initial | 
-**avatarSeed** | **String** | DiceBear seed; the app draws the avatar on the device. null = use avatarId or the initial | 
-**avatarStyle** | **String** | Avatar colour set, e.g. thumbs or thumbs-sunrise | 
+**avatarId** | **int** | Legacy numbered avatar. No longer drawn; use avatarKey. | 
+**avatarKey** | **String** | Catalogue key of the avatar picture, e.g. f_braids_diya. null = show the first letter of the name | 
 **district** | [**District**](District.md) |  | 
 **calmMode** | **bool** |  | 
 **liteMode** | **bool** | null = automatic (3 GB RAM or less) | 

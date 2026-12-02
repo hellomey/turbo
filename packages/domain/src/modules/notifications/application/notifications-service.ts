@@ -1,10 +1,12 @@
 import type { AlertSettings, RegisterPushTokenBody, z } from "@heymey/contracts";
 import { DomainError } from "../../../shared/errors.js";
+import type { SettingsPort } from "../../../shared/settings.js";
 import { istDayKey, type Clock } from "../../../shared/clock.js";
 import {
   pushTokenMoveAllowed,
   clampDailyLimit,
   decideSend,
+  FEW_A_WEEK,
   defaultPrefs,
   inQuietHours,
   istMinuteOfDay,
@@ -13,11 +15,14 @@ import {
   type SendStatus,
 } from "../domain/policy.js";
 import type {
+  SendLogRow,
   AlertPreferenceRepository,
   OffersConsentReader,
   PushSender,
   PushTokenRepository,
   SendDispatcher,
+  NoticeRepository,
+  NoticeRow,
   SendLogRepository,
 } from "./ports.js";
 
@@ -27,10 +32,12 @@ export interface NotificationsDeps {
   tokens: PushTokenRepository;
   prefs: AlertPreferenceRepository;
   sendLog: SendLogRepository;
+  notices?: NoticeRepository;
   consent: OffersConsentReader;
   clock: Clock;
   sender?: PushSender;
   dispatcher?: SendDispatcher;
+  settings?: SettingsPort;
 }
 
 // ------------------------------------------------------------------ tokens (S16, invariant 7)
@@ -56,9 +63,11 @@ function toDto(p: AlertPrefs): AlertSettingsDto {
     studyReminders: p.studyReminders,
     examAlerts: p.examAlerts,
     offers: p.offers,
+    socialAlerts: p.socialAlerts,
     quietHours: { enabled: p.quietEnabled, startMinute: p.quietStartMinute, endMinute: p.quietEndMinute },
     morningAlertMinute: p.morningAlertMinute,
     dailyLimit: clampDailyLimit(p.dailyLimit),
+    nudgeFrequency: p.nudgeFrequency,
   };
 }
 
@@ -73,11 +82,13 @@ export async function putSettings(d: NotificationsDeps, userId: string, body: Al
     studyReminders: body.studyReminders,
     examAlerts: body.examAlerts,
     offers: body.offers,
+    socialAlerts: body.socialAlerts,
     quietEnabled: body.quietHours.enabled,
     quietStartMinute: body.quietHours.startMinute,
     quietEndMinute: body.quietHours.endMinute,
     morningAlertMinute: body.morningAlertMinute,
     dailyLimit: clampDailyLimit(body.dailyLimit),
+    nudgeFrequency: body.nudgeFrequency ?? ((await d.prefs.get(userId))?.nudgeFrequency ?? "daily"), // older apps do not send it
   };
   await d.prefs.put(userId, prefs);
   return toDto(prefs);
@@ -103,7 +114,11 @@ export async function enqueue(d: NotificationsDeps, input: EnqueueInput): Promis
     (nonExamCountedToday) =>
       decideSend({ category: input.category, at, prefs, nonExamCountedToday, hasActiveExamHallAttempt: input.hasActiveExamHallAttempt ?? false, offersConsent }),
   );
-  if (created && row.status === "queued") await d.dispatcher?.dispatch(row.id);
+  if (created && row.status === "queued") {
+    // No queue worker on serverless (r23): with a live sender and no dispatcher, push right away.
+    if (d.dispatcher) await d.dispatcher.dispatch(row.id);
+    else if (d.sender) return { id: row.id, status: await pushRow(d, d.sender, row, null), created };
+  }
   return { id: row.id, status: row.status, created };
 }
 
@@ -141,16 +156,79 @@ export async function send(d: NotificationsDeps, sendLogId: string): Promise<Sen
   if (!d.sender) throw new Error("notifications.send needs a PushSender");
   const row = await d.sendLog.get(sendLogId);
   if (!row || row.status !== "queued") return "skipped";
+  return pushRow(d, d.sender, row, null);
+}
+
+async function pushRow(d: NotificationsDeps, sender: PushSender, row: SendLogRow, noticeId: string | null): Promise<SendStatus> {
   const devices = await d.tokens.activeForUser(row.userId);
   let delivered = 0;
   for (const dev of devices) {
-    const r = await d.sender.send({ sendLogId: row.id, deviceId: dev.deviceId, platform: dev.platform, token: dev.token, templateKey: row.templateKey });
+    const r = await sender.send({
+      sendLogId: row.id,
+      deviceId: dev.deviceId,
+      platform: dev.platform,
+      token: dev.token,
+      templateKey: row.templateKey,
+      title: row.title ?? null,
+      body: row.body ?? null,
+      route: row.route ?? null,
+      noticeId,
+    });
     if (r === "sent") delivered++;
-    else await d.tokens.revokeToken(dev.token, d.clock.now()); // FCM 404: token is dead
+    else if (r === "invalid_token") await d.tokens.revokeToken(dev.token, d.clock.now()); // FCM 404: token is dead
   }
   const to: SendStatus = delivered > 0 ? "sent" : "failed";
   await d.sendLog.transition(row.id, "queued", to, to === "sent" ? d.clock.now() : undefined);
   return to;
+}
+
+// ------------------------------------------------------------------ planned nudges (r23)
+
+export interface NudgeInput {
+  userId: string;
+  /** One planned nudge per learner per IST day: nudge:<day>:<user>. */
+  dedupeKey: string;
+  nudge: { templateKey: string; category: "study" | "exam" | "social"; title: string; body: string; route: string };
+}
+
+/** Setting: non-exam alerts already sent today at which the day's planned nudge is held back (push only; inbox still). */
+export const NUDGE_CAP_SETTING = { key: "notify.daily_cap", fallback: 1 } as const;
+const WEEK_MS = 7 * 86_400_000;
+
+/**
+ * Deliver a planned nudge: one inbox row and, when settings, quiet hours and the day's cap allow, a push right away.
+ * Frequency "off" or "a few a week" already used up: nothing at all. Decided once per dedupeKey. Returns the outcome.
+ */
+export async function deliverNudge(d: NotificationsDeps, a: NudgeInput): Promise<string> {
+  const at = d.clock.now();
+  const prefs = (await d.prefs.get(a.userId)) ?? defaultPrefs();
+  let held: SendStatus | null = null;
+  if (prefs.nudgeFrequency === "off") held = "dropped_opted_out";
+  else if (prefs.nudgeFrequency === "few_week" && ((await d.sendLog.countPlannedSince?.(a.userId, new Date(at.getTime() - WEEK_MS))) ?? 0) >= FEW_A_WEEK) held = "dropped_frequency";
+  const cap = await (d.settings?.int(NUDGE_CAP_SETTING.key, NUDGE_CAP_SETTING.fallback) ?? NUDGE_CAP_SETTING.fallback);
+  const n = a.nudge;
+  const { row, created } = await d.sendLog.record(
+    { userId: a.userId, category: n.category, templateKey: n.templateKey, dedupeKey: a.dedupeKey, istDay: istDayKey(at), title: n.title, body: n.body, route: n.route },
+    (counted) => held ?? decideSend({ category: n.category, at, prefs, nonExamCountedToday: counted, hasActiveExamHallAttempt: false, offersConsent: false, planned: { cap } }),
+  );
+  if (!created) return "existing";
+  if (held) return row.status;
+  await inbox(d).create({ userId: a.userId, kind: "nudge", actorId: null, title: n.title, body: n.body, route: n.route, dedupeKey: a.dedupeKey, createdAt: at });
+  if (row.status !== "queued") return row.status;
+  if (!d.sender) {
+    await d.dispatcher?.dispatch(row.id);
+    return row.status;
+  }
+  const notice = (await d.notices?.byDedupeKey?.(a.dedupeKey)) ?? null;
+  return pushRow(d, d.sender, { ...row, title: n.title, body: n.body, route: n.route }, notice?.id ?? null);
+}
+
+/** The learner tapped a notification or its inbox row: mark it read and count the open (once). */
+export async function openNotice(d: NotificationsDeps, userId: string, noticeId: string) {
+  const row = (await inbox(d).markOneRead?.(userId, noticeId, d.clock.now())) ?? null;
+  if (!row) return { opened: false, route: null };
+  await d.sendLog.markOpened?.(userId, row.dedupeKey, d.clock.now());
+  return { opened: true, route: row.route ?? null };
 }
 
 /** `notifications.release-held` (every 15 min): Exam Alerts held in quiet hours go out once quiet hours end. */
@@ -170,5 +248,85 @@ export async function releaseHeld(d: NotificationsDeps, limit = 500): Promise<nu
 
 /** Account erasure: no token survives (invariant 7). */
 export async function forgetUser(d: NotificationsDeps, userId: string): Promise<number> {
-  return d.tokens.removeAllForUser(userId);
+  return (await d.tokens.removeAllForUser(userId)) + ((await d.notices?.forgetUser(userId)) ?? 0) + ((await d.sendLog.forgetUser?.(userId)) ?? 0);
+}
+
+// ------------------------------------------------------------------ in-app inbox (r22)
+
+const NAME_MAX = 40;
+
+export interface NoticeItem {
+  id: string;
+  kind: string;
+  actorId: string | null;
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+  route: string | null;
+}
+
+function inbox(d: NotificationsDeps): NoticeRepository {
+  if (!d.notices) throw new Error("notifications: the inbox needs a NoticeRepository");
+  return d.notices;
+}
+
+const encodeNoticeCursor = (r: Pick<NoticeRow, "createdAt" | "id">) => Buffer.from(`${r.createdAt.toISOString()}|${r.id}`).toString("base64url");
+
+function decodeNoticeCursor(c: string | null | undefined): { at: Date; id: string } | null {
+  if (!c) return null;
+  const [at, id] = Buffer.from(c, "base64url").toString("utf8").split("|");
+  const date = new Date(at ?? "");
+  if (!id || Number.isNaN(date.getTime())) throw new DomainError("VALIDATION_FAILED", { field: "cursor" });
+  return { at: date, id };
+}
+
+/** Kinds an app from before r23 can read. Newer apps ask for all kinds. */
+export const LEGACY_NOTICE_KINDS = ["new_follower"] as const;
+
+export async function notices(d: NotificationsDeps, userId: string, q: { cursor?: string | null | undefined; limit: number; all?: boolean | undefined }) {
+  const repo = inbox(d);
+  const before = decodeNoticeCursor(q.cursor);
+  const kinds = q.all ? undefined : LEGACY_NOTICE_KINDS;
+  const rows = await repo.page(userId, before, q.limit + 1, kinds);
+  const page = rows.slice(0, q.limit);
+  const last = page.at(-1);
+  const items: NoticeItem[] = page.map((r) => ({
+    id: r.id,
+    kind: r.kind,
+    actorId: r.actorId,
+    title: r.title,
+    body: r.body,
+    createdAt: r.createdAt.toISOString(),
+    read: r.readAt !== null,
+    route: r.route ?? null,
+  }));
+  return { items, nextCursor: rows.length > q.limit && last ? encodeNoticeCursor(last) : null, unread: await repo.unread(userId, kinds) };
+}
+
+export const unreadNotices = (d: NotificationsDeps, userId: string) => inbox(d).unread(userId);
+
+export async function markNoticesRead(d: NotificationsDeps, userId: string) {
+  return { marked: await inbox(d).markRead(userId, d.clock.now()) };
+}
+
+/**
+ * Someone followed userId: one inbox row and one push (through the send log, so settings, quiet hours and the daily
+ * budget apply). The dedupe key is the pair, so follow, unfollow, follow again tells the person once.
+ */
+export async function notifyNewFollower(d: NotificationsDeps, a: { followerId: string; followeeId: string; followerName: string }) {
+  const name = a.followerName.trim().slice(0, NAME_MAX) || "A learner";
+  const key = `new_follower:${a.followerId}:${a.followeeId}`;
+  const created = await inbox(d).create({
+    userId: a.followeeId,
+    kind: "new_follower",
+    actorId: a.followerId,
+    title: "New follower",
+    body: `${name} started following you.`,
+    dedupeKey: key,
+    createdAt: d.clock.now(),
+  });
+  if (!created) return { notice: false, push: "skipped" as const };
+  const r = await enqueue(d, { userId: a.followeeId, category: "social", templateKey: "social.new_follower", dedupeKey: key });
+  return { notice: true, push: r.status };
 }

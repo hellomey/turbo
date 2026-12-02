@@ -42,13 +42,22 @@ describe("audit (integration)", () => {
       actorId,
       actorRole: "ADMIN",
       target: "user:0192f0c4-0000-7000-8000-0000000000bb",
-      ip: "203.0.113.7",
+      ip: null,
+      ipHash: expect.stringMatching(/^[0-9a-f]{16}$/),
+      severity: "critical",
+      entityType: "user",
+      entityId: "0192f0c4-0000-7000-8000-0000000000bb",
       requestId: "req-2",
       before: { roles: [] },
       // Dates are stored as ISO strings (JSON round-trip in the adapter).
       after: { roles: ["OPS"], grantedAt: "2026-10-20T05:30:00.000Z" },
     });
     expect(row.at).toBeInstanceOf(Date);
+  });
+
+  it("refuses to change or remove a row (append-only trigger from 35_desk_ops.sql)", async () => {
+    await expect(prisma.auditLog.deleteMany()).rejects.toThrow();
+    await expect(prisma.auditLog.updateMany({ data: { action: "x.y" } })).rejects.toThrow();
   });
 
   it("absent target, ip, before and after are stored as NULL", async () => {

@@ -156,6 +156,23 @@ class FakePracticeRepository implements PracticeRepository {
     );
   }
 
+  LearningPathView path = LearningPathView.empty;
+
+  @override
+  Future<LearningPathView> learningPath(String examCode) async => path;
+
+  HmApiException? lessonError;
+
+  @override
+  Future<void> completeLesson(
+    String topicId, {
+    required String idempotencyKey,
+  }) async {
+    calls.add('completeLesson:$topicId');
+    final e = lessonError;
+    if (e != null) throw e;
+  }
+
   @override
   Future<UsageView> usage() async => sessionUsage;
 

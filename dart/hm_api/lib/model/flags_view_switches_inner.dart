@@ -15,8 +15,12 @@ class FlagsViewSwitchesInner {
   FlagsViewSwitchesInner({
     required this.key,
     required this.description,
+    required this.effect,
+    required this.group,
     required this.on_,
+    required this.enforced,
     required this.reason,
+    required this.updatedBy,
     required this.updatedAt,
   });
 
@@ -24,9 +28,17 @@ class FlagsViewSwitchesInner {
 
   String description;
 
+  String effect;
+
+  String group;
+
   bool on_;
 
+  bool enforced;
+
   String? reason;
+
+  String? updatedBy;
 
   DateTime? updatedAt;
 
@@ -34,8 +46,12 @@ class FlagsViewSwitchesInner {
   bool operator ==(Object other) => identical(this, other) || other is FlagsViewSwitchesInner &&
     other.key == key &&
     other.description == description &&
+    other.effect == effect &&
+    other.group == group &&
     other.on_ == on_ &&
+    other.enforced == enforced &&
     other.reason == reason &&
+    other.updatedBy == updatedBy &&
     other.updatedAt == updatedAt;
 
   @override
@@ -43,22 +59,34 @@ class FlagsViewSwitchesInner {
     // ignore: unnecessary_parenthesis
     (key.hashCode) +
     (description.hashCode) +
+    (effect.hashCode) +
+    (group.hashCode) +
     (on_.hashCode) +
+    (enforced.hashCode) +
     (reason == null ? 0 : reason!.hashCode) +
+    (updatedBy == null ? 0 : updatedBy!.hashCode) +
     (updatedAt == null ? 0 : updatedAt!.hashCode);
 
   @override
-  String toString() => 'FlagsViewSwitchesInner[key=$key, description=$description, on_=$on_, reason=$reason, updatedAt=$updatedAt]';
+  String toString() => 'FlagsViewSwitchesInner[key=$key, description=$description, effect=$effect, group=$group, on_=$on_, enforced=$enforced, reason=$reason, updatedBy=$updatedBy, updatedAt=$updatedAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'key'] = this.key;
       json[r'description'] = this.description;
+      json[r'effect'] = this.effect;
+      json[r'group'] = this.group;
       json[r'on'] = this.on_;
+      json[r'enforced'] = this.enforced;
     if (this.reason != null) {
       json[r'reason'] = this.reason;
     } else {
       json[r'reason'] = null;
+    }
+    if (this.updatedBy != null) {
+      json[r'updatedBy'] = this.updatedBy;
+    } else {
+      json[r'updatedBy'] = null;
     }
     if (this.updatedAt != null) {
       json[r'updatedAt'] = this.updatedAt!.toUtc().toIso8601String();
@@ -85,15 +113,22 @@ class FlagsViewSwitchesInner {
         });
         assert(json[r'key'] != null, 'Required key "FlagsViewSwitchesInner[key]" has a null value in JSON.');
         assert(json[r'description'] != null, 'Required key "FlagsViewSwitchesInner[description]" has a null value in JSON.');
+        assert(json[r'effect'] != null, 'Required key "FlagsViewSwitchesInner[effect]" has a null value in JSON.');
+        assert(json[r'group'] != null, 'Required key "FlagsViewSwitchesInner[group]" has a null value in JSON.');
         assert(json[r'on'] != null, 'Required key "FlagsViewSwitchesInner[on]" has a null value in JSON.');
+        assert(json[r'enforced'] != null, 'Required key "FlagsViewSwitchesInner[enforced]" has a null value in JSON.');
         return true;
       }());
 
       return FlagsViewSwitchesInner(
         key: mapValueOfType<String>(json, r'key')!,
         description: mapValueOfType<String>(json, r'description')!,
+        effect: mapValueOfType<String>(json, r'effect')!,
+        group: mapValueOfType<String>(json, r'group')!,
         on_: mapValueOfType<bool>(json, r'on')!,
+        enforced: mapValueOfType<bool>(json, r'enforced')!,
         reason: mapValueOfType<String>(json, r'reason'),
+        updatedBy: mapValueOfType<String>(json, r'updatedBy'),
         updatedAt: mapDateTime(json, r'updatedAt', r''),
       );
     }
@@ -144,8 +179,12 @@ class FlagsViewSwitchesInner {
   static const requiredKeys = <String>{
     'key',
     'description',
+    'effect',
+    'group',
     'on',
+    'enforced',
     'reason',
+    'updatedBy',
     'updatedAt',
   };
 }

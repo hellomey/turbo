@@ -13,40 +13,17 @@ import re
 import time
 import urllib.robotparser
 from dataclasses import dataclass, field
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urlparse
 
 import requests
-from bs4 import BeautifulSoup
+
+from .registry import SEED, Source, rules_exam
 
 USER_AGENT = "HeyMeyPapersBot/1.1 (+https://heymey.app/bot; official exam papers only)"
 
 
-@dataclass(frozen=True)
-class Source:
-    """One exam body's official website. `exam` names the exam when the site serves one exam only."""
-
-    name: str
-    hosts: frozenset
-    seeds: tuple
-    exam: str | None = None
-    max_pages: int = 60
-
-
-SOURCES = (
-    Source(
-        "tnpsc",
-        frozenset({"tnpsc.gov.in", "www.tnpsc.gov.in"}),
-        ("https://www.tnpsc.gov.in/English/previous-questions.html", "https://www.tnpsc.gov.in/english/answerkeys.aspx"),
-        max_pages=200,
-    ),
-    Source("ssc", frozenset({"ssc.gov.in", "www.ssc.gov.in"}), ("https://ssc.gov.in/",)),
-    Source("ibps", frozenset({"ibps.in", "www.ibps.in"}), ("https://www.ibps.in/",)),
-    Source("ctet", frozenset({"ctet.nic.in"}), ("https://ctet.nic.in/",), exam="ctet"),
-    Source("ugcnet", frozenset({"ugcnet.nta.ac.in"}), ("https://ugcnet.nta.ac.in/",), exam="ugc-net"),
-    Source("cuet", frozenset({"cuet.nta.nic.in"}), ("https://cuet.nta.nic.in/",), exam="cuet-ug"),
-    Source("icai", frozenset({"www.icai.org", "icai.org"}), ("https://www.icai.org/",), exam="ca"),
-)
-ALLOWED_HOSTS = set().union(*(src.hosts for src in SOURCES))
+SOURCES = tuple(SEED)
+ALLOWED_HOSTS = set().union(*(src.hosts for src in SOURCES if src.enabled))
 SEED_PAGES = list(SOURCES[0].seeds)
 MAX_PAGES = 200
 
@@ -89,15 +66,19 @@ class Paper:
 class PoliteSession:
     """requests.Session that obeys robots.txt and waits between requests."""
 
-    def __init__(self) -> None:
+    def __init__(self, hosts: set | frozenset | None = None) -> None:
         self.s = requests.Session()
         self.s.headers["User-Agent"] = USER_AGENT
         self._last = 0.0
         self._robots: dict[str, urllib.robotparser.RobotFileParser] = {}
+        self.hosts = set(hosts) if hosts is not None else set(ALLOWED_HOSTS)
+        # host -> allowed | no_robots_file | refused | unreachable ; and every URL robots.txt kept us from.
+        self.robots_status: dict[str, str] = {}
+        self.robots_skipped: list[str] = []
 
     def allowed(self, url: str) -> bool:
         host = urlparse(url).netloc.lower()
-        if host not in ALLOWED_HOSTS:
+        if host not in self.hosts:
             return False
         rp = self._robots.get(host)
         if rp is None:
@@ -108,14 +89,21 @@ class PoliteSession:
                 # No robots.txt (404) means no restrictions; any other failure means we stay out to be safe.
                 if r.status_code == 404:
                     rp.parse([])
+                    self.robots_status[host] = "no_robots_file"
                 elif r.ok:
                     rp.parse(r.text.splitlines())
+                    self.robots_status[host] = "allowed"
                 else:
                     rp.parse(["User-agent: *", "Disallow: /"])
+                    self.robots_status[host] = f"refused_{r.status_code}"
             except requests.RequestException:
                 rp.parse(["User-agent: *", "Disallow: /"])
+                self.robots_status[host] = "unreachable"
             self._robots[host] = rp
-        return rp.can_fetch(USER_AGENT, url)
+        ok = rp.can_fetch(USER_AGENT, url)
+        if not ok and url not in self.robots_skipped:
+            self.robots_skipped.append(url)
+        return ok
 
     def _wait(self) -> None:
         gap = time.monotonic() - self._last
@@ -145,9 +133,15 @@ def guess_exam(text: str, source: str = "tnpsc") -> str:
         if re.search(r"clerk", t):
             return "ibps-clerk"
         return "ibps-other"
-    fixed = next((src.exam for src in SOURCES if src.name == source), None)
-    if fixed:
-        return fixed
+    src = next((x for x in SOURCES if x.name == source), None)
+    if src is not None and src.exam_rules:
+        hit = rules_exam(t, src.exam_rules)
+        if hit:
+            return hit
+    if src is not None and src.exam:
+        return src.exam
+    if src is not None and src.adapter == "generic":
+        return f"{src.name}-other"
     t = re.sub(r"\bgr\b", "group", t)
     if re.search(r"group[\s-]*(iv|4)\b|ccse[\s-]*(iv|4)|\bvao\b", t):
         return "tnpsc-group-4"
@@ -176,13 +170,13 @@ def guess_kind(text: str, page: str = "", filename: str = "") -> str:
     row = text.lower().replace("_", " ")
     if re.search(r"\bfak\b|final.*(key|answer)", name) or re.search(r"final\s+answer\s+key", row):
         return "final_key"
-    if re.search(r"\bkey\b|answer", name):
+    if re.search(r"\bkey\b|answer|marking scheme|scheme of evaluation", name):
         return "answer_key"
     if re.search(r"\bqp\b|question", name):
         return "question_paper"
     if re.search(r"final\s+(answer\s+)?key", row):
         return "final_key"
-    if re.search(r"(tentative|answer)\s+key", row):
+    if re.search(r"(tentative|answer)\s+key|marking\s+scheme|scheme\s+of\s+evaluation", row):
         return "answer_key"
     p = page.lower()
     if "withoutkey" in p or "question" in p:
@@ -217,53 +211,18 @@ def _row_text(a) -> str:
     return _clean(" ".join(parts))[:400]
 
 
-def _discover_source(session: PoliteSession, src: Source, log, links: dict) -> int:
-    queue = list(src.seeds)
-    seen: set[str] = set()
-    if not session.allowed(src.seeds[0]):
-        log(f"{src.name}: robots.txt refuses us or the site blocks automated access; skipped")
-        return 0
-    while queue and len(seen) < src.max_pages:
-        page = queue.pop(0)
-        if page in seen or not session.allowed(page):
-            continue
-        seen.add(page)
-        try:
-            r = session.get(page)
-        except requests.RequestException as e:
-            log(f"page failed: {page} ({e.__class__.__name__})")
-            continue
-        if not r.ok or "html" not in r.headers.get("content-type", "html"):
-            continue
-        soup = BeautifulSoup(r.text, "html.parser")
-        for a in soup.find_all("a", href=True):
-            href = urljoin(page, a["href"].strip())
-            if urlparse(href).netloc.lower() not in src.hosts:
-                continue
-            path = urlparse(href).path.lower()
-            label = _clean(a.get_text(" ")).lower()
-            if path.endswith(".pdf"):
-                if SKIP_PATHS.search(path):
-                    continue
-                # Other sites list many PDFs (notices, forms); keep only papers and keys.
-                if src.name != "tnpsc" and not re.search(r"question|paper|answer|key|qp", f"{path} {label}"):
-                    continue
-                if href not in links:
-                    links[href] = PaperLink(url=href, page=page, text=_row_text(a), source=src.name)
-            elif re.search(r"(question|answer|key|qpaper|previous|paper)", f"{path} {label}") and (
-                path.endswith((".html", ".htm", ".aspx", ".php")) or "." not in path.rsplit("/", 1)[-1]
-            ):
-                if href not in seen and href not in queue:
-                    queue.append(href)
-    return len(seen)
-
-
 def discover(session: PoliteSession, log, sources: tuple = SOURCES) -> list[PaperLink]:
-    """Every official source in turn, each with its own page budget. Returns PDF links of papers and keys."""
+    """Every enabled official source in turn, each with its own page budget. Returns PDF links of papers and keys."""
+    from .adapters import discover_source
+
     links: dict[str, PaperLink] = {}
     for src in sources:
-        pages = _discover_source(session, src, log, links)
-        log(f"{src.name}: pages read {pages}, PDF links so far {len(links)}")
+        if not src.enabled:
+            continue
+        d = discover_source(session, src, log)
+        for c in d.candidates:
+            links.setdefault(c.url, PaperLink(url=c.url, page=c.page, text=c.text, source=src.name))
+        log(f"{src.name}: pages read {d.pages}, PDF links so far {len(links)}")
     return list(links.values())
 
 

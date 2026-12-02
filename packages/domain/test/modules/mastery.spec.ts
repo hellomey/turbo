@@ -267,6 +267,11 @@ describe("mastery use cases (fakes)", () => {
   it("topic without enough questions -> CHECK_NOT_AVAILABLE", async () => {
     const clock = new FakeClock(START);
     const { api } = makeMastery(clock);
+    for (const n of [4, 5]) {
+      await api.completeLesson(U1, topicId(n));
+      const c = await api.startCheck(U1, topicId(n), "lit");
+      await api.submitCheck(U1, c.checkId, answersFor(c.questions.map((q) => q.id), 3));
+    }
     await api.completeLesson(U1, topicId(6));
     expect(await codeOf(api.startCheck(U1, topicId(6), "lit"))).toBe("CHECK_NOT_AVAILABLE");
   });
@@ -314,14 +319,14 @@ describe("mastery use cases (fakes)", () => {
     await api.completeLesson(U1, T1);
     const orig = repo.commit.bind(repo);
     repo.commit = async () => "conflict";
-    await expect(api.completeLesson(U1, topicId(2))).rejects.toThrow("conflicting");
+    await expect(api.completeLesson(U1, topicId(4))).rejects.toThrow("conflicting");
     repo.commit = orig;
   });
 
   it("summary: union counts once, per-exam counts, rank from lamps", async () => {
     const clock = new FakeClock(START);
     const { api } = makeMastery(clock);
-    for (const n of [1, 3]) {
+    for (const n of [1, 4]) {
       await api.completeLesson(U1, topicId(n));
       const c = await api.startCheck(U1, topicId(n), "lit");
       await api.submitCheck(U1, c.checkId, answersFor(c.questions.map((q) => q.id), 3));
@@ -341,18 +346,18 @@ describe("mastery use cases (fakes)", () => {
     const clock = new FakeClock(START);
     const { api } = makeMastery(clock);
     expect(await codeOf(api.topicStates(U1, { examCode: "nope", limit: 10 }))).toBe("EXAM_NOT_FOUND");
-    for (const n of [1, 2, 3, 5]) {
+    for (const n of [1, 4]) {
       await api.completeLesson(U1, topicId(n));
       clock.advanceMinutes(1);
     }
-    const p1 = await api.topicStates(U1, { examCode: "exam-a", limit: 2 });
-    expect(p1.items.map((i) => i.topicId)).toEqual([topicId(1), topicId(2)]);
+    const p1 = await api.topicStates(U1, { examCode: "exam-a", limit: 1 });
+    expect(p1.items.map((i) => i.topicId)).toEqual([topicId(1)]);
     expect(p1.nextCursor).not.toBeNull();
-    const p2 = await api.topicStates(U1, { examCode: "exam-a", limit: 2, cursor: p1.nextCursor as string });
-    expect(p2.items.map((i) => i.topicId)).toEqual([topicId(3)]);
+    const p2 = await api.topicStates(U1, { examCode: "exam-a", limit: 1, cursor: p1.nextCursor as string });
+    expect(p2.items.map((i) => i.topicId)).toEqual([topicId(4)]);
     expect(p2.nextCursor).toBeNull();
-    const since = await api.topicStates(U1, { examCode: "exam-a", limit: 10, since: p1.items[1]!.updatedAt });  
-    expect(since.items.map((i) => i.topicId)).toEqual([topicId(3)]);
+    const since = await api.topicStates(U1, { examCode: "exam-a", limit: 10, since: p1.items[0]!.updatedAt });
+    expect(since.items.map((i) => i.topicId)).toEqual([topicId(4)]);
     expect(await codeOf(api.topicStates(U1, { examCode: "exam-a", limit: 2, cursor: "bad" }))).toBe("VALIDATION_FAILED");
   });
 

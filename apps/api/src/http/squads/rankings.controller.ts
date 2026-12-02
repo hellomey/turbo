@@ -13,7 +13,7 @@ import { CLOCK, ECONOMY_API, EXAMS_API, FOCUS_API, SQUADS_API, USERS_API } from 
 const BOARD_SIZE = 50;
 type Q = z.infer<typeof RankingsQuery>;
 
-const entry = (e: RankEntry) => ({ rank: e.rank, displayName: e.displayName, avatarId: e.avatarId, avatarSeed: e.avatarSeed ?? null, avatarStyle: e.avatarStyle ?? null, value: e.value, isMe: e.isMe });
+const entry = (e: RankEntry) => ({ rank: e.rank, displayName: e.displayName, avatarId: e.avatarId, avatarKey: e.avatarKey ?? null, value: e.value, isMe: e.isMe });
 
 /**
  * Rankings (Phase 4 Social): study hours (focus) or Points earned (economy) for this IST week or month. This controller
@@ -89,13 +89,14 @@ export class RankingsController {
 
     const scores = await this.scores(q, candidates, from, to);
     const people = new Map<string, RankPerson>();
-    for (const [id, value] of scores) {
-      if (value <= 0) continue;
-      const u = await this.users.getById(id);
+    const scored = [...scores].filter(([, value]) => value > 0);
+    const users = await Promise.all(scored.map(([id]) => this.users.getById(id)));
+    for (const [i, [id]] of scored.entries()) {
+      const u = users[i];
       if (!u || u.isGuest || u.deletedAt || u.hideFromLeaderboards) continue;
       const name = u.nickname?.trim() || (q.scope === "squad" ? "Aspirant" : "");
       if (!name || !(await keep(id))) continue;
-      people.set(id, { displayName: name, avatarId: u.avatarId, avatarSeed: u.avatarSeed ?? null, avatarStyle: u.avatarStyle ?? null });
+      people.set(id, { displayName: name, avatarId: u.avatarId, avatarKey: u.avatarKey ?? null });
     }
     const board = rankBoard({ scores, people, me: userId, limit: BOARD_SIZE });
     return { ...base, scopeKey, scopeLabel, unavailable: null, entries: board.entries.map(entry), me: board.me ? entry(board.me) : null, total: board.total };

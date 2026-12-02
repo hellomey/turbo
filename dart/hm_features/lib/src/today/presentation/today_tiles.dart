@@ -5,7 +5,7 @@ import 'package:hm_design/hm_design.dart';
 import '../../alerts/application/alerts_controller.dart';
 import '../../common/ports.dart';
 import '../../profile/application/profile_controller.dart';
-import '../../profile/presentation/name_screen.dart';
+import '../../store/application/cosmetics_controller.dart';
 import '../../progress/application/progress_controller.dart';
 import '../../readiness/application/readiness_providers.dart';
 import '../../readiness/domain/readiness_models.dart';
@@ -81,7 +81,8 @@ class TodayHeader extends ConsumerWidget {
                 customBorder: const CircleBorder(),
                 onTap: onOpenProfile,
                 child: HmAvatar(
-                  id: ref.watch(avatarProvider).value,
+                  avatarKey: ref.watch(meProvider).value?.avatarKey,
+                  frame: ref.watch(myFrameColoursProvider),
                   name: name ?? '',
                   size: 44,
                 ),
@@ -412,7 +413,7 @@ class AlertTile extends ConsumerWidget {
                   const SizedBox(height: HmSpace.xxs),
                   Text(
                     latest?.title ??
-                        'No new alerts. We watch the official TNPSC pages for you.',
+                        'No new alerts. We watch the official pages of your exam for you.',
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: text.titleMedium,

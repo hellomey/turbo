@@ -10,7 +10,7 @@ import { codeDefaults, type SettingsPort } from "../../shared/settings.js";
 import { createQuestionReader } from "../content/index.js";
 import { createExamCatalogueModule } from "../exams/index.js";
 import { getAttempt, saveAnswers, startAttempt, type AnswerInput } from "./application/attempts.js";
-import { listMocks, stateMockInfo } from "./application/mocks.js";
+import { listMocks, mockBrief, stateMockInfo } from "./application/mocks.js";
 import type {
   Entitlements,
   ExamHallDeps,
@@ -18,6 +18,7 @@ import type {
   MockAnswersSavedDto,
   MockAttemptListItemDto,
   MockAttemptStateDto,
+  MockBriefDto,
   MockListDto,
   MockReportDto,
   PaperSource,
@@ -39,7 +40,10 @@ export type { Entitlements, ExamHallRepository, PaperSource, QuestionSource } fr
 
 export interface ExamHallApi {
   listMocks(userId: string, examCode: string): Promise<MockListDto>;
-  start(userId: string, mockId: string, mode: AttemptMode): Promise<MockAttemptStateDto>;
+  /** Rules and timing before Start: no questions, no attempt row. */
+  brief(userId: string, mockId: string): Promise<MockBriefDto>;
+  /** `mode` is optional: the paper decides. */
+  start(userId: string, mockId: string, mode?: AttemptMode): Promise<MockAttemptStateDto>;
   get(userId: string, attemptId: string): Promise<MockAttemptStateDto>;
   saveAnswers(userId: string, attemptId: string, answers: AnswerInput[]): Promise<MockAnswersSavedDto>;
   submit(userId: string, attemptId: string): Promise<MockReportDto>;
@@ -84,6 +88,7 @@ export function createExamHallModule(deps: ExamHallModuleDeps): ExamHallApi {
         };
   return {
     listMocks: (u, e) => listMocks(d, u, e),
+    brief: (u, m) => mockBrief(d, u, m),
     start: (u, m, mode) => startAttempt(d, u, m, mode),
     get: (u, a) => getAttempt(d, u, a),
     saveAnswers: (u, a, x) => saveAnswers(d, u, a, x),

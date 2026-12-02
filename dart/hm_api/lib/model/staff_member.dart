@@ -16,6 +16,9 @@ class StaffMember {
     required this.userId,
     required this.email,
     this.roles = const [],
+    required this.disabled,
+    required this.disabledAt,
+    required this.disabledReason,
   });
 
   String userId;
@@ -24,21 +27,33 @@ class StaffMember {
 
   List<StaffMemberRolesInner> roles;
 
+  bool disabled;
+
+  DateTime? disabledAt;
+
+  String? disabledReason;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is StaffMember &&
     other.userId == userId &&
     other.email == email &&
-    _deepEquality.equals(other.roles, roles);
+    _deepEquality.equals(other.roles, roles) &&
+    other.disabled == disabled &&
+    other.disabledAt == disabledAt &&
+    other.disabledReason == disabledReason;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (userId.hashCode) +
     (email == null ? 0 : email!.hashCode) +
-    (roles.hashCode);
+    (roles.hashCode) +
+    (disabled.hashCode) +
+    (disabledAt == null ? 0 : disabledAt!.hashCode) +
+    (disabledReason == null ? 0 : disabledReason!.hashCode);
 
   @override
-  String toString() => 'StaffMember[userId=$userId, email=$email, roles=$roles]';
+  String toString() => 'StaffMember[userId=$userId, email=$email, roles=$roles, disabled=$disabled, disabledAt=$disabledAt, disabledReason=$disabledReason]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -49,6 +64,17 @@ class StaffMember {
       json[r'email'] = null;
     }
       json[r'roles'] = this.roles;
+      json[r'disabled'] = this.disabled;
+    if (this.disabledAt != null) {
+      json[r'disabledAt'] = this.disabledAt!.toUtc().toIso8601String();
+    } else {
+      json[r'disabledAt'] = null;
+    }
+    if (this.disabledReason != null) {
+      json[r'disabledReason'] = this.disabledReason;
+    } else {
+      json[r'disabledReason'] = null;
+    }
     return json;
   }
 
@@ -69,6 +95,7 @@ class StaffMember {
         });
         assert(json[r'userId'] != null, 'Required key "StaffMember[userId]" has a null value in JSON.');
         assert(json[r'roles'] != null, 'Required key "StaffMember[roles]" has a null value in JSON.');
+        assert(json[r'disabled'] != null, 'Required key "StaffMember[disabled]" has a null value in JSON.');
         return true;
       }());
 
@@ -76,6 +103,9 @@ class StaffMember {
         userId: mapValueOfType<String>(json, r'userId')!,
         email: mapValueOfType<String>(json, r'email'),
         roles: StaffMemberRolesInner.listFromJson(json[r'roles']),
+        disabled: mapValueOfType<bool>(json, r'disabled')!,
+        disabledAt: mapDateTime(json, r'disabledAt', r''),
+        disabledReason: mapValueOfType<String>(json, r'disabledReason'),
       );
     }
     return null;
@@ -126,6 +156,9 @@ class StaffMember {
     'userId',
     'email',
     'roles',
+    'disabled',
+    'disabledAt',
+    'disabledReason',
   };
 }
 

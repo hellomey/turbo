@@ -8,6 +8,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../home/presentation/desk_ui.dart';
+import 'paper_review_panel.dart';
 
 String _err(Object e) =>
     e is HmApiException ? e.message : 'Something went wrong. Please try again.';
@@ -23,12 +24,70 @@ final paperQuestionStatusProvider =
       PaperQuestionStatusFilter.new,
     );
 
-final deskPaperQuestionsProvider =
-    FutureProvider.autoDispose<Map<String, dynamic>>(
-      (ref) => ref
-          .watch(hmApiProvider)
-          .deskPaperQuestions(status: ref.watch(paperQuestionStatusProvider)),
+/// Sort and filters on the reader's review facts, and the page the reviewer is on (a stack of cursors).
+class PaperQuestionView {
+  const PaperQuestionView({
+    this.sort = 'default',
+    this.lowOnly = false,
+    this.duplicatesOnly = false,
+    this.cursors = const [null],
+  });
+  final String sort; // default | confidence_asc | confidence_desc
+  final bool lowOnly; // only drafts the reader was under 60% sure of
+  final bool duplicatesOnly;
+  final List<String?> cursors;
+  int get page => cursors.length;
+  PaperQuestionView copyWith({
+    String? sort,
+    bool? lowOnly,
+    bool? duplicatesOnly,
+    List<String?>? cursors,
+  }) => PaperQuestionView(
+    sort: sort ?? this.sort,
+    lowOnly: lowOnly ?? this.lowOnly,
+    duplicatesOnly: duplicatesOnly ?? this.duplicatesOnly,
+    cursors: cursors ?? const [null],
+  );
+}
+
+class PaperQuestionViewNotifier extends Notifier<PaperQuestionView> {
+  @override
+  PaperQuestionView build() => const PaperQuestionView();
+  void set(PaperQuestionView v) => state = v;
+  void next(String cursor) => state = PaperQuestionView(
+    sort: state.sort,
+    lowOnly: state.lowOnly,
+    duplicatesOnly: state.duplicatesOnly,
+    cursors: [...state.cursors, cursor],
+  );
+  void previous() => state = PaperQuestionView(
+    sort: state.sort,
+    lowOnly: state.lowOnly,
+    duplicatesOnly: state.duplicatesOnly,
+    cursors: state.cursors.sublist(0, state.cursors.length - 1),
+  );
+}
+
+final paperQuestionViewProvider =
+    NotifierProvider<PaperQuestionViewNotifier, PaperQuestionView>(
+      PaperQuestionViewNotifier.new,
     );
+
+final deskPaperQuestionsProvider =
+    FutureProvider.autoDispose<Map<String, dynamic>>((ref) {
+      final v = ref.watch(paperQuestionViewProvider);
+      // Sorting by confidence needs offset paging on the server; a low-only filter implies it.
+      final sort = v.sort == 'default' && v.lowOnly ? 'confidence_asc' : v.sort;
+      return ref
+          .watch(hmApiProvider)
+          .deskPaperQuestions(
+            status: ref.watch(paperQuestionStatusProvider),
+            sort: sort,
+            maxConfidence: v.lowOnly ? 0.6 : null,
+            duplicatesOnly: v.duplicatesOnly,
+            cursor: v.cursors.last,
+          );
+    });
 
 class PaperQuestionsScreen extends ConsumerWidget {
   const PaperQuestionsScreen({super.key});
@@ -73,11 +132,17 @@ class PaperQuestionsScreen extends ConsumerWidget {
               ChoiceChip(
                 label: Text(s[0].toUpperCase() + s.substring(1)),
                 selected: status == s,
-                onSelected: (_) =>
-                    ref.read(paperQuestionStatusProvider.notifier).set(s),
+                onSelected: (_) {
+                  ref.read(paperQuestionStatusProvider.notifier).set(s);
+                  ref
+                      .read(paperQuestionViewProvider.notifier)
+                      .set(ref.read(paperQuestionViewProvider).copyWith());
+                },
               ),
           ],
         ),
+        const SizedBox(height: 8),
+        const _ReviewFilters(),
         const SizedBox(height: 12),
         data.when(
           loading: () => const DeskLoading(),
@@ -93,10 +158,87 @@ class PaperQuestionsScreen extends ConsumerWidget {
             if (items.isEmpty) {
               return const DeskState(message: 'No questions in this list.');
             }
+            final next = d['nextCursor'] as String?;
+            final view = ref.watch(paperQuestionViewProvider);
             return Column(
-              children: [for (final q in items) PaperQuestionCard(question: q)],
+              children: [
+                for (final q in items) PaperQuestionCard(question: q),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      key: const Key('pq-prev'),
+                      onPressed: view.page > 1
+                          ? () => ref
+                                .read(paperQuestionViewProvider.notifier)
+                                .previous()
+                          : null,
+                      child: const Text('Previous page'),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text('Page ${view.page}'),
+                    ),
+                    TextButton(
+                      key: const Key('pq-next'),
+                      onPressed: next == null
+                          ? null
+                          : () => ref
+                                .read(paperQuestionViewProvider.notifier)
+                                .next(next),
+                      child: const Text('Next page'),
+                    ),
+                  ],
+                ),
+              ],
             );
           },
+        ),
+      ],
+    );
+  }
+}
+
+class _ReviewFilters extends ConsumerWidget {
+  const _ReviewFilters();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final v = ref.watch(paperQuestionViewProvider);
+    final n = ref.read(paperQuestionViewProvider.notifier);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        const Text('Sort'),
+        DropdownButton<String>(
+          key: const Key('pq-sort'),
+          value: v.sort,
+          items: const [
+            DropdownMenuItem(value: 'default', child: Text('Paper order')),
+            DropdownMenuItem(
+              value: 'confidence_asc',
+              child: Text('Least sure first'),
+            ),
+            DropdownMenuItem(
+              value: 'confidence_desc',
+              child: Text('Most sure first'),
+            ),
+          ],
+          onChanged: (s) => n.set(v.copyWith(sort: s)),
+        ),
+        FilterChip(
+          key: const Key('pq-low-only'),
+          label: const Text('Under 60% sure'),
+          selected: v.lowOnly,
+          onSelected: (b) => n.set(v.copyWith(lowOnly: b)),
+        ),
+        FilterChip(
+          key: const Key('pq-dup-only'),
+          label: const Text('Possible duplicates'),
+          selected: v.duplicatesOnly,
+          onSelected: (b) => n.set(v.copyWith(duplicatesOnly: b)),
         ),
       ],
     );
@@ -156,19 +298,25 @@ class _PaperQuestionCardState extends ConsumerState<PaperQuestionCard> {
     }
   }
 
+  bool get _descriptive => widget.question['kind'] == 'descriptive';
+
+  /// Descriptive (CA, CS) questions have no options: only the text and pictures are edited.
+  Map<String, Object?> _patchBody() => {
+    'stem': _stem.text.trim(),
+    if (!_descriptive) ...{
+      'options': [
+        for (final e in _opts.entries)
+          {'id': e.key, 'text': e.value.text.trim()},
+      ],
+      'correctOptionId': _answer,
+    },
+    'imageUrls': _images,
+  };
+
   Future<void> _save() => _run(
-    () async => ref.read(hmApiProvider).updateDeskPaperQuestion(
-      '${widget.question['id']}',
-      {
-        'stem': _stem.text.trim(),
-        'options': [
-          for (final e in _opts.entries)
-            {'id': e.key, 'text': e.value.text.trim()},
-        ],
-        'correctOptionId': _answer,
-        'imageUrls': _images,
-      },
-    ),
+    () async => ref
+        .read(hmApiProvider)
+        .updateDeskPaperQuestion('${widget.question['id']}', _patchBody()),
   );
 
   Future<void> _decide(String decision) => _run(() async {
@@ -181,18 +329,9 @@ class _PaperQuestionCardState extends ConsumerState<PaperQuestionCard> {
         });
   });
 
-  Future<void> _saveQuiet() => ref.read(hmApiProvider).updateDeskPaperQuestion(
-    '${widget.question['id']}',
-    {
-      'stem': _stem.text.trim(),
-      'options': [
-        for (final e in _opts.entries)
-          {'id': e.key, 'text': e.value.text.trim()},
-      ],
-      'correctOptionId': _answer,
-      'imageUrls': _images,
-    },
-  );
+  Future<void> _saveQuiet() => ref
+      .read(hmApiProvider)
+      .updateDeskPaperQuestion('${widget.question['id']}', _patchBody());
 
   @override
   Widget build(BuildContext context) {
@@ -257,6 +396,25 @@ class _PaperQuestionCardState extends ConsumerState<PaperQuestionCard> {
               ),
             ],
             const SizedBox(height: 10),
+            if (_descriptive) ...[
+              Text(
+                q['marks'] == null
+                    ? 'Descriptive question'
+                    : 'Descriptive question · ${q['marks']} marks',
+                style: text.titleSmall,
+              ),
+              const SizedBox(height: 6),
+              Text('Official suggested answer', style: text.labelLarge),
+              SelectableText(
+                '${q['suggestedAnswer'] ?? 'Not matched yet. Approval needs the official suggested answer.'}',
+                key: const Key('pq-suggested'),
+              ),
+              if (q['suggestedAnswerSource'] != null)
+                Text(
+                  'From ${q['suggestedAnswerSource']}',
+                  style: text.bodySmall,
+                ),
+            ],
             for (final e in _opts.entries)
               Row(
                 children: [
@@ -279,6 +437,18 @@ class _PaperQuestionCardState extends ConsumerState<PaperQuestionCard> {
                   ),
                 ],
               ),
+            if (q['review'] is Map) ...[
+              const SizedBox(height: 8),
+              PaperReviewPanel(
+                review: Map<String, dynamic>.from(q['review'] as Map),
+                pending: _pending,
+                onAcceptTopic: (topicId) => _run(
+                  () async => ref
+                      .read(hmApiProvider)
+                      .confirmDeskPaperTopic('${q['id']}', topicId),
+                ),
+              ),
+            ],
             const SizedBox(height: 6),
             Text(
               _answer == null

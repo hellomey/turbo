@@ -102,6 +102,10 @@ export interface ModerationStore {
   decideAppeal(id: string, status: "upheld" | "overturned", by: string | null, note: string | null, at: Date): Promise<boolean>;
   /** Target ids of one kind whose case ended in an action other than dismiss. */
   actionedTargets(kind: string, ids: string[]): Promise<string[]>;
+  /** Every target id of one kind whose case has this status (waiting = reported and undecided, actioned = hidden). Capped. */
+  targetsWithStatus(kind: string, status: "waiting" | "actioned", cap: number): Promise<string[]>;
+  /** Moves an actioned case back to dismissed so the item shows again. False when there was no actioned case. */
+  restoreTarget(kind: string, id: string, by: string | null, at: Date, note: string | null): Promise<boolean>;
 }
 
 export interface ModerationDeps {
@@ -324,4 +328,20 @@ export async function staffHide(
     reasonShown: reason,
     internalNote: input.internalNote?.trim() || "Hidden from the Desk feed",
   });
+}
+
+/** Posts a moderator can filter the Desk feed by: ids of one kind in a case state. */
+export async function targetsWithStatus(d: ModerationDeps, kind: string, status: "waiting" | "actioned") {
+  return d.store.targetsWithStatus(kind, status, 5000);
+}
+
+/**
+ * Undo a hide: the case is dismissed, so the owning module shows the item again. The author is not sanctioned by a
+ * hide, so nothing else needs undoing. Audited.
+ */
+export async function restoreTarget(d: ModerationDeps, actor: Actor, kind: string, id: string, note?: string | null) {
+  const ok = await d.store.restoreTarget(kind, id, actor.userId, d.now(), note?.trim() || null);
+  if (!ok) throw new DomainError("CASE_NOT_FOUND");
+  await d.audit.record({ actor, action: "moderation.restore", target: `${kind}:${id}` });
+  return { restored: true };
 }

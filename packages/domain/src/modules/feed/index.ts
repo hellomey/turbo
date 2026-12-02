@@ -66,17 +66,26 @@ export interface FeedApi {
   removeComment(userId: string, commentId: string): Promise<{ deleted: boolean }>;
   report(userId: string, target: { kind: "post" | "post_comment"; id: string }, reason: string, note: string | null): ReturnType<typeof svc.report>;
   follow(userId: string, targetId: string, on: boolean): ReturnType<typeof svc.setFollow>;
+  /** People who follow userId, newest first (display names only; deleted and under-18 accounts left out). */
+  followers(viewer: string, userId: string, q: { cursor?: string | null | undefined; limit: number }): ReturnType<typeof svc.listFollow>;
+  /** People userId follows, newest first. */
+  following(viewer: string, userId: string, q: { cursor?: string | null | undefined; limit: number }): ReturnType<typeof svc.listFollow>;
+  /** Real post (not reposts), follower and following counts, for trophies. */
+  counts(userId: string): ReturnType<typeof svc.counts>;
   profile(viewer: string, userId: string): ReturnType<typeof svc.profile>;
   search(viewer: string, q: string, type?: "all" | "people" | "posts"): ReturnType<typeof svc.search>;
   /** Desk (MODERATOR, ADMIN): newest posts, read-only, with whether a moderator hid each. */
   deskRecent(q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.deskRecent>;
+  /** Filtered, paged Desk feed with a total. */
+  deskSearch(f: svc.DeskFeedFilter): ReturnType<typeof svc.deskSearch>;
   /** Desk: trusted snapshot and author for a moderator hide. */
   moderationTarget(kind: "post" | "post_comment", id: string): ReturnType<typeof svc.moderationTarget>;
 }
 
 export function createFeedModule(
   deps: ({ prisma: PrismaClient } | { store: svc.FeedStore }) &
-    Omit<svc.FeedDeps, "store" | "now" | "settings" | "images" | "newId"> & {
+    Omit<svc.FeedDeps, "store" | "now" | "settings" | "images" | "newId" | "hooks"> & {
+      hooks?: svc.FeedDeps["hooks"];
       now?: () => Date;
       settings?: SettingsPort;
       /** Post image storage; omit or null to switch image posting off. */
@@ -92,6 +101,7 @@ export function createFeedModule(
     settings: deps.settings ?? codeDefaults,
     images: deps.images ?? null,
     newId: deps.newId ?? randomUUID,
+    ...(deps.hooks ? { hooks: deps.hooks } : {}),
   };
   return {
     feed: (v, q) => svc.feed(d, v, q),
@@ -116,9 +126,13 @@ export function createFeedModule(
     removeComment: (u, id) => svc.deleteComment(d, u, id),
     report: (u, t, r, n) => svc.report(d, u, t, r, n),
     follow: (u, t, on) => svc.setFollow(d, u, t, on),
+    followers: (v, u, q) => svc.listFollow(d, v, u, "followers", q),
+    following: (v, u, q) => svc.listFollow(d, v, u, "following", q),
+    counts: (u) => svc.counts(d, u),
     profile: (v, u) => svc.profile(d, v, u),
     search: (v, q, t) => svc.search(d, v, q, t),
     deskRecent: (q) => svc.deskRecent(d, q),
+    deskSearch: (f) => svc.deskSearch(d, f),
     moderationTarget: (k, id) => svc.moderationTarget(d, k, id),
   };
 }

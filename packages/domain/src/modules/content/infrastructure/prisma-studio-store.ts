@@ -2,6 +2,21 @@ import type { PrismaClient } from "@heymey/db";
 import type { ReviewKind } from "../application/review.js";
 import type { LessonDraftInput, QuestionDraftInput, StudioRow, StudioStore } from "../application/studio.js";
 
+const sourceData = (input: QuestionDraftInput, at: Date) => ({
+  citation: input.source.citation.trim(),
+  url: input.source.url || null,
+  kind: input.source.kind,
+  answerKeySource: input.source.answerKeySource?.trim() || null,
+  retrievedAt: at,
+});
+
+const optionsJson = (input: QuestionDraftInput) =>
+  input.options.map((o) => ({
+    id: o.id,
+    text: o.text.trim(),
+    ...(o.imageUrl ? { imageUrl: o.imageUrl, imageAlt: o.imageAlt?.trim() || null } : {}),
+  }));
+
 /** Studio over content-owned tables (BOLT-0127). Edits replace the draft's current version in place. */
 export class PrismaStudioStore implements StudioStore {
   constructor(private readonly prisma: PrismaClient) {}
@@ -74,11 +89,9 @@ export class PrismaStudioStore implements StudioStore {
     return r;
   }
 
-  async createQuestion(input: QuestionDraftInput, authorId: string | null) {
+  async createQuestion(input: QuestionDraftInput, authorId: string | null, at: Date = new Date()) {
     return this.prisma.$transaction(async (tx) => {
-      const source = await tx.source.create({
-        data: { citation: input.source.citation.trim(), url: input.source.url || null, kind: input.source.kind },
-      });
+      const source = await tx.source.create({ data: sourceData(input, at) });
       const q = await tx.question.create({
         data: {
           topicId: input.topicId,
@@ -94,7 +107,9 @@ export class PrismaStudioStore implements StudioStore {
             create: {
               version: 1,
               stem: input.stem.trim(),
-              options: input.options.map((o) => ({ id: o.id, text: o.text.trim() })),
+              imageUrl: input.imageUrl || null,
+              imageAlt: input.imageUrl ? input.imageAlt?.trim() || null : null,
+              options: optionsJson(input),
               correctOptionIds: input.correctOptionIds,
               explanationMarkdown: input.explanationMarkdown.trim(),
               sourceId: source.id,
@@ -114,9 +129,7 @@ export class PrismaStudioStore implements StudioStore {
       if (!q || q.status !== "draft") return false;
       const v = await tx.questionVersion.findUnique({ where: { questionId_version: { questionId: id, version: q.currentVersion } } });
       if (!v) return false;
-      const source = await tx.source.create({
-        data: { citation: input.source.citation.trim(), url: input.source.url || null, kind: input.source.kind },
-      });
+      const source = await tx.source.create({ data: sourceData(input, new Date()) });
       await tx.question.update({
         where: { id },
         data: {
@@ -133,7 +146,9 @@ export class PrismaStudioStore implements StudioStore {
         where: { id: v.id },
         data: {
           stem: input.stem.trim(),
-          options: input.options.map((o) => ({ id: o.id, text: o.text.trim() })),
+          imageUrl: input.imageUrl || null,
+          imageAlt: input.imageUrl ? input.imageAlt?.trim() || null : null,
+          options: optionsJson(input),
           correctOptionIds: input.correctOptionIds,
           explanationMarkdown: input.explanationMarkdown.trim(),
           sourceId: source.id,

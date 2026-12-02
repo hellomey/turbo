@@ -4,17 +4,22 @@ import {
   DeskPaperQuestionDecision,
   DeskPaperQuestionPatch,
   DeskPaperQuestionQuery,
+  DeskPaperSourceEnableBody,
+  DeskPaperAddBody,
+  DeskPaperAssignBody,
+  DeskUnplacedQuery,
+  DeskPaperTopicBody,
   PAPERS_SECRET_HEADER,
   PaperQuestionIngestBody,
   PaperQuestionsQuery,
   z,
 } from "@heymey/contracts";
-import type { PaperQuestionsApi } from "@heymey/domain/modules/content";
+import type { PaperPipelineApi, PaperQuestionsApi } from "@heymey/domain/modules/content";
 import { DomainError } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
-import { ENV, PAPER_QUESTIONS_API } from "../../platform/tokens.js";
+import { ENV, PAPER_PIPELINE_API, PAPER_QUESTIONS_API } from "../../platform/tokens.js";
 
 const Uuid = z.uuid();
 const digest = (v: string) => createHash("sha256").update(v, "utf8").digest();
@@ -27,12 +32,18 @@ const digest = (v: string) => createHash("sha256").update(v, "utf8").digest();
 export class PaperQuestionsController {
   constructor(
     @Inject(PAPER_QUESTIONS_API) private readonly api: PaperQuestionsApi,
+    @Inject(PAPER_PIPELINE_API) private readonly pipeline: PaperPipelineApi,
     @Inject(ENV) private readonly env: ApiEnv,
   ) {}
 
   private reviewer(req: HmRequest) {
     const auth = requireAuth(req);
     if (!auth.roles.some((r) => r === "REVIEWER" || r === "OPS" || r === "ADMIN")) throw new DomainError("FORBIDDEN");
+  }
+
+  private ops(req: HmRequest) {
+    const auth = requireAuth(req);
+    if (!auth.roles.some((r) => r === "OPS" || r === "ADMIN")) throw new DomainError("FORBIDDEN");
   }
 
   @Post("v1/internal/papers/questions")
@@ -60,6 +71,60 @@ export class PaperQuestionsController {
   decide(@Req() req: HmRequest, @Param("id") id: string, @Body() body: unknown) {
     this.reviewer(req);
     return this.api.decide(actorOf(req), parse(Uuid, id), parse(DeskPaperQuestionDecision, body));
+  }
+
+  @Post("v1/desk/paper-questions/:id/topic")
+  @HttpCode(200)
+  topic(@Req() req: HmRequest, @Param("id") id: string, @Body() body: unknown) {
+    this.reviewer(req);
+    return this.pipeline.confirmTopic(actorOf(req), parse(Uuid, id), parse(DeskPaperTopicBody, body).topicId);
+  }
+
+  @Get("v1/desk/paper-sources")
+  sources(@Req() req: HmRequest) {
+    this.ops(req);
+    return this.pipeline.sources();
+  }
+
+  @Post("v1/desk/paper-sources/:id/enabled")
+  @HttpCode(200)
+  setEnabled(@Req() req: HmRequest, @Param("id") id: string, @Body() body: unknown) {
+    this.ops(req);
+    return this.pipeline.setEnabled(actorOf(req), id.slice(0, 64), parse(DeskPaperSourceEnableBody, body).enabled);
+  }
+
+  @Post("v1/desk/paper-sources/:id/run")
+  @HttpCode(200)
+  run(@Req() req: HmRequest, @Param("id") id: string) {
+    this.ops(req);
+    return this.pipeline.runNow(actorOf(req), id.slice(0, 64));
+  }
+
+  @Get("v1/desk/papers/coverage")
+  coverage(@Req() req: HmRequest) {
+    this.ops(req);
+    return this.pipeline.coverage();
+  }
+
+  @Get("v1/desk/papers/unplaced")
+  unplaced(@Req() req: HmRequest, @Query() query: unknown) {
+    this.ops(req);
+    return this.pipeline.unplaced(parse(DeskUnplacedQuery, query));
+  }
+
+  @Post("v1/desk/papers/assign")
+  @HttpCode(200)
+  assign(@Req() req: HmRequest, @Body() body: unknown) {
+    this.ops(req);
+    return this.pipeline.assign(actorOf(req), parse(DeskPaperAssignBody, body));
+  }
+
+  /** Enqueue only: the papers service downloads it on its next tick, so this request never waits on Render. */
+  @Post("v1/desk/papers/add")
+  @HttpCode(200)
+  add(@Req() req: HmRequest, @Body() body: unknown) {
+    this.ops(req);
+    return this.pipeline.addPaper(actorOf(req), parse(DeskPaperAddBody, body));
   }
 
   @Get("v1/papers/questions")

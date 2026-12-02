@@ -1,5 +1,7 @@
 import type { SyncActionResult, z } from "@heymey/contracts";
 import type { ErrorCode } from "@heymey/contracts";
+import { DomainError } from "../../../shared/errors.js";
+import { assertTopicOpen } from "./path.js";
 import { checkSpec, isTooOld } from "../domain/check.js";
 import { toTopicStateDto, type TopicStateDto } from "../domain/dto.js";
 import { applyCheck, completeLesson, type Transition } from "../domain/lamp.js";
@@ -40,6 +42,15 @@ export async function syncMasteryAction(deps: MasteryDeps, userId: string, a: Ma
   if (isTooOld(new Date(a.clientAt), now)) {
     const w = await writeLamp(deps, base, () => ({ next: null, events: [{ kind: "study_log_only", details: { action: a.kind, reason: "too_old" } }] }));
     return w.outcome === "duplicate" ? result(a.clientActionId, "duplicate") : result(a.clientActionId, "study_log_only", "SYNC_ACTION_TOO_OLD");
+  }
+
+  if (a.kind === "lesson_complete") {
+    try {
+      await assertTopicOpen(deps, userId, a.topicId);
+    } catch (e) {
+      if (e instanceof DomainError && e.code === "TOPIC_LOCKED") return result(a.clientActionId, "rejected", "TOPIC_LOCKED");
+      throw e;
+    }
   }
 
   let decide: (s: Parameters<typeof completeLesson>[0], at: Date) => Transition;

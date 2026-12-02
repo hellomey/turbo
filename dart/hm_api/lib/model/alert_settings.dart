@@ -16,9 +16,11 @@ class AlertSettings {
     required this.studyReminders,
     required this.examAlerts,
     required this.offers,
+    this.socialAlerts = true,
     required this.quietHours,
     required this.morningAlertMinute,
     required this.dailyLimit,
+    this.nudgeFrequency,
   });
 
   bool studyReminders;
@@ -26,6 +28,8 @@ class AlertSettings {
   bool examAlerts;
 
   bool offers;
+
+  bool socialAlerts;
 
   AlertSettingsQuietHours quietHours;
 
@@ -37,14 +41,18 @@ class AlertSettings {
   /// Maximum value: 3
   int dailyLimit;
 
+  AlertSettingsNudgeFrequencyEnum? nudgeFrequency;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is AlertSettings &&
     other.studyReminders == studyReminders &&
     other.examAlerts == examAlerts &&
     other.offers == offers &&
+    other.socialAlerts == socialAlerts &&
     other.quietHours == quietHours &&
     other.morningAlertMinute == morningAlertMinute &&
-    other.dailyLimit == dailyLimit;
+    other.dailyLimit == dailyLimit &&
+    other.nudgeFrequency == nudgeFrequency;
 
   @override
   int get hashCode =>
@@ -52,21 +60,29 @@ class AlertSettings {
     (studyReminders.hashCode) +
     (examAlerts.hashCode) +
     (offers.hashCode) +
+    (socialAlerts.hashCode) +
     (quietHours.hashCode) +
     (morningAlertMinute.hashCode) +
-    (dailyLimit.hashCode);
+    (dailyLimit.hashCode) +
+    (nudgeFrequency == null ? 0 : nudgeFrequency!.hashCode);
 
   @override
-  String toString() => 'AlertSettings[studyReminders=$studyReminders, examAlerts=$examAlerts, offers=$offers, quietHours=$quietHours, morningAlertMinute=$morningAlertMinute, dailyLimit=$dailyLimit]';
+  String toString() => 'AlertSettings[studyReminders=$studyReminders, examAlerts=$examAlerts, offers=$offers, socialAlerts=$socialAlerts, quietHours=$quietHours, morningAlertMinute=$morningAlertMinute, dailyLimit=$dailyLimit, nudgeFrequency=$nudgeFrequency]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'studyReminders'] = this.studyReminders;
       json[r'examAlerts'] = this.examAlerts;
       json[r'offers'] = this.offers;
+      json[r'socialAlerts'] = this.socialAlerts;
       json[r'quietHours'] = this.quietHours;
       json[r'morningAlertMinute'] = this.morningAlertMinute;
       json[r'dailyLimit'] = this.dailyLimit;
+    if (this.nudgeFrequency != null) {
+      json[r'nudgeFrequency'] = this.nudgeFrequency;
+    } else {
+      json[r'nudgeFrequency'] = null;
+    }
     return json;
   }
 
@@ -98,9 +114,11 @@ class AlertSettings {
         studyReminders: mapValueOfType<bool>(json, r'studyReminders')!,
         examAlerts: mapValueOfType<bool>(json, r'examAlerts')!,
         offers: mapValueOfType<bool>(json, r'offers')!,
+        socialAlerts: mapValueOfType<bool>(json, r'socialAlerts') ?? true,
         quietHours: AlertSettingsQuietHours.fromJson(json[r'quietHours'])!,
         morningAlertMinute: mapValueOfType<int>(json, r'morningAlertMinute')!,
         dailyLimit: mapValueOfType<int>(json, r'dailyLimit')!,
+        nudgeFrequency: AlertSettingsNudgeFrequencyEnum.fromJson(json[r'nudgeFrequency']),
       );
     }
     return null;
@@ -156,4 +174,81 @@ class AlertSettings {
     'dailyLimit',
   };
 }
+
+
+class AlertSettingsNudgeFrequencyEnum {
+  /// Instantiate a new enum with the provided [value].
+  const AlertSettingsNudgeFrequencyEnum._(this.value);
+
+  /// The underlying value of this enum member.
+  final String value;
+
+  @override
+  String toString() => value;
+
+  String toJson() => value;
+
+  static const daily = AlertSettingsNudgeFrequencyEnum._(r'daily');
+  static const fewWeek = AlertSettingsNudgeFrequencyEnum._(r'few_week');
+  static const off = AlertSettingsNudgeFrequencyEnum._(r'off');
+
+  /// List of all possible values in this [enum][AlertSettingsNudgeFrequencyEnum].
+  static const values = <AlertSettingsNudgeFrequencyEnum>[
+    daily,
+    fewWeek,
+    off,
+  ];
+
+  static AlertSettingsNudgeFrequencyEnum? fromJson(dynamic value) => AlertSettingsNudgeFrequencyEnumTypeTransformer().decode(value);
+
+  static List<AlertSettingsNudgeFrequencyEnum> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <AlertSettingsNudgeFrequencyEnum>[];
+    if (json is List && json.isNotEmpty) {
+      for (final row in json) {
+        final value = AlertSettingsNudgeFrequencyEnum.fromJson(row);
+        if (value != null) {
+          result.add(value);
+        }
+      }
+    }
+    return result.toList(growable: growable);
+  }
+}
+
+/// Transformation class that can [encode] an instance of [AlertSettingsNudgeFrequencyEnum] to String,
+/// and [decode] dynamic data back to [AlertSettingsNudgeFrequencyEnum].
+class AlertSettingsNudgeFrequencyEnumTypeTransformer {
+  factory AlertSettingsNudgeFrequencyEnumTypeTransformer() => _instance ??= const AlertSettingsNudgeFrequencyEnumTypeTransformer._();
+
+  const AlertSettingsNudgeFrequencyEnumTypeTransformer._();
+
+  String encode(AlertSettingsNudgeFrequencyEnum data) => data.value;
+
+  /// Decodes a [dynamic value][data] to a AlertSettingsNudgeFrequencyEnum.
+  ///
+  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
+  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
+  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
+  ///
+  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
+  /// and users are still using an old app with the old code.
+  AlertSettingsNudgeFrequencyEnum? decode(dynamic data, {bool allowNull = true}) {
+    if (data != null) {
+      switch (data) {
+        case r'daily': return AlertSettingsNudgeFrequencyEnum.daily;
+        case r'few_week': return AlertSettingsNudgeFrequencyEnum.fewWeek;
+        case r'off': return AlertSettingsNudgeFrequencyEnum.off;
+        default:
+          if (!allowNull) {
+            throw ArgumentError('Unknown enum value to decode: $data');
+          }
+      }
+    }
+    return null;
+  }
+
+  /// Singleton [AlertSettingsNudgeFrequencyEnumTypeTransformer] instance.
+  static AlertSettingsNudgeFrequencyEnumTypeTransformer? _instance;
+}
+
 

@@ -22,6 +22,8 @@ class QuestionForReview {
     required this.pyq,
     required this.version,
     required this.stem,
+    required this.imageUrl,
+    required this.imageAlt,
     this.options = const [],
     this.correctOptionIds = const [],
     required this.explanationMarkdown,
@@ -47,6 +49,10 @@ class QuestionForReview {
 
   String stem;
 
+  String? imageUrl;
+
+  String? imageAlt;
+
   List<QuestionForReviewOptionsInner> options;
 
   List<String> correctOptionIds;
@@ -68,6 +74,8 @@ class QuestionForReview {
     other.pyq == pyq &&
     other.version == version &&
     other.stem == stem &&
+    other.imageUrl == imageUrl &&
+    other.imageAlt == imageAlt &&
     _deepEquality.equals(other.options, options) &&
     _deepEquality.equals(other.correctOptionIds, correctOptionIds) &&
     other.explanationMarkdown == explanationMarkdown &&
@@ -86,6 +94,8 @@ class QuestionForReview {
     (pyq.hashCode) +
     (version.hashCode) +
     (stem.hashCode) +
+    (imageUrl == null ? 0 : imageUrl!.hashCode) +
+    (imageAlt == null ? 0 : imageAlt!.hashCode) +
     (options.hashCode) +
     (correctOptionIds.hashCode) +
     (explanationMarkdown.hashCode) +
@@ -93,7 +103,7 @@ class QuestionForReview {
     (createdAt.hashCode);
 
   @override
-  String toString() => 'QuestionForReview[id=$id, topicId=$topicId, topicLabel=$topicLabel, status=$status, difficulty=$difficulty, language=$language, pyq=$pyq, version=$version, stem=$stem, options=$options, correctOptionIds=$correctOptionIds, explanationMarkdown=$explanationMarkdown, source_=$source_, createdAt=$createdAt]';
+  String toString() => 'QuestionForReview[id=$id, topicId=$topicId, topicLabel=$topicLabel, status=$status, difficulty=$difficulty, language=$language, pyq=$pyq, version=$version, stem=$stem, imageUrl=$imageUrl, imageAlt=$imageAlt, options=$options, correctOptionIds=$correctOptionIds, explanationMarkdown=$explanationMarkdown, source_=$source_, createdAt=$createdAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -110,6 +120,16 @@ class QuestionForReview {
       json[r'pyq'] = this.pyq;
       json[r'version'] = this.version;
       json[r'stem'] = this.stem;
+    if (this.imageUrl != null) {
+      json[r'imageUrl'] = this.imageUrl;
+    } else {
+      json[r'imageUrl'] = null;
+    }
+    if (this.imageAlt != null) {
+      json[r'imageAlt'] = this.imageAlt;
+    } else {
+      json[r'imageAlt'] = null;
+    }
       json[r'options'] = this.options;
       json[r'correctOptionIds'] = this.correctOptionIds;
       json[r'explanationMarkdown'] = this.explanationMarkdown;
@@ -158,6 +178,8 @@ class QuestionForReview {
         pyq: QuestionForReviewPyq.fromJson(json[r'pyq'])!,
         version: mapValueOfType<int>(json, r'version')!,
         stem: mapValueOfType<String>(json, r'stem')!,
+        imageUrl: mapValueOfType<String>(json, r'imageUrl'),
+        imageAlt: mapValueOfType<String>(json, r'imageAlt'),
         options: QuestionForReviewOptionsInner.listFromJson(json[r'options']),
         correctOptionIds: json[r'correctOptionIds'] is Iterable
             ? (json[r'correctOptionIds'] as Iterable).cast<String>().toList(growable: false)
@@ -221,6 +243,8 @@ class QuestionForReview {
     'pyq',
     'version',
     'stem',
+    'imageUrl',
+    'imageAlt',
     'options',
     'correctOptionIds',
     'explanationMarkdown',

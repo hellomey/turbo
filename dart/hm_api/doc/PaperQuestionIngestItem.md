@@ -11,8 +11,13 @@ Name | Type | Description | Notes
 **examCode** | **String** |  | 
 **year** | **int** |  | 
 **questionNo** | **int** |  | 
+**kind** | [**PaperQuestionKind**](PaperQuestionKind.md) |  | [optional] 
 **stem** | **String** |  | 
 **options** | [**List<PaperQuestionIngestItemOptionsInner>**](PaperQuestionIngestItemOptionsInner.md) |  | [default to const []]
+**marks** | **num** |  | [optional] 
+**parts** | [**List<PaperQuestionPart>**](PaperQuestionPart.md) |  | [optional] [default to const []]
+**suggestedAnswer** | **String** |  | [optional] 
+**suggestedAnswerSource** | **String** |  | [optional] 
 **correctOptionId** | **String** |  | 
 **answerKeySource** | **String** |  | 
 **sourceUrl** | **String** |  | 

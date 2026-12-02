@@ -32,8 +32,11 @@ export interface QuestionReader {
 export function sourceOf(
   src: { citation: string; url: string | null } | null,
   pyq: { examCode: string | null; paperCode: string | null; year: number | null; number: number | null },
+  /** The question version's reviewer; null = nobody has verified it yet (CLAUDE.md section 6). */
+  reviewedBy?: string | null,
 ): QuestionSourceDto {
   return {
+    ...(reviewedBy === null ? { unverified: true } : {}),
     citation: src?.citation ?? "HeyMey original question",
     url: src?.url ?? null,
     pyq: pyq.examCode && pyq.year ? { examCode: pyq.examCode, paperCode: pyq.paperCode, year: pyq.year, questionNumber: pyq.number } : null,

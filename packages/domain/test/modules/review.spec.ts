@@ -18,13 +18,15 @@ function setup(over: Partial<QuestionForReview> = {}) {
     pyq: { examCode: null, paperCode: null, year: null, number: null },
     version: 1,
     stem: "Who?",
+    imageUrl: null,
+    imageAlt: null,
     options: [
-      { id: "a", text: "A" },
-      { id: "b", text: "B" },
+      { id: "a", text: "A", imageUrl: null, imageAlt: null },
+      { id: "b", text: "B", imageUrl: null, imageAlt: null },
     ],
     correctOptionIds: ["a"],
     explanationMarkdown: "Because.",
-    source: { citation: "TN Class 11 History", url: "https://example.org", kind: "textbook" },
+    source: { citation: "TN Class 11 History", url: "https://example.org", kind: "textbook", answerKeySource: null },
     createdAt: new Date("2026-11-01T00:00:00Z"),
     ...over,
   };

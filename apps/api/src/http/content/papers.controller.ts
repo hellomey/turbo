@@ -1,13 +1,13 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req } from "@nestjs/common";
-import { DeskPapersQuery, PAPERS_SECRET_HEADER, PaperIngestBody, PapersQuery, PaperStatusBody, z } from "@heymey/contracts";
+import { DeskPaperBulkBody, DeskPapersQuery, PAPERS_SECRET_HEADER, PaperIngestBody, PapersQuery, PaperStatusBody, z } from "@heymey/contracts";
 import type { AuditApi } from "@heymey/domain/modules/audit";
-import type { PaperRow, PapersApi } from "@heymey/domain/modules/content";
+import type { PaperPipelineApi, PaperRow, PapersApi } from "@heymey/domain/modules/content";
 import { DomainError } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
-import { AUDIT_API, ENV, PAPERS_API } from "../../platform/tokens.js";
+import { AUDIT_API, ENV, PAPER_PIPELINE_API, PAPERS_API } from "../../platform/tokens.js";
 
 const Uuid = z.uuid();
 
@@ -23,6 +23,7 @@ const paper = (p: PaperRow) => ({
   bytes: p.bytes,
   status: p.status,
   fetchedAt: p.fetchedAt.toISOString(),
+  reviewedAt: p.reviewedAt ? p.reviewedAt.toISOString() : null,
 });
 
 function sameSecret(expected: string | undefined, provided: string | undefined) {
@@ -42,6 +43,7 @@ export class PapersController {
     @Inject(PAPERS_API) private readonly papers: PapersApi,
     @Inject(AUDIT_API) private readonly audit: AuditApi,
     @Inject(ENV) private readonly env: ApiEnv,
+    @Inject(PAPER_PIPELINE_API) private readonly pipeline: PaperPipelineApi,
   ) {}
 
   private ops(req: HmRequest) {
@@ -60,8 +62,17 @@ export class PapersController {
   @Get("v1/desk/papers")
   async desk(@Req() req: HmRequest, @Query() query: unknown) {
     this.ops(req);
-    const r = await this.papers.all(parse(DeskPapersQuery, query).status ?? null);
-    return { items: r.items.map(paper), counts: r.counts };
+    const { offset, limit, ...filter } = parse(DeskPapersQuery, query);
+    const r = await this.papers.deskList(filter, offset, limit);
+    return { items: r.items.map(paper), total: r.total, counts: r.counts, facets: r.facets };
+  }
+
+  /** One chunk of a bulk publish or unpublish: chosen ids, or a filter walked in chunks. Papers that are not ready are skipped. */
+  @Post("v1/desk/papers/bulk")
+  @HttpCode(200)
+  bulk(@Req() req: HmRequest, @Body() body: unknown) {
+    this.ops(req);
+    return this.papers.bulk(actorOf(req), parse(DeskPaperBulkBody, body));
   }
 
   @Post("v1/desk/papers/:paperId/status")
@@ -69,13 +80,6 @@ export class PapersController {
   setStatus(@Req() req: HmRequest, @Param("paperId") id: string, @Body() body: unknown) {
     this.ops(req);
     return this.papers.setStatus(actorOf(req), parse(Uuid, id), parse(PaperStatusBody, body).status);
-  }
-
-  private service() {
-    const url = this.env.PAPERS_SERVICE_URL;
-    const secret = this.env.PAPERS_SERVICE_SECRET;
-    if (!url || !secret) throw new DomainError("PAPERS_SERVICE_NOT_SET_UP");
-    return { url: url.replace(/\/$/, ""), secret };
   }
 
   @Get("v1/desk/papers/service")
@@ -96,26 +100,22 @@ export class PapersController {
     }
   }
 
+  /**
+   * Queue a crawl of every enabled source and return at once. The papers service (Render, about 50 s to wake from
+   * sleep) picks the jobs up on its next tick, so no Vercel function ever waits for it.
+   */
   @Post("v1/desk/papers/run")
   @HttpCode(200)
   async run(@Req() req: HmRequest) {
     this.ops(req);
-    const { url, secret } = this.service();
-    let res: Response;
-    try {
-      // A sleeping free instance can take up to a minute to wake; the run itself continues in the background there.
-      res = await fetch(`${url}/run`, {
-        method: "POST",
-        headers: { [PAPERS_SECRET_HEADER]: secret },
-        signal: AbortSignal.timeout(55_000),
-      });
-    } catch {
-      throw new DomainError("PAPERS_SERVICE_UNAVAILABLE");
+    const actor = actorOf(req);
+    const { items } = await this.pipeline.sources();
+    let queued = 0;
+    for (const s of items.filter((x) => x.enabled)) {
+      if ((await this.pipeline.runNow(actor, s.id)).queued) queued++;
     }
-    if (!res.ok) throw new DomainError("PAPERS_SERVICE_UNAVAILABLE");
-    const body = (await res.json().catch(() => ({}))) as { started?: boolean; message?: string };
-    await this.audit.record({ actor: actorOf(req), action: "papers.run", target: "papers:tnpsc" });
-    return { started: body.started ?? true, message: body.message ?? "Started. New papers appear here as hidden when found." };
+    await this.audit.record({ actor, action: "papers.run", target: "papers:all", after: { queued } });
+    return { started: queued > 0, message: queued > 0 ? `Queued ${queued} sources. New papers appear here as hidden when found.` : "Already queued in the last minute." };
   }
 
   @Get("v1/internal/papers/known")

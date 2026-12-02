@@ -19,6 +19,8 @@ import {
   RazorpayWebhookAck,
   VerifyPaymentBody,
   VerifyResult,
+  PlayVerifyResult,
+  VerifyPlayPurchaseBody,
 } from "./billing.js";
 
 const json = <T extends z.ZodType>(schema: T) => ({ content: { "application/json": { schema } } });
@@ -54,6 +56,19 @@ export const billingRoutes: HmRoute[] = [
     summary: "Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.",
     request: { headers: idempotency, params: z.object({ orderId: z.string().min(4).max(64) }), body: json(VerifyPaymentBody) },
     responses: { 200: { description: "Granted", ...json(VerifyResult) }, ...authErrors, 400: err("Validation failed, or PAYMENT_SIGNATURE_INVALID"), 404: err("ORDER_NOT_FOUND") },
+  },
+  {
+    method: "post", path: "/v1/billing/play/verify", tags: ["billing"], operationId: "verifyPlayPurchase",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: perUser(30, 3600),
+    summary:
+      "Play Store build only: checks a Google Play purchase token with Google and grants the one-time product once. " +
+      "The token must carry this account's id. Off (PAYMENTS_NOT_SET_UP) until the founder turns on Play Billing.",
+    request: { headers: idempotency, body: json(VerifyPlayPurchaseBody) },
+    responses: {
+      200: { description: "Granted, already granted, or still pending at Google", ...json(PlayVerifyResult) },
+      ...authErrors, 404: err("ORDER_NOT_FOUND"), 502: err("PAYMENT_GATEWAY_ERROR"), 503: err("PAYMENTS_NOT_SET_UP"),
+    },
   },
   {
     method: "post", path: "/v1/billing/subscriptions", tags: ["billing"], operationId: "createSubscription",

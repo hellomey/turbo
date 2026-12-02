@@ -4,6 +4,9 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/home_shell_parts.dart';
 import '../../common/ports.dart';
+import '../../engage/application/engage_providers.dart';
+import '../../engage/domain/next_action.dart';
+import '../../engage/presentation/next_action_hero.dart';
 import '../../expo/presentation/expo_hero_tile.dart';
 import '../../plan/application/plan_controller.dart';
 import '../../plan/domain/plan_models.dart';
@@ -108,8 +111,11 @@ class TodayTab extends ConsumerWidget {
         }
       });
     }
+    final next = onStartItem == null ? null : ref.watch(nextActionsProvider);
     final body = TodayBody(
       today: today,
+      next: next,
+      onOpenNext: (a) => ref.read(routeOpenerProvider)(context, a.route),
       calm: calm,
       onOpenStudyMap: onOpenStudyMap,
       onOpenExamHall: onOpenExamHall,
@@ -157,6 +163,8 @@ class TodayBody extends StatelessWidget {
     super.key,
     required this.today,
     required this.onOpenStudyMap,
+    this.next,
+    this.onOpenNext,
     this.calm = false,
     this.live = false,
     this.onOpenExamHall,
@@ -190,6 +198,10 @@ class TodayBody extends StatelessWidget {
   final VoidCallback? onWritePost;
 
   final AsyncValue<TodayView>? today;
+
+  /// The one next action (release 2.3). When it has a value it is the hero; otherwise the plan hero shows.
+  final AsyncValue<NextActions>? next;
+  final ValueChanged<NextAction>? onOpenNext;
   final bool calm;
   final bool live;
   final VoidCallback onOpenStudyMap;
@@ -261,11 +273,22 @@ class TodayBody extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(messageOf(error)),
-                      if (onRetry != null)
-                        TextButton(
-                          onPressed: onRetry,
-                          child: const Text('Try again'),
-                        ),
+                      Wrap(
+                        spacing: HmSpace.sm,
+                        children: [
+                          if (onRetry != null)
+                            TextButton(
+                              onPressed: onRetry,
+                              child: const Text('Try again'),
+                            ),
+                          // Release 2.3: an error always offers a way on, not only a retry.
+                          TextButton(
+                            key: const Key('today-error-map'),
+                            onPressed: onOpenStudyMap,
+                            child: const Text('Open Study Map'),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -274,6 +297,8 @@ class TodayBody extends StatelessWidget {
           ),
         ),
       ],
+      // One next action first (the hero), then what needs doing now. Everything else waits under
+      // "More for today" so the screen is not a long flat list.
       if (live && !calm) ...[
         gap,
         enter(
@@ -281,42 +306,33 @@ class TodayBody extends StatelessWidget {
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        children: [
-                          const CheckInTile(),
-                          const SizedBox(height: HmSpace.lg),
-                          RecallTile(
-                            count: t?.relightCount ?? 0,
-                            minutes: t?.relightMinutes,
-                            onOpen: onOpenRelight,
-                          ),
-                        ],
+                    if (t != null && t.relightCount > 0) ...[
+                      Expanded(
+                        child: RecallTile(
+                          count: t.relightCount,
+                          minutes: t.relightMinutes,
+                          onOpen: onOpenRelight,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: HmSpace.lg),
+                      const SizedBox(width: HmSpace.lg),
+                    ],
                     Expanded(child: ReadinessTile(onOpen: onOpenReadiness)),
                   ],
                 )
               : Column(
                   children: [
-                    const CheckInTile(),
-                    gap,
-                    RecallTile(
-                      count: t?.relightCount ?? 0,
-                      minutes: t?.relightMinutes,
-                      onOpen: onOpenRelight,
-                    ),
-                    gap,
+                    if (t != null && t.relightCount > 0) ...[
+                      RecallTile(
+                        count: t.relightCount,
+                        minutes: t.relightMinutes,
+                        onOpen: onOpenRelight,
+                      ),
+                      gap,
+                    ],
                     ReadinessTile(onOpen: onOpenReadiness),
                   ],
                 ),
         ),
-        // The daily chest and weekly goals take no space until they have something real to show.
-        const ChestCard(),
-        gap,
-        enter(AlertTile(onOpen: onOpenAlerts)),
-        if (onStartItem != null) const WeeklyGoalsCard(),
       ] else if (t != null && t.relightCount > 0 && onOpenRelight != null) ...[
         gap,
         enter(
@@ -327,31 +343,52 @@ class TodayBody extends StatelessWidget {
           ),
         ),
       ],
-      if (t != null &&
-          (t.welcomeBack != null || (stretch != null && !calm))) ...[
-        gap,
-        enter(_notes(context, t, stretch)),
-      ],
       gap,
-      enter(HmBentoGrid(children: _links(context))),
-      if (!calm &&
-          t != null &&
-          onStartPocket != null &&
-          t.pocketSessions.isNotEmpty) ...[
-        gap,
-        enter(_pocket(context, t)),
-      ],
-      // The rank lives in the side sheet once the feed is on (plan v2): Today stays short.
-      if (!calm && t != null && topBar == null) ...[
-        gap,
-        enter(
-          HmBentoTile(
-            span: 2,
-            eyebrow: 'Your rank',
-            child: RankBar(rank: t.rank),
+      enter(
+        HmMoreSection(
+          key: const Key('today-more'),
+          title: 'More for today',
+          summary: calm
+              ? 'Shortcuts and papers'
+              : 'Check-in, alerts, goals and shortcuts',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (live && !calm) ...[
+                const CheckInTile(),
+                // The daily chest and weekly goals take no space until they have something real to show.
+                const ChestCard(),
+                gap,
+                AlertTile(onOpen: onOpenAlerts),
+                if (onStartItem != null) const WeeklyGoalsCard(),
+                gap,
+              ],
+              if (t != null &&
+                  (t.welcomeBack != null || (stretch != null && !calm))) ...[
+                _notes(context, t, stretch),
+                gap,
+              ],
+              HmBentoGrid(children: _links(context)),
+              if (!calm &&
+                  t != null &&
+                  onStartPocket != null &&
+                  t.pocketSessions.isNotEmpty) ...[
+                gap,
+                _pocket(context, t),
+              ],
+              // The rank lives in the side sheet once the feed is on (plan v2): Today stays short.
+              if (!calm && t != null && topBar == null) ...[
+                gap,
+                HmBentoTile(
+                  span: 2,
+                  eyebrow: 'Your rank',
+                  child: RankBar(rank: t.rank),
+                ),
+              ],
+            ],
           ),
         ),
-      ],
+      ),
     ];
     if (topBar != null) {
       return Align(
@@ -383,11 +420,48 @@ class TodayBody extends StatelessWidget {
     );
   }
 
+  /// True when the next action, not the plan card, is the hero. The plan card stays when the plan is what comes
+  /// next (it keeps "Mark as done"); any other step (a lesson to continue, the learning path, relights) leads.
+  bool get _nextIsHero {
+    final t = today?.value;
+    final n = next?.value;
+    if (n == null || onOpenNext == null) return false;
+    final planLeads =
+        t != null &&
+        ((t.hasPlan &&
+                t.todayCard.canMark &&
+                n.primary.route == routeForPlanItem(t.todayCard)) ||
+            (!t.hasPlan && n.primary.kind == NextActionKind.setUpPlan));
+    return !planLeads;
+  }
+
   /// The amber hero: the plan's next step (or its done state), "set up your plan", or the Study Map.
   Widget _hero(BuildContext context) {
     final t = today?.value;
     final text = Theme.of(context).textTheme;
     final p = context.hm;
+    final n = next?.value;
+    // The plan card stays the hero when the plan is what comes next (it keeps "Mark as done"); any other next
+    // step (a lesson to continue, the learning path, relights) takes its place.
+    if (_nextIsHero) {
+      return NextActionHero(
+        next: n!,
+        onOpen: onOpenNext!,
+        note:
+            t != null &&
+                t.hasPlan &&
+                t.todayCard.status == PlanItemStatusView.done
+            ? 'Done. Well done.'
+            : null,
+      );
+    }
+    if (next != null && next!.isLoading && t == null) {
+      return Semantics(
+        label: 'Finding your next step',
+        liveRegion: true,
+        child: ExcludeSemantics(child: HmSkeleton.card()),
+      );
+    }
     if (today != null && t == null && today is! AsyncError) {
       return Semantics(
         label: 'Loading today',
@@ -409,14 +483,27 @@ class TodayBody extends StatelessWidget {
           actionKey: const Key('today-card-start'),
           actionLabel: 'Start',
           onAction: onStartItem == null ? null : () => onStartItem!(item),
-          footer: onMarkDone == null
-              ? null
-              : HmGhostButton(
+          footer: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (n?.quick case final quick? when onOpenNext != null)
+                HmSecondaryButton(
+                  key: const Key('today-next-quick'),
+                  label: '2-minute session',
+                  semanticLabel:
+                      '2-minute session: ${quick.title}. ${quick.reason}',
+                  icon: Icons.bolt_rounded,
+                  onPressed: () => onOpenNext!(quick),
+                ),
+              if (onMarkDone != null)
+                HmGhostButton(
                   key: const Key('today-card-done'),
                   label: 'Mark as done',
                   semanticLabel: 'Mark ${item.title} as done',
                   onPressed: () => onMarkDone!(item),
                 ),
+            ],
+          ),
         );
       }
       return HmBentoHero(
@@ -499,8 +586,10 @@ class TodayBody extends StatelessWidget {
 
   List<HmBentoTile> _links(BuildContext context) {
     final t = today?.value;
-    final mapIsHero =
-        t == null || (t.hasPlan ? !t.todayCard.canMark : onSetUpPlan == null);
+    final nextHero = next?.value;
+    final mapIsHero = _nextIsHero
+        ? nextHero!.primary.kind == NextActionKind.map
+        : t == null || (t.hasPlan ? !t.todayCard.canMark : onSetUpPlan == null);
     return [
       if (!mapIsHero)
         HmBentoTile(

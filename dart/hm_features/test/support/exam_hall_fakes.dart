@@ -174,10 +174,18 @@ class FakeExamHallRepository implements ExamHallRepository {
   @override
   Future<MockSession> start(
     String mockId,
-    AnswerMode mode, {
+    AnswerMode? mode, {
     required String idempotencyKey,
   }) async {
-    calls.add('start:$mockId:${mode.name}');
+    calls.add('start:$mockId');
+    // The server decides from the paper: a descriptive paper is refused (mode == null here means descriptive).
+    if (this.mode == null) {
+      throw const HmApiException(
+        'PAPER_TYPE_NOT_SUPPORTED',
+        'Written papers are not in the app yet.',
+        statusCode: 409,
+      );
+    }
     final e = startError;
     if (e != null) throw e;
     if (startThrows case final t?) throw t;

@@ -3,3 +3,4 @@
 library;
 
 export 'presentation/institutions_screen.dart';
+export 'presentation/invite_accept_screen.dart';

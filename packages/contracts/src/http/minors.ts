@@ -17,15 +17,20 @@ export const MINOR_BLOCKED_OPERATIONS = {
   createPostUpload: "feed_write",
   // Impressions record who viewed a post: no behavioural data about minors.
   recordPostViews: "no_behavioural_analytics",
+  // First-party product analytics: adults with consent only.
+  ingestAnalyticsEvents: "no_behavioural_analytics",
   followPerson: "feed_write",
   search: "no_name_search",
   getPublicProfile: "no_public_profile",
+  listFollowers: "no_public_profile",
+  listFollowing: "no_public_profile",
   // Nearby discovery and public groups.
   discoverSquads: "no_discovery",
   createSquad: "no_group_creation",
   // Money: a guardian pays, never the minor.
   createOrder: "no_payments",
   verifyPayment: "no_payments",
+  verifyPlayPurchase: "no_payments",
   createInvoiceLink: "no_payments",
   createSubscription: "no_payments",
   verifySubscription: "no_payments",

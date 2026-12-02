@@ -16,9 +16,11 @@ class PutAlertSettingsBody {
     required this.studyReminders,
     required this.examAlerts,
     required this.offers,
+    this.socialAlerts = true,
     required this.quietHours,
     required this.morningAlertMinute,
     required this.dailyLimit,
+    this.nudgeFrequency,
   });
 
   bool studyReminders;
@@ -26,6 +28,8 @@ class PutAlertSettingsBody {
   bool examAlerts;
 
   bool offers;
+
+  bool socialAlerts;
 
   AlertSettingsQuietHours quietHours;
 
@@ -37,14 +41,18 @@ class PutAlertSettingsBody {
   /// Maximum value: 3
   int dailyLimit;
 
+  PutAlertSettingsBodyNudgeFrequencyEnum? nudgeFrequency;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is PutAlertSettingsBody &&
     other.studyReminders == studyReminders &&
     other.examAlerts == examAlerts &&
     other.offers == offers &&
+    other.socialAlerts == socialAlerts &&
     other.quietHours == quietHours &&
     other.morningAlertMinute == morningAlertMinute &&
-    other.dailyLimit == dailyLimit;
+    other.dailyLimit == dailyLimit &&
+    other.nudgeFrequency == nudgeFrequency;
 
   @override
   int get hashCode =>
@@ -52,21 +60,29 @@ class PutAlertSettingsBody {
     (studyReminders.hashCode) +
     (examAlerts.hashCode) +
     (offers.hashCode) +
+    (socialAlerts.hashCode) +
     (quietHours.hashCode) +
     (morningAlertMinute.hashCode) +
-    (dailyLimit.hashCode);
+    (dailyLimit.hashCode) +
+    (nudgeFrequency == null ? 0 : nudgeFrequency!.hashCode);
 
   @override
-  String toString() => 'PutAlertSettingsBody[studyReminders=$studyReminders, examAlerts=$examAlerts, offers=$offers, quietHours=$quietHours, morningAlertMinute=$morningAlertMinute, dailyLimit=$dailyLimit]';
+  String toString() => 'PutAlertSettingsBody[studyReminders=$studyReminders, examAlerts=$examAlerts, offers=$offers, socialAlerts=$socialAlerts, quietHours=$quietHours, morningAlertMinute=$morningAlertMinute, dailyLimit=$dailyLimit, nudgeFrequency=$nudgeFrequency]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'studyReminders'] = this.studyReminders;
       json[r'examAlerts'] = this.examAlerts;
       json[r'offers'] = this.offers;
+      json[r'socialAlerts'] = this.socialAlerts;
       json[r'quietHours'] = this.quietHours;
       json[r'morningAlertMinute'] = this.morningAlertMinute;
       json[r'dailyLimit'] = this.dailyLimit;
+    if (this.nudgeFrequency != null) {
+      json[r'nudgeFrequency'] = this.nudgeFrequency;
+    } else {
+      json[r'nudgeFrequency'] = null;
+    }
     return json;
   }
 
@@ -98,9 +114,11 @@ class PutAlertSettingsBody {
         studyReminders: mapValueOfType<bool>(json, r'studyReminders')!,
         examAlerts: mapValueOfType<bool>(json, r'examAlerts')!,
         offers: mapValueOfType<bool>(json, r'offers')!,
+        socialAlerts: mapValueOfType<bool>(json, r'socialAlerts') ?? true,
         quietHours: AlertSettingsQuietHours.fromJson(json[r'quietHours'])!,
         morningAlertMinute: mapValueOfType<int>(json, r'morningAlertMinute')!,
         dailyLimit: mapValueOfType<int>(json, r'dailyLimit')!,
+        nudgeFrequency: PutAlertSettingsBodyNudgeFrequencyEnum.fromJson(json[r'nudgeFrequency']),
       );
     }
     return null;
@@ -156,4 +174,81 @@ class PutAlertSettingsBody {
     'dailyLimit',
   };
 }
+
+
+class PutAlertSettingsBodyNudgeFrequencyEnum {
+  /// Instantiate a new enum with the provided [value].
+  const PutAlertSettingsBodyNudgeFrequencyEnum._(this.value);
+
+  /// The underlying value of this enum member.
+  final String value;
+
+  @override
+  String toString() => value;
+
+  String toJson() => value;
+
+  static const daily = PutAlertSettingsBodyNudgeFrequencyEnum._(r'daily');
+  static const fewWeek = PutAlertSettingsBodyNudgeFrequencyEnum._(r'few_week');
+  static const off = PutAlertSettingsBodyNudgeFrequencyEnum._(r'off');
+
+  /// List of all possible values in this [enum][PutAlertSettingsBodyNudgeFrequencyEnum].
+  static const values = <PutAlertSettingsBodyNudgeFrequencyEnum>[
+    daily,
+    fewWeek,
+    off,
+  ];
+
+  static PutAlertSettingsBodyNudgeFrequencyEnum? fromJson(dynamic value) => PutAlertSettingsBodyNudgeFrequencyEnumTypeTransformer().decode(value);
+
+  static List<PutAlertSettingsBodyNudgeFrequencyEnum> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <PutAlertSettingsBodyNudgeFrequencyEnum>[];
+    if (json is List && json.isNotEmpty) {
+      for (final row in json) {
+        final value = PutAlertSettingsBodyNudgeFrequencyEnum.fromJson(row);
+        if (value != null) {
+          result.add(value);
+        }
+      }
+    }
+    return result.toList(growable: growable);
+  }
+}
+
+/// Transformation class that can [encode] an instance of [PutAlertSettingsBodyNudgeFrequencyEnum] to String,
+/// and [decode] dynamic data back to [PutAlertSettingsBodyNudgeFrequencyEnum].
+class PutAlertSettingsBodyNudgeFrequencyEnumTypeTransformer {
+  factory PutAlertSettingsBodyNudgeFrequencyEnumTypeTransformer() => _instance ??= const PutAlertSettingsBodyNudgeFrequencyEnumTypeTransformer._();
+
+  const PutAlertSettingsBodyNudgeFrequencyEnumTypeTransformer._();
+
+  String encode(PutAlertSettingsBodyNudgeFrequencyEnum data) => data.value;
+
+  /// Decodes a [dynamic value][data] to a PutAlertSettingsBodyNudgeFrequencyEnum.
+  ///
+  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
+  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
+  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
+  ///
+  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
+  /// and users are still using an old app with the old code.
+  PutAlertSettingsBodyNudgeFrequencyEnum? decode(dynamic data, {bool allowNull = true}) {
+    if (data != null) {
+      switch (data) {
+        case r'daily': return PutAlertSettingsBodyNudgeFrequencyEnum.daily;
+        case r'few_week': return PutAlertSettingsBodyNudgeFrequencyEnum.fewWeek;
+        case r'off': return PutAlertSettingsBodyNudgeFrequencyEnum.off;
+        default:
+          if (!allowNull) {
+            throw ArgumentError('Unknown enum value to decode: $data');
+          }
+      }
+    }
+    return null;
+  }
+
+  /// Singleton [PutAlertSettingsBodyNudgeFrequencyEnumTypeTransformer] instance.
+  static PutAlertSettingsBodyNudgeFrequencyEnumTypeTransformer? _instance;
+}
+
 

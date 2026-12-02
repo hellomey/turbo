@@ -15,8 +15,7 @@ class UpdateMeBody {
   UpdateMeBody({
     this.nickname,
     this.avatarId,
-    this.avatarSeed,
-    this.avatarStyle,
+    this.avatarKey,
     this.district,
     this.calmMode,
     this.liteMode,
@@ -47,15 +46,7 @@ class UpdateMeBody {
   /// source code must fall back to having a nullable type.
   /// Consider adding a "default:" property in the specification file to hide this note.
   ///
-  String? avatarSeed;
-
-  ///
-  /// Please note: This property should have been non-nullable! Since the specification file
-  /// does not include a default value (using the "default:" property), however, the generated
-  /// source code must fall back to having a nullable type.
-  /// Consider adding a "default:" property in the specification file to hide this note.
-  ///
-  String? avatarStyle;
+  String? avatarKey;
 
   District? district;
 
@@ -81,8 +72,7 @@ class UpdateMeBody {
   bool operator ==(Object other) => identical(this, other) || other is UpdateMeBody &&
     other.nickname == nickname &&
     other.avatarId == avatarId &&
-    other.avatarSeed == avatarSeed &&
-    other.avatarStyle == avatarStyle &&
+    other.avatarKey == avatarKey &&
     other.district == district &&
     other.calmMode == calmMode &&
     other.liteMode == liteMode &&
@@ -93,15 +83,14 @@ class UpdateMeBody {
     // ignore: unnecessary_parenthesis
     (nickname == null ? 0 : nickname!.hashCode) +
     (avatarId == null ? 0 : avatarId!.hashCode) +
-    (avatarSeed == null ? 0 : avatarSeed!.hashCode) +
-    (avatarStyle == null ? 0 : avatarStyle!.hashCode) +
+    (avatarKey == null ? 0 : avatarKey!.hashCode) +
     (district == null ? 0 : district!.hashCode) +
     (calmMode == null ? 0 : calmMode!.hashCode) +
     (liteMode == null ? 0 : liteMode!.hashCode) +
     (hideFromLeaderboards == null ? 0 : hideFromLeaderboards!.hashCode);
 
   @override
-  String toString() => 'UpdateMeBody[nickname=$nickname, avatarId=$avatarId, avatarSeed=$avatarSeed, avatarStyle=$avatarStyle, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards]';
+  String toString() => 'UpdateMeBody[nickname=$nickname, avatarId=$avatarId, avatarKey=$avatarKey, district=$district, calmMode=$calmMode, liteMode=$liteMode, hideFromLeaderboards=$hideFromLeaderboards]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -115,15 +104,10 @@ class UpdateMeBody {
     } else {
       json[r'avatarId'] = null;
     }
-    if (this.avatarSeed != null) {
-      json[r'avatarSeed'] = this.avatarSeed;
+    if (this.avatarKey != null) {
+      json[r'avatarKey'] = this.avatarKey;
     } else {
-      json[r'avatarSeed'] = null;
-    }
-    if (this.avatarStyle != null) {
-      json[r'avatarStyle'] = this.avatarStyle;
-    } else {
-      json[r'avatarStyle'] = null;
+      json[r'avatarKey'] = null;
     }
     if (this.district != null) {
       json[r'district'] = this.district;
@@ -169,8 +153,7 @@ class UpdateMeBody {
       return UpdateMeBody(
         nickname: mapValueOfType<String>(json, r'nickname'),
         avatarId: mapValueOfType<int>(json, r'avatarId'),
-        avatarSeed: mapValueOfType<String>(json, r'avatarSeed'),
-        avatarStyle: mapValueOfType<String>(json, r'avatarStyle'),
+        avatarKey: mapValueOfType<String>(json, r'avatarKey'),
         district: District.fromJson(json[r'district']),
         calmMode: mapValueOfType<bool>(json, r'calmMode'),
         liteMode: mapValueOfType<bool>(json, r'liteMode'),

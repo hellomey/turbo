@@ -102,7 +102,7 @@ void main() {
     });
 
     test(
-      'start uses the paper answer mode and remembers the attempt',
+      'start is one request, the server picks the paper mode, and the attempt is remembered',
       () async {
         final f = ExamHallFakes()..repo.mode = AnswerMode.omr;
         final h = f.harness();
@@ -110,7 +110,7 @@ void main() {
             .read(examHallControllerProvider.notifier)
             .start(mockFull);
         expect(ok, isTrue);
-        expect(f.repo.calls, ['answerMode:g4-paper-1', 'start:m-1:omr']);
+        expect(f.repo.calls, ['start:m-1']);
         expect(await f.store.activeAttempt(), 'a-1');
         final state = h.container.read(examHallControllerProvider);
         expect(state.phase, ExamPhase.active);
@@ -456,6 +456,9 @@ void main() {
           ),
         ),
       );
+      await tester.tap(find.byKey(const Key('more-section-toggle')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('today-open-exam-hall')));
       await tester.tap(find.byKey(const Key('today-open-exam-hall')));
       expect(opened, isTrue);
     });

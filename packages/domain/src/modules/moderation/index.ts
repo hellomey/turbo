@@ -19,6 +19,10 @@ export interface ModerationApi {
   activeRestrictions(userId: string): Promise<svc.SanctionRow[]>;
   /** Items of this kind a moderator acted on; the owning module hides them. */
   actionedTargets(kind: string, ids: string[]): Promise<Set<string>>;
+  /** Target ids of one kind that are reported and waiting, or hidden by a moderator. For the Desk feed filters. */
+  targetsWithStatus(kind: string, status: "waiting" | "actioned"): Promise<string[]>;
+  /** Undo a hide so the item shows again. Audited. */
+  restoreTarget(actor: Actor, kind: string, id: string, note?: string | null): ReturnType<typeof svc.restoreTarget>;
   mySanctions(userId: string): ReturnType<typeof svc.mySanctions>;
   appeal(userId: string, sanctionId: string, message: string): Promise<svc.AppealRow>;
   summary(): ReturnType<typeof svc.summary>;
@@ -51,6 +55,8 @@ export function createModerationModule(
     fileReport: (i) => svc.fileReport(d, i),
     activeRestrictions: (u) => svc.activeRestrictions(d, u),
     actionedTargets: (k, ids) => svc.actionedTargets(d, k, ids),
+    targetsWithStatus: (k, s) => svc.targetsWithStatus(d, k, s),
+    restoreTarget: (a, k, id, n) => svc.restoreTarget(d, a, k, id, n),
     mySanctions: (u) => svc.mySanctions(d, u),
     appeal: (u, s, m) => svc.appealSanction(d, u, s, m),
     summary: () => svc.summary(d),

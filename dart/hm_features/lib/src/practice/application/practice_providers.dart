@@ -62,6 +62,18 @@ class LimitSheetShownDay extends Notifier<String?> {
   void mark(String istDay) => state = istDay;
 }
 
+/// The linear path: which lamps are locked and why, and the continue target (empty if it can't load).
+final learningPathProvider = FutureProvider.family<LearningPathView, String>((
+  ref,
+  examCode,
+) async {
+  try {
+    return await ref.watch(practiceRepositoryProvider).learningPath(examCode);
+  } on Object {
+    return LearningPathView.empty;
+  }
+});
+
 /// Next check per lamp for the Study Map's lamp sheet (empty if it can't load: the sheet then offers the lesson).
 final nextChecksProvider =
     FutureProvider.family<Map<String, NextCheck>, String>((

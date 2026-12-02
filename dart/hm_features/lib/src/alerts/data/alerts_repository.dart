@@ -82,6 +82,7 @@ AlertSettingsView settingsFromApi(api.AlertSettings s) => AlertSettingsView(
   studyReminders: s.studyReminders,
   examAlerts: s.examAlerts,
   offers: s.offers,
+  socialAlerts: s.socialAlerts,
   quietEnabled: s.quietHours.enabled,
   quietStartMinute: s.quietHours.startMinute,
   quietEndMinute: s.quietHours.endMinute,

@@ -150,7 +150,7 @@ class _CodeView extends StatelessWidget {
               ),
               if (!redeemed)
                 Text(
-                  'Stall A130, Hall A, CODISSIA.',
+                  'Show it to the staff at the event.',
                   textAlign: TextAlign.center,
                   style: text.titleSmall,
                 ),

@@ -11,8 +11,7 @@ Name | Type | Description | Notes
 **rank** | **int** |  | 
 **displayName** | **String** |  | 
 **avatarId** | **int** |  | 
-**avatarSeed** | **String** |  | [optional] 
-**avatarStyle** | **String** |  | [optional] 
+**avatarKey** | **String** |  | [optional] 
 **value** | **int** |  | 
 **isMe** | **bool** |  | 
 

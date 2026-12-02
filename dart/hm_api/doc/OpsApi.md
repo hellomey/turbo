@@ -14,6 +14,7 @@ Method | HTTP request | Description
 [**createAlertDraft**](OpsApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
 [**deskDistractingApps**](OpsApi.md#deskdistractingapps) | **GET** /v1/desk/ops/distracting-apps | Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
 [**discardAlertDraft**](OpsApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
+[**listDeskChanges**](OpsApi.md#listdeskchanges) | **GET** /v1/desk/ops/changes | Who changed a flag, switch or setting, when, and from what to what (from the audit log). Role OPS or ADMIN.
 [**listFlags**](OpsApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
 [**listSettings**](OpsApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
 [**opsSummary**](OpsApi.md#opssummary) | **GET** /v1/desk/ops/summary | Ops home: exam changes waiting, alert drafts waiting, alerts sent this week, flags on, watched official pages. Role OPS or ADMIN.
@@ -251,6 +252,57 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**AlertDraftDecided**](AlertDraftDecided.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listDeskChanges**
+> DeskChanges listDeskChanges(kind, key, limit)
+
+Who changed a flag, switch or setting, when, and from what to what (from the audit log). Role OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = OpsApi();
+final kind = kind_example; // String | 
+final key = key_example; // String | 
+final limit = 56; // int | 
+
+try {
+    final result = api_instance.listDeskChanges(kind, key, limit);
+    print(result);
+} catch (e) {
+    print('Exception when calling OpsApi->listDeskChanges: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **kind** | **String**|  | 
+ **key** | **String**|  | 
+ **limit** | **int**|  | [optional] [default to 10]
+
+### Return type
+
+[**DeskChanges**](DeskChanges.md)
 
 ### Authorization
 

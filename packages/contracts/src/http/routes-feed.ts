@@ -5,6 +5,7 @@ import { DeskTrack, DeskTrackList, DeskTrackPatch } from "./exams.js";
 import {
   BadgesSeenBody,
   MeBadges,
+  PageQuery,
   PostUploadBody,
   PostUploadTicket,
   PostViewsBody,
@@ -22,6 +23,7 @@ import {
   Deleted,
   FeedPage,
   FeedPost,
+  PersonPage,
   PostComment,
   PublicProfile,
   ReportedResult,
@@ -177,6 +179,20 @@ export const feedRoutes: HmRoute[] = [
     summary: "A learner's public profile: display name, avatar, exam, counts and recent posts.",
     request: { params: z.object({ userId: z.uuid() }) },
     responses: { 200: { description: "Profile", ...json(PublicProfile) }, ...authErrors, 404: err("USER_NOT_FOUND") },
+  },
+  {
+    method: "get", path: "/v1/people/{userId}/followers", tags: ["feed"], operationId: "listFollowers",
+    auth: "user", idempotent: false, security: bearer, rateLimit: perUser(240, 600),
+    summary: "Who follows this learner, newest first, 20 at a time. Display names only. People under 18 never appear.",
+    request: { params: z.object({ userId: z.uuid() }), query: PageQuery },
+    responses: { 200: { description: "Followers", ...json(PersonPage) }, ...authErrors, 404: err("USER_NOT_FOUND") },
+  },
+  {
+    method: "get", path: "/v1/people/{userId}/following", tags: ["feed"], operationId: "listFollowing",
+    auth: "user", idempotent: false, security: bearer, rateLimit: perUser(240, 600),
+    summary: "Who this learner follows, newest first, 20 at a time. Display names only. People under 18 never appear.",
+    request: { params: z.object({ userId: z.uuid() }), query: PageQuery },
+    responses: { 200: { description: "Following", ...json(PersonPage) }, ...authErrors, 404: err("USER_NOT_FOUND") },
   },
   {
     method: "get", path: "/v1/search", tags: ["feed"], operationId: "search",

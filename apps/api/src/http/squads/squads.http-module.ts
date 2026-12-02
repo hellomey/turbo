@@ -4,11 +4,11 @@ import type { AuditApi } from "@heymey/domain/modules/audit";
 import { createCalendarFeedModule, createDistractingAppsModule, createFocusModule, createRoomsModule } from "@heymey/domain/modules/focus";
 import type { ExamAlertsApi } from "@heymey/domain/modules/exams";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
-import { createBadges } from "@heymey/domain/modules/notifications";
+import { createBadges, type NotificationsApi } from "@heymey/domain/modules/notifications";
 import type { Clock } from "@heymey/domain/shared";
 import { createSquadsModule, type SquadsApi } from "@heymey/domain/modules/squads";
 import type { UsersApi } from "@heymey/domain/modules/users";
-import { AUDIT_API, BADGES_API, CALENDAR_FEED_API, CLOCK, DISTRACTING_APPS_API, EXAM_ALERTS_API, FOCUS_API, MODERATION_API, PRISMA, ROOMS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
+import { AUDIT_API, BADGES_API, CALENDAR_FEED_API, CLOCK, DISTRACTING_APPS_API, EXAM_ALERTS_API, FOCUS_API, MODERATION_API, NOTIFICATIONS_API, PRISMA, ROOMS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
 import { BadgesController } from "./badges.controller.js";
 import { RankingsController } from "./rankings.controller.js";
 import { FocusAppsController } from "./focus-apps.controller.js";
@@ -17,10 +17,11 @@ import { SquadsController } from "./squads.controller.js";
 
 const displayNames = (users: UsersApi) => async (ids: string[]) => {
   const out = new Map<string, string>();
-  for (const id of ids) {
-    const u = await users.getById(id);
+  const rows = await Promise.all(ids.map((id) => users.getById(id)));
+  ids.forEach((id, i) => {
+    const u = rows[i];
     if (u && !u.deletedAt) out.set(id, u.nickname?.trim() || "Aspirant");
-  }
+  });
   return out;
 };
 
@@ -52,15 +53,15 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
     {
       // App shell badges (release 2.1): Exam Alerts from exams, chats and nudges from squads, "seen" marks in notifications.
       provide: BADGES_API,
-      inject: [PRISMA, CLOCK, EXAM_ALERTS_API, SQUADS_API],
-      useFactory: (prisma: PrismaClient, clock: Clock, alerts: ExamAlertsApi, squads: SquadsApi) =>
+      inject: [PRISMA, CLOCK, EXAM_ALERTS_API, SQUADS_API, NOTIFICATIONS_API],
+      useFactory: (prisma: PrismaClient, clock: Clock, alerts: ExamAlertsApi, squads: SquadsApi, notifications: NotificationsApi) =>
         createBadges({
           prisma,
           clock,
           recentAlerts: async (userId, limit) =>
             (await alerts.myAlerts(userId, { limit })).items.map((a) => ({ publishedAt: new Date(a.publishedAt) })),
           chatsUnread: async (userId) => (await squads.chats(userId)).totalUnread,
-          notificationsUnseen: async (userId) => (await squads.myNudges(userId)).length,
+          notificationsUnseen: async (userId) => (await squads.myNudges(userId)).length + (await notifications.unreadNotices(userId)),
         }),
     },
     { provide: CALENDAR_FEED_API, inject: [PRISMA], useFactory: (prisma: PrismaClient) => createCalendarFeedModule({ prisma }) },

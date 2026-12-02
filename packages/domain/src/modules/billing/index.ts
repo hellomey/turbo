@@ -11,7 +11,7 @@ export { createEntitlementStub } from "./application/entitlements.js";
 
 // ---- Plan v2 Phase 1: Razorpay payments, real entitlements, Desk Finance.
 import type { PrismaClient } from "@heymey/db";
-import { codeDefaults, type Actor, type Clock, type SettingsPort } from "../../shared/index.js";
+import { codeDefaults, DomainError, type Actor, type Clock, type SettingsPort } from "../../shared/index.js";
 import { createSparksWallet, PrismaSparksStore } from "../economy/index.js";
 import * as payments from "./application/payments.js";
 import type { BillingDeps, BillingStore, PaymentGateway, PurchaseStatus } from "./application/payments.js";
@@ -24,13 +24,18 @@ import type { InvoiceStore } from "./application/invoices.js";
 import { PrismaInvoiceStore } from "./infrastructure/prisma-invoice-store.js";
 import { PrismaBillingStore } from "./infrastructure/prisma-billing-store.js";
 import { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
+import * as play from "./application/play.js";
+import type { PlayGateway } from "./application/play.js";
+export type { PlayGateway, PlayProductPurchase } from "./application/play.js";
+export { PLAY_SOURCE } from "./application/play.js";
+export { GooglePlayGateway, googlePlayFromEnv } from "./infrastructure/play-gateway.js";
 
 export type { ReconcileResult } from "./application/payments.js";
 export type { BillingStore, EntitlementKind, EntitlementRow, PaymentGateway, PurchaseRow, PurchaseStatus, SeatPlanHooks } from "./application/payments.js";
 export { PRE_DEBIT_NOTICE } from "./application/payments.js";
 export type { GatewaySubscription, SubscriptionGateway, SubscriptionRow, SubscriptionStore, SubStatus } from "./application/subscriptions.js";
 export { SUB_SOURCE } from "./application/subscriptions.js";
-export { CATALOGUE, RECURRING_SEED, RECURRING_KINDS, SEAT_PLAN_PRODUCT, isRecurring, planPeriodOf, GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
+export { CATALOGUE, RECURRING_SEED, RECURRING_KINDS, SEAT_PLAN_PRODUCT, isRecurring, planPeriodOf, GST_NOTE, DEFAULT_PRO_FEATURES, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
 export type { InvoiceStore } from "./application/invoices.js";
 export * from "./domain/invoice.js";
 export { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
@@ -71,6 +76,8 @@ export interface BillingApi extends EntitlementReader {
   // ---- Institute seat plans (institutions calls these through the composition root)
   createSeatOrder(a: { userId: string; email: string | null; institutionId: string; amountPaise: number; description: string }): ReturnType<typeof payments.createSeatOrder>;
   setSeatPlanHooks(h: payments.SeatPlanHooks): void;
+  // ---- Google Play Billing (Play Store build). Off unless BILLING_PLAY=true and a Play service account is set.
+  verifyPlay(userId: string, productId: string, purchaseToken: string): ReturnType<typeof play.verifyPlayPurchase>;
 }
 
 export function createBilling(
@@ -90,6 +97,10 @@ export function createBilling(
     subs?: SubscriptionStore;
     /** Defaults to `gateway` when it speaks the Subscriptions API (RazorpayGateway does). */
     subGateway?: SubscriptionGateway;
+    /** Google Play Developer API (Play Store build). Absent: Play purchases answer PAYMENTS_NOT_SET_UP. */
+    play?: PlayGateway;
+    /** BILLING_PLAY=true. The founder's switch; off by default. */
+    playEnabled?: boolean;
   },
 ): BillingApi {
   const store = "prisma" in deps ? new PrismaBillingStore(deps.prisma) : deps.store;
@@ -158,6 +169,7 @@ export function createBilling(
     cancelAllSubscriptions: (u) => subscriptions.cancelAllFor(d, u),
     createSeatOrder: (a) => payments.createSeatOrder(d, a),
     setSeatPlanHooks: (h) => void (d.seatPlans = h),
+    verifyPlay: (u, productId, token) => play.verifyPlayPurchase(d, { gateway: deps.play, enabled: deps.playEnabled ?? false }, u, productId, token),
   };
 }
 
@@ -170,3 +182,58 @@ export function razorpayFromEnv(env: Record<string, string | undefined>): Razorp
   });
 }
 export * from "./infrastructure/growth-reads.js";
+
+// ---- r22 Desk Finance: payments, detail, refunds, revenue, attention, reconciliation, CSV.
+import * as finance from "./application/finance-desk.js";
+import { PrismaFinanceStore } from "./infrastructure/prisma-finance-store.js";
+export type { FinancePaymentRow, FinanceDetail, FinanceListFilter, AttentionRow, ReconciliationReport, RefundReason } from "./application/finance-desk.js";
+export { REFUND_REASONS, refundDecision, netOfGst, reconcile, summarizeRevenue, paymentsCsv } from "./application/finance-desk.js";
+
+export interface FinanceDeskApi {
+  list(f: finance.FinanceListFilter): Promise<{ items: finance.FinancePaymentRow[]; nextBefore: string | null }>;
+  detail(purchaseId: string): Promise<finance.FinanceDetail>;
+  refund(
+    actor: Actor,
+    actorIsAdmin: boolean,
+    input: { purchaseId: string; amountPaise: number | null; reason: finance.RefundReason; note: string },
+  ): ReturnType<typeof finance.requestRefund>;
+  summary(from: Date, to: Date): Promise<ReturnType<typeof finance.summarizeRevenue>>;
+  attention(): Promise<finance.AttentionRow[]>;
+  reconciliation(from: Date, to: Date): Promise<finance.ReconciliationReport>;
+  /** CSV of paid and refunded payments in the range. The caller audits the export. */
+  exportCsv(from: Date, to: Date): Promise<{ csv: string; rows: number }>;
+}
+
+export function createFinanceDesk(deps: {
+  prisma?: PrismaClient;
+  store?: finance.FinanceStore;
+  gateway: finance.RefundGateway;
+  audit: finance.FinanceDeps["audit"];
+  clock: Clock;
+}): FinanceDeskApi {
+  const store = deps.store ?? new PrismaFinanceStore(deps.prisma as PrismaClient);
+  const d: finance.FinanceDeps = { store, gateway: deps.gateway, audit: deps.audit, now: () => deps.clock.now() };
+  return {
+    list: async (f) => {
+      const rows = await store.list(f);
+      const items = rows.slice(0, f.limit);
+      return { items, nextBefore: rows.length > f.limit ? (items.at(-1)?.id ?? null) : null };
+    },
+    detail: async (id) => {
+      const x = await store.detail(id);
+      if (!x) throw new DomainError("PAYMENT_NOT_FOUND");
+      return x;
+    },
+    refund: (actor, isAdmin, input) => finance.requestRefund(d, actor, input, isAdmin),
+    summary: async (from, to) => finance.summarizeRevenue(await store.paidBetween(from, to)),
+    attention: async () => {
+      const rows = await store.attention(deps.clock.now());
+      return rows.sort((a, b) => b.at.getTime() - a.at.getTime());
+    },
+    reconciliation: async (from, to) => finance.reconcile(await store.reconcileRows(from, to), deps.clock.now()),
+    exportCsv: async (from, to) => {
+      const rows = await store.paidBetween(from, to);
+      return { csv: finance.paymentsCsv(rows), rows: rows.length };
+    },
+  };
+}

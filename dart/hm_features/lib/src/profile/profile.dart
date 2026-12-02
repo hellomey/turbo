@@ -13,3 +13,4 @@ export 'presentation/profile_tab.dart';
 export 'presentation/name_screen.dart';
 export 'presentation/settings_screen.dart';
 export 'application/settings_controller.dart';
+export 'presentation/avatar_picker.dart';

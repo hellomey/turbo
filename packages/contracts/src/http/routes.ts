@@ -1,3 +1,4 @@
+import { engagementRoutes } from "./routes-engagement.js";
 import { z } from "../zod.js";
 import { ErrorEnvelope } from "../errors.js";
 import type { HmRoute } from "./common.js";
@@ -41,12 +42,15 @@ import {
 import { gamesRoutes } from "./routes-games.js";
 import { billingRoutes } from "./routes-billing.js";
 import { feedRoutes } from "./routes-feed.js";
+import { deskContentRoutes } from "./routes-desk-content.js";
+import { deskOpsRoutes } from "./routes-desk-ops.js";
 import { AppVersion, AppVersionQuery } from "./app.js";
 import { referralRoutes } from "./routes-referrals.js";
 import { institutionRoutes } from "./routes-institutions.js";
 import { guardianRoutes } from "./routes-guardian.js";
 import { roomRoutes } from "./routes-rooms.js";
 import { focusAppRoutes } from "./routes-focus-apps.js";
+import { cosmeticRoutes } from "./routes-cosmetics.js";
 import { syllabusDeskRoutes } from "./routes-syllabus.js";
 import {
   LessonForReview,
@@ -172,6 +176,19 @@ import {
   DeskPapersQuery,
   KnownPapers,
   DeskPaperQuestion,
+  DeskPaperSourceEnableBody,
+  DeskPaperCoverage,
+  DeskUnplacedList,
+  DeskUnplacedQuery,
+  DeskPaperAssignBody,
+  DeskPaperAssignResult,
+  DeskPaperAddBody,
+  DeskPaperAddResult,
+  DeskPaperSourceEnableResult,
+  DeskPaperSourceList,
+  DeskPaperSourceRunResult,
+  DeskPaperTopicBody,
+  DeskPaperTopicResult,
   DeskPaperQuestionDecision,
   DeskPaperQuestionList,
   DeskPaperQuestionPatch,
@@ -1169,6 +1186,68 @@ export const routes: HmRoute[] = [
     responses: { 200: { description: "Decided", ...json(DeskPaperQuestion) }, ...authErrors, 404: err("NOT_FOUND"), 409: err("PAPER_QUESTION_DECIDED") },
   },
   {
+    method: "post", path: "/v1/desk/paper-questions/{id}/topic", tags: ["content", "desk"], operationId: "confirmDeskPaperQuestionTopic",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 600, windowSeconds: 600 }],
+    summary: "Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.",
+    request: { headers: idempotency, params: z.object({ id: z.uuid() }), body: json(DeskPaperTopicBody) },
+    responses: { 200: { description: "Set", ...json(DeskPaperTopicResult) }, ...authErrors, 404: err("NOT_FOUND") },
+  },
+  {
+    method: "get", path: "/v1/desk/paper-sources", tags: ["content", "desk"], operationId: "listDeskPaperSources",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
+    summary: "Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.",
+    responses: { 200: { description: "Sources", ...json(DeskPaperSourceList) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/paper-sources/{id}/enabled", tags: ["content", "desk"], operationId: "setDeskPaperSourceEnabled",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 60, windowSeconds: 600 }],
+    summary: "Turn a source on or off. Role OPS or ADMIN. Audited.",
+    request: { headers: idempotency, params: z.object({ id: z.string().min(1).max(64) }), body: json(DeskPaperSourceEnableBody) },
+    responses: { 200: { description: "Set", ...json(DeskPaperSourceEnableResult) }, ...authErrors, 404: err("NOT_FOUND") },
+  },
+  {
+    method: "post", path: "/v1/desk/paper-sources/{id}/run", tags: ["content", "desk"], operationId: "runDeskPaperSource",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 30, windowSeconds: 600 }],
+    summary: "Queue a crawl of one source now. Role OPS or ADMIN. Audited. Refused for a disabled source.",
+    request: { headers: idempotency, params: z.object({ id: z.string().min(1).max(64) }) },
+    responses: { 200: { description: "Queued", ...json(DeskPaperSourceRunResult) }, ...authErrors, 404: err("NOT_FOUND"), 409: err("PAPER_SOURCE_DISABLED") },
+  },
+  {
+    method: "get", path: "/v1/desk/papers/coverage", tags: ["content", "desk"], operationId: "getDeskPaperCoverage",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
+    summary: "Per exam: papers found, downloaded, parsed, drafted, approved and live, with the sources that feed it. Role OPS or ADMIN.",
+    responses: { 200: { description: "Coverage", ...json(DeskPaperCoverage) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/desk/papers/unplaced", tags: ["content", "desk"], operationId: "listDeskUnplacedPapers",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
+    summary: "Papers the crawler could not place on an exam (tnpsc-other, trb-tn-other) with a suggested exam. Role OPS or ADMIN.",
+    request: { query: DeskUnplacedQuery },
+    responses: { 200: { description: "Unplaced", ...json(DeskUnplacedList) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/papers/assign", tags: ["content", "desk"], operationId: "assignDeskPapers",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 60, windowSeconds: 600 }],
+    summary: "Put papers on an exam (or accept each suggestion) and queue their download. Role OPS or ADMIN. Audited.",
+    request: { headers: idempotency, body: json(DeskPaperAssignBody) },
+    responses: { 200: { description: "Assigned", ...json(DeskPaperAssignResult) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/papers/add", tags: ["content", "desk"], operationId: "addDeskPaper",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 30, windowSeconds: 600 }],
+    summary: "Add one official paper by its address, or upload the PDF when the site refuses automated downloads. The download is queued; the papers service fetches it with a browser agent only because a person asked. Role OPS or ADMIN. Audited.",
+    request: { headers: idempotency, body: json(DeskPaperAddBody) },
+    responses: { 200: { description: "Queued", ...json(DeskPaperAddResult) }, ...authErrors, 404: err("NOT_FOUND"), 422: err("VALIDATION_FAILED") },
+  },
+  {
     method: "get", path: "/v1/papers/questions", tags: ["content"], operationId: "listPaperQuestions",
     auth: "user", idempotent: false, security: bearer, rateLimit: [{ scope: "user", limit: 120, windowSeconds: 600 }],
     summary: "Approved questions read from official papers for an exam. Pictures appear only when the setting papers.publish_figures is on.",
@@ -1244,5 +1323,10 @@ export const routes: HmRoute[] = [
   // cam study rooms and calendar feed (ADR 0016)
   ...roomRoutes,
   ...focusAppRoutes,
+  ...cosmeticRoutes,
   ...syllabusDeskRoutes,
+  ...deskContentRoutes,
+  ...deskOpsRoutes,
+  // r23 engagement
+  ...engagementRoutes,
 ];

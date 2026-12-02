@@ -1,5 +1,8 @@
 // Ops Desk (BOLT-0130, designs 25, 27, 28): Ops home, Exam Alerts (drafts with a second approver, sent list),
 // feature flags and emergency switches. Admin: audit log (design 36).
+import '../../common/desk_kit.dart';
+import 'flags_parts.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -7,7 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
+
 import '../../common/desk_exams.dart';
+
 import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/desk_ui.dart';
@@ -638,13 +643,26 @@ class FlagsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final f = ref.watch(flagsProvider);
+    final q = ref.watch(flagsSearchProvider);
     final flags = [
-      for (final x in (f.value?['flags'] as List? ?? const []))
-        if (x is Map) x,
+      for (final x in deskItemsOf(f.value?['flags']))
+        if (matchesSearch(q, [
+          x['key'],
+          x['description'],
+          x['effect'],
+          x['group'],
+        ]))
+          x,
     ];
     final switches = [
-      for (final x in (f.value?['switches'] as List? ?? const []))
-        if (x is Map) x,
+      for (final x in deskItemsOf(f.value?['switches']))
+        if (matchesSearch(q, [
+          x['key'],
+          x['description'],
+          x['effect'],
+          x['group'],
+        ]))
+          x,
     ];
     return DeskPage(
       title: 'Flags and switches',
@@ -652,7 +670,20 @@ class FlagsScreen extends ConsumerWidget {
           'Turn features on or off. Emergency switches pause games or the store at once.',
       pic: HmPic.meyThink,
       onRefresh: () async => ref.invalidate(flagsProvider),
+      actions: const [DeskTourButton(tour: flagsTour)],
       children: [
+        DeskTourGate(
+          tour: flagsTour,
+          child: DeskCard(
+            child: DeskSearchField(
+              key: const Key('flags-search'),
+              label: 'Search flags, switches and settings',
+              width: 420,
+              initial: q,
+              onChanged: (v) => ref.read(flagsSearchProvider.notifier).set(v),
+            ),
+          ),
+        ),
         f.when(
           loading: () => const DeskLoading(),
           error: (e, _) => DeskState.error(
@@ -671,10 +702,31 @@ class FlagsScreen extends ConsumerWidget {
                         value: s['on'] == true,
                         activeThumbColor: DeskColors.danger,
                         title: Text('${s['description']}'),
-                        subtitle: Text(
-                          s['on'] == true
-                              ? 'On: ${s['reason'] ?? ''}'
-                              : '${s['key']}',
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              s['on'] == true
+                                  ? 'On: ${s['reason'] ?? ''}'
+                                  : '${s['key']}',
+                            ),
+                            Text('${s['effect']}'),
+                            Text(
+                              changedLine(s),
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                            enforcedBadge(s),
+                            TextButton(
+                              key: Key('history-switch-${s['key']}'),
+                              onPressed: () => showChangesDialog(
+                                context,
+                                ref,
+                                'switch',
+                                '${s['key']}',
+                              ),
+                              child: const Text('History'),
+                            ),
+                          ],
                         ),
                         onChanged: (v) =>
                             _switch(context, ref, '${s['key']}', v),
@@ -689,23 +741,49 @@ class FlagsScreen extends ConsumerWidget {
                     : 'Only Admins change flags.',
                 child: Column(
                   children: [
-                    for (final x in flags)
-                      SwitchListTile(
-                        key: Key('flag-${x['key']}'),
-                        value: x['enabled'] == true,
-                        title: Text('${x['key']}'),
-                        subtitle: Text(
-                          x['locked'] == true
-                              ? '${x['description']} (Founder approval required)'
-                              : '${x['description']}',
+                    if (flags.isEmpty)
+                      const Text('No flag matches your search.'),
+                    for (final g in groupItems(flags).entries) ...[
+                      GroupHeading(g.key),
+                      for (final x in g.value)
+                        SwitchListTile(
+                          key: Key('flag-${x['key']}'),
+                          value: x['enabled'] == true,
+                          title: Text('${x['key']}'),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                x['locked'] == true
+                                    ? '${x['description']} (Founder approval required)'
+                                    : '${x['description']}',
+                              ),
+                              Text('${x['effect']}'),
+                              Text(
+                                changedLine(x),
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              enforcedBadge(x),
+                              TextButton(
+                                key: Key('history-flag-${x['key']}'),
+                                onPressed: () => showChangesDialog(
+                                  context,
+                                  ref,
+                                  'flag',
+                                  '${x['key']}',
+                                ),
+                                child: const Text('History'),
+                              ),
+                            ],
+                          ),
+                          secondary: x['locked'] == true
+                              ? const Icon(Icons.lock_outline_rounded)
+                              : null,
+                          onChanged: isAdmin && x['locked'] != true
+                              ? (v) => _flag(context, ref, '${x['key']}', v)
+                              : null,
                         ),
-                        secondary: x['locked'] == true
-                            ? const Icon(Icons.lock_outline_rounded)
-                            : null,
-                        onChanged: isAdmin && x['locked'] != true
-                            ? (v) => _flag(context, ref, '${x['key']}', v)
-                            : null,
-                      ),
+                    ],
                   ],
                 ),
               ),
@@ -767,6 +845,7 @@ class AuditLogScreen extends ConsumerStatefulWidget {
 
 class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
   final _action = TextEditingController();
+  String? _severity;
   final _rows = <Map<String, dynamic>>[];
   String? _next;
   bool _loading = false;
@@ -795,7 +874,8 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
       final page = await ref
           .read(hmApiProvider)
           .searchAudit(
-            action: _action.text.trim().isEmpty ? null : _action.text.trim(),
+            q: _action.text.trim().isEmpty ? null : _action.text.trim(),
+            severity: _severity,
             before: reset ? null : _next,
           );
       setState(() {
@@ -813,22 +893,6 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     }
   }
 
-  String _csv() {
-    String q(Object? v) => '"${'${v ?? ''}'.replaceAll('"', '""')}"';
-    return [
-      'id,at,actor,role,action,target',
-      for (final r in _rows)
-        [
-          r['id'],
-          r['at'],
-          r['actorEmail'] ?? r['actorId'] ?? 'system',
-          r['actorRole'],
-          r['action'],
-          r['target'],
-        ].map(q).join(','),
-    ].join('\n');
-  }
-
   @override
   Widget build(BuildContext context) {
     ref.watch(deskExamsProvider); // every track, not only TNPSC
@@ -842,17 +906,35 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
       actions: [
         DeskButton(
           key: const Key('audit-export'),
-          label: 'Copy as CSV',
+          label: 'Export CSV',
           icon: Icons.copy_rounded,
           primary: false,
           onPressed: _rows.isEmpty
               ? null
               : () async {
                   final messenger = ScaffoldMessenger.of(context);
-                  await Clipboard.setData(ClipboardData(text: _csv()));
-                  messenger.showSnackBar(
-                    SnackBar(content: Text('Copied ${_rows.length} rows.')),
-                  );
+                  try {
+                    final out = await ref
+                        .read(hmApiProvider)
+                        .exportAudit(
+                          q: _action.text.trim().isEmpty
+                              ? null
+                              : _action.text.trim(),
+                          severity: _severity,
+                        );
+                    await Clipboard.setData(
+                      ClipboardData(text: '${out['csv']}'),
+                    );
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Copied ${out['rows']} rows${out['truncated'] == true ? ' (the newest 5,000)' : ''}. The export is in the log.',
+                        ),
+                      ),
+                    );
+                  } on Object catch (e) {
+                    messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+                  }
                 },
         ),
       ],
@@ -869,12 +951,28 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                 controller: _action,
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.search_rounded),
-                  hintText: 'Action starts with… (role., review., support.)',
+                  hintText: 'Search action, target or request id',
                   isDense: true,
                 ),
                 onSubmitted: (_) => _load(reset: true),
               ),
             ),
+            for (final sv in [
+              (null, 'All'),
+              ('critical', 'Critical'),
+              ('warning', 'Warning'),
+              ('notice', 'Notice'),
+              ('info', 'Info'),
+            ])
+              ChoiceChip(
+                key: Key('audit-sev-${sv.$1}'),
+                label: Text(sv.$2),
+                selected: _severity == sv.$1,
+                onSelected: (_) {
+                  _severity = sv.$1;
+                  _load(reset: true);
+                },
+              ),
             for (final p in [
               'role.',
               'auth.',
@@ -968,6 +1066,18 @@ class _AuditRow extends StatelessWidget {
                     ),
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: DeskChip(
+                    '${r['severity'] ?? 'info'}',
+                    color: switch (r['severity']) {
+                      'critical' => DeskColors.danger,
+                      'warning' => DeskColors.warning,
+                      'notice' => DeskColors.info,
+                      _ => DeskColors.muted,
+                    },
+                  ),
+                ),
                 Flexible(
                   child: Text(
                     '${r['actorEmail'] ?? (r['actorId'] == null ? 'system' : 'user')} · ${r['actorRole']}',
@@ -991,7 +1101,7 @@ class _AuditRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: SelectableText(
-                  'before: ${enc.convert(r['before'])}\nafter: ${enc.convert(r['after'])}',
+                  'device: ${r['userAgent'] ?? 'unknown'} · network ${r['ipHash'] ?? 'unknown'} · request ${r['requestId'] ?? '–'}\nbefore: ${enc.convert(r['before'])}\nafter: ${enc.convert(r['after'])}',
                   style: const TextStyle(
                     color: DeskColors.text,
                     fontFamily: 'monospace',
@@ -1005,3 +1115,8 @@ class _AuditRow extends StatelessWidget {
     );
   }
 }
+
+List<Map<String, dynamic>> deskItemsOf(Object? v) => [
+  for (final i in (v as List? ?? const []))
+    if (i is Map) i.cast<String, dynamic>(),
+];

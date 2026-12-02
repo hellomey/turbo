@@ -19,7 +19,7 @@ plugins {
 
 android {
     namespace = "app.heymey.heymey_mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -28,16 +28,15 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Permanent once the app is on Google Play. Kept as the sideload beta's id so installed betas upgrade in place.
         applicationId = "app.heymey.heymey_mobile"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
+        // Android 7.0+: budget phones still in use; every plugin in the app supports it.
+        minSdk = 24
+        // Google Play's target API requirement (docs/playstore/README.md, "Target API").
+        targetSdk = 36
+        // CI passes --build-number from tools/release/version-code.sh (minutes since 2026-01-01 UTC), so every build,
+        // sideload APK or Play bundle, is higher than the one before. CI also passes
+        // -P force-version-code-ignoring-abi=true so split APKs keep the bundle's code.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -56,6 +55,10 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
+            // R8 code and resource shrinking. Keep rules for reflection-based plugins live in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }

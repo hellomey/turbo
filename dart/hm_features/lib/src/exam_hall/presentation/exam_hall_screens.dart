@@ -6,6 +6,9 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
+import '../../engage/application/engage_providers.dart';
+import '../../engage/domain/engage_rules.dart';
+import '../../engage/presentation/next_step_panel.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../study_map/application/study_providers.dart';
 import '../../tracks/application/tracks_provider.dart';
@@ -172,6 +175,14 @@ class _MockAttemptScreenState extends ConsumerState<MockAttemptScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(examHallControllerProvider, (prev, next) {
+      final r = next.report;
+      if (prev?.phase != ExamPhase.finished &&
+          next.phase == ExamPhase.finished &&
+          r != null) {
+        recordFinishedLater(ref, mockDone(r));
+      }
+    });
     final state = ref.watch(examHallControllerProvider);
     final controller = ref.read(examHallControllerProvider.notifier);
     final report = state.report;
@@ -183,6 +194,7 @@ class _MockAttemptScreenState extends ConsumerState<MockAttemptScreen> {
         message: state.message,
         onDone: () => _done(ref.read(mainExamCodeProvider).value),
         examLabel: examName(ref.watch(mainExamCodeProvider).value),
+        nextStep: NextStepPanel(done: mockDone(report)),
       );
     } else if (session == null) {
       body = state.message == null
@@ -222,3 +234,15 @@ class _MockAttemptScreenState extends ConsumerState<MockAttemptScreen> {
     );
   }
 }
+
+/// A submitted mock in real numbers. Recorded quietly: the Exam Hall shows no celebrations.
+ActivityDone mockDone(ReportView r) => ActivityDone(
+  kind: ActivityKind.mock,
+  headline: 'Mock submitted',
+  facts: [
+    (value: '${r.scoreDisplay} / ${r.maxScoreDisplay}', label: 'score'),
+    (value: '${r.correct}', label: 'right'),
+    if (r.weakTopicIds.isNotEmpty)
+      (value: '${r.weakTopicIds.length}', label: 'topics to revise'),
+  ],
+);

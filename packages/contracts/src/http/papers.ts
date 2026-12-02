@@ -19,6 +19,8 @@ export const PastPaper = z
     bytes: z.int(),
     status: z.string(),
     fetchedAt: z.iso.datetime(),
+    /** Who checked the file before it went live (Desk only; null on learner lists). */
+    reviewedAt: z.iso.datetime().nullish(),
   })
   .openapi("PastPaper");
 
@@ -29,10 +31,28 @@ export const PapersQuery = z.object({
 
 export const PaperList = z.object({ items: z.array(PastPaper) }).openapi("PaperList");
 
-export const DeskPapersQuery = z.object({ status: z.enum(["hidden", "published"]).optional() });
+export const DeskPapersQuery = z.object({
+  status: z.enum(["hidden", "published"]).optional(),
+  examCode: z.string().max(64).optional(),
+  year: z.coerce.number().int().min(1990).max(2100).optional(),
+  kind: z.enum(["question_paper", "answer_key", "final_key"]).optional(),
+  q: z.string().max(100).optional(),
+  offset: z.coerce.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
 
 export const DeskPaperList = z
-  .object({ items: z.array(PastPaper), counts: z.object({ published: z.int(), hidden: z.int() }) })
+  .object({
+    items: z.array(PastPaper),
+    /** Papers matching the filters, before paging. */
+    total: z.int(),
+    counts: z.object({ published: z.int(), hidden: z.int() }),
+    /** Every track and year that has papers, so the filters never offer an empty choice. */
+    facets: z.object({
+      examCodes: z.array(z.object({ code: z.string(), count: z.int() })),
+      years: z.array(z.int()),
+    }),
+  })
   .openapi("DeskPaperList");
 
 export const PaperStatusBody = z.object({ status: z.enum(["hidden", "published"]) }).strict().openapi("PaperStatusBody");
@@ -76,16 +96,31 @@ const CloudinaryPicture = z
   .url()
   .max(1000)
   .refine((u) => /^https:\/\/res\.cloudinary\.com\//.test(u), "pictures must be on Cloudinary");
-const PaperOption = z.object({ id: z.enum(["A", "B", "C", "D"]), text: z.string().max(1000) });
+/** Banking and some other papers print five options, A to E. */
+const OptionLetter = z.enum(["A", "B", "C", "D", "E"]);
+const PaperOption = z.object({ id: OptionLetter, text: z.string().max(1000) });
+
+/** One sub-part of a descriptive question: "(a)" or "(b.ii)", its text and the marks printed beside it. */
+export const PaperQuestionPart = z
+  .object({ label: z.string().min(1).max(10), text: z.string().max(4000), marks: z.number().min(0).max(100).nullable() })
+  .openapi("PaperQuestionPart");
+
+export const PaperQuestionKind = z.enum(["single_choice", "descriptive"]).openapi("PaperQuestionKind");
 
 export const PaperQuestionIngestItem = z
   .object({
     examCode: z.string().min(1).max(64),
     year: z.int().min(1990).max(2100).nullable(),
     questionNo: z.int().min(1).max(1000),
-    stem: z.string().min(8).max(4000),
-    options: z.array(PaperOption).min(2).max(4),
-    correctOptionId: z.enum(["A", "B", "C", "D"]).nullable(),
+    /** descriptive (CA, CS): no options; marks, parts and the official suggested answer instead. */
+    kind: PaperQuestionKind.default("single_choice"),
+    stem: z.string().min(8).max(8000),
+    options: z.array(PaperOption).max(5),
+    marks: z.number().min(0).max(100).nullable().optional(),
+    parts: z.array(PaperQuestionPart).max(20).optional(),
+    suggestedAnswer: z.string().max(20000).nullable().optional(),
+    suggestedAnswerSource: z.url().max(1000).nullable().optional(),
+    correctOptionId: OptionLetter.nullable(),
     answerKeySource: z.url().max(1000).nullable(),
     sourceUrl: z.url().max(1000),
     sourceTitle: z.string().min(1).max(300),
@@ -93,6 +128,9 @@ export const PaperQuestionIngestItem = z
     imageUrls: z.array(CloudinaryPicture).max(4),
   })
   .strict()
+  .refine((q) => (q.kind === "descriptive" ? q.options.length === 0 : q.options.length >= 2), {
+    message: "objective questions need 2 to 5 options; descriptive questions have none",
+  })
   .openapi("PaperQuestionIngestItem");
 
 export const PaperQuestionIngestBody = z
@@ -105,6 +143,33 @@ export const PaperQuestionIngestResult = z
   .openapi("PaperQuestionIngestResult");
 
 export const PaperQuestionStatus = z.enum(["pending", "approved", "rejected"]).openapi("PaperQuestionStatus");
+
+const Stage = z.enum(["done", "pending", "skipped", "failed"]);
+
+/** What the papers pipeline knows about a draft: how sure the reader was, duplicates, topic, other-language text, and the paper's progress. */
+export const DeskPaperReview = z
+  .object({
+    confidence: z.number().min(0).max(1),
+    needsReview: z.boolean(),
+    ocr: z.boolean(),
+    flags: z.array(z.string()),
+    duplicate: z.object({ ofId: z.string(), score: z.number().nullable() }).nullable(),
+    topic: z.object({ id: z.string(), name: z.string(), confidence: z.number().nullable(), method: z.string().nullable(), confirmed: z.boolean() }).nullable(),
+    other: z.object({ script: z.string(), stem: z.string(), options: z.record(z.string(), z.string()) }).nullable(),
+    paper: z
+      .object({
+        id: z.string(),
+        status: z.string(),
+        hasTextLayer: z.boolean().nullable(),
+        parseConfidence: z.number().nullable(),
+        questionCount: z.int(),
+        expectedCount: z.int(),
+        flags: z.array(z.string()),
+        stages: z.object({ crawl: Stage, ocr: Stage, parse: Stage }),
+      })
+      .nullable(),
+  })
+  .openapi("DeskPaperReview");
 
 /** A question read from an official paper, as Desk sees it. */
 export const DeskPaperQuestion = z
@@ -123,6 +188,15 @@ export const DeskPaperQuestion = z
     imageUrls: z.array(z.string()),
     status: PaperQuestionStatus,
     reviewNote: z.string().nullable(),
+    kind: PaperQuestionKind,
+    marks: z.number().nullable(),
+    parts: z.array(PaperQuestionPart),
+    suggestedAnswer: z.string().nullable(),
+    suggestedAnswerSource: z.string().nullable(),
+    /** The learner question this draft became when approved with a topic; null until then. */
+    questionId: z.string().nullable(),
+    /** Present on list pages; null when the pipeline has no facts for this draft. */
+    review: DeskPaperReview.nullable().optional(),
   })
   .openapi("DeskPaperQuestion");
 
@@ -132,6 +206,10 @@ export const DeskPaperQuestionQuery = z
     examCode: z.string().max(64).optional(),
     limit: z.coerce.number().int().min(1).max(100).default(30),
     cursor: z.string().max(200).optional(),
+    /** Sort by how sure the reader was. When set, `cursor` is an offset. */
+    sort: z.enum(["default", "confidence_asc", "confidence_desc"]).default("default"),
+    maxConfidence: z.coerce.number().min(0).max(1).optional(),
+    duplicatesOnly: z.enum(["true", "false"]).transform((v) => v === "true").optional(),
   })
   .openapi("DeskPaperQuestionQuery");
 
@@ -146,8 +224,8 @@ export const DeskPaperQuestionList = z
 export const DeskPaperQuestionPatch = z
   .object({
     stem: z.string().min(8).max(4000).optional(),
-    options: z.array(PaperOption).min(2).max(4).optional(),
-    correctOptionId: z.enum(["A", "B", "C", "D"]).nullable().optional(),
+    options: z.array(PaperOption).min(2).max(5).optional(),
+    correctOptionId: OptionLetter.nullable().optional(),
     /** Pictures the reviewer keeps (Cloudinary only). */
     imageUrls: z.array(CloudinaryPicture).max(4).optional(),
   })
@@ -172,6 +250,11 @@ export const PaperQuestion = z
     imageUrls: z.array(z.string()),
     sourceUrl: z.string(),
     sourceTitle: z.string(),
+    kind: PaperQuestionKind,
+    marks: z.number().nullable(),
+    parts: z.array(PaperQuestionPart),
+    suggestedAnswer: z.string().nullable(),
+    suggestedAnswerSource: z.string().nullable(),
   })
   .openapi("PaperQuestion");
 
@@ -181,6 +264,7 @@ export const PaperQuestionsQuery = z
   .object({
     examCode: z.string().max(64),
     year: z.coerce.number().int().min(1990).max(2100).optional(),
+    kind: PaperQuestionKind.optional(),
     limit: z.coerce.number().int().min(1).max(200).default(100),
   })
   .openapi("PaperQuestionsQuery");
@@ -206,3 +290,112 @@ export const PaperNoticeIngestBody = z.object({ items: z.array(PaperNoticeItem).
 export const PaperNoticeIngestResult = z
   .object({ created: z.int(), duplicates: z.int(), refused: z.array(z.string()) })
   .openapi("PaperNoticeIngestResult");
+
+// ---------------------------------------------------------------- Desk: sources and topic confirmation (r22 follow-up)
+
+export const DeskPaperSource = z
+  .object({
+    id: z.string(),
+    body: z.string(),
+    hosts: z.array(z.string()),
+    enabled: z.boolean(),
+    crawlEveryHours: z.int(),
+    lastCrawlAt: z.string().nullable(),
+    nextCrawlAt: z.string().nullable(),
+    lastStatus: z.string().nullable(),
+    lastError: z.string().nullable(),
+    /** host -> allowed | no_robots_file | refused_403 | unreachable */
+    robotsStatus: z.record(z.string(), z.string()),
+    candidates: z.int(),
+    files: z.int(),
+    drafts: z.int(),
+  })
+  .openapi("DeskPaperSource");
+
+export const DeskPaperSourceList = z.object({ items: z.array(DeskPaperSource) }).openapi("DeskPaperSourceList");
+
+export const DeskPaperSourceEnableBody = z.object({ enabled: z.boolean() }).strict().openapi("DeskPaperSourceEnableBody");
+export const DeskPaperSourceEnableResult = z.object({ id: z.string(), enabled: z.boolean() }).openapi("DeskPaperSourceEnableResult");
+export const DeskPaperSourceRunResult = z.object({ queued: z.boolean() }).openapi("DeskPaperSourceRunResult");
+
+/** Accept the suggested topic (omit topicId), pick another one, or clear it (null). */
+export const DeskPaperTopicBody = z.object({ topicId: z.uuid().nullable() }).strict().openapi("DeskPaperTopicBody");
+export const DeskPaperTopicResult = z.object({ id: z.string(), topicId: z.string().nullable() }).openapi("DeskPaperTopicResult");
+
+// ---------------------------------------------------------------- r23 papers 3: coverage, assignment, papers added by hand
+
+/** One exam's progress through the pipeline (view PaperCoverage) and the sources that feed it. */
+export const DeskPaperCoverageRow = z
+  .object({
+    examCode: z.string(),
+    found: z.int(),
+    papersFound: z.int(),
+    keysFound: z.int(),
+    downloaded: z.int(),
+    parsed: z.int(),
+    drafted: z.int(),
+    approved: z.int(),
+    live: z.int(),
+    sources: z.array(z.object({ id: z.string(), enabled: z.boolean(), lastCrawlAt: z.string().nullable(), lastStatus: z.string().nullable() })),
+  })
+  .openapi("DeskPaperCoverageRow");
+
+export const DeskPaperCoverage = z
+  .object({ items: z.array(DeskPaperCoverageRow), totals: DeskPaperCoverageRow.omit({ examCode: true, sources: true }) })
+  .openapi("DeskPaperCoverage");
+
+/** A paper the crawler could not place (tnpsc-other, trb-tn-other), with the exam the service suggests. */
+export const DeskUnplacedPaper = z
+  .object({
+    url: z.string(),
+    sourceId: z.string(),
+    title: z.string(),
+    linkText: z.string(),
+    examCode: z.string(),
+    kind: z.string(),
+    year: z.int().nullable(),
+    suggestedExam: z.string().nullable(),
+    suggestedConfidence: z.number().nullable(),
+  })
+  .openapi("DeskUnplacedPaper");
+
+export const DeskUnplacedQuery = z.object({
+  sourceId: z.string().max(64).optional(),
+  offset: z.coerce.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+export const DeskUnplacedList = z.object({ items: z.array(DeskUnplacedPaper), total: z.int() }).openapi("DeskUnplacedList");
+
+const ExamCode = z.string().regex(/^[a-z0-9][a-z0-9-]{1,63}$/);
+
+/** Put chosen papers on an exam, or accept the suggestion for each (examCode omitted). Up to 200 per call. */
+export const DeskPaperAssignBody = z
+  .object({ urls: z.array(z.url().max(1000)).min(1).max(200), examCode: ExamCode.optional() })
+  .strict()
+  .openapi("DeskPaperAssignBody");
+
+export const DeskPaperAssignResult = z
+  .object({ assigned: z.int(), skipped: z.array(z.string()), queued: z.int() })
+  .openapi("DeskPaperAssignResult");
+
+/** Ops adds one official paper by hand: its address on the exam body's site, and optionally the PDF itself
+ * (base64, up to 4 MB) when the site refuses automated downloads. The same pipeline then runs. */
+export const DeskPaperAddBody = z
+  .object({
+    sourceId: z.string().min(1).max(64),
+    url: z.url().max(1000),
+    examCode: ExamCode,
+    kind: z.enum(["question_paper", "answer_key", "final_key", "suggested_answer"]),
+    year: z.int().min(1990).max(2100).nullable(),
+    title: z.string().min(3).max(300),
+    language: z.enum(["en", "ta", "hi", "both"]).nullable().default(null),
+    pdfBase64: z.string().max(5_600_000).optional(),
+  })
+  .strict()
+  .openapi("DeskPaperAddBody");
+
+export const DeskPaperAddResult = z
+  .object({ queued: z.boolean(), via: z.enum(["fetch", "upload"]), message: z.string() })
+  .openapi("DeskPaperAddResult");
+

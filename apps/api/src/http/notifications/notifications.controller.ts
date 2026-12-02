@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Put, Req } from "@nestjs/common";
-import { PutAlertSettingsBody, RegisterPushTokenBody, z } from "@heymey/contracts";
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Put, Query, Req } from "@nestjs/common";
+import { NoticesQuery, PutAlertSettingsBody, RegisterPushTokenBody, z } from "@heymey/contracts";
 import type { NotificationsApi } from "@heymey/domain/modules/notifications";
 import { type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
@@ -23,6 +23,24 @@ export class NotificationsController {
   @HttpCode(200)
   remove(@Req() req: HmRequest, @Param("deviceId") deviceId: string) {
     return this.notifications.deleteToken(requireAuth(req).userId, parse(DeviceId, deviceId));
+  }
+
+  @Get("v1/me/notices")
+  notices(@Req() req: HmRequest, @Query() query: unknown) {
+    const q = parse(NoticesQuery, query);
+    return this.notifications.notices(requireAuth(req).userId, { cursor: q.cursor ?? null, limit: q.limit, all: q.all === "true" });
+  }
+
+  @Post("v1/me/notices/:noticeId/open")
+  @HttpCode(200)
+  open(@Req() req: HmRequest, @Param("noticeId") noticeId: string) {
+    return this.notifications.openNotice(requireAuth(req).userId, parse(z.uuid(), noticeId));
+  }
+
+  @Post("v1/me/notices/read")
+  @HttpCode(200)
+  readNotices(@Req() req: HmRequest) {
+    return this.notifications.markNoticesRead(requireAuth(req).userId);
   }
 
   @Get("v1/me/alert-settings")

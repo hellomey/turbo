@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@heymey/db";
-import type { PaperInput, PaperRow, PaperStore } from "../application/past-papers.js";
+import type { PaperFilter, PaperInput, PaperRow, PaperStore } from "../application/past-papers.js";
 
 const select = {
   id: true,
@@ -14,8 +14,17 @@ const select = {
   bytes: true,
   sha256: true,
   status: true,
+  reviewedAt: true,
   fetchedAt: true,
 } as const;
+
+const whereOf = (f: PaperFilter) => ({
+  ...(f.status ? { status: f.status } : {}),
+  ...(f.examCode ? { examCode: f.examCode } : {}),
+  ...(f.year ? { year: f.year } : {}),
+  ...(f.kind ? { kind: f.kind } : {}),
+  ...(f.q?.trim() ? { title: { contains: f.q.trim(), mode: "insensitive" as const } } : {}),
+});
 
 export class PrismaPaperStore implements PaperStore {
   constructor(private readonly prisma: PrismaClient) {}
@@ -47,9 +56,64 @@ export class PrismaPaperStore implements PaperStore {
     return "updated" as const;
   }
 
-  async setStatus(id: string, status: "hidden" | "published") {
-    const r = await this.prisma.pastPaper.updateMany({ where: { id }, data: { status } });
+  async setStatus(id: string, status: "hidden" | "published", by: string | null = null, at: Date = new Date()) {
+    const r = await this.prisma.pastPaper.updateMany({
+      where: { id },
+      data: status === "published" ? { status, reviewedBy: by, reviewedAt: at } : { status },
+    });
     return r.count > 0;
+  }
+
+  async page(f: PaperFilter, offset: number, limit: number) {
+    const where = whereOf(f);
+    const [items, total] = await Promise.all([
+      this.prisma.pastPaper.findMany({
+        where,
+        orderBy: [{ year: { sort: "desc", nulls: "last" } }, { examCode: "asc" }, { title: "asc" }, { id: "asc" }],
+        skip: offset,
+        take: limit,
+        select,
+      }),
+      this.prisma.pastPaper.count({ where }),
+    ]);
+    return { items, total };
+  }
+
+  async facets() {
+    const [codes, years] = await Promise.all([
+      this.prisma.pastPaper.groupBy({ by: ["examCode"], _count: { _all: true }, orderBy: { examCode: "asc" } }),
+      this.prisma.pastPaper.findMany({ where: { year: { not: null } }, distinct: ["year"], select: { year: true }, orderBy: { year: "desc" } }),
+    ]);
+    return {
+      examCodes: codes.map((c) => ({ code: c.examCode, count: c._count._all })),
+      years: years.flatMap((y) => (y.year === null ? [] : [y.year])),
+    };
+  }
+
+  async idsAfter(f: PaperFilter, afterId: string | null, limit: number) {
+    const rows = await this.prisma.pastPaper.findMany({
+      where: { ...whereOf(f), ...(afterId ? { id: { gt: afterId } } : {}) },
+      orderBy: { id: "asc" },
+      take: limit,
+      select: { id: true },
+    });
+    return rows.map((r) => r.id);
+  }
+
+  async count(f: PaperFilter): Promise<number> {
+    return this.prisma.pastPaper.count({ where: whereOf(f) });
+  }
+
+  async byIds(ids: string[]): Promise<PaperRow[]> {
+    return ids.length ? this.prisma.pastPaper.findMany({ where: { id: { in: ids } }, select }) : [];
+  }
+
+  async setStatuses(ids: string[], status: "hidden" | "published", by: string | null, at: Date) {
+    const r = await this.prisma.pastPaper.updateMany({
+      where: { id: { in: ids }, status: status === "published" ? "hidden" : "published" },
+      data: status === "published" ? { status, reviewedBy: by, reviewedAt: at } : { status },
+    });
+    return r.count;
   }
 
   async counts() {

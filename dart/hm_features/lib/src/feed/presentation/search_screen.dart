@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart';
 import '../application/feed_controller.dart';
+import '../../study_map/application/study_providers.dart';
+import '../../study_map/domain/study_map_view.dart';
 import 'feed_screens.dart';
 import 'post_card.dart';
 
@@ -145,13 +147,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   String _count(String label, int n, bool short) =>
       short || _searched.isEmpty ? label : '$label ($n${n >= 20 ? '+' : ''})';
 
+  /// Fills the box with a suggested topic and searches posts for it (release 2.3: no empty dead end).
+  void _suggest(String term) {
+    _q.text = term;
+    _q.selection = TextSelection.collapsed(offset: term.length);
+    _debounce?.cancel();
+    _tabs.animateTo(1);
+    _run(term);
+  }
+
   Widget? _state(bool short, bool empty, String what) {
     if (short) {
-      return HmEmptyView(
+      return SearchSuggestions(
         title: what == 'people' ? 'Find your mates' : 'Find posts',
         message: what == 'people'
-            ? 'Type at least 2 letters of a display name.'
-            : 'Type at least 2 letters: a topic, a word, or an exam like "group 4".',
+            ? 'Type at least 2 letters of a display name, or look at posts on a topic from your exam.'
+            : 'Type at least 2 letters, or start with a topic from your exam.',
+        onPick: _suggest,
       );
     }
     if (_error != null && empty) {
@@ -161,11 +173,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       );
     }
     if (empty && !_busy && _searched.isNotEmpty) {
-      return HmEmptyView(
+      return SearchSuggestions(
         title: what == 'people' ? 'No one found' : 'No posts found',
         message: what == 'people'
-            ? 'Try another spelling.'
-            : 'Try a shorter word or another topic.',
+            ? 'Try another spelling, or look at posts on a topic from your exam.'
+            : 'Try a shorter word, or one of these topics from your exam.',
+        onPick: _suggest,
+        exclude: _searched,
       );
     }
     return null;
@@ -181,9 +195,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         for (final p in list)
           ListTile(
             leading: HmAvatar(
-              id: p.avatarId,
-              seed: p.avatarSeed,
-              style: p.avatarStyle,
+              avatarKey: p.avatarKey,
               name: p.name,
               size: 40,
               ring: false,
@@ -224,4 +236,94 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       ],
     );
   }
+}
+
+/// An empty search never ends in a blank page: topics from the learner's own exam, in syllabus order, one tap
+/// to search posts about them. With no exam (or the map not loaded) it shows only the hint.
+class SearchSuggestions extends ConsumerWidget {
+  const SearchSuggestions({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.onPick,
+    this.exclude,
+  });
+
+  final String title;
+  final String message;
+  final ValueChanged<String> onPick;
+
+  /// The term already searched, left out of the list.
+  final String? exclude;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final exam = ref.watch(mainExamCodeProvider).value;
+    final map = exam == null ? null : ref.watch(studyMapProvider(exam)).value;
+    final picks = map == null
+        ? const <String>[]
+        : suggestedTopics(map, exclude: exclude);
+    final text = Theme.of(context).textTheme;
+    return ListView(
+      key: const Key('search-suggestions'),
+      padding: const EdgeInsets.all(HmSpace.xl),
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: text.titleLarge,
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: HmSpace.sm),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: text.bodyMedium?.copyWith(color: context.hm.textMuted),
+        ),
+        if (picks.isNotEmpty) ...[
+          const SizedBox(height: HmSpace.xl),
+          Text('Topics in your exam', style: text.titleSmall),
+          const SizedBox(height: HmSpace.sm),
+          Wrap(
+            spacing: HmSpace.sm,
+            runSpacing: HmSpace.sm,
+            children: [
+              for (final t in picks)
+                ActionChip(
+                  key: Key('search-suggest-$t'),
+                  label: Text(t),
+                  tooltip: 'Search posts about $t',
+                  onPressed: () => onPick(t),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Up to 8 topic names: the first unlit topics in study order (what the learner is about to meet), then the
+/// subject names. Real syllabus names only.
+List<String> suggestedTopics(StudyMapView map, {String? exclude}) {
+  final out = <String>[];
+  final skip = exclude?.toLowerCase();
+  void add(String name) {
+    final n = name.trim();
+    if (n.isEmpty || out.contains(n) || n.toLowerCase() == skip) return;
+    out.add(n);
+  }
+
+  for (final s in map.subjects) {
+    for (final t in s.topics.where((t) => !t.lamp.lit).take(2)) {
+      add(t.name);
+    }
+    if (out.length >= 6) break;
+  }
+  for (final s in map.subjects) {
+    add(s.name);
+  }
+  return out.take(8).toList();
 }

@@ -111,6 +111,19 @@ export interface FeedStore {
   recordViews(viewerId: string, postIds: string[], day: string, at: Date): Promise<number>;
   /** Visible, non-repost posts since a date whose body contains the term (any case) or whose track is the term. Newest first. */
   searchPosts(term: string, limit: number, since: Date): Promise<PostRow[]>;
+  /** Desk filters: not deleted, non-repost posts, newest first, with the total before paging. */
+  deskSearch(f: {
+    from?: Date | undefined;
+    to?: Date | undefined;
+    kind?: string | undefined;
+    track?: string | undefined;
+    authorIds?: string[] | null;
+    q?: string | undefined;
+    include?: string[] | null;
+    exclude?: string[] | null;
+    offset: number;
+    limit: number;
+  }): Promise<{ rows: PostRow[]; total: number }>;
   /** Uploads never claimed by a post and created before `before`, oldest first. */
   staleUploads(before: Date, limit: number): Promise<UploadRow[]>;
   deleteUploads(ids: string[]): Promise<void>;
@@ -133,14 +146,17 @@ export interface FeedStore {
   following(userId: string): Promise<string[]>;
   isFollowing(followerId: string, followeeId: string): Promise<boolean>;
   followCounts(userId: string): Promise<{ followers: number; following: number; posts: number }>;
+  /** Which of these people does the viewer follow? */
+  followingAmong(viewer: string, ids: string[]): Promise<Set<string>>;
+  /** Followers (people who follow userId) or following (people userId follows), newest follow first. otherId is the other person. */
+  followPage(kind: "followers" | "following", userId: string, before: Cursor | null, limit: number): Promise<{ otherId: string; createdAt: Date }[]>;
 }
 
 export interface Person {
   id: string;
   displayName: string;
   avatarId: number | null;
-  avatarSeed?: string | null;
-  avatarStyle?: string | null;
+  avatarKey?: string | null;
 }
 
 export interface FeedDeps {
@@ -149,10 +165,18 @@ export interface FeedDeps {
     people(ids: string[]): Promise<Map<string, Person>>;
     search(q: string, limit: number): Promise<Person[]>;
     trackOf(userId: string): Promise<string | null>;
+    /** True for an approved under-18 account. Such people are never followable or listed (CLAUDE.md rule 3). */
+    isMinor?(userId: string): Promise<boolean>;
+  };
+  /** Side effects other modules care about. They must not throw; a failure here never fails the learner's action. */
+  hooks?: {
+    onFollowed?(followerId: string, followeeId: string): Promise<void>;
+    onPosted?(userId: string): Promise<void>;
   };
   moderation: {
     activeRestrictions(userId: string): Promise<{ kind: string }[]>;
     actionedTargets(kind: string, ids: string[]): Promise<Set<string>>;
+    targetsWithStatus(kind: string, status: "waiting" | "actioned"): Promise<string[]>;
     fileReport(input: {
       targetKind: string;
       targetId: string;
@@ -249,7 +273,7 @@ async function present(d: FeedDeps, viewer: string, rows: PostRow[]) {
       imageUrl: r.imageUrl,
       images: imagesOf.get(r.id) ?? [],
       trackCode: r.trackCode,
-      author: { id: r.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
+      author: { id: r.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarKey: a?.avatarKey ?? null},
       likeCount: r.likeCount,
       reactions: Object.fromEntries(REACTION_TYPES.map((t) => [t, c[t] ?? 0])) as ReactionCounts,
       myReaction: mine.get(r.id) ?? null,
@@ -372,6 +396,7 @@ export async function createPost(
     },
     images,
   );
+  await notify(() => d.hooks?.onPosted?.(userId));
   return (await present(d, userId, [row]))[0];
 }
 
@@ -396,6 +421,7 @@ export async function shareActivity(
     repostOfId: null,
     createdAt: d.now(),
   });
+  await notify(() => d.hooks?.onPosted?.(userId));
   return (await present(d, userId, [row]))[0];
 }
 
@@ -508,7 +534,7 @@ export async function comments(d: FeedDeps, viewer: string, postId: string, q: {
         return {
           id: c.id,
           body: c.body,
-          author: { id: c.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
+          author: { id: c.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarKey: a?.avatarKey ?? null},
           isMine: c.authorId === viewer,
           createdAt: c.createdAt.toISOString(),
         };
@@ -527,7 +553,7 @@ export async function addComment(d: FeedDeps, userId: string, postId: string, bo
   return {
     id: c.id,
     body: c.body,
-    author: { id: userId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarSeed: a?.avatarSeed ?? null, avatarStyle: a?.avatarStyle ?? null },
+    author: { id: userId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarKey: a?.avatarKey ?? null},
     isMine: true,
     createdAt: c.createdAt.toISOString(),
   };
@@ -578,14 +604,63 @@ export async function report(
   return { reported: true, caseId: r.caseId };
 }
 
+/** A hook may fail (push down, notices table slow); the learner's action has already happened and must not fail. */
+async function notify(f: () => Promise<void> | undefined): Promise<void> {
+  try {
+    await f();
+  } catch {
+    // shortcut: a lost side effect is not retried; the trophy list re-checks real counts when opened.
+  }
+}
+
+const isMinor = async (d: FeedDeps, userId: string) => (d.people.isMinor ? d.people.isMinor(userId) : false);
+
 export async function setFollow(d: FeedDeps, userId: string, targetId: string, on: boolean) {
   if (targetId === userId) throw new DomainError("VALIDATION_FAILED", { field: "userId" });
   const people = await d.people.people([targetId]);
   if (!people.has(targetId)) throw new DomainError("USER_NOT_FOUND");
+  // Under-18 accounts have no public presence: to everyone else they simply do not exist.
+  if (on && (await isMinor(d, targetId))) throw new DomainError("USER_NOT_FOUND");
   if (on) await assertNotSuspended(d, userId);
-  if (on) await d.store.follow(userId, targetId);
-  else await d.store.unfollow(userId, targetId);
+  if (on) {
+    if (await d.store.follow(userId, targetId)) await notify(() => d.hooks?.onFollowed?.(userId, targetId));
+  } else await d.store.unfollow(userId, targetId);
   return profile(d, userId, targetId);
+}
+
+/** Real counts for trophies: posts (not reposts), followers, following. */
+export const counts = (d: FeedDeps, userId: string) => d.store.followCounts(userId);
+
+/** Followers or following of a person, newest first. Display names only; deleted and under-18 accounts are left out. */
+export async function listFollow(
+  d: FeedDeps,
+  viewer: string,
+  userId: string,
+  kind: "followers" | "following",
+  q: { cursor?: string | null | undefined; limit: number },
+) {
+  const cursor = decodeCursor(q.cursor);
+  if (!(await d.people.people([userId])).has(userId)) throw new DomainError("USER_NOT_FOUND");
+  const rows = await d.store.followPage(kind, userId, cursor, q.limit + 1);
+  const page = rows.slice(0, q.limit);
+  const ids = page.map((r) => r.otherId);
+  const [people, mineSet] = await Promise.all([d.people.people(ids), d.store.followingAmong(viewer, ids)]);
+  const items = [];
+  for (const r of page) {
+    const p = people.get(r.otherId);
+    if (!p || (await isMinor(d, r.otherId))) continue;
+    items.push({
+      id: p.id,
+      displayName: p.displayName,
+      avatarId: p.avatarId,
+      avatarKey: p.avatarKey ?? null,
+      trackCode: await d.people.trackOf(p.id),
+      followedByMe: mineSet.has(p.id),
+      isMe: p.id === viewer,
+    });
+  }
+  const last = page.at(-1);
+  return { items, nextCursor: rows.length > q.limit && last ? encodeCursor({ at: last.createdAt, id: last.otherId }) : null };
 }
 
 export async function profile(d: FeedDeps, viewer: string, userId: string) {
@@ -602,8 +677,7 @@ export async function profile(d: FeedDeps, viewer: string, userId: string) {
     id: p.id,
     displayName: p.displayName,
     avatarId: p.avatarId,
-    avatarSeed: p.avatarSeed ?? null,
-    avatarStyle: p.avatarStyle ?? null,
+    avatarKey: p.avatarKey ?? null,
     trackCode: track,
     followers: counts.followers,
     following: counts.following,
@@ -636,7 +710,7 @@ export async function search(d: FeedDeps, viewer: string, q: string, type: "all"
     people: found
       .filter((p) => p.id !== viewer)
       .slice(0, SEARCH_LIMIT)
-      .map((p) => ({ id: p.id, displayName: p.displayName, avatarId: p.avatarId, avatarSeed: p.avatarSeed ?? null, avatarStyle: p.avatarStyle ?? null })),
+      .map((p) => ({ id: p.id, displayName: p.displayName, avatarId: p.avatarId, avatarKey: p.avatarKey ?? null })),
     posts: await present(d, viewer, posts.filter((r) => !r.hiddenAt && r.kind !== "repost").slice(0, SEARCH_LIMIT)),
   };
 }
@@ -652,34 +726,86 @@ export async function deskRecent(d: FeedDeps, q: { cursor?: string | null; limit
   const rows = await d.store.page({ authors: null, track: null, before: decodeCursor(q.cursor), limit: q.limit + 1 });
   const page = rows.slice(0, q.limit);
   const posts = page.filter((r) => r.kind !== "repost");
-  const ids = posts.map((r) => r.id);
-  const [people, actioned, imageRows] = await Promise.all([
-    d.people.people([...new Set(posts.map((r) => r.authorId))]),
-    d.moderation.actionedTargets("post", ids),
-    d.store.images(ids),
-  ]);
-  // Moderators see the images too, so a photo post can be judged and hidden like any other.
-  const urls = d.images && imageRows.length ? await d.images.signRead(imageRows.map((i) => i.path), 15 * 60) : new Map<string, string>();
+  const actioned = await d.moderation.actionedTargets("post", posts.map((r) => r.id));
   const last = page.at(-1);
   return {
-    items: posts.map((r) => ({
-      id: r.id,
-      kind: r.kind,
-      body: r.body,
-      imageCount: imageRows.filter((i) => i.postId === r.id).length,
-      images: imageRows
-        .filter((i) => i.postId === r.id && urls.has(i.path))
-        .sort((a, b) => a.position - b.position)
-        .map((i) => ({ url: urls.get(i.path) ?? "", width: i.width, height: i.height })),
-      trackCode: r.trackCode,
-      authorName: people.get(r.authorId)?.displayName ?? "Learner",
-      likeCount: r.likeCount,
-      commentCount: r.commentCount,
-      hidden: actioned.has(r.id),
-      createdAt: r.createdAt.toISOString(),
-    })),
+    items: await deskItems(d, posts, actioned, new Set<string>()),
     nextCursor: rows.length > q.limit && last ? encodeCursor({ at: last.createdAt, id: last.id }) : null,
   };
+}
+
+/** Desk rows for these posts: display names, images moderators can open, and whether each is hidden or reported. */
+async function deskItems(d: FeedDeps, posts: PostRow[], actioned: Set<string>, reported: Set<string>) {
+  const ids = posts.map((r) => r.id);
+  const [people, imageRows] = await Promise.all([d.people.people([...new Set(posts.map((r) => r.authorId))]), d.store.images(ids)]);
+  // Moderators see the images too, so a photo post can be judged and hidden like any other.
+  const urls = d.images && imageRows.length ? await d.images.signRead(imageRows.map((i) => i.path), 15 * 60) : new Map<string, string>();
+  return posts.map((r) => ({
+    id: r.id,
+    kind: r.kind,
+    body: r.body,
+    imageCount: imageRows.filter((i) => i.postId === r.id).length,
+    images: imageRows
+      .filter((i) => i.postId === r.id && urls.has(i.path))
+      .sort((a, b) => a.position - b.position)
+      .map((i) => ({ url: urls.get(i.path) ?? "", width: i.width, height: i.height })),
+    trackCode: r.trackCode,
+    authorName: people.get(r.authorId)?.displayName ?? "Learner",
+    likeCount: r.likeCount,
+    commentCount: r.commentCount,
+    hidden: actioned.has(r.id),
+    reported: !actioned.has(r.id) && reported.has(r.id),
+    createdAt: r.createdAt.toISOString(),
+  }));
+}
+
+export interface DeskFeedFilter {
+  from?: Date | undefined;
+  to?: Date | undefined;
+  kind?: string | undefined;
+  trackCode?: string | undefined;
+  status?: "visible" | "hidden" | "reported" | undefined;
+  author?: string | undefined;
+  q?: string | undefined;
+  offset: number;
+  limit: number;
+}
+
+/**
+ * Filtered, paged Desk feed (MODERATOR, ADMIN): post date range, track, kind, status (visible, hidden by a moderator,
+ * reported and waiting), author name and text. Returns the total so the page can show "21 to 40 of 312".
+ */
+export async function deskSearch(d: FeedDeps, f: DeskFeedFilter) {
+  let authorIds: string[] | null = null;
+  if (f.author?.trim()) {
+    authorIds = (await d.people.search(f.author.trim(), 50)).map((p) => p.id);
+    if (!authorIds.length) return { items: [], total: 0 };
+  }
+  const [hiddenIds, reportedIds] = await Promise.all([
+    d.moderation.targetsWithStatus("post", "actioned"),
+    d.moderation.targetsWithStatus("post", "waiting"),
+  ]);
+  const hidden = new Set(hiddenIds);
+  const reported = new Set(reportedIds);
+  let include: string[] | null = null;
+  let exclude: string[] | null = null;
+  if (f.status === "hidden") include = hiddenIds;
+  else if (f.status === "reported") include = reportedIds.filter((id) => !hidden.has(id));
+  else if (f.status === "visible") exclude = hiddenIds;
+  if (include && !include.length) return { items: [], total: 0 };
+  const { rows, total } = await d.store.deskSearch({
+    from: f.from,
+    to: f.to,
+    kind: f.kind,
+    track: f.trackCode,
+    authorIds,
+    q: f.q?.trim() || undefined,
+    include,
+    exclude,
+    offset: f.offset,
+    limit: f.limit,
+  });
+  return { items: await deskItems(d, rows, hidden, reported), total };
 }
 
 /** The trusted snapshot and author of a post or comment, for a moderator's hide. */

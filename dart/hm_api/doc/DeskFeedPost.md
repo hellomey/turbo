@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 **likeCount** | **int** |  | 
 **commentCount** | **int** |  | 
 **hidden** | **bool** |  | 
+**reported** | **bool** |  | [optional] [default to false]
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

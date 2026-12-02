@@ -7,6 +7,8 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:hm_features/hm_features.dart';
 
+import 'router.dart';
+
 /// The tab shell (plan v2 §4): Today · Map · + · Alerts · Play. The + opens the create sheet (it is not a tab).
 /// The Me tab is gone: my photo in the top bar opens the profile side sheet (this Scaffold's drawer).
 /// Release 2.1: the top bar (photo, search, chat) is part of the shell, so it stays fixed on every main tab. On
@@ -61,12 +63,28 @@ class _AppShellState extends ConsumerState<AppShell> {
   HmApi? _api;
   bool _profileSheetOpen = false;
   int? _lastBranch;
+  Timer? _trophyTimer;
+  AppLifecycleListener? _life;
+  StreamSubscription<String>? _taps;
+  String? _lastScreen;
+  GoRouter? _router;
 
   @override
   void dispose() {
     _api?.profileRequired.removeListener(_onProfileRequired);
+    _trophyTimer?.cancel();
+    _life?.dispose();
+    _taps?.cancel();
+    _router?.routerDelegate.removeListener(_onRoute);
     super.dispose();
   }
+
+  /// Trophies unlock on the server from real activity. Look for new ones now, when the app comes back to the
+  /// front and every few minutes while it is open, and celebrate each once.
+  Future<void> _checkTrophies() =>
+      ref.read(trophyCelebratorProvider).check((titles) async {
+        if (mounted) await celebrateTrophies(context, titles);
+      });
 
   /// The server answered PROFILE_REQUIRED: this account has no saved date of birth, so ask for it once.
   Future<void> _onProfileRequired() async {
@@ -98,6 +116,18 @@ class _AppShellState extends ConsumerState<AppShell> {
       api.profileRequired.addListener(_onProfileRequired);
       _api = api;
       ref.read(syncStatusProvider.notifier).start();
+      unawaited(_checkTrophies());
+      _trophyTimer = Timer.periodic(
+        trophyCheckEvery,
+        (_) => unawaited(_checkTrophies()),
+      );
+      _life = AppLifecycleListener(
+        onResume: () {
+          unawaited(_checkTrophies());
+          unawaited(ref.read(analyticsProvider).flush());
+        },
+      );
+      unawaited(_startEngage());
       // Exam names everywhere come from the catalogue (plan v2 Phase 3).
       ref.read(tracksProvider.future).ignore();
       // A friend's invite code from onboarding is claimed once the learner is signed in with email (plan v2 Phase 4).
@@ -105,6 +135,49 @@ class _AppShellState extends ConsumerState<AppShell> {
       // Push token (BOLT-0018): a no-op until Firebase is set up (U-notifications, D-…-33).
       unawaited(ref.read(pushRegistrarProvider).registerIfAvailable());
     });
+  }
+
+  /// Release 2.3: a tapped notification opens its exact screen; the daily reminder is kept scheduled; screen
+  /// views and notification opens go to the consented analytics queue.
+  Future<void> _startEngage() async {
+    final router = ref.read(routerProvider);
+    _router = router;
+    router.routerDelegate.addListener(_onRoute);
+    _onRoute();
+    final device = ref.read(deviceNotificationsProvider);
+    void open(String route, String source) {
+      if (!isSafeRoute(route) || !mounted) return;
+      track(ref, Ev.notificationOpen, {'source': source});
+      unawaited(router.push(route));
+    }
+
+    _taps = device.taps.listen((r) => open(r, 'reminder'));
+    final launch = await device.takeLaunchRoute();
+    if (launch != null) open(launch, 'reminder');
+    try {
+      final memory = await ref.read(engageMemoryProvider.future);
+      // Alarms do not survive a phone restart or an app update, so set the reminder again on every start.
+      if (memory.reminderOn &&
+          await device.permission() == NotifyPermission.granted) {
+        await device.scheduleDaily(
+          minuteOfDay: memory.reminderMinute,
+          title: reminderTitle,
+          body: reminderBody,
+          route: '/today',
+        );
+      }
+    } on Object {
+      // The reminder is optional; Settings shows its real state.
+    }
+    unawaited(ref.read(analyticsProvider).flush());
+  }
+
+  /// Records the route pattern ('/lesson/:topicId'), never the ids in it.
+  void _onRoute() {
+    final path = _router?.routerDelegate.currentConfiguration.fullPath ?? '';
+    if (path.isEmpty || path == _lastScreen) return;
+    _lastScreen = path;
+    track(ref, Ev.screen, {'screen': path});
   }
 
   Future<void> _claimInviteCode() async {
@@ -163,7 +236,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           onGroups: () => context.push('/squad'),
           onInvite: () => context.push('/invite'),
           onInstitute: () => context.push('/institute'),
-          onTrophies: () => context.push('/leaderboard'),
+          onTrophies: () => context.push('/trophies'),
           onRankings: () => context.push('/rankings'),
           onSettings: () => context.push('/settings'),
           onNotifications: () => context.push('/alert-settings'),

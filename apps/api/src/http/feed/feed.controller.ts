@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Query, Re
 import {
   CommentBody,
   CreatePostBody,
+  DeskFeedBulkBody,
   DeskFeedHideBody,
   DeskFeedQuery,
   FeedQuery,
@@ -21,6 +22,7 @@ import { DomainError } from "@heymey/domain/shared";
 import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
 import { FEED_API, MODERATION_API } from "../../platform/tokens.js";
+import { bulkFeed } from "./desk-feed-bulk.js";
 
 const Uuid = z.uuid();
 
@@ -43,7 +45,31 @@ export class FeedController {
   async deskFeed(@Req() req: HmRequest, @Query() query: unknown) {
     this.moderator(req);
     const q = parse(DeskFeedQuery, query);
+    // With an offset (or any filter) the page is searched and counted; without, the newest-first cursor page is used.
+    const filtered = q.offset !== undefined || q.from || q.to || q.kind || q.trackCode || q.status || q.author || q.q;
+    if (filtered) {
+      const page = await this.feed.deskSearch({
+        from: q.from ? new Date(q.from) : undefined,
+        to: q.to ? new Date(q.to) : undefined,
+        kind: q.kind,
+        trackCode: q.trackCode,
+        status: q.status,
+        author: q.author,
+        q: q.q,
+        offset: q.offset ?? 0,
+        limit: q.limit,
+      });
+      return { ...page, nextCursor: null, guidelines: [...GUIDELINES] };
+    }
     return { ...(await this.feed.deskRecent({ cursor: q.cursor ?? null, limit: q.limit })), guidelines: [...GUIDELINES] };
+  }
+
+  /** Hide or restore up to 100 posts, each through the same audited path as a single hide. */
+  @Post("v1/desk/feed/bulk")
+  @HttpCode(200)
+  deskBulk(@Req() req: HmRequest, @Body() body: unknown) {
+    this.moderator(req);
+    return bulkFeed({ feed: this.feed, mod: this.mod }, actorOf(req), parse(DeskFeedBulkBody, body));
   }
 
   /** The feed supplies the trusted snapshot and author; moderation files, decides and audits the hide. */
@@ -149,6 +175,18 @@ export class FeedController {
   @Delete("v1/comments/:commentId")
   removeComment(@Req() req: HmRequest, @Param("commentId") id: string) {
     return this.feed.removeComment(requireAuth(req).userId, parse(Uuid, id));
+  }
+
+  @Get("v1/people/:userId/followers")
+  followers(@Req() req: HmRequest, @Param("userId") id: string, @Query() query: unknown) {
+    const q = parse(PageQuery, query);
+    return this.feed.followers(requireAuth(req).userId, parse(Uuid, id), { cursor: q.cursor ?? null, limit: q.limit });
+  }
+
+  @Get("v1/people/:userId/following")
+  following(@Req() req: HmRequest, @Param("userId") id: string, @Query() query: unknown) {
+    const q = parse(PageQuery, query);
+    return this.feed.following(requireAuth(req).userId, parse(Uuid, id), { cursor: q.cursor ?? null, limit: q.limit });
   }
 
   @Post("v1/people/:userId/follow")

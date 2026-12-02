@@ -6,10 +6,12 @@
 import type { PrismaClient } from "@heymey/db";
 import type { RegisterPushTokenBody, z } from "@heymey/contracts";
 import type { Clock } from "../../shared/clock.js";
+import type { SettingsPort } from "../../shared/settings.js";
 import * as svc from "./application/notifications-service.js";
 import * as badgeSvc from "./application/badges.js";
 import type {
   AlertPreferenceRepository,
+  NoticeRepository,
   OffersConsentReader,
   PushSender,
   PushTokenRepository,
@@ -21,6 +23,7 @@ import {
   LogOnlyPushSender,
   PrismaBadgeSeenStore,
   PrismaAlertPreferenceRepository,
+  PrismaNoticeRepository,
   PrismaPushTokenRepository,
   PrismaSendLogRepository,
 } from "./infrastructure/prisma-notifications.js";
@@ -35,6 +38,8 @@ export {
   inQuietHours,
   istMinuteOfDay,
   pushTokenMoveAllowed,
+  FEW_A_WEEK,
+  type NudgeFrequency,
   type AlertCategory,
   type AlertPrefs,
   type SendInput,
@@ -42,6 +47,8 @@ export {
 } from "./domain/policy.js";
 export type {
   AlertPreferenceRepository,
+  NoticeRepository,
+  NoticeRow,
   OffersConsentReader,
   PushSender,
   PushTokenRepository,
@@ -50,7 +57,10 @@ export type {
   SendLogRepository,
   SendLogRow,
 } from "./application/ports.js";
-export type { AlertSettingsDto, EnqueueInput } from "./application/notifications-service.js";
+export type { AlertSettingsDto, EnqueueInput, NoticeItem, NudgeInput } from "./application/notifications-service.js";
+export { LEGACY_NOTICE_KINDS, NUDGE_CAP_SETTING } from "./application/notifications-service.js";
+export { FcmPushSender, parseServiceAccount, type FcmServiceAccount } from "./infrastructure/fcm-sender.js";
+export { notificationOpenStats } from "./infrastructure/stats.js";
 
 export interface NotificationsApi {
   /** `sessionDeviceId`: the device the caller's session is bound to (proof for moving a token, SEC-P2-L1). */
@@ -66,16 +76,28 @@ export interface NotificationsApi {
   /** Job `study-reminders`: the morning reminder for this 10-minute IST window (idempotent per user per IST day). */
   sendStudyReminders(opts: { maxUsers: number }): ReturnType<typeof svc.sendStudyReminders>;
   forgetUser(userId: string): Promise<number>;
+  /** The in-app inbox (r22): newest first, with the unread count. */
+  notices(userId: string, q: { cursor?: string | null | undefined; limit: number; all?: boolean | undefined }): ReturnType<typeof svc.notices>;
+  /** A planned nudge from the engagement planner: inbox row plus push (settings, frequency, quiet hours, day cap). */
+  deliverNudge(a: svc.NudgeInput): Promise<string>;
+  /** The learner tapped a notification or inbox row. */
+  openNotice(userId: string, noticeId: string): ReturnType<typeof svc.openNotice>;
+  unreadNotices(userId: string): Promise<number>;
+  /** Marks the whole inbox read. Safe to repeat. */
+  markNoticesRead(userId: string): ReturnType<typeof svc.markNoticesRead>;
+  /** A new follower: inbox row plus push, once per follower pair. */
+  notifyNewFollower(a: { followerId: string; followeeId: string; followerName: string }): ReturnType<typeof svc.notifyNewFollower>;
 }
 
 export type NotificationsModuleDeps = (
   | { prisma: PrismaClient }
-  | { repositories: { tokens: PushTokenRepository; prefs: AlertPreferenceRepository; sendLog: SendLogRepository } }
+  | { repositories: { tokens: PushTokenRepository; prefs: AlertPreferenceRepository; sendLog: SendLogRepository; notices?: NoticeRepository } }
 ) & {
   clock: Clock;
   consent: OffersConsentReader;
   sender?: PushSender;
   dispatcher?: SendDispatcher;
+  settings?: SettingsPort;
 };
 
 export function createLogOnlyPushSender(log: (line: string) => void): PushSender {
@@ -90,6 +112,7 @@ export function createNotificationsModule(deps: NotificationsModuleDeps): Notifi
           tokens: new PrismaPushTokenRepository(deps.prisma),
           prefs: new PrismaAlertPreferenceRepository(deps.prisma),
           sendLog: new PrismaSendLogRepository(deps.prisma),
+          notices: new PrismaNoticeRepository(deps.prisma),
         };
   const d: svc.NotificationsDeps = {
     ...repos,
@@ -97,6 +120,7 @@ export function createNotificationsModule(deps: NotificationsModuleDeps): Notifi
     consent: deps.consent,
     ...(deps.sender ? { sender: deps.sender } : {}),
     ...(deps.dispatcher ? { dispatcher: deps.dispatcher } : {}),
+    ...(deps.settings ? { settings: deps.settings } : {}),
   };
   return {
     registerToken: (u, b, s) => svc.registerToken(d, u, b, s),
@@ -122,6 +146,12 @@ export function createNotificationsModule(deps: NotificationsModuleDeps): Notifi
     releaseHeld: (limit) => svc.releaseHeld(d, limit),
     sendStudyReminders: (o) => svc.sendStudyReminders(d, o),
     forgetUser: (u) => svc.forgetUser(d, u),
+    notices: (u, q) => svc.notices(d, u, q),
+    unreadNotices: (u) => svc.unreadNotices(d, u),
+    markNoticesRead: (u) => svc.markNoticesRead(d, u),
+    notifyNewFollower: (a) => svc.notifyNewFollower(d, a),
+    deliverNudge: (a) => svc.deliverNudge(d, a),
+    openNotice: (u, id) => svc.openNotice(d, u, id),
   };
 }
 

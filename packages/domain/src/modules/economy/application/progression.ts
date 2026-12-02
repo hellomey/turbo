@@ -1,16 +1,21 @@
-import type { CheckInResult, LeaderboardOptIn, MyProgress, WeeklyLeaderboard, z } from "@heymey/contracts";
+import type { CheckInResult, LeaderboardOptIn, MyProgress, TrophiesSeen, TrophyList, WeeklyLeaderboard, z } from "@heymey/contracts";
 import { DomainError } from "../../../shared/errors.js";
-import { assertGameReward, assertPointsReason, assertReferralReward } from "../domain/firewall.js";
+import { assertGameReward, assertMilestoneReward, assertPointsReason, assertReferralReward, assertTrophyReward } from "../domain/firewall.js";
+import {
+  BEST_MOCK_PERCENT_KEY,
+  isExternalMetric,
+  mockPercent,
+  trophyProgress,
+  trophyRewardPoints,
+  type ExternalMetric,
+  type TrophyDefRow,
+} from "../domain/trophies.js";
 import { istDayKey, type Clock, type DomainEvent, type SettingsPort } from "../../../shared/index.js";
 import {
   CHECK_IN_REWARD,
-  STUDY_DAYS_FOR_TROPHY,
-  TROPHY_CODES,
   XP_RULES,
   istWeekRange,
   levelFor,
-  trophyTitle,
-  type TrophyCode,
   type XpReason,
 } from "../domain/progression.js";
 
@@ -29,9 +34,18 @@ export interface EconomyRepository {
   awardPoints(a: { userId: string; delta: number; reason: string; key: string; at: Date }): Promise<boolean>;
   xpTotal(userId: string): Promise<number>;
   pointsBalance(userId: string): Promise<number>;
-  trophiesOf(userId: string): Promise<{ code: string; earnedAt: Date }[]>;
-  /** false = already had it. */
-  awardTrophy(userId: string, code: string, at: Date): Promise<boolean>;
+  trophiesOf(userId: string): Promise<{ code: string; earnedAt: Date; celebrated: boolean }[]>;
+  /** One transaction: the unlock row and, when reward is given, its Points row. false = already had it (nothing paid). */
+  awardTrophy(userId: string, code: string, at: Date, reward?: { points: number }): Promise<boolean>;
+  /** Active catalogue rows, in display order. */
+  trophyCatalogue(): Promise<TrophyDefRow[]>;
+  /** How many XP awards of this reason the user has (each is one real event, once per source). */
+  countXp(userId: string, reason: string): Promise<number>;
+  metric(userId: string, key: string): Promise<number>;
+  /** Keeps the highest value ever reported. */
+  bumpMetric(userId: string, key: string, value: number, at: Date): Promise<void>;
+  /** Marks every unlock as celebrated. Returns how many changed. */
+  markTrophiesCelebrated(userId: string, at: Date): Promise<number>;
   /** Distinct IST days with learning XP (check-in excluded). */
   studyDays(userId: string): Promise<number>;
   setOptIn(userId: string, optIn: boolean, at: Date): Promise<void>;
@@ -55,12 +69,18 @@ export interface LearningPort {
   subjectFullyLit(userId: string, topicId: string): Promise<boolean>;
 }
 
+/** Counts that other modules own (posts, followers, referrals), passed in by the composition root. */
+export interface TrophyMetricsPort {
+  value(userId: string, metric: ExternalMetric): Promise<number>;
+}
+
 export interface ProgressionDeps {
   repo: EconomyRepository;
   clock: Clock;
   people: PeoplePort;
   learning: LearningPort;
   settings: SettingsPort;
+  metrics?: TrophyMetricsPort;
   /** CSPRNG integer in [0, max) (node:crypto randomInt in apps), never Math.random. */
   randomInt: (maxExclusive: number) => number;
 }
@@ -70,20 +90,22 @@ const BOARD_SIZE = 50;
 const LAMP_KINDS = ["lesson_done", "lit", "recall_pass", "relight", "gold"] as const satisfies readonly XpReason[];
 
 export async function getProgress(d: ProgressionDeps, userId: string): Promise<z.infer<typeof MyProgress>> {
-  const [xp, points, trophies, checkedInToday] = await Promise.all([
+  const [xp, points, earned, catalogue, checkedInToday] = await Promise.all([
     d.repo.xpTotal(userId),
     d.repo.pointsBalance(userId),
     d.repo.trophiesOf(userId),
+    d.repo.trophyCatalogue(),
     d.repo.hasCheckedIn(userId, istDayKey(d.clock.now())),
   ]);
+  const titles = new Map(catalogue.map((t) => [t.code, t.title]));
   return {
     xp,
     ...levelFor(xp),
     points,
     checkedInToday,
-    trophies: trophies
-      .filter((t): t is { code: TrophyCode; earnedAt: Date } => TROPHY_CODES.includes(t.code as TrophyCode))
-      .map((t) => ({ code: t.code, title: trophyTitle(t.code), earnedAt: t.earnedAt.toISOString() })),
+    trophies: earned
+      .filter((t) => titles.has(t.code))
+      .map((t) => ({ code: t.code, title: titles.get(t.code) ?? t.code, earnedAt: t.earnedAt.toISOString(), celebrated: t.celebrated })),
   };
 }
 
@@ -97,17 +119,85 @@ export async function checkIn(d: ProgressionDeps, userId: string): Promise<z.inf
   return fresh ? { awarded: { xp, points }, alreadyCheckedIn: false } : { awarded: { xp: 0, points: 0 }, alreadyCheckedIn: true };
 }
 
-export async function awardTrophy(d: ProgressionDeps, userId: string, code: TrophyCode): Promise<boolean> {
-  if (!TROPHY_CODES.includes(code)) throw new DomainError("VALIDATION_FAILED", { trophy: code });
-  return d.repo.awardTrophy(userId, code, d.clock.now());
+/** Unlock one catalogue trophy and pay its Points in the same transaction. Idempotent per (user, trophy). */
+async function unlock(d: ProgressionDeps, userId: string, def: TrophyDefRow): Promise<boolean> {
+  const points = trophyRewardPoints(def.rewardPoints);
+  if (points > 0) {
+    assertTrophyReward(points);
+    assertPointsReason(`trophy:${def.code}`);
+  }
+  return d.repo.awardTrophy(userId, def.code, d.clock.now(), points > 0 ? { points } : undefined);
+}
+
+/** Award a trophy that a module reports as an event (e.g. expo_challenge). Idempotent. Unknown or switched-off codes are refused. */
+export async function awardTrophy(d: ProgressionDeps, userId: string, code: string): Promise<boolean> {
+  const def = (await d.repo.trophyCatalogue()).find((t) => t.code === code);
+  if (!def) throw new DomainError("VALIDATION_FAILED", { trophy: code });
+  return unlock(d, userId, def);
+}
+
+/** The current value of one measure, or null when this server cannot measure it (event trophies, unknown criteria). */
+async function measure(d: ProgressionDeps, userId: string, criteria: string, cache: Map<string, number | null>): Promise<number | null> {
+  if (cache.has(criteria)) return cache.get(criteria) ?? null;
+  let v: number | null;
+  switch (criteria) {
+    case "lamps_lit": v = await d.repo.countXp(userId, "lit"); break;
+    case "gold_lamps": v = await d.repo.countXp(userId, "gold"); break;
+    case "mocks_finished": v = await d.repo.countXp(userId, "mock_submitted"); break;
+    case "study_days": v = await d.repo.studyDays(userId); break;
+    case "level": v = levelFor(await d.repo.xpTotal(userId)).level; break;
+    case "best_mock_percent": v = await d.repo.metric(userId, BEST_MOCK_PERCENT_KEY); break;
+    default: v = isExternalMetric(criteria) && d.metrics ? await d.metrics.value(userId, criteria) : null;
+  }
+  cache.set(criteria, v);
+  return v;
+}
+
+/** Look at real activity and unlock every trophy whose threshold is now met. Returns the codes unlocked just now. */
+export async function evaluateTrophies(d: ProgressionDeps, userId: string): Promise<string[]> {
+  const [catalogue, earned] = await Promise.all([d.repo.trophyCatalogue(), d.repo.trophiesOf(userId)]);
+  const have = new Set(earned.map((t) => t.code));
+  const cache = new Map<string, number | null>();
+  const unlocked: string[] = [];
+  for (const def of catalogue) {
+    if (have.has(def.code) || def.criteria === "event") continue;
+    const value = await measure(d, userId, def.criteria, cache);
+    if (value !== null && def.threshold > 0 && value >= def.threshold && (await unlock(d, userId, def))) unlocked.push(def.code);
+  }
+  return unlocked;
+}
+
+/** The whole catalogue with my real progress. Evaluates first, so a missed hook never leaves a trophy locked. */
+export async function listTrophies(d: ProgressionDeps, userId: string): Promise<z.infer<typeof TrophyList>> {
+  await evaluateTrophies(d, userId);
+  const [catalogue, earned] = await Promise.all([d.repo.trophyCatalogue(), d.repo.trophiesOf(userId)]);
+  const mine = new Map(earned.map((t) => [t.code, t]));
+  const cache = new Map<string, number | null>();
+  const items: z.infer<typeof TrophyList>["items"] = [];
+  for (const def of catalogue) {
+    const got = mine.get(def.code);
+    const current = got ? def.threshold : ((await measure(d, userId, def.criteria, cache)) ?? 0);
+    items.push({
+      code: def.code,
+      title: def.title,
+      description: def.description,
+      hint: def.hint,
+      tier: def.tier === "gold" || def.tier === "silver" ? def.tier : "bronze",
+      rewardPoints: trophyRewardPoints(def.rewardPoints),
+      progress: trophyProgress(def, current),
+      unlockedAt: got ? got.earnedAt.toISOString() : null,
+      celebrated: got ? got.celebrated : false,
+    });
+  }
+  return { items, unlocked: items.filter((i) => i.unlockedAt !== null).length, total: items.length };
+}
+
+export async function markTrophiesSeen(d: ProgressionDeps, userId: string): Promise<z.infer<typeof TrophiesSeen>> {
+  return { marked: await d.repo.markTrophiesCelebrated(userId, d.clock.now()) };
 }
 
 async function award(d: ProgressionDeps, userId: string, reason: XpReason, sourceKey: string, at: Date): Promise<boolean> {
   return d.repo.awardXp({ userId, amount: XP_RULES[reason].xp, reason, sourceKey, at });
-}
-
-async function afterStudy(d: ProgressionDeps, userId: string, at: Date): Promise<void> {
-  if ((await d.repo.studyDays(userId)) >= STUDY_DAYS_FOR_TROPHY) await d.repo.awardTrophy(userId, "five_study_days", at);
 }
 
 /**
@@ -124,8 +214,9 @@ export async function onLearningEvent(d: ProgressionDeps, e: DomainEvent): Promi
     // A blank mock (nothing answered) earns nothing, so starting and submitting empty mocks cannot farm XP.
     if (typeof p.attemptId !== "string" || (Number(p.correct) || 0) + (Number(p.wrong) || 0) === 0) return;
     if (await award(d, userId, "mock_submitted", `mock_submitted:${p.attemptId}`, at)) {
-      await d.repo.awardTrophy(userId, "first_mock", at);
-      await afterStudy(d, userId, at);
+      const percent = mockPercent({ correct: Number(p.correct) || 0, wrong: Number(p.wrong) || 0, unanswered: Number(p.unanswered) || 0 });
+      if (percent !== null) await d.repo.bumpMetric(userId, BEST_MOCK_PERCENT_KEY, percent, at);
+      await evaluateTrophies(d, userId);
     }
     return;
   }
@@ -138,12 +229,11 @@ export async function onLearningEvent(d: ProgressionDeps, e: DomainEvent): Promi
     if (await award(d, userId, kind, key, at)) awarded = true;
   }
   if (!awarded) return;
-  if (p.kinds.includes("lit")) await d.repo.awardTrophy(userId, "first_lamp", at);
-  if (p.kinds.includes("gold")) await d.repo.awardTrophy(userId, "first_gold", at);
   if ((p.kinds.includes("lit") || p.kinds.includes("relight")) && (await d.learning.subjectFullyLit(userId, topicId))) {
-    await d.repo.awardTrophy(userId, "subject_lit", at);
+    const def = (await d.repo.trophyCatalogue()).find((t) => t.code === "subject_lit");
+    if (def) await unlock(d, userId, def);
   }
-  await afterStudy(d, userId, at);
+  await evaluateTrophies(d, userId);
 }
 
 function listable(p: Awaited<ReturnType<PeoplePort["profile"]>>): p is { nickname: string; isGuest: false; hideFromLeaderboards: false; deleted: false } {
@@ -194,6 +284,14 @@ export async function awardReferralPoints(d: ProgressionDeps, a: { userId: strin
   const reason = `referral:${a.referralId}`;
   assertPointsReason(reason);
   return d.repo.awardPoints({ userId: a.userId, delta: a.amount, reason, key: `referral:${a.referralId}:${a.userId}`, at: d.clock.now() });
+}
+
+/** Engagement -> economy firewall API: Points only, 1..MILESTONE_REWARD_MAX_POINTS, idempotent per (code, user). */
+export async function awardMilestonePoints(d: ProgressionDeps, a: { userId: string; code: string; amount: number }): Promise<boolean> {
+  assertMilestoneReward(a.amount);
+  const reason = `milestone:${a.code}`;
+  assertPointsReason(reason);
+  return d.repo.awardPoints({ userId: a.userId, delta: a.amount, reason, key: `milestone:${a.code}:${a.userId}`, at: d.clock.now() });
 }
 
 /** Distinct IST days with learning XP (check-in excluded). Read-only fact for referrals. */

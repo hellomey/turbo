@@ -1,98 +1,184 @@
-import 'package:flutter_svg/flutter_svg.dart';
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens.dart';
-import 'dicebear_thumbs.dart';
 
-/// Bundled avatars: DiceBear "Lorelei" by Lisa Wischofsky, CC0 1.0. Fetched once with fixed seeds and shipped in
-/// the app, so nothing about the user is sent to DiceBear.
-abstract final class HmAvatars {
-  static const count = 12;
+part 'avatar_catalogue.dart';
 
-  static String asset(int id) => 'packages/hm_design/assets/avatars/a$id.svg';
+/// One avatar picture shipped inside the app. The database catalogue (CosmeticItem) holds the same keys, so the account
+/// stores only the key. See `assets/avatars/manifest.json`.
+@immutable
+class HmAvatarInfo {
+  const HmAvatarInfo({
+    required this.key,
+    required this.group,
+    required this.name,
+    required this.file,
+  });
 
-  static bool valid(int? id) => id != null && id >= 1 && id <= count;
+  /// Catalogue key, for example `f_braids_diya`.
+  final String key;
+
+  /// `female` or `male`.
+  final String group;
+  final String name;
+
+  /// Path under `assets/avatars/`.
+  final String file;
+
+  String get assetPath => 'assets/avatars/$file';
 }
 
-/// A round avatar. Order of preference: the learner's DiceBear seed (drawn on the device), the old numbered
-/// picture, then the name's first letter on amber.
+/// The avatar set. Pictures are optimised WebP (384 px, about 16 KB each), so all 28 cost under half a megabyte.
+abstract final class HmAvatars {
+  static const groups = ['female', 'male'];
+
+  static List<HmAvatarInfo> get all => _bundledAvatars;
+
+  static List<HmAvatarInfo> inGroup(String group) => [
+    for (final a in _bundledAvatars)
+      if (a.group == group) a,
+  ];
+
+  static HmAvatarInfo? byKey(String? key) {
+    if (key == null) return null;
+    for (final a in _bundledAvatars) {
+      if (a.key == key) return a;
+    }
+    return null;
+  }
+
+  static bool valid(String? key) => byKey(key) != null;
+
+  /// The same account always gets the same default: a hash of the user id picks one avatar. [group] (`female` or
+  /// `male`) narrows the pick; null means no preference. The server gives new accounts the same kind of default; this
+  /// is used when the learner says which set they prefer.
+  static String defaultKey(String userId, {String? group}) {
+    final pool = group == null ? _bundledAvatars : inGroup(group);
+    final list = pool.isEmpty ? _bundledAvatars : pool;
+    return list[_hash(userId) % list.length].key;
+  }
+
+  /// FNV-1a over the UTF-8 bytes of [text]; stable across devices and runs.
+  static int _hash(String text) {
+    var h = 0x811c9dc5;
+    for (final b in utf8.encode(text)) {
+      h = ((h ^ b) * 0x01000193) & 0x7fffffff;
+    }
+    return h;
+  }
+
+  static final Map<String, String> _remote = {};
+
+  /// Artwork links for catalogue avatars that are not shipped in the app (added in Desk). Set once the catalogue loads.
+  static void registerRemote(Map<String, String> urlByKey) {
+    _remote
+      ..clear()
+      ..addAll(urlByKey);
+  }
+
+  static String? remoteUrl(String? key) => key == null ? null : _remote[key];
+}
+
+/// The one avatar widget. Draws the catalogue picture for [avatarKey]; with no key, an unknown key or a picture that
+/// fails to load it shows the initials of [name] on a warm tile. [frame] (two to four colours from an equipped frame)
+/// recolours the ring.
 class HmAvatar extends StatelessWidget {
   const HmAvatar({
     super.key,
-    this.id,
-    this.seed,
-    this.style,
+    this.avatarKey,
     this.name = '',
     this.size = 64,
     this.ring = true,
+    this.frame,
   });
 
-  final int? id;
-
-  /// DiceBear seed stored on the account. Wins over [id] when set.
-  final String? seed;
-
-  /// DiceBear colour set (see [DiceBearThumbs.styles]); null means the default.
-  final String? style;
+  final String? avatarKey;
   final String name;
+  final double size;
+  final bool ring;
+  final List<Color>? frame;
 
-  static final _cache = <String, String>{};
+  /// Up to two initials: "Asha K" gives AK, "Priya" gives P, empty gives ?.
+  static String initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    if (parts.isEmpty) return '?';
+    return parts
+        .take(2)
+        .map((w) => String.fromCharCode(w.runes.first).toUpperCase())
+        .join();
+  }
 
-  static String _svg(String seed, String? style) {
-    final key = '${style ?? ''}|$seed';
-    if (_cache.length > 200) _cache.clear();
-    return _cache.putIfAbsent(
-      key,
-      () =>
-          DiceBearThumbs.svg(seed, style: style ?? DiceBearThumbs.defaultStyle),
+  Widget _initials(BuildContext context) {
+    final p = context.hm;
+    final text = initials(name);
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        color: Color(0xFFFFEFD5),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: size * (text.length > 1 ? 0.36 : 0.42),
+          fontWeight: FontWeight.w900,
+          color: p.primaryText,
+        ),
+      ),
     );
   }
 
-  final double size;
-  final bool ring;
+  Widget _picture(BuildContext context) {
+    final px = (size * MediaQuery.devicePixelRatioOf(context)).ceil();
+    final bundled = HmAvatars.byKey(avatarKey);
+    final Widget? image;
+    if (bundled != null) {
+      image = Image.asset(
+        bundled.assetPath,
+        package: 'hm_design',
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        cacheWidth: px,
+        errorBuilder: (context, _, _) => _initials(context),
+      );
+    } else if (HmAvatars.remoteUrl(avatarKey) case final url?) {
+      image = Image.network(
+        url,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        cacheWidth: px,
+        errorBuilder: (context, _, _) => _initials(context),
+      );
+    } else {
+      image = null;
+    }
+    return image == null
+        ? _initials(context)
+        : ClipOval(
+            child: ColoredBox(color: const Color(0xFFFFEFD5), child: image),
+          );
+  }
 
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
-    final s = seed;
-    final inner = (s != null && s.isNotEmpty)
-        ? ClipOval(
-            child: SvgPicture.string(_svg(s, style), width: size, height: size),
-          )
-        : HmAvatars.valid(id)
-        ? ClipOval(
-            child: SvgPicture.asset(
-              HmAvatars.asset(id!),
-              width: size,
-              height: size,
-            ),
-          )
-        : Container(
-            width: size,
-            height: size,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0xFFFFEFD5),
-            ),
-            child: Text(
-              name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
-              style: TextStyle(
-                fontSize: size * 0.42,
-                fontWeight: FontWeight.w900,
-                color: p.primaryText,
-              ),
-            ),
-          );
+    final inner = _picture(context);
     if (!ring) return ExcludeSemantics(child: inner);
+    final colours = (frame != null && frame!.length >= 2)
+        ? [...frame!, frame!.first]
+        : [p.primary, const Color(0xFFFFD36E), p.primary];
     return ExcludeSemantics(
       child: Container(
         padding: EdgeInsets.all(size * 0.05),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: SweepGradient(
-            colors: [p.primary, const Color(0xFFFFD36E), p.primary],
-          ),
+          gradient: SweepGradient(colors: colours),
         ),
         child: Container(
           padding: EdgeInsets.all(size * 0.03),

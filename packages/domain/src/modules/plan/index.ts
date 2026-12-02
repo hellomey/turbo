@@ -75,13 +75,14 @@ const noEvents: EventPublisher = { publish: async () => undefined };
 export function planPortsFrom(apis: {
   exams: Pick<ExamsApi, "planTargets">;
   syllabus: Pick<SyllabusApi, "topicsForExam">;
-  mastery: Pick<MasteryApi, "summary" | "relightQueue" | "statesOf">;
+  mastery: Pick<MasteryApi, "summary" | "relightQueue" | "statesOf"> & Partial<Pick<MasteryApi, "openTopicIds">>;
 }): PlanPorts {
   return {
     targets: (userId) => apis.exams.planTargets(userId),
     topicsForExam: async (examCode) =>
       (await apis.syllabus.topicsForExam(examCode)).map((t) => ({ topicId: t.id, name: t.name, priority: t.priorities?.[examCode] ?? 0 })),
     litTopicIds: async (userId, topicIds) => new Set((await apis.mastery.statesOf(userId, topicIds)).filter((s) => s.litAt !== null).map((s) => s.topicId)),
+    openTopicIds: async (userId, topicIds) => (apis.mastery.openTopicIds ? apis.mastery.openTopicIds(userId, topicIds) : new Set(topicIds)),
     rank: async (userId) => (await apis.mastery.summary(userId)).rank,
     relight: async (userId) => {
       const q = await apis.mastery.relightQueue(userId);

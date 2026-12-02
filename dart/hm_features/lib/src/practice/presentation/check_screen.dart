@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../engage/domain/engage_rules.dart';
+import '../../engage/presentation/next_step_panel.dart';
+import '../../engage/presentation/notify_explainer.dart';
 import '../../feed/presentation/share_with_mates.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../study_map/application/study_providers.dart';
@@ -65,6 +68,9 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
   Future<void> _celebrate(SaveOutcome<CheckResultView>? outcome) async {
     if (outcome is! Graded<CheckResultView>) return;
     final v = outcome.value;
+    // The first lamp gets its own milestone moment below instead of the usual one.
+    final first = await _isFirstLamp(v);
+    if (!mounted) return;
     if (v.passed && widget.request.kind == CheckKind.gold && v.lamp.gold) {
       await HmCelebration.show(
         context,
@@ -72,7 +78,10 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
         title: 'Gold earned!',
         subtitle: 'This lamp now shines Gold.',
       );
-    } else if (v.passed && widget.request.kind == CheckKind.lit && v.lamp.lit) {
+    } else if (v.passed &&
+        widget.request.kind == CheckKind.lit &&
+        v.lamp.lit &&
+        !first) {
       await HmCelebration.show(
         context,
         kind: HmCelebrationKind.lampLit,
@@ -90,6 +99,32 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
         note: rankUpSubtitle(rank.title, rank.note),
         unlocked: ['Your new title: ${rank.title}'],
       );
+    }
+    if (!mounted) return;
+    await afterWin(
+      context,
+      ref,
+      checkDone(widget.request.kind, v, widget.request.topicId),
+      firstLampLit: first,
+    );
+  }
+
+  /// True when this Lit check lit the learner's only lit lamp: read fresh from the server's map, never guessed.
+  Future<bool> _isFirstLamp(CheckResultView v) async {
+    if (!(v.passed && widget.request.kind == CheckKind.lit && v.lamp.lit)) {
+      return false;
+    }
+    try {
+      final exam = await ref.read(mainExamCodeProvider.future);
+      if (exam == null) return false;
+      final map = await ref.refresh(studyMapProvider(exam).future);
+      var lit = 0;
+      for (final s in map.subjects) {
+        lit += s.topics.where((t) => t.lamp.lit).length;
+      }
+      return lit == 1;
+    } on Object {
+      return false;
     }
   }
 
@@ -127,10 +162,38 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
                 state.stage == CheckStage.done
             ? ref.watch(lessonProvider(widget.request.topicId)).value?.title
             : null,
+        nextStep: switch (state.outcome) {
+          Graded(:final value) when state.stage == CheckStage.done =>
+            NextStepPanel(
+              done: checkDone(
+                widget.request.kind,
+                value,
+                widget.request.topicId,
+              ),
+            ),
+          _ => null,
+        },
       ),
     );
   }
 }
+
+/// A finished check in real numbers.
+ActivityDone checkDone(CheckKind kind, CheckResultView v, String topicId) =>
+    ActivityDone(
+      kind: switch (kind) {
+        CheckKind.lit || CheckKind.gold => ActivityKind.litCheck,
+        CheckKind.recall || CheckKind.relight => ActivityKind.recall,
+      },
+      headline: v.passed ? StudyCopy.checkPassed(kind) : StudyCopy.checkFailed,
+      correct: v.correct,
+      total: v.total,
+      topicId: topicId,
+      facts: [
+        (value: '${v.correct} of ${v.total}', label: 'right'),
+        (value: lampWords(v.lamp), label: 'this lamp'),
+      ],
+    );
 
 /// Layout only; decisions live in [CheckController].
 class CheckBody extends StatelessWidget {
@@ -148,10 +211,14 @@ class CheckBody extends StatelessWidget {
     this.timeLeft,
     this.calm = false,
     this.topicTitle,
+    this.nextStep,
   });
 
   /// The topic name, for "Share with mates" when a lamp is lit. No button without it.
   final String? topicTitle;
+
+  /// Passed to [CheckResultBody].
+  final Widget? nextStep;
 
   /// Calm Mode hides rank lines (§10.7).
   final bool calm;
@@ -189,7 +256,7 @@ class CheckBody extends StatelessWidget {
             ),
             const SizedBox(height: HmSpace.sm),
             Text(
-              'Next is a 3-question check. Pass it to light this lamp.',
+              'Next is a 3-question Lit check. Get 2 right to light this lamp. The next topic opens once it is lit, and short recalls keep it bright.',
               style: text.bodyLarge?.copyWith(color: context.hm.textMuted),
               textAlign: TextAlign.center,
             ),
@@ -293,6 +360,7 @@ class CheckBody extends StatelessWidget {
           onDone: onDone,
           calm: calm,
           topicTitle: topicTitle,
+          nextStep: nextStep,
         );
     }
   }
@@ -306,6 +374,7 @@ class CheckResultBody extends StatelessWidget {
     required this.onDone,
     this.calm = false,
     this.topicTitle,
+    this.nextStep,
   });
 
   final SaveOutcome<CheckResultView> outcome;
@@ -314,6 +383,9 @@ class CheckResultBody extends StatelessWidget {
 
   /// The topic name, for "Share with mates" when a lamp is lit. No button without it.
   final String? topicTitle;
+
+  /// The next step and "Done for today" (release 2.3), shown in place of Done after a graded check.
+  final Widget? nextStep;
 
   /// Calm Mode hides rank lines (§10.7).
   final bool calm;
@@ -399,7 +471,7 @@ class CheckResultBody extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
-          done,
+          nextStep ?? done,
         ],
         SavedOffline() => [
           const WillSyncNote(detail: StudyCopy.savedOffline),

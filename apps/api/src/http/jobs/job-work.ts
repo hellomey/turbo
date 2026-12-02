@@ -63,6 +63,8 @@ export interface DeletionSweepDeps {
   institutions: { eraseLearner(userId: string): Promise<void> };
   /** Stops every UPI Autopay mandate, so a deleted account is never charged again. */
   billing: { cancelAllSubscriptions(userId: string): Promise<number> };
+  /** r23: engagement profile, milestones and product analytics events of the person. */
+  engagement?: { forgetUser(userId: string): Promise<number> };
   outOfTime: () => boolean;
 }
 
@@ -76,7 +78,7 @@ const ERASE_BATCH = 500;
  * `users.deletion` processor.
  */
 export async function deletionSweep(d: DeletionSweepDeps): Promise<{ done: boolean; counts: Record<string, number> }> {
-  const counts = { inactiveGuestsScheduled: 0, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0 };
+  const counts = { inactiveGuestsScheduled: 0, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0, engagementRows: 0 };
   counts.inactiveGuestsScheduled = await d.users.scheduleInactiveGuestErasure();
   let done = false;
   while (!done) {
@@ -93,6 +95,7 @@ export async function deletionSweep(d: DeletionSweepDeps): Promise<{ done: boole
       counts.sessionsRevoked += await d.sessions.revokeAllForUser(id, "deleted", SYSTEM);
       counts.pushTokensRemoved += await d.notifications.forgetUser(id);
       counts.imagesRemoved += (await d.feed.forgetUser(id)).imagesRemoved;
+      counts.engagementRows += (await d.engagement?.forgetUser(id)) ?? 0;
     }
     counts.erased += ids.length;
     done = ids.length < ERASE_BATCH;

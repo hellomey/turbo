@@ -21,6 +21,8 @@
     "FW-028": "No game route or request accepts a stake, entry fee, bet or payment",
     "FW-029": "Game Points are capped per day, never negative, and a duel never takes Points away",
     "FW-030": "Referrals credit only Points and a badge trophy, through the economy API: never Sparks, never anything worth money",
-    "FW-031": "The daily chest pays only Points from its published odds: never Sparks, XP or anything worth money, and it takes no payment"
+    "FW-031": "The daily chest pays only Points from its published odds: never Sparks, XP or anything worth money, and it takes no payment",
+    "FW-032": "A trophy pays Points only: a positive whole number up to the cap, reason trophy:<code>, never Sparks or anything worth money",
+    "FW-033": "Engagement milestones and the daily surprise bonus pay Points only through the economy API: 1 to 50, reason milestone:<code>, idempotent, never Sparks; minors never roll"
   }
 }

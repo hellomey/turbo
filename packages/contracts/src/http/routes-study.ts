@@ -17,6 +17,8 @@ import {
 import { ContentPackList, ContentPackQuery, QuestionReportAck, QuestionReportBody } from "./questions.js";
 import {
   CheckResult,
+  LearningPath,
+  LearningPathQuery,
   LessonCompleteBody,
   MasterySummary,
   RelightQueue,
@@ -45,6 +47,7 @@ import {
   MockAnswersSaved,
   MockAttemptPage,
   MockAttemptState,
+  MockBrief,
   MockList,
   MockListQuery,
   MockReport,
@@ -56,9 +59,9 @@ import {
 } from "./exam-hall.js";
 import { Plan, PlanDays, PlanDaysQuery, PlanItem, PutPlanBody, TodayScreen, UpdatePlanItemBody } from "./plan.js";
 import { ReadinessMeter, ReadinessQuery, ReadinessTrend, ReadinessTrendQuery, SundayReport, SundayReportPage } from "./readiness.js";
-import { AlertSettings, PushTokenAck, PutAlertSettingsBody, RegisterPushTokenBody } from "./notifications.js";
+import { AlertSettings, NoticePage, NoticesQuery, NoticesRead, PushTokenAck, PutAlertSettingsBody, RegisterPushTokenBody } from "./notifications.js";
 import { SyncBatchBody, SyncBatchResult } from "./sync.js";
-import { ChestState, CheckInResult, LeaderboardOptIn, LeaderboardOptInBody, MyProgress, WeeklyLeaderboard } from "./economy.js";
+import { ChestState, CheckInResult, LeaderboardOptIn, LeaderboardOptInBody, MyProgress, TrophiesSeen, TrophyList, WeeklyLeaderboard } from "./economy.js";
 
 const json = <T extends z.ZodType>(schema: T) => ({ content: { "application/json": { schema } } });
 const err = (description: string) => ({ description, ...json(ErrorEnvelope) });
@@ -136,6 +139,13 @@ export const studyRoutes: HmRoute[] = [
     summary: "Authoritative lamp states for one exam's map; `since` for incremental Drift sync.",
     request: { query: TopicStateQuery },
     responses: { 200: { description: "States", ...json(TopicStatePage) }, 404: err("No such exam"), ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/me/learning-path", tags: ["mastery"], operationId: "getMyLearningPath",
+    auth: "user", idempotent: false, security: bearer,
+    summary: "The exam's topics in learning order with lock state and a continue-where-you-left-off target.",
+    request: { query: LearningPathQuery },
+    responses: { 200: { description: "Path", ...json(LearningPath) }, 404: err("No such exam"), ...authErrors },
   },
   {
     method: "get", path: "/v1/me/relight-queue", tags: ["mastery"], operationId: "getRelightQueue",
@@ -263,6 +273,13 @@ export const studyRoutes: HmRoute[] = [
     auth: "user", idempotent: false, security: bearer,
     request: { query: MockListQuery },
     responses: { 200: { description: "Mocks + my free allowance", ...json(MockList) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/mocks/{mockId}/brief", tags: ["exam-hall"], operationId: "getMockBrief",
+    auth: "user", idempotent: false, security: bearer,
+    summary: "Rules, sections and timing before Start. No questions and no attempt row: light and cacheable for a few minutes.",
+    request: { params: uuidParam("mockId") },
+    responses: { 200: { description: "Brief", ...json(MockBrief) }, 404: err("No such mock"), ...authErrors },
   },
   {
     method: "post", path: "/v1/mocks/{mockId}/attempts", tags: ["exam-hall"], operationId: "startMockAttempt",
@@ -417,6 +434,21 @@ export const studyRoutes: HmRoute[] = [
     responses: { 200: { description: "Settings", ...json(AlertSettings) }, ...authErrors },
   },
   {
+    method: "get", path: "/v1/me/notices", tags: ["notifications"], operationId: "listMyNotices",
+    auth: "user", idempotent: false, security: bearer,
+    summary: "The in-app inbox, newest first, with the unread count. Without all=true only new-follower rows (apps before r23); with all=true also nudges and milestones.",
+    request: { query: NoticesQuery },
+    responses: { 200: { description: "Inbox", ...json(NoticePage) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/me/notices/read", tags: ["notifications"], operationId: "markNoticesRead",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: perUser(60, 3600),
+    summary: "Mark the whole inbox read. Safe to repeat.",
+    request: { headers: idempotency },
+    responses: { 200: { description: "Marked", ...json(NoticesRead) }, ...authErrors },
+  },
+  {
     method: "put", path: "/v1/me/alert-settings", tags: ["notifications"], operationId: "putAlertSettings",
     auth: "user", idempotent: true, security: bearer,
     rateLimit: perUser(30, 3600),
@@ -431,6 +463,20 @@ export const studyRoutes: HmRoute[] = [
     auth: "user", idempotent: false, security: bearer,
     summary: "XP and level (from learning only), Points (never bought) and trophies.",
     responses: { 200: { description: "Progress", ...json(MyProgress) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/me/trophies", tags: ["economy"], operationId: "listMyTrophies",
+    auth: "user", idempotent: false, security: bearer,
+    summary: "The trophy catalogue with my real progress: locked (hint and progress) and unlocked. Rewards are Points only.",
+    responses: { 200: { description: "Trophies", ...json(TrophyList) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/me/trophies/seen", tags: ["economy"], operationId: "markTrophiesSeen",
+    auth: "user", idempotent: true, security: bearer,
+    rateLimit: perUser(60, 3600),
+    summary: "The app has shown the unlock celebration for everything unlocked so far. Safe to repeat.",
+    request: { headers: idempotency },
+    responses: { 200: { description: "Marked", ...json(TrophiesSeen) }, ...authErrors },
   },
   {
     method: "post", path: "/v1/me/check-in", tags: ["economy"], operationId: "checkIn",

@@ -1,7 +1,7 @@
 import { DomainError } from "../../../shared/errors.js";
 import type { Actor, Clock, SettingsPort } from "../../../shared/index.js";
 import { issueCreditNote, issueInvoice, type InvoiceDeps } from "./invoices.js";
-import { GST_NOTE, PRICE_MAX_PAISE, PRICE_MIN_PAISE, SEAT_PLAN_PRODUCT, isRecurring, type ProductDef, type ProductPatch } from "../domain/catalogue.js";
+import { DEFAULT_PRO_FEATURES, GST_NOTE, PRICE_MAX_PAISE, PRO_FEATURES_MAX, PRICE_MIN_PAISE, SEAT_PLAN_PRODUCT, isRecurring, type ProductDef, type ProductPatch } from "../domain/catalogue.js";
 import { SUB_SOURCE, subscriptionView, type SubscriptionGateway, type SubscriptionStore } from "./subscription-model.js";
 
 export type EntitlementKind = "pro" | "exam_pass" | "track_addon";
@@ -119,11 +119,17 @@ async function productOf(d: BillingDeps, id: string): Promise<ProductDef | undef
 }
 
 export async function listProducts(d: BillingDeps) {
-  const [rows, gstNote] = await Promise.all([d.catalogue.all(), d.settings.text("billing.gst_note", GST_NOTE)]);
+  const [rows, gstNote, features] = await Promise.all([
+    d.catalogue.all(),
+    d.settings.text("billing.gst_note", GST_NOTE),
+    d.settings.text("billing.pro_features", DEFAULT_PRO_FEATURES.join("\n")),
+  ]);
   return {
     items: sorted(rows.filter((p) => p.active)).map(publicProduct),
     currency: "INR" as const,
     gstNote,
+    /** What Pro gives, from the `billing.pro_features` setting (one per line), so Desk can edit it without a release. */
+    proFeatures: features.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, PRO_FEATURES_MAX),
     live: d.live,
   };
 }
@@ -289,6 +295,8 @@ export async function createOrder(
   const product = await productOf(d, productId);
   // Auto-renewing products go through POST /v1/billing/subscriptions, never a one-time order.
   if (!product?.active || isRecurring(product.kind)) throw new DomainError("VALIDATION_FAILED", { field: "productId" });
+  // Razorpay refuses orders under 100 paise; fail here with a clear code instead of a gateway error.
+  if (!Number.isInteger(product.pricePaise) || product.pricePaise < PRICE_MIN_PAISE) throw new DomainError("VALIDATION_FAILED", { field: "pricePaise" });
   const now = d.clock.now();
   let order: { id: string };
   try {

@@ -29,6 +29,10 @@ class _Api implements HmApi {
   Future<Map<String, dynamic>> deskPaperQuestions({
     String status = 'pending',
     String? examCode,
+    String sort = 'default',
+    double? maxConfidence,
+    bool duplicatesOnly = false,
+    String? cursor,
   }) async => <String, dynamic>{
     'items': <Object?>[],
     'counts': <String, Object?>{},

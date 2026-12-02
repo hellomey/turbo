@@ -229,8 +229,8 @@ describe("tokens (invariant 7)", () => {
 describe("settings (invariant 8)", () => {
   it("first read returns config defaults", async () => {
     expect(await setup().api.getSettings(U)).toEqual({
-      studyReminders: true, examAlerts: true, offers: false,
-      quietHours: { enabled: true, startMinute: 1320, endMinute: 420 }, morningAlertMinute: 450, dailyLimit: 3,
+      studyReminders: true, examAlerts: true, offers: false, socialAlerts: true,
+      quietHours: { enabled: true, startMinute: 1320, endMinute: 420 }, morningAlertMinute: 450, dailyLimit: 3, nudgeFrequency: "daily",
     });
   });
 

@@ -27,7 +27,7 @@ export class PrismaQuestionReader implements QuestionReader {
       const v = q.versions[0];
       if (!v) return [];
       const src = v.sourceId ? (sources.get(v.sourceId) ?? null) : null;
-      const source = sourceOf(src, { examCode: q.pyqExamCode, paperCode: q.pyqPaperCode, year: q.pyqYear, number: q.pyqNumber });
+      const source = sourceOf(src, { examCode: q.pyqExamCode, paperCode: q.pyqPaperCode, year: q.pyqYear, number: q.pyqNumber }, v.reviewedBy);
       return [
         {
           question: {

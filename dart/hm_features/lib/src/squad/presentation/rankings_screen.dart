@@ -1,7 +1,9 @@
 // Rankings (plan v2 §4 Social): study hours or Points, this week or month, for my exam, district, a squad or
 // everyone. Only real people who opted in appear, by display name; an empty board says so plainly.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../common/feedback.dart';
+
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,26 +27,20 @@ class RankingRow {
     required this.displayName,
     required this.value,
     required this.isMe,
-    this.avatarId,
-    this.avatarSeed,
-    this.avatarStyle,
+    this.avatarKey,
   });
 
   factory RankingRow.fromJson(Map<String, dynamic> j) => RankingRow(
     rank: (j['rank'] as num?)?.toInt() ?? 0,
     displayName: '${j['displayName'] ?? ''}',
-    avatarId: (j['avatarId'] as num?)?.toInt(),
-    avatarSeed: j['avatarSeed'] as String?,
-    avatarStyle: j['avatarStyle'] as String?,
+    avatarKey: j['avatarKey'] as String?,
     value: (j['value'] as num?)?.toInt() ?? 0,
     isMe: j['isMe'] == true,
   );
 
   final int rank;
   final String displayName;
-  final int? avatarId;
-  final String? avatarSeed;
-  final String? avatarStyle;
+  final String? avatarKey;
   final int value;
   final bool isMe;
 }
@@ -431,9 +427,7 @@ class _Podium extends StatelessWidget {
             children: [
               if (place == 1) const HmMey(HmPic.meyCheer, size: 72),
               HmAvatar(
-                id: e.avatarId,
-                seed: e.avatarSeed,
-                style: e.avatarStyle,
+                avatarKey: e.avatarKey,
                 name: e.displayName,
                 size: place == 1 ? 64 : 52,
               ),
@@ -515,9 +509,7 @@ class _Row extends StatelessWidget {
                 child: Text('${e.rank}', style: text.titleMedium),
               ),
               HmAvatar(
-                id: e.avatarId,
-                seed: e.avatarSeed,
-                style: e.avatarStyle,
+                avatarKey: e.avatarKey,
                 name: e.displayName,
                 size: 40,
                 ring: false,

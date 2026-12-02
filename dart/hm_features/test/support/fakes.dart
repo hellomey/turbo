@@ -280,22 +280,8 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<MeInfo> me() async => user;
 
-  @override
-  Future<MeInfo> setAvatar(int id) async {
-    calls.add('avatar:$id');
-    return user = MeInfo(
-      id: user.id,
-      email: user.email,
-      calmMode: user.calmMode,
-      roles: user.roles,
-      nickname: user.nickname,
-      avatarId: id,
-    );
-  }
-
   MeInfo _copy({
-    String? avatarSeed,
-    String? avatarStyle,
+    String? avatarKey,
     bool? hideFromLeaderboards,
     bool? liteMode,
     bool clearLite = false,
@@ -306,9 +292,7 @@ class FakeProfileRepository implements ProfileRepository {
     calmMode: user.calmMode,
     roles: user.roles,
     nickname: user.nickname,
-    avatarId: user.avatarId,
-    avatarSeed: avatarSeed ?? user.avatarSeed,
-    avatarStyle: avatarStyle ?? user.avatarStyle,
+    avatarKey: avatarKey ?? user.avatarKey,
     hideFromLeaderboards: hideFromLeaderboards ?? user.hideFromLeaderboards,
     liteMode: clearLite ? null : (liteMode ?? user.liteMode),
     isMinor: user.isMinor,
@@ -316,9 +300,9 @@ class FakeProfileRepository implements ProfileRepository {
   );
 
   @override
-  Future<MeInfo> setAvatarSeed(String seed, String style) async {
-    calls.add('avatarSeed:$seed:$style');
-    return user = _copy(avatarSeed: seed, avatarStyle: style);
+  Future<MeInfo> setAvatarKey(String key) async {
+    calls.add('avatarKey:$key');
+    return user = _copy(avatarKey: key);
   }
 
   @override

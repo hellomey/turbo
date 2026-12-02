@@ -76,39 +76,104 @@ void main() {
     },
   );
 
-  testWidgets('Growth: real totals, zero series say nothing yet', (
+  testWidgets('Growth: a card that failed says so, the rest still show', (
     tester,
   ) async {
-    Map<String, Object?> s(
-      String key,
-      String label,
-      List<int> p, {
-      bool peak = false,
-    }) => {
-      'key': key,
-      'label': label,
-      'points': p,
-      'total': peak
-          ? p.reduce((a, b) => a > b ? a : b)
-          : p.reduce((a, b) => a + b),
-      'totalKind': peak ? 'peak' : 'sum',
-    };
     await _pump(tester, const GrowthScreen(), [
-      deskGrowthProvider.overrideWith(
+      deskGrowthEngagementProvider(
+        30,
+      ).overrideWith((_) async => {'cards': <Object>[]}),
+      deskGrowthInsightsProvider(30).overrideWith(
         (_) async => {
+          'range': 30,
           'days': ['2026-11-29', '2026-11-30'],
-          'series': [
-            s('signups', 'Sign-ups', [3, 4]),
-            s('activeLearners', 'Active learners', [5, 7], peak: true),
-            s('posts', 'Posts', [0, 0]),
-          ],
           'generatedAt': '2026-11-30T10:00:00Z',
+          'cards': [
+            {
+              'key': 'signups',
+              'ok': true,
+              'reason': null,
+              'data': {
+                'series': [3, 4],
+                'total': 7,
+              },
+            },
+            {
+              'key': 'mocks',
+              'ok': false,
+              'reason': 'These numbers could not be read just now.',
+              'data': null,
+            },
+            {
+              'key': 'activation',
+              'ok': true,
+              'reason': null,
+              'data': {'signups': 0, 'activated': 0, 'ratePct': null},
+            },
+          ],
         },
       ),
     ]);
-    expect(find.byKey(const Key('growth-activeLearners')), findsOneWidget);
-    expect(find.text('Busiest day'), findsOneWidget);
-    expect(find.text('Nothing yet in these 30 days.'), findsOneWidget);
-    expect(find.byType(GrowthBars), findsNWidgets(2));
+    expect(find.byKey(const Key('growth-signups')), findsOneWidget);
+    expect(find.byType(GrowthBars), findsOneWidget);
+    expect(
+      find.text('These numbers could not be read just now.'),
+      findsOneWidget,
+    );
+    expect(find.text('Nothing yet in this range.'), findsWidgets);
+    expect(find.byKey(const Key('growth-range-90')), findsOneWidget);
+  });
+
+  testWidgets('Growth: engagement cards show rates, dashes and empty states', (
+    tester,
+  ) async {
+    await _pump(tester, const GrowthScreen(), [
+      deskGrowthInsightsProvider(30).overrideWith(
+        (_) async => {'range': 30, 'days': <String>[], 'cards': <Object>[]},
+      ),
+      deskGrowthEngagementProvider(30).overrideWith(
+        (_) async => {
+          'cards': [
+            {
+              'key': 'engagement_retention',
+              'ok': true,
+              'reason': null,
+              'data': {'d1': 0.4, 'd3': null, 'd7': null, 'd30': null},
+            },
+            {
+              'key': 'engagement_notifications',
+              'ok': true,
+              'reason': null,
+              'data': {
+                'templates': [
+                  {
+                    'templateKey': 'nudge.recall_due',
+                    'sent': 20,
+                    'opened': 5,
+                    'openRate': 0.25,
+                  },
+                ],
+              },
+            },
+            {
+              'key': 'engagement_features',
+              'ok': false,
+              'reason': 'These numbers could not be read just now.',
+              'data': null,
+            },
+          ],
+        },
+      ),
+    ]);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('growth-engagement_retention')),
+      300,
+    );
+    expect(find.text('40%'), findsOneWidget);
+    expect(find.text('5 of 20 (25%)'), findsOneWidget);
+    expect(
+      find.text('These numbers could not be read just now.'),
+      findsOneWidget,
+    );
   });
 }

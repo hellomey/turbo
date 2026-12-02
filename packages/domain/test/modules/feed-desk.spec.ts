@@ -29,6 +29,7 @@ function setup(rows: PostRow[], actioned: string[] = [], settings: Record<string
     moderation: {
       activeRestrictions: async () => [],
       actionedTargets: async (_k, ids) => new Set(ids.filter((i) => actioned.includes(i))),
+      targetsWithStatus: async (_k, status) => (status === "actioned" ? [...actioned] : []),
       fileReport: async () => ({ caseId: "x", isNew: true }),
     },
   });

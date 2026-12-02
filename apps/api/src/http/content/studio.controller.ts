@@ -36,7 +36,9 @@ export class StudioController {
 
   @Get("v1/desk/studio/topics")
   async topics(@Req() req: HmRequest, @Query() query: unknown) {
-    this.creator(req);
+    // Reviewers and Ops need the topic list too (question filters and moving questions), so it is not creator-only.
+    const auth = requireAuth(req);
+    if (!auth.roles.some((r) => ["CREATOR", "REVIEWER", "OPS", "ADMIN"].includes(r))) throw new DomainError("FORBIDDEN");
     return { topics: await this.studio.topics(parse(StudioTopicsQuery, query).examCode) };
   }
 

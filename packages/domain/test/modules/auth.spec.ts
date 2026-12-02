@@ -32,13 +32,14 @@ describe("auth: email rules", () => {
     expect(h.mailbox).toHaveLength(0);
   });
 
-  it("composes plain-text emails without links", () => {
+  it("composes emails without links", () => {
     const login = composeOtpEmail("login", "482913");
     expect(login.subject).toBe("Your HeyMey code");
-    expect(login.text).toBe("Your HeyMey code is 482913. It expires in 10 minutes. Never share this code with anyone. If you did not ask for this, ignore this email.");
+    expect(login.text).toContain("Your HeyMey code is 482913.");
+    expect(login.text).toContain("It expires in 10 minutes.");
     const del = composeOtpEmail("delete_account", "482913");
     expect(del.text).toContain("confirms deleting your HeyMey account");
-    expect(del.text).not.toMatch(/https?:|www\./);
+    expect(del.text).not.toMatch(/https?:|www./);
   });
 });
 

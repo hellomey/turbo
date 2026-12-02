@@ -1,14 +1,17 @@
 import { randomInt } from "node:crypto";
 import { Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
-import { createExpoBank, createQuestionSetReader } from "@heymey/domain/modules/content";
+import type { AuditApi } from "@heymey/domain/modules/audit";
+import { createExpoBank, createQuestionSetReader, type ExpoBankApi } from "@heymey/domain/modules/content";
 import type { ExamsApi } from "@heymey/domain/modules/exams";
 import type { FeedApi } from "@heymey/domain/modules/feed";
+import { createChallengesModule, type ChallengesApi } from "@heymey/domain/modules/liveops";
 import { createLampCheck } from "@heymey/domain/modules/mastery";
 import { createExpoModule } from "@heymey/domain/modules/practice";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import type { Clock } from "@heymey/domain/shared";
-import { CLOCK, EXAMS_API, EXPO_API, EXPO_BANK_API, FEED_API, PRISMA, USERS_API } from "../../platform/tokens.js";
+import { AUDIT_API, CHALLENGES_API, CLOCK, EXAMS_API, EXPO_API, EXPO_BANK_API, FEED_API, PRISMA, USERS_API } from "../../platform/tokens.js";
+import { ChallengesController } from "./challenges.controller.js";
 import { ExpoController } from "./expo.controller.js";
 
 /**
@@ -17,15 +20,17 @@ import { ExpoController } from "./expo.controller.js";
  * feed module's API, the main exam name from exams and the display name from users. CSPRNG = node:crypto.
  */
 @Module({
-  controllers: [ExpoController],
+  controllers: [ExpoController, ChallengesController],
   providers: [
     {
       provide: EXPO_API,
-      inject: [PRISMA, CLOCK, FEED_API, EXAMS_API, USERS_API],
-      useFactory: (prisma: PrismaClient, clock: Clock, feed: FeedApi, exams: ExamsApi, users: UsersApi) =>
+      inject: [PRISMA, CLOCK, FEED_API, EXAMS_API, USERS_API, CHALLENGES_API],
+      useFactory: (prisma: PrismaClient, clock: Clock, feed: FeedApi, exams: ExamsApi, users: UsersApi, challenges: ChallengesApi) =>
         createExpoModule({
           prisma,
           clock,
+          // The challenge learners can take now is set in Desk (liveops), not fixed in code.
+          challenges: challenges.runner,
           randomInt: (max) => randomInt(max),
           questions: createQuestionSetReader({ prisma }),
           lamps: createLampCheck({ prisma }),
@@ -47,6 +52,17 @@ import { ExpoController } from "./expo.controller.js";
         }),
     },
     { provide: EXPO_BANK_API, inject: [PRISMA], useFactory: (prisma: PrismaClient) => createExpoBank({ prisma }) },
+    {
+      provide: CHALLENGES_API,
+      inject: [PRISMA, AUDIT_API, CLOCK, EXPO_BANK_API],
+      useFactory: (prisma: PrismaClient, audit: AuditApi, clock: Clock, bank: ExpoBankApi): ChallengesApi =>
+        createChallengesModule({
+          prisma,
+          audit,
+          clock,
+          questions: { activeIn: async (setName) => (await bank.sets()).find((s) => s.setName === setName)?.active ?? 0 },
+        }),
+    },
   ],
 })
 export class ExpoHttpModule {}

@@ -16,8 +16,13 @@ class PaperQuestionIngestItem {
     required this.examCode,
     required this.year,
     required this.questionNo,
+    this.kind,
     required this.stem,
     this.options = const [],
+    this.marks,
+    this.parts = const [],
+    this.suggestedAnswer,
+    this.suggestedAnswerSource,
     required this.correctOptionId,
     required this.answerKeySource,
     required this.sourceUrl,
@@ -36,9 +41,27 @@ class PaperQuestionIngestItem {
   /// Maximum value: 1000
   int questionNo;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  PaperQuestionKind? kind;
+
   String stem;
 
   List<PaperQuestionIngestItemOptionsInner> options;
+
+  /// Minimum value: 0
+  /// Maximum value: 100
+  num? marks;
+
+  List<PaperQuestionPart> parts;
+
+  String? suggestedAnswer;
+
+  String? suggestedAnswerSource;
 
   PaperQuestionIngestItemCorrectOptionIdEnum? correctOptionId;
 
@@ -57,8 +80,13 @@ class PaperQuestionIngestItem {
     other.examCode == examCode &&
     other.year == year &&
     other.questionNo == questionNo &&
+    other.kind == kind &&
     other.stem == stem &&
     _deepEquality.equals(other.options, options) &&
+    other.marks == marks &&
+    _deepEquality.equals(other.parts, parts) &&
+    other.suggestedAnswer == suggestedAnswer &&
+    other.suggestedAnswerSource == suggestedAnswerSource &&
     other.correctOptionId == correctOptionId &&
     other.answerKeySource == answerKeySource &&
     other.sourceUrl == sourceUrl &&
@@ -72,8 +100,13 @@ class PaperQuestionIngestItem {
     (examCode.hashCode) +
     (year == null ? 0 : year!.hashCode) +
     (questionNo.hashCode) +
+    (kind == null ? 0 : kind!.hashCode) +
     (stem.hashCode) +
     (options.hashCode) +
+    (marks == null ? 0 : marks!.hashCode) +
+    (parts.hashCode) +
+    (suggestedAnswer == null ? 0 : suggestedAnswer!.hashCode) +
+    (suggestedAnswerSource == null ? 0 : suggestedAnswerSource!.hashCode) +
     (correctOptionId == null ? 0 : correctOptionId!.hashCode) +
     (answerKeySource == null ? 0 : answerKeySource!.hashCode) +
     (sourceUrl.hashCode) +
@@ -82,7 +115,7 @@ class PaperQuestionIngestItem {
     (imageUrls.hashCode);
 
   @override
-  String toString() => 'PaperQuestionIngestItem[examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, answerKeySource=$answerKeySource, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle, retrievedAt=$retrievedAt, imageUrls=$imageUrls]';
+  String toString() => 'PaperQuestionIngestItem[examCode=$examCode, year=$year, questionNo=$questionNo, kind=$kind, stem=$stem, options=$options, marks=$marks, parts=$parts, suggestedAnswer=$suggestedAnswer, suggestedAnswerSource=$suggestedAnswerSource, correctOptionId=$correctOptionId, answerKeySource=$answerKeySource, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle, retrievedAt=$retrievedAt, imageUrls=$imageUrls]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -93,8 +126,29 @@ class PaperQuestionIngestItem {
       json[r'year'] = null;
     }
       json[r'questionNo'] = this.questionNo;
+    if (this.kind != null) {
+      json[r'kind'] = this.kind;
+    } else {
+      json[r'kind'] = null;
+    }
       json[r'stem'] = this.stem;
       json[r'options'] = this.options;
+    if (this.marks != null) {
+      json[r'marks'] = this.marks;
+    } else {
+      json[r'marks'] = null;
+    }
+      json[r'parts'] = this.parts;
+    if (this.suggestedAnswer != null) {
+      json[r'suggestedAnswer'] = this.suggestedAnswer;
+    } else {
+      json[r'suggestedAnswer'] = null;
+    }
+    if (this.suggestedAnswerSource != null) {
+      json[r'suggestedAnswerSource'] = this.suggestedAnswerSource;
+    } else {
+      json[r'suggestedAnswerSource'] = null;
+    }
     if (this.correctOptionId != null) {
       json[r'correctOptionId'] = this.correctOptionId;
     } else {
@@ -142,8 +196,15 @@ class PaperQuestionIngestItem {
         examCode: mapValueOfType<String>(json, r'examCode')!,
         year: mapValueOfType<int>(json, r'year'),
         questionNo: mapValueOfType<int>(json, r'questionNo')!,
+        kind: PaperQuestionKind.fromJson(json[r'kind']),
         stem: mapValueOfType<String>(json, r'stem')!,
         options: PaperQuestionIngestItemOptionsInner.listFromJson(json[r'options']),
+        marks: json[r'marks'] == null
+            ? null
+            : num.parse('${json[r'marks']}'),
+        parts: PaperQuestionPart.listFromJson(json[r'parts']),
+        suggestedAnswer: mapValueOfType<String>(json, r'suggestedAnswer'),
+        suggestedAnswerSource: mapValueOfType<String>(json, r'suggestedAnswerSource'),
         correctOptionId: PaperQuestionIngestItemCorrectOptionIdEnum.fromJson(json[r'correctOptionId']),
         answerKeySource: mapValueOfType<String>(json, r'answerKeySource'),
         sourceUrl: mapValueOfType<String>(json, r'sourceUrl')!,
@@ -230,6 +291,7 @@ class PaperQuestionIngestItemCorrectOptionIdEnum {
   static const B = PaperQuestionIngestItemCorrectOptionIdEnum._(r'B');
   static const C = PaperQuestionIngestItemCorrectOptionIdEnum._(r'C');
   static const D = PaperQuestionIngestItemCorrectOptionIdEnum._(r'D');
+  static const E = PaperQuestionIngestItemCorrectOptionIdEnum._(r'E');
 
   /// List of all possible values in this [enum][PaperQuestionIngestItemCorrectOptionIdEnum].
   static const values = <PaperQuestionIngestItemCorrectOptionIdEnum>[
@@ -237,6 +299,7 @@ class PaperQuestionIngestItemCorrectOptionIdEnum {
     B,
     C,
     D,
+    E,
   ];
 
   static PaperQuestionIngestItemCorrectOptionIdEnum? fromJson(dynamic value) => PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer().decode(value);
@@ -279,6 +342,7 @@ class PaperQuestionIngestItemCorrectOptionIdEnumTypeTransformer {
         case r'B': return PaperQuestionIngestItemCorrectOptionIdEnum.B;
         case r'C': return PaperQuestionIngestItemCorrectOptionIdEnum.C;
         case r'D': return PaperQuestionIngestItemCorrectOptionIdEnum.D;
+        case r'E': return PaperQuestionIngestItemCorrectOptionIdEnum.E;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

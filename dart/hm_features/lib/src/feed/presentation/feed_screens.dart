@@ -5,8 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/feedback.dart';
 import '../../common/ports.dart';
+import '../../engage/presentation/next_step_panel.dart';
 import '../application/feed_controller.dart';
 import '../domain/feed_models.dart';
+import '../../social/domain/social_models.dart' show FollowKind;
+import '../../social/presentation/follow_counts.dart';
 import 'post_card.dart';
 
 /// The endless list for one tab, as slivers so it scrolls together with the Today header.
@@ -63,9 +66,8 @@ class FeedSliver extends ConsumerWidget {
               child: Center(child: CircularProgressIndicator()),
             );
           }
-          return const Padding(
-            padding: EdgeInsets.all(HmSpace.lg),
-            child: Center(child: Text("You're all caught up.")),
+          return const EndOfListNext(
+            line: "You're all caught up. Here is your next study step.",
           );
         }
         return Padding(
@@ -226,9 +228,7 @@ class _CommentTile extends ConsumerWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: HmAvatar(
-        id: comment.author.avatarId,
-        seed: comment.author.avatarSeed,
-        style: comment.author.avatarStyle,
+        avatarKey: comment.author.avatarKey,
         name: comment.author.name,
         size: 36,
         ring: false,
@@ -297,9 +297,7 @@ class PublicProfileScreen extends ConsumerWidget {
           children: [
             Center(
               child: HmAvatar(
-                id: pr.person.avatarId,
-                seed: pr.person.avatarSeed,
-                style: pr.person.avatarStyle,
+                avatarKey: pr.person.avatarKey,
                 name: pr.person.name,
                 size: 104,
               ),
@@ -321,8 +319,22 @@ class PublicProfileScreen extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _Count(label: 'Posts', value: pr.posts),
-                _Count(label: 'Followers', value: pr.followers),
-                _Count(label: 'Following', value: pr.following),
+                FollowCounts(
+                  followers: pr.followers,
+                  following: pr.following,
+                  onOpenFollowers: () => openFollowList(
+                    context,
+                    userId: userId,
+                    kind: FollowKind.followers,
+                    ownerName: pr.isMe ? null : pr.person.name,
+                  ),
+                  onOpenFollowing: () => openFollowList(
+                    context,
+                    userId: userId,
+                    kind: FollowKind.following,
+                    ownerName: pr.isMe ? null : pr.person.name,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: HmSpace.md),

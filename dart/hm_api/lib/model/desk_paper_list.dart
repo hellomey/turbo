@@ -14,31 +14,43 @@ class DeskPaperList {
   /// Returns a new [DeskPaperList] instance.
   DeskPaperList({
     this.items = const [],
+    required this.total,
     required this.counts,
+    required this.facets,
   });
 
   List<PastPaper> items;
 
+  int total;
+
   DeskPaperListCounts counts;
+
+  DeskPaperListFacets facets;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is DeskPaperList &&
     _deepEquality.equals(other.items, items) &&
-    other.counts == counts;
+    other.total == total &&
+    other.counts == counts &&
+    other.facets == facets;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (items.hashCode) +
-    (counts.hashCode);
+    (total.hashCode) +
+    (counts.hashCode) +
+    (facets.hashCode);
 
   @override
-  String toString() => 'DeskPaperList[items=$items, counts=$counts]';
+  String toString() => 'DeskPaperList[items=$items, total=$total, counts=$counts, facets=$facets]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'items'] = this.items;
+      json[r'total'] = this.total;
       json[r'counts'] = this.counts;
+      json[r'facets'] = this.facets;
     return json;
   }
 
@@ -58,13 +70,17 @@ class DeskPaperList {
           assert(json.containsKey(key), 'Required key "DeskPaperList[$key]" is missing from JSON.');
         });
         assert(json[r'items'] != null, 'Required key "DeskPaperList[items]" has a null value in JSON.');
+        assert(json[r'total'] != null, 'Required key "DeskPaperList[total]" has a null value in JSON.');
         assert(json[r'counts'] != null, 'Required key "DeskPaperList[counts]" has a null value in JSON.');
+        assert(json[r'facets'] != null, 'Required key "DeskPaperList[facets]" has a null value in JSON.');
         return true;
       }());
 
       return DeskPaperList(
         items: PastPaper.listFromJson(json[r'items']),
+        total: mapValueOfType<int>(json, r'total')!,
         counts: DeskPaperListCounts.fromJson(json[r'counts'])!,
+        facets: DeskPaperListFacets.fromJson(json[r'facets'])!,
       );
     }
     return null;
@@ -113,7 +129,9 @@ class DeskPaperList {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'items',
+    'total',
     'counts',
+    'facets',
   };
 }
 

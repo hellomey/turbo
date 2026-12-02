@@ -9,3 +9,4 @@ library;
 
 export 'presentation/review_screens.dart';
 export 'presentation/paper_questions_screen.dart';
+export 'presentation/paper_review_panel.dart';

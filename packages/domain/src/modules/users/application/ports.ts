@@ -11,8 +11,7 @@ export interface UserRecord {
   nickname: string | null;
   avatarId: number | null;
   /** DiceBear seed drawn on the device (release 2.1). Set by a database default for new accounts. */
-  avatarSeed?: string | null;
-  avatarStyle?: string | null;
+  avatarKey?: string | null;
   district: District | null;
   calmMode: boolean;
   liteMode: boolean | null;
@@ -34,8 +33,7 @@ export interface UserRecord {
 export interface SettingsPatch {
   nickname?: string;
   avatarId?: number;
-  avatarSeed?: string;
-  avatarStyle?: string;
+  avatarKey?: string;
   district?: District;
   calmMode?: boolean;
   liteMode?: boolean | null;

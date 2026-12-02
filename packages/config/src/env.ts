@@ -180,6 +180,14 @@ export const papersEnv = z.object({
   PAPERS_SERVICE_SECRET: z.string().min(32).optional(),
 });
 
+/** Cloudinary for Desk question pictures. The secret stays on the server; the app only ever gets a short-lived signature. */
+export const cloudinaryEnv = z.object({
+  CLOUDINARY_URL: z
+    .string()
+    .regex(/^cloudinary:\/\/[0-9]+:[^@:\s]+@[a-z0-9_-]+$/i, "expected cloudinary://KEY:SECRET@CLOUD_NAME")
+    .optional(),
+});
+
 /** Razorpay (plan v2 Phase 1). Accepts RAZORPAY_API_KEY/RAZORPAY_SECRET (founder naming) or KEY_ID/KEY_SECRET. */
 export const razorpayEnv = z.object({
   RAZORPAY_API_KEY: z.string().min(8).optional(),
@@ -191,6 +199,11 @@ export const razorpayEnv = z.object({
   BILLING_LIVE: z.enum(["true", "false"]).default("false"),
   /** Signs the 10 minute invoice links. Without it, invoice links are refused. Use 32+ random characters. */
   INVOICE_LINK_SECRET: z.string().min(32).optional(),
+  /** Founder switch for Google Play Billing in the Play Store build (docs/playstore/billing.md). Off by default. */
+  BILLING_PLAY: z.enum(["true", "false"]).default("false"),
+  /** Play service account key (JSON) with "View financial data" and "Manage orders" in Play Console. */
+  GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: z.string().min(20).optional(),
+  GOOGLE_PLAY_PACKAGE_NAME: z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/).optional(),
 });
 
 /**
@@ -245,3 +258,4 @@ export function loadLocalEnv(startDir: string = process.cwd()): string | null {
   }
   return null;
 }
+

@@ -9,6 +9,7 @@ const pages: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/privacy", priority: 0.3, changeFrequency: "monthly" },
   { path: "/terms", priority: 0.3, changeFrequency: "monthly" },
   { path: "/refunds", priority: 0.3, changeFrequency: "monthly" },
+  { path: "/delete-account", priority: 0.3, changeFrequency: "monthly" },
   { path: "/community-guidelines", priority: 0.3, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.3, changeFrequency: "monthly" },
   { path: "/bot", priority: 0.2, changeFrequency: "monthly" },

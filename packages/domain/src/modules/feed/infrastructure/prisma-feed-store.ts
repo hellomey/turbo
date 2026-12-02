@@ -67,6 +67,26 @@ export class PrismaFeedStore implements FeedStore {
     return rows.map(post);
   }
 
+  async deskSearch(f: Parameters<FeedStore["deskSearch"]>[0]) {
+    const and: object[] = [];
+    if (f.include) and.push({ id: { in: f.include } });
+    if (f.exclude?.length) and.push({ id: { notIn: f.exclude } });
+    const where = {
+      hiddenAt: null,
+      kind: f.kind ? f.kind : { not: "repost" },
+      ...(f.track ? { trackCode: f.track } : {}),
+      ...(f.authorIds ? { authorId: { in: f.authorIds } } : {}),
+      ...(f.q ? { body: { contains: f.q, mode: "insensitive" as const } } : {}),
+      ...(f.from || f.to ? { createdAt: { ...(f.from ? { gte: f.from } : {}), ...(f.to ? { lte: f.to } : {}) } } : {}),
+      ...(and.length ? { AND: and } : {}),
+    };
+    const [rows, total] = await Promise.all([
+      this.prisma.post.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: f.offset, take: f.limit }),
+      this.prisma.post.count({ where }),
+    ]);
+    return { rows: rows.map(post), total };
+  }
+
   async authorPostsSince(authorIds: string[], since: Date, kinds: readonly string[]) {
     if (!authorIds.length) return [];
     const rows = await this.prisma.post.findMany({
@@ -294,5 +314,27 @@ export class PrismaFeedStore implements FeedStore {
       this.prisma.post.count({ where: { authorId: userId, hiddenAt: null, kind: { not: "repost" } } }),
     ]);
     return { followers, following, posts };
+  }
+
+  async followingAmong(viewer: string, ids: string[]) {
+    if (!ids.length) return new Set<string>();
+    const r = await this.prisma.follow.findMany({ where: { followerId: viewer, followeeId: { in: ids } }, select: { followeeId: true } });
+    return new Set(r.map((x) => x.followeeId));
+  }
+
+  async followPage(kind: "followers" | "following", userId: string, before: Cursor | null, limit: number) {
+    const followers = kind === "followers";
+    // Keyset on (createdAt, other person's id), newest first, so a page never repeats or skips someone.
+    const keyset = before
+      ? followers
+        ? { OR: [{ createdAt: { lt: before.at } }, { createdAt: before.at, followerId: { lt: before.id } }] }
+        : { OR: [{ createdAt: { lt: before.at } }, { createdAt: before.at, followeeId: { lt: before.id } }] }
+      : {};
+    const rows = await this.prisma.follow.findMany({
+      where: { ...(followers ? { followeeId: userId } : { followerId: userId }), ...keyset },
+      orderBy: followers ? [{ createdAt: "desc" }, { followerId: "desc" }] : [{ createdAt: "desc" }, { followeeId: "desc" }],
+      take: limit,
+    });
+    return rows.map((r) => ({ otherId: followers ? r.followerId : r.followeeId, createdAt: r.createdAt }));
   }
 }

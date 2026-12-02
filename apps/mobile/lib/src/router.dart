@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -182,29 +184,48 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/today',
                 builder: (context, _) => NamePrompt(
-                  child: StoryCoach(
-                    id: 'today',
-                    steps: Stories.today,
-                    child: TodayTab(
-                      // The shell draws the top bar (fixed, hides on scroll); Today keeps its feed layout.
-                      topBar: const SizedBox.shrink(),
-                      onWritePost: () => context.push('/compose'),
-                      onOpenStudyMap: () => context.go('/map'),
-                      onOpenExamHall: () => context.push('/exam-hall'),
-                      // BOLT-0018: Today Card, My Plan, relight, pocket sessions (§10.6 Today).
-                      onOpenPlan: () => context.push('/plan'),
-                      onSetUpPlan: () => context.push('/plan-setup'),
-                      onStartItem: (item) => context.push(planItemRoute(item)),
-                      onOpenRelight: () => context.push('/relight'),
-                      onStartPocket: (_) => context.go('/map'),
-                      onOpenExpo: () => context.push('/expo'),
-                      onOpenInvite: () => context.push('/invite'),
-                      onOpenLeaderboard: () => context.push('/leaderboard'),
-                      onOpenReadiness: () => context.push('/readiness'),
-                      onOpenAlerts: () => context.push('/alerts'),
-                      onOpenProfile: () => context.push('/profile'),
-                      onOpenFocus: () => context.push('/focus'),
-                      onOpenPapers: () => context.push('/papers'),
+                  child: HowItWorksGate(
+                    onOpen: () => context.push('/how-it-works'),
+                    child: StoryCoach(
+                      id: 'today',
+                      after: GuideKeys.seen,
+                      steps: Stories.today,
+                      child: TodayTab(
+                        // The shell draws the top bar (fixed, hides on scroll); Today keeps its feed layout.
+                        topBar: const SizedBox.shrink(),
+                        onWritePost: () => context.push('/compose'),
+                        onOpenStudyMap: () => context.go('/map'),
+                        onOpenExamHall: () => context.push('/exam-hall'),
+                        // BOLT-0018: Today Card, My Plan, relight, pocket sessions (§10.6 Today).
+                        onOpenPlan: () => context.push('/plan'),
+                        onSetUpPlan: () => context.push('/plan-setup'),
+                        onStartItem: (item) =>
+                            context.push(planItemRoute(item)),
+                        onOpenRelight: () => context.push('/relight'),
+                        // A pocket session is a short practice set from the learner's exam, about a
+                        // question a minute (release 2.3: it used to open the map, a dead end).
+                        onStartPocket: (minutes) async {
+                          final exam = await ref.read(
+                            mainExamCodeProvider.future,
+                          );
+                          if (!context.mounted) return;
+                          if (exam == null) {
+                            context.go('/map');
+                            return;
+                          }
+                          await context.push(
+                            '/practice/${Uri.encodeComponent(exam)}?size=${minutes.clamp(5, 20)}',
+                          );
+                        },
+                        onOpenExpo: () => context.push('/expo'),
+                        onOpenInvite: () => context.push('/invite'),
+                        onOpenLeaderboard: () => context.push('/leaderboard'),
+                        onOpenReadiness: () => context.push('/readiness'),
+                        onOpenAlerts: () => context.push('/alerts'),
+                        onOpenProfile: () => context.push('/profile'),
+                        onOpenFocus: () => context.push('/focus'),
+                        onOpenPapers: () => context.push('/papers'),
+                      ),
                     ),
                   ),
                 ),
@@ -243,6 +264,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   steps: Stories.alerts,
                   child: ExamAlertsScreen(
                     onOpenSettings: () => context.push('/alert-settings'),
+                    onOpenActivity: () => context.push('/notices'),
                   ),
                 ),
               ),
@@ -268,21 +290,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/profile',
         builder: (context, _) => Scaffold(
           appBar: AppBar(title: const Text('Profile')),
-          body: ProfileTab(
-            onOpenReadiness: () => context.push('/readiness'),
-            onOpenReports: () => context.push('/reports'),
-            onOpenAlerts: () => context.push('/alerts'),
-            onOpenAlertSettings: () => context.push('/alert-settings'),
-            onReplayStory: () => context.push('/story'),
-            onOpenSticker: () => context.push('/sticker'),
-            onOpenLeaderboard: () => context.push('/leaderboard'),
-            onOpenPlan: () => context.push('/plan'),
-            onOpenSquad: () => context.push('/squad'),
-            onOpenFocus: () => context.push('/focus'),
-            onOpenHelp: () => context.push('/help'),
-            onOpenLimits: () => context.push('/limits'),
-            onOpenPapers: () => context.push('/papers'),
-            onOpenSettings: () => context.push('/settings'),
+          body: StoryCoach(
+            id: 'profile',
+            steps: Stories.profile,
+            child: ProfileTab(
+              onOpenReadiness: () => context.push('/readiness'),
+              onOpenReports: () => context.push('/reports'),
+              onOpenAlerts: () => context.push('/alerts'),
+              onOpenAlertSettings: () => context.push('/alert-settings'),
+              onReplayStory: () => context.push('/story'),
+              onOpenSticker: () => context.push('/sticker'),
+              onOpenLeaderboard: () => context.push('/leaderboard'),
+              onOpenPlan: () => context.push('/plan'),
+              onOpenSquad: () => context.push('/squad'),
+              onOpenFocus: () => context.push('/focus'),
+              onOpenHelp: () => context.push('/help'),
+              onOpenLimits: () => context.push('/limits'),
+              onOpenPapers: () => context.push('/papers'),
+              onOpenSettings: () => context.push('/settings'),
+              onOpenJourney: () => context.push('/journey'),
+            ),
           ),
         ),
       ),
@@ -298,12 +325,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           onOpenFocus: () => context.push('/focus'),
           onOpenAllowedApps: () => context.push('/focus/apps'),
           onOpenHelp: () => context.push('/help'),
+          onOpenGuide: () => context.push('/how-it-works'),
         ),
       ),
       GoRoute(
         path: '/compose',
-        builder: (_, state) =>
-            ComposerScreen(kind: state.uri.queryParameters['kind'] ?? 'text'),
+        builder: (_, state) => StoryCoach(
+          id: 'create',
+          steps: Stories.create,
+          child: ComposerScreen(
+            kind: state.uri.queryParameters['kind'] ?? 'text',
+          ),
+        ),
       ),
       GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
       // Plan v2 Phase 3: full syllabus and changing exams.
@@ -337,10 +370,30 @@ final routerProvider = Provider<GoRouter>((ref) {
             StickerScreen(onBackToToday: () => context.go('/today')),
       ),
       GoRoute(path: '/story', builder: (_, _) => const StoryReplayScreen()),
+      // R22: the guided "How HeyMey works" flow. Shown once on first Today, then from Settings > Help.
+      GoRoute(
+        path: '/how-it-works',
+        builder: (context, _) => HowItWorksScreen(
+          onDone: () => context.canPop() ? context.pop() : context.go('/today'),
+        ),
+      ),
       GoRoute(
         path: '/leaderboard',
         builder: (_, _) => const LeaderboardScreen(),
       ),
+      GoRoute(path: '/trophies', builder: (_, _) => const TrophiesScreen()),
+      // Release 2.3: My journey, the learner's own history and collections.
+      GoRoute(
+        path: '/journey',
+        builder: (context, _) => JourneyScreen(
+          onOpenMap: () => context.go('/map'),
+          onOpenTrophies: () => context.push('/trophies'),
+          onOpenSaved: () => context.push('/saved'),
+          onOpenMistakes: () => context.push('/mistakes'),
+          onOpenReports: () => context.push('/reports'),
+        ),
+      ),
+      GoRoute(path: '/notices', builder: (_, _) => const NoticesScreen()),
       GoRoute(
         path: '/lesson/:topicId',
         builder: (context, state) {
@@ -360,13 +413,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             orElse: () => CheckKind.lit,
           );
           final done = state.uri.queryParameters['done'] == '1';
-          return CheckScreen(
-            request: (
-              topicId: state.pathParameters['topicId']!,
-              kind: kind,
-              lessonStep: done,
+          return _litCoach(
+            kind,
+            CheckScreen(
+              request: (
+                topicId: state.pathParameters['topicId']!,
+                kind: kind,
+                lessonStep: done,
+              ),
+              lessonAlreadyFinished: done,
             ),
-            lessonAlreadyFinished: done,
           );
         },
       ),
@@ -388,6 +444,9 @@ final routerProvider = Provider<GoRouter>((ref) {
             topicId: state.uri.queryParameters['topicId'],
             subjectCode: state.uri.queryParameters['subjectCode'],
             drillId: state.uri.queryParameters['drillId'],
+            size: int.tryParse(
+              state.uri.queryParameters['size'] ?? '',
+            )?.clamp(3, 20),
           ),
           onRelight: (id) => context.push('/check/$id/relight'),
         ),
@@ -429,20 +488,43 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Plan, readiness, reports, alerts (BOLT-0018, INT-002-S12..S17).
       GoRoute(
         path: '/plan',
-        builder: (context, _) => MyPlanScreen(
-          onSetUpPlan: () => context.pushReplacement('/plan-setup'),
+        builder: (context, _) => StoryCoach(
+          id: 'plan',
+          steps: Stories.plan,
+          child: MyPlanScreen(
+            onSetUpPlan: () => context.pushReplacement('/plan-setup'),
+          ),
         ),
       ),
       GoRoute(
         path: '/plan-setup',
         builder: (context, _) => PlanSetupScreen(
-          onDone: () => context.canPop() ? context.pop() : context.go('/today'),
+          onDone: () async {
+            if (context.canPop()) {
+              context.pop();
+              return;
+            }
+            // Straight after onboarding: open the first lesson, so the first win comes in minutes
+            // (release 2.3). Today stays underneath for the back button.
+            final router = GoRouter.of(context)..go('/today');
+            try {
+              final next = await ref.read(nextActionsProvider.future);
+              final route = next.primary.route;
+              if (route.startsWith('/lesson/') || route.startsWith('/check/')) {
+                unawaited(router.push(route));
+              }
+            } on Object {
+              // Today shows the same next step as its hero.
+            }
+          },
         ),
       ),
       GoRoute(
         path: '/readiness',
-        builder: (context, _) =>
-            ReadinessScreen(onOpenReports: () => context.push('/reports')),
+        builder: (context, _) => ReadinessScreen(
+          onOpenReports: () => context.push('/reports'),
+          onChooseExam: () => context.push('/my-exams'),
+        ),
       ),
       GoRoute(
         path: '/reports',
@@ -464,23 +546,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 /// Where a Today Card item opens (§10.6 Today). Navigation only; the server chose the item.
-String planItemRoute(PlanItemView item) {
-  final topic = item.topicId;
-  final code = item.examCode;
-  final exam = code == null ? null : Uri.encodeComponent(code);
-  return switch (item.kind) {
-    PlanItemKindView.lesson when topic != null => '/lesson/$topic',
-    PlanItemKindView.litCheck when topic != null => '/check/$topic/lit',
-    PlanItemKindView.gold when topic != null => '/check/$topic/gold',
-    PlanItemKindView.relight when topic != null => '/check/$topic/relight',
-    PlanItemKindView.relight => '/relight',
-    PlanItemKindView.practice when exam != null => Uri(
-      path: '/practice/$exam',
-      queryParameters: {'topicId': ?topic},
-    ).toString(),
-    PlanItemKindView.pyq when exam != null => '/pyq/$exam',
-    PlanItemKindView.mock => '/exam-hall',
-    PlanItemKindView.mistakeReview => '/mistakes',
-    _ => '/map',
-  };
-}
+String planItemRoute(PlanItemView item) => routeForPlanItem(item);
+
+/// One-time story before the first Lit check; other check kinds open straight away.
+Widget _litCoach(CheckKind kind, Widget child) => kind == CheckKind.lit
+    ? StoryCoach(id: 'lit-check', steps: Stories.litCheck, child: child)
+    : child;

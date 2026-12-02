@@ -15,6 +15,8 @@ Generate with `openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-48`. Rotate any
 | RAZORPAY_API_KEY, RAZORPAY_SECRET | Razorpay test keys now; live keys only at go-live | Same names the founder uses |
 | RAZORPAY_WEBHOOK_SECRET | The value you type when creating the webhook in Razorpay | Webhook URL: `https://api.heymey.app/v1/webhooks/razorpay`; events `payment.captured`, `payment.failed`, `refund.processed` |
 | BILLING_LIVE | `false` until go-live, then `true` | Live keys with `false` are refused |
+| BILLING_PLAY | `false` (default). `true` only after founder decision F3 in docs/playstore/billing.md | Google Play Billing for the Play Store build |
+| GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, GOOGLE_PLAY_PACKAGE_NAME | Play Console service account key (JSON) and `app.heymey.heymey_mobile` | Only when Play Billing is turned on |
 | JOBS_SECRET | 32+ chars; **same value in Supabase Vault** as `jobs_secret` | Scheduled jobs |
 | INVOICE_LINK_SECRET | 32+ chars | Signed invoice links |
 | PAPERS_SERVICE_URL, PAPERS_SERVICE_SECRET | Existing (Render) | |
@@ -47,3 +49,7 @@ No secrets. `API_BASE_URL` is a build variable only.
 ## Back up offline (password manager)
 
 The Android release keystore file and its password (losing them means no one can update the app), the Supabase database password, the JWT private key.
+
+## Desk question pictures (r22)
+
+The API signs Cloudinary uploads for Desk, so the API needs `CLOUDINARY_URL` (`cloudinary://KEY:SECRET@CLOUD`) in Vercel staging and production. The secret stays on the server; the browser only receives a short-lived signature. Without it, picture upload answers MEDIA_UPLOADS_DISABLED and Desk says so.
