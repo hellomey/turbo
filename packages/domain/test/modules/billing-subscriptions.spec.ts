@@ -5,6 +5,7 @@ import {
   CATALOGUE,
   RECURRING_SEED,
   createBilling,
+  planIdsFromEnv,
   RazorpayGateway,
   type BillingStore,
   type EntitlementRow,
@@ -121,7 +122,7 @@ function fakeRazorpay() {
   return { calls, payments, subs, fetcher };
 }
 
-function harness(opts: { settings?: Record<string, number>; keyId?: string; live?: boolean } = {}) {
+function harness(opts: { settings?: Record<string, number>; keyId?: string; live?: boolean; planIds?: Record<string, string> } = {}) {
   const store = new MemStore();
   const subs = new MemSubs(store);
   const rp = fakeRazorpay();
@@ -137,6 +138,7 @@ function harness(opts: { settings?: Record<string, number>; keyId?: string; live
     audit: { record: async (e) => void audits.push(e) },
     clock,
     live: opts.live ?? false,
+    ...(opts.planIds ? { planIds: opts.planIds } : {}),
     settings: { int: async (k, f) => opts.settings?.[k] ?? f, text: async (_k, f) => f },
   });
   return { billing, store, subs, rp, audits, sparksCredits, clock };
@@ -179,7 +181,24 @@ describe("UPI Autopay subscriptions: creating", () => {
     expect(c).toMatchObject({ subscriptionId: "sub_2", amountPaise: 14_900, currency: "INR", keyId: "rzp_test_subs1234", prefillEmail: "a@example.test" });
     expect(c.mandateTerms).toContain("Rs 149");
     expect(c.mandateTerms).toContain("pre-debit notice");
-    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlanId).toBe("plan_1");
+    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlanId).toBe("test:plan_1");
+  });
+
+  it("a plan id from the environment wins and no plan is created", async () => {
+    const h = harness({ planIds: { pro_sub_1m: "plan_env1" } });
+    await subscribed(h);
+    expect(h.rp.calls.filter((c) => c.path === "/plans")).toHaveLength(0);
+    expect(h.rp.calls.find((c) => c.path === "/subscriptions")!.body).toMatchObject({ plan_id: "plan_env1" });
+  });
+
+  it("a test-mode plan is never reused with live keys: switching keys makes a live plan", async () => {
+    const h = harness({ keyId: "rzp_live_abc12345", live: true });
+    h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlanId = "plan_old"; // legacy row, written in test mode
+    await subscribed(h);
+    expect(h.rp.calls.filter((c) => c.path === "/plans")).toHaveLength(1);
+    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlanId).toBe("live:plan_1");
+    await subscribed(h, "pro_sub_1m", V);
+    expect(h.rp.calls.filter((c) => c.path === "/plans")).toHaveLength(1);
   });
 
   it("quarterly and yearly plans map to Razorpay periods with fewer charges", async () => {
@@ -212,6 +231,24 @@ describe("UPI Autopay subscriptions: creating", () => {
     await h.billing.cancelSubscription("u1", c.id);
     h.subs.rows[0]!.status = "cancelled";
     await expect(subscribed(h, "pro_sub_12m")).resolves.toMatchObject({ amountPaise: 99_900 });
+  });
+
+  it("closing checkout and tapping again reuses the unpaid subscription instead of answering SUBSCRIPTION_EXISTS", async () => {
+    const h = harness();
+    const first = await subscribed(h);
+    const again = await subscribed(h);
+    expect(again).toMatchObject({ id: first.id, subscriptionId: first.subscriptionId });
+    expect(h.rp.calls.filter((c) => c.path === "/subscriptions")).toHaveLength(1);
+    expect(h.subs.rows).toHaveLength(1);
+  });
+
+  it("picking another plan after closing checkout cancels the unpaid one at once", async () => {
+    const h = harness();
+    const first = await subscribed(h);
+    const other = await subscribed(h, "pro_sub_12m");
+    expect(other.subscriptionId).not.toBe(first.subscriptionId);
+    expect(h.rp.calls.find((c) => c.path === `/subscriptions/${first.subscriptionId}/cancel`)!.body).toEqual({ cancel_at_cycle_end: 0 });
+    expect(h.subs.rows.find((r) => r.id === first.id)!.status).toBe("cancelled");
   });
 
   it("a price change on Desk drops the cached plan so the next sale makes a new one", async () => {
@@ -465,5 +502,12 @@ describe("seed SQL 15", () => {
       badge: m[8] === "NULL" ? null : m[8]!.slice(1, -1), sortOrder: Number(m[9]), active: m[10] === "true",
     }));
     expect(seeded).toEqual(RECURRING_SEED.map(({ updatedBy: _b, updatedAt: _c, ...p }) => p));
+  });
+});
+
+describe("RAZORPAY_PLAN_IDS", () => {
+  it("parses product=plan pairs and drops anything that is not a plan id", () => {
+    expect(planIdsFromEnv(" pro_sub_1m=plan_Abc1 , pro_sub_3m=nope,=plan_x,pro_sub_12m=plan_Z9")).toEqual({ pro_sub_1m: "plan_Abc1", pro_sub_12m: "plan_Z9" });
+    expect(planIdsFromEnv(undefined)).toEqual({});
   });
 });
