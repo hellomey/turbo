@@ -31,7 +31,7 @@ export type ReviewState = "manual" | "auto_checked";
 export interface DraftReviewRow {
   confidence: number;
   needsReview: boolean;
-  /** auto_checked: every automatic check passed (sql 021). Still pending until a person approves. */
+  /** auto_checked: every automatic check passed (sql 022). Still pending until a person approves. */
   reviewState?: ReviewState;
   /** The automatic checks this draft failed, for the reviewer. */
   autoCheckReasons?: string[];
@@ -62,9 +62,9 @@ export interface PipelineStore extends HostSource {
   /** Adds a crawl job unless one with this key exists. Returns whether it was added. */
   enqueueCrawl(sourceId: string, dedupeKey: string): Promise<boolean>;
   reviewFor(draftIds: string[]): Promise<Map<string, DraftReviewRow>>;
-  /** Of these drafts, the ones published automatically and not yet verified by staff (sql 021). */
+  /** Of these drafts, the ones published automatically and not yet verified by staff (sql 022). */
   autoUnverified?(draftIds: string[]): Promise<Set<string>>;
-  /** Pending drafts that passed every automatic check (sql 021). */
+  /** Pending drafts that passed every automatic check (sql 022). */
   autoCheckedPending?(): Promise<number>;
   /** Draft ids ordered by the review facts, one page. */
   rankedDrafts(f: RankFilter, offset: number, limit: number): Promise<{ ids: string[]; total: number }>;

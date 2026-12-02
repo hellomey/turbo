@@ -14,8 +14,6 @@ Name | Type | Description | Notes
 **grossPaise** | **int** |  | 
 **refundedPaise** | **int** |  | 
 **keptPaise** | **int** |  | 
-**netOfGstPaise** | **int** |  | 
-**gstPaise** | **int** |  | 
 **lines** | [**List<FinanceSummaryLinesInner>**](FinanceSummaryLinesInner.md) |  | [default to const []]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

@@ -130,10 +130,14 @@ class CosmeticCatalogueView {
       if (i.kind == kind) i,
   ];
 
-  CosmeticItemView? get equippedFrame {
-    final key = equipped['frame'];
+  CosmeticItemView? get equippedFrame => equippedOf('frame');
+
+  /// The item of [kind] I have on, or null.
+  CosmeticItemView? equippedOf(String kind) {
+    final key = equipped[kind];
+    if (key == null) return null;
     for (final i in items) {
-      if (i.key == key && i.kind == 'frame') return i;
+      if (i.key == key && i.kind == kind) return i;
     }
     return null;
   }

@@ -82,7 +82,7 @@ export const deskOpsRoutes: HmRoute[] = [
   {
     method: "get", path: "/v1/desk/finance/summary", tags: ["billing", "desk"], operationId: "getFinanceSummary",
     auth: "desk", idempotent: false, security: bearer, rateLimit: perUser(120, 600),
-    summary: "Revenue for a date range: gross, refunded, kept, net of GST, and by product. Default: last 30 days. Role FINANCE or ADMIN.",
+    summary: "Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.",
     request: { query: FinanceRangeQuery },
     responses: { 200: { description: "Summary", ...json(FinanceSummary) }, ...authErrors },
   },
@@ -102,7 +102,7 @@ export const deskOpsRoutes: HmRoute[] = [
   {
     method: "get", path: "/v1/desk/finance/export", tags: ["billing", "desk"], operationId: "exportFinancePayments",
     auth: "desk", idempotent: false, security: bearer, rateLimit: perUser(10, 600),
-    summary: "CSV of paid and refunded payments in a date range, with GST split. Role FINANCE or ADMIN. Audited.",
+    summary: "CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.",
     request: { query: FinanceRangeQuery },
     responses: { 200: { description: "CSV text", ...json(FinanceExport) }, ...authErrors },
   },

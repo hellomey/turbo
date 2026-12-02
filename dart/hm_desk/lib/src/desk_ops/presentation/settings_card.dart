@@ -1,5 +1,5 @@
 // Flags and switches > Settings: business numbers staff can change without a release (referral rewards, check-in
-// reward, feed limits, GST note). Only Admins edit; every key has a range checked by the API and audited.
+// reward, feed limits, price note). Only Admins edit; every key has a range checked by the API and audited.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:material_ui/material_ui.dart';

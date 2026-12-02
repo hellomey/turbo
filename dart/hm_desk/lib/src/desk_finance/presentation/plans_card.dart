@@ -24,7 +24,7 @@ class PlansCard extends ConsumerWidget {
     return DeskCard(
       title: 'Plans and prices',
       subtitle: isAdmin
-          ? 'Prices are in rupees and include GST. Changing a price asks you '
+          ? 'Prices are in rupees and final: nothing is added at checkout. Changing a price asks you '
                 'to type the product code.'
           : 'Only Admins change plans and prices.',
       child: data.when(
@@ -41,7 +41,7 @@ class PlansCard extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${d['gstNote'] ?? ''}'),
+              Text('${d['priceNote'] ?? ''}'),
               for (final p in items)
                 ListTile(
                   key: Key('product-${p['id']}'),
@@ -161,7 +161,7 @@ class _EditProductState extends ConsumerState<_EditProduct> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
-              labelText: 'Price in rupees (GST included)',
+              labelText: 'Price in rupees (what the learner pays)',
             ),
           ),
           if (_priceChanged)

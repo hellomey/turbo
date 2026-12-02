@@ -1,53 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { FakeClock } from "@heymey/testing";
-import {
-  CATALOGUE,
-  createBilling,
-  financialYear,
-  invoiceNumber,
-  signInvoiceToken,
-  splitGst,
-  verifyInvoiceToken,
-  type BillingStore,
-  type InvoiceStore,
-  type PaymentGateway,
-  type PurchaseRow,
-} from "../../src/modules/billing/index.js";
-import type { CreditNoteRecord, InvoiceRecord } from "../../src/modules/billing/domain/invoice.js";
+import { financialYear, invoiceNumber, methodLabel, receiptLines, renderInvoiceHtml, signInvoiceToken, verifyInvoiceToken } from "../../src/modules/billing/index.js";
+import type { InvoiceRecord } from "../../src/modules/billing/domain/invoice.js";
+import { SECRET, U, V, captured, harness, refundEvent } from "./billing-harness.js";
 
-const U = "0199f5a0-0000-7000-8000-000000000001";
-const V = "0199f5a0-0000-7000-8000-000000000002";
-const SECRET = "x".repeat(40);
-
-describe("GST maths", () => {
-  it("splits an 18% inclusive price so the parts add up", () => {
-    for (const total of [2900, 14900, 39900, 49900, 99900, 19900, 101]) {
-      const s = splitGst(total, "Tamil Nadu", null);
-      expect(s.taxablePaise + s.cgstPaise + s.sgstPaise + s.igstPaise).toBe(total);
-      const t = splitGst(total, "Tamil Nadu", "tamil nadu ");
-      expect(t.taxablePaise + t.cgstPaise + t.sgstPaise + t.igstPaise).toBe(total);
-    }
-  });
-  it("14900 paise is 12627 taxable and 2273 tax", () => {
-    expect(splitGst(14900, "", null)).toEqual({ taxablePaise: 12627, cgstPaise: 0, sgstPaise: 0, igstPaise: 2273 });
-  });
-  it("same state is CGST + SGST, otherwise or unknown IGST", () => {
-    const same = splitGst(14900, "Tamil Nadu", "tamil nadu");
-    expect(same.igstPaise).toBe(0);
-    expect(same.cgstPaise + same.sgstPaise).toBe(2273);
-    expect(splitGst(14900, "Tamil Nadu", "Kerala").igstPaise).toBe(2273);
-    expect(splitGst(14900, "", "").igstPaise).toBe(2273);
-  });
+describe("receipt numbers and dates", () => {
   it("financial year starts on 1 April IST", () => {
     expect(financialYear(new Date("2026-11-30T06:00:00Z"))).toBe("2026-27");
     expect(financialYear(new Date("2027-03-31T18:29:00Z"))).toBe("2026-27");
     expect(financialYear(new Date("2027-03-31T18:30:00Z"))).toBe("2027-28");
-    expect(financialYear(new Date("2027-01-05T00:00:00Z"))).toBe("2026-27");
     expect(invoiceNumber("2026-27", 1)).toBe("HM/2026-27/000001");
+  });
+  it("names payment methods in plain words", () => {
+    expect(methodLabel("upi")).toBe("UPI");
+    expect(methodLabel("netbanking")).toBe("Net banking");
+    expect(methodLabel("cardless_emi")).toBe("Cardless_emi");
+    expect(methodLabel(null)).toBe("Razorpay");
   });
 });
 
-describe("invoice link token", () => {
+describe("receipt link token", () => {
   it("verifies, expires and rejects tampering", () => {
     const t = signInvoiceToken(SECRET, "inv1", U, 2000);
     expect(verifyInvoiceToken(SECRET, t, 1000)).toEqual({ invoiceId: "inv1", userId: U });
@@ -58,187 +29,136 @@ describe("invoice link token", () => {
   });
 });
 
-function setup(settings: Record<string, string> = {}) {
-  const purchases: PurchaseRow[] = [];
-  const store: BillingStore = {
-    products: async () => CATALOGUE.map((p) => ({ ...p })),
-    updateProduct: async () => {},
-    createPending: async (p) => {
-      const row: PurchaseRow = { id: `00000000-0000-7000-8000-00000000000${purchases.length + 1}`, userId: p.userId, productId: p.productId, orderId: p.orderId, paymentId: null, amountPaise: p.amountPaise, status: "pending", createdAt: p.at, paidAt: null };
-      purchases.push(row);
-      return row;
-    },
-    byOrderId: async (o) => purchases.find((p) => p.orderId === o) ?? null,
-    markPaid: async (o, pay, at) => {
-      const r = purchases.find((p) => p.orderId === o);
-      if (!r || (r.status !== "pending" && r.status !== "failed")) return false;
-      Object.assign(r, { status: "paid", paymentId: pay, paidAt: at });
-      return true;
-    },
-    markFailed: async () => {},
-    pendingBefore: async () => [],
-    markRefunded: async (o) => {
-      const r = purchases.find((p) => p.orderId === o);
-      if (!r || r.status !== "paid") return false;
-      r.status = "refunded";
-      return true;
-    },
-    purchasesOf: async (u) => purchases.filter((p) => p.userId === u),
-    entitlementsOf: async () => [],
-    addEntitlement: async () => {},
-    revokeBySource: async () => {},
-    recent: async () => purchases.map((p) => ({ ...p, email: null })),
-    totals: async () => ({ paidPaise: 0, paidCount: 0, todayPaise: 0, todayCount: 0 }),
+describe("the receipt template", () => {
+  const inv: InvoiceRecord = {
+    id: "i1", purchaseId: "p1", userId: U, fy: "2026-27", seq: 7, number: "HM/2026-27/000007", issuedAt: new Date("2026-11-30T06:00:00Z"),
+    sellerName: "HeyMey Technologies", buyerName: "Asha", buyerEmail: "a@example.com", title: "Pro for 1 month", totalPaise: 12900,
+    paymentRef: "pay_ABC", paymentMethod: "upi", periodStart: new Date("2026-11-30T06:00:00Z"), periodEnd: new Date("2026-12-30T06:00:00Z"),
   };
-  const invs: InvoiceRecord[] = [];
-  const cns: CreditNoteRecord[] = [];
-  const counters = new Map<string, number>();
-  const next = (series: string) => {
-    const n = (counters.get(series) ?? 0) + 1;
-    counters.set(series, n);
-    return n;
-  };
-  const invoiceStore: InvoiceStore = {
-    byPurchase: async (id) => invs.find((i) => i.purchaseId === id) ?? null,
-    byId: async (id) => invs.find((i) => i.id === id) ?? null,
-    listOf: async (u) => invs.filter((i) => i.userId === u),
-    create: async (d) => {
-      const seq = next(`INV-${d.fy}`);
-      const rec = { ...d, id: `0199f5a0-1111-7000-8000-00000000000${seq}`, seq, number: invoiceNumber(d.fy, seq) };
-      invs.push(rec);
-      return rec;
-    },
-    creditNoteOf: async (id) => cns.find((c) => c.invoiceId === id) ?? null,
-    createCreditNote: async (inv, at) => {
-      const seq = next(`CN-${inv.fy}`);
-      const rec: CreditNoteRecord = { id: `cn${seq}`, invoiceId: inv.id, fy: inv.fy, seq, number: `HM/CN/${inv.fy}/00000${seq}`, issuedAt: at, totalPaise: inv.totalPaise, taxablePaise: inv.taxablePaise, cgstPaise: inv.cgstPaise, sgstPaise: inv.sgstPaise, igstPaise: inv.igstPaise };
-      cns.push(rec);
-      return rec;
-    },
-    numbersFor: async (ids) => new Map(invs.filter((i) => ids.includes(i.purchaseId)).map((i) => [i.purchaseId, i.number])),
-    buyerOf: async () => ({ name: "Asha <b>", email: "a@example.com" }),
-  };
-  const gateway: PaymentGateway = {
-    configured: true,
-    keyId: "rzp_test_x",
-    createOrder: async () => ({ id: `order_${purchases.length + 1}` }),
-    fetchOrder: async () => ({ status: "created", paymentId: null, amountPaise: 0, currency: "INR" }),
-    verifyPayment: () => true,
-    verifyWebhook: () => true,
-  };
-  const clock = new FakeClock("2026-11-30T06:00:00.000Z");
-  const billing = createBilling({
-    store,
-    sparks: { creditPurchase: async () => true, reversePurchase: async () => true, balance: async () => 0 },
-    gateway,
-    audit: { record: async () => {} },
-    clock,
-    live: false,
-    settings: { int: async (_k, f) => f, text: async (k, f) => settings[k] ?? f },
-    invoiceStore,
-    invoiceLinkSecret: SECRET,
+  const seller = { registration: "MSME (Udyam) registration: UDYAM-TN-03-0218546", supportEmail: "support@heymey.app" };
+  it("lists every fact the founder asked for, in order", () => {
+    expect(receiptLines(inv)).toEqual([
+      ["Receipt number", "HM/2026-27/000007"],
+      ["Date", "30 Nov 2026"],
+      ["Billed to", "Asha, a@example.com"],
+      ["Item", "Pro for 1 month"],
+      ["Period", "30 Nov 2026 to 30 Dec 2026"],
+      ["Paid by", "UPI"],
+      ["Razorpay payment ID", "pay_ABC"],
+    ]);
   });
-  return { billing, invs, cns, clock, purchases };
-}
-
-const buyer = (userId = U) => ({ userId, email: "a@example.com", isGuest: false });
-const captured = (orderId: string, amount: number, pay = "pay_1") =>
-  JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: pay, order_id: orderId, amount, currency: "INR" } } } });
-const refunded = (orderId: string) =>
-  JSON.stringify({ event: "refund.processed", payload: { payment: { entity: { id: "pay_1", order_id: orderId } } } });
-
-describe("invoices on payment", () => {
-  it("issues one invoice, with a pending GSTIN and IGST by default", async () => {
-    const { billing, invs } = setup();
-    const o = await billing.createOrder(buyer(), "pro_1m");
-    await billing.webhook(captured(o.orderId, o.amountPaise), "sig");
-    expect(invs).toHaveLength(1);
-    const inv = invs[0]!;
-    expect(inv.number).toBe("HM/2026-27/000001");
-    expect(inv.sac).toBe("999293");
-    expect(inv.gstRatePct).toBe(18);
-    expect(inv.totalPaise).toBe(o.amountPaise);
-    expect(inv.igstPaise + inv.cgstPaise + inv.sgstPaise + inv.taxablePaise).toBe(o.amountPaise);
-    expect(inv.igstPaise).toBeGreaterThan(0);
-    expect(inv.sellerGstin).toBe("");
-    const view = await billing.myInvoice(U, inv.id);
-    expect(view.sellerGstin).toBeNull();
-    expect(view.title).toBeTruthy();
+  it("has no tax wording at all, and shows the seller's Udyam registration", () => {
+    const html = renderInvoiceHtml(inv, null, seller);
+    expect(html).toContain("Payment receipt");
+    expect(html).toContain("₹129.00");
+    expect(html).toContain("UDYAM-TN-03-0218546");
+    expect(html).toContain("support@heymey.app");
+    expect(html).not.toMatch(/GST|SAC|tax invoice|taxable/i);
+    expect(html).not.toContain("<script");
+    expect(html).not.toMatch(/https?:\/\//);
   });
-
-  it("webhook replays and checkout verify never make a second invoice", async () => {
-    const { billing, invs } = setup();
-    const o = await billing.createOrder(buyer(), "pro_1m");
-    await billing.webhook(captured(o.orderId, o.amountPaise), "sig");
-    await billing.webhook(captured(o.orderId, o.amountPaise), "sig");
-    await billing.verify(U, o.orderId, "pay_1", "s".repeat(20));
-    expect(invs).toHaveLength(1);
-  });
-
-  it("numbers run in sequence across orders", async () => {
-    const { billing, invs } = setup();
-    for (const i of [0, 1, 2]) {
-      const o = await billing.createOrder(buyer(), "pro_1m");
-      await billing.webhook(captured(o.orderId, o.amountPaise, `pay_${i}`), "sig");
-    }
-    expect(invs.map((i) => i.number)).toEqual(["HM/2026-27/000001", "HM/2026-27/000002", "HM/2026-27/000003"]);
-  });
-
-  it("uses seller settings and CGST + SGST when the buyer is in the seller's state", async () => {
-    const { billing, invs } = setup({ "billing.seller_gstin": "33ABCDE1234F1Z5", "billing.seller_state": "Tamil Nadu", "billing.seller_name": "HeyMey Technologies" });
-    const o = await billing.createOrder(buyer(), "pro_1m");
-    await billing.webhook(captured(o.orderId, o.amountPaise), "sig");
-    expect(invs[0]!.sellerGstin).toBe("33ABCDE1234F1Z5");
-    expect(invs[0]!.igstPaise).toBeGreaterThan(0); // buyer state unknown, so IGST
-  });
-
-  it("a refund adds one credit note linked to the invoice, once", async () => {
-    const { billing, invs, cns } = setup();
-    const o = await billing.createOrder(buyer(), "pro_1m");
-    await billing.webhook(captured(o.orderId, o.amountPaise), "sig");
-    await billing.webhook(refunded(o.orderId), "sig");
-    await billing.webhook(refunded(o.orderId), "sig");
-    expect(cns).toHaveLength(1);
-    expect(cns[0]!.invoiceId).toBe(invs[0]!.id);
-    const v = await billing.myInvoice(U, invs[0]!.id);
-    expect(v.creditNote?.number).toBe(cns[0]!.number);
-  });
-
-  it("Desk payments show the invoice number", async () => {
-    const { billing, invs } = setup();
-    const o = await billing.createOrder(buyer(), "pro_1m");
-    await billing.webhook(captured(o.orderId, o.amountPaise), "sig");
-    const d = await billing.desk({ status: null, limit: 10 });
-    expect(d.items[0]?.invoiceNumber).toBe(invs[0]!.number);
+  it("leaves out the period for Sparks and names an unknown buyer plainly", () => {
+    const lines = receiptLines({ ...inv, buyerName: null, buyerEmail: null, periodStart: null, periodEnd: null, paymentRef: null, paymentMethod: null });
+    expect(lines.map(([k]) => k)).toEqual(["Receipt number", "Date", "Billed to", "Item", "Paid by"]);
+    expect(lines[2]![1]).toBe("HeyMey learner");
   });
 });
 
-describe("invoice access", () => {
-  async function paid() {
-    const s = setup();
-    const o = await s.billing.createOrder(buyer(), "pro_1m");
-    await s.billing.webhook(captured(o.orderId, o.amountPaise), "sig");
-    return s;
-  }
+describe("receipts on payment", () => {
+  it("issues one receipt with the period, the method and the payment id, and emails it", async () => {
+    const h = harness();
+    const order = await h.billing.createOrder({ userId: U, email: "a@example.com", isGuest: false }, "pro_1m");
+    await h.billing.webhook(captured(order.orderId, order.amountPaise, "pay_1", "upi"), "sig");
+    expect(h.invs).toHaveLength(1);
+    const inv = h.invs[0]!;
+    expect(inv).toMatchObject({ number: "HM/2026-27/000001", totalPaise: 12_900, paymentRef: "pay_1", paymentMethod: "upi", sellerName: "HeyMey Technologies" });
+    expect(inv.periodStart?.toISOString()).toBe("2026-11-30T06:00:00.000Z");
+    expect(inv.periodEnd?.toISOString()).toBe("2026-12-30T06:00:00.000Z");
+    expect(h.mail).toHaveLength(1);
+    expect(h.mail[0]).toMatchObject({ to: "a@example.com", subject: "Your HeyMey receipt for ₹129.00" });
+    expect(h.mail[0]!.text).toContain("Razorpay payment ID: pay_1");
+    const view = await h.billing.myInvoice(U, inv.id);
+    expect(view).toMatchObject({ sellerRegistration: "MSME (Udyam) registration: UDYAM-TN-03-0218546", supportEmail: "support@heymey.app", paymentMethod: "upi", refundReceipt: null });
+    expect(JSON.stringify(view)).not.toMatch(/gst|sac|igst|cgst|taxable/i);
+  });
 
-  it("lists only my invoices and hides other people's", async () => {
-    const { billing, invs } = await paid();
-    expect((await billing.myInvoices(U)).items).toHaveLength(1);
-    expect((await billing.myInvoices(V)).items).toHaveLength(0);
-    await expect(billing.myInvoice(V, invs[0]!.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
-    await expect(billing.invoiceLink(V, invs[0]!.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
+  it("asks Razorpay for the method when the webhook did not carry one", async () => {
+    const h = harness();
+    await h.buy("sparks_100");
+    expect(h.invs[0]).toMatchObject({ paymentMethod: "card", periodStart: null, periodEnd: null });
+  });
+
+  it("webhook replays and checkout verify never make a second receipt or a second email", async () => {
+    const h = harness();
+    const o = await h.billing.createOrder({ userId: U, email: "a@example.com", isGuest: false }, "pro_1m");
+    await h.billing.webhook(captured(o.orderId, o.amountPaise), "sig");
+    await h.billing.webhook(captured(o.orderId, o.amountPaise), "sig");
+    await h.billing.verify(U, o.orderId, "pay_1", "s".repeat(20));
+    expect(h.invs).toHaveLength(1);
+    expect(h.mail).toHaveLength(1);
+  });
+
+  it("a failed email never blocks the payment", async () => {
+    const h = harness({ mailFails: true });
+    await h.buy("pro_1m");
+    expect(h.invs).toHaveLength(1);
+    expect(await h.billing.isPro(U)).toBe(true);
+  });
+
+  it("numbers run in sequence across orders", async () => {
+    const h = harness();
+    for (const i of [0, 1, 2]) await h.buy("sparks_100", U, `pay_${i}`);
+    expect(h.invs.map((i) => i.number)).toEqual(["HM/2026-27/000001", "HM/2026-27/000002", "HM/2026-27/000003"]);
+  });
+
+  it("a full refund adds one refund receipt linked to the receipt, once", async () => {
+    const h = harness();
+    const p = await h.buy("pro_1m");
+    await h.billing.webhook(refundEvent(p.orderId, { pay: p.paymentId! }), "sig");
+    await h.billing.webhook(refundEvent(p.orderId, { pay: p.paymentId! }), "sig");
+    expect(h.cns).toHaveLength(1);
+    expect(h.cns[0]!.invoiceId).toBe(h.invs[0]!.id);
+    const v = await h.billing.myInvoice(U, h.invs[0]!.id);
+    expect(v.refundReceipt).toEqual({ number: h.cns[0]!.number, issuedAt: h.cns[0]!.issuedAt.toISOString(), totalPaise: 12_900 });
+    expect(h.mail.map((m) => m.subject)).toEqual(["Your HeyMey receipt for ₹129.00", "Your HeyMey refund of ₹129.00"]);
+    expect(h.mail[1]!.html).toContain("Refunded in full.");
+  });
+
+  it("Desk payments show the receipt number", async () => {
+    const h = harness();
+    await h.buy("pro_1m");
+    const d = await h.billing.desk({ status: null, limit: 10 });
+    expect(d.items[0]?.invoiceNumber).toBe(h.invs[0]!.number);
+  });
+
+  it("uses the seller settings when staff change them", async () => {
+    const h = harness({ settings: { "billing.seller_registration": "Udyam: X", "billing.support_email": "help@example.com" } });
+    await h.buy("pro_1m");
+    const v = await h.billing.myInvoice(U, h.invs[0]!.id);
+    expect(v).toMatchObject({ sellerRegistration: "Udyam: X", supportEmail: "help@example.com" });
+  });
+});
+
+describe("receipt access", () => {
+  it("lists only my receipts and hides other people's", async () => {
+    const h = harness();
+    await h.buy("pro_1m");
+    expect((await h.billing.myInvoices(U)).items).toHaveLength(1);
+    expect((await h.billing.myInvoices(V)).items).toHaveLength(0);
+    await expect(h.billing.myInvoice(V, h.invs[0]!.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(h.billing.invoiceLink(V, h.invs[0]!.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
   it("link opens an escaped HTML page and expires after 10 minutes", async () => {
-    const { billing, invs, clock } = await paid();
-    const link = await billing.invoiceLink(U, invs[0]!.id);
+    const h = harness();
+    await h.buy("pro_1m");
+    const link = await h.billing.invoiceLink(U, h.invs[0]!.id);
     const token = link.path.split("/").pop()!;
-    const html = await billing.invoiceDocument(token);
+    const html = await h.billing.invoiceDocument(token);
     expect(html).toContain("HM/2026-27/000001");
-    expect(html).toContain("[GSTIN pending]");
     expect(html).toContain("Asha &lt;b&gt;");
     expect(html).not.toContain("<script");
-    clock.advance(11 * 60 * 1000);
-    await expect(billing.invoiceDocument(token)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    h.clock.advance(11 * 60 * 1000);
+    await expect(h.billing.invoiceDocument(token)).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });

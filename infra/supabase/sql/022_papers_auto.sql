@@ -1,4 +1,4 @@
--- 021_papers_auto.sql (r24, papers automation): the daily GitHub Actions run, its run log, and the auto-check that
+-- 022_papers_auto.sql (r24, papers automation): the daily GitHub Actions run, its run log, and the auto-check that
 -- sorts drafts into a one-click batch and a manual queue. Idempotent: safe to run again.
 -- Depends on 003_tracks_content.sql (PaperQuestionDraft), 008_engagement.sql (DeskNotification) and 010_papers_pipeline.sql.
 --

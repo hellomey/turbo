@@ -209,7 +209,7 @@ approves or rejects each one. Nothing reaches learners before that.
 
 `.github/workflows/papers-daily.yml` runs `python -m app.cli daily` on the Actions runner at 03:00 IST (21:30 UTC): dead jobs from earlier days are revived (once a day, for two weeks), one crawl per enabled source is queued (date-keyed, so a second run the same day queues nothing), the queue is worked for up to 300 minutes, a `PaperRun` row is written and one Desk notification goes to reviewers. Manual runs take an exam filter. A `render` mode wakes the Render service instead.
 
-**Auto-check** (`app/autocheck.py`, sql 021): after mapping, each pending draft is `auto_checked` only if the answer came from an official key and is an option, it has 4 or 5 non-empty options, no OCR damage, a picture when the stem mentions a figure, no duplicate, confidence at least 0.85, no warning flags and an unambiguous key. Otherwise it stays `manual` with the failed checks in `autoCheckReasons`. Auto-check never approves: Desk shows an "Approve all N" card that a reviewer confirms; each approval is audited.
+**Auto-check** (`app/autocheck.py`, sql 022): after mapping, each pending draft is `auto_checked` only if the answer came from an official key and is an option, it has 4 or 5 non-empty options, no OCR damage, a picture when the stem mentions a figure, no duplicate, confidence at least 0.85, no warning flags and an unambiguous key. Otherwise it stays `manual` with the failed checks in `autoCheckReasons`. Auto-check never approves: Desk shows an "Approve all N" card that a reviewer confirms; each approval is audited.
 
 **Archive:** with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set, each PDF is also stored in the private Storage bucket `papers` (create it first).
 

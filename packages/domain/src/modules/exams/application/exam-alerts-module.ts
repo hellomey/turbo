@@ -40,7 +40,7 @@ export function createExamAlertsModule(
   const auto: uc.ExamAlertsDeps["auto"] = settings && prisma
     ? {
       enabled: async () => (await settings.int("exam_alerts.auto_publish", 0)) === 1,
-      // AutomationLog (sql 021) is shared with content; undo there removes the alert and reopens its change.
+      // AutomationLog (sql 022) is shared with content; undo there removes the alert and reopens its change.
       log: async (alertId, examCode, title) => {
         await prisma.$executeRaw`INSERT INTO "AutomationLog" ("kind", "ref", "examCode", "summary", "payload")
           VALUES ('alert_published', ${alertId}, ${examCode}, ${`Published an Exam Alert from the official page: ${title}`.slice(0, 300)}, '{}'::jsonb)`;

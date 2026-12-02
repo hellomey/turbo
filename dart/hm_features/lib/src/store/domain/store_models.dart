@@ -73,12 +73,15 @@ class ReceiptView {
     required this.title,
     required this.status,
     required this.createdAt,
+    this.productId = '',
     this.amountPaise,
     this.paymentRef,
+    this.refund,
   });
 
   final String id;
   final String title;
+  final String productId;
 
   /// pending | paid | refunded | failed
   final String status;
@@ -86,13 +89,36 @@ class ReceiptView {
   final int? amountPaise;
   final String? paymentRef;
 
+  /// Self-serve refund state from the server; null when no refund from the app applies.
+  final RefundOffer? refund;
+
   static ReceiptView fromJson(Map<String, dynamic> j) => ReceiptView(
     id: '${j['id']}',
     title: '${j['title']}',
+    productId: '${j['productId'] ?? ''}',
     status: '${j['status']}',
     createdAt: DateTime.tryParse('${j['createdAt']}') ?? DateTime.now(),
     amountPaise: (j['amountPaise'] as num?)?.toInt(),
     paymentRef: j['paymentRef'] as String?,
+    refund: j['refund'] is Map
+        ? RefundOffer.fromJson(Map<String, dynamic>.from(j['refund'] as Map))
+        : null,
+  );
+}
+
+/// Whether the learner can refund a purchase from the app (7-day rule), until when, and why not.
+@immutable
+class RefundOffer {
+  const RefundOffer({required this.eligible, this.until, this.reason});
+
+  final bool eligible;
+  final DateTime? until;
+  final String? reason;
+
+  static RefundOffer fromJson(Map<String, dynamic> j) => RefundOffer(
+    eligible: j['eligible'] == true,
+    until: DateTime.tryParse('${j['until']}'),
+    reason: j['reason'] as String?,
   );
 }
 
@@ -141,13 +167,15 @@ class SubscriptionView {
 class StoreCatalogue {
   const StoreCatalogue({
     required this.products,
-    required this.gstNote,
+    required this.priceNote,
     required this.live,
     this.proFeatures = const [],
   });
 
   final List<ProductView> products;
-  final String gstNote;
+
+  /// The line under prices (setting billing.price_note): the price is final.
+  final String priceNote;
 
   /// What Pro gives, one line each. Set in Desk (setting billing.pro_features), so the screen never hard-codes it.
   final List<String> proFeatures;
@@ -160,7 +188,7 @@ class StoreCatalogue {
       for (final p in (j['items'] as List? ?? const []))
         ProductView.fromJson(Map<String, dynamic>.from(p as Map)),
     ],
-    gstNote: '${j['gstNote'] ?? ''}',
+    priceNote: '${j['priceNote'] ?? ''}',
     live: j['live'] == true,
     proFeatures: [
       for (final f in (j['proFeatures'] as List? ?? const [])) '$f',

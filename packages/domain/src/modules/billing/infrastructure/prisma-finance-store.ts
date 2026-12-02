@@ -82,7 +82,7 @@ export class PrismaFinanceStore implements FinanceStore {
     return {
       payment,
       invoice: invoice
-        ? { id: invoice.id, number: invoice.number, totalPaise: invoice.totalPaise, taxablePaise: invoice.taxablePaise, gstPaise: invoice.cgstPaise + invoice.sgstPaise + invoice.igstPaise }
+        ? { id: invoice.id, number: invoice.number, totalPaise: invoice.totalPaise }
         : null,
       entitlement: ent ? { kind: String(ent.kind), startsAt: ent.startsAt, endsAt: ent.endsAt, revokedAt: ent.revokedAt } : null,
       subscription: sub ? { razorpaySubscriptionId: sub.razorpaySubscriptionId, status: sub.status } : null,
@@ -131,6 +131,11 @@ export class PrismaFinanceStore implements FinanceStore {
       select: { id: true },
     });
     return row.id;
+  }
+
+  async refundedPaise(purchaseId: string): Promise<number> {
+    const r = await this.prisma.refund.aggregate({ where: { purchaseId, status: { not: "failed" } }, _sum: { amountPaise: true } });
+    return r._sum.amountPaise ?? 0;
   }
 
   async finishRefund(id: string, r: { status: "processed" | "failed"; razorpayRefundId: string | null; error: string | null }): Promise<void> {

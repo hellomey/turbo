@@ -974,7 +974,7 @@ export const routes: HmRoute[] = [
     method: "get", path: "/v1/desk/ops/settings", tags: ["ops", "desk"], operationId: "listSettings",
     auth: "desk", idempotent: false, security: bearer,
     rateLimit: [{ scope: "user", limit: 300, windowSeconds: 600 }],
-    summary: "Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.",
+    summary: "Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.",
     responses: { 200: { description: "Settings", ...json(SettingsList) }, ...authErrors },
   },
   {

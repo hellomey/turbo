@@ -6,3 +6,6 @@
 ///   domain/        feature models
 ///   data/          repositories over hm_api (online) + hm_data (offline)
 library;
+
+export 'application/library_providers.dart';
+export 'presentation/library_screen.dart';

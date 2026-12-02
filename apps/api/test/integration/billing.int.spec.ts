@@ -1,5 +1,5 @@
 // r24 Razorpay end to end over HTTP on REAL Postgres (Testcontainers): orders, subscriptions, signed webhooks,
-// idempotency, entitlements, GST invoices and refunds. Razorpay itself is a local fake: no network, dummy keys only.
+// idempotency, entitlements, receipts and refunds. Razorpay itself is a local fake: no network, dummy keys only.
 import { createHmac, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
@@ -90,6 +90,7 @@ function fakeRazorpay(next: typeof fetch): typeof fetch {
     if (path === "/orders") return ok({ id: `order_e2e${++seq}` });
     if (path === "/plans") return ok({ id: `plan_e2e${++seq}` });
     if (path === "/subscriptions") return ok({ id: `sub_e2e${++seq}`, status: "created" });
+    if (/^\/payments\/[^/]+\/refund$/.test(path)) return ok({ id: `rfnd_e2e${++seq}`, status: "processed" });
     const pay = /^\/payments\/([^/]+)$/.exec(path);
     if (pay && rzpPayments.has(pay[1]!)) return ok(rzpPayments.get(pay[1]!));
     const sub = /^\/subscriptions\/([^/]+)$/.exec(path);
@@ -159,10 +160,11 @@ describe("Razorpay over HTTP (r24)", () => {
     const invoices = await prisma.invoice.findMany({ where: { userId } });
     expect(invoices).toHaveLength(1);
     expect(invoices[0]!.totalPaise).toBe(2_900);
-    expect(invoices[0]!.taxablePaise + invoices[0]!.cgstPaise + invoices[0]!.sgstPaise + invoices[0]!.igstPaise).toBe(
-      2_900,
-    );
-    expect((await call("GET", "/v1/me/invoices", { token })).json().items).toHaveLength(1);
+    // A receipt, not a tax invoice: no GST anywhere (HeyMey has no GSTIN).
+    expect(invoices[0]).toMatchObject({ sellerName: "HeyMey Technologies", sellerGstin: "", sac: "", gstRatePct: 0, cgstPaise: 0, sgstPaise: 0, igstPaise: 0, periodStart: null, periodEnd: null });
+    const mine = (await call("GET", "/v1/me/invoices", { token })).json().items;
+    expect(mine).toHaveLength(1);
+    expect(mine[0]).toMatchObject({ sellerRegistration: "MSME (Udyam) registration: UDYAM-TN-03-0218546", paymentRef: "pay_sp1", refundReceipt: null });
 
     const refund = {
       event: "refund.processed",
@@ -256,6 +258,27 @@ describe("Razorpay over HTTP (r24)", () => {
       payload: { payment: { entity: { id: "pay_pro1", amount: amountPaise, currency: "INR" } } },
     });
     expect(await prisma.entitlement.count({ where: { userId, kind: "pro", revokedAt: null } })).toBe(0);
+  });
+
+  it("the learner refunds their first Pro from the app: Razorpay is asked once, Pro ends, a refund receipt exists", async () => {
+    const { token, userId } = await signIn(`selfrefund-${randomUUID()}@example.test`);
+    const { orderId, amountPaise } = (await call("POST", "/v1/billing/orders", { token, body: { productId: "pro_1m" } })).json();
+    await webhook({ event: "payment.captured", payload: { payment: { entity: { id: "pay_sr1", order_id: orderId, amount: amountPaise, currency: "INR", method: "upi" } } } });
+    const purchase = await prisma.purchase.findUniqueOrThrow({ where: { storeTxnId: orderId } });
+    const mine = (await call("GET", "/v1/me/subscription", { token })).json();
+    expect(mine.purchases[0].refund).toMatchObject({ eligible: true });
+    const before = rzpCalls.length;
+    const res = await call("POST", `/v1/me/purchases/${purchase.id}/refund`, { token });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ status: "refunded", amountPaise, subscription: { plan: "free" } });
+    expect(rzpCalls.slice(before).filter((c) => c.path === "/payments/pay_sr1/refund")).toHaveLength(1);
+    expect(await prisma.entitlement.count({ where: { userId, kind: "pro", revokedAt: null } })).toBe(0);
+    expect(await prisma.refund.findMany({ where: { purchaseId: purchase.id } })).toMatchObject([{ reason: "self_serve", status: "processed", amountPaise }]);
+    const receipt = await prisma.invoice.findUniqueOrThrow({ where: { purchaseId: purchase.id } });
+    expect(receipt.paymentMethod).toBe("upi");
+    expect(await prisma.creditNote.count({ where: { invoiceId: receipt.id } })).toBe(1);
+    const again = await call("POST", `/v1/me/purchases/${purchase.id}/refund`, { token });
+    expect(again.statusCode).toBe(409);
   });
 
   it("checkout verify on the app: a valid subscription signature grants at once, a forged one is refused", async () => {

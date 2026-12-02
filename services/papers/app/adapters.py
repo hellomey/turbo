@@ -156,7 +156,7 @@ class IcaiAdapter(GenericAdapter):
     def classify(self, src: Source, link: PaperLink) -> Candidate:
         c = super().classify(src, link)
         ctx = f"{link.page} {link.text} {link.url}".lower()
-        exam = next((code for rx, code in _ICAI_LEVEL if re.search(rx, ctx)), "ca")
+        exam = next((code for rx, code in _ICAI_LEVEL if re.search(rx, ctx)), "ca-other")  # no level in the row (term compilations): Ops assigns it
         kind = next((k for rx, k in _ICAI_KIND if re.search(rx, ctx)), "question_paper")
         if "hindi" in ctx:
             c.language = "hi"
@@ -237,9 +237,9 @@ class CtetAdapter(GenericAdapter):
 _TRB_EXAM = (
     # "Child development and pedagogy" is a TET paper section; a notification with it is TN TET (01/2022 on 2026-12-02).
     (r"tn\s*tet|teachers?\s+eligibility|\btet\b|child\s+development\s+and\s+pedagogy", "tn-tet"),
-    (r"post\s*graduate|\bpg\b|p\.g\.", "trb-pg"),
-    (r"polytechnic|lecturer", "trb-poly"),
-    (r"graduate\s+assistant|b\.?t\.?\s*assistant|\bbt\b", "trb-bt"),
+    (r"post\s*graduate|\bpg\b|p\.g\.", "tn-trb-pg"),
+    (r"polytechnic|lecturer", "tn-trb-poly"),
+    (r"graduate\s+assistant|b\.?t\.?\s*assistant|\bbt\b", "tn-trb-bt"),
 )
 _TRB_SKIP = re.compile(r"result|provisional|selected|press news|^\s*test\s*$", re.I)
 
@@ -329,10 +329,11 @@ class IcmaiAdapter(GenericAdapter):
         if term and c.year is None:
             y = term.group(2)
             c.year = int(y) if len(y) == 4 else 2000 + int(y)
+        exam = {"Foundation": "cma-foundation", "Intermediate": "cma-inter", "Final": "cma-final"}.get(level, "cma-other")
         if level:
             name = re.split(r"(?<=\S)\s+(?=paper[\s-]*\d)", link.text.strip(), maxsplit=1, flags=re.I)[0]  # row text repeats the name
             c.title = f"CMA {level} {name}"[:200]
-        return _with(c, "cma", "question_paper")
+        return _with(c, exam, "question_paper")
 
 
 class RpscAdapter(GenericAdapter):

@@ -216,7 +216,7 @@ export const DeskPaperQuestionQuery = z
     sort: z.enum(["default", "confidence_asc", "confidence_desc"]).default("default"),
     maxConfidence: z.coerce.number().min(0).max(1).optional(),
     duplicatesOnly: z.enum(["true", "false"]).transform((v) => v === "true").optional(),
-    /** Only drafts in this review state (sql 021). */
+    /** Only drafts in this review state (sql 022). */
     reviewState: PaperReviewState.optional(),
   })
   .openapi("DeskPaperQuestionQuery");

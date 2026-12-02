@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  netOfGst,
   paymentsCsv,
   reconcile,
   refundDecision,
@@ -22,7 +21,12 @@ describe("refund rule", () => {
     expect(refundDecision({ ...base, productKind: "sparks" })).toMatchObject({ ok: false });
     expect(refundDecision({ ...base, productKind: "sparks", reason: "legal" })).toEqual({ ok: true, amountPaise: 11800 });
   });
-  it("leaves the undecided Pro rule to an Admin", () => {
+  it("lets Finance send a goodwill refund of any amount up to what is left", () => {
+    expect(refundDecision({ ...base, reason: "goodwill", amountPaise: 4000 })).toEqual({ ok: true, amountPaise: 4000 });
+    expect(refundDecision({ ...base, reason: "goodwill" })).toEqual({ ok: true, amountPaise: 11800 });
+    expect(refundDecision({ ...base, reason: "goodwill", productKind: "sparks" })).toMatchObject({ ok: false });
+  });
+  it("keeps reason other for an Admin", () => {
     expect(refundDecision({ ...base, reason: "other" })).toMatchObject({ ok: false });
     expect(refundDecision({ ...base, reason: "other", actorIsAdmin: true, amountPaise: 4000 })).toEqual({ ok: true, amountPaise: 4000 });
   });
@@ -35,23 +39,21 @@ describe("refund rule", () => {
 });
 
 describe("revenue and CSV", () => {
-  it("splits GST out of the total", () => {
-    expect(netOfGst(11800)).toEqual({ netPaise: 10000, gstPaise: 1800 });
-  });
   const rows: FinancePaymentRow[] = [
     { id: "1", userId: "u", email: null, productId: "pro_1m", productTitle: "Pro, 1 month", productKind: "pro", orderId: "order_1", paymentId: "pay_1", amountPaise: 11800, status: "paid", createdAt: new Date("2026-12-01T00:00:00Z"), paidAt: null, invoiceNumber: "HM/2026-27/000001", refundedPaise: 0 },
     { id: "2", userId: "u", email: null, productId: "pro_1m", productTitle: "Pro, 1 month", productKind: "pro", orderId: "order_2", paymentId: "pay_2", amountPaise: 11800, status: "refunded", createdAt: new Date("2026-12-01T00:00:00Z"), paidAt: null, invoiceNumber: null, refundedPaise: 11800 },
   ];
-  it("sums revenue net of refunds and GST", () => {
+  it("sums revenue net of refunds, with no tax split", () => {
     const s = summarizeRevenue(rows);
-    expect(s).toMatchObject({ grossPaise: 23600, refundedPaise: 11800, keptPaise: 11800, netOfGstPaise: 10000, gstPaise: 1800, count: 2 });
+    expect(s).toEqual({ grossPaise: 23600, refundedPaise: 11800, keptPaise: 11800, count: 2, lines: [{ productId: "pro_1m", title: "Pro, 1 month", count: 2, grossPaise: 23600, refundedPaise: 11800, keptPaise: 11800 }] });
   });
   it("writes a CSV with a header and plain-text cells", () => {
     const csv = paymentsCsv([{ ...rows[0]!, productTitle: "=SUM(1)" }]);
     const [head, line] = csv.trim().split("\r\n");
-    expect(head).toMatch(/^Date,Order,Payment/);
+    expect(head).toBe("Date,Order,Payment,Product,Status,Amount (INR),Refunded (INR),Receipt");
+    expect(head).not.toMatch(/GST/);
     expect(line).toContain("'=SUM(1)");
-    expect(line).toContain("118.00,100.00,18.00");
+    expect(line).toContain("118.00,0.00,HM/2026-27/000001");
   });
 });
 
@@ -108,6 +110,16 @@ describe("requestRefund", () => {
     await expect(requestRefund(h.deps, actor, { purchaseId: "p1", amountPaise: null, reason: "legal", note: "x" }, false)).rejects.toMatchObject({ code: "REFUND_FAILED" });
     expect(h.log).toEqual(["failed"]);
     expect(JSON.stringify(h.audits)).not.toMatch(/secret/);
+  });
+  it("marks a goodwill refund so the learner keeps the time paid for", async () => {
+    const h = harness();
+    const calls: Record<string, string>[] = [];
+    h.deps.gateway.refundPayment = async (a) => {
+      calls.push(a.notes);
+      return { id: "rfnd_2", status: "processed" };
+    };
+    await requestRefund(h.deps, actor, { purchaseId: "p1", amountPaise: 2000, reason: "goodwill", note: "app was down" }, false);
+    expect(calls).toEqual([{ purchase: "p1", reason: "goodwill", keep_access: "1" }]);
   });
   it("refuses what the rule refuses and never calls Razorpay", async () => {
     const h = harness(false, detail({ productKind: "sparks" }));

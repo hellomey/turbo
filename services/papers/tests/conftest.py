@@ -60,7 +60,7 @@ def pg_url() -> str:
         c.execute(pipeline_sql())  # running it twice must be harmless
         c.execute(seed_sql_file())
         c.execute(seed_sql_file())
-        auto = (SQL_DIR / "021_papers_auto.sql").read_text(encoding="utf8")
+        auto = (SQL_DIR / "022_papers_auto.sql").read_text(encoding="utf8")
         c.execute(auto)
         c.execute(auto)
     return url

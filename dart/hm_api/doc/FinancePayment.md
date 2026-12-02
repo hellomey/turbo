@@ -17,8 +17,6 @@ Name | Type | Description | Notes
 **orderId** | **String** |  | 
 **paymentId** | **String** |  | 
 **amountPaise** | **int** |  | 
-**netOfGstPaise** | **int** |  | 
-**gstPaise** | **int** |  | 
 **refundedPaise** | **int** |  | 
 **status** | **String** |  | 
 **createdAt** | [**DateTime**](DateTime.md) |  | 

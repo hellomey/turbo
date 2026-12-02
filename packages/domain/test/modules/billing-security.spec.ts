@@ -114,7 +114,7 @@ describe("billing security", () => {
     const h = harness({ keyId: "rzp_live_abc12345", live: false });
     await expect(h.billing.createOrder(user, "pro_1m")).rejects.toMatchObject({ code: "PAYMENTS_NOT_SET_UP" });
     const on = harness({ keyId: "rzp_live_abc12345", live: true });
-    await expect(on.billing.createOrder(user, "pro_1m")).resolves.toMatchObject({ amountPaise: 14_900 });
+    await expect(on.billing.createOrder(user, "pro_1m")).resolves.toMatchObject({ amountPaise: 12_900 });
   });
 
   it("test keys keep working with BILLING_LIVE off", async () => {

@@ -21,11 +21,14 @@ const mapFor = (all: Map<string, { tags: Set<string> }>, exam: string) =>
 
 // r21 personalisation: each exam's Study Map holds only topics tagged to that exam.
 describe("syllabus exam tags", () => {
-  it("never tags the TNPSC-written seed map to a non-TNPSC exam", async () => {
+  // Tamil Nadu teaching exams (TN TET, TN TRB) share only the Tamil eligibility paper with TNPSC.
+  it("never tags the TNPSC-written seed map to an exam outside Tamil Nadu", async () => {
     const all = await tagsByTopic();
     for (const [code, v] of all) {
       if (!v.owner.startsWith("tnpsc-")) continue;
-      expect([...v.tags].filter((e) => !e.startsWith("tnpsc-")), code).toEqual([]);
+      const outside = [...v.tags].filter((e) => !e.startsWith("tnpsc-") && !e.startsWith("tn-"));
+      expect(outside, code).toEqual([]);
+      if ([...v.tags].some((e) => e.startsWith("tn-"))) expect(code.startsWith("tamil-language."), code).toBe(true);
     }
   });
 

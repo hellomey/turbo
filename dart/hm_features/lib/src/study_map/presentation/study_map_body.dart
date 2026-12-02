@@ -5,6 +5,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
 import '../../practice/application/practice_providers.dart';
+import '../../store/application/cosmetics_controller.dart';
 import '../../practice/domain/practice_models.dart';
 import '../../practice/domain/study_rules.dart';
 import '../application/study_providers.dart';
@@ -261,35 +262,67 @@ class StudyMapTab extends ConsumerWidget {
                       ? null
                       : () => actions!.onPractice(code),
                 )
-              : StudyMapBody(
-                  map: m,
-                  lite: ref.watch(liteModeProvider),
-                  onOpenTopic: onStartCheck == null
-                      ? onOpenTopic
-                      : (t) => _openTopic(context, ref, code, t),
-                  header: actions == null && onStartCheck == null
-                      ? null
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (actions != null)
-                              StudyActionsRow(
-                                actions: actions!,
-                                examCode: code,
-                              ),
-                            if (onStartCheck != null)
-                              _ContinueCard(
-                                map: m,
-                                path: ref
-                                    .watch(learningPathProvider(code))
-                                    .value,
-                                onTap: (t) => _openTopic(context, ref, code, t),
-                              ),
-                          ],
-                        ),
+              : _MapSkin(
+                  colours: ref.watch(myMapSkinColoursProvider),
+                  child: StudyMapBody(
+                    map: m,
+                    lite: ref.watch(liteModeProvider),
+                    onOpenTopic: onStartCheck == null
+                        ? onOpenTopic
+                        : (t) => _openTopic(context, ref, code, t),
+                    header: actions == null && onStartCheck == null
+                        ? null
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (actions != null)
+                                StudyActionsRow(
+                                  actions: actions!,
+                                  examCode: code,
+                                ),
+                              if (onStartCheck != null)
+                                _ContinueCard(
+                                  map: m,
+                                  path: ref
+                                      .watch(learningPathProvider(code))
+                                      .value,
+                                  onTap: (t) =>
+                                      _openTopic(context, ref, code, t),
+                                ),
+                            ],
+                          ),
+                  ),
                 ),
         );
       },
+    );
+  }
+}
+
+/// The equipped map skin: a soft wash of its colours behind the lamps. Low alpha, so lamps and text keep contrast.
+class _MapSkin extends StatelessWidget {
+  const _MapSkin({required this.colours, required this.child});
+
+  final List<Color>? colours;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = colours;
+    if (c == null) return child;
+    final wash = [for (final x in c.take(3)) x.withValues(alpha: 0.10)];
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: wash.length == 1
+            ? null
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: wash,
+              ),
+        color: wash.length == 1 ? wash.first : null,
+      ),
+      child: child,
     );
   }
 }

@@ -115,6 +115,11 @@ describe("readiness on Postgres (integration)", () => {
     const { readiness } = build(clock, true);
     const U = randomUUID();
     await prisma.userTopicState.create({ data: { userId: U, topicId: PREAMBLE, litAt: clock.now(), steadyLevel: 1, nextDueAt: new Date("2026-11-20T00:00:00.000Z") } });
+    // The full Group 4 syllabus has well over 100 topics, so light a few more for coverage to round above 0%.
+    const more = await prisma.topicExamTag.findMany({ where: { examCode: "tnpsc-group-4", topicId: { not: PREAMBLE } }, take: 4, orderBy: { topicId: "asc" } });
+    for (const t of more) {
+      await prisma.userTopicState.create({ data: { userId: U, topicId: t.topicId, litAt: clock.now(), steadyLevel: 1, nextDueAt: new Date("2026-11-20T00:00:00.000Z") } });
+    }
     const m = await readiness.meter(U, "tnpsc-group-4");
     expect(m.bars[0]?.value).toBeGreaterThan(0);
     expect(m.bars[1]?.value).toBe(100);

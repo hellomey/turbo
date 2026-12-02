@@ -23,7 +23,7 @@ model Purchase {
   storeTxnId  String        @unique // idempotency for duplicate store notifications (Razorpay: the order id)
   paymentId   String? // Razorpay payment id once paid
   status      String // razorpay: pending | paid | failed | refunded
-  amountPaise Int? // integer paise, GST included
+  amountPaise Int? // integer paise, the full price paid
   rawPayload  Json // recorded for audit + integration tests
   verifiedAt  DateTime?
   createdAt   DateTime      @default(now())
@@ -51,7 +51,7 @@ model Product {
   kind           String // pro | exam_pass | sparks | pro_sub | track_addon
   title          String
   description    String
-  pricePaise     Int // integer paise, 18% GST included
+  pricePaise     Int // integer paise, the final price (nothing is added at checkout)
   days           Int? // Pro days granted; null for Sparks
   sparks         Int? // Sparks granted; null for Pro
   badge          String?
@@ -73,7 +73,7 @@ model Subscription {
   razorpaySubscriptionId String    @unique
   /// created | authenticated | active | pending | halted | cancelled | completed | expired | paused
   status                 String
-  amountPaise            Int // per charge, GST included, copied from the product when the subscription was made
+  amountPaise            Int // per charge, copied from the product when the subscription was made
   currentPeriodEnd       DateTime?
   nextChargeAt           DateTime?
   cancelAtCycleEnd       Boolean   @default(false)
@@ -86,8 +86,9 @@ model Subscription {
 
 // To model later: Refund, Gift, RazorpayOrder.
 
-/// One GST tax invoice per paid purchase. Numbers run in order per financial year (HM/2026-27/000001) and are never reused.
-/// Seller and buyer details are copied onto the row when it is issued, so a later settings change never rewrites an old invoice.
+/// One payment receipt per paid purchase (no GST: HeyMey has no GSTIN, founder decision 2026-12-02). Numbers run in order
+/// per financial year (HM/2026-27/000001) and are never reused. Seller and buyer details are copied onto the row when it is
+/// issued, so a later settings change never rewrites an old receipt. The tax columns are legacy: written empty or zero.
 model Invoice {
   id            String      @id @default(uuid(7)) @db.Uuid
   purchaseId    String      @unique @db.Uuid // one invoice per purchase: a repeated webhook cannot make a second one
@@ -97,7 +98,7 @@ model Invoice {
   number        String      @unique
   issuedAt      DateTime
   sellerName    String
-  sellerGstin   String // empty until the founder fills billing.seller_gstin
+  sellerGstin   String // legacy, always empty (no GSTIN)
   sellerAddress String
   sellerState   String
   buyerName     String?
@@ -106,19 +107,22 @@ model Invoice {
   title         String // line item: the product title
   sac           String
   gstRatePct    Int
-  totalPaise    Int // GST included
+  totalPaise    Int // the full amount paid
   taxablePaise  Int
   cgstPaise     Int
   sgstPaise     Int
   igstPaise     Int
   paymentRef    String?
+  paymentMethod String? // upi | card | netbanking | wallet ... as Razorpay reports it
+  periodStart   DateTime? // paid time a Pro purchase covers; null for Sparks
+  periodEnd     DateTime?
   creditNote    CreditNote?
 
   @@unique([fy, seq])
   @@index([userId, issuedAt])
 }
 
-/// Issued when a paid purchase is refunded. Full amounts of the invoice it reverses; one per invoice.
+/// Refund receipt, issued when a paid purchase is refunded in full. One per receipt. Tax columns are legacy (zero).
 model CreditNote {
   id           String   @id @default(uuid(7)) @db.Uuid
   invoiceId    String   @unique @db.Uuid
@@ -149,7 +153,7 @@ model Refund {
   purchaseId       String   @db.Uuid
   razorpayRefundId String?
   amountPaise      Int
-  /// duplicate_charge | not_delivered | legal | other
+  /// duplicate_charge | not_delivered | legal | goodwill | other | self_serve
   reason           String
   note             String
   /// requested | processed | failed

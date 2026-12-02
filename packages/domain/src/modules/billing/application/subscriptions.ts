@@ -144,7 +144,7 @@ export function mandateTerms(p: Pick<ProductDef, "pricePaise" | "days">): string
   const rupees = (p.pricePaise / 100).toFixed(2).replace(/\.00$/, "");
   const every = p.days === 365 ? "every year" : p.days === 90 ? "every 3 months" : "every month";
   return (
-    `You authorise HeyMey Technologies to charge Rs ${rupees} (GST included) ${every} through UPI Autopay or your card until you stop it, ` +
+    `You authorise HeyMey Technologies to charge Rs ${rupees} ${every} through UPI Autopay or your card until you stop it, ` +
     `for at most ${MAX_MONTHS / 12} years. Your bank or UPI app sends a pre-debit notice at least 24 hours before each charge. ` +
     `Stop auto-renew any time in Subscription; the time you have paid for stays.`
   );

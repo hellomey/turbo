@@ -1,15 +1,18 @@
 import { DomainError } from "../../../shared/errors.js";
 import type { Clock, SettingsPort } from "../../../shared/index.js";
 import {
-  DEFAULT_SAC,
-  GST_RATE_PCT,
+  SELLER_NAME,
+  SELLER_REGISTRATION,
+  SUPPORT_EMAIL,
   financialYear,
   renderInvoiceHtml,
+  renderInvoiceText,
+  rupeesText,
   signInvoiceToken,
-  splitGst,
   verifyInvoiceToken,
   type CreditNoteRecord,
   type InvoiceRecord,
+  type SellerFacts,
 } from "../domain/invoice.js";
 
 export type InvoiceDraft = Omit<InvoiceRecord, "id" | "seq" | "number">;
@@ -37,8 +40,8 @@ export interface InvoiceDeps {
   clock: Clock;
   /** Secret for short-lived invoice links. Without it links are refused. */
   linkSecret: string | undefined;
-  /** The buyer's GST state, when the app knows it. Optional; unknown means IGST. */
-  buyerStateOf?: (userId: string) => Promise<string | null>;
+  /** Emails the receipt to the buyer once it is issued. Optional; a send failure never blocks the payment. */
+  mailer?: { send(m: { to: string; subject: string; text: string; html: string }): Promise<void> };
 }
 
 export const LINK_TTL_MS = 10 * 60 * 1000;
@@ -49,77 +52,98 @@ export interface PaidPurchase {
   title: string;
   totalPaise: number;
   paymentRef: string | null;
-  /** Overrides the account name on the invoice, e.g. the institution for a seat plan. */
+  /** Overrides the account name on the receipt, e.g. the institution for a seat plan. */
   buyerName?: string;
+  paymentMethod?: string | null;
+  periodStart?: Date | null;
+  periodEnd?: Date | null;
 }
 
-/** Issues the invoice for a paid purchase. Safe to call again: the second call returns the first invoice. */
+export async function sellerFacts(settings: SettingsPort): Promise<SellerFacts> {
+  const [registration, supportEmail] = await Promise.all([
+    settings.text("billing.seller_registration", SELLER_REGISTRATION),
+    settings.text("billing.support_email", SUPPORT_EMAIL),
+  ]);
+  return { registration: registration || SELLER_REGISTRATION, supportEmail: supportEmail || SUPPORT_EMAIL };
+}
+
+/** Issues the receipt for a paid purchase and emails it. Safe to call again: the second call returns the first receipt. */
 export async function issueInvoice(d: InvoiceDeps, p: PaidPurchase): Promise<InvoiceRecord> {
   const existing = await d.invoices.byPurchase(p.id);
   if (existing) return existing;
-  const [sellerName, sellerGstin, sellerAddress, sellerState, sac, buyer, buyerState] = await Promise.all([
-    d.settings.text("billing.seller_name", ""),
-    d.settings.text("billing.seller_gstin", ""),
-    d.settings.text("billing.seller_address", ""),
-    d.settings.text("billing.seller_state", ""),
-    d.settings.text("billing.sac_code", DEFAULT_SAC),
-    d.invoices.buyerOf(p.userId),
-    d.buyerStateOf ? d.buyerStateOf(p.userId) : Promise.resolve(null),
-  ]);
+  const [sellerName, buyer] = await Promise.all([d.settings.text("billing.seller_name", SELLER_NAME), d.invoices.buyerOf(p.userId)]);
   const now = d.clock.now();
-  return d.invoices.create({
+  const inv = await d.invoices.create({
     purchaseId: p.id,
     userId: p.userId,
     fy: financialYear(now),
     issuedAt: now,
-    sellerName,
-    sellerGstin,
-    sellerAddress,
-    sellerState,
+    sellerName: sellerName || SELLER_NAME,
     buyerName: p.buyerName ?? buyer.name,
     buyerEmail: buyer.email,
-    buyerState,
     title: p.title,
-    sac,
-    gstRatePct: GST_RATE_PCT,
     totalPaise: p.totalPaise,
     paymentRef: p.paymentRef,
-    ...splitGst(p.totalPaise, sellerState, buyerState),
+    paymentMethod: p.paymentMethod ?? null,
+    periodStart: p.periodStart ?? null,
+    periodEnd: p.periodEnd ?? null,
   });
+  await mail(d, inv, null);
+  return inv;
 }
 
-/** A refunded purchase gets a credit note against its invoice (the invoice is issued first if it was missing). One per invoice. */
+/** Emails a receipt (or, with `cn`, its refund receipt). The document is in the app either way; the email is a copy. */
+async function mail(d: InvoiceDeps, inv: InvoiceRecord, cn: CreditNoteRecord | null): Promise<void> {
+  if (!d.mailer || !inv.buyerEmail) return;
+  try {
+    const seller = await sellerFacts(d.settings);
+    const amount = rupeesText(cn ? cn.totalPaise : inv.totalPaise);
+    const lead = cn ? `Refund receipt ${cn.number}: ${amount} is on its way back to the way you paid. Banks usually take 5 to 7 working days.\n\n` : "";
+    await d.mailer.send({
+      to: inv.buyerEmail,
+      subject: cn ? `Your HeyMey refund of ${amount}` : `Your HeyMey receipt for ${amount}`,
+      text: lead + renderInvoiceText(inv, seller),
+      html: renderInvoiceHtml(inv, cn, seller),
+    });
+  } catch {
+    // A failed send never blocks a payment or a refund.
+  }
+}
+
+/** A refunded purchase gets a refund receipt against its receipt (the receipt is issued first if it was missing). One per receipt. */
 export async function issueCreditNote(d: InvoiceDeps, p: PaidPurchase): Promise<CreditNoteRecord> {
   const inv = await issueInvoice(d, p);
-  return (await d.invoices.creditNoteOf(inv.id)) ?? d.invoices.createCreditNote(inv, d.clock.now());
+  const existing = await d.invoices.creditNoteOf(inv.id);
+  if (existing) return existing;
+  const cn = await d.invoices.createCreditNote(inv, d.clock.now());
+  await mail(d, inv, cn);
+  return cn;
 }
 
-export function invoiceView(inv: InvoiceRecord, cn: CreditNoteRecord | null) {
+export function invoiceView(inv: InvoiceRecord, cn: CreditNoteRecord | null, seller: SellerFacts) {
   return {
     id: inv.id,
     purchaseId: inv.purchaseId,
     number: inv.number,
     issuedAt: inv.issuedAt.toISOString(),
     title: inv.title,
-    sac: inv.sac,
-    gstRatePct: inv.gstRatePct,
     totalPaise: inv.totalPaise,
-    taxablePaise: inv.taxablePaise,
-    cgstPaise: inv.cgstPaise,
-    sgstPaise: inv.sgstPaise,
-    igstPaise: inv.igstPaise,
-    sellerName: inv.sellerName || "HeyMey Technologies",
-    sellerGstin: inv.sellerGstin || null,
-    sellerAddress: inv.sellerAddress || null,
-    buyerState: inv.buyerState,
+    sellerName: inv.sellerName || SELLER_NAME,
+    sellerRegistration: seller.registration,
+    supportEmail: seller.supportEmail,
+    buyerName: inv.buyerName,
+    buyerEmail: inv.buyerEmail,
     paymentRef: inv.paymentRef,
-    creditNote: cn ? { number: cn.number, issuedAt: cn.issuedAt.toISOString() } : null,
+    paymentMethod: inv.paymentMethod,
+    periodStart: inv.periodStart ? inv.periodStart.toISOString() : null,
+    periodEnd: inv.periodEnd ? inv.periodEnd.toISOString() : null,
+    refundReceipt: cn ? { number: cn.number, issuedAt: cn.issuedAt.toISOString(), totalPaise: cn.totalPaise } : null,
   };
 }
 
 export async function listMyInvoices(d: InvoiceDeps, userId: string) {
-  const rows = await d.invoices.listOf(userId, 100);
-  const items = await Promise.all(rows.map(async (r) => invoiceView(r, await d.invoices.creditNoteOf(r.id))));
+  const [rows, seller] = await Promise.all([d.invoices.listOf(userId, 100), sellerFacts(d.settings)]);
+  const items = await Promise.all(rows.map(async (r) => invoiceView(r, await d.invoices.creditNoteOf(r.id), seller)));
   return { items };
 }
 
@@ -132,7 +156,7 @@ async function owned(d: InvoiceDeps, userId: string, id: string): Promise<Invoic
 
 export async function getMyInvoice(d: InvoiceDeps, userId: string, id: string) {
   const inv = await owned(d, userId, id);
-  return invoiceView(inv, await d.invoices.creditNoteOf(inv.id));
+  return invoiceView(inv, await d.invoices.creditNoteOf(inv.id), await sellerFacts(d.settings));
 }
 
 /** A signed, 10 minute link to the printable page, so the phone's browser can open it without a bearer token. */
@@ -150,5 +174,5 @@ export async function renderByToken(d: InvoiceDeps, token: string): Promise<stri
   const t = verifyInvoiceToken(d.linkSecret, token, d.clock.now().getTime());
   if (!t) throw new DomainError("NOT_FOUND");
   const inv = await owned(d, t.userId, t.invoiceId);
-  return renderInvoiceHtml(inv, await d.invoices.creditNoteOf(inv.id));
+  return renderInvoiceHtml(inv, await d.invoices.creditNoteOf(inv.id), await sellerFacts(d.settings));
 }

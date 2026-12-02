@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../application/onboarding_controller.dart';
+import '../domain/avatar_choice.dart';
 import '../domain/profile_draft.dart';
 import 'onboarding_page.dart';
 
@@ -126,6 +127,12 @@ class _AnswersStepState extends ConsumerState<AnswersStep> {
                 onTap: () => c.toggleSpecialCategory(s),
               ),
             ),
+          const SizedBox(height: HmSpace.lg),
+          _PictureChoice(
+            choice: state.avatarChoice,
+            avatarKey: state.avatarKey,
+            onChoose: c.setAvatarChoice,
+          ),
         ],
         d.isComplete,
       ),
@@ -411,6 +418,76 @@ class _DegreePickerState extends State<_DegreePicker> {
             ),
           ),
           onChanged: (_) => _emit(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Optional: picks the default profile picture. The answer is never saved; only the picture is.
+class _PictureChoice extends StatelessWidget {
+  const _PictureChoice({
+    required this.choice,
+    required this.avatarKey,
+    required this.onChoose,
+  });
+
+  final AvatarChoice? choice;
+  final String? avatarKey;
+  final ValueChanged<AvatarChoice> onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      key: const Key('picture-choice'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text('Your profile picture', style: text.titleMedium),
+        ),
+        const SizedBox(height: HmSpace.xs),
+        Text(
+          'Optional. We use this only to pick your first picture. '
+          'You can change it any time in Profile.',
+          style: text.bodyMedium?.copyWith(color: context.hm.textMuted),
+        ),
+        const SizedBox(height: HmSpace.md),
+        Row(
+          children: [
+            ExcludeSemantics(
+              child: HmAvatar(
+                key: const Key('picture-preview'),
+                avatarKey: avatarKey,
+                name: 'You',
+                size: 56,
+              ),
+            ),
+            const SizedBox(width: HmSpace.md),
+            Expanded(
+              child: Text(
+                choice == null
+                    ? 'No choice yet. You will see your first letter.'
+                    : avatarKey == null
+                    ? 'You will see your first letter.'
+                    : 'This is your first picture.',
+                style: text.bodyMedium,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: HmSpace.md),
+        _Options(
+          children: [
+            for (final a in AvatarChoice.values)
+              _Option(
+                key: Key('picture-${a.name}'),
+                label: a.label,
+                selected: choice == a,
+                onTap: () => onChoose(a),
+              ),
+          ],
         ),
       ],
     );

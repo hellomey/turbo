@@ -44,7 +44,7 @@ describe("runtime settings", () => {
     const view = await live.settings();
     const cap = view.find((s) => s.key === "referrals.monthly_cap");
     expect(cap).toMatchObject({ value: 20, default: 20, min: 0, max: 200, kind: "int", updatedAt: null });
-    expect(view.find((s) => s.key === "billing.gst_note")?.value).toBe("Prices include 18% GST. You get a receipt by email and in the app.");
+    expect(view.find((s) => s.key === "billing.price_note")?.value).toBe("The price you see is what you pay. Nothing is added at checkout. You get a receipt by email and in the app.");
   });
 
   it("an admin changes a value inside its range; the change is audited with before and after", async () => {
@@ -59,8 +59,8 @@ describe("runtime settings", () => {
     await expect(live.setSetting(ADMIN, "games.prize_sparks", 10)).rejects.toMatchObject({ code: "NOT_FOUND" });
     await expect(live.setSetting(ADMIN, "referrals.reward_points", 5000)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     await expect(live.setSetting(ADMIN, "referrals.reward_points", 1.5)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
-    await expect(live.setSetting(ADMIN, "billing.gst_note", 7)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
-    await expect(live.setSetting(ADMIN, "billing.gst_note", "  ")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(live.setSetting(ADMIN, "billing.price_note", 7)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(live.setSetting(ADMIN, "billing.price_note", "  ")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
   });
 
   it("only admins change settings", async () => {
@@ -82,7 +82,7 @@ describe("settings reader", () => {
     const read = createSettingsReader({ store, clock: new FakeClock("2026-11-30T06:00:00.000Z") });
     expect(await read.int("referrals.monthly_cap", 20)).toBe(20);
     expect(await read.int("referrals.reward_points", 100)).toBe(100);
-    expect(await read.text("billing.gst_note", "x")).toBe("x");
+    expect(await read.text("billing.price_note", "x")).toBe("x");
   });
 
   it("caches values for 60 seconds", async () => {

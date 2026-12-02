@@ -11,6 +11,7 @@ export 'application/onboarding_controller.dart';
 export 'data/onboarding_repository.dart';
 export 'data/sign_in_platform.dart';
 export 'domain/age_gate.dart';
+export 'domain/avatar_choice.dart';
 export 'domain/profile_draft.dart';
 export 'presentation/onboarding_flow.dart';
 export 'presentation/profile_required_sheet.dart';

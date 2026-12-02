@@ -26,7 +26,7 @@ final subscriptionProvider = FutureProvider<SubscriptionView>((ref) async {
   return SubscriptionView.fromJson(json);
 });
 
-/// Invoice id by purchase id, so each receipt can open its GST invoice.
+/// Receipt id by purchase id, so each purchase can open its receipt.
 final invoiceIdsProvider = FutureProvider<Map<String, String>>((ref) async {
   final json = await ref.watch(hmApiProvider).myInvoices();
   return {
@@ -231,6 +231,26 @@ class BuyController extends Notifier<String?> {
       );
     } finally {
       if (ref.mounted) state = null;
+    }
+  }
+
+  /// The learner's own refund (7-day rule). Returns an error message, or null when the money is on its way back.
+  Future<String?> refund(String purchaseId) async {
+    try {
+      await ref.read(hmApiProvider).selfRefund(purchaseId);
+      ref
+        ..invalidate(subscriptionProvider)
+        ..invalidate(invoiceIdsProvider);
+      return null;
+    } on HmApiException catch (e) {
+      final reason = e.details['reason'];
+      return reason is String && reason.isNotEmpty
+          ? reason
+          : e.code == 'REFUND_FAILED'
+          ? 'The refund did not go through and nothing changed. Please try again in a few minutes.'
+          : e.message;
+    } on Object {
+      return 'Could not ask for the refund. Please try again.';
     }
   }
 

@@ -24,7 +24,9 @@ final papersProvider = FutureProvider.autoDispose
 /// Questions read from the official papers of one exam that staff approved (honest empty list when none are).
 final paperQuestionsProvider = FutureProvider.autoDispose
     .family<List<Map<String, dynamic>>, String>((ref, exam) async {
-      final page = await ref.watch(hmApiProvider).listPaperQuestions(exam);
+      final page = await ref
+          .watch(hmApiProvider)
+          .listPaperQuestions(exam, kind: 'single_choice');
       return [
         for (final q in (page['items'] as List? ?? const []))
           if (q is Map) q.cast<String, dynamic>(),
@@ -32,8 +34,16 @@ final paperQuestionsProvider = FutureProvider.autoDispose
     });
 
 class PapersScreen extends ConsumerStatefulWidget {
-  const PapersScreen({super.key, this.initialExam, this.onOpenMocks});
+  const PapersScreen({
+    super.key,
+    this.initialExam,
+    this.onOpenMocks,
+    this.onOpenWritten,
+  });
   final String? initialExam;
+
+  /// Opens the written (descriptive) papers of the chosen exam: UPSC Mains, CA, CS. Hidden when null.
+  final ValueChanged<String?>? onOpenWritten;
 
   /// Opens Exam Hall mocks. Hidden when null.
   final VoidCallback? onOpenMocks;
@@ -93,6 +103,15 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
                 label: 'Take a timed mock in Exam Hall',
                 icon: Icons.timer_outlined,
                 onPressed: widget.onOpenMocks,
+              ),
+            ],
+            if (widget.onOpenWritten != null) ...[
+              const SizedBox(height: HmSpace.sm),
+              HmSecondaryButton(
+                key: const Key('papers-open-written'),
+                label: 'Read written papers (Mains, CA, CS)',
+                icon: Icons.article_outlined,
+                onPressed: () => widget.onOpenWritten!(_exam),
               ),
             ],
             const SizedBox(height: HmSpace.md),

@@ -333,7 +333,7 @@ doc/InviteStatus.md
 doc/InvoiceLink.md
 doc/InvoiceList.md
 doc/InvoiceView.md
-doc/InvoiceViewCreditNote.md
+doc/InvoiceViewRefundReceipt.md
 doc/JobResult.md
 doc/JoinInstituteBody.md
 doc/JoinRoomBody.md
@@ -506,6 +506,7 @@ doc/ProductList.md
 doc/ProfileAnswers.md
 doc/PublicProfile.md
 doc/PurchaseView.md
+doc/PurchaseViewRefund.md
 doc/PushTokenAck.md
 doc/PutAlertSettingsBody.md
 doc/PutAnalyticsConsentBody.md
@@ -618,6 +619,7 @@ doc/SeatPlanCheckoutCheckout.md
 doc/SeatPlanRow.md
 doc/SeatPlanStatus.md
 doc/SectionResult.md
+doc/SelfRefundResult.md
 doc/SendSignalBody.md
 doc/SentAlert.md
 doc/SentAlerts.md
@@ -1111,7 +1113,7 @@ lib/model/invite_status.dart
 lib/model/invoice_link.dart
 lib/model/invoice_list.dart
 lib/model/invoice_view.dart
-lib/model/invoice_view_credit_note.dart
+lib/model/invoice_view_refund_receipt.dart
 lib/model/job_result.dart
 lib/model/join_institute_body.dart
 lib/model/join_room_body.dart
@@ -1277,6 +1279,7 @@ lib/model/product_list.dart
 lib/model/profile_answers.dart
 lib/model/public_profile.dart
 lib/model/purchase_view.dart
+lib/model/purchase_view_refund.dart
 lib/model/push_token_ack.dart
 lib/model/put_alert_settings_body.dart
 lib/model/put_analytics_consent_body.dart
@@ -1385,6 +1388,7 @@ lib/model/seat_plan_checkout_checkout.dart
 lib/model/seat_plan_row.dart
 lib/model/seat_plan_status.dart
 lib/model/section_result.dart
+lib/model/self_refund_result.dart
 lib/model/send_signal_body.dart
 lib/model/sent_alert.dart
 lib/model/sent_alerts.dart
@@ -1843,7 +1847,7 @@ test/invite_preview_test.dart
 test/invite_status_test.dart
 test/invoice_link_test.dart
 test/invoice_list_test.dart
-test/invoice_view_credit_note_test.dart
+test/invoice_view_refund_receipt_test.dart
 test/invoice_view_test.dart
 test/job_result_test.dart
 test/join_institute_body_test.dart
@@ -2016,6 +2020,7 @@ test/product_list_test.dart
 test/product_test.dart
 test/profile_answers_test.dart
 test/public_profile_test.dart
+test/purchase_view_refund_test.dart
 test/purchase_view_test.dart
 test/push_token_ack_test.dart
 test/put_alert_settings_body_test.dart
@@ -2129,6 +2134,7 @@ test/seat_plan_checkout_test.dart
 test/seat_plan_row_test.dart
 test/seat_plan_status_test.dart
 test/section_result_test.dart
+test/self_refund_result_test.dart
 test/send_signal_body_test.dart
 test/sent_alert_test.dart
 test/sent_alerts_test.dart

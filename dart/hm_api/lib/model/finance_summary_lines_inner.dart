@@ -18,7 +18,7 @@ class FinanceSummaryLinesInner {
     required this.count,
     required this.grossPaise,
     required this.refundedPaise,
-    required this.netOfGstPaise,
+    required this.keptPaise,
   });
 
   String productId;
@@ -31,7 +31,7 @@ class FinanceSummaryLinesInner {
 
   int refundedPaise;
 
-  int netOfGstPaise;
+  int keptPaise;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is FinanceSummaryLinesInner &&
@@ -40,7 +40,7 @@ class FinanceSummaryLinesInner {
     other.count == count &&
     other.grossPaise == grossPaise &&
     other.refundedPaise == refundedPaise &&
-    other.netOfGstPaise == netOfGstPaise;
+    other.keptPaise == keptPaise;
 
   @override
   int get hashCode =>
@@ -50,10 +50,10 @@ class FinanceSummaryLinesInner {
     (count.hashCode) +
     (grossPaise.hashCode) +
     (refundedPaise.hashCode) +
-    (netOfGstPaise.hashCode);
+    (keptPaise.hashCode);
 
   @override
-  String toString() => 'FinanceSummaryLinesInner[productId=$productId, title=$title, count=$count, grossPaise=$grossPaise, refundedPaise=$refundedPaise, netOfGstPaise=$netOfGstPaise]';
+  String toString() => 'FinanceSummaryLinesInner[productId=$productId, title=$title, count=$count, grossPaise=$grossPaise, refundedPaise=$refundedPaise, keptPaise=$keptPaise]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -62,7 +62,7 @@ class FinanceSummaryLinesInner {
       json[r'count'] = this.count;
       json[r'grossPaise'] = this.grossPaise;
       json[r'refundedPaise'] = this.refundedPaise;
-      json[r'netOfGstPaise'] = this.netOfGstPaise;
+      json[r'keptPaise'] = this.keptPaise;
     return json;
   }
 
@@ -86,7 +86,7 @@ class FinanceSummaryLinesInner {
         assert(json[r'count'] != null, 'Required key "FinanceSummaryLinesInner[count]" has a null value in JSON.');
         assert(json[r'grossPaise'] != null, 'Required key "FinanceSummaryLinesInner[grossPaise]" has a null value in JSON.');
         assert(json[r'refundedPaise'] != null, 'Required key "FinanceSummaryLinesInner[refundedPaise]" has a null value in JSON.');
-        assert(json[r'netOfGstPaise'] != null, 'Required key "FinanceSummaryLinesInner[netOfGstPaise]" has a null value in JSON.');
+        assert(json[r'keptPaise'] != null, 'Required key "FinanceSummaryLinesInner[keptPaise]" has a null value in JSON.');
         return true;
       }());
 
@@ -96,7 +96,7 @@ class FinanceSummaryLinesInner {
         count: mapValueOfType<int>(json, r'count')!,
         grossPaise: mapValueOfType<int>(json, r'grossPaise')!,
         refundedPaise: mapValueOfType<int>(json, r'refundedPaise')!,
-        netOfGstPaise: mapValueOfType<int>(json, r'netOfGstPaise')!,
+        keptPaise: mapValueOfType<int>(json, r'keptPaise')!,
       );
     }
     return null;
@@ -149,7 +149,7 @@ class FinanceSummaryLinesInner {
     'count',
     'grossPaise',
     'refundedPaise',
-    'netOfGstPaise',
+    'keptPaise',
   };
 }
 

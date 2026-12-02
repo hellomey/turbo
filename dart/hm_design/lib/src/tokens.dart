@@ -264,6 +264,48 @@ class HmPalette extends ThemeExtension<HmPalette> {
   @override
   HmPalette copyWith({Color? primary}) => this;
 
+  /// A theme cosmetic: the page and the second surface lean a little toward [tint]. Only those two
+  /// change, by at most 8%, so text contrast and the action colours stay as the tokens set them.
+  HmPalette tinted(Color tint, {double amount = 0.06}) {
+    final a = amount.clamp(0.0, 0.08);
+    Color mix(Color c) => Color.lerp(c, tint, a)!;
+    return HmPalette(
+      brightness: brightness,
+      background: mix(background),
+      surface: surface,
+      surface2: mix(surface2),
+      surface3: surface3,
+      outline: outline,
+      text: text,
+      textMuted: textMuted,
+      primary: primary,
+      primaryShade: primaryShade,
+      onPrimary: onPrimary,
+      primaryText: primaryText,
+      gold: gold,
+      goldShade: goldShade,
+      onGold: onGold,
+      goldText: goldText,
+      flame: flame,
+      steady: steady,
+      success: success,
+      successTint: successTint,
+      onSuccessTint: onSuccessTint,
+      error: error,
+      errorTint: errorTint,
+      onErrorTint: onErrorTint,
+      info: info,
+      infoTint: infoTint,
+      onInfoTint: onInfoTint,
+      disabled: disabled,
+      onDisabled: onDisabled,
+      blue: blue,
+      onBlue: onBlue,
+      shadow: shadow,
+      warning: warning,
+    );
+  }
+
   @override
   HmPalette lerp(HmPalette? other, double t) =>
       other == null || t < 0.5 ? this : other;

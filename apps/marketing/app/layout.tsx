@@ -9,18 +9,18 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://heymey.app"),
-  title: "HeyMey: study app for UPSC, SSC, Banking, TNPSC, JEE, NEET, CA and more",
+  title: "HeyMey: study app for TNPSC, UPSC, SSC, Banking, CA, CS and more",
   description:
-    "Study for UPSC, SSC, banking, railways, TNPSC, JEE, NEET, CUET, GATE, CAT, CA and more. A syllabus map that lights up as you learn, daily practice, mock tests, a focus timer and study mates. Free to start.",
-  keywords: ["exam preparation app", "UPSC preparation", "SSC CGL preparation", "bank exam preparation", "RRB NTPC", "TNPSC Group 4", "JEE preparation", "NEET preparation", "CA foundation", "GATE preparation", "mock tests", "previous year question papers", "study planner"],
+    "Study for TNPSC, UPSC, SSC, banking, railways, TET and TRB, CA, CS and more. A syllabus map that lights up as you learn, daily practice, mock tests, a focus timer and study mates. Free to start.",
+  keywords: ["exam preparation app", "UPSC preparation", "SSC CGL preparation", "bank exam preparation", "RRB NTPC", "TNPSC Group 4", "TN TET", "CA foundation", "CS executive", "mock tests", "previous year question papers", "study planner"],
   alternates: { canonical: "/" },
   icons: {
     icon: "/favicon.svg",
   },
   openGraph: {
-    title: "HeyMey: study app for UPSC, SSC, Banking, TNPSC, JEE, NEET, CA and more",
+    title: "HeyMey: study app for TNPSC, UPSC, SSC, Banking, CA, CS and more",
     description:
-      "HeyMey is a study app for every Indian exam: UPSC, SSC, banking, railways, TNPSC and state PSCs, JEE, NEET, CUET, GATE, CAT, CA and more. A syllabus map that lights up as you learn, daily practice, mock tests, a focus timer and study mates. Free to start.",
+      "HeyMey is a study app for Indian government and professional exams: TNPSC and state PSCs, UPSC, SSC, banking, railways, TET and TRB, CA, CS and more. A syllabus map that lights up as you learn, daily practice, mock tests, a focus timer and study mates. Free to start.",
     url: "https://heymey.app/",
     siteName: "HeyMey",
     locale: "en_IN",
@@ -28,9 +28,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "HeyMey: study app for UPSC, SSC, Banking, TNPSC, JEE, NEET, CA and more",
+    title: "HeyMey: study app for TNPSC, UPSC, SSC, Banking, CA, CS and more",
     description:
-      "HeyMey is a study app for every Indian exam: UPSC, SSC, banking, railways, TNPSC and state PSCs, JEE, NEET, CUET, GATE, CAT, CA and more. A syllabus map that lights up as you learn, daily practice, mock tests, a focus timer and study mates. Free to start.",
+      "HeyMey is a study app for Indian government and professional exams: TNPSC and state PSCs, UPSC, SSC, banking, railways, TET and TRB, CA, CS and more. A syllabus map that lights up as you learn, daily practice, mock tests, a focus timer and study mates. Free to start.",
   },
 };
 

@@ -5,7 +5,7 @@ import { paperNotReady } from "../application/past-papers.js";
 type DraftRow = Awaited<ReturnType<PrismaClient["paperQuestionDraft"]["findUnique"]>>;
 
 /**
- * Raw SQL over PaperDraftMeta and AutomationLog (sql 021; no Prisma model, the papers service owns them) plus the
+ * Raw SQL over PaperDraftMeta and AutomationLog (sql 022; no Prisma model, the papers service owns them) plus the
  * Prisma draft and question tables. `publishQuestion` is paper-questions' publishAsQuestion, so the learner question
  * is built exactly as a reviewer's approval builds it.
  */
@@ -39,7 +39,7 @@ export class PrismaAutomationStore implements AutomationStore {
   }
 
   async autoDraftOfQuestion(questionId: string) {
-    // Most reported questions never came from a paper draft: answer from the Prisma table without touching sql 021 columns.
+    // Most reported questions never came from a paper draft: answer from the Prisma table without touching sql 022 columns.
     if (!(await this.prisma.paperQuestionDraft.findFirst({ where: { questionId }, select: { id: true } }))) return null;
     const rows = await this.prisma.$queryRaw<{ id: string; verified: boolean; down: boolean }[]>`
       SELECT d."id"::text AS id, m."verifiedAt" IS NOT NULL AS verified, (m."takenDownAt" IS NOT NULL AND d."status" <> 'approved') AS down

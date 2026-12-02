@@ -78,7 +78,7 @@ export class PrismaPaperPipelineStore implements PipelineStore {
     return new Set(rows.map((r) => r.id));
   }
 
-  /** Reads reviewState through to_jsonb so Desk keeps working before sql 021 has been run (everything is then manual). */
+  /** Reads reviewState through to_jsonb so Desk keeps working before sql 022 has been run (everything is then manual). */
   async autoCheckedPending() {
     const [row] = await this.prisma.$queryRaw<{ n: bigint }[]>`
       SELECT count(*) AS n FROM "PaperDraftMeta" m JOIN "PaperQuestionDraft" d ON d."id" = m."draftId"

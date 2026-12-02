@@ -143,6 +143,8 @@ def guess_exam(text: str, source: str = "tnpsc") -> str:
     if src is not None and (src.adapter == "generic" or src.exam_rules):
         return f"{src.name}-other"
     t = re.sub(r"\bgr\b", "group", t)
+    if re.search(r"combined technical services|\bctse\b", t):
+        return "tnpsc-ctse"
     # R24 tracks: Groups 3, 5A, 7 and 8 (checked before the shorter group patterns they would otherwise match).
     if re.search(r"group[\s-]*(viii|8)\b", t):
         return "tnpsc-group-8"

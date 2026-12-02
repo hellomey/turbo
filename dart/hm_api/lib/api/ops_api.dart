@@ -402,7 +402,7 @@ class OpsApi {
     return null;
   }
 
-  /// Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
+  /// Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
   Future<Response> listSettingsWithHttpInfo() async {
@@ -430,7 +430,7 @@ class OpsApi {
     );
   }
 
-  /// Runtime settings (referral rewards, check-in reward, feed limits, GST note) with defaults and ranges. Role OPS or ADMIN.
+  /// Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.
   Future<SettingsList?> listSettings() async {
     final response = await listSettingsWithHttpInfo();
     if (response.statusCode >= HttpStatus.badRequest) {
