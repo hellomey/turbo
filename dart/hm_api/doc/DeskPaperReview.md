@@ -10,6 +10,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **confidence** | **num** |  | 
 **needsReview** | **bool** |  | 
+**reviewState** | [**PaperReviewState**](PaperReviewState.md) |  | 
+**autoCheckReasons** | **List<String>** |  | [default to const []]
 **ocr** | **bool** |  | 
 **flags** | **List<String>** |  | [default to const []]
 **duplicate** | [**DeskPaperReviewDuplicate**](DeskPaperReviewDuplicate.md) |  | 

@@ -15,6 +15,8 @@ class DeskPaperReview {
   DeskPaperReview({
     required this.confidence,
     required this.needsReview,
+    required this.reviewState,
+    this.autoCheckReasons = const [],
     required this.ocr,
     this.flags = const [],
     required this.duplicate,
@@ -28,6 +30,10 @@ class DeskPaperReview {
   num confidence;
 
   bool needsReview;
+
+  PaperReviewState reviewState;
+
+  List<String> autoCheckReasons;
 
   bool ocr;
 
@@ -45,6 +51,8 @@ class DeskPaperReview {
   bool operator ==(Object other) => identical(this, other) || other is DeskPaperReview &&
     other.confidence == confidence &&
     other.needsReview == needsReview &&
+    other.reviewState == reviewState &&
+    _deepEquality.equals(other.autoCheckReasons, autoCheckReasons) &&
     other.ocr == ocr &&
     _deepEquality.equals(other.flags, flags) &&
     other.duplicate == duplicate &&
@@ -57,6 +65,8 @@ class DeskPaperReview {
     // ignore: unnecessary_parenthesis
     (confidence.hashCode) +
     (needsReview.hashCode) +
+    (reviewState.hashCode) +
+    (autoCheckReasons.hashCode) +
     (ocr.hashCode) +
     (flags.hashCode) +
     (duplicate.hashCode) +
@@ -65,12 +75,14 @@ class DeskPaperReview {
     (paper.hashCode);
 
   @override
-  String toString() => 'DeskPaperReview[confidence=$confidence, needsReview=$needsReview, ocr=$ocr, flags=$flags, duplicate=$duplicate, topic=$topic, other=$other, paper=$paper]';
+  String toString() => 'DeskPaperReview[confidence=$confidence, needsReview=$needsReview, reviewState=$reviewState, autoCheckReasons=$autoCheckReasons, ocr=$ocr, flags=$flags, duplicate=$duplicate, topic=$topic, other=$other, paper=$paper]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'confidence'] = this.confidence;
       json[r'needsReview'] = this.needsReview;
+      json[r'reviewState'] = this.reviewState;
+      json[r'autoCheckReasons'] = this.autoCheckReasons;
       json[r'ocr'] = this.ocr;
       json[r'flags'] = this.flags;
       json[r'duplicate'] = this.duplicate;
@@ -97,6 +109,8 @@ class DeskPaperReview {
         });
         assert(json[r'confidence'] != null, 'Required key "DeskPaperReview[confidence]" has a null value in JSON.');
         assert(json[r'needsReview'] != null, 'Required key "DeskPaperReview[needsReview]" has a null value in JSON.');
+        assert(json[r'reviewState'] != null, 'Required key "DeskPaperReview[reviewState]" has a null value in JSON.');
+        assert(json[r'autoCheckReasons'] != null, 'Required key "DeskPaperReview[autoCheckReasons]" has a null value in JSON.');
         assert(json[r'ocr'] != null, 'Required key "DeskPaperReview[ocr]" has a null value in JSON.');
         assert(json[r'flags'] != null, 'Required key "DeskPaperReview[flags]" has a null value in JSON.');
         return true;
@@ -105,6 +119,10 @@ class DeskPaperReview {
       return DeskPaperReview(
         confidence: num.parse('${json[r'confidence']}'),
         needsReview: mapValueOfType<bool>(json, r'needsReview')!,
+        reviewState: PaperReviewState.fromJson(json[r'reviewState'])!,
+        autoCheckReasons: json[r'autoCheckReasons'] is Iterable
+            ? (json[r'autoCheckReasons'] as Iterable).cast<String>().toList(growable: false)
+            : const [],
         ocr: mapValueOfType<bool>(json, r'ocr')!,
         flags: json[r'flags'] is Iterable
             ? (json[r'flags'] as Iterable).cast<String>().toList(growable: false)
@@ -162,6 +180,8 @@ class DeskPaperReview {
   static const requiredKeys = <String>{
     'confidence',
     'needsReview',
+    'reviewState',
+    'autoCheckReasons',
     'ocr',
     'flags',
     'duplicate',

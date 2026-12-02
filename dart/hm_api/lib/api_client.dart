@@ -230,6 +230,8 @@ class ApiClient {
           return AuditExport.fromJson(value);
         case 'AuditPage':
           return AuditPage.fromJson(value);
+        case 'AutomationKind':
+          return AutomationKindTypeTransformer().decode(value);
         case 'AutopayView':
           return AutopayView.fromJson(value);
         case 'BadgesSeenBody':
@@ -370,6 +372,14 @@ class ApiClient {
           return DeleteAccountResponse.fromJson(value);
         case 'Deleted':
           return Deleted.fromJson(value);
+        case 'DeskAutomationEntry':
+          return DeskAutomationEntry.fromJson(value);
+        case 'DeskAutomationList':
+          return DeskAutomationList.fromJson(value);
+        case 'DeskAutomationUndoBody':
+          return DeskAutomationUndoBody.fromJson(value);
+        case 'DeskAutomationUndoResult':
+          return DeskAutomationUndoResult.fromJson(value);
         case 'DeskChallenge':
           return DeskChallenge.fromJson(value);
         case 'DeskChanges':
@@ -424,10 +434,20 @@ class ApiClient {
           return DeskPaperAssignBody.fromJson(value);
         case 'DeskPaperAssignResult':
           return DeskPaperAssignResult.fromJson(value);
+        case 'DeskPaperAutoApproveBody':
+          return DeskPaperAutoApproveBody.fromJson(value);
+        case 'DeskPaperAutoApproveResult':
+          return DeskPaperAutoApproveResult.fromJson(value);
+        case 'DeskPaperAutoApproveResultFailedInner':
+          return DeskPaperAutoApproveResultFailedInner.fromJson(value);
         case 'DeskPaperBulkBody':
           return DeskPaperBulkBody.fromJson(value);
         case 'DeskPaperBulkBodyFilter':
           return DeskPaperBulkBodyFilter.fromJson(value);
+        case 'DeskPaperBulkFilter':
+          return DeskPaperBulkFilter.fromJson(value);
+        case 'DeskPaperBulkResult':
+          return DeskPaperBulkResult.fromJson(value);
         case 'DeskPaperCoverage':
           return DeskPaperCoverage.fromJson(value);
         case 'DeskPaperCoverageRow':
@@ -1014,6 +1034,10 @@ class ApiClient {
           return OtpVerifyBody.fromJson(value);
         case 'OtpVerifyResponse':
           return OtpVerifyResponse.fromJson(value);
+        case 'PaperAutoPublishBody':
+          return PaperAutoPublishBody.fromJson(value);
+        case 'PaperAutoPublishResult':
+          return PaperAutoPublishResult.fromJson(value);
         case 'PaperIngestBody':
           return PaperIngestBody.fromJson(value);
         case 'PaperIngestItem':
@@ -1046,6 +1070,12 @@ class ApiClient {
           return PaperQuestionPart.fromJson(value);
         case 'PaperQuestionStatus':
           return PaperQuestionStatusTypeTransformer().decode(value);
+        case 'PaperReviewState':
+          return PaperReviewStateTypeTransformer().decode(value);
+        case 'PaperSet':
+          return PaperSet.fromJson(value);
+        case 'PaperSetPaper':
+          return PaperSetPaper.fromJson(value);
         case 'PaperStatusBody':
           return PaperStatusBody.fromJson(value);
         case 'PaperStatusResult':
