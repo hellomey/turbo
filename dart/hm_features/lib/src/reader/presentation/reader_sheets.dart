@@ -1109,11 +1109,42 @@ Future<String?> showReaderNoteEditor(
   String quote = '',
   String initial = '',
 }) async {
-  final controller = TextEditingController(text: initial);
   final result = await showHmSheet<String>(
     context: context,
     isScrollControlled: true,
-    builder: (context) => Padding(
+    builder: (context) =>
+        _NoteEditor(page: page, quote: quote, initial: initial),
+  );
+  final note = result?.trim();
+  return note == null || note.isEmpty ? null : note;
+}
+
+class _NoteEditor extends StatefulWidget {
+  const _NoteEditor({
+    required this.page,
+    required this.quote,
+    required this.initial,
+  });
+  final int page;
+  final String quote, initial;
+
+  @override
+  State<_NoteEditor> createState() => _NoteEditorState();
+}
+
+class _NoteEditorState extends State<_NoteEditor> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final quote = widget.quote.trim();
+    return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
@@ -1127,13 +1158,13 @@ Future<String?> showReaderNoteEditor(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Note on page $page',
+              'Note on page ${widget.page}',
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            if (quote.trim().isNotEmpty) ...[
+            if (quote.isNotEmpty) ...[
               const SizedBox(height: HmSpace.sm),
               Text(
-                '"${quote.trim()}"',
+                '"$quote"',
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -1145,7 +1176,7 @@ Future<String?> showReaderNoteEditor(
             const SizedBox(height: HmSpace.md),
             TextField(
               key: const Key('reader-note-field'),
-              controller: controller,
+              controller: _controller,
               autofocus: true,
               minLines: 3,
               maxLines: 8,
@@ -1157,16 +1188,13 @@ Future<String?> showReaderNoteEditor(
             HmButton(
               key: const Key('reader-note-save'),
               label: 'Save note',
-              onPressed: () => Navigator.of(context).pop(controller.text),
+              onPressed: () => Navigator.of(context).pop(_controller.text),
             ),
           ],
         ),
       ),
-    ),
-  );
-  controller.dispose();
-  final note = result?.trim();
-  return note == null || note.isEmpty ? null : note;
+    );
+  }
 }
 
 /// The meaning of a word: HeyMey's own glossary first, then the device or the web, only when

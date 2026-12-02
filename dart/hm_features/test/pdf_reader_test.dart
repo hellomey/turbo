@@ -261,6 +261,7 @@ void main() {
     await tester.tap(find.byKey(const Key('reader-tool-layout')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Whole page'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('One at a time'));
     await tester.pumpAndSettle();
     expect(surface.last!.fit, ReaderFit.page);
