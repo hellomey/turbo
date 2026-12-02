@@ -18,6 +18,9 @@ Both Supabase URLs must carry `sslmode=require`, or the API refuses to boot with
 
 - `DATABASE_URL`: transaction pooler, port 6543, ending `?pgbouncer=true&connection_limit=1&sslmode=require`
 - `DIRECT_URL`: session pooler, port 5432, ending `?sslmode=require`
+- `DATABASE_CA`: the Supabase root certificate (Supabase > Database > Settings > SSL Configuration > Download
+  certificate), pasted whole with its BEGIN and END lines. The API verifies the pooler's certificate against it;
+  without it every query fails and `/v1/health` returns `INTERNAL_ERROR`.
 
 Vercel rebuilds the API only when a commit on `main` changes `apps/api`, `packages` or `pnpm-lock.yaml`
 (see `ignoreCommand` in `vercel.json`). After changing an environment variable, redeploy from the Vercel dashboard or
