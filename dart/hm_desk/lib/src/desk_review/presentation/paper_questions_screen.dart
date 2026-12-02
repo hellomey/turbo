@@ -30,22 +30,26 @@ class PaperQuestionView {
     this.sort = 'default',
     this.lowOnly = false,
     this.duplicatesOnly = false,
+    this.autoOnly = false,
     this.cursors = const [null],
   });
   final String sort; // default | confidence_asc | confidence_desc
   final bool lowOnly; // only drafts the reader was under 60% sure of
   final bool duplicatesOnly;
+  final bool autoOnly; // only drafts that passed every automatic check
   final List<String?> cursors;
   int get page => cursors.length;
   PaperQuestionView copyWith({
     String? sort,
     bool? lowOnly,
     bool? duplicatesOnly,
+    bool? autoOnly,
     List<String?>? cursors,
   }) => PaperQuestionView(
     sort: sort ?? this.sort,
     lowOnly: lowOnly ?? this.lowOnly,
     duplicatesOnly: duplicatesOnly ?? this.duplicatesOnly,
+    autoOnly: autoOnly ?? this.autoOnly,
     cursors: cursors ?? const [null],
   );
 }
@@ -54,16 +58,9 @@ class PaperQuestionViewNotifier extends Notifier<PaperQuestionView> {
   @override
   PaperQuestionView build() => const PaperQuestionView();
   void set(PaperQuestionView v) => state = v;
-  void next(String cursor) => state = PaperQuestionView(
-    sort: state.sort,
-    lowOnly: state.lowOnly,
-    duplicatesOnly: state.duplicatesOnly,
-    cursors: [...state.cursors, cursor],
-  );
-  void previous() => state = PaperQuestionView(
-    sort: state.sort,
-    lowOnly: state.lowOnly,
-    duplicatesOnly: state.duplicatesOnly,
+  void next(String cursor) =>
+      state = state.copyWith(cursors: [...state.cursors, cursor]);
+  void previous() => state = state.copyWith(
     cursors: state.cursors.sublist(0, state.cursors.length - 1),
   );
 }
@@ -86,6 +83,7 @@ final deskPaperQuestionsProvider =
             maxConfidence: v.lowOnly ? 0.6 : null,
             duplicatesOnly: v.duplicatesOnly,
             cursor: v.cursors.last,
+            reviewState: v.autoOnly ? 'auto_checked' : null,
           );
     });
 
@@ -112,6 +110,11 @@ class PaperQuestionsScreen extends ConsumerWidget {
           label: 'Waiting',
           value: '${counts['pending'] ?? 0}',
           icon: Icons.hourglass_empty,
+        ),
+        DeskStat(
+          label: 'Auto-checked',
+          value: '${counts['autoChecked'] ?? 0}',
+          icon: Icons.fact_check_outlined,
         ),
         DeskStat(
           label: 'Approved',
@@ -144,6 +147,8 @@ class PaperQuestionsScreen extends ConsumerWidget {
         const SizedBox(height: 8),
         const _ReviewFilters(),
         const SizedBox(height: 12),
+        if (status == 'pending' && ((counts['autoChecked'] as num?) ?? 0) > 0)
+          _AutoCheckedBatch(count: (counts['autoChecked'] as num).toInt()),
         data.when(
           loading: () => const DeskLoading(),
           error: (e, _) => DeskState.error(
@@ -240,7 +245,107 @@ class _ReviewFilters extends ConsumerWidget {
           selected: v.duplicatesOnly,
           onSelected: (b) => n.set(v.copyWith(duplicatesOnly: b)),
         ),
+        FilterChip(
+          key: const Key('pq-auto-only'),
+          label: const Text('Auto-checked'),
+          selected: v.autoOnly,
+          onSelected: (b) => n.set(v.copyWith(autoOnly: b)),
+        ),
       ],
+    );
+  }
+}
+
+/// The largest batch one click approves; more stay for the next click.
+const autoApproveLimit = 100;
+
+/// Pending drafts that passed every automatic check (official key answer, four or five options, clean text, figure
+/// present, no duplicate). They are still pending: this card is where a reviewer approves them, after a confirmation.
+class _AutoCheckedBatch extends ConsumerStatefulWidget {
+  const _AutoCheckedBatch({required this.count});
+  final int count;
+
+  @override
+  ConsumerState<_AutoCheckedBatch> createState() => _AutoCheckedBatchState();
+}
+
+class _AutoCheckedBatchState extends ConsumerState<_AutoCheckedBatch> {
+  bool _busy = false;
+
+  Future<void> _approve() async {
+    final n = widget.count < autoApproveLimit ? widget.count : autoApproveLimit;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('Approve $n auto-checked questions?'),
+        content: const Text(
+          'They go live for learners once approved. Each one is recorded '
+          'under your name. Spot-check a few with the "Auto-checked" filter '
+          'first if you have not yet.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const Key('pq-approve-auto-confirm'),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text('Approve $n'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      final r = await ref
+          .read(hmApiProvider)
+          .approveAutoCheckedPaperQuestions(limit: autoApproveLimit);
+      final approved = (r['approved'] as num?)?.toInt() ?? 0;
+      final failed = (r['failed'] as List?)?.length ?? 0;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            failed == 0
+                ? 'Approved $approved questions.'
+                : 'Approved $approved questions. $failed could not be '
+                      'approved and stay in the list.',
+          ),
+        ),
+      );
+      ref.invalidate(deskPaperQuestionsProvider);
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: DeskCard(
+        title: '${widget.count} questions passed every automatic check',
+        subtitle:
+            'The answer matches the official key, four or five options were '
+            'read cleanly, any figure the question mentions is attached, and '
+            'it is not a duplicate. Nothing is live until you approve.',
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: DeskButton(
+            key: const Key('pq-approve-auto'),
+            label: widget.count > autoApproveLimit
+                ? 'Approve the first $autoApproveLimit'
+                : 'Approve all ${widget.count}',
+            icon: Icons.done_all,
+            busy: _busy,
+            onPressed: _busy ? null : _approve,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -31,6 +31,7 @@ doc/AuditEntryView.md
 doc/AuditExport.md
 doc/AuditPage.md
 doc/AuthApi.md
+doc/AutomationKind.md
 doc/AutopayView.md
 doc/BadgesSeenBody.md
 doc/BatchProgress.md
@@ -105,6 +106,10 @@ doc/DeleteAccountBody.md
 doc/DeleteAccountResponse.md
 doc/Deleted.md
 doc/DeskApi.md
+doc/DeskAutomationEntry.md
+doc/DeskAutomationList.md
+doc/DeskAutomationUndoBody.md
+doc/DeskAutomationUndoResult.md
 doc/DeskChallenge.md
 doc/DeskChanges.md
 doc/DeskChangesItemsInner.md
@@ -132,8 +137,13 @@ doc/DeskPaperAddBody.md
 doc/DeskPaperAddResult.md
 doc/DeskPaperAssignBody.md
 doc/DeskPaperAssignResult.md
+doc/DeskPaperAutoApproveBody.md
+doc/DeskPaperAutoApproveResult.md
+doc/DeskPaperAutoApproveResultFailedInner.md
 doc/DeskPaperBulkBody.md
 doc/DeskPaperBulkBodyFilter.md
+doc/DeskPaperBulkFilter.md
+doc/DeskPaperBulkResult.md
 doc/DeskPaperCoverage.md
 doc/DeskPaperCoverageRow.md
 doc/DeskPaperCoverageRowSourcesInner.md
@@ -442,6 +452,8 @@ doc/OtpRequestBody.md
 doc/OtpRequestResponse.md
 doc/OtpVerifyBody.md
 doc/OtpVerifyResponse.md
+doc/PaperAutoPublishBody.md
+doc/PaperAutoPublishResult.md
 doc/PaperIngestBody.md
 doc/PaperIngestItem.md
 doc/PaperIngestResult.md
@@ -458,6 +470,9 @@ doc/PaperQuestionKind.md
 doc/PaperQuestionList.md
 doc/PaperQuestionPart.md
 doc/PaperQuestionStatus.md
+doc/PaperReviewState.md
+doc/PaperSet.md
+doc/PaperSetPaper.md
 doc/PaperStatusBody.md
 doc/PaperStatusResult.md
 doc/PaperType.md
@@ -826,6 +841,7 @@ lib/model/artwork_ticket_body.dart
 lib/model/audit_entry_view.dart
 lib/model/audit_export.dart
 lib/model/audit_page.dart
+lib/model/automation_kind.dart
 lib/model/autopay_view.dart
 lib/model/badges_seen_body.dart
 lib/model/batch_progress.dart
@@ -896,6 +912,10 @@ lib/model/decline_guardian_request200_response.dart
 lib/model/delete_account_body.dart
 lib/model/delete_account_response.dart
 lib/model/deleted.dart
+lib/model/desk_automation_entry.dart
+lib/model/desk_automation_list.dart
+lib/model/desk_automation_undo_body.dart
+lib/model/desk_automation_undo_result.dart
 lib/model/desk_challenge.dart
 lib/model/desk_changes.dart
 lib/model/desk_changes_items_inner.dart
@@ -923,8 +943,13 @@ lib/model/desk_paper_add_body.dart
 lib/model/desk_paper_add_result.dart
 lib/model/desk_paper_assign_body.dart
 lib/model/desk_paper_assign_result.dart
+lib/model/desk_paper_auto_approve_body.dart
+lib/model/desk_paper_auto_approve_result.dart
+lib/model/desk_paper_auto_approve_result_failed_inner.dart
 lib/model/desk_paper_bulk_body.dart
 lib/model/desk_paper_bulk_body_filter.dart
+lib/model/desk_paper_bulk_filter.dart
+lib/model/desk_paper_bulk_result.dart
 lib/model/desk_paper_coverage.dart
 lib/model/desk_paper_coverage_row.dart
 lib/model/desk_paper_coverage_row_sources_inner.dart
@@ -1218,6 +1243,8 @@ lib/model/otp_request_body.dart
 lib/model/otp_request_response.dart
 lib/model/otp_verify_body.dart
 lib/model/otp_verify_response.dart
+lib/model/paper_auto_publish_body.dart
+lib/model/paper_auto_publish_result.dart
 lib/model/paper_ingest_body.dart
 lib/model/paper_ingest_item.dart
 lib/model/paper_ingest_result.dart
@@ -1234,6 +1261,9 @@ lib/model/paper_question_kind.dart
 lib/model/paper_question_list.dart
 lib/model/paper_question_part.dart
 lib/model/paper_question_status.dart
+lib/model/paper_review_state.dart
+lib/model/paper_set.dart
+lib/model/paper_set_paper.dart
 lib/model/paper_status_body.dart
 lib/model/paper_status_result.dart
 lib/model/paper_type.dart
@@ -1546,6 +1576,7 @@ test/audit_entry_view_test.dart
 test/audit_export_test.dart
 test/audit_page_test.dart
 test/auth_api_test.dart
+test/automation_kind_test.dart
 test/autopay_view_test.dart
 test/badges_seen_body_test.dart
 test/batch_progress_export_test.dart
@@ -1620,6 +1651,10 @@ test/delete_account_body_test.dart
 test/delete_account_response_test.dart
 test/deleted_test.dart
 test/desk_api_test.dart
+test/desk_automation_entry_test.dart
+test/desk_automation_list_test.dart
+test/desk_automation_undo_body_test.dart
+test/desk_automation_undo_result_test.dart
 test/desk_challenge_test.dart
 test/desk_changes_items_inner_test.dart
 test/desk_changes_test.dart
@@ -1647,8 +1682,13 @@ test/desk_paper_add_body_test.dart
 test/desk_paper_add_result_test.dart
 test/desk_paper_assign_body_test.dart
 test/desk_paper_assign_result_test.dart
+test/desk_paper_auto_approve_body_test.dart
+test/desk_paper_auto_approve_result_failed_inner_test.dart
+test/desk_paper_auto_approve_result_test.dart
 test/desk_paper_bulk_body_filter_test.dart
 test/desk_paper_bulk_body_test.dart
+test/desk_paper_bulk_filter_test.dart
+test/desk_paper_bulk_result_test.dart
 test/desk_paper_coverage_row_sources_inner_test.dart
 test/desk_paper_coverage_row_test.dart
 test/desk_paper_coverage_test.dart
@@ -1957,6 +1997,8 @@ test/otp_request_body_test.dart
 test/otp_request_response_test.dart
 test/otp_verify_body_test.dart
 test/otp_verify_response_test.dart
+test/paper_auto_publish_body_test.dart
+test/paper_auto_publish_result_test.dart
 test/paper_ingest_body_test.dart
 test/paper_ingest_item_test.dart
 test/paper_ingest_result_test.dart
@@ -1973,6 +2015,9 @@ test/paper_question_list_test.dart
 test/paper_question_part_test.dart
 test/paper_question_status_test.dart
 test/paper_question_test.dart
+test/paper_review_state_test.dart
+test/paper_set_paper_test.dart
+test/paper_set_test.dart
 test/paper_status_body_test.dart
 test/paper_status_result_test.dart
 test/paper_type_test.dart

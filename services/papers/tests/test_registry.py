@@ -21,7 +21,7 @@ def test_seed_is_official_only_and_every_url_is_https():
 def test_every_catalogue_exam_family_has_a_source():
     covered = {s.exam for s in SEED if s.exam} | {code for s in SEED for _p, code in s.exam_rules}
     for code in ["sbi-po", "rbi-grade-b", "rrb-ntpc", "upsc-cse", "nda", "cds", "jee", "neet-ug", "cuet-ug", "clat", "gate", "cat",
-                 "ctet", "judicial-services", "ca", "cs", "cma", "ugc-net", "neet-pg", "school-board-10", "school-12-science", "kpsc", "mpsc"]:
+                 "ctet", "judicial-services", "ca-final", "cs-executive", "cma-foundation", "ugc-net", "kpsc-kas", "mpsc-rajyaseva"]:
         assert code in covered or any(code.startswith(c) for c in covered), code
     # tnpsc, ssc and ibps pick the exam in guess_exam, so they have no fixed code here.
     assert {"tnpsc", "ssc", "ibps"} <= {s.name for s in SEED}

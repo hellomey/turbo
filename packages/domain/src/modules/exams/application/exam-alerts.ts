@@ -28,6 +28,8 @@ export interface ExamAlertsRepository {
   insertChange(input: { watchUuid: string; changeId: string; watchUrl: string; title: string | null; diffSummary: string | null; at: Date }): Promise<"created" | "duplicate">;
   listChanges(status: ExamChangeStatus, cursor: string | undefined, limit: number): Promise<ExamChangeRecord[]>;
   findChange(id: string): Promise<ExamChangeRecord | null>;
+  /** The change stored under (watchUuid, changeId). */
+  findChangeByKey?(watchUuid: string, changeId: string): Promise<{ id: string; status: string } | null>;
   /** Published exam id by code, or null. */
   examIdByCode(code: string): Promise<string | null>;
   /**
@@ -54,7 +56,15 @@ export interface ExamAlertsDeps {
   events: EventPublisher;
   /** Constant-time shared-secret check. Never logs the value. */
   verifySecret: (provided: string | undefined) => boolean;
+  /**
+   * D-2026-12-02-02: notices read from an official page with an exam and dates are published as alerts without a
+   * click when `enabled()` (setting exam_alerts.auto_publish) is true. `log` records the alert in the Automation log.
+   */
+  auto?: { enabled(): Promise<boolean>; log(alertId: string, examCode: string, title: string): Promise<void> } | undefined;
 }
+
+/** The reviewer recorded on alerts the automation publishes (no person; Desk shows it as "Automation"). */
+export const AUTOMATION_ACTOR_ID = "00000000-0000-7000-8000-00000000a070";
 
 export interface Page<T> {
   items: T[];
@@ -160,7 +170,9 @@ export interface NoticeInput {
 export async function ingestNotices(d: ExamAlertsDeps, items: NoticeInput[]) {
   let created = 0;
   let duplicates = 0;
+  let published = 0;
   const refused: string[] = [];
+  const auto = d.auto && (await d.auto.enabled()) ? d.auto : null;
   for (const n of items) {
     const link = n.pdfUrl ?? n.sourcePage;
     if (!hostOk(n.sourcePage) || (n.pdfUrl !== null && !hostOk(n.pdfUrl))) {
@@ -173,9 +185,10 @@ export async function ingestNotices(d: ExamAlertsDeps, items: NoticeInput[]) {
       n.dates.length ? `Dates in the listing: ${n.dates.join(", ")}. Check them against the PDF.` : "No dates in the listing.",
       n.pdfUrl ? `Official PDF: ${n.pdfUrl}` : `Listed on: ${n.sourcePage}`,
     ].join("\n");
+    const key = createHash("sha256").update(`${n.kind}|${link}|${n.title}`).digest("hex").slice(0, 40);
     const res = await d.repo.insertChange({
       watchUuid: PAPERS_NOTICE_WATCH,
-      changeId: createHash("sha256").update(`${n.kind}|${link}|${n.title}`).digest("hex").slice(0, 40),
+      changeId: key,
       watchUrl: link,
       title: n.title.slice(0, 300),
       diffSummary: summary,
@@ -183,6 +196,32 @@ export async function ingestNotices(d: ExamAlertsDeps, items: NoticeInput[]) {
     });
     if (res === "duplicate") duplicates++;
     else created++;
+    if (res === "created" && auto && n.examCode && n.dates.length > 0 && n.kind !== "syllabus") {
+      const alertId = await autoPublishNotice(d, key, n, link);
+      if (alertId) {
+        published++;
+        await auto.log(alertId, n.examCode, n.title);
+      }
+    }
   }
-  return { created, duplicates, refused };
+  return d.auto ? { created, duplicates, refused, published } : { created, duplicates, refused };
+}
+
+/** Publish one official notice as an alert, with its dates and official link. Null when the exam or change is unknown. */
+async function autoPublishNotice(d: ExamAlertsDeps, key: string, n: NoticeInput, link: string): Promise<string | null> {
+  const change = await d.repo.findChangeByKey?.(PAPERS_NOTICE_WATCH, key);
+  if (!change || change.status !== "pending" || !n.examCode) return null;
+  const examId = await d.repo.examIdByCode(n.examCode);
+  if (!examId) return null;
+  const at = d.clock.now();
+  const summary = `Dates on the official page: ${n.dates.join(", ")}. Read the official notice before you act on them.`;
+  const res = await d.repo.approve({
+    changeId: change.id,
+    reviewerId: AUTOMATION_ACTOR_ID,
+    at,
+    alert: { examId, examCode: n.examCode, kind: n.kind === "exam_date" ? "date_change" : "notification", title: n.title.slice(0, 200), summary, officialUrl: link },
+  });
+  if (!res) return null;
+  await d.events.publish({ type: "exams.notification_published", occurredAt: at, payload: { alertId: res.alert.id, examCode: n.examCode } });
+  return res.alert.id;
 }

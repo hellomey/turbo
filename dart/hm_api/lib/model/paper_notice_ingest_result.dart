@@ -16,6 +16,7 @@ class PaperNoticeIngestResult {
     required this.created,
     required this.duplicates,
     this.refused = const [],
+    this.published,
   });
 
   int created;
@@ -24,27 +25,42 @@ class PaperNoticeIngestResult {
 
   List<String> refused;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  int? published;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is PaperNoticeIngestResult &&
     other.created == created &&
     other.duplicates == duplicates &&
-    _deepEquality.equals(other.refused, refused);
+    _deepEquality.equals(other.refused, refused) &&
+    other.published == published;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (created.hashCode) +
     (duplicates.hashCode) +
-    (refused.hashCode);
+    (refused.hashCode) +
+    (published == null ? 0 : published!.hashCode);
 
   @override
-  String toString() => 'PaperNoticeIngestResult[created=$created, duplicates=$duplicates, refused=$refused]';
+  String toString() => 'PaperNoticeIngestResult[created=$created, duplicates=$duplicates, refused=$refused, published=$published]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'created'] = this.created;
       json[r'duplicates'] = this.duplicates;
       json[r'refused'] = this.refused;
+    if (this.published != null) {
+      json[r'published'] = this.published;
+    } else {
+      json[r'published'] = null;
+    }
     return json;
   }
 
@@ -75,6 +91,7 @@ class PaperNoticeIngestResult {
         refused: json[r'refused'] is Iterable
             ? (json[r'refused'] as Iterable).cast<String>().toList(growable: false)
             : const [],
+        published: mapValueOfType<int>(json, r'published'),
       );
     }
     return null;

@@ -101,8 +101,8 @@ def test_every_source_resolves_to_an_adapter(name):
 
 
 def test_low_confidence_links_are_logged_not_kept():
-    s = src("ssc")
-    page = '<a href="https://ssc.gov.in/files/notice.pdf">Corrigendum</a><a href="https://ssc.gov.in/files/cgl_tier1_2023_question_paper.pdf">CGL Tier 1 2023 question paper</a>'
+    s = src("ibps")  # an HTML source (ssc reads the site's JSON API since r24)
+    page = '<a href="https://www.ibps.in/files/notice.pdf">Corrigendum</a><a href="https://www.ibps.in/files/po_prelims_2023_question_paper.pdf">IBPS PO Prelims 2023 question paper</a>'
     events: list[tuple] = []
-    d = discover_source(FakeSession({"https://ssc.gov.in/": page}), s, print, lambda k, u, det: events.append((k, u)))
-    assert [c.exam for c in d.candidates] == ["ssc-cgl"]
+    d = discover_source(FakeSession({"https://www.ibps.in/": page}), s, print, lambda k, u, det: events.append((k, u)))
+    assert [c.exam for c in d.candidates] == ["ibps-po"]

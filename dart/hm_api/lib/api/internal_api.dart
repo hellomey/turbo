@@ -16,6 +16,64 @@ class InternalApi {
 
   final ApiClient apiClient;
 
+  /// Publish auto-checked questions that carry an official key answer, labelled for learners until staff verify them (D-2026-12-02-02).
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] xHeymeyPapersSecret (required):
+  ///
+  /// * [PaperAutoPublishBody] paperAutoPublishBody:
+  Future<Response> autoPublishPaperQuestionsWithHttpInfo(String xHeymeyPapersSecret, { PaperAutoPublishBody? paperAutoPublishBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/internal/papers/auto-publish';
+
+    // ignore: prefer_final_locals
+    Object? postBody = paperAutoPublishBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'x-heymey-papers-secret'] = parameterToString(xHeymeyPapersSecret);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Publish auto-checked questions that carry an official key answer, labelled for learners until staff verify them (D-2026-12-02-02).
+  ///
+  /// Parameters:
+  ///
+  /// * [String] xHeymeyPapersSecret (required):
+  ///
+  /// * [PaperAutoPublishBody] paperAutoPublishBody:
+  Future<PaperAutoPublishResult?> autoPublishPaperQuestions(String xHeymeyPapersSecret, { PaperAutoPublishBody? paperAutoPublishBody, }) async {
+    final response = await autoPublishPaperQuestionsWithHttpInfo(xHeymeyPapersSecret,  paperAutoPublishBody: paperAutoPublishBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PaperAutoPublishResult',) as PaperAutoPublishResult;
+    
+    }
+    return null;
+  }
+
   /// Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
   ///
   /// Note: This method returns the HTTP [Response].

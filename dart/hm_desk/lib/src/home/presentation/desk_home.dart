@@ -14,6 +14,7 @@ import '../../desk_growth/presentation/growth_screen.dart';
 import '../../desk_institution/presentation/institutions_screen.dart';
 import '../../desk_ops/presentation/paper_coverage_screen.dart';
 import '../../desk_ops/presentation/paper_sources_screen.dart';
+import '../../desk_ops/presentation/automation_log_screen.dart';
 import '../../desk_ops/presentation/papers_desk_screen.dart';
 import '../../desk_ops/presentation/sparks_skins_screen.dart';
 import '../../desk_review/presentation/paper_questions_screen.dart';
@@ -124,6 +125,10 @@ enum DeskSection {
     'OPS',
     'ADMIN',
   }),
+  automationLog('Operations', 'Automation log', Icons.smart_toy_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
   focusApps('Operations', 'Distracting apps', Icons.app_blocking_outlined, {
     'OPS',
     'ADMIN',
@@ -180,6 +185,7 @@ enum DeskSection {
     DeskSection.papers => const PapersDeskScreen(),
     DeskSection.paperCoverage => const PaperCoverageScreen(),
     DeskSection.paperSources => const PaperSourcesScreen(),
+    DeskSection.automationLog => const AutomationLogScreen(),
     DeskSection.focusApps => const FocusAppsDeskScreen(),
     DeskSection.flags => FlagsScreen(isAdmin: held.contains('ADMIN')),
     DeskSection.finance => FinanceScreen(isAdmin: held.contains('ADMIN')),

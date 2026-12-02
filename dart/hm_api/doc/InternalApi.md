@@ -9,12 +9,56 @@ All URIs are relative to *https://api.heymey.app*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**autoPublishPaperQuestions**](InternalApi.md#autopublishpaperquestions) | **POST** /v1/internal/papers/auto-publish | Publish auto-checked questions that carry an official key answer, labelled for learners until staff verify them (D-2026-12-02-02).
 [**ingestPaperNotices**](InternalApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 [**ingestPaperQuestions**](InternalApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
 [**ingestPapers**](InternalApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 [**knownPapers**](InternalApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
 [**runJob**](InternalApi.md#runjob) | **POST** /v1/internal/jobs/{name} | Runs one bounded chunk of a scheduled job (sunday-reports, cleanup, referral-qualify). done=false means call again. Audited.
 
+
+# **autoPublishPaperQuestions**
+> PaperAutoPublishResult autoPublishPaperQuestions(xHeymeyPapersSecret, paperAutoPublishBody)
+
+Publish auto-checked questions that carry an official key answer, labelled for learners until staff verify them (D-2026-12-02-02).
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+
+final api_instance = InternalApi();
+final xHeymeyPapersSecret = xHeymeyPapersSecret_example; // String | 
+final paperAutoPublishBody = PaperAutoPublishBody(); // PaperAutoPublishBody | 
+
+try {
+    final result = api_instance.autoPublishPaperQuestions(xHeymeyPapersSecret, paperAutoPublishBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling InternalApi->autoPublishPaperQuestions: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xHeymeyPapersSecret** | **String**|  | 
+ **paperAutoPublishBody** | [**PaperAutoPublishBody**](PaperAutoPublishBody.md)|  | [optional] 
+
+### Return type
+
+[**PaperAutoPublishResult**](PaperAutoPublishResult.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **ingestPaperNotices**
 > PaperNoticeIngestResult ingestPaperNotices(xHeymeyPapersSecret, paperNoticeIngestBody)

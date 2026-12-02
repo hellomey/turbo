@@ -204,3 +204,88 @@ robots.txt, which is not the same thing as permission to republish.
 Each legacy run also reads the seed pages of every official source and reports notifications, exam-date or calendar pages
 and syllabus PDFs to `POST /v1/internal/papers/notices`. They arrive in Desk, Exam changes, as pending items; a person
 approves or rejects each one. Nothing reaches learners before that.
+
+## Daily automation (r24)
+
+`.github/workflows/papers-daily.yml` runs `python -m app.cli daily` on the Actions runner at 03:00 IST (21:30 UTC): dead jobs from earlier days are revived (once a day, for two weeks), one crawl per enabled source is queued (date-keyed, so a second run the same day queues nothing), the queue is worked for up to 300 minutes, a `PaperRun` row is written and one Desk notification goes to reviewers. Manual runs take an exam filter. A `render` mode wakes the Render service instead.
+
+**Auto-check** (`app/autocheck.py`, sql 022): after mapping, each pending draft is `auto_checked` only if the answer came from an official key and is an option, it has 4 or 5 non-empty options, no OCR damage, a picture when the stem mentions a figure, no duplicate, confidence at least 0.85, no warning flags and an unambiguous key. Otherwise it stays `manual` with the failed checks in `autoCheckReasons`. Auto-check never approves: Desk shows an "Approve all N" card that a reviewer confirms; each approval is audited.
+
+**Archive:** with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set, each PDF is also stored in the private Storage bucket `papers` (create it first).
+
+### Exam coverage (`python -m app.cli coverage --markdown`, checked against the track seed by `tests/test_coverage.py`)
+
+Statuses come from one live crawl per source on 2026-12-02 (robots.txt first, one request per 1.2 s). `manual` means the official source cannot be crawled and Ops adds papers in Desk.
+
+| Exam | Sources | Status | Note |
+| --- | --- | --- | --- |
+| ca | icai | specific | Umbrella track; papers land under the three CA levels. icai live: 25 files on 4 pages. |
+| ca-final | icai | specific |  |
+| ca-foundation | icai | specific |  |
+| ca-inter | icai | specific |  |
+| cs | icsi | specific | Umbrella track; papers land under the three CS levels. icsi live: 57 files. |
+| cs-executive | icsi | specific | 18 live. |
+| cs-foundation | icsi | specific | CSEET papers (8 live). |
+| cs-professional | icsi | specific | 31 live. |
+| ctet | ctet, trb-tn | specific | ctet.nic.in live: 27 final keys and papers. |
+| tn-tet | trb-tn | specific | trb.tn.gov.in, all 6 listing pages read 2026-12-02: TN TET keys 2013-2022 (notification 01/2022 now recognised by its pedagogy paper). PG, BT and Poly rows do not name the post, so they wait in Desk for Ops to assign. |
+| tnpsc-group-1 | tnpsc | specific | tnpsc.gov.in, all 181 listing pages read 2026-12-02: Group 1 42 papers + 9 keys (11 years, 2011-2025), Group 2 9 + 4, Group 2A 4 keys, Group 3 2 keys, Group 4 4 papers + 12 keys (10 years, 2011-2025), Group 5A 8 + 1, Group 7 4 keys, Group 8 3 keys. |
+| tnpsc-group-2 | tnpsc | specific |  |
+| tnpsc-group-2a | tnpsc | specific |  |
+| tnpsc-group-4 | tnpsc | specific |  |
+| trb-bt | trb-tn | partial | trb.tn.gov.in, all 6 listing pages read 2026-12-02: TN TET keys 2013-2022 (notification 01/2022 now recognised by its pedagogy paper). PG, BT and Poly rows do not name the post, so they wait in Desk for Ops to assign. |
+| trb-pg | trb-tn | partial | trb.tn.gov.in, all 6 listing pages read 2026-12-02: TN TET keys 2013-2022 (notification 01/2022 now recognised by its pedagogy paper). PG, BT and Poly rows do not name the post, so they wait in Desk for Ops to assign. |
+| trb-poly | trb-tn | partial | trb.tn.gov.in, all 6 listing pages read 2026-12-02: TN TET keys 2013-2022 (notification 01/2022 now recognised by its pedagogy paper). PG, BT and Poly rows do not name the post, so they wait in Desk for Ops to assign. |
+| upsc-cse | upsc-wayback | specific | Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 22 prelims and CSAT papers, 434 mains papers, 24 keys. CSAT files under upsc-cse. |
+| acca | acca | off | Seeded off: ACCA's terms restrict copying. Founder decision before enabling. |
+| appsc | appsc | manual | psc.ap.gov.in home page: the page is built by JavaScript and its HTML holds no paper links; Ops adds papers by hand. |
+| bpsc | bpsc | manual | Moved to bpsc.bihar.gov.in; its question-booklets page holds no PDF addresses in HTML. |
+| cat | cat | partial | IIMs publish sample papers, rarely full papers. |
+| cds | upsc-wayback, afcat | specific | Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 48 papers, 41 keys. afcat.cdac.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
+| clat | clat | partial | Generic adapter, not yet run against the live site. |
+| cma | icmai | specific | icmai.in live: 59 question papers (Foundation, Intermediate, Final) on 3 list pages. |
+| cuet-ug | cuet | partial | Generic adapter, not yet run against the live site. |
+| gate | gate | partial | The organising IIT changes yearly; update the seed URL each cycle. |
+| ibps-clerk | ibps | manual | As ibps-po. |
+| ibps-po | ibps | manual | ibps.in home page lists call letters and scores; no question papers or keys were linked. |
+| ielts | ielts, ets, gmac | off | Seeded off: test makers' terms restrict copying. Founder decision before enabling. |
+| jee | jee-main, jee-advanced | partial | Generic adapter, not yet run against the live site. |
+| jee-repeater | jee-main, jee-advanced | partial | Same papers as jee. |
+| judicial-services | madras-hc | manual | mhc.tn.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
+| keralapsc | keralapsc | specific | keralapsc.gov.in live: 55 keys on 3 pages; rules keep KAS and LDC (3), other posts are skipped. |
+| kpsc | kpsc | manual | kpsc.kar.nic.in and kpsc.karnataka.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
+| language-learning | - | none | Self-paced track with no conducting body, so there are no official papers. Content is written by staff. |
+| mppsc | mppsc | manual | mppsc.mp.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
+| mpsc | mpsc | manual | mpsc.gov.in home page held no paper links in its HTML; its papers page was not found from it. |
+| nda | upsc-wayback | specific | Read from Internet Archive copies of upsc.gov.in (upsc.gov.in itself answers 403, never contacted); each copy must match the archive's SHA-1. CDX of 2026-12-02: 40 papers, 35 keys. |
+| neet-pg | natboard, aiims | manual | natboard refused robots.txt on 2026-12-01. |
+| neet-repeater | neet-ug | manual | Same papers as neet-ug. |
+| neet-ug | neet-ug | manual | NTA's NEET host refused robots.txt on 2026-12-01. |
+| pg-masters | - | none | Each university sets its own papers; there is no single official source. Content is written by staff. |
+| placements | - | none | Company tests are private; no official source. Content is written by staff. |
+| rbi-grade-b | rbi | manual | opportunities.rbi.org.in links recruitments only, no papers. |
+| rpsc | rpsc | specific | rpsc.rajasthan.gov.in live: 275 RAS papers and keys of 2,907 files; other posts are skipped. |
+| rrb-alp | rrb | manual | As rrb-ntpc. |
+| rrb-group-d | rrb | manual | As rrb-ntpc. |
+| rrb-ntpc | rrb | manual | rrbcdg.gov.in and rrbchennai.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
+| sbi-po | sbi | manual | SBI careers pages (4 read live) link notifications only, no papers. |
+| school-12-arts | cbse-academic, dge-tn | partial | Not yet run against the live sites. |
+| school-12-commerce | cbse-academic, dge-tn | partial | Not yet run against the live sites. |
+| school-12-science | cbse-academic, dge-tn | partial | Not yet run against the live sites. |
+| school-board-10 | cbse-academic, dge-tn | partial | Not yet run against the live sites. |
+| school-middle | - | none | No board exam below Class 10, so no official papers. Write from NCERT and Samacheer Kalvi. |
+| school-primary | - | none | No board exam below Class 10, so no official papers. Write from NCERT and Samacheer Kalvi. |
+| self-study | - | none | Self-paced track with no conducting body, so there are no official papers. Content is written by staff. |
+| ssc-cgl | ssc | partial | ssc.gov.in JSON API (the page itself is JavaScript): 42 answer-key notices and 1 model paper on 2026-12-02 (CGL 2024, CHSL 2023-24, MTS 2024, GD 2024-26). SSC publishes keys mostly behind candidate login, so few question papers. |
+| ssc-chsl | ssc | partial | ssc.gov.in JSON API (the page itself is JavaScript): 42 answer-key notices and 1 model paper on 2026-12-02 (CGL 2024, CHSL 2023-24, MTS 2024, GD 2024-26). SSC publishes keys mostly behind candidate login, so few question papers. |
+| ssc-gd | ssc | partial | ssc.gov.in JSON API (the page itself is JavaScript): 42 answer-key notices and 1 model paper on 2026-12-02 (CGL 2024, CHSL 2023-24, MTS 2024, GD 2024-26). SSC publishes keys mostly behind candidate login, so few question papers. |
+| ssc-mts | ssc | partial | ssc.gov.in JSON API (the page itself is JavaScript): 42 answer-key notices and 1 model paper on 2026-12-02 (CGL 2024, CHSL 2023-24, MTS 2024, GD 2024-26). SSC publishes keys mostly behind candidate login, so few question papers. |
+| tnpsc-group-3 | tnpsc | specific |  |
+| tnpsc-group-5a | tnpsc | specific |  |
+| tnpsc-group-7 | tnpsc | specific |  |
+| tnpsc-group-8 | tnpsc | specific |  |
+| tspsc | tspsc | manual | tgpsc.gov.in serves keys through downloadresponcesheet?accessId= links, not PDF addresses. |
+| ug-college | - | none | Each university sets its own papers; there is no single official source. Content is written by staff. |
+| ugc-net | ugcnet, csirnet | specific | Live: 179 UGC NET and 7 CSIR NET keys and papers. |
+| uppsc | uppsc | partial | uppsc.up.nic.in previous-papers page live: 49 files, none PCS on page 1; later pages are ASP.NET postbacks the crawler cannot follow. |
+| wbpsc | wbpsc | manual | wbpsc.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |

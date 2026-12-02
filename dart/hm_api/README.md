@@ -122,19 +122,25 @@ Class | Method | HTTP request | Description
 *CalendarApi* | [**getCalendarFeedIcs**](doc//CalendarApi.md#getcalendarfeedics) | **GET** /v1/calendar/{token}.ics | The calendar (iCalendar, RFC 5545) for a private link: exam dates and planned study blocks for 14 days. Cached 15 minutes.
 *CalendarApi* | [**revokeCalendarFeed**](doc//CalendarApi.md#revokecalendarfeed) | **POST** /v1/me/calendar-feed/revoke | Turn off my calendar link. Calendars subscribed to it stop updating.
 *ContentApi* | [**addDeskPaper**](doc//ContentApi.md#adddeskpaper) | **POST** /v1/desk/papers/add | Add one official paper by its address, or upload the PDF when the site refuses automated downloads. The download is queued; the papers service fetches it with a browser agent only because a person asked. Role OPS or ADMIN. Audited.
+*ContentApi* | [**approveAutoCheckedPaperQuestions**](doc//ContentApi.md#approveautocheckedpaperquestions) | **POST** /v1/desk/paper-questions/approve-auto-checked | Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.
 *ContentApi* | [**assignDeskPapers**](doc//ContentApi.md#assigndeskpapers) | **POST** /v1/desk/papers/assign | Put papers on an exam (or accept each suggestion) and queue their download. Role OPS or ADMIN. Audited.
+*ContentApi* | [**autoPublishPaperQuestions**](doc//ContentApi.md#autopublishpaperquestions) | **POST** /v1/internal/papers/auto-publish | Publish auto-checked questions that carry an official key answer, labelled for learners until staff verify them (D-2026-12-02-02).
 *ContentApi* | [**bulkDeskPapers**](doc//ContentApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
 *ContentApi* | [**bulkDeskQuestions**](doc//ContentApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
+*ContentApi* | [**bulkUnpublishPaperQuestions**](doc//ContentApi.md#bulkunpublishpaperquestions) | **POST** /v1/desk/paper-questions/bulk-unpublish | Take auto-published questions off learners and back to the review queue. Role REVIEWER, OPS or ADMIN. Audited.
+*ContentApi* | [**bulkVerifyPaperQuestions**](doc//ContentApi.md#bulkverifypaperquestions) | **POST** /v1/desk/paper-questions/bulk-verify | Mark auto-published questions as checked by staff (removes the learner label). Role REVIEWER, OPS or ADMIN. Audited.
 *ContentApi* | [**confirmDeskPaperQuestionTopic**](doc//ContentApi.md#confirmdeskpaperquestiontopic) | **POST** /v1/desk/paper-questions/{id}/topic | Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.
 *ContentApi* | [**decideDeskPaperQuestion**](doc//ContentApi.md#decidedeskpaperquestion) | **POST** /v1/desk/paper-questions/{id}/decision | Approve or reject a pending question. Only approved questions reach learners. Audited.
 *ContentApi* | [**deskPapers**](doc//ContentApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *ContentApi* | [**getDeskPaperCoverage**](doc//ContentApi.md#getdeskpapercoverage) | **GET** /v1/desk/papers/coverage | Per exam: papers found, downloaded, parsed, drafted, approved and live, with the sources that feed it. Role OPS or ADMIN.
 *ContentApi* | [**getLesson**](doc//ContentApi.md#getlesson) | **GET** /v1/topics/{topicId}/lesson | 
+*ContentApi* | [**getPaperSet**](doc//ContentApi.md#getpaperset) | **GET** /v1/papers/sets | Official question papers of a descriptive stage (UPSC Mains: Essay, General Studies I-IV, qualifying and optional papers) for one year, read-only. No mock.
 *ContentApi* | [**ingestPaperNotices**](doc//ContentApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 *ContentApi* | [**ingestPaperQuestions**](doc//ContentApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
 *ContentApi* | [**ingestPapers**](doc//ContentApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
 *ContentApi* | [**knownPapers**](doc//ContentApi.md#knownpapers) | **GET** /v1/internal/papers/known | Official URLs of papers already stored, so the papers service fetches only new ones.
 *ContentApi* | [**lessonForReview**](doc//ContentApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
+*ContentApi* | [**listAutomationLog**](doc//ContentApi.md#listautomationlog) | **GET** /v1/desk/automation-log | Everything the automation did (questions and alerts published, take-downs, topic tags), newest first. Role OPS or ADMIN.
 *ContentApi* | [**listContentPacks**](doc//ContentApi.md#listcontentpacks) | **GET** /v1/content/packs | Offline packs for an exam with SHA-256 checksums (§39). Free users: free packs only.
 *ContentApi* | [**listDeskPaperQuestions**](doc//ContentApi.md#listdeskpaperquestions) | **GET** /v1/desk/paper-questions | Questions read from official papers, by review status. Role REVIEWER, OPS or ADMIN.
 *ContentApi* | [**listDeskPaperSources**](doc//ContentApi.md#listdeskpapersources) | **GET** /v1/desk/paper-sources | Official sources the papers service crawls, with robots status, last result and counts. Role OPS or ADMIN.
@@ -164,17 +170,21 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**studioSubmit**](doc//ContentApi.md#studiosubmit) | **POST** /v1/desk/studio/submit | Send a draft for review. Role CREATOR or ADMIN. Audited.
 *ContentApi* | [**studioSummary**](doc//ContentApi.md#studiosummary) | **GET** /v1/desk/studio/summary | Studio counts for my items (all items for Admin). Role CREATOR or ADMIN.
 *ContentApi* | [**studioTopics**](doc//ContentApi.md#studiotopics) | **GET** /v1/desk/studio/topics | Topics of an exam, for the editor's topic picker. Role CREATOR or ADMIN.
+*ContentApi* | [**undoAutomation**](doc//ContentApi.md#undoautomation) | **POST** /v1/desk/automation-log/undo | Undo listed automatic actions (each at most once). Role OPS or ADMIN. Audited.
 *ContentApi* | [**updateDeskPaperQuestion**](doc//ContentApi.md#updatedeskpaperquestion) | **PATCH** /v1/desk/paper-questions/{id} | Fix the text, options, answer or pictures of a pending question. Audited.
 *DeskApi* | [**addDeskInstitutionAdmin**](doc//DeskApi.md#adddeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins | Role ADMIN. Make a person an admin of this institution only. Audited.
 *DeskApi* | [**addDeskPaper**](doc//DeskApi.md#adddeskpaper) | **POST** /v1/desk/papers/add | Add one official paper by its address, or upload the PDF when the site refuses automated downloads. The download is queued; the papers service fetches it with a browser agent only because a person asked. Role OPS or ADMIN. Audited.
 *DeskApi* | [**alertDrafts**](doc//DeskApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
 *DeskApi* | [**approveAlertDraft**](doc//DeskApi.md#approvealertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/approve | Publish a draft to everyone following the exam. The author cannot approve. Role OPS or ADMIN. Audited.
+*DeskApi* | [**approveAutoCheckedPaperQuestions**](doc//DeskApi.md#approveautocheckedpaperquestions) | **POST** /v1/desk/paper-questions/approve-auto-checked | Approve the pending questions that passed every automatic check, up to `limit`. Role REVIEWER, OPS or ADMIN. Each approval is audited.
 *DeskApi* | [**approveExamChange**](doc//DeskApi.md#approveexamchange) | **POST** /v1/desk/exam-changes/{changeId}/approve | Human-approved: publishes an Exam Alert (exams.notification_published) to followers. Audited.
 *DeskApi* | [**archiveSeasonChallenge**](doc//DeskApi.md#archiveseasonchallenge) | **POST** /v1/desk/challenges/{challengeId}/archive | Archive a challenge: learners can no longer start it. Role OPS or ADMIN. Audited.
 *DeskApi* | [**assignDeskPapers**](doc//DeskApi.md#assigndeskpapers) | **POST** /v1/desk/papers/assign | Put papers on an exam (or accept each suggestion) and queue their download. Role OPS or ADMIN. Audited.
 *DeskApi* | [**bulkDeskFeed**](doc//DeskApi.md#bulkdeskfeed) | **POST** /v1/desk/feed/bulk | Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
 *DeskApi* | [**bulkDeskPapers**](doc//DeskApi.md#bulkdeskpapers) | **POST** /v1/desk/papers/bulk | Publish or unpublish many papers: chosen ids, or everything matching a filter in chunks of up to 200. Publishing needs confirmReviewed; papers without a year, an official source or a stored file are skipped. Role OPS or ADMIN. Audited.
 *DeskApi* | [**bulkDeskQuestions**](doc//DeskApi.md#bulkdeskquestions) | **POST** /v1/desk/questions/bulk | Verify and activate, reject or move many questions at once: a chosen page of ids, or every question matching a filter in chunks of up to 200 (send the returned nextAfterId until done). Verify and reject need REVIEWER or ADMIN; move needs REVIEWER, OPS or ADMIN. Items that are not ready are skipped with a reason. A dry run only counts. Audited.
+*DeskApi* | [**bulkUnpublishPaperQuestions**](doc//DeskApi.md#bulkunpublishpaperquestions) | **POST** /v1/desk/paper-questions/bulk-unpublish | Take auto-published questions off learners and back to the review queue. Role REVIEWER, OPS or ADMIN. Audited.
+*DeskApi* | [**bulkVerifyPaperQuestions**](doc//DeskApi.md#bulkverifypaperquestions) | **POST** /v1/desk/paper-questions/bulk-verify | Mark auto-published questions as checked by staff (removes the learner label). Role REVIEWER, OPS or ADMIN. Audited.
 *DeskApi* | [**cancelDeskSeatPlan**](doc//DeskApi.md#canceldeskseatplan) | **POST** /v1/desk/institutions/{institutionId}/seat-plans/{planId}/cancel | Role ADMIN. Cancel a seat plan: its seats are removed and their Pro from the seat is revoked. Audited.
 *DeskApi* | [**confirmDeskPaperQuestionTopic**](doc//DeskApi.md#confirmdeskpaperquestiontopic) | **POST** /v1/desk/paper-questions/{id}/topic | Confirm, change or clear the topic of a draft question. Role REVIEWER, OPS or ADMIN. Audited.
 *DeskApi* | [**cosmeticArtworkTicket**](doc//DeskApi.md#cosmeticartworkticket) | **POST** /v1/desk/cosmetics/artwork-ticket | A short-lived signed upload for one artwork image on Cloudinary. 503 ARTWORK_UPLOADS_DISABLED when uploads are not set up. Role OPS or ADMIN.
@@ -220,6 +230,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**hideDeskFeedItem**](doc//DeskApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 *DeskApi* | [**inviteDeskInstitutionPerson**](doc//DeskApi.md#invitedeskinstitutionperson) | **POST** /v1/desk/institutions/{institutionId}/invites | Invite an administrator (ADMIN only) or a mentor by email. Audited.
 *DeskApi* | [**lessonForReview**](doc//DeskApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
+*DeskApi* | [**listAutomationLog**](doc//DeskApi.md#listautomationlog) | **GET** /v1/desk/automation-log | Everything the automation did (questions and alerts published, take-downs, topic tags), newest first. Role OPS or ADMIN.
 *DeskApi* | [**listDeskChanges**](doc//DeskApi.md#listdeskchanges) | **GET** /v1/desk/ops/changes | Who changed a flag, switch or setting, when, and from what to what (from the audit log). Role OPS or ADMIN.
 *DeskApi* | [**listDeskFeed**](doc//DeskApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
 *DeskApi* | [**listDeskInstitutions**](doc//DeskApi.md#listdeskinstitutions) | **GET** /v1/desk/institutions | ADMIN: every institution. INSTITUTION_ADMIN: only the institutions they administer.
@@ -304,6 +315,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**supportSummary**](doc//DeskApi.md#supportsummary) | **GET** /v1/desk/support/summary | Support counts and median first reply this week. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**supportTicket**](doc//DeskApi.md#supportticket) | **GET** /v1/desk/support/tickets/{ticketId} | One ticket with internal notes; the user's email is masked. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**supportUpdate**](doc//DeskApi.md#supportupdate) | **POST** /v1/desk/support/tickets/update | Assign, unassign, set status or priority on one or more tickets. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**undoAutomation**](doc//DeskApi.md#undoautomation) | **POST** /v1/desk/automation-log/undo | Undo listed automatic actions (each at most once). Role OPS or ADMIN. Audited.
 *DeskApi* | [**updateDeskBatch**](doc//DeskApi.md#updatedeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId} | Rename, change the exam date, or archive a batch. Archiving revokes its invite code. Audited.
 *DeskApi* | [**updateDeskInstitution**](doc//DeskApi.md#updatedeskinstitution) | **POST** /v1/desk/institutions/{institutionId} | Role ADMIN. Edit contact details or suspend or reactivate. Suspending ends no seat; it stops new joins. Audited.
 *DeskApi* | [**updateDeskPaperQuestion**](doc//DeskApi.md#updatedeskpaperquestion) | **PATCH** /v1/desk/paper-questions/{id} | Fix the text, options, answer or pictures of a pending question. Audited.
@@ -441,6 +453,7 @@ Class | Method | HTTP request | Description
 *InstitutionsApi* | [**rotateDeskBatchInvite**](doc//InstitutionsApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
 *InstitutionsApi* | [**updateDeskBatch**](doc//InstitutionsApi.md#updatedeskbatch) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId} | Rename, change the exam date, or archive a batch. Archiving revokes its invite code. Audited.
 *InstitutionsApi* | [**updateDeskInstitution**](doc//InstitutionsApi.md#updatedeskinstitution) | **POST** /v1/desk/institutions/{institutionId} | Role ADMIN. Edit contact details or suspend or reactivate. Suspending ends no seat; it stops new joins. Audited.
+*InternalApi* | [**autoPublishPaperQuestions**](doc//InternalApi.md#autopublishpaperquestions) | **POST** /v1/internal/papers/auto-publish | Publish auto-checked questions that carry an official key answer, labelled for learners until staff verify them (D-2026-12-02-02).
 *InternalApi* | [**ingestPaperNotices**](doc//InternalApi.md#ingestpapernotices) | **POST** /v1/internal/papers/notices | Papers service reports official notices, exam dates and syllabus PDF links it found. Only official exam-body hosts are accepted. Each item waits in Desk for approval.
 *InternalApi* | [**ingestPaperQuestions**](doc//InternalApi.md#ingestpaperquestions) | **POST** /v1/internal/papers/questions | Papers service reports draft questions read from an official paper, with cropped figure pictures on Cloudinary. All start pending: nothing reaches learners before Desk approves.
 *InternalApi* | [**ingestPapers**](doc//InternalApi.md#ingestpapers) | **POST** /v1/internal/papers | Papers service reports papers it stored on Cloudinary. Only tnpsc.gov.in sources and Cloudinary files are accepted. New papers start hidden.
@@ -618,6 +631,7 @@ Class | Method | HTTP request | Description
  - [AuditEntryView](doc//AuditEntryView.md)
  - [AuditExport](doc//AuditExport.md)
  - [AuditPage](doc//AuditPage.md)
+ - [AutomationKind](doc//AutomationKind.md)
  - [AutopayView](doc//AutopayView.md)
  - [BadgesSeenBody](doc//BadgesSeenBody.md)
  - [BatchProgress](doc//BatchProgress.md)
@@ -688,6 +702,10 @@ Class | Method | HTTP request | Description
  - [DeleteAccountBody](doc//DeleteAccountBody.md)
  - [DeleteAccountResponse](doc//DeleteAccountResponse.md)
  - [Deleted](doc//Deleted.md)
+ - [DeskAutomationEntry](doc//DeskAutomationEntry.md)
+ - [DeskAutomationList](doc//DeskAutomationList.md)
+ - [DeskAutomationUndoBody](doc//DeskAutomationUndoBody.md)
+ - [DeskAutomationUndoResult](doc//DeskAutomationUndoResult.md)
  - [DeskChallenge](doc//DeskChallenge.md)
  - [DeskChanges](doc//DeskChanges.md)
  - [DeskChangesItemsInner](doc//DeskChangesItemsInner.md)
@@ -715,8 +733,13 @@ Class | Method | HTTP request | Description
  - [DeskPaperAddResult](doc//DeskPaperAddResult.md)
  - [DeskPaperAssignBody](doc//DeskPaperAssignBody.md)
  - [DeskPaperAssignResult](doc//DeskPaperAssignResult.md)
+ - [DeskPaperAutoApproveBody](doc//DeskPaperAutoApproveBody.md)
+ - [DeskPaperAutoApproveResult](doc//DeskPaperAutoApproveResult.md)
+ - [DeskPaperAutoApproveResultFailedInner](doc//DeskPaperAutoApproveResultFailedInner.md)
  - [DeskPaperBulkBody](doc//DeskPaperBulkBody.md)
  - [DeskPaperBulkBodyFilter](doc//DeskPaperBulkBodyFilter.md)
+ - [DeskPaperBulkFilter](doc//DeskPaperBulkFilter.md)
+ - [DeskPaperBulkResult](doc//DeskPaperBulkResult.md)
  - [DeskPaperCoverage](doc//DeskPaperCoverage.md)
  - [DeskPaperCoverageRow](doc//DeskPaperCoverageRow.md)
  - [DeskPaperCoverageRowSourcesInner](doc//DeskPaperCoverageRowSourcesInner.md)
@@ -1010,6 +1033,8 @@ Class | Method | HTTP request | Description
  - [OtpRequestResponse](doc//OtpRequestResponse.md)
  - [OtpVerifyBody](doc//OtpVerifyBody.md)
  - [OtpVerifyResponse](doc//OtpVerifyResponse.md)
+ - [PaperAutoPublishBody](doc//PaperAutoPublishBody.md)
+ - [PaperAutoPublishResult](doc//PaperAutoPublishResult.md)
  - [PaperIngestBody](doc//PaperIngestBody.md)
  - [PaperIngestItem](doc//PaperIngestItem.md)
  - [PaperIngestResult](doc//PaperIngestResult.md)
@@ -1026,6 +1051,9 @@ Class | Method | HTTP request | Description
  - [PaperQuestionList](doc//PaperQuestionList.md)
  - [PaperQuestionPart](doc//PaperQuestionPart.md)
  - [PaperQuestionStatus](doc//PaperQuestionStatus.md)
+ - [PaperReviewState](doc//PaperReviewState.md)
+ - [PaperSet](doc//PaperSet.md)
+ - [PaperSetPaper](doc//PaperSetPaper.md)
  - [PaperStatusBody](doc//PaperStatusBody.md)
  - [PaperStatusResult](doc//PaperStatusResult.md)
  - [PaperType](doc//PaperType.md)

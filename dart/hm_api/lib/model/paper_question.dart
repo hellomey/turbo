@@ -28,6 +28,8 @@ class PaperQuestion {
     this.parts = const [],
     required this.suggestedAnswer,
     required this.suggestedAnswerSource,
+    required this.autoChecked,
+    required this.label,
   });
 
   String id;
@@ -60,6 +62,10 @@ class PaperQuestion {
 
   String? suggestedAnswerSource;
 
+  bool autoChecked;
+
+  String? label;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is PaperQuestion &&
     other.id == id &&
@@ -76,7 +82,9 @@ class PaperQuestion {
     other.marks == marks &&
     _deepEquality.equals(other.parts, parts) &&
     other.suggestedAnswer == suggestedAnswer &&
-    other.suggestedAnswerSource == suggestedAnswerSource;
+    other.suggestedAnswerSource == suggestedAnswerSource &&
+    other.autoChecked == autoChecked &&
+    other.label == label;
 
   @override
   int get hashCode =>
@@ -95,10 +103,12 @@ class PaperQuestion {
     (marks == null ? 0 : marks!.hashCode) +
     (parts.hashCode) +
     (suggestedAnswer == null ? 0 : suggestedAnswer!.hashCode) +
-    (suggestedAnswerSource == null ? 0 : suggestedAnswerSource!.hashCode);
+    (suggestedAnswerSource == null ? 0 : suggestedAnswerSource!.hashCode) +
+    (autoChecked.hashCode) +
+    (label == null ? 0 : label!.hashCode);
 
   @override
-  String toString() => 'PaperQuestion[id=$id, examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, imageUrls=$imageUrls, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle, kind=$kind, marks=$marks, parts=$parts, suggestedAnswer=$suggestedAnswer, suggestedAnswerSource=$suggestedAnswerSource]';
+  String toString() => 'PaperQuestion[id=$id, examCode=$examCode, year=$year, questionNo=$questionNo, stem=$stem, options=$options, correctOptionId=$correctOptionId, imageUrls=$imageUrls, sourceUrl=$sourceUrl, sourceTitle=$sourceTitle, kind=$kind, marks=$marks, parts=$parts, suggestedAnswer=$suggestedAnswer, suggestedAnswerSource=$suggestedAnswerSource, autoChecked=$autoChecked, label=$label]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -137,6 +147,12 @@ class PaperQuestion {
     } else {
       json[r'suggestedAnswerSource'] = null;
     }
+      json[r'autoChecked'] = this.autoChecked;
+    if (this.label != null) {
+      json[r'label'] = this.label;
+    } else {
+      json[r'label'] = null;
+    }
     return json;
   }
 
@@ -165,6 +181,7 @@ class PaperQuestion {
         assert(json[r'sourceTitle'] != null, 'Required key "PaperQuestion[sourceTitle]" has a null value in JSON.');
         assert(json[r'kind'] != null, 'Required key "PaperQuestion[kind]" has a null value in JSON.');
         assert(json[r'parts'] != null, 'Required key "PaperQuestion[parts]" has a null value in JSON.');
+        assert(json[r'autoChecked'] != null, 'Required key "PaperQuestion[autoChecked]" has a null value in JSON.');
         return true;
       }());
 
@@ -188,6 +205,8 @@ class PaperQuestion {
         parts: PaperQuestionPart.listFromJson(json[r'parts']),
         suggestedAnswer: mapValueOfType<String>(json, r'suggestedAnswer'),
         suggestedAnswerSource: mapValueOfType<String>(json, r'suggestedAnswerSource'),
+        autoChecked: mapValueOfType<bool>(json, r'autoChecked')!,
+        label: mapValueOfType<String>(json, r'label'),
       );
     }
     return null;
@@ -250,6 +269,8 @@ class PaperQuestion {
     'parts',
     'suggestedAnswer',
     'suggestedAnswerSource',
+    'autoChecked',
+    'label',
   };
 }
 

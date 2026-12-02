@@ -4,7 +4,7 @@ from app.assign import UNPLACED, suggest, suggestions
 from app.bilingual import file_language, pair_files, pair_name, pair_questions, script_of
 
 
-def f(id_, title, url, lang=None, exam="trb-pg", year=2024, kind="question_paper"):
+def f(id_, title, url, lang=None, exam="tn-trb-pg", year=2024, kind="question_paper"):
     return {"id": id_, "title": title, "sourceUrl": url, "language": lang, "examCode": exam, "year": year, "kind": kind}
 
 
@@ -69,11 +69,11 @@ def test_exam_suggestions_from_post_names():
     assert suggest("Gr. II A Main") == ("tnpsc-group-2a", 0.9)
     assert suggest("Group I Preliminary") == ("tnpsc-group-1", 0.9)
     assert suggest("Combined Technical Services Examination (Non-Interview)")[0] == "tnpsc-ctse"
-    assert suggest("Direct Recruitment of Post Graduate Assistants 2023")[0] == "trb-pg"
+    assert suggest("Direct Recruitment of Post Graduate Assistants 2023")[0] == "tn-trb-pg"
     assert suggest("Assistant Professor in Government Arts Colleges")[0] == "trb-ap"
     assert suggest("Annual report") is None
     rows = suggestions([{"url": "u", "title": "Graduate Assistant", "linkText": "", "examCode": "trb-tn-other"}])
-    assert rows[0]["suggested"] == "trb-bt" and rows[0]["examCode"] in UNPLACED
+    assert rows[0]["suggested"] == "tn-trb-bt" and rows[0]["examCode"] in UNPLACED
 
 
 class _R:

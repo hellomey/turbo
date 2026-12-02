@@ -13,7 +13,13 @@ export type PaperKind = (typeof PAPER_KINDS)[number];
  * Fallback allowlist of exam bodies' own sites: every host of the PaperSource rows seeded enabled in sql 36 (sources seeded
  * off are left out). The live list is the PaperSource table (see paper-hosts.ts); this one is used only when the table is empty.
  */
+/** The Internet Archive: the papers service reads copies of official files there (UPSC refuses crawlers), but the
+ *  source of every file and question stays the official address, so these hosts are never official themselves. */
+export const ARCHIVE_HOSTS: readonly string[] = ["web.archive.org", "www.web.archive.org"];
+
 export const OFFICIAL_PAPER_HOSTS: readonly string[] = [
+  "tgpsc.gov.in", "www.tgpsc.gov.in", "websitenew.tgpsc.gov.in", "www.websitenew.tgpsc.gov.in", "bpsc.bihar.gov.in", "www.bpsc.bihar.gov.in",
+  "cdn.icmai.in", "www.cdn.icmai.in",
   "afcat.cdac.in", "cdnbbsr.s3waas.gov.in", "www.cdnbbsr.s3waas.gov.in", "boslive.icai.org", "www.boslive.icai.org",
   "resource.cdn.icai.org", "www.resource.cdn.icai.org", "icsis3-console.icsi.edu:9002", "icsis3-console.icsi.edu", "www.icsis3-console.icsi.edu:9002", "aiimsexams.ac.in", "apply.tnpscexams.in", "bank.sbi", "bpsc.bih.nic.in", "cbse.gov.in",
   "cbseacademic.nic.in", "consortiumofnlus.ac.in", "csirnet.nta.ac.in", "ctet.nic.in", "cuet.nta.nic.in",
@@ -111,7 +117,8 @@ function hostOf(url: string) {
 }
 
 export function isOfficialPaperUrl(url: string, hosts: readonly string[] = OFFICIAL_PAPER_HOSTS) {
-  return hosts.includes(hostOf(url));
+  const h = hostOf(url);
+  return !ARCHIVE_HOSTS.includes(h) && hosts.includes(h);
 }
 
 export function isCloudinaryUrl(url: string) {

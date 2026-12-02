@@ -387,3 +387,32 @@ Decided by: founder (design default). Recorded by: Claude.
 Decided by: founder (relayed by the orchestrator on 2026-12-02). Recorded by: Claude (Thedal, r23/papers2).
 Pending: the matching edit to the lawyer sentence in CLAUDE.md section 6 is left to the founder or Kural; a sub-agent
 does not edit CLAUDE.md.
+
+- D-2026-12-02-02. Automatic publishing of official-paper content, with staff checking afterwards.
+  (1) A question read from an official paper that passes every automatic check (answer from the official key and one
+  of its options, 4 or 5 clean options, figure present when mentioned, not a duplicate, confidence at least 0.85) is
+  published to learners without a click, labelled "Auto-checked from the official paper" next to "Report a mistake".
+  A question without an official key answer is never published; answers are never invented. Items that fail a check
+  stay in the manual queue. (2) Two learner reports on an unverified auto-published question take it down at once and
+  return it to the manual queue. (3) Ops verifies or unpublishes in bulk in Desk, filtered by exam, year and paper.
+  (4) Notices read from an official page with an exam and dates are published as Exam Alerts automatically, with the
+  official link. (5) Every automatic action is listed in Desk's Automation log and can be undone in bulk.
+  (6) Descriptive exams (UPSC Mains) get no mock on the phone: the app shows the official question papers of every
+  sub-paper (Essay, General Studies I-IV, qualifying and optional papers), read-only.
+  Switches: settings papers.auto_publish and exam_alerts.auto_publish, both 0 until switched on in Desk (Admin,
+  Settings), so the rollout is one deliberate step and can be reversed at once.
+Decided by: founder (relayed by the orchestrator on 2026-12-02, "update everything . im accepted everything").
+Recorded by: Claude (Thedal, r24/papers-v3).
+Pending: the matching edit to CLAUDE.md section 6 ("Only verified items reach users"; "any change goes to Desk for
+staff approval before it reaches users") is left to the founder or Kural; a sub-agent does not edit CLAUDE.md.
+Suggested wording is in the PR description.
+
+- D-2026-12-02-03. Learners see only OFFICIAL previous-year questions. Third-party and academic material may be used
+  only as a reference (topics, difficulty, style) for ORIGINAL questions written by staff or generated through
+  packages/ai-gateway and reviewed by a person; never copied, never watermark-stripped. Mocks follow the official
+  exam pattern; descriptive exams get read-only official paper sets, not phone mocks. Working rule:
+  docs/content/MOCKS_AND_PYQ_POLICY.md.
+Decided by: founder (relayed by the orchestrator on 2026-12-02). Recorded by: Claude (Thedal, r24/papers-v4).
+Pending: the one-line CLAUDE.md section 6 addition is left to the orchestrator, who has committed section 6 edits on
+this branch before; suggested line: "Learners see only official PYQs; other material is a reference for original,
+reviewed questions only (D-2026-12-02-03, docs/content/MOCKS_AND_PYQ_POLICY.md)."
