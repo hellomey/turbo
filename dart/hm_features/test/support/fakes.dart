@@ -243,6 +243,16 @@ class FakeOnboardingRepository implements OnboardingRepository {
     calls.add('saveExams');
     savedExams = (mainExamCode, otherExamCodes);
   }
+
+  String? savedAvatar;
+  Object? saveAvatarError;
+
+  @override
+  Future<void> saveAvatar(String avatarKey) async {
+    calls.add('saveAvatar');
+    if (saveAvatarError case final e?) throw e;
+    savedAvatar = avatarKey;
+  }
 }
 
 const sampleMap = StudyMapView(

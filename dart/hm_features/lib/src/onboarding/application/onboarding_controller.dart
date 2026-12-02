@@ -7,6 +7,7 @@ import '../../guardian/data/guardian_repository.dart';
 import '../data/onboarding_repository.dart';
 import '../data/sign_in_platform.dart';
 import '../domain/age_gate.dart';
+import '../domain/avatar_choice.dart';
 import '../domain/profile_draft.dart';
 
 /// §17.1 steps in Phase 1. Steps 6 (first lamp), 9–11 (plan, squad, alerts) arrive in Phase 2/3
@@ -55,6 +56,8 @@ class OnboardingState {
     this.guardianPairing,
     this.methods,
     this.emailQuotaExhausted = false,
+    this.avatarChoice,
+    this.avatarKey,
   });
 
   static const maxOtherExams = 2;
@@ -64,6 +67,12 @@ class OnboardingState {
 
   /// Every email provider is at its daily limit: the email steps point to Google and passkeys instead.
   final bool emailQuotaExhausted;
+
+  /// The optional picture question. Kept in memory only and never sent: only the avatar key it picks is saved.
+  final AvatarChoice? avatarChoice;
+
+  /// The catalogue key picked for [avatarChoice]; null for "Prefer not to say" (the letter avatar).
+  final String? avatarKey;
 
   final OnboardingStep step;
   final ProfileDraft draft;
@@ -118,7 +127,12 @@ class OnboardingState {
     bool clearPairing = false,
     SignInMethodsInfo? methods,
     bool? emailQuotaExhausted,
+    AvatarChoice? avatarChoice,
+    String? avatarKey,
+    bool clearAvatarKey = false,
   }) => OnboardingState(
+    avatarChoice: avatarChoice ?? this.avatarChoice,
+    avatarKey: clearAvatarKey ? null : (avatarKey ?? this.avatarKey),
     methods: methods ?? this.methods,
     emailQuotaExhausted: emailQuotaExhausted ?? this.emailQuotaExhausted,
     step: step ?? this.step,
@@ -295,6 +309,27 @@ class OnboardingController extends Notifier<OnboardingState> {
 
   void setPstm(bool pstm) =>
       state = state.copyWith(draft: state.draft.copyWith(pstm: pstm));
+
+  /// The picture is a nice-to-have: a failure here never blocks sign-up, and Profile can change it later.
+  Future<void> _saveAvatar() async {
+    final key = state.avatarKey;
+    if (key == null) return;
+    try {
+      await _repo.saveAvatar(key);
+    } on Object {
+      // Ignored on purpose; see above.
+    }
+  }
+
+  /// The optional picture question: picks a default avatar from the chosen group, or none.
+  void setAvatarChoice(AvatarChoice choice) {
+    final key = choice.defaultAvatarKey(_avatarSeed);
+    state = key == null
+        ? state.copyWith(avatarChoice: choice, clearAvatarKey: true)
+        : state.copyWith(avatarChoice: choice, avatarKey: key);
+  }
+
+  final String _avatarSeed = DateTime.now().microsecondsSinceEpoch.toString();
 
   void toggleSpecialCategory(SpecialCategoryChoice c) {
     final next = {...state.draft.specialCategories};
@@ -642,6 +677,7 @@ class OnboardingController extends Notifier<OnboardingState> {
       if (state.draft.dateOfBirth != null) await _repo.saveProfile(state.draft);
       final main = state.mainExam;
       if (main != null) await _repo.saveExams(main, state.otherExams);
+      await _saveAvatar();
       state = state.copyWith(step: OnboardingStep.done, busy: false);
     } on HmApiException catch (e) {
       state = state.copyWith(busy: false, error: e.message);

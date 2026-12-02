@@ -60,6 +60,9 @@ abstract interface class OnboardingRepository {
   Future<void> saveProfile(ProfileDraft draft);
 
   Future<void> saveExams(String mainExamCode, List<String> otherExamCodes);
+
+  /// `PATCH /v1/me` with only the avatar key chosen in onboarding.
+  Future<void> saveAvatar(String avatarKey);
 }
 
 class ApiOnboardingRepository implements OnboardingRepository {
@@ -194,6 +197,10 @@ class ApiOnboardingRepository implements OnboardingRepository {
   @override
   Future<void> saveExams(String mainExamCode, List<String> otherExamCodes) =>
       _api.putMyExams(mainExamCode, otherExamCodes);
+
+  @override
+  Future<void> saveAvatar(String avatarKey) =>
+      _api.updateMe(avatarKey: avatarKey);
 }
 
 /// Maps contract `EligibilityResult` JSON; eligible exams sorted by `fitRank`.
