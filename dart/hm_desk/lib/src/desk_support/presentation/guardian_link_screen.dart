@@ -60,7 +60,7 @@ class _GuardianLinkScreenState extends ConsumerState<GuardianLinkScreen> {
     final id = _childId.text.trim();
     final sure = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => HmDialog(
         title: const Text('Revoke this link?'),
         content: const Text(
           'The child account is closed now and scheduled for deletion after 7 days. This is recorded in the audit log with your reason.',
@@ -114,7 +114,7 @@ class _GuardianLinkScreenState extends ConsumerState<GuardianLinkScreen> {
       children: [
         DeskCard(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(HmSpace.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

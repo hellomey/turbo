@@ -33,7 +33,8 @@
     "gen:module": "node tools/gen-module.mjs",
     "verify": "pnpm ports:check && pnpm docs:check && pnpm firewall:check && pnpm boundaries && turbo run lint typecheck test",
     "docs:gen": "node tools/gen-module-docs.mjs",
-    "docs:check": "node tools/gen-module-docs.mjs --check"
+    "docs:check": "node tools/gen-module-docs.mjs --check",
+    "graph": "node tools/graphify.mjs"
   },
   "devDependencies": {
     "dependency-cruiser": "^18.7.0",

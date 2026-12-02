@@ -1,12 +1,21 @@
 import nodemailer from "nodemailer";
 import { composeOtpEmail, type OtpMailer } from "@heymey/domain/modules/auth";
+import { DomainError } from "@heymey/domain/shared";
 import type { ApiEnv } from "./env.js";
 
 type MailEnv = Pick<
   ApiEnv,
   | "EMAIL_PROVIDER" | "EMAIL_FALLBACK_PROVIDER" | "SMTP_HOST" | "SMTP_PORT" | "SMTP_SECURE" | "SMTP_USER" | "SMTP_PASS"
   | "BREVO_API_KEY" | "RESEND_API_KEY" | "EMAIL_FROM" | "EMAIL_FROM_NAME"
->;
+> & Partial<Pick<ApiEnv, "SMTP_FROM" | "BREVO_DAILY_LIMIT" | "SMTP_DAILY_LIMIT" | "RESEND_DAILY_LIMIT">>;
+
+/**
+ * Daily send counter per provider (r24), kept in Postgres. `reserve` counts one send and answers true only while the
+ * provider is under `limit` today (IST day). Without a counter every provider is always tried.
+ */
+export interface EmailQuota {
+  reserve(provider: Provider, limit: number): Promise<boolean>;
+}
 type Provider = "smtp" | "brevo" | "resend";
 type Message = { to: string; subject: string; text: string; html?: string };
 
@@ -23,7 +32,9 @@ async function viaSmtp(env: MailEnv, m: Message): Promise<void> {
     socketTimeout: 8000,
   });
   try {
-    await transport.sendMail({ from: `${env.EMAIL_FROM_NAME} <${env.EMAIL_FROM}>`, to: m.to, subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}) });
+    // Gmail only sends as the signed-in account (or a verified alias), so SMTP uses SMTP_FROM, else SMTP_USER.
+    const from = env.SMTP_FROM ?? env.SMTP_USER;
+    await transport.sendMail({ from: `${env.EMAIL_FROM_NAME} <${from}>`, to: m.to, subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}) });
   } finally {
     transport.close();
   }
@@ -53,8 +64,8 @@ async function viaResend(env: MailEnv, m: Message, fetchImpl: typeof fetch): Pro
  * Sends the OTP email from the request: primary provider first, then the fallback if the primary throws (quota, outage,
  * bad credentials). HTML and plain text in one message (multipart), so clients that block HTML still get the code. If both fail the request fails visibly. Never logs the address or the code.
  */
-export function httpOtpMailer(env: MailEnv, fetchImpl?: typeof fetch): OtpMailer {
-  const plain = httpPlainMailer(env, fetchImpl);
+export function httpOtpMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: EmailQuota): OtpMailer {
+  const plain = httpPlainMailer(env, fetchImpl, quota);
   return {
     async send({ to, code, purpose }) {
       const { subject, text, html } = composeOtpEmail(purpose, code);
@@ -64,13 +75,19 @@ export function httpOtpMailer(env: MailEnv, fetchImpl?: typeof fetch): OtpMailer
 }
 
 /** Any message (guardian approval emails, institution invitations) with an optional HTML part, through the same primary and fallback providers. */
-export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch): { send(m: Message): Promise<void> } {
+export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: EmailQuota): { send(m: Message): Promise<void> } {
+  const limit: Record<Provider, number> = {
+    brevo: env.BREVO_DAILY_LIMIT ?? 300,
+    smtp: env.SMTP_DAILY_LIMIT ?? 500,
+    resend: env.RESEND_DAILY_LIMIT ?? 100,
+  };
   const order: Provider[] = [env.EMAIL_PROVIDER, ...(env.EMAIL_FALLBACK_PROVIDER === "none" || env.EMAIL_FALLBACK_PROVIDER === env.EMAIL_PROVIDER ? [] : [env.EMAIL_FALLBACK_PROVIDER])];
   return {
     async send(m) {
       const doFetch = fetchImpl ?? globalThis.fetch;
       const errors: string[] = [];
       for (const p of order) {
+        if (quota && !(await quota.reserve(p, limit[p]))) continue; // used up today: do not even try
         try {
           if (p === "smtp") await viaSmtp(env, m);
           else if (p === "brevo") await viaBrevo(env, m, doFetch);
@@ -80,6 +97,7 @@ export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch): { send(
           errors.push(`${p}: ${err instanceof Error ? err.message.replace(/[\w.+-]+@[\w.-]+/g, "<email>") : "failed"}`);
         }
       }
+      if (errors.length === 0) throw new DomainError("EMAIL_QUOTA_EXHAUSTED", { alternatives: ["google", "passkey"] });
       throw new Error(`mailer: every provider failed (${errors.join("; ")})`);
     },
   };

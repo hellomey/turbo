@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/desk_ui.dart';
 
@@ -67,7 +68,7 @@ class _SyllabusEditorState extends ConsumerState<SyllabusEditor> {
     final c = TextEditingController(text: initial);
     return showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => HmDialog(
         title: Text(title),
         content: TextField(
           controller: c,
@@ -121,7 +122,7 @@ class _SyllabusEditorState extends ConsumerState<SyllabusEditor> {
   Widget build(BuildContext context) {
     final data = ref.watch(deskSyllabusProvider(widget.examCode));
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(HmSpace.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

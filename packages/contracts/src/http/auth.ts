@@ -2,13 +2,18 @@ import { z } from "../zod.js";
 import { GuardianPairing } from "./guardian.js";
 
 /** Email OTP login. Blueprint §38. */
-export const OtpPurpose = z.enum(["login", "delete_account", "guardian_action"]).openapi("OtpPurpose");
+export const OtpPurpose = z.enum(["login", "delete_account", "guardian_action", "password_reset"]).openapi("OtpPurpose");
 
 export const OtpRequestBody = z
   .object({
     email: z.email().max(254),
     /** `delete_account` requires a signed-in session for the same email. */
     purpose: OtpPurpose.default("login"),
+    /**
+     * r24: `app` skips the email when the address already has a password (the app signs in with the password then).
+     * Left out (Desk), a `login` code is always sent.
+     */
+    client: z.enum(["app", "desk"]).optional(),
   })
   .openapi("OtpRequestBody");
 
@@ -51,6 +56,8 @@ export const SessionGranted = z
      * you are now in that account and the guest progress was NOT moved into it.
      */
     guestProgress: z.enum(["kept", "not_merged"]).optional(),
+    /** r24: true when the account has no password yet. The app asks for one right after the first email code. */
+    needsPassword: z.boolean().optional(),
   })
   .openapi("SessionGranted");
 
@@ -98,3 +105,56 @@ export const DeleteAccountResponse = z
 
 // `ok` is a plain boolean (always true): openapi-generator `dart` cannot compile boolean literal enums.
 export const OkResponse = z.object({ ok: z.boolean() }).openapi("OkResponse");
+
+// ---------------------------------------------------------------- r24 sign-in: password, passkeys, Google
+
+const Platform = z.enum(["android", "ios", "web"]);
+/** 8 to 128 characters. Long passphrases are welcome; there are no composition rules (NIST SP 800-63B). */
+export const Password = z.string().min(8).max(128).openapi("Password");
+
+export const PasswordLoginBody = z
+  .object({ email: z.email().max(254), password: z.string().min(1).max(128), deviceId: z.uuid(), platform: Platform, client: ClientKind.default("app") })
+  .openapi("PasswordLoginBody");
+
+export const SetPasswordBody = z.object({ password: Password }).openapi("SetPasswordBody");
+
+/** Forgot password: the `password_reset` email code plus the new password. Signs out every other device. */
+export const PasswordResetBody = z
+  .object({ email: z.email().max(254), code: z.string().regex(/^\d{6}$/), password: Password, deviceId: z.uuid(), platform: Platform })
+  .openapi("PasswordResetBody");
+
+export const GoogleSignInBody = z
+  .object({
+    /** The Google ID token (JWT) from Google Sign-In on Android or the web. */
+    idToken: z.string().min(20).max(4096),
+    deviceId: z.uuid(),
+    platform: Platform,
+  })
+  .openapi("GoogleSignInBody");
+
+/** WebAuthn JSON (PublicKeyCredentialCreationOptionsJSON / RequestOptionsJSON), passed to the platform as is. */
+const WebAuthnJson = z.record(z.string(), z.unknown());
+
+export const PasskeyOptions = z
+  .object({
+    /** Send back with the verify call. Valid for 5 minutes, once. */
+    ceremonyId: z.uuid(),
+    options: WebAuthnJson,
+  })
+  .openapi("PasskeyOptions");
+
+export const PasskeyRegisterBody = z.object({ ceremonyId: z.uuid(), credential: WebAuthnJson }).openapi("PasskeyRegisterBody");
+export const PasskeyRegistered = z.object({ credentialId: z.string() }).openapi("PasskeyRegistered");
+
+export const PasskeyLoginBody = z
+  .object({ ceremonyId: z.uuid(), credential: WebAuthnJson, deviceId: z.uuid(), platform: Platform })
+  .openapi("PasskeyLoginBody");
+
+export const PasskeyList = z
+  .object({ items: z.array(z.object({ credentialId: z.string(), createdAt: z.iso.datetime(), lastUsedAt: z.iso.datetime().nullable() })) })
+  .openapi("PasskeyList");
+
+/** Which sign-in options the server has configured, so the app hides buttons that cannot work. */
+export const SignInMethods = z
+  .object({ password: z.boolean(), google: z.boolean(), passkey: z.boolean(), emailCodes: z.boolean() })
+  .openapi("SignInMethods");

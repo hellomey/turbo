@@ -282,6 +282,7 @@ doc/GameRulesSleep.md
 doc/GamesApi.md
 doc/GlossaryList.md
 doc/GlossaryListItemsInner.md
+doc/GoogleSignInBody.md
 doc/GradedAnswer.md
 doc/GrantStaffRoleBody.md
 doc/GrowthCard.md
@@ -462,6 +463,14 @@ doc/PaperStatusResult.md
 doc/PaperType.md
 doc/PapersRunResult.md
 doc/PapersServiceStatus.md
+doc/PasskeyList.md
+doc/PasskeyListItemsInner.md
+doc/PasskeyLoginBody.md
+doc/PasskeyOptions.md
+doc/PasskeyRegisterBody.md
+doc/PasskeyRegistered.md
+doc/PasswordLoginBody.md
+doc/PasswordResetBody.md
 doc/PastPaper.md
 doc/PermissionDef.md
 doc/PersonPage.md
@@ -614,6 +623,7 @@ doc/SentAlert.md
 doc/SentAlerts.md
 doc/SessionGranted.md
 doc/SetFlagBody.md
+doc/SetPasswordBody.md
 doc/SetRolePermissionsBody.md
 doc/SetSettingBody.md
 doc/SetStaffEnabledBody.md
@@ -624,6 +634,7 @@ doc/SettingsList.md
 doc/ShareExpoResultBody.md
 doc/SharePostBody.md
 doc/ShowStudyingBody.md
+doc/SignInMethods.md
 doc/SignalSent.md
 doc/SiteChangeAck.md
 doc/SiteChangeWebhookBody.md
@@ -1052,6 +1063,7 @@ lib/model/game_rules_daily_spin.dart
 lib/model/game_rules_sleep.dart
 lib/model/glossary_list.dart
 lib/model/glossary_list_items_inner.dart
+lib/model/google_sign_in_body.dart
 lib/model/graded_answer.dart
 lib/model/grant_staff_role_body.dart
 lib/model/growth_card.dart
@@ -1225,6 +1237,14 @@ lib/model/paper_status_result.dart
 lib/model/paper_type.dart
 lib/model/papers_run_result.dart
 lib/model/papers_service_status.dart
+lib/model/passkey_list.dart
+lib/model/passkey_list_items_inner.dart
+lib/model/passkey_login_body.dart
+lib/model/passkey_options.dart
+lib/model/passkey_register_body.dart
+lib/model/passkey_registered.dart
+lib/model/password_login_body.dart
+lib/model/password_reset_body.dart
 lib/model/past_paper.dart
 lib/model/permission_def.dart
 lib/model/person_page.dart
@@ -1370,6 +1390,7 @@ lib/model/sent_alert.dart
 lib/model/sent_alerts.dart
 lib/model/session_granted.dart
 lib/model/set_flag_body.dart
+lib/model/set_password_body.dart
 lib/model/set_role_permissions_body.dart
 lib/model/set_setting_body.dart
 lib/model/set_staff_enabled_body.dart
@@ -1380,6 +1401,7 @@ lib/model/settings_list.dart
 lib/model/share_expo_result_body.dart
 lib/model/share_post_body.dart
 lib/model/show_studying_body.dart
+lib/model/sign_in_methods.dart
 lib/model/signal_sent.dart
 lib/model/site_change_ack.dart
 lib/model/site_change_webhook_body.dart
@@ -1771,6 +1793,7 @@ test/game_rules_test.dart
 test/games_api_test.dart
 test/glossary_list_items_inner_test.dart
 test/glossary_list_test.dart
+test/google_sign_in_body_test.dart
 test/graded_answer_test.dart
 test/grant_staff_role_body_test.dart
 test/growth_card_test.dart
@@ -1951,6 +1974,14 @@ test/paper_status_result_test.dart
 test/paper_type_test.dart
 test/papers_run_result_test.dart
 test/papers_service_status_test.dart
+test/passkey_list_items_inner_test.dart
+test/passkey_list_test.dart
+test/passkey_login_body_test.dart
+test/passkey_options_test.dart
+test/passkey_register_body_test.dart
+test/passkey_registered_test.dart
+test/password_login_body_test.dart
+test/password_reset_body_test.dart
 test/past_paper_test.dart
 test/permission_def_test.dart
 test/person_page_test.dart
@@ -2103,6 +2134,7 @@ test/sent_alert_test.dart
 test/sent_alerts_test.dart
 test/session_granted_test.dart
 test/set_flag_body_test.dart
+test/set_password_body_test.dart
 test/set_role_permissions_body_test.dart
 test/set_setting_body_test.dart
 test/set_staff_enabled_body_test.dart
@@ -2113,6 +2145,7 @@ test/settings_list_test.dart
 test/share_expo_result_body_test.dart
 test/share_post_body_test.dart
 test/show_studying_body_test.dart
+test/sign_in_methods_test.dart
 test/signal_sent_test.dart
 test/site_change_ack_test.dart
 test/site_change_webhook_body_test.dart

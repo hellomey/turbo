@@ -313,6 +313,15 @@ class ErrorEnvelopeErrorCodeEnum {
   static const CHALLENGE_NOT_READY = ErrorEnvelopeErrorCodeEnum._(r'CHALLENGE_NOT_READY');
   static const CHALLENGE_PREFIX_TAKEN = ErrorEnvelopeErrorCodeEnum._(r'CHALLENGE_PREFIX_TAKEN');
   static const CHALLENGE_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'CHALLENGE_LOCKED');
+  static const INVALID_CREDENTIALS = ErrorEnvelopeErrorCodeEnum._(r'INVALID_CREDENTIALS');
+  static const PASSWORD_LOGIN_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'PASSWORD_LOGIN_REQUIRED');
+  static const PASSWORD_ALREADY_SET = ErrorEnvelopeErrorCodeEnum._(r'PASSWORD_ALREADY_SET');
+  static const PASSKEY_INVALID = ErrorEnvelopeErrorCodeEnum._(r'PASSKEY_INVALID');
+  static const PASSKEY_CHALLENGE_EXPIRED = ErrorEnvelopeErrorCodeEnum._(r'PASSKEY_CHALLENGE_EXPIRED');
+  static const GOOGLE_TOKEN_INVALID = ErrorEnvelopeErrorCodeEnum._(r'GOOGLE_TOKEN_INVALID');
+  static const GOOGLE_EMAIL_NOT_VERIFIED = ErrorEnvelopeErrorCodeEnum._(r'GOOGLE_EMAIL_NOT_VERIFIED');
+  static const SIGN_IN_METHOD_UNAVAILABLE = ErrorEnvelopeErrorCodeEnum._(r'SIGN_IN_METHOD_UNAVAILABLE');
+  static const EMAIL_QUOTA_EXHAUSTED = ErrorEnvelopeErrorCodeEnum._(r'EMAIL_QUOTA_EXHAUSTED');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -492,6 +501,15 @@ class ErrorEnvelopeErrorCodeEnum {
     CHALLENGE_NOT_READY,
     CHALLENGE_PREFIX_TAKEN,
     CHALLENGE_LOCKED,
+    INVALID_CREDENTIALS,
+    PASSWORD_LOGIN_REQUIRED,
+    PASSWORD_ALREADY_SET,
+    PASSKEY_INVALID,
+    PASSKEY_CHALLENGE_EXPIRED,
+    GOOGLE_TOKEN_INVALID,
+    GOOGLE_EMAIL_NOT_VERIFIED,
+    SIGN_IN_METHOD_UNAVAILABLE,
+    EMAIL_QUOTA_EXHAUSTED,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -706,6 +724,15 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'CHALLENGE_NOT_READY': return ErrorEnvelopeErrorCodeEnum.CHALLENGE_NOT_READY;
         case r'CHALLENGE_PREFIX_TAKEN': return ErrorEnvelopeErrorCodeEnum.CHALLENGE_PREFIX_TAKEN;
         case r'CHALLENGE_LOCKED': return ErrorEnvelopeErrorCodeEnum.CHALLENGE_LOCKED;
+        case r'INVALID_CREDENTIALS': return ErrorEnvelopeErrorCodeEnum.INVALID_CREDENTIALS;
+        case r'PASSWORD_LOGIN_REQUIRED': return ErrorEnvelopeErrorCodeEnum.PASSWORD_LOGIN_REQUIRED;
+        case r'PASSWORD_ALREADY_SET': return ErrorEnvelopeErrorCodeEnum.PASSWORD_ALREADY_SET;
+        case r'PASSKEY_INVALID': return ErrorEnvelopeErrorCodeEnum.PASSKEY_INVALID;
+        case r'PASSKEY_CHALLENGE_EXPIRED': return ErrorEnvelopeErrorCodeEnum.PASSKEY_CHALLENGE_EXPIRED;
+        case r'GOOGLE_TOKEN_INVALID': return ErrorEnvelopeErrorCodeEnum.GOOGLE_TOKEN_INVALID;
+        case r'GOOGLE_EMAIL_NOT_VERIFIED': return ErrorEnvelopeErrorCodeEnum.GOOGLE_EMAIL_NOT_VERIFIED;
+        case r'SIGN_IN_METHOD_UNAVAILABLE': return ErrorEnvelopeErrorCodeEnum.SIGN_IN_METHOD_UNAVAILABLE;
+        case r'EMAIL_QUOTA_EXHAUSTED': return ErrorEnvelopeErrorCodeEnum.EMAIL_QUOTA_EXHAUSTED;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

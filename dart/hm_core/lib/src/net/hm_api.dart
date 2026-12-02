@@ -21,8 +21,12 @@ class OtpSessionOutcome extends OtpVerifyOutcome {
     required this.isNewUser,
     required this.deletionCancelled,
     this.guestProgress,
+    this.needsPassword = false,
   });
   final bool isNewUser;
+
+  /// The account has no password yet: the app asks for one right after the first email code.
+  final bool needsPassword;
 
   /// Signing in cancelled a pending account deletion (§38 step 7).
   final bool deletionCancelled;
@@ -48,7 +52,10 @@ enum OtpPurpose {
   deleteAccount('delete_account'),
 
   /// A guardian confirms an action on a child's account (plan v2 Phase 7).
-  guardianAction('guardian_action');
+  guardianAction('guardian_action'),
+
+  /// Forgot password: the code that sets a new password.
+  passwordReset('password_reset');
 
   const OtpPurpose(this.wire);
   final String wire;
@@ -254,13 +261,17 @@ class HmApi {
   // ------------------------------------------------------------------ auth (§38)
 
   /// Sends a 6-digit code. Returns the seconds until "Resend" unlocks.
+  ///
+  /// [client] `app` means: no email when the address already has a password (sign in with it instead).
   Future<int> requestOtp(
     String email, {
     OtpPurpose purpose = OtpPurpose.login,
+    ClientKind? client,
   }) async {
     final json = await _write('POST', '/v1/auth/otp/request', {
       'email': email.trim(),
       'purpose': purpose.wire,
+      if (client != null) 'client': client.name,
     });
     final seconds = asJsonMap(json)['resendAfterSeconds'];
     return seconds is int ? seconds : 60;
@@ -291,11 +302,7 @@ class HmApi {
     final map = _map(json);
     if (map['kind'] == 'session') {
       await _storeTokens(map['tokens']);
-      return OtpSessionOutcome(
-        isNewUser: map['isNewUser'] == true,
-        deletionCancelled: map['deletionCancelled'] == true,
-        guestProgress: map['guestProgress'] as String?,
-      );
+      return _sessionOutcome(map);
     }
     if (map['kind'] == 'desk_2fa' && map['challengeToken'] is String) {
       return OtpDeskChallengeOutcome(
@@ -304,6 +311,147 @@ class HmApi {
       );
     }
     throw _unknown;
+  }
+
+  OtpSessionOutcome _sessionOutcome(Map<String, dynamic> map) =>
+      OtpSessionOutcome(
+        isNewUser: map['isNewUser'] == true,
+        deletionCancelled: map['deletionCancelled'] == true,
+        guestProgress: map['guestProgress'] as String?,
+        needsPassword: map['needsPassword'] == true,
+      );
+
+  /// Stores the tokens of a `SessionGranted` answer and returns its outcome.
+  Future<OtpSessionOutcome> _session(Object? json) async {
+    final map = _map(json);
+    if (map['kind'] != 'session') throw _unknown;
+    await _storeTokens(map['tokens']);
+    return _sessionOutcome(map);
+  }
+
+  // ------------------------------------------------------------------ r24 sign-in
+
+  /// `GET /v1/auth/methods`: which sign-in options the server has set up.
+  Future<({bool google, bool passkey, bool emailCodes})> signInMethods() async {
+    final map = _map(await _get('/v1/auth/methods'));
+    return (
+      google: map['google'] == true,
+      passkey: map['passkey'] == true,
+      emailCodes: map['emailCodes'] != false,
+    );
+  }
+
+  /// Email + password. Wrong password and unknown email both answer INVALID_CREDENTIALS.
+  Future<OtpSessionOutcome> loginWithPassword({
+    required String email,
+    required String password,
+    required String deviceId,
+    required ClientPlatform platform,
+  }) async => _session(
+    await _write('POST', '/v1/auth/password/login', {
+      'email': email.trim(),
+      'password': password,
+      'deviceId': deviceId,
+      'platform': platform.name,
+      'client': ClientKind.app.name,
+    }),
+  );
+
+  /// The first password, right after the first email code.
+  Future<void> setPassword(String password) async =>
+      _write('POST', '/v1/auth/password/set', {'password': password});
+
+  /// Forgot password: the `password_reset` code and the new password. Signs out every other device.
+  Future<OtpSessionOutcome> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+    required String deviceId,
+    required ClientPlatform platform,
+  }) async => _session(
+    await _write('POST', '/v1/auth/password/reset', {
+      'email': email.trim(),
+      'code': code,
+      'password': password,
+      'deviceId': deviceId,
+      'platform': platform.name,
+    }),
+  );
+
+  /// Continue with Google: the Google ID token from the platform sign-in sheet.
+  Future<OtpSessionOutcome> signInWithGoogle({
+    required String idToken,
+    required String deviceId,
+    required ClientPlatform platform,
+  }) async => _session(
+    await _write('POST', '/v1/auth/google', {
+      'idToken': idToken,
+      'deviceId': deviceId,
+      'platform': platform.name,
+    }),
+  );
+
+  /// Starts adding a passkey: WebAuthn creation options and the ceremony id to send back.
+  Future<({String ceremonyId, Map<String, dynamic> options})>
+  passkeyRegisterOptions() async => _ceremony(
+    await _write('POST', '/v1/auth/passkey/register/options', null),
+  );
+
+  Future<void> passkeyRegister(
+    String ceremonyId,
+    Map<String, dynamic> credential,
+  ) async => _write('POST', '/v1/auth/passkey/register', {
+    'ceremonyId': ceremonyId,
+    'credential': credential,
+  });
+
+  /// Starts a passkey sign-in (no email needed).
+  Future<({String ceremonyId, Map<String, dynamic> options})>
+  passkeyLoginOptions() async =>
+      _ceremony(await _write('POST', '/v1/auth/passkey/login/options', null));
+
+  Future<OtpSessionOutcome> passkeyLogin({
+    required String ceremonyId,
+    required Map<String, dynamic> credential,
+    required String deviceId,
+    required ClientPlatform platform,
+  }) async => _session(
+    await _write('POST', '/v1/auth/passkey/login', {
+      'ceremonyId': ceremonyId,
+      'credential': credential,
+      'deviceId': deviceId,
+      'platform': platform.name,
+    }),
+  );
+
+  /// This account's passkeys, oldest first.
+  Future<
+    List<({String credentialId, DateTime createdAt, DateTime? lastUsedAt})>
+  >
+  listPasskeys() async => [
+    for (final m in asJsonList(_map(await _get('/v1/auth/passkeys'))['items']))
+      if (m['credentialId'] is String)
+        (
+          credentialId: m['credentialId'] as String,
+          createdAt:
+              DateTime.tryParse('${m['createdAt']}') ??
+              DateTime.fromMillisecondsSinceEpoch(0),
+          lastUsedAt: DateTime.tryParse('${m['lastUsedAt']}'),
+        ),
+  ];
+
+  Future<void> deletePasskey(String credentialId) async => _write(
+    'DELETE',
+    '/v1/auth/passkeys/${Uri.encodeComponent(credentialId)}',
+    null,
+  );
+
+  ({String ceremonyId, Map<String, dynamic> options}) _ceremony(Object? json) {
+    final map = _map(json);
+    final id = map['ceremonyId'];
+    final options = map['options'];
+    if (id is! String || options is! Map<String, dynamic>) throw _unknown;
+    return (ceremonyId: id, options: options);
   }
 
   /// "Try it now" (guest mode): an 18+ visitor starts without an email. The guest tokens are stored.

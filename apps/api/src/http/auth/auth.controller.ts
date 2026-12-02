@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Inject, Post, Req } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Req } from "@nestjs/common";
 import {
   DeleteAccountBody,
   DeskTotpEnrollBody,
@@ -7,6 +7,12 @@ import {
   OtpRequestBody,
   OtpVerifyBody,
   RefreshBody,
+  GoogleSignInBody,
+  PasskeyLoginBody,
+  PasskeyRegisterBody,
+  PasswordLoginBody,
+  PasswordResetBody,
+  SetPasswordBody,
 } from "@heymey/contracts";
 import type { AuthApi } from "@heymey/domain/modules/auth";
 import { actorOf, requireAuth, type HmRequest } from "../../platform/request-context.js";
@@ -21,8 +27,8 @@ export class AuthController {
   @Post("otp/request")
   @HttpCode(200)
   requestOtp(@Req() req: HmRequest, @Body() body: unknown) {
-    const { email, purpose } = parse(OtpRequestBody, body);
-    return this.auth.requestOtp({ email, purpose, callerUserId: req.auth?.userId ?? null, ip: req.ip });
+    const { email, purpose, client } = parse(OtpRequestBody, body);
+    return this.auth.requestOtp({ email, purpose, client, callerUserId: req.auth?.userId ?? null, ip: req.ip });
   }
 
   @Post("otp/verify")
@@ -66,6 +72,73 @@ export class AuthController {
   verifyDeskTotp(@Req() req: HmRequest, @Body() body: unknown) {
     const { challengeToken, code } = parse(DeskTotpVerifyBody, body);
     return this.auth.verifyDeskTotp(challengeToken, code, actorOf(req));
+  }
+
+  // ---------------------------------------------------------------- r24: password, Google, passkeys
+
+  @Get("methods")
+  signInMethods() {
+    return this.auth.signInMethods();
+  }
+
+  @Post("password/login")
+  @HttpCode(200)
+  loginWithPassword(@Req() req: HmRequest, @Body() body: unknown) {
+    return this.auth.loginWithPassword({ ...parse(PasswordLoginBody, body), callerUserId: req.auth?.userId ?? null });
+  }
+
+  @Post("password/set")
+  @HttpCode(200)
+  setPassword(@Req() req: HmRequest, @Body() body: unknown) {
+    return this.auth.setPassword(requireAuth(req).userId, parse(SetPasswordBody, body).password, actorOf(req));
+  }
+
+  @Post("password/reset")
+  @HttpCode(200)
+  resetPassword(@Req() req: HmRequest, @Body() body: unknown) {
+    return this.auth.resetPassword(parse(PasswordResetBody, body), actorOf(req));
+  }
+
+  @Post("google")
+  @HttpCode(200)
+  signInWithGoogle(@Req() req: HmRequest, @Body() body: unknown) {
+    return this.auth.signInWithGoogle({ ...parse(GoogleSignInBody, body), callerUserId: req.auth?.userId ?? null });
+  }
+
+  @Post("passkey/register/options")
+  @HttpCode(200)
+  passkeyRegisterOptions(@Req() req: HmRequest) {
+    return this.auth.passkeyRegisterOptions(requireAuth(req).userId);
+  }
+
+  @Post("passkey/register")
+  @HttpCode(200)
+  passkeyRegister(@Req() req: HmRequest, @Body() body: unknown) {
+    const { ceremonyId, credential } = parse(PasskeyRegisterBody, body);
+    return this.auth.passkeyRegister(requireAuth(req).userId, ceremonyId, credential, actorOf(req));
+  }
+
+  @Post("passkey/login/options")
+  @HttpCode(200)
+  passkeyLoginOptions() {
+    return this.auth.passkeyLoginOptions();
+  }
+
+  @Post("passkey/login")
+  @HttpCode(200)
+  passkeyLogin(@Req() req: HmRequest, @Body() body: unknown) {
+    return this.auth.passkeyLogin({ ...parse(PasskeyLoginBody, body), callerUserId: req.auth?.userId ?? null });
+  }
+
+  @Get("passkeys")
+  listPasskeys(@Req() req: HmRequest) {
+    return this.auth.listPasskeys(requireAuth(req).userId);
+  }
+
+  @Delete("passkeys/:credentialId")
+  @HttpCode(200)
+  deletePasskey(@Req() req: HmRequest, @Param("credentialId") credentialId: string) {
+    return this.auth.deletePasskey(requireAuth(req).userId, credentialId, actorOf(req));
   }
 
   @Post("delete-account")

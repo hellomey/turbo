@@ -13,6 +13,7 @@ import '../../study_map/application/study_providers.dart';
 import '../../study_map/presentation/study_map_body.dart';
 import '../application/onboarding_controller.dart';
 import 'onboarding_page.dart';
+import 'sign_in_steps.dart';
 import 'story.dart';
 
 /// Step 3: the eligibility result with share + official links.
@@ -179,8 +180,9 @@ class _EmailStepState extends ConsumerState<EmailStep> {
       title: state.signInOnly ? 'Sign in' : 'Save your progress',
       scene: state.signInOnly ? null : StoryScene.firstLesson,
       pose: HmPic.meyWave,
-      subtitle:
-          'We will send a 6-digit code to your email. You do not need a password.',
+      subtitle: state.signInOnly
+          ? 'We will send a 6-digit code to your email. After that you choose a password.'
+          : 'We will send a 6-digit code to confirm your email. Then you choose a password for next time.',
       children: [
         TextField(
           key: const Key('email-field'),
@@ -202,6 +204,7 @@ class _EmailStepState extends ConsumerState<EmailStep> {
           busy: state.busy,
           onPressed: () => c.requestCode(_controller.text),
         ),
+        const PasswordlessOptions(),
         if (!state.signInOnly) ...[
           const SizedBox(height: 8),
           HmSecondaryButton(

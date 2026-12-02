@@ -2,14 +2,14 @@ import { createPublicKey } from "node:crypto";
 import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import type { AuditApi } from "@heymey/domain/modules/audit";
-import { createAuthModule, type AuthApi } from "@heymey/domain/modules/auth";
+import { createAuthModule, GoogleJwksVerifier, SimpleWebAuthnService, type AuthApi } from "@heymey/domain/modules/auth";
 import { createGuardianGrants, type GuardianGrants } from "@heymey/domain/modules/guardian";
 import type { RolesApi } from "@heymey/domain/modules/roles";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import type { Clock, RateLimiter } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { httpOtpMailer } from "../../platform/mailer.js";
-import { pgOneTimeTokens } from "../../platform/pg-stores.js";
+import { pgEmailQuota, pgOneTimeTokens } from "../../platform/pg-stores.js";
 import type { AccessTokenVerifier } from "../../platform/request-context.js";
 import {
   ACCESS_TOKEN_VERIFIER,
@@ -24,6 +24,18 @@ import {
   USERS_API,
 } from "../../platform/tokens.js";
 import { AuthController } from "./auth.controller.js";
+
+const list = (v: string | undefined) => (v ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+
+/** r24: Google and passkeys are on only when their settings are present (docs/ENV_SETUP.md "Auth"). */
+function signInOptions(env: ApiEnv, clock: Clock) {
+  const clientIds = list(env.GOOGLE_OAUTH_CLIENT_IDS);
+  const origins = list(env.WEBAUTHN_ORIGINS);
+  return {
+    ...(clientIds.length ? { google: new GoogleJwksVerifier(clientIds, undefined, () => clock.now()) } : {}),
+    ...(origins.length ? { webauthn: new SimpleWebAuthnService({ rpId: env.WEBAUTHN_RP_ID, rpName: env.WEBAUTHN_RP_NAME, origins }) } : {}),
+  };
+}
 
 /**
  * HTTP adapter for the `auth` module. Owner: backend (identity track).
@@ -55,7 +67,8 @@ import { AuthController } from "./auth.controller.js";
           clock,
           rateLimiter,
           minors,
-          mailer: httpOtpMailer(env),
+          mailer: httpOtpMailer(env, undefined, pgEmailQuota(prisma, clock)),
+          ...signInOptions(env, clock),
           oneTimeTokens: pgOneTimeTokens(prisma),
           config: {
             jwtPrivateKeyPem: env.JWT_PRIVATE_KEY,

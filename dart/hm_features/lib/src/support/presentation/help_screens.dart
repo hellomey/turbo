@@ -412,7 +412,7 @@ class _TicketThreadScreenState extends ConsumerState<TicketThreadScreen> {
                               color: m['kind'] == 'user'
                                   ? p.primary.withValues(alpha: 0.14)
                                   : p.surface,
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(HmRadius.lg),
                               border: Border.all(color: p.outline),
                             ),
                             child: Column(
@@ -615,7 +615,7 @@ class _AppealDialogState extends State<_AppealDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: const Text('Appeal'),
     content: TextField(
       key: const Key('appeal-message'),

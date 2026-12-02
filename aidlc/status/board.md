@@ -43,6 +43,7 @@ States: `todo`, `doing`, `review`, `blocked`, `done`. Depends lists bolts that m
 | BOLT-0029 | pgmq + `pg_cron` + `pg_net` wiring and request signing for `/internal/jobs/*` | 0026 | Kaaval | Nov 20 | todo | - |
 | BOLT-0030 | Signed APK in GitHub Actions, `dl.heymey.app` on R2, version manifest; Flutter web to `app.heymey.app`; Desk to `desk.heymey.app` | 0026 | Kaaval, Vizhi | Nov 24 | todo | Founder supplies keystore as a GitHub secret |
 | BOLT-0114 | Stall ops: real QR codes, PWA icons, release-signing code path, k6 stall load test, live URL checker, stall-day runbook | - | Kaaval, Vizhi | Dec 1 | review | Founder creates keystore and sets 4 GitHub secrets (SIGNING.md); sticker-code Desk page not built |
+| R24-DB | Clean database rebuild: `reset/00_drop_everything.sql`, ordered SQL 001-020 generated from the Prisma schema, Prisma migrations squashed to one baseline, slot 011 for r24/auth | - | Kaaval, Vizhi | Dec 5 | review | Founder runs the wipe and rebuild (staging first) after a fresh backup |
 
 ### Thoon (backend)
 
@@ -70,6 +71,7 @@ States: `todo`, `doing`, `review`, `blocked`, `done`. Depends lists bolts that m
 | BOLT-0111 | Story onboarding "The Lamplighter", Expo Challenge (`/expo`) with timer, lamp finale and "Collect your sticker", beta line (part of 0040) | Thoon expo API | Vizhi | Nov 28 | review | API built in parallel by Thoon |
 | R21-10 | Release 2.1 item 10: Focus blocking with real app icons and categories (Social, Games, Video, Shopping, Chat, Other); `DistractingApp` list with `GET /v1/focus/distracting-apps`, Desk "Distracting apps" editor (audited), Android icons and categories over the focus channel | - | Vizhi, Kaaval | Dec 1 | review (r21/focus) | Linux goldens generated in Docker; confirm on CI |
 | R22-01 | App guidance: How HeyMey works guided flow (re-openable in Settings > Help), coach marks for Plan, Create and Profile, progressive disclosure on Today and My Plan, no dead ends on Alerts and Readiness | - | Vizhi | Dec 1 | review (r22/app-guidance) | Server-side "seen" flag needs a contract field; Linux goldens generated in Docker |
+| R24-UI | One premium component set for the app and Desk (HmButton, HmTextField, HmListTile, HmPanel, HmDialog, showHmSheet, HmDataTable, HmSpinner, HmStatusChip); rich dark palette shared with Desk; screens migrated off raw SnackBar/AlertDialog/sheets/spinners and literal radii/paddings. Also fixes the graphify skill on Windows (`pnpm graph`) | - | Vizhi | Dec 2 | review (r24/ui) | Goldens regenerated on Linux via goldens/r24-ui |
 
 ### Vilaiyattu (games)
 

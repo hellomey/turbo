@@ -88,7 +88,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
 
   Future<void> _bulk({String? status, bool assignToMe = false}) async {
     if (_checked.isEmpty) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       final n = await ref
           .read(hmApiProvider)
@@ -97,11 +97,11 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
             status: status,
             assignToMe: assignToMe,
           );
-      messenger.showSnackBar(SnackBar(content: Text('Updated $n tickets.')));
+      messenger.success('Updated $n tickets.');
       setState(_checked.clear);
       _refresh();
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
@@ -319,7 +319,9 @@ class _Filters extends StatelessWidget {
         dense: true,
         selected: active,
         selectedTileColor: DeskColors.raised,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(HmRadius.md),
+        ),
         title: Text(
           label,
           style: TextStyle(
@@ -335,7 +337,7 @@ class _Filters extends StatelessWidget {
     }
 
     return DeskCard(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(HmSpace.md),
       child: Wrap(
         children: [
           item('All open', (view: 'open', category: null), summary?['open']),
@@ -375,12 +377,12 @@ class _TicketRow extends StatelessWidget {
     return InkWell(
       key: Key('ticket-${ticket['id']}'),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(HmRadius.md),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
           color: selected ? const Color(0x22F5A524) : null,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(HmRadius.md),
           border: const Border(bottom: BorderSide(color: DeskColors.border)),
         ),
         child: Row(
@@ -559,7 +561,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
   Future<void> _send({required bool solve}) async {
     if (_body.text.trim().length < 2 || _busy) return;
     setState(() => _busy = true);
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
@@ -573,19 +575,15 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
       _body.clear();
       _savedReplyId = null;
       ref.invalidate(supportTicketProvider(widget.id));
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            _note
-                ? 'Note added.'
-                : solve
-                ? 'Sent and solved.'
-                : 'Reply sent.',
-          ),
-        ),
+      messenger.success(
+        _note
+            ? 'Note added.'
+            : solve
+            ? 'Sent and solved.'
+            : 'Reply sent.',
       );
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -601,7 +599,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
         children: [
           if (replies.isEmpty)
             const Padding(
-              padding: EdgeInsets.all(16),
+              padding: EdgeInsets.all(HmSpace.lg),
               child: Text('No saved replies yet.'),
             ),
           for (final r in replies)
@@ -627,14 +625,14 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
   }
 
   Future<void> _update({String? status, bool assignToMe = false}) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
           .supportUpdate([widget.id], status: status, assignToMe: assignToMe);
       ref.invalidate(supportTicketProvider(widget.id));
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(_err(e))));
+      messenger.show(_err(e), kind: HmToastKind.error);
     }
   }
 
@@ -875,14 +873,14 @@ class _Bubble extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 560),
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(HmSpace.lg),
         decoration: BoxDecoration(
           color: note
               ? const Color(0x33F2C14E)
               : staff
               ? const Color(0x2EF5A524)
               : DeskColors.raised,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(HmRadius.md),
           border: note ? Border.all(color: DeskColors.warning) : null,
         ),
         child: Column(
@@ -1053,7 +1051,7 @@ class _ReplyEditorState extends ConsumerState<_ReplyEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: Text(widget.reply == null ? 'New saved reply' : 'Edit saved reply'),
     content: SizedBox(
       width: 520,
@@ -1088,10 +1086,10 @@ class _ReplyEditorState extends ConsumerState<_ReplyEditor> {
             const SizedBox(height: 12),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(HmSpace.md),
               decoration: BoxDecoration(
                 color: DeskColors.raised,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(HmRadius.md),
               ),
               child: Text(
                 'Preview: ${fillReply(_body.text, '[name]')}',

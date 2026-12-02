@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 4570",
+    "prebuild": "node ../../tools/write-assetlinks.mjs",
     "build": "next build",
     "start": "next start -p 4570",
     "typecheck": "tsc --noEmit"

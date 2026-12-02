@@ -217,7 +217,7 @@ class _EditTrackState extends ConsumerState<_EditTrack> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => HmDialog(
     title: Text('${widget.track['name']}'),
     content: SizedBox(
       width: 460,
