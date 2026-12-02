@@ -15,6 +15,7 @@ class OtpRequestBody {
   OtpRequestBody({
     required this.email,
     this.purpose,
+    this.client,
   });
 
   String email;
@@ -27,19 +28,23 @@ class OtpRequestBody {
   ///
   OtpPurpose? purpose;
 
+  OtpRequestBodyClientEnum? client;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is OtpRequestBody &&
     other.email == email &&
-    other.purpose == purpose;
+    other.purpose == purpose &&
+    other.client == client;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (email.hashCode) +
-    (purpose == null ? 0 : purpose!.hashCode);
+    (purpose == null ? 0 : purpose!.hashCode) +
+    (client == null ? 0 : client!.hashCode);
 
   @override
-  String toString() => 'OtpRequestBody[email=$email, purpose=$purpose]';
+  String toString() => 'OtpRequestBody[email=$email, purpose=$purpose, client=$client]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -48,6 +53,11 @@ class OtpRequestBody {
       json[r'purpose'] = this.purpose;
     } else {
       json[r'purpose'] = null;
+    }
+    if (this.client != null) {
+      json[r'client'] = this.client;
+    } else {
+      json[r'client'] = null;
     }
     return json;
   }
@@ -74,6 +84,7 @@ class OtpRequestBody {
       return OtpRequestBody(
         email: mapValueOfType<String>(json, r'email')!,
         purpose: OtpPurpose.fromJson(json[r'purpose']),
+        client: OtpRequestBodyClientEnum.fromJson(json[r'client']),
       );
     }
     return null;
@@ -124,4 +135,78 @@ class OtpRequestBody {
     'email',
   };
 }
+
+
+class OtpRequestBodyClientEnum {
+  /// Instantiate a new enum with the provided [value].
+  const OtpRequestBodyClientEnum._(this.value);
+
+  /// The underlying value of this enum member.
+  final String value;
+
+  @override
+  String toString() => value;
+
+  String toJson() => value;
+
+  static const app = OtpRequestBodyClientEnum._(r'app');
+  static const desk = OtpRequestBodyClientEnum._(r'desk');
+
+  /// List of all possible values in this [enum][OtpRequestBodyClientEnum].
+  static const values = <OtpRequestBodyClientEnum>[
+    app,
+    desk,
+  ];
+
+  static OtpRequestBodyClientEnum? fromJson(dynamic value) => OtpRequestBodyClientEnumTypeTransformer().decode(value);
+
+  static List<OtpRequestBodyClientEnum> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <OtpRequestBodyClientEnum>[];
+    if (json is List && json.isNotEmpty) {
+      for (final row in json) {
+        final value = OtpRequestBodyClientEnum.fromJson(row);
+        if (value != null) {
+          result.add(value);
+        }
+      }
+    }
+    return result.toList(growable: growable);
+  }
+}
+
+/// Transformation class that can [encode] an instance of [OtpRequestBodyClientEnum] to String,
+/// and [decode] dynamic data back to [OtpRequestBodyClientEnum].
+class OtpRequestBodyClientEnumTypeTransformer {
+  factory OtpRequestBodyClientEnumTypeTransformer() => _instance ??= const OtpRequestBodyClientEnumTypeTransformer._();
+
+  const OtpRequestBodyClientEnumTypeTransformer._();
+
+  String encode(OtpRequestBodyClientEnum data) => data.value;
+
+  /// Decodes a [dynamic value][data] to a OtpRequestBodyClientEnum.
+  ///
+  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
+  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
+  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
+  ///
+  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
+  /// and users are still using an old app with the old code.
+  OtpRequestBodyClientEnum? decode(dynamic data, {bool allowNull = true}) {
+    if (data != null) {
+      switch (data) {
+        case r'app': return OtpRequestBodyClientEnum.app;
+        case r'desk': return OtpRequestBodyClientEnum.desk;
+        default:
+          if (!allowNull) {
+            throw ArgumentError('Unknown enum value to decode: $data');
+          }
+      }
+    }
+    return null;
+  }
+
+  /// Singleton [OtpRequestBodyClientEnumTypeTransformer] instance.
+  static OtpRequestBodyClientEnumTypeTransformer? _instance;
+}
+
 

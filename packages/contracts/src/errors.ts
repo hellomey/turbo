@@ -200,6 +200,16 @@ export const ERROR_CODES = {
   CHALLENGE_NOT_READY: "Add enough active questions before publishing this challenge.",
   CHALLENGE_PREFIX_TAKEN: "Another challenge already uses that code prefix.",
   CHALLENGE_LOCKED: "This challenge is archived and cannot be changed.",
+  // r24 sign-in: password, passkeys, Google, email quota.
+  INVALID_CREDENTIALS: "That email and password do not match. Check them, or reset your password.",
+  PASSWORD_LOGIN_REQUIRED: "This email already has a password. Sign in with your password, or reset it.",
+  PASSWORD_ALREADY_SET: "Your account already has a password. Use Forgot password to change it.",
+  PASSKEY_INVALID: "That passkey did not work. Try again, or sign in with your password.",
+  PASSKEY_CHALLENGE_EXPIRED: "The passkey request took too long. Please try again.",
+  GOOGLE_TOKEN_INVALID: "Google sign-in did not work. Please try again.",
+  GOOGLE_EMAIL_NOT_VERIFIED: "Your Google account email is not verified. Verify it with Google, or sign up with email.",
+  SIGN_IN_METHOD_UNAVAILABLE: "This sign-in option is not set up yet. Please use another one.",
+  EMAIL_QUOTA_EXHAUSTED: "We cannot send more email codes today. Continue with Google or a passkey, or try again tomorrow.",
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

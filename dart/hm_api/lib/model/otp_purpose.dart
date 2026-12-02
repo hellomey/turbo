@@ -26,12 +26,14 @@ class OtpPurpose {
   static const login = OtpPurpose._(r'login');
   static const deleteAccount = OtpPurpose._(r'delete_account');
   static const guardianAction = OtpPurpose._(r'guardian_action');
+  static const passwordReset = OtpPurpose._(r'password_reset');
 
   /// List of all possible values in this [enum][OtpPurpose].
   static const values = <OtpPurpose>[
     login,
     deleteAccount,
     guardianAction,
+    passwordReset,
   ];
 
   static OtpPurpose? fromJson(dynamic value) => OtpPurposeTypeTransformer().decode(value);
@@ -73,6 +75,7 @@ class OtpPurposeTypeTransformer {
         case r'login': return OtpPurpose.login;
         case r'delete_account': return OtpPurpose.deleteAccount;
         case r'guardian_action': return OtpPurpose.guardianAction;
+        case r'password_reset': return OtpPurpose.passwordReset;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

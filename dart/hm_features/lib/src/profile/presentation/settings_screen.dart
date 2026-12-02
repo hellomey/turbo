@@ -9,6 +9,7 @@ import '../../common/feedback.dart';
 import '../../engage/presentation/engage_settings.dart';
 import '../application/profile_controller.dart';
 import '../application/settings_controller.dart';
+import 'passkeys_sheet.dart';
 import 'profile_tab.dart';
 
 /// Settings (release 2.1, item 8). Every control the app has lives here, grouped the way people look for them.
@@ -119,6 +120,22 @@ class _SettingsList extends ConsumerWidget {
                         label: 'My exams',
                         value: 'Up to 3 exams',
                         onTap: screen.onOpenExams,
+                      ),
+                    if (user.email != null)
+                      _Row(
+                        key: const Key('settings-passkeys'),
+                        icon: Icons.fingerprint_rounded,
+                        label: 'Passkeys',
+                        value: 'Sign in with your screen lock',
+                        onTap: () => showPasskeysSheet(context),
+                      ),
+                    if (user.email != null)
+                      const _Row(
+                        key: Key('settings-password'),
+                        icon: Icons.password_rounded,
+                        label: 'Password',
+                        value:
+                            'To change it, sign out and choose "Forgot password?"',
                       ),
                     _Row(
                       key: const Key('logout'),

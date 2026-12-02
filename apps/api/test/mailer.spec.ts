@@ -50,3 +50,38 @@ describe("httpOtpMailer", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
+
+describe("daily quota chain (r24: Brevo 300, then Gmail SMTP 500)", () => {
+  const chain = { ...base, EMAIL_PROVIDER: "brevo" as const, EMAIL_FALLBACK_PROVIDER: "smtp" as const, BREVO_API_KEY: "k", BREVO_DAILY_LIMIT: 300, SMTP_DAILY_LIMIT: 500, RESEND_DAILY_LIMIT: 100 };
+  /** In-memory stand-in for the Postgres counter: reserves one send if the provider is under its limit today. */
+  const counter = (start: Record<string, number> = {}) => {
+    const sent: Record<string, number> = { ...start };
+    return { sent, reserve: vi.fn(async (p: string, limit: number) => ((sent[p] ?? 0) < limit ? ((sent[p] = (sent[p] ?? 0) + 1), true) : false)) };
+  };
+
+  it("counts each Brevo send against Brevo's daily limit", async () => {
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 201 }));
+    const q = counter();
+    await httpOtpMailer(chain, fetchImpl as unknown as typeof fetch, q).send(msg);
+    expect(q.reserve).toHaveBeenCalledWith("brevo", 300);
+    expect(q.sent).toEqual({ brevo: 1 });
+  });
+
+  it("skips Brevo without calling it once its 300 are used, and moves to SMTP", async () => {
+    const fetchImpl = vi.fn();
+    const q = counter({ brevo: 300 });
+    // SMTP has no credentials here, so it fails after its reservation; the point is that Brevo was never called.
+    await expect(httpOtpMailer(chain, fetchImpl as unknown as typeof fetch, q).send(msg)).rejects.toThrow(/every provider failed/);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(q.reserve).toHaveBeenCalledWith("smtp", 500);
+  });
+
+  it("answers EMAIL_QUOTA_EXHAUSTED with the other sign-in options when every provider is at its limit", async () => {
+    const fetchImpl = vi.fn();
+    const err = await httpOtpMailer(chain, fetchImpl as unknown as typeof fetch, counter({ brevo: 300, smtp: 500 }))
+      .send(msg)
+      .catch((e: unknown) => e);
+    expect(err).toMatchObject({ code: "EMAIL_QUOTA_EXHAUSTED", details: { alternatives: ["google", "passkey"] } });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});

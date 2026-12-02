@@ -151,9 +151,9 @@ describe("Desk: plans and prices", () => {
 });
 
 describe("seed SQL", () => {
-  it("infra/supabase/sql/10_dynamic_config.sql seeds exactly the catalogue in code", async () => {
+  it("infra/supabase/sql/014_seed_settings.sql seeds exactly the catalogue in code", async () => {
     const { readFileSync } = await import("node:fs");
-    const sql = readFileSync(new URL("../../../../infra/supabase/sql/10_dynamic_config.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../../../infra/supabase/sql/014_seed_settings.sql", import.meta.url), "utf8");
     const rows = [...sql.matchAll(/^\s*\('([a-z0-9_]+)',\s*'(\w+)',\s*'([^']*)',\s*'([^']*)',\s*(\d+),\s*(\w+),\s*(\w+),\s*(NULL|'[^']*'),\s*(\d+)\)/gm)];
     const seeded = rows.map((m) => ({
       id: m[1], kind: m[2], title: m[3], description: m[4], pricePaise: Number(m[5]),

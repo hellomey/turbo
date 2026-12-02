@@ -71,3 +71,38 @@ model TwoFactor {
   lockedUntil    DateTime? // 5 wrong codes => locked 15 minutes
   createdAt      DateTime  @default(now())
 }
+
+/// Email + password sign-in (r24). One password per account, argon2id + server pepper. Set after the first email
+/// verification; replaced only through the "forgot password" email code.
+model PasswordCredential {
+  userId    String   @id @db.Uuid
+  hash      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
+/// A WebAuthn passkey (r24). `id` is the credential ID (base64url). The public key is COSE, base64url.
+model Passkey {
+  id         String    @id
+  userId     String    @db.Uuid
+  publicKey  String
+  counter    BigInt    @default(0)
+  transports String[]  @default([])
+  deviceType String? // singleDevice | multiDevice
+  backedUp   Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
+}
+
+/// A WebAuthn ceremony in progress (r24): the random challenge the server issued. Single use, 5 minutes.
+model PasskeyChallenge {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  challenge String
+  userId    String?  @db.Uuid // set for registration; null for sign-in (discoverable credentials)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}

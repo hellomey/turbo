@@ -18,7 +18,10 @@ import {
   createAuthModule,
   type AuthRepositories,
   type DeviceRecord,
+  type GoogleIdTokenVerifier,
   type OneTimeTokenStore,
+  type PasskeyRecord,
+  type WebAuthnService,
   type OtpRecord,
   type RefreshTokenRecord,
   type SessionRecord,
@@ -171,8 +174,58 @@ export function memAuthRepos() {
   const sessions = new Map<string, SessionRecord>();
   const tokens = new Map<string, RefreshTokenRecord & { tokenHash: string; createdAt: Date }>();
   const twoFactors = new Map<string, TwoFactorRecord>();
+  const passwords = new Map<string, { hash: string; at: Date }>();
+  const passkeys = new Map<string, PasskeyRecord>();
+  const ceremonies = new Map<string, { challenge: string; userId: string | null; expiresAt: Date }>();
   let seq = 0;
   const repos: AuthRepositories = {
+    passwords: {
+      async find(userId) {
+        const p = passwords.get(userId);
+        return p ? { hash: p.hash } : null;
+      },
+      async save(userId, hash, at) {
+        passwords.set(userId, { hash, at });
+      },
+      async createIfAbsent(userId, hash, at) {
+        if (passwords.has(userId)) return false;
+        passwords.set(userId, { hash, at });
+        return true;
+      },
+    },
+    passkeys: {
+      async find(id) {
+        const p = passkeys.get(id);
+        return p ? { ...p } : null;
+      },
+      async listForUser(userId) {
+        return [...passkeys.values()].filter((p) => p.userId === userId);
+      },
+      async create(i) {
+        passkeys.set(i.id, { id: i.id, userId: i.userId, publicKey: i.publicKey, counter: i.counter, transports: i.transports, createdAt: i.at, lastUsedAt: null });
+      },
+      async markUsed(id, counter, at) {
+        const p = passkeys.get(id)!;
+        p.counter = counter;
+        p.lastUsedAt = at;
+      },
+      async remove(id, userId) {
+        if (passkeys.get(id)?.userId !== userId) return false;
+        return passkeys.delete(id);
+      },
+    },
+    ceremonies: {
+      async create(i) {
+        const id = randomUUID();
+        ceremonies.set(id, i);
+        return { id };
+      },
+      async take(id, now) {
+        const c = ceremonies.get(id);
+        ceremonies.delete(id);
+        return c && c.expiresAt > now ? { challenge: c.challenge, userId: c.userId } : null;
+      },
+    },
     otps: {
       async create(i) {
         const id = randomUUID();
@@ -311,8 +364,48 @@ export function memAuthRepos() {
       },
     },
   };
-  return { repos, otps, devices, sessions, tokens, twoFactors };
+  return { repos, otps, devices, sessions, tokens, twoFactors, passwords, passkeys, ceremonies };
 }
+
+/**
+ * Fake authenticator protocol: the "credential" a test sends is `{ id, challenge, counter }`. Registration and sign-in
+ * succeed only when the challenge echoes the one the server issued (and, for sign-in, the counter moved forward).
+ */
+export class FakeWebAuthn implements WebAuthnService {
+  private n = 0;
+  async registrationOptions(i: { userId: string; userName: string; excludeIds: string[] }) {
+    const challenge = `reg-${this.n++}`;
+    return { options: { challenge, user: { name: i.userName }, excludeCredentials: i.excludeIds.map((id) => ({ id })) }, challenge };
+  }
+  async verifyRegistration(i: { response: Record<string, unknown>; challenge: string }) {
+    if (i.response.challenge !== i.challenge || typeof i.response.id !== "string") return null;
+    return { id: i.response.id, publicKey: `pk-${i.response.id}`, counter: 0, transports: ["internal"], deviceType: "multiDevice", backedUp: true };
+  }
+  async authenticationOptions() {
+    const challenge = `auth-${this.n++}`;
+    return { options: { challenge }, challenge };
+  }
+  credentialIdOf(r: Record<string, unknown>) {
+    return typeof r.id === "string" ? r.id : null;
+  }
+  async verifyAuthentication(i: { response: Record<string, unknown>; challenge: string; credential: { counter: number; publicKey: string; id: string } }) {
+    const counter = Number(i.response.counter ?? 0);
+    if (i.response.challenge !== i.challenge || i.credential.publicKey !== `pk-${i.credential.id}`) return null;
+    if (counter !== 0 && counter <= i.credential.counter) return null;
+    return { newCounter: counter };
+  }
+}
+
+/** Google tokens in tests: `google:<email>` is a verified token, `google-unverified:<email>` is not. */
+export const fakeGoogle: GoogleIdTokenVerifier = {
+  async verify(token) {
+    const [kind, email] = token.split(":");
+    if (!email) return null;
+    if (kind === "google") return { email, emailVerified: true };
+    if (kind === "google-unverified") return { email, emailVerified: false };
+    return null;
+  },
+};
 
 /** `SET NX EX` semantics on the fake clock (SEC-H2 single-use challenges). */
 export class MemOneTimeTokens implements OneTimeTokenStore {
@@ -376,6 +469,8 @@ export function identityHarness(start = "2026-10-20T06:00:00.000Z") {
     mailer: { send: async (m) => void mailbox.push(m) },
     oneTimeTokens,
     config,
+    webauthn: new FakeWebAuthn(),
+    google: fakeGoogle,
   });
   const lastCode = (to?: string) => [...mailbox].reverse().find((m) => !to || m.to === to)!.code;
   return { clock, audit, auditRows, roles, roleRepo, users, userRepo, consentRepo, auth, mem, mailbox, lastCode, config, oneTimeTokens };

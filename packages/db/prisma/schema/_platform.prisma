@@ -61,3 +61,13 @@ model JobQueueItem {
 
   @@index([queue, status, runAt])
 }
+
+/// Emails sent per provider per IST day (r24), so the API stops before a provider's free daily quota runs out
+/// (Brevo 300, Gmail SMTP 500). Rows older than a few days can be deleted by the cleanup job.
+model EmailSendCount {
+  provider String // brevo | smtp | resend
+  dayKey   String // YYYY-MM-DD in Asia/Kolkata
+  count    Int    @default(0)
+
+  @@id([provider, dayKey])
+}
