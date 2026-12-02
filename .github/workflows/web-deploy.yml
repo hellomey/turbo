@@ -39,10 +39,14 @@ jobs:
         working-directory: ${{ matrix.dir }}
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
         run: |
           test -n "$API_BASE_URL" || { echo "Set the repository variable API_BASE_URL first"; exit 1; }
+          # Passkeys: write .well-known/assetlinks.json from the signing fingerprint (placeholder if unset).
+          (cd "$GITHUB_WORKSPACE" && node tools/write-assetlinks.mjs)
           flutter pub get
-          flutter build web --release --no-web-resources-cdn --dart-define=API_BASE_URL="$API_BASE_URL"
+          flutter build web --release --no-web-resources-cdn --dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID"
 
       - name: Write vercel.json (SPA rewrites + security headers)
         env:
