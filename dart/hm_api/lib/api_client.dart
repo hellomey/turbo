@@ -1616,6 +1616,8 @@ class ApiClient {
           return TrophyList.fromJson(value);
         case 'TrophyTier':
           return TrophyTierTypeTransformer().decode(value);
+        case 'UncheckedExam':
+          return UncheckedExam.fromJson(value);
         case 'UpdateBatchBody':
           return UpdateBatchBody.fromJson(value);
         case 'UpdateInstitutionBody':

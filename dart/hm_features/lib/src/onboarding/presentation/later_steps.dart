@@ -48,7 +48,7 @@ HmPic examPic(String code) => code.contains('group-1') || code.endsWith('g1')
     ? HmPic.icGroup2
     : HmPic.icGroup4;
 
-/// Plan v2: step 2 is choosing the exam, from every exam HeyMey covers (category chips, search, cards).
+/// Plan v2: step 2 is choosing the exams, from every exam HeyMey covers (search, quick groups, filters).
 class PickExamsStep extends ConsumerWidget {
   const PickExamsStep({super.key});
 
@@ -60,13 +60,14 @@ class PickExamsStep extends ConsumerWidget {
       title: 'What are you preparing for?',
       scene: StoryScene.chooseExam,
       subtitle:
-          'Pick your main exam. Add up to 2 more with +. You can change them later.',
+          'Tap up to 3 exams. The first one is your main exam. You can change them later.',
       children: [
         TrackPicker(
           main: state.mainExam,
           others: state.otherExams,
           onMain: c.chooseMainExam,
           onToggleOther: c.toggleOtherExam,
+          onClearMain: c.clearMainExam,
           maxOthers: OnboardingState.maxOtherExams,
           // An approved minor sees only exams written for minors; the server refuses the rest.
           onlyForMinors: state.isMinor,

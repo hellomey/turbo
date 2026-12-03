@@ -35,6 +35,15 @@ enum CommunityChoice {
 
   /// Tap-to-see meaning (§10.2).
   final String meaning;
+
+  /// The categories central exams use (UPSC, SSC, banking, railways), mapped onto the contract's communities:
+  /// General/EWS = OC, OBC = BC, SC = SC, ST = ST (same mapping as the eligibility rules).
+  static const central = [
+    (CommunityChoice.oc, 'General or EWS', 'No reserved category'),
+    (CommunityChoice.bc, 'OBC', 'Other Backward Class (non-creamy layer)'),
+    (CommunityChoice.sc, 'SC', 'Scheduled Caste'),
+    (CommunityChoice.st, 'ST', 'Scheduled Tribe'),
+  ];
 }
 
 /// Optional special categories (contract `SpecialCategory`).
@@ -59,10 +68,17 @@ class ProfileDraft {
     this.pstm,
     this.specialCategories = const {},
     this.askTn = true,
+    this.communitySkipped = false,
   });
 
-  /// Plan v2: community and Tamil medium are asked only when a Tamil Nadu exam is chosen.
+  /// A Tamil Nadu exam is chosen: Tamil Nadu community names and the Tamil medium question.
+  /// Otherwise the community question uses the central categories and Tamil medium is not asked.
   final bool askTn;
+
+  /// "Prefer not to say": no community is sent, so the general age limits apply.
+  final bool communitySkipped;
+
+  bool get communityAnswered => community != null || communitySkipped;
 
   final DateTime? dateOfBirth;
   final QualificationChoice? qualification;
@@ -76,7 +92,8 @@ class ProfileDraft {
   bool get isComplete =>
       dateOfBirth != null &&
       qualification != null &&
-      (!askTn || (community != null && pstm != null));
+      communityAnswered &&
+      (!askTn || pstm != null);
 
   ProfileDraft copyWith({
     DateTime? dateOfBirth,
@@ -86,12 +103,15 @@ class ProfileDraft {
     bool? pstm,
     Set<SpecialCategoryChoice>? specialCategories,
     bool? askTn,
+    bool? communitySkipped,
+    bool clearCommunity = false,
   }) => ProfileDraft(
     askTn: askTn ?? this.askTn,
+    communitySkipped: communitySkipped ?? this.communitySkipped,
     dateOfBirth: dateOfBirth ?? this.dateOfBirth,
     qualification: qualification ?? this.qualification,
     degreeSubject: degreeSubject ?? this.degreeSubject,
-    community: community ?? this.community,
+    community: clearCommunity ? null : community ?? this.community,
     pstm: pstm ?? this.pstm,
     specialCategories: specialCategories ?? this.specialCategories,
   );
@@ -103,7 +123,7 @@ class ProfileDraft {
       dateOfBirth: dateOfBirth!,
       qualification: q.wire,
       degreeSubject: q.asksDegreeSubject ? degreeSubject : null,
-      community: askTn ? community?.wire : null,
+      community: communitySkipped ? null : community?.wire,
       pstm: askTn ? pstm : null,
       specialCategories: [
         for (final c in SpecialCategoryChoice.values)

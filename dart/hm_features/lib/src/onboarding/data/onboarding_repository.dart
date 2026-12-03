@@ -13,7 +13,11 @@ typedef SignInMethodsInfo = ({bool google, bool passkey});
 /// Everything onboarding needs from the server (§17.1, §38).
 abstract interface class OnboardingRepository {
   /// `POST /v1/eligibility/check`: a pure computation, nothing stored.
-  Future<EligibilityView> checkEligibility(ProfileDraft draft);
+  /// [examCodes]: the learner's picked exams; only these are checked.
+  Future<EligibilityView> checkEligibility(
+    ProfileDraft draft, {
+    List<String> examCodes = const [],
+  });
 
   /// Sends the 6-digit sign-up code; returns seconds until resend unlocks. No email is sent when the address
   /// already has a password (the answer is the same).
@@ -72,8 +76,12 @@ class ApiOnboardingRepository implements OnboardingRepository {
   final DeviceIdStore _deviceIds;
 
   @override
-  Future<EligibilityView> checkEligibility(ProfileDraft draft) async =>
-      eligibilityFromJson(await _api.checkEligibility(draft.toInput()));
+  Future<EligibilityView> checkEligibility(
+    ProfileDraft draft, {
+    List<String> examCodes = const [],
+  }) async => eligibilityFromJson(
+    await _api.checkEligibility(draft.toInput(), examCodes: examCodes),
+  );
 
   @override
   Future<int> requestCode(String email) =>
@@ -203,26 +211,58 @@ class ApiOnboardingRepository implements OnboardingRepository {
       _api.updateMe(avatarKey: avatarKey);
 }
 
-/// Maps contract `EligibilityResult` JSON; eligible exams sorted by `fitRank`.
+/// Maps contract `EligibilityResult` JSON; eligible exams sorted by `fitRank`. For exams the learner cannot write,
+/// the reasons that stop them come first.
 EligibilityView eligibilityFromJson(Map<String, dynamic> json) {
+  const blocking = {
+    'AGE_TOO_LOW',
+    'AGE_TOO_HIGH',
+    'QUALIFICATION_TOO_LOW',
+    'DEGREE_SUBJECT_REQUIRED',
+  };
+  ExamFit fit(Map<String, dynamic> e, {required bool eligible}) {
+    final reasons = [
+      for (final r in asJsonList(e['reasons']))
+        if (r['text'] is String) r,
+    ];
+    if (!eligible) {
+      reasons.sort(
+        (a, b) =>
+            (blocking.contains(a['code']) ? 0 : 1) -
+            (blocking.contains(b['code']) ? 0 : 1),
+      );
+    }
+    return ExamFit(
+      code: '${e['examCode']}',
+      name: '${e['examName']}',
+      conductingBody: '${e['conductingBody']}',
+      fitRank: e['fitRank'] as int? ?? 999,
+      officialUrl: '${e['officialNotificationUrl']}',
+      reasons: [for (final r in reasons) r['text'] as String],
+      eligible: eligible,
+    );
+  }
+
   final eligible = [
     for (final e in asJsonList(json['eligible']))
-      if (e['eligible'] != false)
-        ExamFit(
-          code: '${e['examCode']}',
-          name: '${e['examName']}',
-          conductingBody: '${e['conductingBody']}',
-          fitRank: e['fitRank'] as int? ?? 999,
-          officialUrl: '${e['officialNotificationUrl']}',
-          reasons: [
-            for (final r in asJsonList(e['reasons']))
-              if (r['text'] is String) r['text'] as String,
-          ],
-        ),
+      if (e['eligible'] != false) fit(e, eligible: true),
+  ]..sort((a, b) => a.fitRank.compareTo(b.fitRank));
+  final notEligible = [
+    for (final e in asJsonList(json['notEligible'])) fit(e, eligible: false),
   ]..sort((a, b) => a.fitRank.compareTo(b.fitRank));
   return EligibilityView(
     eligibleCount: json['eligibleCount'] as int? ?? eligible.length,
     eligible: eligible,
+    notEligible: notEligible,
+    unchecked: [
+      for (final u in asJsonList(json['unchecked']))
+        UncheckedExam(
+          code: '${u['examCode']}',
+          name: '${u['examName']}',
+          conductingBody: '${u['conductingBody'] ?? ''}',
+          officialUrl: '${u['officialUrl'] ?? ''}',
+        ),
+    ],
     disclaimer: json['disclaimer'] as String? ?? officialConfirmLine,
   );
 }

@@ -1324,6 +1324,7 @@ Class | Method | HTTP request | Description
  - [TrophyItemProgress](doc//TrophyItemProgress.md)
  - [TrophyList](doc//TrophyList.md)
  - [TrophyTier](doc//TrophyTier.md)
+ - [UncheckedExam](doc//UncheckedExam.md)
  - [UpdateBatchBody](doc//UpdateBatchBody.md)
  - [UpdateInstitutionBody](doc//UpdateInstitutionBody.md)
  - [UpdateMeBody](doc//UpdateMeBody.md)

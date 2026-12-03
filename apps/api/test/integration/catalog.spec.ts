@@ -72,6 +72,28 @@ describe("POST /v1/eligibility/check", () => {
     expect(body.notEligible[0].reasons.map((r: { code: string }) => r.code)).toContain("QUALIFICATION_TOO_LOW");
   });
 
+  it("examCodes: checks only the learner's exams; one without official rules is listed as unchecked", async () => {
+    await prisma.exam.update({ where: { code: "ssc-chsl" }, data: { status: "published" } });
+    const chsl = await prisma.exam.findUniqueOrThrow({ where: { code: "ssc-chsl" } });
+    await prisma.eligibilityRule.updateMany({ where: { examId: chsl.id }, data: { status: "draft" } });
+    try {
+      const res = await inject({
+        method: "POST",
+        url: "/v1/eligibility/check",
+        payload: { ...adult, examCodes: ["tnpsc-group-4", "ssc-chsl"] },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.eligible.map((e: { examCode: string }) => e.examCode)).toEqual(["tnpsc-group-4"]);
+      expect(body.notEligible).toEqual([]);
+      expect(body.unchecked).toEqual([
+        { examCode: "ssc-chsl", examName: chsl.name, conductingBody: "SSC", officialUrl: chsl.notificationUrl ?? chsl.officialUrl },
+      ]);
+    } finally {
+      await prisma.eligibilityRule.updateMany({ where: { examId: chsl.id }, data: { status: "published" } });
+    }
+  });
+
   it("under 18 today (IST) -> 422 UNDER_18", async () => {
     const dob = new Date();
     dob.setUTCFullYear(dob.getUTCFullYear() - 10);

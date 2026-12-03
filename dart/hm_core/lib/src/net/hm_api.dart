@@ -186,7 +186,7 @@ class ProfileAnswersInput {
   final String qualification;
   final String? degreeSubject;
 
-  /// Tamil Nadu community; null when not asked (non-TN exams, plan v2).
+  /// Community (contract `Community`); null when the learner prefers not to say (general age limits apply).
   final String? community;
   final bool? pstm;
   final List<String> specialCategories;
@@ -1371,14 +1371,19 @@ class HmApi {
   // ------------------------------------------------------------------ exams (§19.1)
 
   /// Pure computation: no Idempotency-Key, nothing stored. Under 18 → `UNDER_18`.
+  /// [examCodes]: check only these exams (the learner's picks); empty = every published exam.
   /// Returns the contract `EligibilityResult` JSON.
   Future<Map<String, dynamic>> checkEligibility(
-    ProfileAnswersInput answers,
-  ) async => _map(
+    ProfileAnswersInput answers, {
+    List<String> examCodes = const [],
+  }) async => _map(
     await _call(
       'POST',
       '/v1/eligibility/check',
-      body: answers.toJson(),
+      body: {
+        ...answers.toJson(),
+        if (examCodes.isNotEmpty) 'examCodes': examCodes,
+      },
       idempotent: false,
     ),
   );

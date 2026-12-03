@@ -126,8 +126,13 @@ function evaluate(answers: Answers, exam: ExamRecord, rule: EligibilityRuleRecor
   } else if (max !== null && age > max) {
     ageOk = false;
     reasons.push({ code: "AGE_TOO_HIGH", text: `The age limit is ${max} on ${asOf}. Your age on that date: ${age}.` });
+  } else if (max === null && rule.minAge <= 0) {
+    // No age limit at all (CA, CMA): the "as on" date means nothing here, so it is not shown.
+    reasons.push({ code: "AGE_OK", text: "There is no age limit for this exam." });
   } else if (max === null) {
     reasons.push({ code: "AGE_OK", text: `Your age fits: ${rule.minAge} or older on ${asOf}. There is no upper age limit for you.` });
+  } else if (rule.minAge <= 0) {
+    reasons.push({ code: "AGE_OK", text: `Your age fits: up to ${max} on ${asOf}.` });
   } else {
     reasons.push({ code: "AGE_OK", text: `Your age fits: ${rule.minAge} to ${max} on ${asOf}.` });
   }
@@ -194,15 +199,34 @@ const toDto = (e: Evaluated, index: number): ExamEligibilityDto => ({
 });
 
 /**
- * Check every published exam that has a published rule. `todayIst` is the Asia/Kolkata calendar day
+ * Check published exams that have a published rule. `todayIst` is the Asia/Kolkata calendar day
  * (`istDayKey(clock.now())`). Throws DomainError("UNDER_18") before looking at any exam.
+ * `examCodes` limits the check to those exams (the learner's picks), in that order. A published exam in scope
+ * without a published rule goes to `unchecked`: the app says its official rules are not added yet, and never
+ * counts it as eligible or not.
  */
-export function checkEligibility(answers: Answers, todayIst: string, exams: readonly ExamWithRule[]): EligibilityResultDto {
+export function checkEligibility(
+  answers: Answers,
+  todayIst: string,
+  exams: readonly ExamWithRule[],
+  examCodes?: readonly string[],
+): EligibilityResultDto {
   assertAdult(answers.dateOfBirth, todayIst);
-  const evaluated = exams
-    .filter((x): x is { exam: ExamRecord; rule: EligibilityRuleRecord } => x.exam.status === "published" && x.rule?.status === "published")
-    .map((x) => evaluate(answers, x.exam, x.rule));
+  const wanted = examCodes?.length ? new Set(examCodes) : null;
+  const inScope = exams.filter((x) => x.exam.status === "published" && (wanted === null || wanted.has(x.exam.code)));
+  const withRule = inScope.filter((x): x is { exam: ExamRecord; rule: EligibilityRuleRecord } => x.rule?.status === "published");
+  const evaluated = withRule.map((x) => evaluate(answers, x.exam, x.rule));
+  const order = (code: string) => (examCodes ? examCodes.indexOf(code) : 0);
+  const unchecked = inScope
+    .filter((x) => x.rule?.status !== "published")
+    .sort((a, b) => order(a.exam.code) - order(b.exam.code) || a.exam.name.localeCompare(b.exam.name))
+    .map((x) => ({
+      examCode: x.exam.code,
+      examName: x.exam.name,
+      conductingBody: x.exam.conductingBody,
+      officialUrl: x.exam.notificationUrl ?? x.exam.officialUrl,
+    }));
   const eligible = evaluated.filter((e) => e.eligible).sort(byFit).map(toDto);
   const notEligible = evaluated.filter((e) => !e.eligible).sort(byFit).map(toDto);
-  return { eligibleCount: eligible.length, eligible, notEligible, disclaimer: ELIGIBILITY_DISCLAIMER };
+  return { eligibleCount: eligible.length, eligible, notEligible, unchecked, disclaimer: ELIGIBILITY_DISCLAIMER };
 }

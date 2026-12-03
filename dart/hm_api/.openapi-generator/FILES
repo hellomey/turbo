@@ -755,6 +755,7 @@ doc/TrophyItem.md
 doc/TrophyItemProgress.md
 doc/TrophyList.md
 doc/TrophyTier.md
+doc/UncheckedExam.md
 doc/UpdateBatchBody.md
 doc/UpdateInstitutionBody.md
 doc/UpdateMeBody.md
@@ -1534,6 +1535,7 @@ lib/model/trophy_item.dart
 lib/model/trophy_item_progress.dart
 lib/model/trophy_list.dart
 lib/model/trophy_tier.dart
+lib/model/unchecked_exam.dart
 lib/model/update_batch_body.dart
 lib/model/update_institution_body.dart
 lib/model/update_me_body.dart
@@ -2300,6 +2302,7 @@ test/trophy_item_progress_test.dart
 test/trophy_item_test.dart
 test/trophy_list_test.dart
 test/trophy_tier_test.dart
+test/unchecked_exam_test.dart
 test/update_batch_body_test.dart
 test/update_institution_body_test.dart
 test/update_me_body_test.dart

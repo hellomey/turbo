@@ -783,6 +783,7 @@ part 'model/trophy_item.dart';
 part 'model/trophy_item_progress.dart';
 part 'model/trophy_list.dart';
 part 'model/trophy_tier.dart';
+part 'model/unchecked_exam.dart';
 part 'model/update_batch_body.dart';
 part 'model/update_institution_body.dart';
 part 'model/update_me_body.dart';

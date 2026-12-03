@@ -19,6 +19,7 @@ class EligibilityCheckBody {
     this.community,
     this.pstm,
     this.specialCategories = const [],
+    this.examCodes = const [],
   });
 
   DateTime dateOfBirth;
@@ -36,9 +37,17 @@ class EligibilityCheckBody {
   Community? community;
 
   /// Studied in Tamil medium (PSTM). TN exams only; null otherwise.
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
   bool? pstm;
 
   List<SpecialCategory> specialCategories;
+
+  List<String> examCodes;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is EligibilityCheckBody &&
@@ -47,7 +56,8 @@ class EligibilityCheckBody {
     other.degreeSubject == degreeSubject &&
     other.community == community &&
     other.pstm == pstm &&
-    _deepEquality.equals(other.specialCategories, specialCategories);
+    _deepEquality.equals(other.specialCategories, specialCategories) &&
+    _deepEquality.equals(other.examCodes, examCodes);
 
   @override
   int get hashCode =>
@@ -57,10 +67,11 @@ class EligibilityCheckBody {
     (degreeSubject == null ? 0 : degreeSubject!.hashCode) +
     (community == null ? 0 : community!.hashCode) +
     (pstm == null ? 0 : pstm!.hashCode) +
-    (specialCategories.hashCode);
+    (specialCategories.hashCode) +
+    (examCodes.hashCode);
 
   @override
-  String toString() => 'EligibilityCheckBody[dateOfBirth=$dateOfBirth, qualification=$qualification, degreeSubject=$degreeSubject, community=$community, pstm=$pstm, specialCategories=$specialCategories]';
+  String toString() => 'EligibilityCheckBody[dateOfBirth=$dateOfBirth, qualification=$qualification, degreeSubject=$degreeSubject, community=$community, pstm=$pstm, specialCategories=$specialCategories, examCodes=$examCodes]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -82,6 +93,7 @@ class EligibilityCheckBody {
       json[r'pstm'] = null;
     }
       json[r'specialCategories'] = this.specialCategories;
+      json[r'examCodes'] = this.examCodes;
     return json;
   }
 
@@ -112,6 +124,9 @@ class EligibilityCheckBody {
         community: Community.fromJson(json[r'community']),
         pstm: mapValueOfType<bool>(json, r'pstm'),
         specialCategories: SpecialCategory.listFromJson(json[r'specialCategories']),
+        examCodes: json[r'examCodes'] is Iterable
+            ? (json[r'examCodes'] as Iterable).cast<String>().toList(growable: false)
+            : const [],
       );
     }
     return null;

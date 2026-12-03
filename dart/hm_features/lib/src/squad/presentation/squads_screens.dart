@@ -3,6 +3,7 @@ import 'dart:async';
 
 import '../../common/feedback.dart';
 import '../../tracks/application/tracks_provider.dart';
+import '../../tracks/presentation/track_picker.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -693,22 +694,10 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
                     hintText: 'Daily mocks at 6 am',
                   ),
                 ),
-                DropdownButtonFormField<String>(
-                  initialValue: _exam.isEmpty ? null : _exam,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Exam'),
-                  // Plan v2: any exam in the catalogue; mine stays selected even before the list loads.
-                  items: [
-                    for (final code in {
-                      if (_exam.isNotEmpty) _exam,
-                      ...?ref.watch(tracksProvider).value?.map((t) => t.code),
-                    })
-                      DropdownMenuItem(
-                        value: code,
-                        child: Text(examName(code)),
-                      ),
-                  ],
-                  onChanged: (v) => setState(() => _exam = v ?? _exam),
+                // Plan v2: any exam in the catalogue, found by search.
+                ExamField(
+                  value: _exam,
+                  onChanged: (v) => setState(() => _exam = v),
                 ),
                 const SizedBox(height: HmSpace.md),
                 DropdownButtonFormField<String?>(
