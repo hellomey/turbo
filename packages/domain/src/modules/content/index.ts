@@ -4,7 +4,7 @@
  * Design: aidlc/construction/units/U-content/.
  */
 import type { PrismaClient } from "@heymey/db";
-import type { SyllabusApi } from "../syllabus/index.js";
+import { createSyllabusModule, type SyllabusApi } from "../syllabus/index.js";
 import { getLesson, type LessonRepository } from "./application/get-lesson.js";
 import type { LessonDto } from "./domain/lesson.js";
 import { PrismaLessonRepository } from "./infrastructure/prisma-lesson-repository.js";
@@ -106,6 +106,34 @@ export function createQuestionSetReader(deps: { prisma: PrismaClient }): Questio
       return rows.map((r) => r.questionId);
     },
     withKeys: (ids) => reader.withKeys(ids),
+  };
+}
+
+// ---- R25 (mock builder): every published objective question on the topics tagged for one exam, with topic codes.
+export interface PoolQuestionDto {
+  id: string;
+  topicId: string;
+  topicCode: string;
+  difficulty: number;
+}
+
+export interface QuestionPoolReader {
+  publishedForExam(examCode: string): Promise<PoolQuestionDto[]>;
+}
+
+export function createQuestionPool(deps: { prisma: PrismaClient; syllabus?: Pick<SyllabusApi, "topicsForExam"> }): QuestionPoolReader {
+  const syllabus = deps.syllabus ?? createSyllabusModule({ prisma: deps.prisma });
+  return {
+    async publishedForExam(examCode) {
+      const topics = new Map((await syllabus.topicsForExam(examCode)).map((t) => [t.id, t.code]));
+      if (!topics.size) return [];
+      const rows = await deps.prisma.question.findMany({
+        where: { topicId: { in: [...topics.keys()] }, status: "published", kind: { in: ["single_choice", "multi_choice"] }, versions: { some: { status: "published" } } },
+        select: { id: true, topicId: true, difficulty: true },
+        orderBy: { id: "asc" },
+      });
+      return rows.map((r) => ({ id: r.id, topicId: r.topicId, topicCode: topics.get(r.topicId) ?? "", difficulty: r.difficulty }));
+    },
   };
 }
 

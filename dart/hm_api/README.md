@@ -197,11 +197,13 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**createSeasonChallenge**](doc//DeskApi.md#createseasonchallenge) | **POST** /v1/desk/challenges | Create a draft challenge for any season, event or venue. Role OPS or ADMIN. Audited.
 *DeskApi* | [**decideDeskPaperQuestion**](doc//DeskApi.md#decidedeskpaperquestion) | **POST** /v1/desk/paper-questions/{id}/decision | Approve or reject a pending question. Only approved questions reach learners. Audited.
 *DeskApi* | [**deleteSavedReply**](doc//DeskApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
+*DeskApi* | [**deskBuildMocks**](doc//DeskApi.md#deskbuildmocks) | **POST** /v1/desk/ops/mocks/build | Build or top up auto mocks from published questions, for one exam or all. done=false means call again. Role OPS or ADMIN. Audited.
 *DeskApi* | [**deskCloseRoom**](doc//DeskApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
 *DeskApi* | [**deskCosmetics**](doc//DeskApi.md#deskcosmetics) | **GET** /v1/desk/cosmetics | The whole catalogue, hidden items too, filtered and paged. Role OPS or ADMIN.
 *DeskApi* | [**deskDistractingApps**](doc//DeskApi.md#deskdistractingapps) | **GET** /v1/desk/ops/distracting-apps | Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
 *DeskApi* | [**deskGuardianLink**](doc//DeskApi.md#deskguardianlink) | **GET** /v1/desk/guardian/{childId} | Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
 *DeskApi* | [**deskGuardianRevoke**](doc//DeskApi.md#deskguardianrevoke) | **POST** /v1/desk/guardian/{childId}/revoke | Revoke a guardian link on the guardian's request: the child's account is closed and scheduled for deletion. Audited with the reason.
+*DeskApi* | [**deskMockCoverage**](doc//DeskApi.md#deskmockcoverage) | **GET** /v1/desk/ops/mocks | Per published exam: the paper pattern against the published question pool, live mocks and what is missing. Role OPS or ADMIN.
 *DeskApi* | [**deskPapers**](doc//DeskApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *DeskApi* | [**deskSparksLedger**](doc//DeskApi.md#desksparksledger) | **GET** /v1/desk/sparks/ledger | One learner's Sparks ledger by user id or email, for support. Read-only. Every lookup is audited. Role SUPPORT_AGENT, FINANCE or ADMIN.
 *DeskApi* | [**deskSparksOverview**](doc//DeskApi.md#desksparksoverview) | **GET** /v1/desk/sparks/overview | Read-only Sparks totals: sold, spent, reversed, outstanding, and the items bought with Sparks. Role FINANCE or ADMIN.
@@ -494,7 +496,9 @@ Class | Method | HTTP request | Description
 *OpsApi* | [**alertDrafts**](doc//OpsApi.md#alertdrafts) | **GET** /v1/desk/ops/alert-drafts | Exam Alert drafts. Role OPS or ADMIN.
 *OpsApi* | [**approveAlertDraft**](doc//OpsApi.md#approvealertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/approve | Publish a draft to everyone following the exam. The author cannot approve. Role OPS or ADMIN. Audited.
 *OpsApi* | [**createAlertDraft**](doc//OpsApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
+*OpsApi* | [**deskBuildMocks**](doc//OpsApi.md#deskbuildmocks) | **POST** /v1/desk/ops/mocks/build | Build or top up auto mocks from published questions, for one exam or all. done=false means call again. Role OPS or ADMIN. Audited.
 *OpsApi* | [**deskDistractingApps**](doc//OpsApi.md#deskdistractingapps) | **GET** /v1/desk/ops/distracting-apps | Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
+*OpsApi* | [**deskMockCoverage**](doc//OpsApi.md#deskmockcoverage) | **GET** /v1/desk/ops/mocks | Per published exam: the paper pattern against the published question pool, live mocks and what is missing. Role OPS or ADMIN.
 *OpsApi* | [**discardAlertDraft**](doc//OpsApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 *OpsApi* | [**listDeskChanges**](doc//OpsApi.md#listdeskchanges) | **GET** /v1/desk/ops/changes | Who changed a flag, switch or setting, when, and from what to what (from the audit log). Role OPS or ADMIN.
 *OpsApi* | [**listFlags**](doc//OpsApi.md#listflags) | **GET** /v1/desk/ops/flags | Feature flags and emergency switches. Money flags are shown locked. Role OPS or ADMIN.
@@ -637,6 +641,8 @@ Class | Method | HTTP request | Description
  - [BatchProgress](doc//BatchProgress.md)
  - [BatchProgressExport](doc//BatchProgressExport.md)
  - [BatchProgressRow](doc//BatchProgressRow.md)
+ - [BuildMocksBody](doc//BuildMocksBody.md)
+ - [BuildMocksResult](doc//BuildMocksResult.md)
  - [BulkQuestionAction](doc//BulkQuestionAction.md)
  - [BulkResult](doc//BulkResult.md)
  - [BulkResultSkippedInner](doc//BulkResultSkippedInner.md)
@@ -969,6 +975,10 @@ Class | Method | HTTP request | Description
  - [MockAttemptState](doc//MockAttemptState.md)
  - [MockBrief](doc//MockBrief.md)
  - [MockBriefSectionsInner](doc//MockBriefSectionsInner.md)
+ - [MockCoverage](doc//MockCoverage.md)
+ - [MockCoverageRow](doc//MockCoverageRow.md)
+ - [MockCoverageRowSectionsInner](doc//MockCoverageRowSectionsInner.md)
+ - [MockCoverageTargets](doc//MockCoverageTargets.md)
  - [MockKind](doc//MockKind.md)
  - [MockList](doc//MockList.md)
  - [MockMode](doc//MockMode.md)

@@ -437,3 +437,11 @@ Recorded by: Claude (feat/app-updates).
 Decided by: founder (2026-12-03, "for all exam I tried it saying the same. kindly resolve this issue ... include all
 in the database").
 Recorded by: Claude (feat/eligibility-picker).
+
+- D-2026-12-03-03. Exam Hall mocks are built automatically from published questions only (`build-mocks` job, daily,
+  and Desk "Mock tests"). Exams with a pattern already in `017` keep it (still unverified by staff); every other exam
+  with topics, except mains papers, gets a 25-question, 30-minute practice paper whose mocks are titled
+  "practice test". The first 2 full mocks of an exam are free for everyone, later ones are Pro with the existing one
+  free start a week; sectional tests are free; one-section papers get no sectional tests. The numbers are Desk
+  settings and are provisional until the founder confirms them.
+Recorded by: Claude (feat/mock-builder).
