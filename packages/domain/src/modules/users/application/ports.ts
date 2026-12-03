@@ -53,6 +53,8 @@ export interface UserRepository {
   /** Live (not deleted, not guest) users whose nickname contains q, case-insensitive (feed search, plan v2). */
   searchByNickname(q: string, limit: number): Promise<UserRecord[]>;
   findByEmail(email: string): Promise<UserRecord | null>;
+  /** The oldest live account whose Gmail address is this mailbox (dots, +alias and googlemail.com ignored). */
+  findByGmailMailbox(mailbox: string): Promise<UserRecord | null>;
   /** Creates the user; if the email already exists (race), returns the existing one with created=false. */
   create(email: string): Promise<{ user: UserRecord; created: boolean }>;
   update(id: string, patch: SettingsPatch): Promise<UserRecord>;

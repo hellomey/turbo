@@ -15,6 +15,7 @@ import {
   type UserRepository,
 } from "../../src/modules/users/index.js";
 import {
+  gmailMailbox,
   createAuthModule,
   type AuthRepositories,
   type DeviceRecord,
@@ -43,6 +44,13 @@ export class MemUsers implements UserRepository {
   }
   async findByEmail(email: string) {
     return [...this.rows.values()].find((u) => u.email === email) ?? null;
+  }
+  async findByGmailMailbox(mailbox: string) {
+    return (
+      [...this.rows.values()]
+        .filter((u) => !u.deletedAt && u.email && gmailMailbox(u.email) === mailbox)
+        .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())[0] ?? null
+    );
   }
   async create(email: string) {
     const existing = await this.findByEmail(email);
@@ -305,6 +313,23 @@ export function memAuthRepos() {
           }
         }
         return n;
+      },
+      async revokeForUserOnDevice(userId, deviceId, reason, at) {
+        let n = 0;
+        for (const s of sessions.values()) {
+          if (s.userId === userId && s.deviceId === deviceId && !s.revokedAt) {
+            s.revokedAt = at;
+            s.revokedReason = reason;
+            n++;
+          }
+        }
+        return n;
+      },
+      async hasLiveOnDevice(userId, deviceId, now) {
+        for (const s of sessions.values()) {
+          if (s.userId === userId && s.deviceId === deviceId && !s.revokedAt && s.expiresAt > now) return true;
+        }
+        return false;
       },
     },
     refreshTokens: {

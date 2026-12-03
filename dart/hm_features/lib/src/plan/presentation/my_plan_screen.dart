@@ -4,6 +4,8 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
+import '../../study_map/application/study_providers.dart';
+import '../../tracks/presentation/choose_exam_prompt.dart';
 import '../application/plan_controller.dart';
 import '../domain/plan_models.dart';
 
@@ -19,6 +21,8 @@ class MyPlanScreen extends ConsumerWidget {
     final days = ref.watch(planDaysViewProvider);
     final plan = ref.watch(planControllerProvider);
     final controller = ref.read(planControllerProvider.notifier);
+    final exam = ref.watch(mainExamCodeProvider);
+    final needsExam = exam.hasValue && exam.value == null;
     ref.listen(planControllerProvider.select((s) => s.message), (_, msg) {
       if (msg == null) return;
       HmToast.of(context).show(msg);
@@ -26,33 +30,38 @@ class MyPlanScreen extends ConsumerWidget {
     });
     return HmScreen(
       title: 'My Plan',
-      body: days.when(
-        loading: () => const HmSkeletonList(label: 'Loading your plan'),
-        error: (e, _) => e is HmApiException && e.code == 'PLAN_NOT_FOUND'
-            ? HmEmptyView(
-                title: 'You have no plan yet',
-                message:
-                    'Tell us how much time you have each day and HeyMey '
-                    'builds a 14-day plan around your exam date.',
-                actionLabel: 'Set up my plan',
-                onAction: onSetUpPlan,
-              )
-            : HmErrorView(
-                message: messageOf(e),
-                onRetry: () => ref.invalidate(todayProvider),
+      body: needsExam
+          ? const ChooseExamPrompt(
+              message:
+                  'Choose your main exam first. Your plan is built around it.',
+            )
+          : days.when(
+              loading: () => const HmSkeletonList(label: 'Loading your plan'),
+              error: (e, _) => e is HmApiException && e.code == 'PLAN_NOT_FOUND'
+                  ? HmEmptyView(
+                      title: 'You have no plan yet',
+                      message:
+                          'Tell us how much time you have each day and HeyMey '
+                          'builds a 14-day plan around your exam date.',
+                      actionLabel: 'Set up my plan',
+                      onAction: onSetUpPlan,
+                    )
+                  : HmErrorView(
+                      message: messageOf(e),
+                      onRetry: () => ref.invalidate(todayProvider),
+                    ),
+              data: (list) => MyPlanBody(
+                days: list,
+                rebalancing: plan.rebalancing,
+                onMark: (item, status) async {
+                  final ok = await controller.mark(item, status);
+                  if (ok && context.mounted) {
+                    HmToast.of(context).show(PlanCopy.savedOffline);
+                  }
+                },
+                onRebalance: controller.rebalance,
               ),
-        data: (list) => MyPlanBody(
-          days: list,
-          rebalancing: plan.rebalancing,
-          onMark: (item, status) async {
-            final ok = await controller.mark(item, status);
-            if (ok && context.mounted) {
-              HmToast.of(context).show(PlanCopy.savedOffline);
-            }
-          },
-          onRebalance: controller.rebalance,
-        ),
-      ),
+            ),
     );
   }
 }

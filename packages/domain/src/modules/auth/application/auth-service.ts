@@ -202,13 +202,22 @@ export async function verifyOtp(d: AuthDeps, input: VerifyOtpInput): Promise<Otp
 
 type UserView = Awaited<ReturnType<UsersApi["findByEmail"]>>;
 
-/** One device, one account (§18); a paused account cannot sign in. Throws before anything is used up. */
+/**
+ * One account at a time on a device (§18); a paused account cannot sign in. Throws before anything is used up.
+ * A phone whose previous account signed out (no live session on it) may sign in to another account: the device moves.
+ * Only a phone that is still signed in to another account is refused, with its own code.
+ */
 export async function refuseSignIn(d: AuthDeps, existing: UserView, deviceId: string): Promise<void> {
-  const device = await d.repos.devices.find(deviceId);
-  if (device && device.userId !== existing?.id && !(await isLiveGuest(d, device.userId))) {
-    throw new DomainError("VALIDATION_FAILED", { field: "deviceId", reason: "device belongs to another account" });
-  }
+  await refuseBusyDevice(d, deviceId, existing?.id ?? null);
   if (existing?.pausedByGuardianAt && !existing.deletedAt) throw new DomainError("ACCOUNT_PAUSED");
+}
+
+async function refuseBusyDevice(d: AuthDeps, deviceId: string, userId: string | null): Promise<void> {
+  const device = await d.repos.devices.find(deviceId);
+  if (!device || device.userId === userId || (await isLiveGuest(d, device.userId))) return;
+  if (await d.repos.sessions.hasLiveOnDevice(device.userId, deviceId, d.clock.now())) {
+    throw new DomainError("DEVICE_IN_USE", { field: "deviceId" });
+  }
 }
 
 export interface SignInTarget {
@@ -289,12 +298,19 @@ export async function isLiveGuest(d: AuthDeps, userId: string): Promise<boolean>
   return Boolean(u?.isGuest && !u.deletedAt && !u.deletionRequestedAt);
 }
 
-/** Binds the device to `userId`. A device still held by a guest moves over, and that guest is signed out. */
+/**
+ * Binds the device to `userId`. A device held by a guest, or by an account that signed out on it, moves over. A guest
+ * is signed out everywhere (it lives on one device); another account only loses its sessions on this device.
+ */
 async function bindDevice(d: AuthDeps, deviceId: string, userId: string, platform: string, now: Date): Promise<void> {
   const device = await d.repos.devices.find(deviceId);
   const previous = device?.userId;
-  if (previous && previous !== userId && (await d.repos.devices.reassign(deviceId, previous, userId))) {
-    await d.repos.sessions.revokeAllForUser(previous, "logout", now);
+  if (previous && previous !== userId) {
+    const wasGuest = await isLiveGuest(d, previous);
+    if (await d.repos.devices.reassign(deviceId, previous, userId)) {
+      if (wasGuest) await d.repos.sessions.revokeAllForUser(previous, "logout", now);
+      else await d.repos.sessions.revokeForUserOnDevice(previous, deviceId, "logout", now);
+    }
   }
   await d.repos.devices.upsert({ id: deviceId, userId, platform, at: now });
 }
@@ -302,10 +318,7 @@ async function bindDevice(d: AuthDeps, deviceId: string, userId: string, platfor
 /** "Try it now": an 18+ visitor gets a guest account (no email) with a 30-day session. Under-18s: waitlist only. */
 export async function startGuestSession(d: AuthDeps, input: GuestSessionInput): Promise<TokenPairView> {
   if (input.ageConfirmed18 !== true) throw new DomainError("UNDER_18");
-  const device = await d.repos.devices.find(input.deviceId);
-  if (device && !(await isLiveGuest(d, device.userId))) {
-    throw new DomainError("VALIDATION_FAILED", { field: "deviceId", reason: "device belongs to another account" });
-  }
+  await refuseBusyDevice(d, input.deviceId, null);
   const user = await d.users.createGuest();
   await d.roles.grant({ userId: user.id, role: "ASPIRANT", actor: SYSTEM });
   await bindDevice(d, input.deviceId, user.id, input.platform, d.clock.now());

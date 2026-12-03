@@ -1,5 +1,6 @@
 import 'package:credential_manager/credential_manager.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The phone or browser side of passwordless sign-in: the Google account sheet and passkeys.
@@ -18,6 +19,40 @@ abstract interface class SignInPlatform {
 
   /// Signs with an existing passkey from the server's request options; returns the assertion JSON for the server.
   Future<Map<String, dynamic>?> getPasskey(Map<String, dynamic> options);
+
+  /// Clears the platform's remembered sign-in (Android `CredentialManager.logout()`). Never throws.
+  Future<void> signOut();
+}
+
+/// Passkeys need Android 11 (API 30) or newer; on Android 10 and lower they are hidden.
+const minPasskeyAndroidSdk = 30;
+
+/// The plain-English reason a passkey or Google sheet failed. [details] is the platform's own text.
+String signInFailureMessage(int code, String? details, String fallback) {
+  final d = (details ?? '').toLowerCase();
+  if (code == 207) {
+    return 'Add a Google account to this phone first, then try again.';
+  }
+  if (code == 209) {
+    return 'Google Play services are needed for this. Use your email and password instead.';
+  }
+  if (code == 205) {
+    return 'Android paused this after several cancelled tries. Wait a little, or use your password.';
+  }
+  if (d.contains('rp id') ||
+      d.contains('cannot be validated') ||
+      d.contains('securityerror')) {
+    return 'This copy of the app is not verified for passkeys yet. Use your email and password.';
+  }
+  if (d.contains('screen lock') ||
+      d.contains('no create options') ||
+      d.contains('provider')) {
+    return 'Set a screen lock (PIN, pattern or fingerprint) and turn on Google Password Manager, then try again.';
+  }
+  if (code == 202) {
+    return 'No passkey for HeyMey is saved on this phone. Sign in with your password, then add one in Settings.';
+  }
+  return '$fallback (code $code)';
 }
 
 /// A sign-in sheet failed for a reason other than the learner closing it. [message] is safe to show.
@@ -35,8 +70,11 @@ class SignInPlatformException implements Exception {
 const googleWebClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
 
 class CredentialManagerSignIn implements SignInPlatform {
-  CredentialManagerSignIn([CredentialManager? manager])
+  CredentialManagerSignIn({CredentialManager? manager, this.androidSdk})
     : _manager = manager ?? CredentialManager();
+
+  /// The phone's Android API level; null on the web or while it is not known yet.
+  final int? androidSdk;
 
   final CredentialManager _manager;
   Future<void>? _ready;
@@ -48,7 +86,21 @@ class CredentialManagerSignIn implements SignInPlatform {
   bool get supportsGoogle => googleWebClientId.isNotEmpty && _platformOk;
 
   @override
-  bool get supportsPasskeys => _platformOk && _manager.isSupportedPlatform;
+  bool get supportsPasskeys =>
+      _platformOk &&
+      _manager.isSupportedPlatform &&
+      (kIsWeb || (androidSdk ?? 0) >= minPasskeyAndroidSdk);
+
+  @override
+  Future<void> signOut() async {
+    if (!_platformOk) return;
+    try {
+      await _init();
+      await _manager.logout();
+    } on Object {
+      // Nothing to forget, or the phone has no credential service.
+    }
+  }
 
   Future<void> _init() => _ready ??= _manager.init(
     preferImmediatelyAvailableCredentials: false,
@@ -64,17 +116,9 @@ class CredentialManagerSignIn implements SignInPlatform {
       return await run();
     } on CredentialException catch (e) {
       if (_cancelled.contains(e.code)) return null;
-      if (e.code == 207) {
-        throw const SignInPlatformException(
-          'Add a Google account to this phone first, then try again.',
-        );
-      }
-      if (e.code == 209) {
-        throw const SignInPlatformException(
-          'Google Play services are needed for this. Use your email and password instead.',
-        );
-      }
-      throw SignInPlatformException(failure);
+      throw SignInPlatformException(
+        signInFailureMessage(e.code, '${e.message} ${e.details}', failure),
+      );
     }
   }
 
@@ -94,14 +138,18 @@ class CredentialManagerSignIn implements SignInPlatform {
       }, 'This phone could not create a passkey. Please try again.');
 
   @override
-  Future<Map<String, dynamic>?> getPasskey(Map<String, dynamic> options) =>
-      _guard(() async {
-        final credentials = await _manager.getCredentials(
-          passKeyOption: CredentialLoginOptions.fromJson(options),
-        );
-        final credential = credentials.publicKeyCredential;
-        return credential == null ? null : _clean(credential.toJson());
-      }, 'No passkey for HeyMey was found on this device.');
+  Future<Map<String, dynamic>?> getPasskey(
+    Map<String, dynamic> options,
+  ) => _guard(
+    () async {
+      final credentials = await _manager.getCredentials(
+        passKeyOption: CredentialLoginOptions.fromJson(options),
+      );
+      final credential = credentials.publicKeyCredential;
+      return credential == null ? null : _clean(credential.toJson());
+    },
+    'The passkey sign-in did not work. Please try again or use your password.',
+  );
 }
 
 /// The plugin writes `null` for fields it does not have; the server's WebAuthn checks expect them absent, and
@@ -121,6 +169,19 @@ Map<String, dynamic> _clean(Map<String, dynamic> json) {
   return out;
 }
 
+/// The Android API level, asked once from MainActivity. Null off Android or when the app cannot tell.
+final androidSdkProvider = FutureProvider<int?>((ref) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+  try {
+    return await const MethodChannel(
+      'heymey/device',
+    ).invokeMethod<int>('sdkInt');
+  } on Exception {
+    return null;
+  }
+});
+
 final signInPlatformProvider = Provider<SignInPlatform>(
-  (ref) => CredentialManagerSignIn(),
+  (ref) =>
+      CredentialManagerSignIn(androidSdk: ref.watch(androidSdkProvider).value),
 );

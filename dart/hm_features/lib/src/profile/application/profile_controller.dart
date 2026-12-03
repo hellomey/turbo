@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
+import '../../alerts/application/push_registration.dart';
+import '../../onboarding/data/sign_in_platform.dart';
+
 import '../data/profile_repository.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
@@ -48,11 +51,15 @@ class MeController extends AsyncNotifier<MeInfo> {
   /// Log out (this device) or log out of all devices. Signed out locally even when offline.
   Future<void> logout({bool allDevices = false}) async {
     final repo = ref.read(profileRepositoryProvider);
+    // Release the phone while the session still works, so the next account gets none of this one's notices.
+    await ref.read(pushRegistrarProvider).unregister();
     try {
       allDevices ? await repo.logoutAll() : await repo.logout();
     } on HmApiException {
       // The tokens are already forgotten on this phone.
     }
+    // Android forgets which passkey or Google account was used, so the next sign-in asks again.
+    await ref.read(signInPlatformProvider).signOut();
     ref.read(sessionProvider.notifier).markSignedOut();
   }
 }

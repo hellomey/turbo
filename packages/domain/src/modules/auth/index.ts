@@ -51,7 +51,7 @@ export type {
 export type { PasswordLoginInput, PasswordResetInput, GoogleSignInInput, PasskeyLoginInput } from "./application/sign-in-service.js";
 export { GoogleJwksVerifier, SimpleWebAuthnService, type WebAuthnConfig } from "./infrastructure/sign-in-adapters.js";
 export type { GuestSessionInput, RequestOtpInput, VerifyOtpInput, TokenPairView, SessionGrantedView, OtpVerifyView } from "./application/auth-service.js";
-export { AUTH_POLICY, composeOtpEmail, isDisposableEmail, normalizeEmail } from "./domain/policy.js";
+export { AUTH_POLICY, composeOtpEmail, gmailMailbox, isDisposableEmail, normalizeEmail } from "./domain/policy.js";
 export { jobQueueOtpMailer, OTP_EMAIL_QUEUE, type JobQueueLike } from "./infrastructure/job-queue-mailer.js";
 
 export interface AuthConfig {

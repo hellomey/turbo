@@ -110,7 +110,7 @@ describe("identity (integration, Postgres)", () => {
     await auth.requestOtp({ email: "dev-b@example.com", purpose: "login" });
     await expect(
       auth.verifyOtp({ email: "dev-b@example.com", code: codeFor("dev-b@example.com"), deviceId: a.deviceId, platform: "ios", client: "app" }),
-    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    ).rejects.toMatchObject({ code: "DEVICE_IN_USE" });
   });
 
   it("Desk: OPS user enrolls TOTP (encrypted, BigInt step) and gets a Desk session; replay refused", async () => {

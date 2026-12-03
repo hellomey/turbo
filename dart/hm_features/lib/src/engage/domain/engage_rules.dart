@@ -46,8 +46,8 @@ NextActions computeNextActions(NextActionInputs i) {
     );
   }
   final t = i.today;
-  if (t != null && t.hasPlan && t.todayCard.canMark) {
-    final item = t.todayCard;
+  if (t != null && t.hasPlan && t.todayCard?.canMark == true) {
+    final item = t.todayCard!;
     candidates.add(
       NextAction(
         kind: _kindOf(item.kind),

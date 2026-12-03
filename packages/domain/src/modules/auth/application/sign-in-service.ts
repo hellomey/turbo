@@ -1,6 +1,6 @@
 import { DomainError } from "../../../shared/errors.js";
 import type { Actor } from "../../../shared/ports.js";
-import { AUTH_POLICY, normalizeEmail } from "../domain/policy.js";
+import { AUTH_POLICY, gmailMailbox, normalizeEmail } from "../domain/policy.js";
 import {
   checkCode,
   completeSignIn,
@@ -104,8 +104,12 @@ export async function signInWithGoogle(d: AuthDeps, input: GoogleSignInInput): P
   const claims = await d.google.verify(input.idToken);
   if (!claims) throw new DomainError("GOOGLE_TOKEN_INVALID");
   if (!claims.emailVerified) throw new DomainError("GOOGLE_EMAIL_NOT_VERIFIED");
-  const email = normalizeEmail(claims.email);
-  const existing = await d.users.findByEmail(email);
+  const googleEmail = normalizeEmail(claims.email);
+  // Same mailbox, other spelling: "john.doe@gmail.com" typed at sign-up and "johndoe@gmail.com" from Google are one
+  // account. The account keeps the email it was made with.
+  const mailbox = gmailMailbox(googleEmail);
+  const existing = (await d.users.findByEmail(googleEmail)) ?? (mailbox ? await d.users.findByGmailMailbox(mailbox) : null);
+  const email = existing?.email ?? googleEmail;
   await refuseSignIn(d, existing, input.deviceId);
   const target = { callerUserId: input.callerUserId, deviceId: input.deviceId, platform: input.platform, client: "app" as const };
   return session(await completeSignIn(d, email, existing, target, { askPassword: false }));

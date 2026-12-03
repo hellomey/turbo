@@ -59,7 +59,7 @@ export interface DeviceRecord {
 export interface DeviceRepository {
   find(id: string): Promise<DeviceRecord | null>;
   upsert(input: { id: string; userId: string; platform: string; at: Date }): Promise<void>;
-  /** Moves the device from a guest to another account, only if it still belongs to `fromUserId`. */
+  /** Moves the device to another account, only if it still belongs to `fromUserId`. */
   reassign(id: string, fromUserId: string, toUserId: string): Promise<boolean>;
 }
 
@@ -83,6 +83,10 @@ export interface SessionRepository {
   revoke(id: string, reason: RevokeReason, at: Date): Promise<boolean>;
   /** Revokes every active session of the user. Returns how many. */
   revokeAllForUser(userId: string, reason: RevokeReason, at: Date): Promise<number>;
+  /** Revokes the user's active sessions on one device only. Returns how many. */
+  revokeForUserOnDevice(userId: string, deviceId: string, reason: RevokeReason, at: Date): Promise<number>;
+  /** True if the user has a session on this device that is neither revoked nor expired at `now`. */
+  hasLiveOnDevice(userId: string, deviceId: string, now: Date): Promise<boolean>;
 }
 
 export interface RefreshTokenRecord {

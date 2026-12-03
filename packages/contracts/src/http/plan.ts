@@ -80,7 +80,7 @@ export const TodayScreen = z
   .object({
     day: z.iso.date(),
     rank: Rank,
-    todayCard: PlanItem.nullable(),
+    todayCard: z.union([PlanItem, z.null()]),
     relight: z.object({ count: z.number().int().nonnegative(), minutes: z.number().int().nonnegative() }),
     pocketSessions: z.array(z.number().int().min(5).max(15).multipleOf(5)),
     stretch: StretchPhase,
