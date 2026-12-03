@@ -370,6 +370,9 @@ def run_parse(env: Env, job: Job) -> None:
     items: list[dict] = []
     keep: list[tuple[ParsedQuestion, int]] = []
     for q in parsed.questions:
+        if autocheck.looks_legacy_font(q.stem + " ".join(q.options.values())):
+            flags.add("legacy_font")
+            continue
         urls = [env.upload_figure(q.figure_webp)] if q.figure_webp else []
         no = question_no(q, parsed.sections)
         items.append(_item(f, q, no, urls, None, None))

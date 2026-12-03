@@ -141,7 +141,7 @@ class ChoiceBox extends StatelessWidget {
       child: AnimatedContainer(
         duration: HmMotion.fast,
         decoration: BoxDecoration(
-          color: selected ? HmTint.amber : p.surface,
+          color: selected ? context.tint(HmTint.amber) : p.surface,
           borderRadius: BorderRadius.circular(HmRadius.lg),
           border: Border.all(
             color: selected ? p.primary : Colors.transparent,

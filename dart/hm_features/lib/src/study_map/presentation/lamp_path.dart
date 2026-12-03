@@ -115,6 +115,7 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
                     child: ExcludeSemantics(
                       child: CustomPaint(
                         painter: _RoadPainter(
+                          dark: Theme.of(context).brightness == Brightness.dark,
                           points,
                           progress: t,
                           trailTo: done,
@@ -307,8 +308,10 @@ class _RoadPainter extends CustomPainter {
     required this.progress,
     required this.trailTo,
     this.pulse,
+    this.dark = false,
   });
 
+  final bool dark;
   final List<Offset> points;
   final double progress;
   final int trailTo;
@@ -336,7 +339,8 @@ class _RoadPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final dots = Paint()..color = const Color(0xFFEDE5D6);
+    final dots = Paint()
+      ..color = dark ? const Color(0xFF2A261F) : const Color(0xFFEDE5D6);
     for (var y = 24.0; y < size.height; y += 36) {
       for (var x = 18.0; x < size.width; x += 36) {
         canvas.drawCircle(Offset(x, y), 2, dots);
@@ -349,7 +353,7 @@ class _RoadPainter extends CustomPainter {
       ..drawPath(
         shown,
         Paint()
-          ..color = const Color(0xFFE9E2D5)
+          ..color = dark ? const Color(0xFF2A261F) : const Color(0xFFE9E2D5)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 64
           ..strokeCap = StrokeCap.round
@@ -358,7 +362,7 @@ class _RoadPainter extends CustomPainter {
       ..drawPath(
         shown,
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.55)
+          ..color = Colors.white.withValues(alpha: dark ? 0.08 : 0.55)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 4
           ..strokeCap = StrokeCap.round,
@@ -381,7 +385,10 @@ class _RoadPainter extends CustomPainter {
       canvas.drawCircle(
         c + const Offset(0, 4),
         44,
-        Paint()..color = const Color(0xFFFFEFD5).withValues(alpha: 0.9),
+        Paint()
+          ..color = (dark ? const Color(0xFF3A3021) : HmTint.amber).withValues(
+            alpha: 0.9,
+          ),
       );
     }
   }

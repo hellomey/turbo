@@ -25,3 +25,7 @@
 # Our own platform channels (focus blocking, secure screens) are called from Dart by method name, not reflection,
 # but the foreground service is referenced from the manifest.
 -keep class app.heymey.heymey_mobile.FocusGuardService { *; }
+
+# Credential Manager (passkeys, Google sign-in): the Play services provider is found by reflection.
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }

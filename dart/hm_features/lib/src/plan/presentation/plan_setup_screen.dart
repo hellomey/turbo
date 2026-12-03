@@ -212,7 +212,7 @@ class PlanSetupBody extends StatelessWidget {
                 data: SliderTheme.of(context).copyWith(
                   activeTrackColor: p.primary,
                   thumbColor: p.primary,
-                  inactiveTrackColor: HmTint.amber,
+                  inactiveTrackColor: context.tint(HmTint.amber),
                 ),
                 child: Slider(
                   key: const Key('setup-balance'),

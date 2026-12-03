@@ -197,7 +197,7 @@ class ProfileSideSheet extends ConsumerWidget {
               key: const Key('sheet-profile'),
               onTap: () => go(links.onProfile),
               child: Container(
-                color: HmTint.amber,
+                color: context.tint(HmTint.amber),
                 padding: const EdgeInsets.all(HmSpace.lg),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,7 +427,7 @@ Future<void> showCreateSheet(
           for (final (icon, title, sub, f) in items)
             ListTile(
               leading: CircleAvatar(
-                backgroundColor: HmTint.amber,
+                backgroundColor: context.tint(HmTint.amber),
                 child: Icon(icon),
               ),
               title: Text(title),

@@ -440,6 +440,12 @@ abstract final class HmFonts {
   /// Nunito (SIL OFL 1.1), bundled in hm_design/assets/fonts so it works offline (BOLT-0021).
   static const ui = 'packages/hm_design/Nunito';
 
+  /// Used for the characters Nunito lacks.
+  static const fallback = [
+    'packages/hm_design/NotoSansTamil',
+    'packages/hm_design/NotoSansDevanagari',
+  ];
+
   /// Big numbers use the same rounded face, heavy weight, tabular figures.
   static const numbers = ui;
 

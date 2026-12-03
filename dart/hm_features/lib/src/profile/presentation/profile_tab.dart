@@ -270,10 +270,10 @@ class ProfileTab extends ConsumerWidget {
                           HmPic.icShieldCheck,
                           HmPic.icTrophyGold,
                         ][i % 3],
-                        tint: const [
-                          HmTint.coral,
-                          HmTint.mint,
-                          HmTint.amber,
+                        tint: [
+                          context.tint(HmTint.coral),
+                          context.tint(HmTint.mint),
+                          context.tint(HmTint.amber),
                         ][i % 3],
                       ),
                     if (progress.trophies.length > 3)
@@ -290,7 +290,7 @@ class ProfileTab extends ConsumerWidget {
               pic: HmPic.icDiya,
               value: lit == null ? '…' : '$lit',
               label: lit == 1 ? 'Lamp lit' : 'Lamps lit',
-              color: HmTint.amber,
+              color: context.tint(HmTint.amber),
             ),
             const SizedBox(height: HmSpace.md),
             _StatTile(
@@ -298,7 +298,7 @@ class ProfileTab extends ConsumerWidget {
               pic: HmPic.coin,
               value: progress == null ? '…' : '${progress.points}',
               label: 'Points',
-              color: HmTint.sky,
+              color: context.tint(HmTint.sky),
             ),
           ],
         );
@@ -371,7 +371,7 @@ class ProfileTab extends ConsumerWidget {
                     if (user.isGuest) ...[
                       const SizedBox(height: HmSpace.md),
                       HmCard(
-                        color: HmTint.amber,
+                        color: context.tint(HmTint.amber),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

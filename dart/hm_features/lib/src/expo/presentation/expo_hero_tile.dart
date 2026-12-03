@@ -32,7 +32,7 @@ class ExpoHeroTile extends StatelessWidget {
       child: ExcludeSemantics(
         child: HmCard(
           key: const Key('today-expo-hero'),
-          color: HmTint.mint,
+          color: context.tint(HmTint.mint),
           onTap: onOpen,
           child: Row(
             children: [
@@ -186,7 +186,7 @@ class InviteFriendsTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return HmCard(
       key: const Key('today-invite'),
-      color: HmTint.sky,
+      color: context.tint(HmTint.sky),
       onTap: onShare,
       child: Row(
         children: [

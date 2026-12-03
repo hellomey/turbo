@@ -310,7 +310,7 @@ class _QuestionViewState extends ConsumerState<_QuestionView>
                           color: i < s.index
                               ? p.primary
                               : i == s.index
-                              ? HmTint.amber
+                              ? context.tint(HmTint.amber)
                               : const Color(0xFFE6DED0),
                           border: i == s.index
                               ? Border.all(color: p.primary, width: 2.5)
@@ -542,7 +542,7 @@ class _OptionButton extends StatelessWidget {
             vertical: HmSpace.md,
           ),
           decoration: BoxDecoration(
-            color: picked ? HmTint.amber : p.surface,
+            color: picked ? context.tint(HmTint.amber) : p.surface,
             borderRadius: BorderRadius.circular(HmRadius.lg),
             border: Border.all(
               color: picked ? p.primary : p.outline,
@@ -684,7 +684,7 @@ class _ResultView extends StatelessWidget {
         else
           HmCard(
             key: const Key('expo-no-sticker'),
-            color: HmTint.cream,
+            color: context.tint(HmTint.cream),
             child: Row(
               children: [
                 HmPicture(

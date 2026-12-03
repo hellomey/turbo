@@ -119,6 +119,14 @@ class CredentialManagerSignIn implements SignInPlatform {
       throw SignInPlatformException(
         signInFailureMessage(e.code, '${e.message} ${e.details}', failure),
       );
+    } on Object catch (e) {
+      // The plugin or Android failed outside its own error codes. Show what it said, so it can be fixed, and
+      // let the next try initialise again.
+      _ready = null;
+      final text = '$e';
+      throw SignInPlatformException(
+        '$failure (${text.length > 160 ? text.substring(0, 160) : text})',
+      );
     }
   }
 
