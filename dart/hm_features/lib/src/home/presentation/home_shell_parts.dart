@@ -24,11 +24,15 @@ class HomeTopBar extends ConsumerWidget {
     required this.onOpenSheet,
     required this.onOpenSearch,
     required this.onOpenChat,
+    this.onOpenAlertSettings,
   });
 
   final VoidCallback onOpenSheet;
   final VoidCallback onOpenSearch;
   final VoidCallback onOpenChat;
+
+  /// Shown between search and chat on the Alerts tab only.
+  final VoidCallback? onOpenAlertSettings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -92,6 +96,13 @@ class HomeTopBar extends ConsumerWidget {
               ),
             ),
           ),
+          if (onOpenAlertSettings != null)
+            IconButton(
+              key: const Key('alerts-open-settings'),
+              tooltip: 'Alert settings',
+              icon: const Icon(Icons.tune_rounded),
+              onPressed: onOpenAlertSettings,
+            ),
           Builder(
             builder: (context) {
               final unread = ref.watch(badgesProvider.select((b) => b.chats));
@@ -358,6 +369,7 @@ Future<void> showCreateSheet(
   VoidCallback? onPractice,
 }) => showHmSheet<void>(
   context: context,
+  isScrollControlled: true,
   showDragHandle: true,
   builder: (sheet) {
     void go(VoidCallback f) {
@@ -420,22 +432,25 @@ Future<void> showCreateSheet(
           onGroup,
         ),
     ];
+    // Scrolls, so the last row ("Start a study group") is never cut off on a short phone or at 200% text.
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (icon, title, sub, f) in items)
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: context.tint(HmTint.amber),
-                child: Icon(icon),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (icon, title, sub, f) in items)
+              ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: context.tint(HmTint.amber),
+                  child: Icon(icon),
+                ),
+                title: Text(title),
+                subtitle: Text(sub),
+                onTap: () => go(f),
               ),
-              title: Text(title),
-              subtitle: Text(sub),
-              onTap: () => go(f),
-            ),
-          const SizedBox(height: HmSpace.sm),
-        ],
+            const SizedBox(height: HmSpace.sm),
+          ],
+        ),
       ),
     );
   },
