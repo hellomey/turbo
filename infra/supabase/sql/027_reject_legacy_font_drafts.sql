@@ -7,6 +7,6 @@ FROM (
   FROM "PaperQuestionDraft" WHERE "status" = 'pending' AND jsonb_typeof("options") = 'array'
 ) t
 WHERE d."id" = t."id" AND length(t.body) >= 12
-  AND length(t.body) - length(regexp_replace(t.body, U&'[\00A1-\00FF]', '', 'g')) > 0.08 * length(t.body);
+  AND length(t.body) - length(regexp_replace(t.body, '[»À-ÖØ-öø-ÿ]', '', 'g')) > 0.08 * length(t.body);
 
 SELECT "status", count(*) FROM "PaperQuestionDraft" GROUP BY 1 ORDER BY 1;

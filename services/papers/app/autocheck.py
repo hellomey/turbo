@@ -36,7 +36,8 @@ FIGURE_WORDS = re.compile(
 _ODD = re.compile(r"[^\w\sऀ-ॿ஀-௿.,;:!?'\"()\[\]{}%/+\-=*<>&@#₹$°^|~`‘’“”–—…×÷√π≤≥≠∠△°]", re.UNICODE)
 
 
-_LEGACY = re.compile("[\u00a1-\u00ff]")
+# Accented letters and the guillemet. Maths signs (\u00d7 \u00f7 \u00b0 \u00b2 \u00b1) share this block and must not count.
+_LEGACY = re.compile("[\u00bb\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u00ff]")
 
 
 def looks_garbled(text: str) -> bool:
