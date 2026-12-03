@@ -16,6 +16,7 @@ class EligibilityResult {
     required this.eligibleCount,
     this.eligible = const [],
     this.notEligible = const [],
+    this.unchecked = const [],
     required this.disclaimer,
   });
 
@@ -25,6 +26,8 @@ class EligibilityResult {
 
   List<ExamEligibility> notEligible;
 
+  List<UncheckedExam> unchecked;
+
   String disclaimer;
 
   @override
@@ -32,6 +35,7 @@ class EligibilityResult {
     other.eligibleCount == eligibleCount &&
     _deepEquality.equals(other.eligible, eligible) &&
     _deepEquality.equals(other.notEligible, notEligible) &&
+    _deepEquality.equals(other.unchecked, unchecked) &&
     other.disclaimer == disclaimer;
 
   @override
@@ -40,16 +44,18 @@ class EligibilityResult {
     (eligibleCount.hashCode) +
     (eligible.hashCode) +
     (notEligible.hashCode) +
+    (unchecked.hashCode) +
     (disclaimer.hashCode);
 
   @override
-  String toString() => 'EligibilityResult[eligibleCount=$eligibleCount, eligible=$eligible, notEligible=$notEligible, disclaimer=$disclaimer]';
+  String toString() => 'EligibilityResult[eligibleCount=$eligibleCount, eligible=$eligible, notEligible=$notEligible, unchecked=$unchecked, disclaimer=$disclaimer]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'eligibleCount'] = this.eligibleCount;
       json[r'eligible'] = this.eligible;
       json[r'notEligible'] = this.notEligible;
+      json[r'unchecked'] = this.unchecked;
       json[r'disclaimer'] = this.disclaimer;
     return json;
   }
@@ -72,6 +78,7 @@ class EligibilityResult {
         assert(json[r'eligibleCount'] != null, 'Required key "EligibilityResult[eligibleCount]" has a null value in JSON.');
         assert(json[r'eligible'] != null, 'Required key "EligibilityResult[eligible]" has a null value in JSON.');
         assert(json[r'notEligible'] != null, 'Required key "EligibilityResult[notEligible]" has a null value in JSON.');
+        assert(json[r'unchecked'] != null, 'Required key "EligibilityResult[unchecked]" has a null value in JSON.');
         assert(json[r'disclaimer'] != null, 'Required key "EligibilityResult[disclaimer]" has a null value in JSON.');
         return true;
       }());
@@ -80,6 +87,7 @@ class EligibilityResult {
         eligibleCount: mapValueOfType<int>(json, r'eligibleCount')!,
         eligible: ExamEligibility.listFromJson(json[r'eligible']),
         notEligible: ExamEligibility.listFromJson(json[r'notEligible']),
+        unchecked: UncheckedExam.listFromJson(json[r'unchecked']),
         disclaimer: mapValueOfType<String>(json, r'disclaimer')!,
       );
     }
@@ -131,6 +139,7 @@ class EligibilityResult {
     'eligibleCount',
     'eligible',
     'notEligible',
+    'unchecked',
     'disclaimer',
   };
 }

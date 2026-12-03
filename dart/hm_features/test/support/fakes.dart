@@ -32,6 +32,8 @@ const sampleTracks = [
     category: TrackCategory.government,
     live: true,
     forMinors: false,
+    level: 'state',
+    minQualification: 'sslc',
   ),
   TrackView(
     code: 'tnpsc-group-2',
@@ -40,6 +42,8 @@ const sampleTracks = [
     category: TrackCategory.government,
     live: false,
     forMinors: false,
+    level: 'state',
+    minQualification: 'degree',
   ),
   TrackView(
     code: 'ssc-cgl',
@@ -48,6 +52,8 @@ const sampleTracks = [
     category: TrackCategory.government,
     live: false,
     forMinors: false,
+    level: 'central',
+    minQualification: 'degree',
   ),
   TrackView(
     code: 'ibps-po',
@@ -56,6 +62,8 @@ const sampleTracks = [
     category: TrackCategory.government,
     live: false,
     forMinors: false,
+    level: 'central',
+    minQualification: 'degree',
   ),
   TrackView(
     code: 'neet-ug',
@@ -64,6 +72,8 @@ const sampleTracks = [
     category: TrackCategory.entrance,
     live: false,
     forMinors: true,
+    level: 'central',
+    minQualification: 'hsc',
   ),
   TrackView(
     code: 'ca-foundation',
@@ -72,6 +82,8 @@ const sampleTracks = [
     category: TrackCategory.professional,
     live: false,
     forMinors: false,
+    level: 'central',
+    minQualification: 'hsc',
   ),
 ];
 
@@ -114,10 +126,16 @@ class FakeOnboardingRepository implements OnboardingRepository {
     ],
   );
 
+  List<String> checkedExams = const [];
+
   @override
-  Future<EligibilityView> checkEligibility(ProfileDraft draft) async {
+  Future<EligibilityView> checkEligibility(
+    ProfileDraft draft, {
+    List<String> examCodes = const [],
+  }) async {
     calls.add('checkEligibility');
     checkedDraft = draft;
+    checkedExams = examCodes;
     final e = eligibilityError;
     if (e != null) throw e;
     return result;

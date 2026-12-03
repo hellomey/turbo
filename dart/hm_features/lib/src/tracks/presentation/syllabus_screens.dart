@@ -225,6 +225,7 @@ class _ChangeExamsScreenState extends ConsumerState<ChangeExamsScreen> {
                   _main = c;
                   _others = _others.where((o) => o != c).toList();
                 }),
+                onClearMain: () => setState(() => _main = null),
                 onToggleOther: (c) => setState(() {
                   _others = _others.contains(c)
                       ? _others.where((o) => o != c).toList()

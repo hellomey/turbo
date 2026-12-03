@@ -35,6 +35,7 @@ void main() {
                     others: s.otherExams,
                     onMain: c.chooseMainExam,
                     onToggleOther: c.toggleOtherExam,
+                    onClearMain: c.clearMainExam,
                     onlyForMinors: onlyForMinors,
                   );
                 },
@@ -47,94 +48,162 @@ void main() {
       return h;
     }
 
-    testWidgets(
-      'shows a chip for each category that has exams, starting with the first',
-      (tester) async {
-        await pumpPicker(tester);
-        expect(find.byKey(const Key('cat-government')), findsOneWidget);
-        expect(find.byKey(const Key('cat-entrance')), findsOneWidget);
-        expect(find.byKey(const Key('cat-professional')), findsOneWidget);
-        expect(
-          find.byKey(const Key('cat-school')),
-          findsNothing,
-          reason: 'no school exam in the catalogue',
-        );
-        expect(find.byKey(const Key('track-tnpsc-group-4')), findsOneWidget);
-        expect(find.byKey(const Key('track-neet-ug')), findsNothing);
-      },
-    );
+    test('groups come from the exam data; search matches every word', () {
+      final g4 = sampleTracks.first;
+      expect(groupsOf(g4), {'Tamil Nadu'});
+      expect(groupsOf(sampleTracks[3]), {'Banking'});
+      expect(groupsOf(sampleTracks[5]), {'Professional'});
+      List<String> codes(List<TrackView> l) => [for (final t in l) t.code];
+      expect(codes(filterExams(sampleTracks, query: 'tnpsc group 4')), [
+        'tnpsc-group-4',
+      ]);
+      expect(codes(filterExams(sampleTracks, query: 'banking')), ['ibps-po']);
+      expect(
+        codes(
+          filterExams(
+            sampleTracks,
+            filters: const ExamFilters(qualification: 'hsc'),
+          ),
+        ),
+        ['tnpsc-group-4', 'neet-ug', 'ca-foundation'],
+      );
+      expect(
+        codes(
+          filterExams(
+            sampleTracks,
+            group: 'Tamil Nadu',
+            filters: const ExamFilters(fullOnly: true),
+          ),
+        ),
+        ['tnpsc-group-4'],
+      );
+      expect(
+        codes(
+          filterExams(sampleTracks, filters: const ExamFilters(level: 'state')),
+        ),
+        ['tnpsc-group-4', 'tnpsc-group-2'],
+      );
+    });
 
-    testWidgets('a category chip switches the exams shown', (tester) async {
+    testWidgets('shows every exam under its body, with group chips', (
+      tester,
+    ) async {
       await pumpPicker(tester);
-      await tester.tap(find.byKey(const Key('cat-entrance')));
+      expect(find.byKey(const Key('group-all')), findsOneWidget);
+      expect(find.byKey(const Key('group-Tamil Nadu')), findsOneWidget);
+      expect(find.byKey(const Key('group-Banking')), findsOneWidget);
+      expect(
+        find.byKey(const Key('group-School')),
+        findsNothing,
+        reason: 'no school exam in the catalogue',
+      );
+      expect(find.byKey(const Key('track-tnpsc-group-4')), findsOneWidget);
+      expect(find.byKey(const Key('track-ca-foundation')), findsOneWidget);
+      expect(find.text('6 exams'), findsOneWidget);
+      expect(find.text('TNPSC'), findsOneWidget, reason: 'body heading');
+    });
+
+    testWidgets('a group chip narrows the list; Clear all brings it back', (
+      tester,
+    ) async {
+      await pumpPicker(tester);
+      await tester.tap(find.byKey(const Key('group-Banking')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('track-neet-ug')), findsOneWidget);
+      expect(find.byKey(const Key('track-ibps-po')), findsOneWidget);
       expect(find.byKey(const Key('track-tnpsc-group-4')), findsNothing);
+      expect(find.text('1 exam'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('track-clear-all')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('track-tnpsc-group-4')), findsOneWidget);
     });
 
-    testWidgets(
-      'search finds an exam in any category by name or body and hides the chips',
-      (tester) async {
-        await pumpPicker(tester);
-        await tester.enterText(find.byKey(const Key('track-search')), 'icai');
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('track-ca-foundation')), findsOneWidget);
-        expect(find.byKey(const Key('track-ssc-cgl')), findsNothing);
-        expect(find.byKey(const Key('cat-government')), findsNothing);
-
-        await tester.enterText(find.byKey(const Key('track-search')), 'zzzz');
-        await tester.pumpAndSettle();
-        expect(find.text('No exam matches. Try another word.'), findsOneWidget);
-      },
-    );
-
-    testWidgets('one main exam and at most two others', (tester) async {
-      final h = await pumpPicker(tester);
-      expect(
-        find.byKey(const Key('add-ssc-cgl')),
-        findsNothing,
-        reason: 'no + before a main exam is chosen',
-      );
-      await tester.tap(find.byKey(const Key('track-tnpsc-group-4')));
+    testWidgets('search by body, clear it, and a no-match message', (
+      tester,
+    ) async {
+      await pumpPicker(tester);
+      await tester.enterText(find.byKey(const Key('track-search')), 'icai');
       await tester.pumpAndSettle();
-      expect(h.state.mainExam, 'tnpsc-group-4');
-      expect(find.text('Main exam: TNPSC Group 4'), findsOneWidget);
-      expect(find.byKey(const Key('add-tnpsc-group-4')), findsNothing);
+      expect(find.byKey(const Key('track-ca-foundation')), findsOneWidget);
+      expect(find.byKey(const Key('track-ssc-cgl')), findsNothing);
 
-      await tester.tap(find.byKey(const Key('add-tnpsc-group-2')));
+      await tester.enterText(find.byKey(const Key('track-search')), 'zzzz');
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('add-ssc-cgl')));
+      expect(find.text('No exam matches "zzzz".'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('track-search-clear')));
       await tester.pumpAndSettle();
-      expect(h.state.otherExams, ['tnpsc-group-2', 'ssc-cgl']);
-      expect(
-        find.text('Main exam: TNPSC Group 4, plus 2 more'),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('add-ibps-po')),
-        findsNothing,
-        reason: 'a third extra exam is not offered',
-      );
-
-      // Remove one and the + comes back.
-      await tester.tap(find.byKey(const Key('add-ssc-cgl')));
-      await tester.pumpAndSettle();
-      expect(h.state.otherExams, ['tnpsc-group-2']);
-      expect(find.byKey(const Key('add-ibps-po')), findsOneWidget);
+      expect(find.byKey(const Key('track-ssc-cgl')), findsOneWidget);
     });
 
-    testWidgets('choosing another main exam drops it from the extras', (
+    testWidgets('the filter sheet narrows by qualification and level', (
+      tester,
+    ) async {
+      await pumpPicker(tester);
+      await tester.tap(find.byKey(const Key('track-filters')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('track-filter-sheet')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('filter-qualification-sslc')));
+      await tester.tap(find.byKey(const Key('filter-level-state')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('filter-apply')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('track-tnpsc-group-4')), findsOneWidget);
+      expect(find.byKey(const Key('track-tnpsc-group-2')), findsNothing);
+      expect(find.byKey(const Key('track-ssc-cgl')), findsNothing);
+      expect(find.text('2'), findsOneWidget, reason: 'two filters on');
+    });
+
+    testWidgets('tap to pick up to 3; the first is main; more are refused', (
       tester,
     ) async {
       final h = await pumpPicker(tester);
       await tester.tap(find.byKey(const Key('track-tnpsc-group-4')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('add-ssc-cgl')));
+      expect(h.state.mainExam, 'tnpsc-group-4');
+      expect(find.text('TNPSC Group 4 (main)'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('track-tnpsc-group-2')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('track-ssc-cgl')));
       await tester.pumpAndSettle();
+      expect(h.state.otherExams, ['tnpsc-group-2', 'ssc-cgl']);
+      expect(find.text('Your exams · 3 of 3'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('track-ibps-po')));
+      await tester.pumpAndSettle();
+      expect(h.state.otherExams, ['tnpsc-group-2', 'ssc-cgl']);
+      expect(
+        find.text('You can pick up to 3 exams. Remove one first.'),
+        findsOneWidget,
+      );
+
+      // Tap a chosen exam again to remove it.
+      await tester.tap(find.byKey(const Key('track-ssc-cgl')));
+      await tester.pumpAndSettle();
+      expect(h.state.otherExams, ['tnpsc-group-2']);
+    });
+
+    testWidgets('make another exam main; removing main promotes the next', (
+      tester,
+    ) async {
+      final h = await pumpPicker(tester);
+      await tester.tap(find.byKey(const Key('track-tnpsc-group-4')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('track-ssc-cgl')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('chosen-ssc-cgl')));
+      await tester.pumpAndSettle();
       expect(h.state.mainExam, 'ssc-cgl');
+      expect(h.state.otherExams, ['tnpsc-group-4']);
+
+      await tester.tap(find.byKey(const Key('track-ssc-cgl')));
+      await tester.pumpAndSettle();
+      expect(h.state.mainExam, 'tnpsc-group-4');
       expect(h.state.otherExams, isEmpty);
+
+      await tester.tap(find.byKey(const Key('track-tnpsc-group-4')));
+      await tester.pumpAndSettle();
+      expect(h.state.mainExam, isNull);
+      expect(find.byKey(const Key('track-chosen')), findsNothing);
     });
 
     testWidgets('an approved minor sees only exams written for minors', (

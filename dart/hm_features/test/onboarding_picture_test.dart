@@ -64,6 +64,8 @@ void main() {
       await toAnswers(tester, h, main: 'ssc-cgl');
       await tapKey(tester, 'qualification-degree');
       await tapKey(tester, 'answers-next');
+      await tapKey(tester, 'community-skip');
+      await tapKey(tester, 'answers-next');
       return h;
     }
 
@@ -165,6 +167,8 @@ void main() {
         await tester.pumpAndSettle();
         await toAnswers(tester, h, main: 'ssc-cgl');
         await tapKey(tester, 'qualification-degree');
+        await tapKey(tester, 'answers-next');
+        await tapKey(tester, 'community-skip');
         await tapKey(tester, 'answers-next');
         await tapKey(tester, 'picture-unsaid');
         await tester.pumpAndSettle();

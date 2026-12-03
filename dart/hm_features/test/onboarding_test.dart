@@ -204,30 +204,52 @@ void main() {
     );
 
     testWidgets(
-      'a non-Tamil-Nadu exam skips community and Tamil medium and the result',
+      'a central exam asks the central category (not Tamil medium) and checks the exam',
       (tester) async {
         final h = await pumpFlow(tester);
         await toAnswers(tester, h, main: 'ssc-cgl');
         expect(h.state.draft.askTn, isFalse);
         await tapKey(tester, 'qualification-degree');
         await tapKey(tester, 'answers-next');
-        expect(find.text('Your community'), findsNothing);
+        expect(find.text('Your category'), findsOneWidget);
+        expect(find.text('OBC'), findsOneWidget);
+        expect(find.byKey(const Key('community-MBC_DNC')), findsNothing);
+        await tapKey(tester, 'community-BC');
+        await tapKey(tester, 'answers-next');
         expect(find.text('Tamil medium'), findsNothing);
         expect(find.text('Almost there'), findsOneWidget);
         await tapKey(tester, 'answers-check');
-        expect(
-          h.state.step,
-          OnboardingStep.mapPreview,
-          reason: 'no result page',
-        );
-        expect(
-          h.onboarding.calls,
-          isNot(contains('checkEligibility')),
-          reason: 'the age-limit check is for Tamil Nadu exams only',
-        );
-        expect(h.state.draft.isComplete, isTrue);
-        expect(h.state.draft.toInput().community, isNull);
+        expect(h.state.step, OnboardingStep.result);
+        expect(h.onboarding.checkedExams, ['ssc-cgl']);
+        expect(h.state.draft.toInput().community, 'BC');
         expect(h.state.draft.toInput().pstm, isNull);
+      },
+    );
+
+    testWidgets('Prefer not to say sends no community', (tester) async {
+      final h = await pumpFlow(tester);
+      await toAnswers(tester, h, main: 'ssc-cgl');
+      await tapKey(tester, 'qualification-degree');
+      await tapKey(tester, 'answers-next');
+      await tapKey(tester, 'community-skip');
+      await tapKey(tester, 'answers-next');
+      await tapKey(tester, 'answers-check');
+      expect(h.state.step, OnboardingStep.result);
+      expect(h.state.draft.toInput().community, isNull);
+    });
+
+    testWidgets(
+      'a Tamil Nadu-only community is asked again for a central exam',
+      (tester) async {
+        final h = await pumpFlow(tester);
+        await toAnswers(tester, h);
+        h.controller.setCommunity(CommunityChoice.mbcDnc);
+        h.controller.back();
+        await tester.pumpAndSettle();
+        h.controller.chooseMainExam('ssc-cgl');
+        await tester.pumpAndSettle();
+        await tapKey(tester, 'exams-continue');
+        expect(h.state.draft.community, isNull);
       },
     );
 
@@ -250,6 +272,30 @@ void main() {
       expect(find.text(under18), findsOneWidget);
       expect(h.state.draft.isComplete, isFalse);
     });
+
+    testWidgets(
+      'a failed check (offline) still reaches the result and goes on',
+      (tester) async {
+        final h = Harness(
+          onboarding: FakeOnboardingRepository(
+            eligibilityError: const HmApiException(
+              'NETWORK',
+              'You are offline.',
+              statusCode: 0,
+            ),
+          ),
+        );
+        await pumpFlow(tester, harness: h);
+        await toAnswers(tester, h);
+        await answerProfile(tester);
+        await tapKey(tester, 'answers-check');
+        expect(h.state.step, OnboardingStep.result);
+        expect(find.text('We could not check your exams'), findsOneWidget);
+        expect(find.byKey(const Key('eligibility-empty')), findsOneWidget);
+        await tapKey(tester, 'eligibility-continue');
+        expect(h.state.step, OnboardingStep.mapPreview);
+      },
+    );
 
     testWidgets('picking day, month and year with taps', (tester) async {
       final h = await pumpFlow(tester);
@@ -319,7 +365,8 @@ void main() {
           'pstm': true,
           'specialCategories': ['PWD'],
         });
-        expect(find.text("You're eligible for 7 exams"), findsOneWidget);
+        expect(find.text('You can write all 7 of your exams'), findsOneWidget);
+        expect(h.onboarding.checkedExams, ['tnpsc-group-4']);
       },
     );
   });
@@ -342,25 +389,18 @@ void main() {
           ),
         ),
       );
-      expect(find.text("You're eligible for 7 exams"), findsOneWidget);
+      expect(find.text('You can write all 7 of your exams'), findsOneWidget);
       expect(
         find.text('Always confirm with the official notification.'),
         findsOneWidget,
       );
-      expect(find.text('Your top 5'), findsOneWidget);
       expect(find.text('Age relaxation applied for BC.'), findsOneWidget);
-      for (var i = 1; i <= 5; i++) {
-        final card = tester.widget<HmCard>(find.byKey(Key('exam-exam-$i')));
-        expect(card.highlighted, isTrue, reason: 'top $i');
-      }
+      expect(find.text('You can write it'), findsWidgets);
       await tester.scrollUntilVisible(
         find.byKey(const Key('exam-exam-6')),
         200,
       );
-      expect(
-        tester.widget<HmCard>(find.byKey(const Key('exam-exam-6'))).highlighted,
-        isFalse,
-      );
+      expect(find.text('More exams you can write'), findsOneWidget);
 
       await tester.scrollUntilVisible(
         find.byKey(const Key('official-exam-1')),
@@ -393,7 +433,104 @@ void main() {
           ),
         ),
       );
-      expect(find.text("You're eligible for 1 exam"), findsOneWidget);
+      expect(find.text('You can write Exam number 1'), findsOneWidget);
+    });
+
+    testWidgets(
+      'not eligible and not-yet-added exams say so plainly; Continue stays',
+      (tester) async {
+        final h = Harness();
+        var went = 0;
+        await tester.pumpWidget(
+          h.app(
+            Scaffold(
+              body: EligibilityResultView(
+                result: const EligibilityView(
+                  eligibleCount: 0,
+                  eligible: [],
+                  notEligible: [
+                    ExamFit(
+                      code: 'ssc-cgl',
+                      name: 'SSC CGL',
+                      conductingBody: 'SSC',
+                      fitRank: 1,
+                      officialUrl: 'https://ssc.gov.in/',
+                      reasons: [
+                        'The age limit is 32 on 1 August 2026. Your age on that date: 35.',
+                      ],
+                      eligible: false,
+                    ),
+                  ],
+                  unchecked: [
+                    UncheckedExam(
+                      code: 'tnpsc-group-4',
+                      name: 'TNPSC Group 4',
+                      conductingBody: 'TNPSC',
+                      officialUrl: 'https://www.tnpsc.gov.in/',
+                    ),
+                  ],
+                  disclaimer: officialConfirmLine,
+                ),
+                onOpenLink: (e) => h.links.open(e.officialUrl),
+                onContinue: () => went++,
+                onShare: () {},
+              ),
+            ),
+          ),
+        );
+        expect(
+          find.text('On these answers, you cannot write SSC CGL'),
+          findsOneWidget,
+        );
+        expect(find.text('Not on these answers'), findsOneWidget);
+        expect(
+          find.text(
+            'The age limit is 32 on 1 August 2026. Your age on that date: 35.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Rules not added yet'), findsOneWidget);
+        expect(find.text('Share'), findsNothing);
+        await tester.tap(find.byKey(const Key('official-tnpsc-group-4')));
+        expect(h.links.opened, ['https://www.tnpsc.gov.in/']);
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('eligibility-continue')),
+          200,
+        );
+        await tester.tap(find.byKey(const Key('eligibility-continue')));
+        expect(went, 1);
+      },
+    );
+
+    testWidgets('only not-yet-added exams: an honest headline', (tester) async {
+      final h = Harness();
+      await tester.pumpWidget(
+        h.app(
+          const Scaffold(
+            body: EligibilityResultView(
+              result: EligibilityView(
+                eligibleCount: 0,
+                eligible: [],
+                unchecked: [
+                  UncheckedExam(
+                    code: 'tnpsc-group-4',
+                    name: 'TNPSC Group 4',
+                    conductingBody: 'TNPSC',
+                    officialUrl: 'https://www.tnpsc.gov.in/',
+                  ),
+                ],
+                disclaimer: officialConfirmLine,
+              ),
+              onOpenLink: _noop,
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.text('We are still adding the official rules for TNPSC Group 4'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('eligible for 0'), findsNothing);
     });
   });
 
@@ -412,7 +549,12 @@ void main() {
       await tapKey(tester, 'exams-continue');
       await answerProfile(tester);
       await tapKey(tester, 'answers-check');
-      expect(find.text("You're eligible for 7 exams"), findsOneWidget);
+      expect(find.text('You can write all 7 of your exams'), findsOneWidget);
+      expect(h.onboarding.checkedExams, [
+        'tnpsc-group-4',
+        'tnpsc-group-2',
+        'ssc-cgl',
+      ]);
       h.controller.continueToPickExams();
       await tester.pumpAndSettle();
       expect(find.text('Your Study Map'), findsOneWidget);
@@ -613,3 +755,5 @@ void main() {
     });
   });
 }
+
+void _noop(ExamFit _) {}
