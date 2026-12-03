@@ -132,7 +132,7 @@ final todayViewProvider = Provider<AsyncValue<TodayView>>((ref) {
         (t) => TodayView(
           day: t.day,
           rank: t.rank,
-          todayCard: plan.apply(t.todayCard),
+          todayCard: t.todayCard == null ? null : plan.apply(t.todayCard!),
           relightCount: t.relightCount,
           relightMinutes: t.relightMinutes,
           pocketSessions: t.pocketSessions,

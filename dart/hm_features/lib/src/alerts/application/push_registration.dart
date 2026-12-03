@@ -35,6 +35,15 @@ class PushRegistrar {
 
   final Ref _ref;
 
+  /// Removes this phone's token before logout. Never throws: signing out must always work.
+  Future<void> unregister() async {
+    try {
+      await _ref.read(pushUnregisterProvider)();
+    } on Object {
+      // The server also drops tokens that stop working.
+    }
+  }
+
   /// Returns true when a token was sent. Never throws: push is optional.
   Future<bool> registerIfAvailable() async {
     try {
@@ -55,5 +64,12 @@ class PushRegistrar {
     }
   }
 }
+
+final pushUnregisterProvider = Provider<Future<void> Function()>(
+  (ref) => () async {
+    final deviceId = await ref.read(deviceIdStoreProvider).deviceId();
+    await ref.read(hmApiProvider).deletePushToken(deviceId);
+  },
+);
 
 final pushRegistrarProvider = Provider<PushRegistrar>(PushRegistrar.new);

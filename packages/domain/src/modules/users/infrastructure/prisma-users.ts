@@ -79,6 +79,20 @@ export class PrismaUserRepository implements UserRepository {
     return u ? toRecord(u) : null;
   }
 
+  async findByGmailMailbox(mailbox: string): Promise<UserRecord | null> {
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "User"
+      WHERE "deletedAt" IS NULL
+        AND split_part("email", '@', 2) IN ('gmail.com', 'googlemail.com')
+        AND replace(split_part(split_part("email", '@', 1), '+', 1), '.', '') = ${mailbox}
+      ORDER BY "createdAt" ASC
+      LIMIT 1`;
+    const id = rows[0]?.id;
+    if (!id) return null;
+    const u = await this.prisma.user.findUnique({ where: { id }, include: WITH_PROFILE });
+    return u ? toRecord(u) : null;
+  }
+
   async create(email: string): Promise<{ user: UserRecord; created: boolean }> {
     try {
       return { user: toRecord(await this.prisma.user.create({ data: { email } })), created: true };

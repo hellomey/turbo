@@ -75,6 +75,10 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Passkeys are offered from Android 11 only, so the app asks for the API level.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "heymey/device").setMethodCallHandler { call, result ->
+            if (call.method == "sdkInt") result.success(Build.VERSION.SDK_INT) else result.notImplemented()
+        }
         val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         channel = ch
         ch.setMethodCallHandler { call, result ->

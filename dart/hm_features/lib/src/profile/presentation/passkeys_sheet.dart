@@ -95,7 +95,7 @@ class _PasskeysSheetState extends ConsumerState<PasskeysSheet> {
             ),
             const SizedBox(height: HmSpace.xs),
             Text(
-              'Sign in with your fingerprint, face or screen lock instead of typing your password. '
+              'Sign in with your fingerprint, face, PIN or pattern instead of typing your password. '
               'The passkey stays on your device or in your Google Password Manager.',
               style: text.bodyMedium?.copyWith(color: muted),
             ),

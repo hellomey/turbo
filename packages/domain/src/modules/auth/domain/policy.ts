@@ -59,6 +59,22 @@ export function normalizeEmail(email: string): string {
 }
 
 /**
+ * The Gmail mailbox behind an address: Gmail ignores dots and anything after "+" in the local part, and
+ * googlemail.com is the same service. Returns the local part in that form (for example "johndoe"), or null when the
+ * address is not a Gmail address. Used only to match a Google sign-in to an account made with another spelling of
+ * the same mailbox; stored emails are never rewritten.
+ */
+export function gmailMailbox(email: string): string | null {
+  const e = normalizeEmail(email);
+  const at = e.lastIndexOf("@");
+  if (at <= 0) return null;
+  const domain = e.slice(at + 1);
+  if (domain !== "gmail.com" && domain !== "googlemail.com") return null;
+  const local = e.slice(0, at).split("+", 1).join("").replaceAll(".", "");
+  return local.length ? local : null;
+}
+
+/**
  * A small built-in list of disposable inbox providers (§18 "Farming free Sparks with fake accounts").
  * Sub-domains count too. Extend here; a data-driven list can replace it later.
  */

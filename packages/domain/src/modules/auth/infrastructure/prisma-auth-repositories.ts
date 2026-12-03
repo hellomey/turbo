@@ -136,6 +136,16 @@ class PrismaSessionRepository implements SessionRepository {
     const res = await this.prisma.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: at, revokedReason: reason } });
     return res.count;
   }
+
+  async revokeForUserOnDevice(userId: string, deviceId: string, reason: RevokeReason, at: Date): Promise<number> {
+    const res = await this.prisma.session.updateMany({ where: { userId, deviceId, revokedAt: null }, data: { revokedAt: at, revokedReason: reason } });
+    return res.count;
+  }
+
+  async hasLiveOnDevice(userId: string, deviceId: string, now: Date): Promise<boolean> {
+    const n = await this.prisma.session.count({ where: { userId, deviceId, revokedAt: null, expiresAt: { gt: now } } });
+    return n > 0;
+  }
 }
 
 class PrismaRefreshTokenRepository implements RefreshTokenRepository {

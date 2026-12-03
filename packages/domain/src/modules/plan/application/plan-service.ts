@@ -149,7 +149,7 @@ async function rebuild(
 export async function putPlan(d: PlanDeps, userId: string, input: PutPlanInput): Promise<PlanDto> {
   const day = today(d);
   const targets = await loadTargets(d, userId);
-  if (!targets.length) throw new DomainError("VALIDATION_FAILED", { field: "exams", reason: "choose your main exam first" });
+  if (!targets.length) throw new DomainError("MAIN_EXAM_REQUIRED", { field: "exams" });
   const existing = await d.repo.findByUser(userId);
   const plan = await d.repo.save(
     userId,

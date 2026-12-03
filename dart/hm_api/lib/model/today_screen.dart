@@ -28,7 +28,7 @@ class TodayScreen {
 
   Rank rank;
 
-  PlanItem todayCard;
+  PlanItem? todayCard;
 
   TodayScreenRelight relight;
 
@@ -59,7 +59,7 @@ class TodayScreen {
     // ignore: unnecessary_parenthesis
     (day.hashCode) +
     (rank.hashCode) +
-    (todayCard.hashCode) +
+    (todayCard == null ? 0 : todayCard!.hashCode) +
     (relight.hashCode) +
     (pocketSessions.hashCode) +
     (stretch.hashCode) +
@@ -74,7 +74,11 @@ class TodayScreen {
     final json = <String, dynamic>{};
       json[r'day'] = _dateFormatter.format(this.day.toUtc());
       json[r'rank'] = this.rank;
+    if (this.todayCard != null) {
       json[r'todayCard'] = this.todayCard;
+    } else {
+      json[r'todayCard'] = null;
+    }
       json[r'relight'] = this.relight;
       json[r'pocketSessions'] = this.pocketSessions;
       json[r'stretch'] = this.stretch;
@@ -105,7 +109,6 @@ class TodayScreen {
         });
         assert(json[r'day'] != null, 'Required key "TodayScreen[day]" has a null value in JSON.');
         assert(json[r'rank'] != null, 'Required key "TodayScreen[rank]" has a null value in JSON.');
-        assert(json[r'todayCard'] != null, 'Required key "TodayScreen[todayCard]" has a null value in JSON.');
         assert(json[r'relight'] != null, 'Required key "TodayScreen[relight]" has a null value in JSON.');
         assert(json[r'pocketSessions'] != null, 'Required key "TodayScreen[pocketSessions]" has a null value in JSON.');
         assert(json[r'stretch'] != null, 'Required key "TodayScreen[stretch]" has a null value in JSON.');
@@ -117,7 +120,7 @@ class TodayScreen {
       return TodayScreen(
         day: mapDateTime(json, r'day', r'')!,
         rank: Rank.fromJson(json[r'rank'])!,
-        todayCard: PlanItem.fromJson(json[r'todayCard'])!,
+        todayCard: PlanItem.fromJson(json[r'todayCard']),
         relight: TodayScreenRelight.fromJson(json[r'relight'])!,
         pocketSessions: json[r'pocketSessions'] is Iterable
             ? (json[r'pocketSessions'] as Iterable).cast<int>().toList(growable: false)

@@ -13,9 +13,17 @@ import '../domain/markdown.dart';
 
 /// A clean reading view with Listen, the textbook reference and the source (§10.6). Calm, no game styling.
 class LessonScreen extends ConsumerWidget {
-  const LessonScreen({super.key, required this.topicId, this.onFinished});
+  const LessonScreen({
+    super.key,
+    required this.topicId,
+    this.onFinished,
+    this.onPractise,
+  });
 
   final String topicId;
+
+  /// "Practise this topic", offered when the topic has no lesson text yet.
+  final VoidCallback? onPractise;
 
   /// "I've finished" → the 3-question Lit check (§5.1, INT-002-S01, BOLT-0017).
   final VoidCallback? onFinished;
@@ -29,17 +37,39 @@ class LessonScreen extends ConsumerWidget {
       title: 'Lesson',
       body: lesson.when(
         loading: () => const HmSkeletonList(label: 'Loading the lesson'),
-        error: (e, _) => HmErrorView(
-          message: messageOf(e),
-          onRetry: () => ref.invalidate(lessonProvider(topicId)),
-        ),
+        error: (e, _) => e is HmApiException && e.code == 'LESSON_NOT_FOUND'
+            ? _NoLesson(onPractise: onPractise)
+            : HmErrorView(
+                message: messageOf(e),
+                onRetry: () => ref.invalidate(lessonProvider(topicId)),
+              ),
         data: (l) {
+          if (l.blocks.isEmpty) return _NoLesson(onPractise: onPractise);
           _remember(ref, l);
           return LessonBody(lesson: l, onFinished: onFinished);
         },
       ),
     );
   }
+}
+
+/// No lesson text for this topic yet: say so and offer practice instead of a blank page.
+class _NoLesson extends StatelessWidget {
+  const _NoLesson({this.onPractise});
+
+  final VoidCallback? onPractise;
+
+  @override
+  Widget build(BuildContext context) => HmEmptyView(
+    key: const Key('lesson-empty'),
+    art: null,
+    kind: HmIllustrationKind.book,
+    title: 'This lesson is not written yet',
+    message:
+        'Our team is still preparing it. You can practise questions on this topic now.',
+    actionLabel: onPractise == null ? null : 'Practise this topic',
+    onAction: onPractise,
+  );
 }
 
 /// Saves this lesson as the place to continue from on Today (release 2.3) until its check is done.

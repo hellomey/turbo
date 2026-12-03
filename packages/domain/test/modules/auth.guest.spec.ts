@@ -36,11 +36,13 @@ describe("auth: guest session", () => {
     expect(session.isDesk).toBe(false);
   });
 
-  it("refuses a device that belongs to an email account", async () => {
+  it("refuses a device still signed in to an email account, and allows it after sign-out", async () => {
     const h = identityHarness();
     const deviceId = randomUUID();
-    await verifyAs(h, "asha@example.com", deviceId, null);
-    await expect(h.auth.startGuestSession({ deviceId, platform: "web", ageConfirmed18: true })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    const s = await verifyAs(h, "asha@example.com", deviceId, null);
+    await expect(h.auth.startGuestSession({ deviceId, platform: "web", ageConfirmed18: true })).rejects.toMatchObject({ code: "DEVICE_IN_USE" });
+    await h.auth.logout((await h.auth.verifyAccessToken(s.tokens.accessToken))!);
+    await expect(h.auth.startGuestSession({ deviceId, platform: "web", ageConfirmed18: true })).resolves.toMatchObject({ accessToken: expect.any(String) });
   });
 
   it("a new guest on the same device replaces the old guest, whose session ends", async () => {

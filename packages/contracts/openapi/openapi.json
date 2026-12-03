@@ -258,7 +258,9 @@
                   "GOOGLE_TOKEN_INVALID",
                   "GOOGLE_EMAIL_NOT_VERIFIED",
                   "SIGN_IN_METHOD_UNAVAILABLE",
-                  "EMAIL_QUOTA_EXHAUSTED"
+                  "EMAIL_QUOTA_EXHAUSTED",
+                  "DEVICE_IN_USE",
+                  "MAIN_EXAM_REQUIRED"
                 ]
               },
               "message": {
@@ -4924,7 +4926,14 @@
             "$ref": "#/components/schemas/Rank"
           },
           "todayCard": {
-            "$ref": "#/components/schemas/PlanItem"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "relight": {
             "type": "object",
@@ -4981,10 +4990,7 @@
         ]
       },
       "PlanItem": {
-        "type": [
-          "object",
-          "null"
-        ],
+        "type": "object",
         "properties": {
           "id": {
             "type": "string",

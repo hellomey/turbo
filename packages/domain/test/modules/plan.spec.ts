@@ -323,7 +323,7 @@ describe("plan use cases (FakeClock)", () => {
   it("invariant 1: needs a main exam; one plan per user; ≤ 3 exams with priority 1 first", async () => {
     const { api, w } = setup();
     w.targets = [];
-    await expect(api.put(USER, { weekdayMinutes: 60, weekendMinutes: 120 })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(api.put(USER, { weekdayMinutes: 60, weekendMinutes: 120 })).rejects.toMatchObject({ code: "MAIN_EXAM_REQUIRED" });
     await expect(api.get(USER)).rejects.toMatchObject({ code: "PLAN_NOT_FOUND" });
     await expect(api.days(USER, "2026-11-02", "2026-11-03")).rejects.toMatchObject({ code: "PLAN_NOT_FOUND" });
     await expect(api.rebalance(USER)).rejects.toMatchObject({ code: "PLAN_NOT_FOUND" });

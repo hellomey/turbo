@@ -697,9 +697,10 @@ class OnboardingController extends Notifier<OnboardingState> {
       });
       // Signing in (not up) with a new Google or passkey account has no answers yet: the app asks for the date
       // of birth later (PROFILE_REQUIRED) and the exam in the shell.
-      if (state.draft.dateOfBirth != null) await _repo.saveProfile(state.draft);
+      // The exam goes first: if the app closes or the profile save fails, the learner still has their exam.
       final main = state.mainExam;
       if (main != null) await _repo.saveExams(main, state.otherExams);
+      if (state.draft.dateOfBirth != null) await _repo.saveProfile(state.draft);
       await _saveAvatar();
       state = state.copyWith(step: OnboardingStep.done, busy: false);
     } on HmApiException catch (e) {

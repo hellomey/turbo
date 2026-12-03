@@ -8,6 +8,7 @@ import '../../practice/application/practice_providers.dart';
 import '../../store/application/cosmetics_controller.dart';
 import '../../practice/domain/practice_models.dart';
 import '../../practice/domain/study_rules.dart';
+import '../../tracks/presentation/choose_exam_prompt.dart';
 import '../application/study_providers.dart';
 import '../domain/study_map_view.dart';
 import 'lamp_path.dart';
@@ -233,7 +234,7 @@ class StudyMapTab extends ConsumerWidget {
       ),
       data: (code) {
         if (code == null) {
-          return const HmErrorView(
+          return const ChooseExamPrompt(
             message: 'Pick your main exam to see your Study Map.',
           );
         }
