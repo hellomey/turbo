@@ -196,6 +196,7 @@ abstract final class HmTheme {
       listTileTheme: ListTileThemeData(
         iconColor: p.textMuted,
         textColor: p.text,
+        tileColor: Colors.transparent,
         minVerticalPadding: HmSpace.md,
       ),
       switchTheme: SwitchThemeData(

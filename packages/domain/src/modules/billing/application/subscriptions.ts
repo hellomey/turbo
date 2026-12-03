@@ -1,3 +1,4 @@
+import { logGatewayFailure } from "./gateway-log.js";
 import { DomainError } from "../../../shared/errors.js";
 import { isRecurring, planPeriodOf, type ProductDef } from "../domain/catalogue.js";
 import {
@@ -57,7 +58,8 @@ async function planIdOf(d: BillingDeps, p: ProductDef): Promise<string> {
   let plan: { id: string };
   try {
     plan = await gw.createPlan({ ...period, amountPaise: p.pricePaise, name: p.title, description: p.description.slice(0, 200) });
-  } catch {
+  } catch (e) {
+    logGatewayFailure("createPlan", e);
     throw new DomainError("PAYMENT_GATEWAY_ERROR");
   }
   await subs.setPlanId(p.id, `${mode}:${plan.id}`);
@@ -106,7 +108,8 @@ export async function createSubscription(d: BillingDeps, user: { userId: string;
       notes: { userId: user.userId, productId: product.id },
       notifyEmail: user.email,
     });
-  } catch {
+  } catch (e) {
+    logGatewayFailure("createSubscription", e);
     throw new DomainError("PAYMENT_GATEWAY_ERROR");
   }
   const row = await subs.createSubscription({

@@ -140,7 +140,7 @@ class CredentialManagerSignIn implements SignInPlatform {
   Future<Map<String, dynamic>?> createPasskey(Map<String, dynamic> options) =>
       _guard(() async {
         final credential = await _manager.savePasskeyCredentials(
-          request: CredentialCreationOptions.fromJson(options),
+          request: CredentialCreationOptions.fromJson(_withTypes(options)),
         );
         return _clean(credential.toJson());
       }, 'This phone could not create a passkey. Please try again.');
@@ -151,13 +151,35 @@ class CredentialManagerSignIn implements SignInPlatform {
   ) => _guard(
     () async {
       final credentials = await _manager.getCredentials(
-        passKeyOption: CredentialLoginOptions.fromJson(options),
+        passKeyOption: CredentialLoginOptions.fromJson(_withTypes(options)),
       );
       final credential = credentials.publicKeyCredential;
       return credential == null ? null : _clean(credential.toJson());
     },
     'The passkey sign-in did not work. Please try again or use your password.',
   );
+}
+
+/// Newer WebAuthn servers leave out `type` on credential descriptors and `displayName` on the user; the plugin's
+/// parser reads both as required text and throws on null. Fill them in.
+Map<String, dynamic> _withTypes(Map<String, dynamic> options) {
+  List<Object?>? typed(Object? list) => list is List
+      ? [
+          for (final e in list)
+            e is Map ? {'type': 'public-key', ...e.cast<String, dynamic>()} : e,
+        ]
+      : null;
+  final out = Map<String, dynamic>.from(options);
+  for (final key in const ['excludeCredentials', 'allowCredentials']) {
+    final fixed = typed(out[key]);
+    if (fixed != null) out[key] = fixed;
+  }
+  final user = out['user'];
+  if (user is Map) {
+    final u = user.cast<String, dynamic>();
+    out['user'] = {...u, 'displayName': u['displayName'] ?? u['name'] ?? ''};
+  }
+  return out;
 }
 
 /// The plugin writes `null` for fields it does not have; the server's WebAuthn checks expect them absent, and

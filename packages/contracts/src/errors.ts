@@ -45,7 +45,7 @@ export const ERROR_CODES = {
   // Phase 2: core study (INT-002, BOLT-0008). Added, never renamed.
   TOPIC_NOT_FOUND: "We couldn't find that topic.",
   QUESTION_NOT_FOUND: "We couldn't find that question.",
-  CHECK_NOT_AVAILABLE: "This check is not open yet. Finish the step before it first.",
+  CHECK_NOT_AVAILABLE: "This check is not open yet. Finish the step before it, or the questions for this topic are still being checked by our team.",
   TOPIC_LOCKED: "This topic opens after you light the topic before it. Continue where you left off.",
   CHECK_EXPIRED: "Time is up for this check. Please start a new one.",
   CHECK_ALREADY_SUBMITTED: "This check is already done.",
