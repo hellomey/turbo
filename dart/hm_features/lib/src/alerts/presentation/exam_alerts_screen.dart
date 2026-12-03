@@ -4,70 +4,228 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
 import '../../exam_hall/domain/exam_hall_models.dart' show formatIst;
-import '../../shell/shell_chrome.dart' show badgesProvider;
+import '../../feed/domain/feed_models.dart' show ago;
+import '../../feed/presentation/feed_screens.dart' show PublicProfileScreen;
+import '../../social/application/notices_controller.dart';
+import '../../social/domain/social_models.dart';
 import '../application/alerts_controller.dart';
 import '../domain/alert_models.dart';
 
-/// Exam Alerts (INT-002-S17): human-checked official news, each with a link to the official notice and the
-/// server's "Always confirm with the official notification." line.
-class ExamAlertsScreen extends ConsumerWidget {
+/// Notifications: official exam news first, then what other people did. Without [onOpenActivity] it is the plain
+/// Exam Alerts list (INT-002-S17).
+class ExamAlertsScreen extends ConsumerStatefulWidget {
   const ExamAlertsScreen({super.key, this.onOpenSettings, this.onOpenActivity});
 
   final VoidCallback? onOpenSettings;
 
-  /// Opens the in-app inbox (new followers). Hidden when null.
+  /// Opens the full activity inbox. Hidden when null.
   final VoidCallback? onOpenActivity;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ExamAlertsScreen> createState() => _ExamAlertsScreenState();
+}
+
+enum _Filter { all, exams, activity }
+
+class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
+  var _filter = _Filter.all;
+
+  Future<void> _openOfficial(ExamAlertView a) async {
+    final ok = await ref.read(linkOpenerProvider).open(a.officialUrl);
+    if (!ok && mounted) {
+      HmToast.of(
+        context,
+      ).show('Could not open the page.', kind: HmToastKind.error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final alerts = ref.watch(examAlertsProvider);
-    final links = ref.read(linkOpenerProvider);
-    final unread = onOpenActivity == null
-        ? 0
-        : ref.watch(badgesProvider.select((b) => b.notifications));
+    final together = widget.onOpenActivity != null;
+    final inbox = together ? ref.watch(noticesProvider) : null;
     return HmScreen(
       actions: [
-        if (onOpenActivity != null)
-          IconButton(
-            key: const Key('alerts-open-activity'),
-            tooltip: unread > 0 ? 'Activity, $unread new' : 'Activity',
-            icon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text(unread > 99 ? '99+' : '$unread'),
-              child: const Icon(Icons.people_alt_outlined),
-            ),
-            onPressed: onOpenActivity,
-          ),
-        if (onOpenSettings != null)
+        if (widget.onOpenSettings != null)
           IconButton(
             key: const Key('alerts-open-settings'),
             tooltip: 'Alert settings',
             icon: const Icon(Icons.settings_outlined),
-            onPressed: onOpenSettings,
+            onPressed: widget.onOpenSettings,
           ),
       ],
+      onRefresh: () async {
+        ref.invalidate(noticesProvider);
+        return ref.refresh(examAlertsProvider.future);
+      },
       body: alerts.when(
-        loading: () => const HmSkeletonList(label: 'Loading exam alerts'),
+        loading: () => const HmSkeletonList(label: 'Loading notifications'),
         error: (e, _) => HmErrorView(
           message: messageOf(e),
           onRetry: () => ref.invalidate(examAlertsProvider),
         ),
-        data: (s) => ExamAlertsBody(
-          items: s.items,
-          hasMore: s.hasMore,
-          loadingMore: s.loadingMore,
-          onLoadMore: () => ref.read(examAlertsProvider.notifier).loadMore(),
-          onOpenSettings: onOpenSettings,
-          onOpenOfficial: (a) async {
-            final ok = await links.open(a.officialUrl);
-            if (!ok && context.mounted) {
-              HmToast.of(
-                context,
-              ).show('Could not open the page.', kind: HmToastKind.error);
-            }
-          },
-        ),
+        data: (s) {
+          final examList = ExamAlertsBody(
+            items: s.items,
+            hasMore: s.hasMore,
+            loadingMore: s.loadingMore,
+            onLoadMore: () => ref.read(examAlertsProvider.notifier).loadMore(),
+            onOpenSettings: widget.onOpenSettings,
+            onOpenOfficial: _openOfficial,
+          );
+          if (!together) return examList;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: HmSpace.lg),
+                child: Wrap(
+                  spacing: HmSpace.sm,
+                  children: [
+                    for (final (f, label) in const [
+                      (_Filter.all, 'All'),
+                      (_Filter.exams, 'Exam alerts'),
+                      (_Filter.activity, 'Activity'),
+                    ])
+                      ChoiceChip(
+                        key: Key('notifications-${f.name}'),
+                        label: Text(label),
+                        selected: _filter == f,
+                        onSelected: (_) => setState(() => _filter = f),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: _filter == _Filter.exams
+                    ? examList
+                    : _feed(s.items, inbox!),
+              ),
+            ],
+          );
+        },
       ),
+    );
+  }
+
+  Widget _feed(List<ExamAlertView> exams, AsyncValue<NoticesState> inbox) {
+    final p = context.hm;
+    final text = Theme.of(context).textTheme;
+    final now = DateTime.now();
+    final shownExams = _filter == _Filter.all
+        ? exams.take(3).toList()
+        : const <ExamAlertView>[];
+    final activity = inbox.value?.items ?? const <NoticeView>[];
+    Widget heading(String label) => Padding(
+      padding: const EdgeInsets.fromLTRB(
+        HmSpace.lg,
+        HmSpace.lg,
+        HmSpace.lg,
+        HmSpace.xs,
+      ),
+      child: Semantics(
+        header: true,
+        child: Text(label, style: text.titleMedium),
+      ),
+    );
+    Widget row({
+      required Key key,
+      required IconData icon,
+      required String title,
+      required String meta,
+      required bool unread,
+      VoidCallback? onTap,
+    }) => Material(
+      color: unread ? p.primary.withValues(alpha: 0.12) : Colors.transparent,
+      child: ListTile(
+        key: key,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: HmSpace.lg,
+          vertical: HmSpace.xs,
+        ),
+        leading: CircleAvatar(
+          backgroundColor: p.surface3,
+          child: Icon(icon, color: p.primaryText),
+        ),
+        title: Text(
+          title,
+          style: text.bodyLarge?.copyWith(
+            fontWeight: unread ? FontWeight.w800 : FontWeight.w600,
+          ),
+        ),
+        subtitle: Text(
+          meta,
+          style: text.bodySmall?.copyWith(color: p.textMuted),
+        ),
+        onTap: onTap,
+      ),
+    );
+    return ListView(
+      children: [
+        if (shownExams.isNotEmpty) ...[
+          heading('Exam alerts'),
+          for (final a in shownExams)
+            row(
+              key: Key('notification-exam-${a.id}'),
+              icon: Icons.campaign_rounded,
+              title: a.title,
+              meta:
+                  '${AlertCopy.kind(a.kind)} · ${ago(a.publishedAt, now)} · Opens the official page',
+              unread: now.difference(a.publishedAt).inDays < 2,
+              onTap: () => _openOfficial(a),
+            ),
+          if (exams.length > shownExams.length)
+            TextButton(
+              onPressed: () => setState(() => _filter = _Filter.exams),
+              child: const Text('See all exam alerts'),
+            ),
+        ],
+        if (activity.isNotEmpty) heading('Activity'),
+        for (final n in activity)
+          row(
+            key: Key('notification-${n.id}'),
+            icon: n.actorId == null
+                ? Icons.emoji_events_outlined
+                : Icons.person_add_alt_1_rounded,
+            title: n.body,
+            meta: ago(n.createdAt, now),
+            unread: !n.read,
+            onTap: n.actorId == null
+                ? null
+                : () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => PublicProfileScreen(userId: n.actorId!),
+                    ),
+                  ),
+          ),
+        if (activity.isNotEmpty)
+          TextButton(
+            key: const Key('alerts-open-activity'),
+            onPressed: widget.onOpenActivity,
+            child: const Text('See all activity'),
+          ),
+        if (inbox.isLoading && activity.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(HmSpace.xl),
+            child: Center(child: HmSpinner(label: 'Loading activity')),
+          ),
+        if (inbox.hasError && activity.isEmpty)
+          HmErrorView(
+            message: messageOf(inbox.error!),
+            onRetry: () => ref.invalidate(noticesProvider),
+          ),
+        if (shownExams.isEmpty &&
+            activity.isEmpty &&
+            !inbox.isLoading &&
+            !inbox.hasError)
+          const Padding(
+            padding: EdgeInsets.all(HmSpace.xl),
+            child: Text(
+              'Nothing new yet. Official exam news and new followers show up here.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+      ],
     );
   }
 }

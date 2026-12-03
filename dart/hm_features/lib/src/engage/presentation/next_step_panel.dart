@@ -113,7 +113,9 @@ class NextStepView extends StatelessWidget {
         else if (n != null) ...[
           HmCard(
             key: const Key('next-step-primary'),
-            color: p.brightness == Brightness.light ? HmTint.amber : p.surface2,
+            color: p.brightness == Brightness.light
+                ? context.tint(HmTint.amber)
+                : p.surface2,
             padding: const EdgeInsets.all(HmSpace.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

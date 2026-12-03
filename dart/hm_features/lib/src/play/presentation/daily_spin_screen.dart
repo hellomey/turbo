@@ -259,7 +259,7 @@ class _DailySpinScreenState extends ConsumerState<DailySpinScreen>
             label: const Text('Rules'),
             shape: const StadiumBorder(),
             side: BorderSide.none,
-            backgroundColor: HmTint.cream,
+            backgroundColor: context.tint(HmTint.cream),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const GameRulesScreen()),
             ),

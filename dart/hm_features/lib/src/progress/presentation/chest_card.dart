@@ -53,7 +53,7 @@ class ChestCard extends ConsumerWidget {
       padding: const EdgeInsets.only(top: HmSpace.lg),
       child: HmCard(
         key: const Key('today-chest'),
-        color: light ? HmTint.amber : p.surface2,
+        color: light ? context.tint(HmTint.amber) : p.surface2,
         onTap: () => showChestSheet(context),
         semanticLabel: 'Your daily chest is ready. Open your chest.',
         child: ExcludeSemantics(

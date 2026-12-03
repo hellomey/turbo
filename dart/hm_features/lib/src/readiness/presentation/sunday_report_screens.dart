@@ -64,7 +64,7 @@ class SundayReportListBody extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: HmSpace.lg),
             child: HmCard(
               key: Key('report-${r.id}'),
-              color: i == 0 ? HmTint.amber : null,
+              color: i == 0 ? context.tint(HmTint.amber) : null,
               padding: const EdgeInsets.all(HmSpace.xl),
               semanticLabel:
                   'Open report for the week of ${formatDay(r.weekStart)}, ${ReadinessCopy.tier(r.tier)}',
@@ -233,7 +233,7 @@ class SundayReportBody extends StatelessWidget {
         HmEnter(
           child: HmCard(
             key: const Key('report-summary'),
-            color: HmTint.amber,
+            color: context.tint(HmTint.amber),
             padding: const EdgeInsets.all(HmSpace.xl),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

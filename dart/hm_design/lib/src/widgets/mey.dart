@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../tokens.dart';
+
 /// Raster art cut from the approved mock-ups in design/ui/ by tools/design/crop-ui.mjs (BOLT-0117).
 /// Rerun that script to regenerate; never edit the PNGs by hand.
 enum HmPic {
@@ -123,7 +125,19 @@ class HmMey extends StatelessWidget {
 }
 
 /// The soft tints used for bento tiles in the mock-ups.
+extension HmTintContext on BuildContext {
+  /// A pale [HmTint] as it should be painted in this theme: itself in light, a deep shade of the same hue in
+  /// dark, so the theme's light text stays readable on it. Any other colour is returned unchanged.
+  Color tint(Color c) {
+    final p = hm;
+    if (p.brightness == Brightness.light || !HmTint.all.contains(c)) return c;
+    return Color.alphaBlend(c.withValues(alpha: 0.14), p.surface2);
+  }
+}
+
 abstract final class HmTint {
+  static final all = {amber, mint, coral, sky, cream};
+
   static const amber = Color(0xFFFFEFD5);
   static const mint = Color(0xFFE3F6EC);
   static const coral = Color(0xFFFCD9D2);

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens.dart';
+import 'mey.dart';
 
 /// A small pill: icon + value. Used for XP and the Career Ladder rank (§5.2).
 class _HmPill extends StatelessWidget {
@@ -29,7 +30,7 @@ class _HmPill extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: p.brightness == Brightness.light
-            ? const Color(0xFFFFEFD5)
+            ? context.tint(HmTint.amber)
             : p.surface,
         borderRadius: BorderRadius.circular(HmRadius.pill),
       ),
@@ -162,7 +163,7 @@ class HmTag extends StatelessWidget {
         vertical: dense ? 2 : HmSpace.xs,
       ),
       decoration: BoxDecoration(
-        color: color ?? const Color(0xFFFFEFD5),
+        color: color ?? context.tint(HmTint.amber),
         borderRadius: BorderRadius.circular(HmRadius.pill),
       ),
       child: Row(

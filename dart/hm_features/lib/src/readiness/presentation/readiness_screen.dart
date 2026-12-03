@@ -133,7 +133,7 @@ class ReadinessBody extends StatelessWidget {
             ),
             HmBentoTile(
               span: 2,
-              color: HmTint.cream,
+              color: context.tint(HmTint.cream),
               child: Text(
                 'How we calculate this: each bar below is one part of the meter, with the evidence under it. No hidden factors.',
                 style: text.bodyLarge,
@@ -149,7 +149,7 @@ class ReadinessBody extends StatelessWidget {
               HmBentoTile(
                 span: 2,
                 eyebrow: 'Next step',
-                color: HmTint.mint,
+                color: context.tint(HmTint.mint),
                 child: Text(view.suggestion!, style: text.bodyLarge),
               ),
           ],

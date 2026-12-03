@@ -234,7 +234,9 @@ class _ExamCard extends StatelessWidget {
       name: exam.name,
       body: exam.conductingBody,
       tag: exam.eligible ? 'You can write it' : 'Not on these answers',
-      tagColor: exam.eligible ? HmTint.mint : HmTint.coral,
+      tagColor: exam.eligible
+          ? context.tint(HmTint.mint)
+          : context.tint(HmTint.coral),
       tagIcon: exam.eligible
           ? Icons.check_circle_rounded
           : Icons.info_outline_rounded,
@@ -260,7 +262,7 @@ class _UncheckedCard extends StatelessWidget {
       name: exam.name,
       body: exam.conductingBody,
       tag: 'Rules not added yet',
-      tagColor: HmTint.sky,
+      tagColor: context.tint(HmTint.sky),
       tagIcon: Icons.hourglass_empty_rounded,
       lines: const [
         'We have not added the official age and qualification rules for this exam yet. '

@@ -129,7 +129,7 @@ class _ScenePanel extends StatelessWidget {
       label: 'Story, ${scene.title}',
       child: HmCard(
         key: Key('story-${scene.name}'),
-        color: HmTint.amber,
+        color: context.tint(HmTint.amber),
         padding: EdgeInsets.all(large ? HmSpace.xl : HmSpace.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

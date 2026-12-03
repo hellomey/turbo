@@ -317,7 +317,7 @@ class _Board extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: HmSpace.md),
           child: HmCard(
             key: const Key('rankings-opt-in'),
-            color: HmTint.amber,
+            color: context.tint(HmTint.amber),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -495,7 +495,7 @@ class _Row extends StatelessWidget {
         key: pinned
             ? const Key('rankings-me')
             : Key('rankings-row-${e.rank}-${e.displayName}'),
-        color: mine ? HmTint.amber : null,
+        color: mine ? context.tint(HmTint.amber) : null,
         highlighted: mine,
         padding: const EdgeInsets.symmetric(
           horizontal: HmSpace.lg,

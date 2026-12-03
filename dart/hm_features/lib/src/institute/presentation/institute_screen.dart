@@ -92,7 +92,7 @@ class _MyInstituteCardState extends ConsumerState<MyInstituteCard> {
     final ends = m.seatEndsAt.toLocal();
     return HmCard(
       key: const Key('my-institute'),
-      color: HmTint.sky,
+      color: context.tint(HmTint.sky),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -245,7 +245,7 @@ class _JoinFlowState extends ConsumerState<_JoinFlow> {
       children: [
         HmCard(
           key: const Key('institute-code-card'),
-          color: HmTint.sky,
+          color: context.tint(HmTint.sky),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

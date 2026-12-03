@@ -159,7 +159,7 @@ class RelightQueueBody extends StatelessWidget {
             HmEnter(
               child: HmBentoHero(
                 key: const Key('relight-hero'),
-                color: HmTint.coral,
+                color: context.tint(HmTint.coral),
                 title: '$n ${n == 1 ? 'lamp needs' : 'lamps need'} you',
                 message: 'About ${queue.totalMinutes} min in all',
                 pic: HmPic.meySleepy,
@@ -233,10 +233,10 @@ class MistakesBody extends StatelessWidget {
       ),
       children: [
         // Warm light (BOLT-0117, design/ui/11).
-        const HmEnter(
+        HmEnter(
           child: HmBentoHero(
-            key: Key('mistakes-hero'),
-            color: HmTint.cream,
+            key: const Key('mistakes-hero'),
+            color: context.tint(HmTint.cream),
             title: 'Every wrong answer is a free lesson',
             message: 'Look at why, then relight the lamp it came from.',
             pic: HmPic.meyPuzzled,

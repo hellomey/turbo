@@ -127,7 +127,7 @@ class _StoryIntroState extends State<StoryIntro> {
                                         HmRadius.xl,
                                       ),
                                       child: ColoredBox(
-                                        color: HmTint.amber,
+                                        color: context.tint(HmTint.amber),
                                         child: c.pic == HmPic.story1
                                             ? HmPicture(
                                                 c.pic,

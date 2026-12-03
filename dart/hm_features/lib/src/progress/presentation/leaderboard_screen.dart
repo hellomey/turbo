@@ -123,7 +123,7 @@ class _Avatar extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: HmTint.amber,
+      color: context.tint(HmTint.amber),
       border: Border.all(color: ring, width: 3),
     ),
     child: Text(
@@ -237,7 +237,7 @@ class _Row extends StatelessWidget {
         key: pinned
             ? const Key('leaderboard-me')
             : Key('leaderboard-row-${e.rank}-${e.displayName}'),
-        color: pinned ? HmTint.amber : null,
+        color: pinned ? context.tint(HmTint.amber) : null,
         highlighted: pinned,
         padding: const EdgeInsets.symmetric(
           horizontal: HmSpace.lg,

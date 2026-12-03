@@ -176,7 +176,7 @@ class AlertSettingsBody extends StatelessWidget {
                                 selected: s.dailyLimit == n,
                                 showCheckmark: false,
                                 shape: const StadiumBorder(),
-                                selectedColor: HmTint.amber,
+                                selectedColor: context.tint(HmTint.amber),
                                 side: BorderSide(
                                   color: s.dailyLimit == n
                                       ? p.primary
