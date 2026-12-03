@@ -31,12 +31,16 @@ import { getReport, history, submitAttempt } from "./application/results.js";
 import type { AttemptMode } from "./domain/types.js";
 import { examsPaperSource } from "./infrastructure/exams-paper-source.js";
 import { PrismaExamHallRepository } from "./infrastructure/prisma-exam-hall-repository.js";
+import { buildMocks, mockCoverage, type BuildResult, type ExamMockCoverage, type MockBuilderStore } from "./application/build-mocks.js";
+import { PrismaMockBuilderStore } from "./infrastructure/prisma-mock-builder-store.js";
 
 export const ExamHallModule = { name: "exam-hall" } as const;
 
 export { EXAM_HALL_CONFIG } from "./domain/config.js";
 export type { AnswerInput } from "./application/attempts.js";
 export type { Entitlements, ExamHallRepository, PaperSource, QuestionSource } from "./application/ports.js";
+export type { BuildResult, ExamMockCoverage, MockBuilderStore, PatternedExam } from "./application/build-mocks.js";
+export { AUTO_MOCK_PREFIX, composeMocks, type ComposerInput, type ComposerPlan, type MockDraft, type PoolQuestion } from "./domain/mock-composer.js";
 
 export interface ExamHallApi {
   listMocks(userId: string, examCode: string): Promise<MockListDto>;
@@ -55,6 +59,10 @@ export interface ExamHallApi {
   expireOverdue(): Promise<{ expired: number }>;
   /** Worker `exam-hall.publish-ranks`. */
   publishRanks(): Promise<{ mocks: number; rows: number }>;
+  /** R25: build or top up auto mocks from published questions (job `build-mocks`, Desk "Build mocks now"). */
+  buildMocks(opts: { budgetMs: number; examCode?: string }): Promise<BuildResult>;
+  /** R25 Desk: per exam, the pattern against the reviewed question pool, and the mocks that exist. */
+  mockCoverage(): Promise<{ items: ExamMockCoverage[]; targets: { full: number; sectional: number; freeFull: number } }>;
 }
 
 /** Everyone free: for tests and tools. The API passes billing's isPro. */
@@ -62,7 +70,7 @@ export const FREE_FOR_EVERYONE: Entitlements = { isPro: async () => false };
 
 export type ExamHallModuleDeps = (
   | { prisma: PrismaClient }
-  | { repository: ExamHallRepository; papers: PaperSource; questions: QuestionSource }
+  | { repository: ExamHallRepository; papers: PaperSource; questions: QuestionSource; builder?: MockBuilderStore }
 ) & { clock: Clock; entitlements?: Entitlements; settings?: SettingsPort; events?: EventPublisher };
 
 export function createExamHallModule(deps: ExamHallModuleDeps): ExamHallApi {
@@ -86,6 +94,11 @@ export function createExamHallModule(deps: ExamHallModuleDeps): ExamHallApi {
           settings: deps.settings ?? codeDefaults,
           ...(deps.events ? { events: deps.events } : {}),
         };
+  const builderStore: MockBuilderStore | null = "prisma" in deps ? new PrismaMockBuilderStore(deps.prisma) : (deps.builder ?? null);
+  const builder = () => {
+    if (!builderStore) throw new Error("exam-hall: no mock builder store configured");
+    return { store: builderStore, settings: d.settings, now: () => d.clock.now().getTime() };
+  };
   return {
     listMocks: (u, e) => listMocks(d, u, e),
     brief: (u, m) => mockBrief(d, u, m),
@@ -99,6 +112,8 @@ export function createExamHallModule(deps: ExamHallModuleDeps): ExamHallApi {
     statewideRank: (u, m) => statewideRank(d, u, m),
     expireOverdue: () => expireOverdueAttempts(d),
     publishRanks: () => publishDueRanks(d),
+    buildMocks: (opts) => buildMocks(builder(), opts),
+    mockCoverage: () => mockCoverage(builder()),
   };
 }
 export * from "./infrastructure/growth-reads.js";

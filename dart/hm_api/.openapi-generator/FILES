@@ -38,6 +38,8 @@ doc/BatchProgress.md
 doc/BatchProgressExport.md
 doc/BatchProgressRow.md
 doc/BillingApi.md
+doc/BuildMocksBody.md
+doc/BuildMocksResult.md
 doc/BulkQuestionAction.md
 doc/BulkResult.md
 doc/BulkResultSkippedInner.md
@@ -385,6 +387,10 @@ doc/MockAttemptPage.md
 doc/MockAttemptState.md
 doc/MockBrief.md
 doc/MockBriefSectionsInner.md
+doc/MockCoverage.md
+doc/MockCoverageRow.md
+doc/MockCoverageRowSectionsInner.md
+doc/MockCoverageTargets.md
 doc/MockKind.md
 doc/MockList.md
 doc/MockMode.md
@@ -848,6 +854,8 @@ lib/model/badges_seen_body.dart
 lib/model/batch_progress.dart
 lib/model/batch_progress_export.dart
 lib/model/batch_progress_row.dart
+lib/model/build_mocks_body.dart
+lib/model/build_mocks_result.dart
 lib/model/bulk_question_action.dart
 lib/model/bulk_result.dart
 lib/model/bulk_result_skipped_inner.dart
@@ -1180,6 +1188,10 @@ lib/model/mock_attempt_page.dart
 lib/model/mock_attempt_state.dart
 lib/model/mock_brief.dart
 lib/model/mock_brief_sections_inner.dart
+lib/model/mock_coverage.dart
+lib/model/mock_coverage_row.dart
+lib/model/mock_coverage_row_sections_inner.dart
+lib/model/mock_coverage_targets.dart
 lib/model/mock_kind.dart
 lib/model/mock_list.dart
 lib/model/mock_mode.dart
@@ -1585,6 +1597,8 @@ test/batch_progress_export_test.dart
 test/batch_progress_row_test.dart
 test/batch_progress_test.dart
 test/billing_api_test.dart
+test/build_mocks_body_test.dart
+test/build_mocks_result_test.dart
 test/bulk_question_action_test.dart
 test/bulk_result_skipped_inner_test.dart
 test/bulk_result_test.dart
@@ -1932,6 +1946,10 @@ test/mock_attempt_page_test.dart
 test/mock_attempt_state_test.dart
 test/mock_brief_sections_inner_test.dart
 test/mock_brief_test.dart
+test/mock_coverage_row_sections_inner_test.dart
+test/mock_coverage_row_test.dart
+test/mock_coverage_targets_test.dart
+test/mock_coverage_test.dart
 test/mock_kind_test.dart
 test/mock_list_test.dart
 test/mock_mode_test.dart

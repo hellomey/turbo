@@ -4,6 +4,7 @@ import { JOBS_SECRET_HEADER, JobName, type JobResult, type z } from "@heymey/con
 import type { AuditApi } from "@heymey/domain/modules/audit";
 import { AUTH_POLICY, type AuthApi, type OtpMaintenance } from "@heymey/domain/modules/auth";
 import type { BillingApi } from "@heymey/domain/modules/billing";
+import type { ExamHallApi } from "@heymey/domain/modules/exam-hall";
 import type { ExamAlertsApi } from "@heymey/domain/modules/exams";
 import type { FeedApi } from "@heymey/domain/modules/feed";
 import type { UsersApi } from "@heymey/domain/modules/users";
@@ -27,6 +28,7 @@ import {
   CLOCK,
   ENV,
   EXAM_ALERTS_API,
+  EXAM_HALL_API,
   FEED_API,
   GUARDIAN_API,
   INSTITUTIONS_API,
@@ -91,6 +93,7 @@ export class JobsController {
     @Inject(FEED_API) private readonly feed: FeedApi,
     @Inject(ENGAGEMENT_API) private readonly engagement: EngagementApi,
     @Inject(ANALYTICS_API) private readonly analytics: AnalyticsApi,
+    @Inject(EXAM_HALL_API) private readonly hall: ExamHallApi,
   ) {}
 
   @Post("v1/internal/jobs/:name")
@@ -151,6 +154,10 @@ export class JobsController {
       case "engagement-refresh": {
         const r = await this.engagement.refreshProfiles({ maxUsers: PROFILES_PER_CALL });
         return { done: r.done, counts: { users: r.users } };
+      }
+      case "build-mocks": {
+        const { done, ...counts } = await this.hall.buildMocks({ budgetMs: BUDGET_MS });
+        return { done, counts };
       }
       case "analytics-rollup": {
         const r = await this.analytics.rollup();
