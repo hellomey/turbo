@@ -111,7 +111,7 @@ RankView rankFromApi(api.Rank r) => RankView(
 TodayView todayFromApi(api.TodayScreen t) => TodayView(
   day: dateOnly(t.day),
   rank: rankFromApi(t.rank),
-  todayCard: planItemFromApi(t.todayCard),
+  todayCard: t.todayCard == null ? null : planItemFromApi(t.todayCard!),
   relightCount: t.relight.count,
   relightMinutes: t.relight.minutes,
   pocketSessions: t.pocketSessions,

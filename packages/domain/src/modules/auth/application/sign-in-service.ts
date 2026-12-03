@@ -4,6 +4,7 @@ import { AUTH_POLICY, normalizeEmail } from "../domain/policy.js";
 import {
   checkCode,
   completeSignIn,
+  findAccount,
   consume,
   refuseSignIn,
   revokeAllForUser,
@@ -46,7 +47,7 @@ export async function loginWithPassword(d: AuthDeps, input: PasswordLoginInput):
   );
   if (!rl.allowed) throw new DomainError("RATE_LIMITED", { retryAfterSeconds: rl.retryAfterSeconds });
 
-  const user = await d.users.findByEmail(email);
+  const user = await findAccount(d, email);
   const stored = user && !user.deletedAt ? await d.repos.passwords.find(user.id) : null;
   if (!stored) {
     await d.hasher.hash(input.password); // same work as a real check, so timing does not reveal the account
@@ -79,7 +80,7 @@ export interface PasswordResetInput {
 export async function resetPassword(d: AuthDeps, input: PasswordResetInput, actor: Actor): Promise<SessionGrantedView> {
   const email = normalizeEmail(input.email);
   const otp = await checkCode(d, email, "password_reset", input.code);
-  const user = await d.users.findByEmail(email);
+  const user = await findAccount(d, email);
   if (!user || user.deletedAt) throw new DomainError("OTP_EXPIRED");
   await refuseSignIn(d, user, input.deviceId);
   await consume(d, otp);
@@ -104,8 +105,11 @@ export async function signInWithGoogle(d: AuthDeps, input: GoogleSignInInput): P
   const claims = await d.google.verify(input.idToken);
   if (!claims) throw new DomainError("GOOGLE_TOKEN_INVALID");
   if (!claims.emailVerified) throw new DomainError("GOOGLE_EMAIL_NOT_VERIFIED");
-  const email = normalizeEmail(claims.email);
-  const existing = await d.users.findByEmail(email);
+  const googleEmail = normalizeEmail(claims.email);
+  // Same mailbox, other spelling: "john.doe@gmail.com" typed at sign-up and "johndoe@gmail.com" from Google are one
+  // account. The account keeps the email it was made with.
+  const existing = await findAccount(d, googleEmail);
+  const email = existing?.email ?? googleEmail;
   await refuseSignIn(d, existing, input.deviceId);
   const target = { callerUserId: input.callerUserId, deviceId: input.deviceId, platform: input.platform, client: "app" as const };
   return session(await completeSignIn(d, email, existing, target, { askPassword: false }));

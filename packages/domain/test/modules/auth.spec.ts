@@ -212,13 +212,27 @@ describe("auth: OTP verify", () => {
     await expect(h.auth.verifyOtp({ email: EMAIL, code: latest, deviceId, platform: "ios", client: "app" })).rejects.toMatchObject({ code: "OTP_EXPIRED" });
   });
 
-  it("a device bound to another user -> VALIDATION_FAILED and the code stays usable", async () => {
+  it("a phone still signed in to another account -> DEVICE_IN_USE and the code stays usable", async () => {
     const h = identityHarness();
     const a = await signIn(h, randomUUID(), "a@example.com");
     await h.auth.requestOtp({ email: "b@example.com", purpose: "login" });
     const code = h.lastCode("b@example.com");
-    await expect(h.auth.verifyOtp({ email: "b@example.com", code, deviceId: a.deviceId, platform: "ios", client: "app" })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(h.auth.verifyOtp({ email: "b@example.com", code, deviceId: a.deviceId, platform: "ios", client: "app" })).rejects.toMatchObject({ code: "DEVICE_IN_USE" });
     await expect(h.auth.verifyOtp({ email: "b@example.com", code, deviceId: randomUUID(), platform: "ios", client: "app" })).resolves.toMatchObject({ kind: "session" });
+  });
+
+  it("after signing out, another account can sign in on the same phone; the first keeps its other devices", async () => {
+    const h = identityHarness();
+    const phone = randomUUID();
+    const a = await signIn(h, phone, "a@example.com");
+    const laptop = await signIn(h, randomUUID(), "a@example.com");
+    await h.auth.logout((await h.auth.verifyAccessToken(a.tokens.accessToken))!);
+    const b = await signIn(h, phone, "b@example.com");
+    expect(b.kind).toBe("session");
+    expect(await h.auth.verifyAccessToken(laptop.tokens.accessToken)).not.toBeNull();
+    // And back again: B signs out, A signs in on the phone.
+    await h.auth.logout((await h.auth.verifyAccessToken(b.tokens.accessToken))!);
+    await expect(signIn(h, phone, "a@example.com")).resolves.toMatchObject({ kind: "session" });
   });
 
   it("signing in during the deletion grace period cancels the deletion", async () => {

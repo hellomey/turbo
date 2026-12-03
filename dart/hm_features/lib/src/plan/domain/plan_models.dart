@@ -112,7 +112,7 @@ class TodayView {
 
   final DateTime day;
   final RankView rank;
-  final PlanItemView todayCard;
+  final PlanItemView? todayCard;
   final int relightCount;
   final int relightMinutes;
 

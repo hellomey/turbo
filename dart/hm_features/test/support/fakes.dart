@@ -710,4 +710,9 @@ class FakeSignInPlatform implements SignInPlatform {
     if (e != null) throw e;
     return assertion;
   }
+
+  int signOuts = 0;
+
+  @override
+  Future<void> signOut() async => signOuts++;
 }

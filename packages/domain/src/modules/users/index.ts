@@ -50,6 +50,7 @@ export interface UsersApi {
   getById(userId: string): Promise<UserRecord | null>;
   searchByNickname(q: string, limit: number): Promise<UserRecord[]>;
   findByEmail(email: string): Promise<UserRecord | null>;
+  findByGmailMailbox(mailbox: string): Promise<UserRecord | null>;
   findOrCreateByEmail(email: string): Promise<{ user: UserRecord; created: boolean }>;
   createGuest(): Promise<UserRecord>;
   attachEmailToGuest(userId: string, email: string): Promise<UserRecord>;
@@ -86,6 +87,7 @@ export function createUsersModule(deps: UsersModuleDeps): UsersApi {
     getById: (id) => d.users.findById(id),
     searchByNickname: (q, limit) => d.users.searchByNickname(q, limit),
     findByEmail: (email) => d.users.findByEmail(email),
+    findByGmailMailbox: (mailbox) => d.users.findByGmailMailbox(mailbox),
     findOrCreateByEmail: (email) => svc.findOrCreateByEmail(d, email),
     createGuest: () => svc.createGuest(d),
     attachEmailToGuest: (id, email) => svc.attachEmailToGuest(d, id, email),

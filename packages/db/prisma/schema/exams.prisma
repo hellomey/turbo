@@ -161,18 +161,21 @@ model MarkingScheme {
 
 /// Marks are exact fractions (numerator/denominator): no floats in scoring.
 model PaperSection {
-  id              String @id @default(uuid(7)) @db.Uuid
-  schemeId        String @db.Uuid
+  id              String   @id @default(uuid(7)) @db.Uuid
+  schemeId        String   @db.Uuid
   code            String
   name            String
   order           Int
   questionCount   Int
   attemptLimit    Int? // "answer any N" papers
   correctMarksNum Int
-  correctMarksDen Int    @default(1)
-  wrongPenaltyNum Int    @default(0)
-  wrongPenaltyDen Int    @default(1)
+  correctMarksDen Int      @default(1)
+  wrongPenaltyNum Int      @default(0)
+  wrongPenaltyDen Int      @default(1)
   sectionMinutes  Int? // sectional time limit, if any
+  /// R25 mock builder: topic-code prefixes whose published questions may fill this section (e.g. "reasoning.").
+  /// Empty = the builder never fills it. Set by 025_exam_papers_and_patterns.sql; see exam-hall/domain/mock-composer.ts.
+  topicPrefixes   String[] @default([])
 
   scheme MarkingScheme @relation(fields: [schemeId], references: [id], onDelete: Cascade)
 

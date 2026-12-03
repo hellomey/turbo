@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
+import '../../tracks/presentation/choose_exam_prompt.dart';
 import '../application/plan_setup_controller.dart';
 import '../domain/plan_setup_models.dart';
 
@@ -28,6 +29,7 @@ class PlanSetupScreen extends ConsumerWidget {
         data: (s) => PlanSetupBody(
           state: s,
           onEdit: c.edit,
+          onChooseExam: () => openExamPicker(context, ref),
           onSave: () async {
             if (await c.save()) onDone();
           },
@@ -45,7 +47,10 @@ class PlanSetupBody extends StatelessWidget {
     required this.state,
     required this.onEdit,
     required this.onSave,
+    this.onChooseExam,
   });
+
+  final VoidCallback? onChooseExam;
 
   final PlanSetupState state;
   final void Function(PlanSetupDraft Function(PlanSetupDraft d)) onEdit;
@@ -228,12 +233,23 @@ class PlanSetupBody extends StatelessWidget {
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  '${state.error} (${state.errorCode})',
+                  state.errorCode == 'MAIN_EXAM_REQUIRED'
+                      ? state.error!
+                      : '${state.error} (${state.errorCode})',
                   key: const Key('setup-error'),
                   style: text.bodyLarge?.copyWith(color: p.onErrorTint),
                 ),
               ),
               const SizedBox(height: HmSpace.md),
+              if (state.errorCode == 'MAIN_EXAM_REQUIRED' &&
+                  onChooseExam != null) ...[
+                HmSecondaryButton(
+                  key: const Key('setup-choose-exam'),
+                  label: 'Choose your exam',
+                  onPressed: onChooseExam,
+                ),
+                const SizedBox(height: HmSpace.md),
+              ],
             ],
             HmPrimaryButton(
               key: const Key('setup-save'),

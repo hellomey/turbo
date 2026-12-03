@@ -259,6 +259,33 @@ describe("auth: Continue with Google", () => {
     expect(a?.userId).toBe(b?.userId);
   });
 
+  it("Google finds the account made with another spelling of the same Gmail mailbox", async () => {
+    const h = identityHarness();
+    const first = await h.auth.signInWithGoogle({ idToken: "google:john.doe+exams@gmail.com", ...device() });
+    const again = await h.auth.signInWithGoogle({ idToken: "google:johndoe@googlemail.com", ...device() });
+    expect(again.isNewUser).toBe(false);
+    const a = await h.auth.verifyAccessToken(first.tokens.accessToken);
+    const b = await h.auth.verifyAccessToken(again.tokens.accessToken);
+    expect(b?.userId).toBe(a?.userId);
+    expect((await h.users.findByEmail("john.doe+exams@gmail.com"))?.id).toBe(a?.userId);
+    // Other providers are compared exactly: dots matter there.
+    const other = await h.auth.signInWithGoogle({ idToken: "google:jo.hn@example.com", ...device() });
+    const other2 = await h.auth.signInWithGoogle({ idToken: "google:john@example.com", ...device() });
+    expect(other2.isNewUser).toBe(true);
+    expect(other.isNewUser).toBe(true);
+  });
+
+  it("an email code for another spelling signs into the Google-made account", async () => {
+    const h = identityHarness();
+    const first = await h.auth.signInWithGoogle({ idToken: "google:johndoe@gmail.com", ...device() });
+    await h.auth.requestOtp({ email: "john.doe@gmail.com", purpose: "login" });
+    const again = await h.auth.verifyOtp({ email: "john.doe@gmail.com", code: h.lastCode("john.doe@gmail.com"), ...device(), client: "app" });
+    expect(again).toMatchObject({ kind: "session", isNewUser: false });
+    if (again.kind !== "session") return;
+    const a = await h.auth.verifyAccessToken(first.tokens.accessToken);
+    expect((await h.auth.verifyAccessToken(again.tokens.accessToken))?.userId).toBe(a?.userId);
+  });
+
   it("an email that signed up with a code and password can also use Google", async () => {
     const h = identityHarness();
     const { userId } = await signUpWithPassword(h);

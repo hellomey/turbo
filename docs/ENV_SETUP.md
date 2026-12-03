@@ -82,6 +82,25 @@ keep the placeholder `REPLACE_WITH_ANDROID_CERT_SHA256` and Android passkeys do 
 node -e "console.log('android:apk-key-hash:' + Buffer.from(process.argv[1].replace(/:/g, ''), 'hex').toString('base64url'))" AA:BB:...
 ```
 
+For the current release signing key the value is:
+
+```
+android:apk-key-hash:fe_jZo-4Cwmk9CuNPF5CLsXbdWn44fM6SAs14JN4JkE
+```
+
+So production `WEBAUTHN_ORIGINS` is
+`https://app.heymey.app,android:apk-key-hash:fe_jZo-4Cwmk9CuNPF5CLsXbdWn44fM6SAs14JN4JkE`.
+
+`assetlinks.json` is what lets Android connect the app to `heymey.app`. Set `ANDROID_CERT_SHA256` to
+`7D:EF:E3:66:8F:B8:0B:09:A4:F4:2B:8D:3C:5E:42:2E:C5:DB:75:69:F8:E1:F3:3A:48:0B:35:E0:93:78:26:41`
+(the same key), redeploy, then check that both
+`https://heymey.app/.well-known/assetlinks.json` and `https://app.heymey.app/.well-known/assetlinks.json` return that
+fingerprint (not the placeholder) with HTTP 200 and no redirect. Add the Play app signing fingerprint too once the
+app is on Play, with its own `android:apk-key-hash:` entry.
+
+Passkeys are offered on Android 11 (API 30) and newer and on the web; the phone's PIN or pattern counts as well as
+fingerprint or face.
+
 ### Android signing fingerprints
 
 - **Upload / release keystore** (the one GitHub Actions signs the APK with):

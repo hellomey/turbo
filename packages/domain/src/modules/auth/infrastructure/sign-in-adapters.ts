@@ -18,9 +18,39 @@ export interface WebAuthnConfig {
   origins: string[];
 }
 
-/** WebAuthn with @simplewebauthn/server. Passkeys are discoverable (resident) and need user verification. */
+const ANDROID_ORIGIN = "android:apk-key-hash:";
+
+/**
+ * One allowed WebAuthn origin in the exact form browsers and Android send. Android sends
+ * `android:apk-key-hash:<unpadded base64url SHA-256>`; a value pasted as colon hex (the keytool / Play Console form)
+ * or as padded / standard base64 is converted, so a copy-paste slip in the settings cannot switch passkeys off.
+ * Web origins lose a trailing slash.
+ */
+export function normalizeWebAuthnOrigin(raw: string): string {
+  const v = raw.trim();
+  if (!v.startsWith(ANDROID_ORIGIN)) return v.replace(/\/+$/, "");
+  const hash = v.slice(ANDROID_ORIGIN.length).trim();
+  if (/^([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}$/.test(hash)) {
+    return ANDROID_ORIGIN + Buffer.from(hash.replaceAll(":", ""), "hex").toString("base64url");
+  }
+  return ANDROID_ORIGIN + hash.replace(/=+$/, "").replaceAll("+", "-").replaceAll("/", "_");
+}
+
+/**
+ * WebAuthn with @simplewebauthn/server. Passkeys are discoverable (resident) and need user verification, which the
+ * phone's screen lock gives: fingerprint, face, PIN or pattern all count.
+ */
 export class SimpleWebAuthnService implements WebAuthnService {
-  constructor(private readonly cfg: WebAuthnConfig) {}
+  private readonly cfg: WebAuthnConfig;
+
+  constructor(cfg: WebAuthnConfig) {
+    this.cfg = { ...cfg, origins: [...new Set(cfg.origins.map(normalizeWebAuthnOrigin).filter(Boolean))] };
+  }
+
+  /** The origins after normalising (for tests and the boot log). */
+  get origins(): readonly string[] {
+    return this.cfg.origins;
+  }
 
   async registrationOptions(i: { userId: string; userName: string; excludeIds: string[] }) {
     const options = await generateRegistrationOptions({

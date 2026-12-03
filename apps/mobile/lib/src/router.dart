@@ -431,6 +431,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           final id = state.pathParameters['topicId']!;
           return LessonScreen(
             topicId: id,
+            onPractise: () async {
+              final exam = await ref.read(mainExamCodeProvider.future);
+              if (!context.mounted) return;
+              await context.push(
+                exam == null ? '/my-exams' : '/practice/$exam?topicId=$id',
+              );
+            },
             onFinished: () => context.pushReplacement('/check/$id/lit?done=1'),
           );
         },

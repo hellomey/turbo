@@ -652,7 +652,7 @@ void main() {
           h.onboarding.calls.sublist(
             h.onboarding.calls.indexOf('recordConsents'),
           ),
-          ['recordConsents', 'saveProfile', 'saveExams'],
+          ['recordConsents', 'saveExams', 'saveProfile'],
         );
         expect(h.onboarding.savedExams!.$1, 'tnpsc-group-4');
         expect(h.onboarding.savedExams!.$2, ['tnpsc-group-2', 'ssc-cgl']);

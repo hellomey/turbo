@@ -189,6 +189,64 @@ class OpsApi {
     return null;
   }
 
+  /// Build or top up auto mocks from published questions, for one exam or all. done=false means call again. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [BuildMocksBody] buildMocksBody:
+  Future<Response> deskBuildMocksWithHttpInfo(String idempotencyKey, { BuildMocksBody? buildMocksBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/ops/mocks/build';
+
+    // ignore: prefer_final_locals
+    Object? postBody = buildMocksBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Build or top up auto mocks from published questions, for one exam or all. done=false means call again. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [BuildMocksBody] buildMocksBody:
+  Future<BuildMocksResult?> deskBuildMocks(String idempotencyKey, { BuildMocksBody? buildMocksBody, }) async {
+    final response = await deskBuildMocksWithHttpInfo(idempotencyKey,  buildMocksBody: buildMocksBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'BuildMocksResult',) as BuildMocksResult;
+    
+    }
+    return null;
+  }
+
   /// Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -228,6 +286,50 @@ class OpsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskDistractingAppList',) as DeskDistractingAppList;
+    
+    }
+    return null;
+  }
+
+  /// Per published exam: the paper pattern against the published question pool, live mocks and what is missing. Role OPS or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> deskMockCoverageWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/ops/mocks';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Per published exam: the paper pattern against the published question pool, live mocks and what is missing. Role OPS or ADMIN.
+  Future<MockCoverage?> deskMockCoverage() async {
+    final response = await deskMockCoverageWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MockCoverage',) as MockCoverage;
     
     }
     return null;

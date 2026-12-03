@@ -13,6 +13,8 @@ import '../../plan/domain/plan_models.dart';
 import '../../plan/presentation/rank_bar.dart';
 import '../../practice/domain/practice_models.dart' show rankUpSubtitle;
 import '../../profile/application/profile_controller.dart';
+import '../../study_map/application/study_providers.dart';
+import '../../tracks/tracks.dart';
 import '../../progress/presentation/chest_card.dart';
 import 'today_tiles.dart';
 import 'weekly_goals_card.dart';
@@ -139,6 +141,10 @@ class TodayTab extends ConsumerWidget {
           .read(planControllerProvider.notifier)
           .mark(item, PlanItemStatusView.done),
       onRetry: () => ref.invalidate(todayProvider),
+      needsExam:
+          ref.watch(mainExamCodeProvider).hasValue &&
+          ref.watch(mainExamCodeProvider).value == null,
+      onChooseExam: () => openExamPicker(context, ref),
     );
     if (!calm) return body;
     final mq = MediaQuery.of(context);
@@ -177,6 +183,8 @@ class TodayBody extends StatelessWidget {
     this.onStartPocket,
     this.onMarkDone,
     this.onRetry,
+    this.needsExam = false,
+    this.onChooseExam,
     this.onOpenExpo,
     this.onOpenInvite,
     this.topBar,
@@ -204,6 +212,10 @@ class TodayBody extends StatelessWidget {
   final ValueChanged<NextAction>? onOpenNext;
   final bool calm;
   final bool live;
+
+  /// True when no main exam is saved: the hero asks the learner to choose one instead of showing a plan.
+  final bool needsExam;
+  final VoidCallback? onChooseExam;
   final VoidCallback onOpenStudyMap;
   final VoidCallback? onOpenExamHall;
 
@@ -425,12 +437,12 @@ class TodayBody extends StatelessWidget {
   bool get _nextIsHero {
     final t = today?.value;
     final n = next?.value;
-    if (n == null || onOpenNext == null) return false;
+    if (needsExam || n == null || onOpenNext == null) return false;
     final planLeads =
         t != null &&
         ((t.hasPlan &&
-                t.todayCard.canMark &&
-                n.primary.route == routeForPlanItem(t.todayCard)) ||
+                t.todayCard?.canMark == true &&
+                n.primary.route == routeForPlanItem(t.todayCard!)) ||
             (!t.hasPlan && n.primary.kind == NextActionKind.setUpPlan));
     return !planLeads;
   }
@@ -443,6 +455,19 @@ class TodayBody extends StatelessWidget {
     final n = next?.value;
     // The plan card stays the hero when the plan is what comes next (it keeps "Mark as done"); any other next
     // step (a lesson to continue, the learning path, relights) takes its place.
+    if (needsExam && t != null && !t.hasPlan) {
+      return HmBentoHero(
+        key: const Key('today-choose-exam'),
+        eyebrow: 'Start here',
+        title: 'Choose your exam',
+        message:
+            'Your Study Map, lessons, plan and mocks are built around your main exam. Pick it to begin.',
+        pic: HmPic.meyThink,
+        actionKey: const Key('today-choose-exam-action'),
+        actionLabel: 'Choose your exam',
+        onAction: onChooseExam,
+      );
+    }
     if (_nextIsHero) {
       return NextActionHero(
         next: n!,
@@ -450,7 +475,7 @@ class TodayBody extends StatelessWidget {
         note:
             t != null &&
                 t.hasPlan &&
-                t.todayCard.status == PlanItemStatusView.done
+                t.todayCard?.status == PlanItemStatusView.done
             ? 'Done. Well done.'
             : null,
       );
@@ -469,8 +494,8 @@ class TodayBody extends StatelessWidget {
         child: ExcludeSemantics(child: HmSkeleton.card()),
       );
     }
-    if (t != null && t.hasPlan) {
-      final item = t.todayCard;
+    if (t != null && t.hasPlan && t.todayCard != null) {
+      final item = t.todayCard!;
       final lesson = item.kind == PlanItemKindView.lesson;
       if (item.canMark) {
         return HmBentoHero(
@@ -589,7 +614,8 @@ class TodayBody extends StatelessWidget {
     final nextHero = next?.value;
     final mapIsHero = _nextIsHero
         ? nextHero!.primary.kind == NextActionKind.map
-        : t == null || (t.hasPlan ? !t.todayCard.canMark : onSetUpPlan == null);
+        : t == null ||
+              (t.hasPlan ? t.todayCard?.canMark != true : onSetUpPlan == null);
     return [
       if (!mapIsHero)
         HmBentoTile(

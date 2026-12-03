@@ -322,6 +322,8 @@ class ErrorEnvelopeErrorCodeEnum {
   static const GOOGLE_EMAIL_NOT_VERIFIED = ErrorEnvelopeErrorCodeEnum._(r'GOOGLE_EMAIL_NOT_VERIFIED');
   static const SIGN_IN_METHOD_UNAVAILABLE = ErrorEnvelopeErrorCodeEnum._(r'SIGN_IN_METHOD_UNAVAILABLE');
   static const EMAIL_QUOTA_EXHAUSTED = ErrorEnvelopeErrorCodeEnum._(r'EMAIL_QUOTA_EXHAUSTED');
+  static const DEVICE_IN_USE = ErrorEnvelopeErrorCodeEnum._(r'DEVICE_IN_USE');
+  static const MAIN_EXAM_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'MAIN_EXAM_REQUIRED');
 
   /// List of all possible values in this [enum][ErrorEnvelopeErrorCodeEnum].
   static const values = <ErrorEnvelopeErrorCodeEnum>[
@@ -510,6 +512,8 @@ class ErrorEnvelopeErrorCodeEnum {
     GOOGLE_EMAIL_NOT_VERIFIED,
     SIGN_IN_METHOD_UNAVAILABLE,
     EMAIL_QUOTA_EXHAUSTED,
+    DEVICE_IN_USE,
+    MAIN_EXAM_REQUIRED,
   ];
 
   static ErrorEnvelopeErrorCodeEnum? fromJson(dynamic value) => ErrorEnvelopeErrorCodeEnumTypeTransformer().decode(value);
@@ -733,6 +737,8 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'GOOGLE_EMAIL_NOT_VERIFIED': return ErrorEnvelopeErrorCodeEnum.GOOGLE_EMAIL_NOT_VERIFIED;
         case r'SIGN_IN_METHOD_UNAVAILABLE': return ErrorEnvelopeErrorCodeEnum.SIGN_IN_METHOD_UNAVAILABLE;
         case r'EMAIL_QUOTA_EXHAUSTED': return ErrorEnvelopeErrorCodeEnum.EMAIL_QUOTA_EXHAUSTED;
+        case r'DEVICE_IN_USE': return ErrorEnvelopeErrorCodeEnum.DEVICE_IN_USE;
+        case r'MAIN_EXAM_REQUIRED': return ErrorEnvelopeErrorCodeEnum.MAIN_EXAM_REQUIRED;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
