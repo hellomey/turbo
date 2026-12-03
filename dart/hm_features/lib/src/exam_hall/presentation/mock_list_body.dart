@@ -14,6 +14,7 @@ class MockListBody extends StatelessWidget {
     this.stateMock,
     this.calm = false,
     this.onResume,
+    this.onRefresh,
   });
 
   final MockListView list;
@@ -26,6 +27,9 @@ class MockListBody extends StatelessWidget {
 
   /// Shown when an attempt was left open on this phone.
   final VoidCallback? onResume;
+
+  /// "Check again" on the empty list.
+  final VoidCallback? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -90,9 +94,29 @@ class MockListBody extends StatelessWidget {
         if (regular.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text(
-              'No mocks for your exam yet. We are adding them.',
-              style: text.bodyLarge,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'No mock tests for your exam yet',
+                  style: text.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'A mock appears here once there are enough reviewed '
+                  'questions to fill the paper. Until then, you can practise '
+                  'topic by topic from your Study Map.',
+                  style: text.bodyLarge,
+                ),
+                if (onRefresh != null) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    key: const Key('exam-check-again'),
+                    onPressed: onRefresh,
+                    child: const Text('Check again'),
+                  ),
+                ],
+              ],
             ),
           ),
         for (final m in regular) ...[

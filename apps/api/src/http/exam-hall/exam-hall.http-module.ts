@@ -8,6 +8,7 @@ import type { EconomyProgressionApi } from "@heymey/domain/modules/economy";
 import { BILLING_API, CLOCK, ECONOMY_API, EXAM_CATALOGUE_API, EXAM_HALL_API, PRISMA, SETTINGS } from "../../platform/tokens.js";
 import { economyEvents } from "../economy/economy.http-module.js";
 import { ExamStructureController } from "../exams/exam-structure.controller.js";
+import { DeskMocksController } from "./desk-mocks.controller.js";
 import { ExamHallController } from "./exam-hall.controller.js";
 
 const log = new Logger("exam-hall");
@@ -18,7 +19,7 @@ const log = new Logger("exam-hall");
  * No event bus yet: events are logged by id.
  */
 @Module({
-  controllers: [ExamHallController, ExamStructureController],
+  controllers: [ExamHallController, ExamStructureController, DeskMocksController],
   providers: [
     { provide: EXAM_CATALOGUE_API, inject: [PRISMA], useFactory: (prisma: PrismaClient) => createExamCatalogueModule({ prisma }) },
     {

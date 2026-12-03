@@ -242,6 +242,10 @@ class ApiClient {
           return BatchProgressExport.fromJson(value);
         case 'BatchProgressRow':
           return BatchProgressRow.fromJson(value);
+        case 'BuildMocksBody':
+          return BuildMocksBody.fromJson(value);
+        case 'BuildMocksResult':
+          return BuildMocksResult.fromJson(value);
         case 'BulkQuestionAction':
           return BulkQuestionActionTypeTransformer().decode(value);
         case 'BulkResult':
@@ -906,6 +910,14 @@ class ApiClient {
           return MockBrief.fromJson(value);
         case 'MockBriefSectionsInner':
           return MockBriefSectionsInner.fromJson(value);
+        case 'MockCoverage':
+          return MockCoverage.fromJson(value);
+        case 'MockCoverageRow':
+          return MockCoverageRow.fromJson(value);
+        case 'MockCoverageRowSectionsInner':
+          return MockCoverageRowSectionsInner.fromJson(value);
+        case 'MockCoverageTargets':
+          return MockCoverageTargets.fromJson(value);
         case 'MockKind':
           return MockKindTypeTransformer().decode(value);
         case 'MockList':

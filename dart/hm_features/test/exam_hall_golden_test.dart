@@ -120,4 +120,34 @@ void main() {
       matchesGoldenFile('goldens/exam_hall_cbt_large_text.png'),
     );
   });
+
+  for (final (name, theme) in [themes[0], themes[1]]) {
+    for (final (scale, suffix) in const [(1.0, ""), (2.0, "_200")]) {
+      testWidgets("exam hall empty list golden ($name$suffix)", (tester) async {
+        var checked = 0;
+        await pump(
+          tester,
+          MockListBody(
+            list: const MockListView(
+              items: [],
+              freeFullMocksUsed: 0,
+              freeFullMocksLimit: 1,
+            ),
+            now: fixedNow,
+            onOpenMock: (_) {},
+            onRefresh: () => checked++,
+          ),
+          theme,
+          textScale: scale,
+          size: Size(412, scale > 1 ? 1400 : 915),
+        );
+        await expectLater(
+          find.byType(Scaffold),
+          matchesGoldenFile("goldens/exam_hall_empty_$name$suffix.png"),
+        );
+        await tester.tap(find.byKey(const Key("exam-check-again")));
+        expect(checked, 1);
+      });
+    }
+  }
 }

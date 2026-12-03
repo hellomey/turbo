@@ -3310,6 +3310,15 @@ class HmApi {
     ),
   );
 
+  /// `GET /v1/desk/ops/mocks` (contract `MockCoverage`).
+  Future<Map<String, dynamic>> deskMockCoverage() async =>
+      _map(await _get('/v1/desk/ops/mocks'));
+
+  /// `POST /v1/desk/ops/mocks/build`: build or top up auto mocks, for one exam or all.
+  Future<Map<String, dynamic>> deskBuildMocks({String? examCode}) async => _map(
+    await _write('POST', '/v1/desk/ops/mocks/build', {'examCode': ?examCode}),
+  );
+
   /// `GET /v1/desk/papers/coverage` (contract `DeskPaperCoverage`).
   Future<Map<String, dynamic>> deskPaperCoverage() async =>
       _map(await _get('/v1/desk/papers/coverage'));

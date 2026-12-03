@@ -310,6 +310,7 @@ CREATE TABLE IF NOT EXISTS "PaperSection" (
     "wrongPenaltyNum" INTEGER NOT NULL DEFAULT 0,
     "wrongPenaltyDen" INTEGER NOT NULL DEFAULT 1,
     "sectionMinutes" INTEGER,
+    "topicPrefixes" TEXT[] DEFAULT ARRAY[]::TEXT[],
 
     CONSTRAINT "PaperSection_pkey" PRIMARY KEY ("id")
 );

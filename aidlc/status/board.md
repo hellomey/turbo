@@ -168,3 +168,5 @@ States: `todo`, `doing`, `review`, `blocked`, `done`. Depends lists bolts that m
 | BOLT-0073 | `/try` device routing with 3-step install guide, `/waitlist` (under 18), legal pages live | 0069, 0030 | Kaaval, Kalai | Nov 26 | todo | - |
 | BOLT-0074 | Flex banner and A3/A4 Group 4 syllabus-checklist poster, print-ready, with tagged QR codes | 0058 | Kaaval, Kalai | Dec 3 | todo | Founder confirms printer specs |
 | BOLT-0075 | Sticker art, demo video, stall kit | 0040 | Kaaval, Kalai | Dec 6 | todo | - |
+
+- 2026-12-03, feat/mock-builder: automatic mock builder (SQL 025, job build-mocks, Desk Mock tests, Exam Hall empty state). Founder: run 025 on staging, then production.

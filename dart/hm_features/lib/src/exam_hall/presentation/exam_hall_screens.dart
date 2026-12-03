@@ -90,6 +90,7 @@ class _ExamHallScreenState extends ConsumerState<ExamHallScreen> {
                 now: ref.watch(clockProvider)(),
                 calm: calm,
                 onResume: resumable == null ? null : _resume,
+                onRefresh: () => ref.invalidate(mockListProvider(code)),
                 onOpenMock: (m) => Navigator.of(
                   context,
                 ).push(_plainRoute(MockStartScreen(mock: m))),

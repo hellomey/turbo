@@ -78,6 +78,12 @@ export {
 
 // ---------------------------------------------------------------- Exam structure catalogue (BOLT-0011, ADR-0012, ADR-0013)
 export { createExamCatalogueModule, type ExamCatalogueApi } from "./application/catalogue-module.js";
+// R25 mock builder: the official pattern each published exam's mocks are built for.
+export type { MockPatternDto, MockPatternReader } from "./infrastructure/prisma-mock-patterns.js";
+import { PrismaMockPatternReader, type MockPatternReader as PatternReader } from "./infrastructure/prisma-mock-patterns.js";
+export function createMockPatternReader(deps: { prisma: PrismaClient }): PatternReader {
+  return new PrismaMockPatternReader(deps.prisma);
+}
 export type { CatalogueRepository } from "./application/catalogue.js";
 export {
   currentCycle,

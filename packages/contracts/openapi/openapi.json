@@ -9248,7 +9248,8 @@
               "institutions-sweep",
               "notify-plan",
               "analytics-rollup",
-              "engagement-refresh"
+              "engagement-refresh",
+              "build-mocks"
             ]
           },
           "done": {
@@ -18932,6 +18933,153 @@
           "reason",
           "data"
         ]
+      },
+      "MockCoverage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MockCoverageRow"
+            }
+          },
+          "targets": {
+            "type": "object",
+            "properties": {
+              "full": {
+                "type": "integer"
+              },
+              "sectional": {
+                "type": "integer"
+              },
+              "freeFull": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "full",
+              "sectional",
+              "freeFull"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "targets"
+        ]
+      },
+      "MockCoverageRow": {
+        "type": "object",
+        "properties": {
+          "examCode": {
+            "type": "string"
+          },
+          "examName": {
+            "type": "string"
+          },
+          "paperName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "needed": {
+                  "type": "integer"
+                },
+                "available": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "needed",
+                "available"
+              ]
+            }
+          },
+          "fullPossible": {
+            "type": "boolean"
+          },
+          "liveFull": {
+            "type": "integer"
+          },
+          "liveFree": {
+            "type": "integer"
+          },
+          "liveSectional": {
+            "type": "integer"
+          },
+          "archived": {
+            "type": "integer"
+          },
+          "practice": {
+            "type": "boolean"
+          },
+          "missing": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "examCode",
+          "examName",
+          "paperName",
+          "sections",
+          "fullPossible",
+          "liveFull",
+          "liveFree",
+          "liveSectional",
+          "archived",
+          "practice",
+          "missing"
+        ]
+      },
+      "BuildMocksResult": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "exams": {
+            "type": "integer"
+          },
+          "created": {
+            "type": "integer"
+          },
+          "archived": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "done",
+          "exams",
+          "created",
+          "archived"
+        ]
+      },
+      "BuildMocksBody": {
+        "type": "object",
+        "properties": {
+          "examCode": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          }
+        }
       },
       "FinancePaymentPage": {
         "type": "object",
@@ -34431,7 +34579,8 @@
                 "institutions-sweep",
                 "notify-plan",
                 "analytics-rollup",
-                "engagement-refresh"
+                "engagement-refresh",
+                "build-mocks"
               ]
             },
             "required": true,
@@ -53334,6 +53483,178 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DeskGrowthInsights"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/ops/mocks": {
+      "get": {
+        "tags": [
+          "ops",
+          "desk"
+        ],
+        "operationId": "deskMockCoverage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Per published exam: the paper pattern against the published question pool, live mocks and what is missing. Role OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Coverage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockCoverage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/ops/mocks/build": {
+      "post": {
+        "tags": [
+          "ops",
+          "desk"
+        ],
+        "operationId": "deskBuildMocks",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Build or top up auto mocks from published questions, for one exam or all. done=false means call again. Role OPS or ADMIN. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildMocksBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Built",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildMocksResult"
                 }
               }
             }

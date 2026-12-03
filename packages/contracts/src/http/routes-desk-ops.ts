@@ -4,6 +4,9 @@ import type { HmRoute } from "./common.js";
 import {
   AuditExport,
   AuditExportQuery,
+  BuildMocksBody,
+  BuildMocksResult,
+  MockCoverage,
   ChallengeBody,
   ChallengePatchBody,
   SeasonChallenge,
@@ -56,6 +59,20 @@ export const deskOpsRoutes: HmRoute[] = [
     summary: "Desk Growth cards for 7, 30 or 90 days: sign-ups, activation, active learners by track, mocks, retention cohorts, referrals, Pro conversion, feed. Aggregates only; a card that cannot be read comes back with ok=false and the rest still load. Role OPS, FINANCE or ADMIN.",
     request: { query: GrowthRangeQuery },
     responses: { 200: { description: "Cards", ...json(DeskGrowthInsights) }, ...authErrors },
+  },
+  // ---- Exam Hall mock builder (R25)
+  {
+    method: "get", path: "/v1/desk/ops/mocks", tags: ["ops", "desk"], operationId: "deskMockCoverage",
+    auth: "desk", idempotent: false, security: bearer, rateLimit: perUser(120, 600),
+    summary: "Per published exam: the paper pattern against the published question pool, live mocks and what is missing. Role OPS or ADMIN.",
+    responses: { 200: { description: "Coverage", ...json(MockCoverage) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/ops/mocks/build", tags: ["ops", "desk"], operationId: "deskBuildMocks",
+    auth: "desk", idempotent: true, security: bearer, rateLimit: perUser(30, 600),
+    summary: "Build or top up auto mocks from published questions, for one exam or all. done=false means call again. Role OPS or ADMIN. Audited.",
+    request: { headers: idempotency, body: json(BuildMocksBody) },
+    responses: { 200: { description: "Built", ...json(BuildMocksResult) }, ...authErrors },
   },
   // ---- Finance
   {
