@@ -22,7 +22,6 @@ Generate with `openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-48`. Rotate any
 | INVOICE_LINK_SECRET | 32+ chars | Signed invoice links |
 | PAPERS_SERVICE_URL, PAPERS_SERVICE_SECRET | Existing (Render) | |
 | TRUST_PROXY_HOPS | `1` after checking `req.ip` on staging | Rate limits |
-| MIN_APP_VERSION | Current minimum APK version | |
 | OPENROUTER_API_KEY, AI_MONTHLY_BUDGET_INR | When AI doubt help goes live | |
 
 ## Supabase (SQL editor / Vault), per project

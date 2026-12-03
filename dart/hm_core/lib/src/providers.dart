@@ -70,7 +70,7 @@ final sessionProvider = NotifierProvider<SessionController, SessionStatus>(
   SessionController.new,
 );
 
-/// True when the server requires a newer app (X-Min-App-Version, §37).
+/// True once the server answered APP_UPDATE_REQUIRED (426) to a request: this build must update (§37).
 class UpdateRequiredController extends Notifier<bool> {
   @override
   bool build() {

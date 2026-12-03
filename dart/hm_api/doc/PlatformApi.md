@@ -9,14 +9,14 @@ All URIs are relative to *https://api.heymey.app*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**getAppVersion**](PlatformApi.md#getappversion) | **GET** /v1/app/version | Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.
+[**getAppVersion**](PlatformApi.md#getappversion) | **GET** /v1/app/version | The newest Android build for the channel (GitHub APK or Google Play), the minimum build that may still run, release notes and where to get it. Policy is set in Desk (App updates).
 [**getHealth**](PlatformApi.md#gethealth) | **GET** /v1/health | Liveness + dependency checks
 
 
 # **getAppVersion**
-> AppVersion getAppVersion(platform)
+> AppVersion getAppVersion(platform, channel)
 
-Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.
+The newest Android build for the channel (GitHub APK or Google Play), the minimum build that may still run, release notes and where to get it. Policy is set in Desk (App updates).
 
 ### Example
 ```dart
@@ -24,9 +24,10 @@ import 'package:hm_api/api.dart';
 
 final api_instance = PlatformApi();
 final platform = platform_example; // String | 
+final channel = channel_example; // String | 
 
 try {
-    final result = api_instance.getAppVersion(platform);
+    final result = api_instance.getAppVersion(platform, channel);
     print(result);
 } catch (e) {
     print('Exception when calling PlatformApi->getAppVersion: $e\n');
@@ -38,6 +39,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **platform** | **String**|  | [optional] [default to 'android']
+ **channel** | **String**|  | [optional] [default to 'sideload']
 
 ### Return type
 

@@ -1,28 +1,25 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
 import '../session/token_store.dart';
 import 'wire.dart';
-import 'app_version.dart';
 
-/// The HTTP layer under the generated client (blueprint §34.3, §37, §38):
+/// The HTTP layer under the generated client (blueprint §34.3, §38). Update checks are not a header any more:
+/// the app asks `GET /v1/app/version` (app_update.dart in hm_features).
+///
 /// - adds `Authorization: Bearer <access token>` when signed in;
 /// - adds a fresh UUID `Idempotency-Key` to every POST/PUT/PATCH that lacks one, except the pure
 ///   computation `POST /v1/eligibility/check` (contract `idempotent: false`). A retry reuses the key;
 /// - on 401, refreshes ONCE (single flight: concurrent 401s share one refresh) and retries the request;
 ///   when the refresh is refused (e.g. SESSION_REVOKED) the tokens are cleared and [onSignedOut] runs;
-/// - raises [updateRequired] when `X-Min-App-Version` is higher than [appVersion].
 class HmHttpClient extends http.BaseClient {
   HmHttpClient({
     required http.Client inner,
     required TokenStore tokens,
     required this.baseUrl,
-    required this.appVersion,
-    required this.updateRequired,
     this.onSignedOut,
     String Function()? newIdempotencyKey,
   }) : _inner = inner,
@@ -30,7 +27,6 @@ class HmHttpClient extends http.BaseClient {
        _newKey = newIdempotencyKey ?? (() => const Uuid().v4());
 
   static const idempotencyHeader = 'idempotency-key';
-  static const minAppVersionHeader = 'x-min-app-version';
   static const refreshPath = '/v1/auth/refresh';
 
   /// Writes that are pure computations and must NOT carry an Idempotency-Key (routes.ts `idempotent: false`).
@@ -40,8 +36,6 @@ class HmHttpClient extends http.BaseClient {
   final http.Client _inner;
   final TokenStore _tokens;
   final String baseUrl;
-  final String appVersion;
-  final ValueNotifier<bool> updateRequired;
   final void Function()? onSignedOut;
   final String Function() _newKey;
 
@@ -59,7 +53,6 @@ class HmHttpClient extends http.BaseClient {
     final usedToken = tokens?.accessToken;
     final first = _copy(base, bearer: usedToken);
     var response = await _inner.send(first);
-    _checkMinVersion(response.headers);
 
     final canRetry =
         response.statusCode == 401 &&
@@ -72,7 +65,6 @@ class HmHttpClient extends http.BaseClient {
     if (fresh == null) return response;
     await response.stream.drain<void>();
     response = await _inner.send(_copy(base, bearer: fresh));
-    _checkMinVersion(response.headers);
     return response;
   }
 
@@ -108,7 +100,6 @@ class HmHttpClient extends http.BaseClient {
     } on Exception {
       return false; // offline: keep the session, fail this call
     }
-    _checkMinVersion(res.headers);
     if (res.statusCode == 200) {
       final StoredTokens? pair;
       try {
@@ -162,13 +153,6 @@ class HmHttpClient extends http.BaseClient {
       copy.headers['authorization'] = 'Bearer $bearer';
     }
     return copy;
-  }
-
-  void _checkMinVersion(Map<String, String> headers) {
-    final min = headers[minAppVersionHeader];
-    if (min != null && isVersionLower(appVersion, min)) {
-      updateRequired.value = true;
-    }
   }
 
   @override

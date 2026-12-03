@@ -5,6 +5,13 @@ name: android-beta
 on:
   push:
     branches: [main]
+    # Only changes that reach the app publish a new APK. Every APK is offered to phones as an update
+    # (heymey-latest.json below), so an API-only or docs-only merge must not ship a new build.
+    paths:
+      - "apps/mobile/**"
+      - "dart/**"
+      - "tools/release/**"
+      - ".github/workflows/android-beta.yml"
   workflow_dispatch:
     inputs:
       api_base_url:
@@ -75,14 +82,18 @@ jobs:
           fi
 
       - name: Build release APK
+        id: build
         working-directory: apps/mobile
         run: |
           # Shared, ever-growing versionCode (tools/release/version-code.mjs); the name comes from pubspec.yaml.
           eval "$(node ../../tools/release/version-code.mjs)"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
           flutter pub get
           # Universal APK for the stable "latest" link, plus smaller per-ABI APKs for phones that know their ABI.
           # distribution=sideload keeps the in-app "download the update" prompt (the Play build uses Play updates).
-          common="--build-name $name --build-number $code --dart-define=API_BASE_URL=${{ steps.be.outputs.url }} --dart-define=DISTRIBUTION=sideload --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}"
+          # APP_BUILD/APP_VERSION let the app compare itself with heymey-latest.json (the update check).
+          common="--build-name $name --build-number $code --dart-define=APP_BUILD=$code --dart-define=APP_VERSION=$name --dart-define=API_BASE_URL=${{ steps.be.outputs.url }} --dart-define=DISTRIBUTION=sideload --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}"
           flutter build apk --release $common
           cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/heymey.apk"
           flutter build apk --release --split-per-abi -P force-version-code-ignoring-abi=true $common
@@ -100,12 +111,18 @@ jobs:
           BACKEND_URL: ${{ steps.be.outputs.url }}
           BACKEND_LABEL: ${{ steps.be.outputs.label }}
           SIGN_MODE: ${{ steps.sign.outputs.mode }}
+          CODE: ${{ steps.build.outputs.code }}
+          NAME: ${{ steps.build.outputs.name }}
         run: |
           d=$(date -u +%Y%m%d)
-          tag="v0.1.0-beta.${d}.${{ github.run_number }}"
+          tag="v${NAME}-beta.${d}.${{ github.run_number }}"
           sha="${{ github.sha }}"
           cp "$RUNNER_TEMP/heymey.apk" "$RUNNER_TEMP/heymey-${tag}.apk"
           cp "$RUNNER_TEMP/heymey.apk" "$RUNNER_TEMP/heymey-latest.apk"
+          # The update check reads this file (GET /v1/app/version, apps/api/src/health/android-release.ts).
+          # It is uploaded after the APK, so no phone is told to update before the new file can be downloaded.
+          printf '{"versionName":"%s","versionCode":%s,"publishedAt":"%s","tag":"%s","commit":"%s"}\n' \
+            "$NAME" "$CODE" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$tag" "$sha" > "$RUNNER_TEMP/heymey-latest.json"
           {
             echo "## HeyMey Android beta ${tag}"
             echo
@@ -118,6 +135,7 @@ jobs:
             else
               echo "- **Signing:** ${SIGN_MODE}. Android may warn about an unknown developer; install anyway to test."
             fi
+            echo "- **Version:** ${NAME} (build ${CODE})"
             echo "- **Commit:** ${sha}"
             echo
             echo "Install: download the APK on your phone, allow installs from this source, open it."
@@ -138,4 +156,5 @@ jobs:
             gh release create latest "$RUNNER_TEMP/heymey-latest.apk" \
               --target "$sha" --prerelease --title "Latest beta (${tag})" --notes-file "$RUNNER_TEMP/notes.md"
           fi
+          gh release upload latest "$RUNNER_TEMP/heymey-latest.json" --clobber
           echo "Release: https://github.com/${{ github.repository }}/releases/tag/${tag}" >> "$GITHUB_STEP_SUMMARY"

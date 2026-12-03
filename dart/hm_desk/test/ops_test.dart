@@ -63,6 +63,18 @@ void main() {
   ) async {
     await pump(tester, const FlagsScreen(isAdmin: true), [
       deskToursSeenProvider.overrideWith((_) async => {'flags'}),
+      appUpdatesProvider.overrideWith(
+        (_) async => const AppUpdatesView(
+          githubVersion: '0.1.0',
+          githubBuild: 482000,
+          githubPublishedAt: null,
+          offer: true,
+          minBuild: 0,
+          playLatest: 0,
+          playMin: 0,
+          notes: '',
+        ),
+      ),
       settingsProvider.overrideWith(
         (_) async => {
           'items': [
@@ -117,6 +129,12 @@ void main() {
     );
     expect(store.onChanged, isNotNull);
     expect(find.textContaining('Founder approval required'), findsOneWidget);
+    // The App updates card sits above Settings, so scroll down to it.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('setting-referrals.monthly_cap')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(
       find.byKey(const Key('setting-referrals.monthly_cap')),
       findsOneWidget,

@@ -13,4 +13,5 @@ Rollback by hand: `deploy.sh production <previous-sha>` (migrations are backward
 ## Mobile
 1. fastlane builds AAB + IPA (macOS runner / Codemagic) → Play internal testing + TestFlight.
 2. Staged rollout 10% → 50% → 100%, advancing only while crash-free sessions ≥ 99.5%.
-3. Urgent fix for old versions: raise `MIN_APP_VERSION` (X-Min-App-Version) so old apps show "Update needed".
+3. Updates on phones (soft and hard, GitHub APK and Google Play): Desk > Flags and switches > App updates.
+   Steps and rules: [app-updates.md](app-updates.md).

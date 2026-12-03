@@ -851,8 +851,33 @@
               "web"
             ]
           },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "sideload",
+              "play"
+            ]
+          },
           "latestVersion": {
             "type": "string"
+          },
+          "latestBuild": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "softUpdate": {
+            "type": "boolean"
+          },
+          "minBuild": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "publishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           },
           "minVersion": {
             "type": "string"
@@ -867,7 +892,12 @@
         },
         "required": [
           "platform",
+          "channel",
           "latestVersion",
+          "latestBuild",
+          "softUpdate",
+          "minBuild",
+          "publishedAt",
           "minVersion",
           "releaseNotes",
           "downloadUrl"
@@ -22140,7 +22170,7 @@
           "platform"
         ],
         "operationId": "getAppVersion",
-        "summary": "Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.",
+        "summary": "The newest Android build for the channel (GitHub APK or Google Play), the minimum build that may still run, release notes and where to get it. Policy is set in Desk (App updates).",
         "x-heymey-auth": "public",
         "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [
@@ -22163,6 +22193,19 @@
             },
             "required": false,
             "name": "platform",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sideload",
+                "play"
+              ],
+              "default": "sideload"
+            },
+            "required": false,
+            "name": "channel",
             "in": "query"
           }
         ],

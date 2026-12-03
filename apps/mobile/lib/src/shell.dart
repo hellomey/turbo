@@ -289,13 +289,3 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
   }
 }
-
-/// Shown when the server needs a newer app (X-Min-App-Version, §37).
-class UpdateRequiredView extends StatelessWidget {
-  const UpdateRequiredView({super.key});
-
-  @override
-  Widget build(BuildContext context) => const Scaffold(
-    body: HmErrorView(message: 'Please update HeyMey to continue.'),
-  );
-}

@@ -14,7 +14,12 @@ class AppVersion {
   /// Returns a new [AppVersion] instance.
   AppVersion({
     required this.platform,
+    required this.channel,
     required this.latestVersion,
+    required this.latestBuild,
+    required this.softUpdate,
+    required this.minBuild,
+    required this.publishedAt,
     required this.minVersion,
     required this.releaseNotes,
     required this.downloadUrl,
@@ -22,7 +27,19 @@ class AppVersion {
 
   AppVersionPlatformEnum platform;
 
+  AppVersionChannelEnum channel;
+
   String latestVersion;
+
+  /// Minimum value: 0
+  int latestBuild;
+
+  bool softUpdate;
+
+  /// Minimum value: 0
+  int minBuild;
+
+  DateTime? publishedAt;
 
   String minVersion;
 
@@ -33,7 +50,12 @@ class AppVersion {
   @override
   bool operator ==(Object other) => identical(this, other) || other is AppVersion &&
     other.platform == platform &&
+    other.channel == channel &&
     other.latestVersion == latestVersion &&
+    other.latestBuild == latestBuild &&
+    other.softUpdate == softUpdate &&
+    other.minBuild == minBuild &&
+    other.publishedAt == publishedAt &&
     other.minVersion == minVersion &&
     other.releaseNotes == releaseNotes &&
     other.downloadUrl == downloadUrl;
@@ -42,18 +64,32 @@ class AppVersion {
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (platform.hashCode) +
+    (channel.hashCode) +
     (latestVersion.hashCode) +
+    (latestBuild.hashCode) +
+    (softUpdate.hashCode) +
+    (minBuild.hashCode) +
+    (publishedAt == null ? 0 : publishedAt!.hashCode) +
     (minVersion.hashCode) +
     (releaseNotes.hashCode) +
     (downloadUrl.hashCode);
 
   @override
-  String toString() => 'AppVersion[platform=$platform, latestVersion=$latestVersion, minVersion=$minVersion, releaseNotes=$releaseNotes, downloadUrl=$downloadUrl]';
+  String toString() => 'AppVersion[platform=$platform, channel=$channel, latestVersion=$latestVersion, latestBuild=$latestBuild, softUpdate=$softUpdate, minBuild=$minBuild, publishedAt=$publishedAt, minVersion=$minVersion, releaseNotes=$releaseNotes, downloadUrl=$downloadUrl]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'platform'] = this.platform;
+      json[r'channel'] = this.channel;
       json[r'latestVersion'] = this.latestVersion;
+      json[r'latestBuild'] = this.latestBuild;
+      json[r'softUpdate'] = this.softUpdate;
+      json[r'minBuild'] = this.minBuild;
+    if (this.publishedAt != null) {
+      json[r'publishedAt'] = this.publishedAt!.toUtc().toIso8601String();
+    } else {
+      json[r'publishedAt'] = null;
+    }
       json[r'minVersion'] = this.minVersion;
       json[r'releaseNotes'] = this.releaseNotes;
       json[r'downloadUrl'] = this.downloadUrl;
@@ -76,7 +112,11 @@ class AppVersion {
           assert(json.containsKey(key), 'Required key "AppVersion[$key]" is missing from JSON.');
         });
         assert(json[r'platform'] != null, 'Required key "AppVersion[platform]" has a null value in JSON.');
+        assert(json[r'channel'] != null, 'Required key "AppVersion[channel]" has a null value in JSON.');
         assert(json[r'latestVersion'] != null, 'Required key "AppVersion[latestVersion]" has a null value in JSON.');
+        assert(json[r'latestBuild'] != null, 'Required key "AppVersion[latestBuild]" has a null value in JSON.');
+        assert(json[r'softUpdate'] != null, 'Required key "AppVersion[softUpdate]" has a null value in JSON.');
+        assert(json[r'minBuild'] != null, 'Required key "AppVersion[minBuild]" has a null value in JSON.');
         assert(json[r'minVersion'] != null, 'Required key "AppVersion[minVersion]" has a null value in JSON.');
         assert(json[r'releaseNotes'] != null, 'Required key "AppVersion[releaseNotes]" has a null value in JSON.');
         assert(json[r'downloadUrl'] != null, 'Required key "AppVersion[downloadUrl]" has a null value in JSON.');
@@ -85,7 +125,12 @@ class AppVersion {
 
       return AppVersion(
         platform: AppVersionPlatformEnum.fromJson(json[r'platform'])!,
+        channel: AppVersionChannelEnum.fromJson(json[r'channel'])!,
         latestVersion: mapValueOfType<String>(json, r'latestVersion')!,
+        latestBuild: mapValueOfType<int>(json, r'latestBuild')!,
+        softUpdate: mapValueOfType<bool>(json, r'softUpdate')!,
+        minBuild: mapValueOfType<int>(json, r'minBuild')!,
+        publishedAt: mapDateTime(json, r'publishedAt', r''),
         minVersion: mapValueOfType<String>(json, r'minVersion')!,
         releaseNotes: mapValueOfType<String>(json, r'releaseNotes')!,
         downloadUrl: mapValueOfType<String>(json, r'downloadUrl')!,
@@ -137,7 +182,12 @@ class AppVersion {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'platform',
+    'channel',
     'latestVersion',
+    'latestBuild',
+    'softUpdate',
+    'minBuild',
+    'publishedAt',
     'minVersion',
     'releaseNotes',
     'downloadUrl',
@@ -218,6 +268,80 @@ class AppVersionPlatformEnumTypeTransformer {
 
   /// Singleton [AppVersionPlatformEnumTypeTransformer] instance.
   static AppVersionPlatformEnumTypeTransformer? _instance;
+}
+
+
+
+class AppVersionChannelEnum {
+  /// Instantiate a new enum with the provided [value].
+  const AppVersionChannelEnum._(this.value);
+
+  /// The underlying value of this enum member.
+  final String value;
+
+  @override
+  String toString() => value;
+
+  String toJson() => value;
+
+  static const sideload = AppVersionChannelEnum._(r'sideload');
+  static const play = AppVersionChannelEnum._(r'play');
+
+  /// List of all possible values in this [enum][AppVersionChannelEnum].
+  static const values = <AppVersionChannelEnum>[
+    sideload,
+    play,
+  ];
+
+  static AppVersionChannelEnum? fromJson(dynamic value) => AppVersionChannelEnumTypeTransformer().decode(value);
+
+  static List<AppVersionChannelEnum> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <AppVersionChannelEnum>[];
+    if (json is List && json.isNotEmpty) {
+      for (final row in json) {
+        final value = AppVersionChannelEnum.fromJson(row);
+        if (value != null) {
+          result.add(value);
+        }
+      }
+    }
+    return result.toList(growable: growable);
+  }
+}
+
+/// Transformation class that can [encode] an instance of [AppVersionChannelEnum] to String,
+/// and [decode] dynamic data back to [AppVersionChannelEnum].
+class AppVersionChannelEnumTypeTransformer {
+  factory AppVersionChannelEnumTypeTransformer() => _instance ??= const AppVersionChannelEnumTypeTransformer._();
+
+  const AppVersionChannelEnumTypeTransformer._();
+
+  String encode(AppVersionChannelEnum data) => data.value;
+
+  /// Decodes a [dynamic value][data] to a AppVersionChannelEnum.
+  ///
+  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
+  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
+  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
+  ///
+  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
+  /// and users are still using an old app with the old code.
+  AppVersionChannelEnum? decode(dynamic data, {bool allowNull = true}) {
+    if (data != null) {
+      switch (data) {
+        case r'sideload': return AppVersionChannelEnum.sideload;
+        case r'play': return AppVersionChannelEnum.play;
+        default:
+          if (!allowNull) {
+            throw ArgumentError('Unknown enum value to decode: $data');
+          }
+      }
+    }
+    return null;
+  }
+
+  /// Singleton [AppVersionChannelEnumTypeTransformer] instance.
+  static AppVersionChannelEnumTypeTransformer? _instance;
 }
 
 

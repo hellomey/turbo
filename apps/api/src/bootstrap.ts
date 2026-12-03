@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
-import { IDEMPOTENCY_HEADER, MIN_APP_VERSION_HEADER } from "@heymey/contracts";
+import { IDEMPOTENCY_HEADER } from "@heymey/contracts";
 import { AppModule } from "./app.module.js";
 import type { ApiEnv } from "./platform/env.js";
 import { ENV } from "./platform/tokens.js";
@@ -45,20 +45,21 @@ export async function createApiApp(options: { logger?: false | ("log" | "warn" |
     rawBody: true,
   });
   const env = app.get<ApiEnv>(ENV);
-  // On EVERY response, including ones rejected by guards (401/403/429) and 404s (§37, QA Q-2): an outdated
-  // signed-out app must still learn it needs an update. A Fastify hook runs before any Nest guard.
+  // On EVERY response, including ones rejected by guards (401/403/429) and 404s. A Fastify hook runs before any Nest
+  // guard. Update checks are not a header any more: apps ask GET /v1/app/version (Desk, App updates), so a wrong env
+  // default can never lock every app out again.
   app
     .getHttpAdapter()
     .getInstance()
     .addHook("onRequest", (req, reply, done) => {
-      void reply.header(MIN_APP_VERSION_HEADER, env.MIN_APP_VERSION).header("X-Request-Id", String(req.id)).headers(SECURITY_HEADERS);
+      void reply.header("X-Request-Id", String(req.id)).headers(SECURITY_HEADERS);
       done();
     });
   app.enableCors({
     origin: env.CORS_ORIGINS,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Authorization", "Content-Type", IDEMPOTENCY_HEADER],
-    exposedHeaders: ["X-Min-App-Version", "X-Request-Id", "Retry-After", "Idempotent-Replayed"],
+    exposedHeaders: ["X-Request-Id", "Retry-After", "Idempotent-Replayed"],
     maxAge: 600,
   });
   app.enableShutdownHooks();
