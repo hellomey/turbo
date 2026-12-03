@@ -16,14 +16,16 @@ class PlatformApi {
 
   final ApiClient apiClient;
 
-  /// Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.
+  /// The newest Android build for the channel (GitHub APK or Google Play), the minimum build that may still run, release notes and where to get it. Policy is set in Desk (App updates).
   ///
   /// Note: This method returns the HTTP [Response].
   ///
   /// Parameters:
   ///
   /// * [String] platform:
-  Future<Response> getAppVersionWithHttpInfo({ String? platform, }) async {
+  ///
+  /// * [String] channel:
+  Future<Response> getAppVersionWithHttpInfo({ String? platform, String? channel, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/app/version';
 
@@ -36,6 +38,9 @@ class PlatformApi {
 
     if (platform != null) {
       queryParams.addAll(_queryParams('', 'platform', platform));
+    }
+    if (channel != null) {
+      queryParams.addAll(_queryParams('', 'channel', channel));
     }
 
     const contentTypes = <String>[];
@@ -52,13 +57,15 @@ class PlatformApi {
     );
   }
 
-  /// Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.
+  /// The newest Android build for the channel (GitHub APK or Google Play), the minimum build that may still run, release notes and where to get it. Policy is set in Desk (App updates).
   ///
   /// Parameters:
   ///
   /// * [String] platform:
-  Future<AppVersion?> getAppVersion({ String? platform, }) async {
-    final response = await getAppVersionWithHttpInfo( platform: platform, );
+  ///
+  /// * [String] channel:
+  Future<AppVersion?> getAppVersion({ String? platform, String? channel, }) async {
+    final response = await getAppVersionWithHttpInfo( platform: platform, channel: channel, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

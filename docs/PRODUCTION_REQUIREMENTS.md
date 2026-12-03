@@ -25,7 +25,7 @@ Owner: founder. Status: living checklist, kept with the code. Items marked **[yo
 API (Vercel): `DATABASE_URL` (transaction pooler, 6543, `pgbouncer=true`, `connection_limit=1`, `sslmode=require`), `DIRECT_URL` (session pooler, 5432, `sslmode=require`), JWT keys,
 `CORS_ORIGINS`, `EMAIL_PROVIDER` plus Brevo/Resend keys, `RAZORPAY_API_KEY`/`RAZORPAY_SECRET` (or `_KEY_ID`/`_KEY_SECRET`),
 `RAZORPAY_WEBHOOK_SECRET`, `BILLING_LIVE` (`false` until the founder switches), `JOBS_SECRET` (32+ chars, same value in Supabase Vault),
-`PAPERS_SERVICE_URL`, `PAPERS_SERVICE_SECRET`, `MIN_APP_VERSION`, `TRUST_PROXY_HOPS` (check on staging; probably `1`), AI keys, FCM credentials.
+`PAPERS_SERVICE_URL`, `PAPERS_SERVICE_SECRET`, `TRUST_PROXY_HOPS` (check on staging; probably `1`), AI keys, FCM credentials.
 Staging uses Razorpay **test** keys; production uses live keys only after the go-live checklist below.
 Marketing: none secret. App/Desk builds: `API_BASE_URL` (GitHub variable). GitHub secrets: Android keystore (set), Vercel tokens, R2 keys for backups.
 Rotate any secret that was ever pasted in a chat or file.

@@ -417,7 +417,7 @@ export const routes: HmRoute[] = [
     method: "get", path: "/v1/app/version", tags: ["platform"], operationId: "getAppVersion",
     auth: "public", idempotent: false,
     rateLimit: [{ scope: "ip", limit: 120, windowSeconds: 3600 }],
-    summary: "Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.",
+    summary: "The newest Android build for the channel (GitHub APK or Google Play), the minimum build that may still run, release notes and where to get it. Policy is set in Desk (App updates).",
     request: { query: AppVersionQuery },
     responses: { 200: { description: "Version info", ...json(AppVersion) }, 400: err("Validation failed"), 429: err("Rate limited (see Retry-After)") },
   },

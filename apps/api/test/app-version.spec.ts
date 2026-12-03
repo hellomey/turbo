@@ -1,40 +1,139 @@
 import { describe, expect, it } from "vitest";
-import { ANDROID_DOWNLOAD_URL, AppVersionController } from "../src/health/app-version.controller.js";
+import { AndroidReleaseFeed, parseManifest, RELEASE_CACHE_MS } from "../src/health/android-release.js";
+import { ANDROID_DOWNLOAD_URL, AppVersionController, DEFAULT_RELEASE_NOTES, PLAY_LISTING_URL } from "../src/health/app-version.controller.js";
 
-const settingsWith = (values: Record<string, string>) =>
+const settingsWith = (values: Record<string, string | number>) =>
   ({
-    text: async (key: string, fallback: string) => values[key] ?? fallback,
-    int: async (_key: string, fallback: number) => fallback,
+    text: async (key: string, fallback: string) => (typeof values[key] === "string" ? (values[key] as string) : fallback),
+    int: async (key: string, fallback: number) => (typeof values[key] === "number" ? (values[key] as number) : fallback),
   }) as never;
 
-describe("GET /v1/app/version", () => {
-  it("returns the Android release from settings", async () => {
-    const c = new AppVersionController(
-      settingsWith({ "app.android.latest_version": "2.1.0", "app.android.min_version": "2.0.0", "app.android.release_notes": "New Settings screen." }),
-    );
+const feedOf = (release: { versionName: string; versionCode: number; publishedAt: string | null } | null) =>
+  ({ latest: async () => release }) as unknown as AndroidReleaseFeed;
+
+const RELEASE = { versionName: "0.1.0", versionCode: 482_000, publishedAt: "2026-12-03T10:00:00.000Z" };
+const controller = (values: Record<string, string | number>, release: typeof RELEASE | null = RELEASE) =>
+  new AppVersionController(settingsWith(values), feedOf(release));
+
+describe("GET /v1/app/version (GitHub APK)", () => {
+  it("offers the newest GitHub build and keeps the required build from Desk", async () => {
+    const c = controller({ "app.android.min_build": 481_000, "app.android.release_notes": "New update screens." });
     expect(await c.version({ platform: "android" })).toEqual({
       platform: "android",
-      latestVersion: "2.1.0",
-      minVersion: "2.0.0",
-      releaseNotes: "New Settings screen.",
+      channel: "sideload",
+      latestVersion: "0.1.0",
+      latestBuild: 482_000,
+      softUpdate: true,
+      minBuild: 481_000,
+      publishedAt: "2026-12-03T10:00:00.000Z",
+      minVersion: "0.0.0",
+      releaseNotes: "New update screens.",
       downloadUrl: ANDROID_DOWNLOAD_URL,
     });
   });
 
-  it("defaults to android and to no release when settings are unset", async () => {
-    const r = await new AppVersionController(settingsWith({})).version({});
-    expect(r.platform).toBe("android");
-    expect(r.latestVersion).toBe("0.0.0");
+  it("does not offer the build when Desk switched soft updates off, but still reports it", async () => {
+    const r = await controller({ "app.android.soft_update": 0 }).version({ platform: "android" });
+    expect(r.softUpdate).toBe(false);
+    expect(r.latestBuild).toBe(482_000);
+  });
+
+  it("never requires a build newer than the newest one people can install", async () => {
+    expect((await controller({ "app.android.min_build": 999_999 }).version({})).minBuild).toBe(482_000);
+  });
+
+  it("keeps the required build when the release file cannot be read, and offers nothing", async () => {
+    const r = await controller({ "app.android.min_build": 481_000 }, null).version({});
+    expect(r).toMatchObject({ latestBuild: 0, softUpdate: false, minBuild: 481_000, latestVersion: "0.0.0", publishedAt: null });
+  });
+
+  it("ignores a negative required build and a badly formed legacy version", async () => {
+    const r = await controller({ "app.android.min_build": -5, "app.android.min_version": "v9" }).version({});
+    expect(r.minBuild).toBe(0);
     expect(r.minVersion).toBe("0.0.0");
   });
 
-  it("ignores a badly formed version instead of forcing an update", async () => {
-    const r = await new AppVersionController(settingsWith({ "app.android.min_version": "v9" })).version({ platform: "android" });
-    expect(r.minVersion).toBe("0.0.0");
+  it("passes the legacy version floor for apps built before build numbers", async () => {
+    expect((await controller({ "app.android.min_version": "0.1.1" }).version({})).minVersion).toBe("0.1.1");
   });
 
-  it("never prompts on web or iOS", async () => {
-    const r = await new AppVersionController(settingsWith({ "app.android.latest_version": "9.0.0" })).version({ platform: "web" });
-    expect(r.latestVersion).toBe("0.0.0");
+  it("falls back to the default notes when Desk notes are blank", async () => {
+    expect((await controller({ "app.android.release_notes": "   " }).version({})).releaseNotes).toBe(DEFAULT_RELEASE_NOTES);
+  });
+});
+
+describe("GET /v1/app/version (Google Play)", () => {
+  it("uses the Play numbers from Desk and links to the Play listing", async () => {
+    const r = await controller({ "app.play.latest_build": 480_000, "app.play.min_build": 470_000 }).version({ platform: "android", channel: "play" });
+    expect(r).toMatchObject({ channel: "play", latestBuild: 480_000, softUpdate: true, minBuild: 470_000, downloadUrl: PLAY_LISTING_URL });
+  });
+
+  it("offers nothing before a Play release is live, and caps the required build at the live one", async () => {
+    expect(await controller({}).version({ channel: "play" })).toMatchObject({ latestBuild: 0, softUpdate: false, minBuild: 0 });
+    const r = await controller({ "app.play.latest_build": 480_000, "app.play.min_build": 490_000 }).version({ channel: "play" });
+    expect(r.minBuild).toBe(480_000);
+  });
+});
+
+describe("GET /v1/app/version (web and iOS)", () => {
+  it("never prompts", async () => {
+    for (const platform of ["web", "ios"]) {
+      const r = await controller({ "app.android.min_build": 1 }).version({ platform });
+      expect(r).toMatchObject({ platform, latestBuild: 0, softUpdate: false, minBuild: 0, latestVersion: "0.0.0", minVersion: "0.0.0" });
+    }
+  });
+
+  it("rejects an unknown channel", async () => {
+    await expect(controller({}).version({ channel: "beta" })).rejects.toThrow();
+  });
+});
+
+describe("AndroidReleaseFeed", () => {
+  it("parses only a well-formed manifest", () => {
+    expect(parseManifest({ versionName: "0.1.0", versionCode: 482_000, publishedAt: "2026-12-03T10:00:00Z" })).toEqual({
+      versionName: "0.1.0",
+      versionCode: 482_000,
+      publishedAt: "2026-12-03T10:00:00.000Z",
+    });
+    expect(parseManifest({ versionName: "0.1.0", versionCode: 482_000 })?.publishedAt).toBeNull();
+    for (const bad of [null, "x", {}, { versionName: "v1", versionCode: 1 }, { versionName: "0.1.0", versionCode: 0 }, { versionName: "0.1.0", versionCode: 1.5 }]) {
+      expect(parseManifest(bad)).toBeNull();
+    }
+  });
+
+  it("caches for five minutes, then reads again", async () => {
+    let t = 0;
+    let calls = 0;
+    const feed = new AndroidReleaseFeed(
+      async () => {
+        calls++;
+        return { ok: true, json: async () => ({ versionName: "0.1.0", versionCode: 100 + calls }) };
+      },
+      () => t,
+    );
+    expect((await feed.latest())?.versionCode).toBe(101);
+    t = RELEASE_CACHE_MS - 1;
+    expect((await feed.latest())?.versionCode).toBe(101);
+    t = RELEASE_CACHE_MS;
+    expect((await feed.latest())?.versionCode).toBe(102);
+    expect(calls).toBe(2);
+  });
+
+  it("keeps the last good release when GitHub fails, and returns null when it never answered", async () => {
+    let t = 0;
+    let fail = false;
+    const feed = new AndroidReleaseFeed(
+      async () => {
+        if (fail) throw new Error("offline");
+        return { ok: true, json: async () => ({ versionName: "0.1.0", versionCode: 7 }) };
+      },
+      () => t,
+    );
+    expect((await feed.latest())?.versionCode).toBe(7);
+    fail = true;
+    t = RELEASE_CACHE_MS;
+    expect((await feed.latest())?.versionCode).toBe(7);
+    expect(await new AndroidReleaseFeed(async () => ({ ok: false, json: async () => ({}) }), () => 0).latest()).toBeNull();
+    expect(await new AndroidReleaseFeed(async () => ({ ok: true, json: async () => ({ versionName: "nope" }) }), () => 0).latest()).toBeNull();
   });
 });

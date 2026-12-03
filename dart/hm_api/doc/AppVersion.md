@@ -9,7 +9,12 @@ import 'package:hm_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **platform** | **String** |  | 
+**channel** | **String** |  | 
 **latestVersion** | **String** |  | 
+**latestBuild** | **int** |  | 
+**softUpdate** | **bool** |  | 
+**minBuild** | **int** |  | 
+**publishedAt** | [**DateTime**](DateTime.md) |  | 
 **minVersion** | **String** |  | 
 **releaseNotes** | **String** |  | 
 **downloadUrl** | **String** |  | 

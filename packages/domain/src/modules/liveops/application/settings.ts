@@ -50,10 +50,14 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "billing.autopay_enabled": { kind: "int", description: "1 lets learners start auto-renewing plans (UPI Autopay or card). 0 stops new ones; running ones are untouched.", default: 1, min: 0, max: 1 },
   "billing.track_addon_required": { kind: "int", description: "1 makes Pro features on a 2nd or 3rd track need the extra-tracks add-on. 0: Pro covers every track. Turn on together with the add-on product.", default: 0, min: 0, max: 1 },
   "billing.pre_debit_notice": { kind: "text", description: "Pre-debit notice text shown under auto-renewing plans.", default: "Before each auto-renew charge, your bank or UPI app sends you a pre-debit notice at least 24 hours ahead with the amount and date. Stop auto-renew here any time; the time you have paid for stays.", maxLength: 400 },
-  // In-app update check (release 2.1). 0.0.0 means no release is published, so the app shows no prompt.
-  "app.android.latest_version": { kind: "text", description: "Newest Android APK version on heymey.app/download/android, e.g. 2.1.0. The app offers an update when it is older.", default: "0.0.0", maxLength: 20 },
-  "app.android.min_version": { kind: "text", description: "Oldest Android version that may still run. Older apps must update before they continue. Raise only for a breaking change.", default: "0.0.0", maxLength: 20 },
-  "app.android.release_notes": { kind: "text", description: "What changed in the latest version, in plain words. Shown in the update dialog.", default: "Fixes and small improvements.", maxLength: 600 },
+  // In-app updates (reworked 2026-12-03). Android apps compare build numbers (one ever-growing versionCode shared by
+  // the GitHub APK and the Play build). The newest GitHub build is read from the release CI publishes, not typed here.
+  "app.android.soft_update": { kind: "int", description: "1 offers the newest GitHub APK to older Android apps as a prompt they can dismiss. 0 offers nothing (a required update below still applies).", default: 1, min: 0, max: 1 },
+  "app.android.min_build": { kind: "int", description: "Oldest GitHub APK build that may still run. Older apps must update before they continue. 0 = no requirement. Raise only for a breaking change; Desk's App updates card fills in the latest build for you.", default: 0, min: 0, max: 2_100_000_000 },
+  "app.android.release_notes": { kind: "text", description: "What changed in the latest version, in plain words. Shown in the update prompt.", default: "Fixes and small improvements.", maxLength: 600 },
+  "app.android.min_version": { kind: "text", description: "Only for apps installed before build numbers (December 2026): version names below this must update, e.g. 0.1.1. Leave 0.0.0 otherwise.", default: "0.0.0", maxLength: 20 },
+  "app.play.latest_build": { kind: "int", description: "Build number live on Google Play. Play apps older than it are offered the update. 0 = no Play release yet.", default: 0, min: 0, max: 2_100_000_000 },
+  "app.play.min_build": { kind: "int", description: "Oldest Google Play build that may still run. Never set it above the build live on Play. 0 = no requirement.", default: 0, min: 0, max: 2_100_000_000 },
   "institutions.max_checkout_paise": { kind: "int", description: "Most one online seat-plan checkout may charge, in paise.", default: 50000000, min: 100, max: 1000000000 },
   "ai.lesson_drafts_enabled": { kind: "int", description: "1 lets Studio ask the AI gateway for lesson drafts (free models first). Drafts are never shown to learners until a reviewer approves them. 0 turns it off.", default: 0, min: 0, max: 1 },
   "papers.publish_figures": { kind: "int", description: "1 shows cropped figure pictures from approved paper questions to learners. Keep 0 until the lawyer has confirmed how much of each exam body's papers may be shown.", default: 0, min: 0, max: 1 },
@@ -79,8 +83,8 @@ export const settingGroup = (key: string) => GROUPS[key.split(".")[0] ?? ""] ?? 
 /** What changing it does. Every setting is read through the settings reader, which keeps values for up to a minute. */
 export function settingEffect(key: string, def: SettingDef): string {
   const range = def.kind === "int" ? `Whole number from ${def.min} to ${def.max}; default ${def.default}.` : `Text up to ${def.maxLength} characters.`;
-  const live = key.startsWith("app.android.")
-    ? "The app reads it when it opens and shows the update dialog from it."
+  const live = key.startsWith("app.")
+    ? "Apps read it when they open or come back after a while, within a minute of the change."
     : "Takes effect within a minute, with no release needed.";
   return `${live} ${range}`;
 }

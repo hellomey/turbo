@@ -67,10 +67,14 @@ void main() {
   );
 
   final update = AppUpdate.decide(
-    current: '2.0.0',
+    currentVersion: '0.1.0',
+    currentBuild: 470000,
     server: {
-      'latestVersion': '2.1.0',
-      'minVersion': '2.1.0',
+      'latestVersion': '0.1.0',
+      'latestBuild': 482000,
+      'softUpdate': true,
+      'minBuild': 480000,
+      'minVersion': '0.0.0',
       'releaseNotes': 'A new Settings screen and avatars you can change.',
       'downloadUrl': 'https://heymey.app/download/android',
     },
@@ -114,9 +118,25 @@ void main() {
       [],
     ),
     (
-      'update_dialog',
+      'update_sheet',
       const Size(412, 915),
-      () => Scaffold(body: UpdateDialog(update: update)),
+      () => Scaffold(
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: UpdateSheet(update: update),
+        ),
+      ),
+      [],
+    ),
+    (
+      'update_steps',
+      const Size(412, 915),
+      () => Scaffold(
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: UpdateSheet(update: update, started: true),
+        ),
+      ),
       [],
     ),
   ];

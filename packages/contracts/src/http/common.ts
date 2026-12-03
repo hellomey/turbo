@@ -3,8 +3,6 @@ import { z } from "../zod.js";
 
 /** Required on every state-changing POST/PUT/PATCH (blueprint §34.3, §37). Stored with the response for 24h. */
 export const IDEMPOTENCY_HEADER = "Idempotency-Key";
-/** Sent on every response. Older apps show "Update needed". */
-export const MIN_APP_VERSION_HEADER = "X-Min-App-Version";
 export const API_VERSION_PREFIX = "/v1";
 
 export const IdempotencyKey = z.uuid().openapi({ description: "Client-generated UUID" });

@@ -3076,9 +3076,12 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('billing.pre_debit_notice',        '"Before each auto-renew charge, your bank or UPI app sends you a pre-debit notice at least 24 hours ahead with the amount and date. Stop auto-renew here any time; the time you have paid for stays."')
 ON CONFLICT ("key") DO NOTHING;
 INSERT INTO "Setting" ("key", "value") VALUES
-  ('app.android.latest_version', '"0.0.0"'),
+  ('app.android.soft_update', '1'),
+  ('app.android.min_build', '0'),
   ('app.android.min_version', '"0.0.0"'),
-  ('app.android.release_notes', '"Fixes and small improvements."')
+  ('app.android.release_notes', '"Fixes and small improvements."'),
+  ('app.play.latest_build', '0'),
+  ('app.play.min_build', '0')
 ON CONFLICT ("key") DO NOTHING;
 INSERT INTO "Setting" ("key", "value") VALUES
   ('exam_hall.free_full_mocks_per_week', '1')

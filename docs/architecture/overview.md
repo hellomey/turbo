@@ -96,7 +96,7 @@ apps/api  ──┐   HTTP adapters (controllers)            apps/realtime ─�
 ```
 Caddy → Fastify → auth guard (JWT, 15 min) → role guard → rate limit (Valkey) → idempotency (Idempotency-Key, 24 h)
       → controller (Zod parse from contracts) → use case (domain) → infrastructure (Prisma tx / Valkey / queue)
-      → response (+ X-Min-App-Version)   |  DomainError → error envelope { error: { code, message, details } }
+      → response                         |  DomainError → error envelope { error: { code, message, details } }
 ```
 
 ## 6. The money/game firewall

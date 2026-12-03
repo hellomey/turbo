@@ -17,6 +17,7 @@ export 'presentation/papers_desk_screen.dart';
 export 'presentation/paper_coverage_screen.dart';
 export 'presentation/paper_sources_screen.dart';
 export 'presentation/automation_log_screen.dart';
+export 'presentation/app_updates_card.dart';
 export 'presentation/settings_card.dart';
 export 'presentation/focus_apps_screen.dart';
 export 'presentation/sparks_skins_screen.dart';

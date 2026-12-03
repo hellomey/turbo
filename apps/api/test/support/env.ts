@@ -23,7 +23,6 @@ export function setTestEnv(overrides: { DATABASE_URL?: string } = {}): void {
     TOTP_ENC_KEY: randomBytes(32).toString("base64"),
     CHANGEDETECTION_WEBHOOK_SECRET: TEST_WEBHOOK_SECRET,
     CORS_ORIGINS: "http://localhost:4569",
-    MIN_APP_VERSION: "1.0.0",
     // Production shape: Caddy is the single trusted hop and sets X-Forwarded-For to the client IP (SEC-H1).
     TRUST_PROXY_HOPS: "1",
   });

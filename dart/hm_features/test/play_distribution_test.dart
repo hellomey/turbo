@@ -218,8 +218,10 @@ void main() {
       final opener = _Opener(opened);
       const u = AppUpdate(
         level: UpdateLevel.soft,
-        current: '0.1.0',
-        latest: '0.2.0',
+        currentVersion: '0.1.0',
+        currentBuild: 481000,
+        latestVersion: '0.1.0',
+        latestBuild: 482000,
         notes: '',
         downloadUrl: 'https://dl.heymey.app/heymey.apk',
       );

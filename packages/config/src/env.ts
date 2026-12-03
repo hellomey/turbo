@@ -179,7 +179,6 @@ export const httpEnv = z.object({
     .string()
     .default("https://desk.heymey.app,https://heymey.app,https://www.heymey.app")
     .transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean)),
-  MIN_APP_VERSION: z.string().default("1.0.0"),
   /**
    * Reverse-proxy hops to trust for the client IP (SEC-H1). 0 = trust nothing (local, tests).
    * Production/staging: 1 (Caddy, which overwrites X-Forwarded-For with the Cloudflare-verified client IP).
