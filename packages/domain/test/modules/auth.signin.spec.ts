@@ -275,6 +275,17 @@ describe("auth: Continue with Google", () => {
     expect(other.isNewUser).toBe(true);
   });
 
+  it("an email code for another spelling signs into the Google-made account", async () => {
+    const h = identityHarness();
+    const first = await h.auth.signInWithGoogle({ idToken: "google:johndoe@gmail.com", ...device() });
+    await h.auth.requestOtp({ email: "john.doe@gmail.com", purpose: "login" });
+    const again = await h.auth.verifyOtp({ email: "john.doe@gmail.com", code: h.lastCode("john.doe@gmail.com"), ...device(), client: "app" });
+    expect(again).toMatchObject({ kind: "session", isNewUser: false });
+    if (again.kind !== "session") return;
+    const a = await h.auth.verifyAccessToken(first.tokens.accessToken);
+    expect((await h.auth.verifyAccessToken(again.tokens.accessToken))?.userId).toBe(a?.userId);
+  });
+
   it("an email that signed up with a code and password can also use Google", async () => {
     const h = identityHarness();
     const { userId } = await signUpWithPassword(h);

@@ -6,7 +6,7 @@ import type { AuditApi } from "../../audit/index.js";
 import type { UsersApi } from "../../users/index.js";
 import { isMinorOn } from "../../users/index.js";
 import { istDayKey } from "../../../shared/clock.js";
-import {
+import { gmailMailbox,
   AUTH_POLICY,
   candidateSteps,
   hasDeskRole,
@@ -100,7 +100,7 @@ export async function requestOtp(d: AuthDeps, input: RequestOtpInput): Promise<{
   // r24: no email when it could not be used: a reset for an unknown address, or an app sign-up code for an address
   // that already has a password. The answer stays the same, so this reveals nothing.
   if (input.purpose === "password_reset" || (input.purpose === "login" && input.client === "app")) {
-    const user = await d.users.findByEmail(email);
+    const user = await findAccount(d, email);
     const live = user && !user.deletedAt ? user : null;
     if (input.purpose === "password_reset" && !live) return { resendAfterSeconds: AUTH_POLICY.resendAfterSeconds };
     if (input.purpose === "login" && live && (await d.repos.passwords.find(live.id))) {
@@ -180,7 +180,7 @@ export async function verifyOtp(d: AuthDeps, input: VerifyOtpInput): Promise<Otp
   const email = normalizeEmail(input.email);
   const otp = await checkCode(d, email, "login", input.code);
 
-  const existing = await d.users.findByEmail(email);
+  const existing = await findAccount(d, email);
   await refuseSignIn(d, existing, input.deviceId);
   // r24: the email code is for the first sign-up only. Once a password exists the app signs in with it (Desk keeps
   // its email code + authenticator). Checked before the code is used, so nothing changes.
@@ -201,6 +201,14 @@ export async function verifyOtp(d: AuthDeps, input: VerifyOtpInput): Promise<Otp
 }
 
 type UserView = Awaited<ReturnType<UsersApi["findByEmail"]>>;
+
+/** The account for a normalised address: the exact email first, then another spelling of the same Gmail mailbox. */
+export async function findAccount(d: AuthDeps, email: string): Promise<UserView> {
+  const exact = await d.users.findByEmail(email);
+  if (exact) return exact;
+  const mailbox = gmailMailbox(email);
+  return mailbox ? d.users.findByGmailMailbox(mailbox) : null;
+}
 
 /**
  * One account at a time on a device (§18); a paused account cannot sign in. Throws before anything is used up.
