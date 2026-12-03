@@ -46,6 +46,7 @@ Staging first. Production only after staging rebuilt cleanly and the app was smo
 | 21 | `021_receipts_and_prices.sql` | Only for a database built before 2 Dec 2026: receipt columns, new billing settings, prices from `docs/PRICING.md` (a price changed in Desk is kept). Harmless on a new build. | `receipt_columns = 3`, `receipt_settings = 5` |
 | 22 | `022_papers_auto.sql` | Papers automation: `reviewState` and `autoCheckReasons` on `PaperDraftMeta` (auto-publish when `papers.auto_publish=1`), and the `PaperRun` log of daily runs. | `\d "PaperRun"` exists |
 | 23 | `023_seed_eligibility_rules.sql` | Official age and qualification rules for 27 exams (TNPSC, UPSC CSE, SSC, IBPS, SBI, RBI, TN TET and TRB, CA, CMA), each with its notification link, so the eligibility check works. Exams without a rule show "Rules not added yet" in the app. Safe to run again. | `missing = 0` |
+| 24 | `025_exam_papers_and_patterns.sql` | Exam Hall mock builder: topic prefixes per section, stages, papers and published marking schemes for the 17 exams of 017, clearly named practice patterns for other exams, and the daily `build-mocks` schedule. Run after 016 and 013. | `official = 17` |
 
 Run 012 again whenever a later file adds a table (it is safe to repeat).
 

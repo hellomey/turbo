@@ -90,6 +90,13 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('exam_hall.free_full_mocks_per_week', '1')
 ON CONFLICT ("key") DO NOTHING;
 
+-- R25 mock builder (025): how many mocks it keeps ready per exam, and how many full mocks are free for everyone.
+INSERT INTO "Setting" ("key", "value") VALUES
+  ('exam_hall.mock_target_full', '10'),
+  ('exam_hall.mock_target_sectional', '5'),
+  ('exam_hall.mock_free_full', '2')
+ON CONFLICT ("key") DO NOTHING;
+
 -- From legacy/32_pricing_features.sql.
 -- Pro screen (round 22): what Pro gives, one line each, edited in Desk Settings without a release.
 -- Prices stay in "Product" (Desk Finance).

@@ -271,3 +271,27 @@ export const SeasonChallenge = ChallengeSettings.extend({
 export const SeasonChallengeList = z.object({ items: z.array(SeasonChallenge) }).openapi("SeasonChallengeList");
 
 export const ChallengeCodeLookupQuery = z.object({ code: z.string().trim().min(3).max(20) });
+
+/** Exam Hall mock builder (R25): per exam, the pattern against the published question pool. */
+export const MockCoverageRow = z
+  .object({
+    examCode: z.string(),
+    examName: z.string(),
+    paperName: z.string().nullable(),
+    sections: z.array(z.object({ code: z.string(), name: z.string(), needed: z.int(), available: z.int() })),
+    fullPossible: z.boolean(),
+    liveFull: z.int(),
+    liveFree: z.int(),
+    liveSectional: z.int(),
+    archived: z.int(),
+    practice: z.boolean(),
+    missing: z.string().nullable(),
+  })
+  .openapi("MockCoverageRow");
+export const MockCoverage = z
+  .object({ items: z.array(MockCoverageRow), targets: z.object({ full: z.int(), sectional: z.int(), freeFull: z.int() }) })
+  .openapi("MockCoverage");
+export const BuildMocksBody = z.object({ examCode: z.string().min(2).max(64).optional() }).openapi("BuildMocksBody");
+export const BuildMocksResult = z
+  .object({ done: z.boolean(), exams: z.int(), created: z.int(), archived: z.int() })
+  .openapi("BuildMocksResult");

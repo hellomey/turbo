@@ -4,6 +4,15 @@ export const EXAM_HALL_CONFIG = {
   /** Release 2.1: free = this many full mocks per IST week (Desk setting below) + sectional tests + State Mock Sunday. */
   freeFullMocksPerWeekSetting: "exam_hall.free_full_mocks_per_week",
   freeFullMocksPerWeekDefault: 1,
+  /** R25 mock builder: live auto mocks kept per exam (Desk settings, defaults below). */
+  mockBuilder: {
+    targetFullSetting: "exam_hall.mock_target_full",
+    targetFullDefault: 10,
+    targetSectionalSetting: "exam_hall.mock_target_sectional",
+    targetSectionalDefault: 5,
+    freeFullSetting: "exam_hall.mock_free_full",
+    freeFullDefault: 2,
+  },
   /** Pro report: accuracy over this many recent mocks of the same exam. */
   accuracyTrendLength: 10,
   /** Q13: 1st and 3rd Sunday (IST). Times are IST minutes after midnight. Exact dates/times live on Mock rows (data). */
