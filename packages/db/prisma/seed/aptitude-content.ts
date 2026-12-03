@@ -16,7 +16,8 @@ const sourceId = (set: string) => {
 };
 
 async function yamlFiles(dir: string): Promise<Record<string, any>[]> {
-  const names = (await readdir(new URL(`${dir}/`, CONTENT))).filter((f) => f.endsWith(".yaml")).sort();
+  // r25-* sets have no ids and load through infra/supabase/sql/024_content instead.
+  const names = (await readdir(new URL(`${dir}/`, CONTENT))).filter((f) => f.endsWith(".yaml") && !f.startsWith("r25-")).sort();
   return Promise.all(names.map(async (n) => parse(await readFile(new URL(`${dir}/${n}`, CONTENT), "utf8")) as Record<string, any>));
 }
 
