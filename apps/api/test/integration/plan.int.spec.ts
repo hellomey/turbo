@@ -80,7 +80,7 @@ describe("plan over HTTP (BOLT-0012)", () => {
     }
   });
 
-  it("no plan: Today hasPlan=false; plan routes 404 PLAN_NOT_FOUND; PUT without an exam is 400", async () => {
+  it("no plan: Today hasPlan=false; plan routes 404 PLAN_NOT_FOUND; PUT without an exam is MAIN_EXAM_REQUIRED", async () => {
     const token = await signIn("plan-a@example.com");
     const t = await call("GET", "/v1/me/today", { token });
     expect(t.statusCode).toBe(200);
@@ -92,8 +92,8 @@ describe("plan over HTTP (BOLT-0012)", () => {
     }
     expect((await call("POST", "/v1/me/plan/rebalance", { token })).statusCode).toBe(404);
     const put = await call("PUT", "/v1/me/plan", { token, body: { weekdayMinutes: 60, weekendMinutes: 120 } });
-    expect(put.statusCode).toBe(400);
-    expect(put.json().error.code).toBe("VALIDATION_FAILED");
+    expect(put.statusCode).toBe(409);
+    expect(put.json().error.code).toBe("MAIN_EXAM_REQUIRED");
   });
 
   it("PUT /v1/me/exams attemptCycles -> PUT plan -> days -> Today card -> done (idempotent) -> rebalance", async () => {
