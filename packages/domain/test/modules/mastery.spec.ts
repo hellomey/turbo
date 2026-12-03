@@ -264,7 +264,7 @@ describe("mastery use cases (fakes)", () => {
     expect(await codeOf(api.submitCheck(U1, c2.checkId, answersFor(c2.questions.map((q) => q.id), 3)))).toBe("CHECK_EXPIRED");
   });
 
-  it("topic without enough questions -> CHECK_NO_QUESTIONS", async () => {
+  it("topic without enough questions -> CHECK_NOT_AVAILABLE", async () => {
     const clock = new FakeClock(START);
     const { api } = makeMastery(clock);
     for (const n of [4, 5]) {
@@ -273,7 +273,7 @@ describe("mastery use cases (fakes)", () => {
       await api.submitCheck(U1, c.checkId, answersFor(c.questions.map((q) => q.id), 3));
     }
     await api.completeLesson(U1, topicId(6));
-    expect(await codeOf(api.startCheck(U1, topicId(6), "lit"))).toBe("CHECK_NO_QUESTIONS");
+    expect(await codeOf(api.startCheck(U1, topicId(6), "lit"))).toBe("CHECK_NOT_AVAILABLE");
   });
 
   it("gold: timed, late answers count wrong, 2 attempts per IST day", async () => {
