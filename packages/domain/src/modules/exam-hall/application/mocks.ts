@@ -19,6 +19,7 @@ export async function listMocks(deps: ExamHallDeps, userId: string, examCode: st
     deps.repo.allowanceUsed(userId, weekStart),
     freeWeeklyLimit(deps),
   ]);
+  const spent = !pro && used >= limit;
   const last = await deps.repo.lastAttemptIds(userId, mocks.map((m) => m.id));
   const items: MockListDto["items"] = [];
   // One read per distinct paper version, all at once (a list of 20 mocks usually shares 1 to 3 papers).
@@ -28,7 +29,7 @@ export async function listMocks(deps: ExamHallDeps, userId: string, examCode: st
     const paper = loaded.get(`${mock.paperId}|${mock.schemeVersion}`) ?? null;
     if (!paper || paper.scheme.status !== "published" || paper.answerMode === "descriptive") continue;
     if (mock.closesAt && now >= mock.closesAt) continue;
-    items.push(toSummary(mock, paper, !pro && usesAllowance(mock), last.get(mock.id) ?? null));
+    items.push(toSummary(mock, paper, spent && usesAllowance(mock), last.get(mock.id) ?? null));
   }
   return {
     items,
@@ -88,7 +89,7 @@ export async function mockBrief(deps: ExamHallDeps, userId: string, mockId: stri
   })();
   const sectionsInMock = new Set(mock.sections.map((s) => s.sectionCode));
   return {
-    mock: toSummary(mock, paper, !pro && usesAllowance(mock), last.get(mock.id) ?? null),
+    mock: toSummary(mock, paper, !pro && used >= limit && usesAllowance(mock), last.get(mock.id) ?? null),
     mode,
     sections: paper.scheme.sections
       .filter((s) => sectionsInMock.has(s.code))
