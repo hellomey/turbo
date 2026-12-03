@@ -250,63 +250,89 @@ void main() {
   });
 
   group('Update prompt', () {
-    Map<String, dynamic> server(String latest, String min) => {
-      'latestVersion': latest,
-      'minVersion': min,
+    Map<String, dynamic> server({
+      int latest = 482000,
+      int min = 0,
+      bool soft = true,
+      String minVersion = '0.0.0',
+    }) => {
+      'latestVersion': '0.1.0',
+      'latestBuild': latest,
+      'softUpdate': soft,
+      'minBuild': min,
+      'minVersion': minVersion,
       'releaseNotes': 'New Settings screen.',
       'downloadUrl': 'https://heymey.app/download/android',
     };
 
-    test('decides none, soft and hard', () {
-      expect(
-        AppUpdate.decide(
-          current: '2.1.0',
-          server: server('2.1.0', '2.0.0'),
-        ).level,
-        UpdateLevel.none,
-      );
-      expect(
-        AppUpdate.decide(
-          current: '2.0.5',
-          server: server('2.1.0', '2.0.0'),
-        ).level,
-        UpdateLevel.soft,
-      );
-      expect(
-        AppUpdate.decide(
-          current: '1.9.0',
-          server: server('2.1.0', '2.0.0'),
-        ).level,
-        UpdateLevel.hard,
-      );
-      expect(
-        AppUpdate.decide(
-          current: '0.1.0',
-          server: server('0.0.0', '0.0.0'),
-        ).level,
-        UpdateLevel.none,
-      );
+    UpdateLevel level(int build, Map<String, dynamic> s) => AppUpdate.decide(
+      currentVersion: '0.1.0',
+      currentBuild: build,
+      server: s,
+    ).level;
+
+    test(
+      'compares build numbers, so the newest build is never told to update',
+      () {
+        expect(level(482000, server()), UpdateLevel.none);
+        expect(level(483000, server()), UpdateLevel.none);
+        expect(level(481000, server()), UpdateLevel.soft);
+        expect(level(481000, server(soft: false)), UpdateLevel.none);
+        expect(level(481000, server(min: 481500)), UpdateLevel.hard);
+        expect(level(482000, server(min: 482000)), UpdateLevel.none);
+        expect(level(481000, server(latest: 0)), UpdateLevel.none);
+      },
+    );
+
+    test('a local build (0) is only stopped by the legacy name floor', () {
+      expect(level(0, server(min: 999999)), UpdateLevel.none);
+      expect(level(0, server(minVersion: '0.2.0')), UpdateLevel.hard);
     });
 
-    test('remind me later hides the same version for 3 days only', () async {
+    test('a 426 from the server turns any answer into a hard update', () {
+      final u = AppUpdate.decide(
+        currentVersion: '0.1.0',
+        currentBuild: 482000,
+        server: server(),
+      );
+      expect(u.required().level, UpdateLevel.hard);
+      expect(u.required().latestBuild, 482000);
+      expect(AppUpdate.label('0.1.0', 482000), '0.1.0 · build 482000');
+      expect(AppUpdate.label('', 0), '');
+    });
+
+    test('Later hides the same build for 3 days only', () async {
       var now = DateTime(2026, 12, 1);
       final s = UpdateSnooze(MemoryKeyValue(), () => now);
-      await s.snooze('2.1.0');
-      expect(await s.isSnoozed('2.1.0'), isTrue);
-      expect(await s.isSnoozed('2.2.0'), isFalse);
+      await s.snooze(482000);
+      expect(await s.isSnoozed(482000), isTrue);
+      expect(await s.isSnoozed(483000), isFalse);
       now = now.add(const Duration(days: 3, minutes: 1));
-      expect(await s.isSnoozed('2.1.0'), isFalse);
+      expect(await s.isSnoozed(482000), isFalse);
     });
 
-    Future<void> pumpGate(WidgetTester tester, AppUpdate u, Harness h) async {
+    Future<ProviderContainer> pumpGate(
+      WidgetTester tester,
+      AppUpdate u,
+      Harness h, {
+      Distribution distribution = Distribution.sideload,
+      Future<void> Function(ProviderContainer)? before,
+    }) async {
+      tester.view.physicalSize = const Size(412, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final container = ProviderContainer(
+        overrides: [
+          ...h.overrides,
+          distributionProvider.overrideWithValue(distribution),
+          appUpdateProvider.overrideWith((ref) async => u),
+        ],
+      );
+      addTearDown(container.dispose);
+      await before?.call(container);
       await tester.pumpWidget(
         UncontrolledProviderScope(
-          container: ProviderContainer(
-            overrides: [
-              ...h.overrides,
-              appUpdateProvider.overrideWith((ref) async => u),
-            ],
-          ),
+          container: container,
           child: MaterialApp(
             theme: HmTheme.light(),
             home: const UpdateGate(child: Scaffold(body: Text('home'))),
@@ -314,34 +340,108 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      return container;
     }
 
-    testWidgets('a soft update offers Update now and Remind me later', (
+    AppUpdate soft() => AppUpdate.decide(
+      currentVersion: '0.1.0',
+      currentBuild: 481000,
+      server: server(),
+    );
+
+    testWidgets('a soft update shows the builds, then the install steps', (
+      tester,
+    ) async {
+      final h = Harness();
+      await pumpGate(tester, soft(), h);
+      expect(find.byKey(const Key('update-sheet')), findsOneWidget);
+      expect(find.text('New Settings screen.'), findsOneWidget);
+      expect(
+        find.text('Yours: 0.1.0 · build 481000\nNew: 0.1.0 · build 482000'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('update-now')));
+      await tester.pumpAndSettle();
+      expect(h.links.opened, ['https://heymey.app/download/android']);
+      expect(find.byKey(const Key('update-steps')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('update-download-again')));
+      await tester.pumpAndSettle();
+      expect(h.links.opened, hasLength(2));
+      await tester.tap(find.byKey(const Key('update-done')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('update-sheet')), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('Later closes the sheet and snoozes this build', (
+      tester,
+    ) async {
+      final h = Harness();
+      final c = await pumpGate(tester, soft(), h);
+      await tester.tap(find.byKey(const Key('update-later')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('update-sheet')), findsNothing);
+      expect(await c.read(updateSnoozeProvider).isSnoozed(482000), isTrue);
+      expect(h.links.opened, isEmpty);
+    });
+
+    testWidgets('a snoozed build is not offered again', (tester) async {
+      final h = Harness();
+      await pumpGate(
+        tester,
+        soft(),
+        h,
+        before: (c) => c.read(updateSnoozeProvider).snooze(482000),
+      );
+      expect(find.byKey(const Key('update-sheet')), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('the Play build hands over to Google Play and closes', (
+      tester,
+    ) async {
+      final h = Harness();
+      await pumpGate(tester, soft(), h, distribution: Distribution.play);
+      await tester.tap(find.byKey(const Key('update-now')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('update-sheet')), findsNothing);
+      expect(find.byKey(const Key('update-steps')), findsNothing);
+    });
+
+    testWidgets('a hard update blocks the app and offers the download', (
       tester,
     ) async {
       final h = Harness();
       await pumpGate(
         tester,
-        AppUpdate.decide(current: '2.0.0', server: server('2.1.0', '1.0.0')),
-        h,
-      );
-      expect(find.byKey(const Key('update-dialog')), findsOneWidget);
-      expect(find.text('New Settings screen.'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('update-now')));
-      await tester.pumpAndSettle();
-      expect(h.links.opened, ['https://heymey.app/download/android']);
-      expect(find.text('home'), findsOneWidget);
-    });
-
-    testWidgets('a hard update blocks the app', (tester) async {
-      final h = Harness();
-      await pumpGate(
-        tester,
-        AppUpdate.decide(current: '1.0.0', server: server('2.1.0', '2.0.0')),
+        AppUpdate.decide(
+          currentVersion: '0.1.0',
+          currentBuild: 470000,
+          server: server(min: 480000),
+        ),
         h,
       );
       expect(find.byKey(const Key('update-required')), findsOneWidget);
+      expect(find.byKey(const Key('update-steps')), findsOneWidget);
       expect(find.text('home'), findsNothing);
+      await tester.tap(find.byKey(const Key('update-required-now')));
+      await tester.pumpAndSettle();
+      expect(h.links.opened, ['https://heymey.app/download/android']);
+    });
+
+    testWidgets('a 426 forces the hard screen; Check again clears it', (
+      tester,
+    ) async {
+      final h = Harness();
+      final c = await pumpGate(tester, AppUpdate.none, h);
+      expect(find.text('home'), findsOneWidget);
+      c.read(hmApiProvider).updateRequired.value = true;
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('update-required')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('update-check-again')));
+      await tester.tap(find.byKey(const Key('update-check-again')));
+      await tester.pumpAndSettle();
+      expect(find.text('home'), findsOneWidget);
     });
   });
 

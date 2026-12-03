@@ -416,3 +416,12 @@ Decided by: founder (relayed by the orchestrator on 2026-12-02). Recorded by: Cl
 Pending: the one-line CLAUDE.md section 6 addition is left to the orchestrator, who has committed section 6 edits on
 this branch before; suggested line: "Learners see only official PYQs; other material is a reference for original,
 reviewed questions only (D-2026-12-02-03, docs/content/MOCKS_AND_PYQ_POLICY.md)."
+
+- D-2026-12-03-01. In-app updates compare build numbers (versionCode), not version names, and staff control them
+  from Desk. The GitHub APK's newest build is read from `heymey-latest.json`, which android-beta publishes with each
+  APK; Desk > App updates sets whether it is offered (soft update) and the oldest build that may run (hard update).
+  The Play build uses Play numbers entered in the same card and updates through Google Play. The
+  `X-Min-App-Version` header and the `MIN_APP_VERSION` env are retired: with `1.0.0` against beta `0.1.0` they told
+  every phone to update, including the newest one. Runbook: docs/runbooks/app-updates.md.
+Decided by: founder (2026-12-03, "make it proper update system that we handle through desk application").
+Recorded by: Claude (feat/app-updates).

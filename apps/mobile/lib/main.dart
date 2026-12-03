@@ -6,9 +6,9 @@ import 'package:hm_features/hm_features.dart';
 
 import 'src/reader/pdfrx_surface.dart';
 import 'src/router.dart';
-import 'src/shell.dart';
 
-/// Keep in step with `version:` in pubspec.yaml (compared with X-Min-App-Version, §37).
+/// Fallback version name for local builds. CI passes the real name and build number (`--dart-define=APP_VERSION`,
+/// `APP_BUILD`) from pubspec.yaml and tools/release/version-code.mjs; update checks compare the build number.
 const appVersion = '0.1.0';
 
 /// HeyMey mobile app. Composition root only: screens come from hm_features. Never depends on hm_desk.
@@ -49,7 +49,6 @@ class HeyMeyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final updateRequired = ref.watch(updateRequiredProvider);
     // A theme cosmetic tints the page; only when signed in, so the catalogue is never fetched before an account.
     final tint = ref.watch(sessionProvider) == SessionStatus.signedIn
         ? ref.watch(myThemeTintProvider)
@@ -70,9 +69,8 @@ class HeyMeyApp extends ConsumerWidget {
         calm: ref.watch(meProvider).value?.calmMode ?? false,
         lite: ref.watch(liteModeProvider),
         child: HmToaster(
-          child: updateRequired
-              ? const UpdateRequiredView()
-              : UpdateGate(navigatorKey: rootNavigatorKey, child: child!),
+          // Soft and hard updates, and the server's APP_UPDATE_REQUIRED answer (app_update.dart).
+          child: UpdateGate(navigatorKey: rootNavigatorKey, child: child!),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { HealthController } from "./health/health.controller.js";
 import { AppVersionController } from "./health/app-version.controller.js";
+import { AndroidReleaseFeed } from "./health/android-release.js";
 import { AuditHttpModule } from "./http/audit/audit.http-module.js";
 import { AuthHttpModule } from "./http/auth/auth.http-module.js";
 import { BillingHttpModule } from "./http/billing/billing.http-module.js";
@@ -36,12 +37,14 @@ import { DomainErrorFilter } from "./platform/domain-error.filter.js";
 import { IdempotencyInterceptor } from "./platform/idempotency.interceptor.js";
 import { DeskWriteAuditInterceptor } from "./platform/desk-audit.interceptor.js";
 import { InfraModule } from "./platform/infra.module.js";
+import { CLOCK } from "./platform/tokens.js";
+import type { Clock } from "@heymey/domain/shared";
 import { PlatformGuard } from "./platform/platform.guard.js";
 
 /**
  * Composition root. Each business module has an HTTP adapter in src/http/<module>/ that builds the
  * module API from @heymey/domain and exposes the routes declared in @heymey/contracts.
- * Every request: onRequest hook (X-Min-App-Version, X-Request-Id) -> PlatformGuard (contract lookup -> auth -> rate limits) -> Idempotency
+ * Every request: onRequest hook (X-Request-Id, security headers) -> PlatformGuard (contract lookup -> auth -> rate limits) -> Idempotency
  * -> controller (contract Zod parse -> one use case) -> DomainErrorFilter on any error.
  */
 @Module({
@@ -80,6 +83,12 @@ import { PlatformGuard } from "./platform/platform.guard.js";
   ],
   controllers: [HealthController, AppVersionController],
   providers: [
+    {
+      // The newest GitHub APK for the update check, cached 5 minutes per instance.
+      provide: AndroidReleaseFeed,
+      inject: [CLOCK],
+      useFactory: (clock: Clock) => new AndroidReleaseFeed((url, init) => fetch(url, init), () => clock.now().getTime()),
+    },
     { provide: APP_GUARD, useClass: PlatformGuard },
     { provide: APP_FILTER, useClass: DomainErrorFilter },
     { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },

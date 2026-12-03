@@ -231,8 +231,6 @@ class HmApi {
       inner: httpClient ?? http.Client(),
       tokens: tokens,
       baseUrl: config.baseUrl,
-      appVersion: config.appVersion,
-      updateRequired: updateRequired,
       onSignedOut: onSignedOut,
       newIdempotencyKey: _newKey,
     );
@@ -246,7 +244,7 @@ class HmApi {
   /// For signed storage URLs only: never carries our bearer token or app headers.
   final http.Client _plain;
 
-  /// True once the server says this app version is too old (§37).
+  /// True once the server answers APP_UPDATE_REQUIRED (426): this build is too old for that request.
   final ValueNotifier<bool> updateRequired = ValueNotifier(false);
 
   /// Counts PROFILE_REQUIRED answers: the account has no saved date of birth yet. The app shell listens and asks
@@ -1291,11 +1289,14 @@ class HmApi {
   // ------------------------------------------------------------------ users
 
   /// `GET /v1/app/version` (public): latest release, minimum version, notes and the download link.
+  /// The update check: newest build, required build and notes for this install [channel] (`sideload` or `play`).
   Future<Map<String, dynamic>> appVersion({
     String platform = 'android',
+    String channel = 'sideload',
   }) async => _map(
     await _get(
-      '/v1/app/version?platform=${Uri.encodeQueryComponent(platform)}',
+      '/v1/app/version?platform=${Uri.encodeQueryComponent(platform)}'
+      '&channel=${Uri.encodeQueryComponent(channel)}',
     ),
   );
 

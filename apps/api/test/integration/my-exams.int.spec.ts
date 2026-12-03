@@ -1,7 +1,7 @@
 // QA (BOLT-0006): HTTP happy path + platform guarantees for GET/PUT /v1/me/exams with a REAL session
 // (email OTP sign-in) on REAL Postgres (Testcontainers, blueprint §44).
 // Blueprint: §17.1 step 4 (main exam + up to 2 more), §34.3 + §37 (Idempotency-Key, error envelope,
-// X-Min-App-Version), §38 (sessions). Intent INT-001 S01, S02, S07.
+// X-Request-Id), §38 (sessions). Update checks moved to GET /v1/app/version (2026-12-03). Intent INT-001 S01, S02, S07.
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
@@ -187,13 +187,16 @@ describe("platform guarantees on PUT /v1/me/exams (§34.3, §37; INT-001 S07)", 
     expect(await prisma.userExamChoice.count({ where: { userId: b.userId } })).toBe(1);
   });
 
-  it("success and handler/interceptor errors carry X-Min-App-Version; errors use the envelope with the contract message", async () => {
+  it("success and handler/interceptor errors carry X-Request-Id and no update header; errors use the envelope with the contract message", async () => {
     const { token } = await signIn("envelope@example.com");
     const ok = await call("GET", "/v1/me/exams", { token });
     const unauth = await call("GET", "/v1/me/exams");
     const noKey = await call("PUT", "/v1/me/exams", { token, key: null, body: { mainExamCode: "tnpsc-group-4" } });
     const notFound = await call("GET", "/v1/exams/no-such-exam");
-    for (const [name, r] of Object.entries({ ok, noKey, notFound })) expect(r.headers["x-min-app-version"], name).toBe("1.0.0");
+    for (const [name, r] of Object.entries({ ok, noKey, notFound })) {
+      expect(r.headers["x-request-id"], name).toBeDefined();
+      expect(r.headers["x-min-app-version"], name).toBeUndefined();
+    }
     expect(unauth.statusCode).toBe(401);
     for (const r of [unauth, noKey, notFound]) {
       const { error } = r.json();
@@ -220,14 +223,11 @@ describe("platform guarantees on PUT /v1/me/exams (§34.3, §37; INT-001 S07)", 
     expect(other.statusCode).not.toBe(429);
   });
 
-  // FINDING Q-2 (BOLT-0006 QA, owner: backend platform / U-platform-api): responses rejected by PlatformGuard
-  // (401 UNAUTHENTICATED, 429 RATE_LIMITED, 403 DESK_*) carry neither X-Min-App-Version nor X-Request-Id, because
-  // AppVersionInterceptor runs after guards. §37 + INT-001 S07 say "every response". `it.fails` = still broken;
-  // when fixed this test fails and must be turned into a plain `it`.
-  it("guard-rejected responses (401, 429) also carry X-Min-App-Version and X-Request-Id", async () => {
+  // FINDING Q-2 (BOLT-0006 QA): responses rejected by PlatformGuard (401, 429, 403 DESK_*) must still carry
+  // X-Request-Id (§37, INT-001 S07 "every response"). Fixed by the onRequest hook in bootstrap.ts.
+  it("guard-rejected responses (401, 429) also carry X-Request-Id", async () => {
     const unauth = await call("GET", "/v1/me/exams");
     expect(unauth.statusCode).toBe(401);
-    expect(unauth.headers["x-min-app-version"]).toBe("1.0.0");
     expect(unauth.headers["x-request-id"]).toBeDefined();
   });
 });

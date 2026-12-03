@@ -13,8 +13,9 @@ import '../common/ports.dart';
 const playListingUrl =
     'https://play.google.com/store/apps/details?id=app.heymey.heymey_mobile';
 
-/// How "Update now" installs the new version. Sideload: open the APK link the server gives. Play build: Google
-/// Play's own update screen (Play In-App Updates); the Play build never downloads an APK itself (Play policy).
+/// How "Update now" installs the new version. GitHub APK (sideload): open the download link the server gives; the
+/// browser saves HeyMey.apk and Android installs it over this one. Play build: Google Play's own update screen (Play
+/// In-App Updates); the Play build never downloads an APK itself (Play policy).
 final updateInstallerProvider = Provider<Future<void> Function(AppUpdate)>((
   ref,
 ) {
@@ -37,56 +38,97 @@ final updateInstallerProvider = Provider<Future<void> Function(AppUpdate)>((
   };
 });
 
-/// In-app update (release 2.1, item 11). The sideload APK is installed from heymey.app, so it gets no store
-/// updates: on start the app asks the server for the latest version and offers it. The Play build asks the same
-/// server, then lets Google Play install it ([updateInstallerProvider]).
+/// In-app updates (release 2.1 item 11; reworked 2026-12-03). Android builds carry their build number (versionCode,
+/// one ever-growing counter for the GitHub APK and the Play build). On start, and when the app comes back after a
+/// while, it asks the server for the newest build and the oldest build that may still run. Staff set the policy in
+/// Desk (App updates); the newest GitHub build comes straight from the release CI publishes.
 enum UpdateLevel { none, soft, hard }
 
 @immutable
 class AppUpdate {
   const AppUpdate({
     required this.level,
-    required this.current,
-    required this.latest,
+    required this.currentVersion,
+    required this.currentBuild,
+    required this.latestVersion,
+    required this.latestBuild,
     required this.notes,
     required this.downloadUrl,
   });
 
   static const none = AppUpdate(
     level: UpdateLevel.none,
-    current: '',
-    latest: '',
+    currentVersion: '',
+    currentBuild: 0,
+    latestVersion: '',
+    latestBuild: 0,
     notes: '',
     downloadUrl: '',
   );
 
   final UpdateLevel level;
-  final String current;
-  final String latest;
+  final String currentVersion;
+  final int currentBuild;
+  final String latestVersion;
+  final int latestBuild;
   final String notes;
   final String downloadUrl;
 
-  /// Pure decision, tested without a server: below the minimum is a hard update, below the latest a soft one.
+  /// Pure decision, tested without a server.
+  /// - A build below `minBuild` must update (hard). A build below `latestBuild` is offered it when Desk allows (soft).
+  /// - Build 0 is a local or test build: never offered anything; only the legacy `minVersion` name can stop it.
   static AppUpdate decide({
-    required String current,
+    required String currentVersion,
+    required int currentBuild,
     required Map<String, dynamic> server,
   }) {
-    final latest = '${server['latestVersion'] ?? '0.0.0'}';
-    final min = '${server['minVersion'] ?? '0.0.0'}';
-    final level = isVersionLower(current, min)
-        ? UpdateLevel.hard
-        : isVersionLower(current, latest)
-        ? UpdateLevel.soft
-        : UpdateLevel.none;
+    final latestBuild = _int(server['latestBuild']);
+    final minBuild = _int(server['minBuild']);
+    final offer = server['softUpdate'] == true;
+    final minVersion = '${server['minVersion'] ?? '0.0.0'}';
+    final UpdateLevel level;
+    if (currentBuild > 0) {
+      level = minBuild > 0 && currentBuild < minBuild
+          ? UpdateLevel.hard
+          : offer && latestBuild > currentBuild
+          ? UpdateLevel.soft
+          : UpdateLevel.none;
+    } else {
+      level = isVersionLower(currentVersion, minVersion)
+          ? UpdateLevel.hard
+          : UpdateLevel.none;
+    }
+    final latestName = '${server['latestVersion'] ?? ''}';
     return AppUpdate(
       level: level,
-      current: current,
-      latest: latest,
+      currentVersion: currentVersion,
+      currentBuild: currentBuild,
+      latestVersion: latestName == '0.0.0' ? '' : latestName,
+      latestBuild: latestBuild,
       notes: '${server['releaseNotes'] ?? ''}'.trim(),
       downloadUrl: '${server['downloadUrl'] ?? ''}',
     );
   }
+
+  /// The server answered APP_UPDATE_REQUIRED (426) to a request: this build must update even if the check said less.
+  AppUpdate required() => AppUpdate(
+    level: UpdateLevel.hard,
+    currentVersion: currentVersion,
+    currentBuild: currentBuild,
+    latestVersion: latestVersion,
+    latestBuild: latestBuild,
+    notes: notes,
+    downloadUrl: downloadUrl,
+  );
+
+  /// "0.1.0 · build 482000", or the part that is known.
+  static String label(String version, int build) => [
+    if (version.isNotEmpty) version,
+    if (build > 0) 'build $build',
+  ].join(' · ');
 }
+
+int _int(Object? v) => v is int && v > 0 ? v : 0;
 
 /// True only on the Android app. Web and iOS never show the prompt.
 final updatesSupportedProvider = Provider<bool>(
@@ -96,16 +138,23 @@ final updatesSupportedProvider = Provider<bool>(
 /// The check. Any failure (offline, slow, old server) means "no prompt": an update check never blocks study.
 final appUpdateProvider = FutureProvider<AppUpdate>((ref) async {
   if (!ref.watch(updatesSupportedProvider)) return AppUpdate.none;
-  final current = ref.watch(apiConfigProvider).appVersion;
+  final config = ref.watch(apiConfigProvider);
+  final play = ref.watch(distributionProvider) == Distribution.play;
   try {
-    final server = await ref.watch(hmApiProvider).appVersion();
-    return AppUpdate.decide(current: current, server: server);
+    final server = await ref
+        .watch(hmApiProvider)
+        .appVersion(channel: play ? 'play' : 'sideload');
+    return AppUpdate.decide(
+      currentVersion: config.appVersion,
+      currentBuild: config.appBuild,
+      server: server,
+    );
   } on Object {
     return AppUpdate.none;
   }
 });
 
-/// "Remind me later" hides a soft update for 3 days, per version, on this phone.
+/// "Later" hides a soft update for 3 days, per build, on this phone.
 class UpdateSnooze {
   UpdateSnooze(this._kv, this._now);
 
@@ -115,17 +164,17 @@ class UpdateSnooze {
   final SecureKeyValue _kv;
   final DateTime Function() _now;
 
-  Future<bool> isSnoozed(String version) async {
+  Future<bool> isSnoozed(int build) async {
     final raw = await _kv.read(key);
     if (raw == null) return false;
     final parts = raw.split('|');
-    if (parts.length != 2 || parts[0] != version) return false;
+    if (parts.length != 2 || parts[0] != '$build') return false;
     final at = DateTime.tryParse(parts[1]);
     return at != null && _now().difference(at) < period;
   }
 
-  Future<void> snooze(String version) =>
-      _kv.write(key, '$version|${_now().toIso8601String()}');
+  Future<void> snooze(int build) =>
+      _kv.write(key, '$build|${_now().toIso8601String()}');
 }
 
 final updateSnoozeProvider = Provider<UpdateSnooze>(
@@ -133,46 +182,81 @@ final updateSnoozeProvider = Provider<UpdateSnooze>(
       UpdateSnooze(ref.watch(secureKeyValueProvider), ref.watch(clockProvider)),
 );
 
-/// Wrap the app's routes with this. A hard update replaces the app with [UpdateRequiredScreen]; a soft update
-/// opens [UpdateDialog] once, unless the learner chose "Remind me later" in the last 3 days.
+/// Wrap the app's routes with this. A hard update replaces the app with [UpdateRequiredScreen]; a soft update opens
+/// [UpdateSheet] once per build, unless the learner chose "Later" in the last 3 days. The check runs again when the
+/// app comes back to the front after [recheckAfter], so a phone that stays open for days still learns of a release.
 class UpdateGate extends ConsumerStatefulWidget {
   const UpdateGate({super.key, required this.child, this.navigatorKey});
 
   final Widget child;
 
-  /// The router's navigator, so the dialog can open above the routes.
+  /// The router's navigator, so the sheet can open above the routes.
   final GlobalKey<NavigatorState>? navigatorKey;
+
+  static const recheckAfter = Duration(hours: 6);
 
   @override
   ConsumerState<UpdateGate> createState() => _UpdateGateState();
 }
 
-class _UpdateGateState extends ConsumerState<UpdateGate> {
-  bool _offered = false;
+class _UpdateGateState extends ConsumerState<UpdateGate>
+    with WidgetsBindingObserver {
+  int? _offeredBuild;
+  DateTime? _checkedAt;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final at = _checkedAt;
+    final now = ref.read(clockProvider)();
+    if (at != null && now.difference(at) >= UpdateGate.recheckAfter) {
+      _checkedAt = now;
+      ref.invalidate(appUpdateProvider);
+    }
+  }
 
   Future<void> _offer(AppUpdate u) async {
-    _offered = true;
-    final snooze = ref.read(updateSnoozeProvider);
-    if (await snooze.isSnoozed(u.latest)) return;
+    if (await ref.read(updateSnoozeProvider).isSnoozed(u.latestBuild)) return;
     final nav = widget.navigatorKey?.currentState;
     final ctx = nav?.context ?? (mounted ? context : null);
     if (ctx == null || !ctx.mounted) return;
-    final choice = await showDialog<bool>(
+    final updating = await showHmSheet<bool>(
       context: ctx,
-      builder: (_) => UpdateDialog(update: u),
+      isScrollControlled: true,
+      builder: (_) => UpdateSheet(update: u),
     );
-    if (choice != true) await snooze.snooze(u.latest);
+    if (updating != true) {
+      await ref.read(updateSnoozeProvider).snooze(u.latestBuild);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final u = ref.watch(appUpdateProvider).value ?? AppUpdate.none;
-    if (u.level == UpdateLevel.hard) {
-      return UpdateRequiredScreen(update: u);
+    final async = ref.watch(appUpdateProvider);
+    if (async.hasValue && _checkedAt == null) {
+      _checkedAt = ref.read(clockProvider)();
     }
-    if (u.level == UpdateLevel.soft && !_offered) {
+    var u = async.value ?? AppUpdate.none;
+    if (ref.watch(updateRequiredProvider) && u.level != UpdateLevel.hard) {
+      u = u.required();
+    }
+    if (u.level == UpdateLevel.hard) return UpdateRequiredScreen(update: u);
+    if (u.level == UpdateLevel.soft && _offeredBuild != u.latestBuild) {
+      _offeredBuild = u.latestBuild;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_offered) unawaited(_offer(u));
+        if (mounted) unawaited(_offer(u));
       });
     }
     return widget.child;
@@ -182,88 +266,260 @@ class _UpdateGateState extends ConsumerState<UpdateGate> {
 String _notes(AppUpdate u) =>
     u.notes.isEmpty ? 'Fixes and small improvements.' : u.notes;
 
-/// Soft update: Mey, what changed, "Update now" and "Remind me later".
-class UpdateDialog extends ConsumerWidget {
-  const UpdateDialog({super.key, required this.update});
+/// "What's new" box shared by both screens.
+class _WhatsNew extends StatelessWidget {
+  const _WhatsNew(this.update);
 
   final AppUpdate update;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
-    return Dialog(
-      key: const Key('update-dialog'),
-      insetPadding: const EdgeInsets.all(HmSpace.lg),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(HmSpace.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Center(child: HmMey(HmPic.meyHoldLamp, size: 96)),
-              const SizedBox(height: HmSpace.md),
-              Semantics(
-                header: true,
-                child: Text(
-                  'HeyMey ${update.latest} is ready',
-                  textAlign: TextAlign.center,
-                  style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-                ),
-              ),
-              const SizedBox(height: HmSpace.xs),
-              Text(
-                'You have ${update.current}. Your progress stays as it is.',
-                textAlign: TextAlign.center,
-                style: text.bodyMedium?.copyWith(color: p.textMuted),
-              ),
-              const SizedBox(height: HmSpace.lg),
-              Container(
-                padding: const EdgeInsets.all(HmSpace.md),
-                decoration: BoxDecoration(
-                  color: p.surface2,
-                  borderRadius: BorderRadius.circular(HmRadius.md),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'What changed',
-                      style: text.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: HmSpace.xs),
-                    Text(_notes(update), style: text.bodyMedium),
-                  ],
-                ),
-              ),
-              const SizedBox(height: HmSpace.lg),
-              HmPrimaryButton(
-                key: const Key('update-now'),
-                label: 'Update now',
-                onPressed: () {
-                  unawaited(ref.read(updateInstallerProvider)(update));
-                  Navigator.of(context).pop(true);
-                },
-              ),
-              const SizedBox(height: HmSpace.sm),
-              HmSecondaryButton(
-                key: const Key('update-later'),
-                label: 'Remind me later',
-                onPressed: () => Navigator.of(context).pop(false),
-              ),
-            ],
+    return Container(
+      padding: const EdgeInsets.all(HmSpace.md),
+      decoration: BoxDecoration(
+        color: p.surface2,
+        borderRadius: BorderRadius.circular(HmRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "What's new",
+            style: text.labelLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
-        ),
+          const SizedBox(height: HmSpace.xs),
+          Text(_notes(update), style: text.bodyMedium),
+        ],
       ),
     );
   }
 }
 
-/// Hard update: this version is too old to talk to the server safely. Nothing else on screen.
+/// "Yours · New" line, so people can see which build they are on.
+class _BuildLine extends StatelessWidget {
+  const _BuildLine(this.update);
+
+  final AppUpdate update;
+
+  @override
+  Widget build(BuildContext context) {
+    final mine = AppUpdate.label(update.currentVersion, update.currentBuild);
+    final next = AppUpdate.label(update.latestVersion, update.latestBuild);
+    final line = [
+      if (mine.isNotEmpty) 'Yours: $mine',
+      if (next.isNotEmpty) 'New: $next',
+    ].join('\n');
+    if (line.isEmpty) return const SizedBox.shrink();
+    return Text(
+      line,
+      key: const Key('update-builds'),
+      textAlign: TextAlign.center,
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: context.hm.textMuted),
+    );
+  }
+}
+
+/// The three steps after the GitHub APK download starts.
+class UpdateInstallSteps extends StatelessWidget {
+  const UpdateInstallSteps({super.key});
+
+  static const steps = [
+    (
+      'Open the download',
+      'Tap HeyMey.apk in your notifications or in the Downloads folder.',
+    ),
+    (
+      'Allow the install if Android asks',
+      'Turn on "Allow from this source" for your browser, then go back.',
+    ),
+    (
+      'Tap Update',
+      'Android installs it over this version. Your account, lamps and plan stay as they are.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final p = context.hm;
+    // The number badge grows with the text size, so "1" never spills out of it at 200%.
+    final badge = MediaQuery.textScalerOf(context).scale(28).clamp(28.0, 64.0);
+    return Column(
+      key: const Key('update-steps'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, (title, body)) in steps.indexed) ...[
+          if (i > 0) const SizedBox(height: HmSpace.sm),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: badge,
+                height: badge,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: p.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: ExcludeSemantics(
+                  child: Text(
+                    '${i + 1}',
+                    style: text.labelLarge?.copyWith(
+                      color: p.onPrimary,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: HmSpace.sm),
+              Expanded(
+                child: Semantics(
+                  label: 'Step ${i + 1}',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: text.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        body,
+                        style: text.bodyMedium?.copyWith(color: p.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Soft update: a sheet with Mey, what changed, "Update now" and "Later". On the GitHub APK, "Update now" starts the
+/// download and the sheet turns into the three install steps; on the Play build it hands over to Google Play.
+class UpdateSheet extends ConsumerStatefulWidget {
+  const UpdateSheet({super.key, required this.update, this.started = false});
+
+  final AppUpdate update;
+
+  /// Opens straight on the install steps (goldens).
+  final bool started;
+
+  @override
+  ConsumerState<UpdateSheet> createState() => _UpdateSheetState();
+}
+
+class _UpdateSheetState extends ConsumerState<UpdateSheet> {
+  late bool _started = widget.started;
+
+  void _update() {
+    final play = ref.read(distributionProvider) == Distribution.play;
+    unawaited(ref.read(updateInstallerProvider)(widget.update));
+    if (play) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() => _started = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final p = context.hm;
+    final title = text.titleLarge?.copyWith(fontWeight: FontWeight.w900);
+    final muted = text.bodyMedium?.copyWith(color: p.textMuted);
+    return SingleChildScrollView(
+      key: const Key('update-sheet'),
+      padding: const EdgeInsets.fromLTRB(HmSpace.xl, 0, HmSpace.xl, HmSpace.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: _started
+            ? [
+                const Center(child: HmMey(HmPic.meyThumbs, size: 96)),
+                const SizedBox(height: HmSpace.md),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Your download has started',
+                    textAlign: TextAlign.center,
+                    style: title,
+                  ),
+                ),
+                const SizedBox(height: HmSpace.xs),
+                Text(
+                  'Three quick steps and you are on the new version.',
+                  textAlign: TextAlign.center,
+                  style: muted,
+                ),
+                const SizedBox(height: HmSpace.lg),
+                const UpdateInstallSteps(),
+                const SizedBox(height: HmSpace.lg),
+                HmPrimaryButton(
+                  key: const Key('update-done'),
+                  label: 'Got it',
+                  onPressed: () => Navigator.of(context).pop(true),
+                ),
+                const SizedBox(height: HmSpace.sm),
+                HmSecondaryButton(
+                  key: const Key('update-download-again'),
+                  label: 'Download again',
+                  onPressed: () => unawaited(
+                    ref.read(updateInstallerProvider)(widget.update),
+                  ),
+                ),
+              ]
+            : [
+                const Center(child: HmMey(HmPic.meyWink, size: 96)),
+                const SizedBox(height: HmSpace.md),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'A new HeyMey is ready',
+                    textAlign: TextAlign.center,
+                    style: title,
+                  ),
+                ),
+                const SizedBox(height: HmSpace.xs),
+                Text(
+                  'It takes about a minute. Your progress stays as it is.',
+                  textAlign: TextAlign.center,
+                  style: muted,
+                ),
+                const SizedBox(height: HmSpace.sm),
+                _BuildLine(widget.update),
+                const SizedBox(height: HmSpace.lg),
+                _WhatsNew(widget.update),
+                const SizedBox(height: HmSpace.lg),
+                HmPrimaryButton(
+                  key: const Key('update-now'),
+                  label: 'Update now',
+                  onPressed: _update,
+                ),
+                const SizedBox(height: HmSpace.sm),
+                HmSecondaryButton(
+                  key: const Key('update-later'),
+                  label: 'Later',
+                  onPressed: () => Navigator.of(context).pop(false),
+                ),
+              ],
+      ),
+    );
+  }
+}
+
+/// Hard update: this build is too old to keep using. Nothing else on screen; the learner's data is safe on the
+/// account. "Check again" asks the server once more, for someone who has just installed the new version or whose
+/// network was down.
 class UpdateRequiredScreen extends ConsumerWidget {
   const UpdateRequiredScreen({super.key, required this.update});
 
@@ -286,7 +542,7 @@ class UpdateRequiredScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Center(child: HmMey(HmPic.meyPencil, size: 140)),
+                  const Center(child: HmMey(HmPic.meyHoldLamp, size: 140)),
                   const SizedBox(height: HmSpace.lg),
                   Semantics(
                     header: true,
@@ -300,18 +556,15 @@ class UpdateRequiredScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: HmSpace.sm),
                   Text(
-                    'This version (${update.current}) no longer works with our server. '
-                    'Install ${update.latest} from ${play ? 'Google Play' : 'heymey.app'}. Your lamps, plan '
-                    'and progress are saved on your account and will be there after the update.',
+                    'This version is too old for HeyMey now. Your lamps, plan and progress are saved on your '
+                    'account, so nothing is lost when you update.',
                     textAlign: TextAlign.center,
                     style: text.bodyLarge,
                   ),
+                  const SizedBox(height: HmSpace.sm),
+                  _BuildLine(update),
                   const SizedBox(height: HmSpace.lg),
-                  Text(
-                    _notes(update),
-                    textAlign: TextAlign.center,
-                    style: text.bodyMedium?.copyWith(color: p.textMuted),
-                  ),
+                  _WhatsNew(update),
                   const SizedBox(height: HmSpace.xl),
                   HmPrimaryButton(
                     key: const Key('update-required-now'),
@@ -319,6 +572,19 @@ class UpdateRequiredScreen extends ConsumerWidget {
                         ? 'Update on Google Play'
                         : 'Download the update',
                     onPressed: () => ref.read(updateInstallerProvider)(update),
+                  ),
+                  if (!play) ...[
+                    const SizedBox(height: HmSpace.xl),
+                    const UpdateInstallSteps(),
+                  ],
+                  const SizedBox(height: HmSpace.lg),
+                  HmSecondaryButton(
+                    key: const Key('update-check-again'),
+                    label: 'I have updated. Check again',
+                    onPressed: () {
+                      ref.read(hmApiProvider).updateRequired.value = false;
+                      ref.invalidate(appUpdateProvider);
+                    },
                   ),
                 ],
               ),

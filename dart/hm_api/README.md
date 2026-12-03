@@ -513,7 +513,7 @@ Class | Method | HTTP request | Description
 *PlanApi* | [**putMyPlan**](doc//PlanApi.md#putmyplan) | **PUT** /v1/me/plan | Create or change My Plan from study hours; exam dates come from `exams` (§17.1 step 9).
 *PlanApi* | [**rebalanceMyPlan**](doc//PlanApi.md#rebalancemyplan) | **POST** /v1/me/plan/rebalance | 
 *PlanApi* | [**updatePlanItem**](doc//PlanApi.md#updateplanitem) | **POST** /v1/me/plan/items/{itemId}/status | 
-*PlatformApi* | [**getAppVersion**](doc//PlatformApi.md#getappversion) | **GET** /v1/app/version | Latest app release, the minimum supported version, release notes and the download link (Android APK). Edited in Desk settings.
+*PlatformApi* | [**getAppVersion**](doc//PlatformApi.md#getappversion) | **GET** /v1/app/version | The newest Android build for the channel (GitHub APK or Google Play), the minimum build that may still run, release notes and where to get it. Policy is set in Desk (App updates).
 *PlatformApi* | [**getHealth**](doc//PlatformApi.md#gethealth) | **GET** /v1/health | Liveness + dependency checks
 *PracticeApi* | [**answerPracticeQuestion**](doc//PracticeApi.md#answerpracticequestion) | **POST** /v1/practice/sessions/{sessionId}/answers | Grade one answer. The 31st counted answer of the IST day returns PRACTICE_DAILY_LIMIT for free users.
 *PracticeApi* | [**getPracticeTrend**](doc//PracticeApi.md#getpracticetrend) | **GET** /v1/me/practice/trend | Questions I answered and my accuracy for each of the last 8 weeks (IST, Monday start).

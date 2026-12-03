@@ -72,12 +72,17 @@ INSERT INTO "Setting" ("key", "value") VALUES
 ON CONFLICT ("key") DO NOTHING;
 
 -- From legacy/19_avatars.sql.
--- In-app update check (item 11). Defaults mean "no release published yet", so no prompt shows until staff set them.
+-- In-app updates (reworked 2026-12-03): Android apps compare build numbers. The newest GitHub build comes from the
+-- release CI publishes; staff only choose whether to offer it and the oldest build that may still run (Desk, App updates).
 INSERT INTO "Setting" ("key", "value") VALUES
-  ('app.android.latest_version', '"0.0.0"'),
+  ('app.android.soft_update', '1'),
+  ('app.android.min_build', '0'),
   ('app.android.min_version', '"0.0.0"'),
-  ('app.android.release_notes', '"Fixes and small improvements."')
+  ('app.android.release_notes', '"Fixes and small improvements."'),
+  ('app.play.latest_build', '0'),
+  ('app.play.min_build', '0')
 ON CONFLICT ("key") DO NOTHING;
+DELETE FROM "Setting" WHERE "key" = 'app.android.latest_version';
 
 -- From legacy/22_mocks_media.sql.
 -- Free plan limit, edited in Desk (Admin > Settings). Pro has no limit.

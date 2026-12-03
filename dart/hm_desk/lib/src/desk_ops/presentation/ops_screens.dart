@@ -16,6 +16,7 @@ import '../../common/desk_exams.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/desk_ui.dart';
+import 'app_updates_card.dart';
 import 'settings_card.dart';
 
 String _err(Object e) =>
@@ -667,7 +668,12 @@ class FlagsScreen extends ConsumerWidget {
       subtitle:
           'Turn features on or off. Emergency switches pause games or the store at once.',
       pic: HmPic.meyThink,
-      onRefresh: () async => ref.invalidate(flagsProvider),
+      onRefresh: () async {
+        ref
+          ..invalidate(flagsProvider)
+          ..invalidate(appUpdatesProvider)
+          ..invalidate(settingsProvider);
+      },
       actions: const [DeskTourButton(tour: flagsTour)],
       children: [
         DeskTourGate(
@@ -788,6 +794,7 @@ class FlagsScreen extends ConsumerWidget {
             ],
           ),
         ),
+        AppUpdatesCard(isAdmin: isAdmin),
         SettingsCard(isAdmin: isAdmin),
       ],
     );

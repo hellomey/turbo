@@ -397,21 +397,61 @@ void main() {
     });
   });
 
-  group('X-Min-App-Version (§37)', () {
-    test('a higher minimum raises the update-required signal', () async {
+  group('update check (§37, reworked 2026-12-03)', () {
+    test('an old X-Min-App-Version header no longer locks the app', () async {
       final api = HmApi(
         config: _config,
         tokens: MemoryTokenStore(),
         httpClient: MockClient(
           (_) async => _json(
             {'version': 'v1', 'purposes': <Object>[]},
-            headers: {'x-min-app-version': '0.2.0'},
+            headers: {'x-min-app-version': '9.0.0'},
           ),
         ),
       );
-      expect(api.updateRequired.value, isFalse);
       await api.getConsentNotice();
-      expect(api.updateRequired.value, isTrue);
+      expect(api.updateRequired.value, isFalse);
+    });
+
+    test(
+      'APP_UPDATE_REQUIRED (426) raises the update-required signal',
+      () async {
+        final api = HmApi(
+          config: _config,
+          tokens: MemoryTokenStore(),
+          httpClient: MockClient(
+            (_) async => _error(
+              426,
+              'APP_UPDATE_REQUIRED',
+              'Please update HeyMey to continue.',
+            ),
+          ),
+        );
+        await expectLater(
+          api.getConsentNotice(),
+          throwsA(isA<HmApiException>()),
+        );
+        expect(api.updateRequired.value, isTrue);
+      },
+    );
+
+    test('appVersion sends the platform and the install channel', () async {
+      Uri? asked;
+      final api = HmApi(
+        config: _config,
+        tokens: MemoryTokenStore(),
+        httpClient: MockClient((req) async {
+          asked = req.url;
+          return _json({'latestBuild': 2});
+        }),
+      );
+      final r = await api.appVersion(channel: 'play');
+      expect(asked?.path, '/v1/app/version');
+      expect(asked?.queryParameters, {
+        'platform': 'android',
+        'channel': 'play',
+      });
+      expect(r['latestBuild'], 2);
     });
 
     test('version comparison', () {

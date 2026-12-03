@@ -134,7 +134,7 @@ describe("identity API (integration)", () => {
     expect(s.isNewUser).toBe(true);
     const me = await call("GET", "/v1/me", { token: s.tokens.accessToken });
     expect(me.statusCode).toBe(200);
-    expect(me.headers["x-min-app-version"]).toBe("1.0.0");
+    expect(me.headers["x-min-app-version"]).toBeUndefined(); // update checks use GET /v1/app/version now
     expect(me.json()).toMatchObject({ email: "asha@example.com", roles: ["ASPIRANT"], profile: null, deletionScheduledFor: null });
     const anon = await call("GET", "/v1/me");
     expect(anon.statusCode).toBe(401);

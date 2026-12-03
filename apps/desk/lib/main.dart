@@ -5,7 +5,7 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:hm_desk/hm_desk.dart';
 
-/// Keep in step with `version:` in pubspec.yaml (compared with X-Min-App-Version, §37).
+/// Desk's version name. Desk is a web app: it never gets an update prompt, only the server's APP_UPDATE_REQUIRED.
 const appVersion = '0.1.0';
 
 /// HeyMey Desk (web). Staff only; aspirants are refused by the server (blueprint §15).
