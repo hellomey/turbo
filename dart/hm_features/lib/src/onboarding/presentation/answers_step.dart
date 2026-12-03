@@ -278,7 +278,7 @@ class _Option extends StatelessWidget {
             vertical: HmSpace.md,
           ),
           decoration: BoxDecoration(
-            color: selected ? HmTint.amber : p.surface,
+            color: selected ? context.tint(HmTint.amber) : p.surface,
             borderRadius: BorderRadius.circular(HmRadius.lg),
             border: Border.all(
               color: selected ? p.primary : p.outline,
@@ -409,7 +409,7 @@ class _DegreePickerState extends State<_DegreePicker> {
                 selected: _degree == d,
                 showCheckmark: false,
                 shape: const StadiumBorder(),
-                selectedColor: HmTint.amber,
+                selectedColor: context.tint(HmTint.amber),
                 side: BorderSide(
                   color: _degree == d ? p.primary : p.outline,
                   width: 1.5,

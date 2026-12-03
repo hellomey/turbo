@@ -16,7 +16,9 @@ final playBillingProvider = Provider<PlayBillingPort>(
   (ref) => InAppPurchasePlayBilling(),
 );
 
-final catalogueProvider = FutureProvider<StoreCatalogue>((ref) async {
+final catalogueProvider = FutureProvider.autoDispose<StoreCatalogue>((
+  ref,
+) async {
   final json = await ref.watch(hmApiProvider).listProducts();
   return StoreCatalogue.fromJson(json);
 });

@@ -113,7 +113,7 @@ class TodayHeader extends ConsumerWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: HmTint.amber,
+                    color: context.tint(HmTint.amber),
                     borderRadius: BorderRadius.circular(HmRadius.pill),
                   ),
                   child: Text(
@@ -195,7 +195,7 @@ class _CheckInTileState extends ConsumerState<CheckInTile> {
     final done = progress?.checkedInToday ?? false;
     return TintTile(
       key: const Key('today-check-in-tile'),
-      color: HmTint.mint,
+      color: context.tint(HmTint.mint),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -268,7 +268,7 @@ class RecallTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return TintTile(
       key: const Key('today-relight'),
-      color: HmTint.coral,
+      color: context.tint(HmTint.coral),
       onTap: onOpen,
       semanticLabel: count == 0
           ? 'Recall. No lamps dimming'
@@ -377,7 +377,7 @@ class AlertTile extends ConsumerWidget {
     final latest = items.isEmpty ? null : items.first;
     return TintTile(
       key: const Key('today-alert'),
-      color: HmTint.sky,
+      color: context.tint(HmTint.sky),
       onTap: onOpen,
       semanticLabel: latest == null
           ? 'Exam alerts. No new alerts'

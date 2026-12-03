@@ -217,7 +217,7 @@ class _ConfidenceDuelScreenState extends ConsumerState<ConfidenceDuelScreen> {
             vertical: 4,
           ),
           decoration: BoxDecoration(
-            color: HmTint.amber,
+            color: context.tint(HmTint.amber),
             borderRadius: BorderRadius.circular(HmRadius.pill),
             border: Border.all(color: p.primary, width: 1.5),
           ),
@@ -420,7 +420,7 @@ class _ConfidenceDuelScreenState extends ConsumerState<ConfidenceDuelScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: HmSpace.sm),
                 child: HmCard(
-                  color: HmTint.cream,
+                  color: context.tint(HmTint.cream),
                   padding: const EdgeInsets.all(HmSpace.md),
                   child: Text(note, key: const Key('duel-withheld')),
                 ),
@@ -436,7 +436,7 @@ class _ConfidenceDuelScreenState extends ConsumerState<ConfidenceDuelScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: HmSpace.sm),
                 child: HmCard(
-                  color: a.correct ? HmTint.mint : null,
+                  color: a.correct ? context.tint(HmTint.mint) : null,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -565,7 +565,7 @@ class _QuestionPage extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: HmSpace.sm),
                     decoration: BoxDecoration(
                       color: confidence == s.confidence
-                          ? HmTint.amber
+                          ? context.tint(HmTint.amber)
                           : p.surface,
                       borderRadius: BorderRadius.circular(HmRadius.pill),
                       border: Border.all(
@@ -636,7 +636,7 @@ class _OptionRow extends StatelessWidget {
               vertical: HmSpace.md,
             ),
             decoration: BoxDecoration(
-              color: selected ? HmTint.amber : p.surface,
+              color: selected ? context.tint(HmTint.amber) : p.surface,
               borderRadius: BorderRadius.circular(HmRadius.lg),
               border: Border.all(
                 color: selected ? p.primary : p.outline,

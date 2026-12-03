@@ -59,7 +59,7 @@ class PlayTab extends ConsumerWidget {
       pic: HmPic.icDuel,
       title: 'Confidence Duel',
       body: duelLine,
-      color: HmTint.sky,
+      color: context.tint(HmTint.sky),
       onTap: () => _open(context, ref, const ConfidenceDuelScreen()),
     );
     final rulesTile = _GameTile(
@@ -99,7 +99,7 @@ class PlayTab extends ConsumerWidget {
     );
     final expo = HmCard(
       key: const Key('play-expo'),
-      color: HmTint.mint,
+      color: context.tint(HmTint.mint),
       onTap:
           onOpenExpo ?? () => _open(context, ref, const ExpoChallengeScreen()),
       semanticLabel: 'Take the live challenge and win a sticker from our staff',
@@ -234,7 +234,7 @@ class _SpinHero extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return HmCard(
       key: const Key('play-spin'),
-      color: HmTint.amber,
+      color: context.tint(HmTint.amber),
       onTap: onTap,
       semanticLabel: 'Daily Spin. $line',
       child: Builder(

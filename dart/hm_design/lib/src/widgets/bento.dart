@@ -214,7 +214,9 @@ class HmBentoHero extends StatelessWidget {
     final fill = plain
         ? p.surface
         : (color ??
-              (p.brightness == Brightness.light ? HmTint.amber : p.surface2));
+              (p.brightness == Brightness.light
+                  ? context.tint(HmTint.amber)
+                  : p.surface2));
     final on = _onColor(p, fill);
     final narrow = MediaQuery.textScalerOf(context).scale(16) / 16 > 1.4;
     final Widget? picture = plain
@@ -422,7 +424,7 @@ class HmBetaChip extends StatelessWidget {
                   vertical: HmSpace.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFEFD5),
+                  color: context.tint(HmTint.amber),
                   borderRadius: BorderRadius.circular(HmRadius.pill),
                 ),
                 child: Text(

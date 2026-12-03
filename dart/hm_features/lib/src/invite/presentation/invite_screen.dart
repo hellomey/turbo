@@ -65,7 +65,7 @@ class _InviteBody extends ConsumerWidget {
       children: [
         HmCard(
           key: const Key('invite-hero'),
-          color: HmTint.sky,
+          color: context.tint(HmTint.sky),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

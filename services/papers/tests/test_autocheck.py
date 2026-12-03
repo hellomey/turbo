@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.autocheck import AUTO_CHECK_MIN, check, looks_garbled, mentions_figure
+from app.autocheck import AUTO_CHECK_MIN, check, looks_garbled, looks_legacy_font, mentions_figure
 
 KEY = "https://www.tnpsc.gov.in/document/answerkeys/2024_g4_key.pdf"
 OPTS = [{"id": k, "text": t} for k, t in zip("ABCD", ["Chennai", "Madurai", "Salem", "Tiruchirappalli"], strict=True)]
@@ -64,3 +64,9 @@ def test_helpers():
     assert not mentions_figure("Who wrote Thirukkural?")
     assert not looks_garbled("திருக்குறளை எழுதியவர் யார்? (A) கம்பர்")
     assert not looks_garbled("If x² + 2x = 15, find x (x > 0).")
+
+
+def test_legacy_font_text_is_garbled_but_hindi_and_tamil_are_not():
+    assert looks_legacy_font("Y»Ýlùç [ýc÷ÝFX» åEõçQö EõçEõTö Ac÷O")
+    for text in ("भारत की राजधानी क्या है?", "தமிழ்நாட்டின் தலைநகரம் எது?", "What is 25 × 4 ÷ 5?"):
+        assert not looks_garbled(text)

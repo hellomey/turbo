@@ -55,6 +55,7 @@ abstract final class HmTheme {
       brightness: p.brightness,
       colorScheme: scheme,
       fontFamily: HmFonts.ui,
+      fontFamilyFallback: HmFonts.fallback,
     );
     final text = _textTheme(base.textTheme, p);
     final shape = RoundedRectangleBorder(
@@ -213,6 +214,7 @@ abstract final class HmTheme {
     TextStyle? s(TextStyle? t, double size, FontWeight w, {double h = 1.3}) =>
         t?.copyWith(
           fontFamily: HmFonts.ui,
+          fontFamilyFallback: HmFonts.fallback,
           fontSize: size,
           fontWeight: w,
           height: h,

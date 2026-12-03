@@ -4,6 +4,7 @@ import '../tokens.dart';
 import 'art.dart';
 import 'buttons.dart';
 import 'illustrations.dart';
+import 'mey.dart';
 import 'screen.dart';
 
 /// A surface card (warm light, BOLT-0117): white, 20 px corners and a soft shadow. Tappable cards
@@ -45,7 +46,7 @@ class _HmCardState extends State<HmCard> {
     // Warm light (BOLT-0117): a soft rounded card that dips slightly when pressed. Highlighted
     // cards (selected options, "you" rows) get a 2 px amber edge.
     final radius = BorderRadius.circular(HmRadius.lg);
-    final fill = widget.color ?? p.surface;
+    final fill = context.tint(widget.color ?? p.surface);
     Widget card = AnimatedScale(
       duration: HmMotion.press,
       scale: _pressed ? 0.98 : 1,

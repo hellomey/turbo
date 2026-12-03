@@ -63,7 +63,7 @@ class SyllabusScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(HmSpace.lg),
                 children: [
                   HmCard(
-                    color: HmTint.amber,
+                    color: context.tint(HmTint.amber),
                     child: Row(
                       children: [
                         const HmMey(HmPic.meyReading, size: 80),
