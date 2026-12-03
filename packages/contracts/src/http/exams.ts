@@ -38,8 +38,13 @@ export const ExamDetail = ExamSummary.extend({
 
 export const ExamList = z.object({ items: z.array(ExamSummary) }).openapi("ExamList");
 
-/** Eligibility Checker input (§17.1 steps 1-3, §19.1). Nothing is stored. */
-export const EligibilityCheckBody = ProfileAnswers.openapi("EligibilityCheckBody");
+/**
+ * Eligibility Checker input (§17.1 steps 1-3, §19.1). Nothing is stored.
+ * `examCodes`: check only these exams (the ones the learner picked). Without it, every published exam is checked.
+ */
+export const EligibilityCheckBody = ProfileAnswers.extend({
+  examCodes: z.array(ExamCode).min(1).max(10).optional(),
+}).openapi("EligibilityCheckBody");
 
 export const EligibilityReason = z
   .object({
@@ -65,11 +70,23 @@ export const ExamEligibility = z
   })
   .openapi("ExamEligibility");
 
+/** An exam in the check whose official eligibility rules are not in HeyMey yet: the app says so plainly. */
+export const UncheckedExam = z
+  .object({
+    examCode: ExamCode,
+    examName: z.string(),
+    conductingBody: z.string(),
+    officialUrl: z.url(),
+  })
+  .openapi("UncheckedExam");
+
 export const EligibilityResult = z
   .object({
     eligibleCount: z.number().int(),
     eligible: z.array(ExamEligibility),
     notEligible: z.array(ExamEligibility),
+    /** Exams in the check without published official rules yet (never counted as eligible or not). */
+    unchecked: z.array(UncheckedExam),
     disclaimer: z.string(),
   })
   .openapi("EligibilityResult");

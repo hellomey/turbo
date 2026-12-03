@@ -1473,6 +1473,12 @@
               "$ref": "#/components/schemas/ExamEligibility"
             }
           },
+          "unchecked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UncheckedExam"
+            }
+          },
           "disclaimer": {
             "type": "string"
           }
@@ -1481,6 +1487,7 @@
           "eligibleCount",
           "eligible",
           "notEligible",
+          "unchecked",
           "disclaimer"
         ]
       },
@@ -1573,43 +1580,48 @@
           "text"
         ]
       },
-      "EligibilityCheckBody": {
+      "UncheckedExam": {
         "type": "object",
         "properties": {
-          "dateOfBirth": {
+          "examCode": {
+            "$ref": "#/components/schemas/ExamCode"
+          },
+          "examName": {
+            "type": "string"
+          },
+          "conductingBody": {
+            "type": "string"
+          },
+          "officialUrl": {
             "type": "string",
-            "format": "date"
-          },
-          "qualification": {
-            "$ref": "#/components/schemas/Qualification"
-          },
-          "degreeSubject": {
-            "type": "string",
-            "maxLength": 80
-          },
-          "community": {
-            "$ref": "#/components/schemas/Community"
-          },
-          "pstm": {
-            "type": [
-              "boolean",
-              "null"
-            ],
-            "default": null,
-            "description": "Studied in Tamil medium (PSTM). TN exams only; null otherwise."
-          },
-          "specialCategories": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SpecialCategory"
-            },
-            "maxItems": 3,
-            "default": []
+            "format": "uri"
           }
         },
         "required": [
-          "dateOfBirth",
-          "qualification"
+          "examCode",
+          "examName",
+          "conductingBody",
+          "officialUrl"
+        ]
+      },
+      "EligibilityCheckBody": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProfileAnswers"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "examCodes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ExamCode"
+                },
+                "minItems": 1,
+                "maxItems": 10
+              }
+            }
+          }
         ]
       },
       "UserExams": {

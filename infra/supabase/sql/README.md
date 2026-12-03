@@ -45,6 +45,7 @@ Staging first. Production only after staging rebuilt cleanly and the app was smo
 | 20 | `020_seed_paper_sources.sql` | Official sites the papers service may crawl, with the six priority sources. | `priority_sources = 6` |
 | 21 | `021_receipts_and_prices.sql` | Only for a database built before 2 Dec 2026: receipt columns, new billing settings, prices from `docs/PRICING.md` (a price changed in Desk is kept). Harmless on a new build. | `receipt_columns = 3`, `receipt_settings = 5` |
 | 22 | `022_papers_auto.sql` | Papers automation: `reviewState` and `autoCheckReasons` on `PaperDraftMeta` (auto-publish when `papers.auto_publish=1`), and the `PaperRun` log of daily runs. | `\d "PaperRun"` exists |
+| 23 | `023_seed_eligibility_rules.sql` | Official age and qualification rules for 27 exams (TNPSC, UPSC CSE, SSC, IBPS, SBI, RBI, TN TET and TRB, CA, CMA), each with its notification link, so the eligibility check works. Exams without a rule show "Rules not added yet" in the app. Safe to run again. | `missing = 0` |
 
 Run 012 again whenever a later file adds a table (it is safe to repeat).
 

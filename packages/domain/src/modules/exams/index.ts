@@ -35,7 +35,7 @@ export interface ExamsApi {
   list(): Promise<ExamSummaryDto[]>;
   get(code: string): Promise<ExamDetailDto>;
   /** Pure computation over today's IST date; throws UNDER_18. Nothing stored. */
-  checkEligibility(answers: Answers): Promise<EligibilityResultDto>;
+  checkEligibility(answers: Answers & { examCodes?: string[] | undefined }): Promise<EligibilityResultDto>;
   publishedCodes(): Promise<Set<string>>;
   getMyExams(userId: string): Promise<UserExamsDto>;
   /** `minor`: an approved under-18 account, which may follow only exams with audience=minor. */

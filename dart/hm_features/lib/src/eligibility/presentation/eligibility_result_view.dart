@@ -3,8 +3,10 @@ import 'package:hm_design/hm_design.dart';
 
 import '../domain/eligibility_view.dart';
 
-/// "You're eligible for N exams", the top 5 highlighted, each with its official link, and the line
-/// "Always confirm with the official notification." (§17.1 step 3, §10.6).
+/// The eligibility result for the learner's own exams (§17.1 step 3, §10.6): one card per picked exam that
+/// says plainly whether these answers fit its official rules, why not, or that its official rules are not in
+/// HeyMey yet. Every card links the official notification, and the line "Always confirm with the official
+/// notification." is shown once. Continue is always there: the result informs, it never blocks studying.
 class EligibilityResultView extends StatelessWidget {
   const EligibilityResultView({
     super.key,
@@ -25,6 +27,7 @@ class EligibilityResultView extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final anyEligible = result.eligible.isNotEmpty;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         HmSpace.xl,
@@ -35,8 +38,13 @@ class EligibilityResultView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Center(
-            child: HmIllustration(kind: HmIllustrationKind.trophy, size: 104),
+          Center(
+            child: anyEligible
+                ? const HmIllustration(
+                    kind: HmIllustrationKind.trophy,
+                    size: 104,
+                  )
+                : const HmMey(HmPic.meyThink, size: 104),
           ),
           const SizedBox(height: HmSpace.lg),
           Semantics(
@@ -67,39 +75,51 @@ class EligibilityResultView extends StatelessWidget {
               Text(result.disclaimer, style: text.bodySmall),
             ],
           ],
-          const SizedBox(height: 16),
-          if (result.eligible.isEmpty)
+          const SizedBox(height: HmSpace.lg),
+          if (result.total == 0)
             Text(
-              'No exam in our list matches these answers yet. '
-              'We are adding more exams. If an answer is wrong, tap Change answers.',
+              'We could not check your exams right now. You can still go on and study. '
+              'If an answer is wrong, tap Change answers.',
               key: const Key('eligibility-empty'),
               style: text.bodyLarge,
-            )
-          else ...[
-            Text('Your top ${result.top.length}', style: text.titleMedium),
-            const SizedBox(height: 8),
-            for (final exam in result.top) ...[
-              _ExamCard(exam: exam, highlighted: true, onOpenLink: onOpenLink),
-              const SizedBox(height: 8),
-            ],
-            if (result.more.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text('More exams you can write', style: text.titleMedium),
-              const SizedBox(height: 8),
-              for (final exam in result.more) ...[
-                _ExamCard(
-                  exam: exam,
-                  highlighted: false,
-                  onOpenLink: onOpenLink,
-                ),
-                const SizedBox(height: 8),
-              ],
+            ),
+          for (final exam in result.top) ...[
+            _ExamCard(exam: exam, onOpenLink: onOpenLink),
+            const SizedBox(height: HmSpace.sm),
+          ],
+          if (result.more.isNotEmpty) ...[
+            const SizedBox(height: HmSpace.sm),
+            Text('More exams you can write', style: text.titleMedium),
+            const SizedBox(height: HmSpace.sm),
+            for (final exam in result.more) ...[
+              _ExamCard(exam: exam, onOpenLink: onOpenLink),
+              const SizedBox(height: HmSpace.sm),
             ],
           ],
-          const SizedBox(height: 16),
-          if (onContinue != null && result.eligible.isNotEmpty)
-            HmPrimaryButton(label: 'Continue', onPressed: onContinue),
-          if (onShare != null && result.eligible.isNotEmpty) ...[
+          for (final exam in result.notEligible) ...[
+            _ExamCard(exam: exam, onOpenLink: onOpenLink),
+            const SizedBox(height: HmSpace.sm),
+          ],
+          for (final exam in result.unchecked) ...[
+            _UncheckedCard(exam: exam, onOpenLink: onOpenLink),
+            const SizedBox(height: HmSpace.sm),
+          ],
+          if (result.notEligible.isNotEmpty) ...[
+            const SizedBox(height: HmSpace.xs),
+            Text(
+              'You can still study for it. Age limits and rules can change with each new notification.',
+              key: const Key('eligibility-still-study'),
+              style: text.bodyMedium?.copyWith(color: context.hm.textMuted),
+            ),
+          ],
+          const SizedBox(height: HmSpace.lg),
+          if (onContinue != null)
+            HmPrimaryButton(
+              key: const Key('eligibility-continue'),
+              label: 'Continue',
+              onPressed: onContinue,
+            ),
+          if (onShare != null && anyEligible) ...[
             const SizedBox(height: 8),
             HmSecondaryButton(
               label: 'Share',
@@ -111,6 +131,7 @@ class EligibilityResultView extends StatelessWidget {
           if (onChangeAnswers != null) ...[
             const SizedBox(height: 8),
             HmSecondaryButton(
+              key: const Key('eligibility-change'),
               label: 'Change answers',
               onPressed: onChangeAnswers,
             ),
@@ -121,52 +142,141 @@ class EligibilityResultView extends StatelessWidget {
   }
 }
 
-class _ExamCard extends StatelessWidget {
-  const _ExamCard({
-    required this.exam,
-    required this.highlighted,
-    required this.onOpenLink,
+/// The tag, the exam, and a link to its notification.
+class _ResultCard extends StatelessWidget {
+  const _ResultCard({
+    required this.linkKey,
+    required this.name,
+    required this.body,
+    required this.tag,
+    required this.tagColor,
+    required this.tagIcon,
+    required this.lines,
+    required this.linkLabel,
+    required this.onLink,
+    this.highlighted = false,
   });
 
-  final ExamFit exam;
+  final Key linkKey;
+  final String name;
+  final String body;
+  final String tag;
+  final Color tagColor;
+  final IconData tagIcon;
+  final List<String> lines;
+  final String linkLabel;
+  final VoidCallback onLink;
   final bool highlighted;
-  final ValueChanged<ExamFit> onOpenLink;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final p = context.hm;
     return HmCard(
-      key: Key('exam-${exam.code}'),
       highlighted: highlighted,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(exam.name, style: text.titleMedium),
-          Text(exam.conductingBody, style: text.bodySmall),
-          for (final reason in exam.reasons.take(2))
+          // The tints are light in both themes, so the tag keeps dark ink for contrast in dark mode too.
+          HmTag(
+            label: tag,
+            icon: tagIcon,
+            color: tagColor,
+            textColor: HmPalette.light.text,
+            dense: true,
+          ),
+          const SizedBox(height: HmSpace.sm),
+          Text(
+            name,
+            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          if (body.isNotEmpty)
+            Text(body, style: text.bodySmall?.copyWith(color: p.textMuted)),
+          for (final line in lines)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(reason, style: text.bodyMedium),
+              child: Text(line, style: text.bodyMedium),
             ),
           const SizedBox(height: 4),
           Semantics(
             link: true,
-            label: 'Open the official notification for ${exam.name}',
+            label: '$linkLabel for $name',
             excludeSemantics: true,
-            onTap: () => onOpenLink(exam),
+            onTap: onLink,
             child: TextButton.icon(
-              key: Key('official-${exam.code}'),
+              key: linkKey,
               style: TextButton.styleFrom(
                 padding: EdgeInsets.zero,
                 minimumSize: const Size(48, 48),
               ),
-              onPressed: () => onOpenLink(exam),
+              onPressed: onLink,
               icon: const Icon(Icons.open_in_new, size: 18),
-              label: const Text('Official notification'),
+              label: Text(linkLabel),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _ExamCard extends StatelessWidget {
+  const _ExamCard({required this.exam, required this.onOpenLink});
+
+  final ExamFit exam;
+  final ValueChanged<ExamFit> onOpenLink;
+
+  @override
+  Widget build(BuildContext context) => KeyedSubtree(
+    key: Key('exam-${exam.code}'),
+    child: _ResultCard(
+      linkKey: Key('official-${exam.code}'),
+      name: exam.name,
+      body: exam.conductingBody,
+      tag: exam.eligible ? 'You can write it' : 'Not on these answers',
+      tagColor: exam.eligible ? HmTint.mint : HmTint.coral,
+      tagIcon: exam.eligible
+          ? Icons.check_circle_rounded
+          : Icons.info_outline_rounded,
+      lines: exam.reasons.take(2).toList(),
+      linkLabel: 'Official notification',
+      highlighted: exam.eligible,
+      onLink: () => onOpenLink(exam),
+    ),
+  );
+}
+
+class _UncheckedCard extends StatelessWidget {
+  const _UncheckedCard({required this.exam, required this.onOpenLink});
+
+  final UncheckedExam exam;
+  final ValueChanged<ExamFit> onOpenLink;
+
+  @override
+  Widget build(BuildContext context) => KeyedSubtree(
+    key: Key('unchecked-${exam.code}'),
+    child: _ResultCard(
+      linkKey: Key('official-${exam.code}'),
+      name: exam.name,
+      body: exam.conductingBody,
+      tag: 'Rules not added yet',
+      tagColor: HmTint.sky,
+      tagIcon: Icons.hourglass_empty_rounded,
+      lines: const [
+        'We have not added the official age and qualification rules for this exam yet. '
+            'Check them in the official notification before you apply.',
+      ],
+      linkLabel: 'Official website',
+      onLink: () => onOpenLink(
+        ExamFit(
+          code: exam.code,
+          name: exam.name,
+          conductingBody: exam.conductingBody,
+          fitRank: 0,
+          officialUrl: exam.officialUrl,
+          eligible: false,
+        ),
+      ),
+    ),
+  );
 }

@@ -32,6 +32,8 @@ class TrackView {
     required this.category,
     required this.live,
     required this.forMinors,
+    this.level = 'central',
+    this.minQualification = 'sslc',
   });
 
   final String code;
@@ -47,6 +49,12 @@ class TrackView {
   /// later (DPDP).
   final bool forMinors;
 
+  /// `central` or `state`.
+  final String level;
+
+  /// The lowest qualification the exam accepts (contract `Qualification`: sslc, hsc, iti, diploma, degree, pg).
+  final String minQualification;
+
   static TrackView fromJson(Map<String, dynamic> j) => TrackView(
     code: '${j['code']}',
     name: '${j['name']}',
@@ -54,7 +62,96 @@ class TrackView {
     category: TrackCategory.of(j['category'] as String?),
     live: j['fullPrep'] == true,
     forMinors: j['audience'] == 'minor',
+    level: j['level'] == 'state' ? 'state' : 'central',
+    minQualification: '${j['minQualification'] ?? 'sslc'}',
   );
+}
+
+/// Qualification levels, lowest first (contract `QUALIFICATIONS`), with the words learners use.
+const qualificationLevels = [
+  ('sslc', 'Class 10'),
+  ('hsc', 'Class 12'),
+  ('iti', 'ITI'),
+  ('diploma', 'Diploma'),
+  ('degree', 'Degree'),
+  ('pg', 'Postgraduate'),
+];
+
+int qualificationRank(String wire) {
+  final i = qualificationLevels.indexWhere((q) => q.$1 == wire);
+  return i < 0 ? 0 : i;
+}
+
+String qualificationLabel(String wire) =>
+    qualificationLevels[qualificationRank(wire)].$2;
+
+/// Quick groups for the exam picker, in display order. An exam can sit in more than one (TN TET is both
+/// Tamil Nadu and Teaching). Worked out from each exam's body, code, level and category, so new exams fall into place.
+const examGroups = [
+  'Tamil Nadu',
+  'UPSC and defence',
+  'SSC',
+  'Banking',
+  'Railways',
+  'Teaching',
+  'State PSCs',
+  'Professional',
+  'Entrance exams',
+  'College and university',
+  'School',
+  'Study abroad and skills',
+];
+
+Set<String> groupsOf(TrackView t) {
+  final body = t.conductingBody.toUpperCase();
+  final code = t.code;
+  final g = <String>{};
+  final tn =
+      code.startsWith('tnpsc') ||
+      code.startsWith('tn-') ||
+      body.startsWith('TN') ||
+      body.contains('TAMIL NADU');
+  if (tn) {
+    g.add('Tamil Nadu');
+  }
+  if (body == 'UPSC' ||
+      body.contains('AIR FORCE') ||
+      body.contains('ARMY') ||
+      body.contains('NAVY') ||
+      body.contains('DEFENCE')) {
+    g.add('UPSC and defence');
+  }
+  if (body == 'SSC' || body.startsWith('SSC ')) {
+    g.add('SSC');
+  }
+  if (const {'IBPS', 'SBI', 'RBI', 'NABARD', 'SEBI'}.contains(body) ||
+      body.contains('BANK')) {
+    g.add('Banking');
+  }
+  if (body.startsWith('RRB') || body.contains('RAILWAY')) {
+    g.add('Railways');
+  }
+  if (RegExp(r'(^|-)(tet|ctet|trb)(-|$)').hasMatch(code) ||
+      code.contains('-trb-') ||
+      code.endsWith('tet')) {
+    g.add('Teaching');
+  }
+  if (!tn &&
+      t.level == 'state' &&
+      t.category == TrackCategory.government &&
+      !g.contains('Teaching')) {
+    g.add('State PSCs');
+  }
+  final byCategory = switch (t.category) {
+    TrackCategory.professional => 'Professional',
+    TrackCategory.entrance => 'Entrance exams',
+    TrackCategory.university => 'College and university',
+    TrackCategory.school => 'School',
+    TrackCategory.others => 'Study abroad and skills',
+    TrackCategory.government => null,
+  };
+  if (byCategory != null) g.add(byCategory);
+  return g;
 }
 
 /// The picture on an exam card.

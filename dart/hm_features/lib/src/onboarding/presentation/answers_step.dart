@@ -7,9 +7,9 @@ import '../domain/avatar_choice.dart';
 import '../domain/profile_draft.dart';
 import 'onboarding_page.dart';
 
-/// Step 2, one question per screen (BOLT-0121): qualification, community, Tamil medium, then special
-/// categories. Mey asks each question; answers are big one-tap cards. "Next" moves on, the last screen checks
-/// the exams. The only text field is the optional degree subject (§17.1).
+/// Step 2, one question per screen (BOLT-0121): qualification, community, Tamil medium (Tamil Nadu exams only),
+/// then special categories. Mey asks each question; answers are big one-tap cards. "Next" moves on, the last
+/// screen checks the picked exams. The only text field is the optional degree subject (§17.1).
 class AnswersStep extends ConsumerStatefulWidget {
   const AnswersStep({super.key});
 
@@ -33,8 +33,8 @@ class _AnswersStepState extends ConsumerState<AnswersStep> {
     final state = ref.watch(onboardingControllerProvider);
     final c = ref.read(onboardingControllerProvider.notifier);
     final d = state.draft;
-    // Plan v2: community and Tamil medium (pages 1, 2) only for Tamil Nadu exams.
-    final order = d.askTn ? const [0, 1, 2, 3] : const [0, 3];
+    // Community decides the age limit for every exam; Tamil medium (page 2) matters only for Tamil Nadu exams.
+    final order = d.askTn ? const [0, 1, 2, 3] : const [0, 1, 3];
     final pages = order.length;
     final page = _page.clamp(0, pages - 1);
 
@@ -68,24 +68,43 @@ class _AnswersStepState extends ConsumerState<AnswersStep> {
         d.qualification != null,
       ),
       1 => (
-        'Your community',
-        'Which community are you in? We use it only for age limits and reserved seats.',
+        d.askTn ? 'Your community' : 'Your category',
+        d.askTn
+            ? 'Which community are you in? We use it only for age limits and reserved seats.'
+            : 'Which category are you in? Age limits are higher for some categories. We use it only for that.',
         HmPic.meyWave,
         <Widget>[
           _Options(
             children: [
-              for (final cm in CommunityChoice.values)
-                _Option(
-                  key: Key('community-${cm.wire}'),
-                  label: cm.label,
-                  hint: cm.meaning,
-                  selected: d.community == cm,
-                  onTap: () => c.setCommunity(cm),
-                ),
+              if (d.askTn)
+                for (final cm in CommunityChoice.values)
+                  _Option(
+                    key: Key('community-${cm.wire}'),
+                    label: cm.label,
+                    hint: cm.meaning,
+                    selected: d.community == cm,
+                    onTap: () => c.setCommunity(cm),
+                  )
+              else
+                for (final (cm, label, hint) in CommunityChoice.central)
+                  _Option(
+                    key: Key('community-${cm.wire}'),
+                    label: label,
+                    hint: hint,
+                    selected: d.community == cm,
+                    onTap: () => c.setCommunity(cm),
+                  ),
+              _Option(
+                key: const Key('community-skip'),
+                label: 'Prefer not to say',
+                hint: 'We use the general age limits',
+                selected: d.communitySkipped,
+                onTap: c.skipCommunity,
+              ),
             ],
           ),
         ],
-        d.community != null,
+        d.communityAnswered,
       ),
       2 => (
         'Tamil medium',
@@ -185,7 +204,7 @@ class _AnswersStepState extends ConsumerState<AnswersStep> {
           if (last)
             HmPrimaryButton(
               key: const Key('answers-check'),
-              label: d.askTn ? 'Check my exams' : 'Continue',
+              label: 'Check my exams',
               busy: state.busy,
               onPressed: d.isComplete ? c.finishAnswers : null,
             )

@@ -82,34 +82,39 @@ void main() {
     ]);
   });
 
-  testWidgets('M6: an empty result explains and offers Change answers', (
-    tester,
-  ) async {
-    final h = Harness();
-    var changed = 0;
-    await tester.pumpWidget(
-      h.app(
-        Scaffold(
-          body: EligibilityResultView(
-            result: eligibility(count: 0),
-            onOpenLink: (_) {},
-            onContinue: () {},
-            onChangeAnswers: () => changed++,
+  testWidgets(
+    'M6: an empty result explains, still continues, and offers Change answers',
+    (tester) async {
+      final h = Harness();
+      var changed = 0;
+      await tester.pumpWidget(
+        h.app(
+          Scaffold(
+            body: EligibilityResultView(
+              result: eligibility(count: 0),
+              onOpenLink: (_) {},
+              onContinue: () {},
+              onChangeAnswers: () => changed++,
+            ),
           ),
         ),
-      ),
-    );
-    expect(
-      find.text(
-        'No exam in our list matches these answers yet. We are adding more exams. '
-        'If an answer is wrong, tap Change answers.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Continue'), findsNothing);
-    await tester.tap(find.text('Change answers'));
-    expect(changed, 1);
-  });
+      );
+      expect(
+        find.text(
+          'We could not check your exams right now. You can still go on and study. '
+          'If an answer is wrong, tap Change answers.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Continue'),
+        findsOneWidget,
+        reason: 'the result never blocks studying',
+      );
+      await tester.tap(find.text('Change answers'));
+      expect(changed, 1);
+    },
+  );
 
   testWidgets(
     'M7: the confirm line appears once when the server disclaimer has it',

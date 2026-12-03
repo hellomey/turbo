@@ -178,6 +178,18 @@ describe("age on the rule's age-as-on date (invariants 2, 3)", () => {
     expect(one(answers({ community: "ST", dateOfBirth: "1990-01-01" }), r).ageLimit.max).toBe(30);
   });
 
+  it("no age limit at all (minAge 0, no max): says so without a date", () => {
+    const r = rule({ minAge: 0, maxAgeByCommunity: { OC: null } });
+    const item = one(answers({ dateOfBirth: "1960-01-01" }), r);
+    expect(item.eligible).toBe(true);
+    expect(item.reasons[0]?.text).toBe("There is no age limit for this exam.");
+  });
+
+  it("no minimum age but an upper limit: only the upper limit is named", () => {
+    const r = rule({ minAge: 0, maxAgeByCommunity: { OC: 52 } });
+    expect(one(answers(), r).reasons[0]?.text).toBe("Your age fits: up to 52 on 1 July 2026.");
+  });
+
   it("no relaxation reason when there is no upper limit", () => {
     const r = rule({ maxAgeByCommunity: { OC: null } });
     const item = one(answers({ specialCategories: ["PWD"] }), r);
@@ -310,6 +322,38 @@ describe("published only (invariant 7)", () => {
     ];
     const res = evaluateEligibility(answers(), TODAY, list);
     expect([...res.eligible, ...res.notEligible].map((x) => x.examCode)).toEqual(["a"]);
+    // A published exam without a published rule is listed as not checked yet; a draft exam is not listed at all.
+    expect(res.unchecked.map((x) => x.examCode).sort()).toEqual(["c", "d", "e"]);
+  });
+});
+
+describe("only the learner's exams (examCodes)", () => {
+  const list: ExamWithRule[] = [
+    { exam: exam({ code: "a", name: "A" }), rule: rule() },
+    { exam: exam({ code: "b", name: "B" }), rule: rule({ qualifications: ["pg"] }) },
+    { exam: exam({ code: "c", name: "C", notificationUrl: "https://www.tnpsc.gov.in/c.pdf" }), rule: null },
+    { exam: exam({ code: "d", name: "D" }), rule: null },
+  ];
+
+  it("checks only the picked exams and lists picked exams without rules as unchecked, in pick order", () => {
+    const res = evaluateEligibility(answers(), TODAY, list, ["d", "b", "c"]);
+    expect(res.eligible).toEqual([]);
+    expect(res.notEligible.map((x) => x.examCode)).toEqual(["b"]);
+    expect(res.unchecked).toEqual([
+      { examCode: "d", examName: "D", conductingBody: "TNPSC", officialUrl: "https://www.tnpsc.gov.in/" },
+      { examCode: "c", examName: "C", conductingBody: "TNPSC", officialUrl: "https://www.tnpsc.gov.in/c.pdf" },
+    ]);
+    expect(res.eligibleCount).toBe(0);
+  });
+
+  it("an unknown picked code is ignored", () => {
+    const res = evaluateEligibility(answers(), TODAY, list, ["a", "zz"]);
+    expect(res.eligible.map((x) => x.examCode)).toEqual(["a"]);
+    expect(res.unchecked).toEqual([]);
+  });
+
+  it("still refuses under 18 first", () => {
+    expect(() => evaluateEligibility(answers({ dateOfBirth: "2015-01-01" }), TODAY, list, ["a"])).toThrow();
   });
 });
 

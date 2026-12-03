@@ -279,8 +279,7 @@ class OnboardingController extends Notifier<OnboardingState> {
       OnboardingStep.pickExams => OnboardingStep.dob,
       OnboardingStep.answers => OnboardingStep.pickExams,
       OnboardingStep.result => OnboardingStep.answers,
-      OnboardingStep.mapPreview =>
-        state.draft.askTn ? OnboardingStep.result : OnboardingStep.answers,
+      OnboardingStep.mapPreview => OnboardingStep.result,
       OnboardingStep.email =>
         state.signInOnly ? OnboardingStep.signIn : OnboardingStep.mapPreview,
       OnboardingStep.code => OnboardingStep.email,
@@ -304,8 +303,14 @@ class OnboardingController extends Notifier<OnboardingState> {
     draft: state.draft.copyWith(degreeSubject: subject),
   );
 
-  void setCommunity(CommunityChoice c) =>
-      state = state.copyWith(draft: state.draft.copyWith(community: c));
+  void setCommunity(CommunityChoice c) => state = state.copyWith(
+    draft: state.draft.copyWith(community: c, communitySkipped: false),
+  );
+
+  /// "Prefer not to say": the general age limits are used.
+  void skipCommunity() => state = state.copyWith(
+    draft: state.draft.copyWith(clearCommunity: true, communitySkipped: true),
+  );
 
   void setPstm(bool pstm) =>
       state = state.copyWith(draft: state.draft.copyWith(pstm: pstm));
@@ -344,8 +349,11 @@ class OnboardingController extends Notifier<OnboardingState> {
     if (!state.draft.isComplete || state.busy) return;
     state = state.copyWith(busy: true, clearError: true);
     try {
-      final result = await _repo.checkEligibility(state.draft);
-      // Plan v2: the exams are already chosen; the result only informs (age limits, relaxations).
+      final result = await _repo.checkEligibility(
+        state.draft,
+        examCodes: [?state.mainExam, ...state.otherExams],
+      );
+      // Plan v2: the exams are already chosen; the result only informs (age limits, relaxations) about them.
       state = state.copyWith(
         step: OnboardingStep.result,
         result: result,
@@ -356,39 +364,54 @@ class OnboardingController extends Notifier<OnboardingState> {
         state = const OnboardingState(step: OnboardingStep.under18);
         return;
       }
-      state = state.copyWith(busy: false, error: e.message);
+      // Offline or a server fault: the result never blocks studying. The empty result says the check could not
+      // run, offers Change answers, and Continue goes on.
+      state = state.copyWith(
+        step: OnboardingStep.result,
+        result: const EligibilityView(
+          eligibleCount: 0,
+          eligible: [],
+          disclaimer: officialConfirmLine,
+        ),
+        busy: false,
+      );
     }
   }
 
   // ---------------------------------------------------------------- step 4
 
-  /// From the eligibility result (TN exams): on to the map preview.
+  /// From the eligibility result: on to the map preview.
   void continueToPickExams() => continueToMapPreview();
 
   /// After the exam picker: the answers step asks only what these exams need.
   void continueToAnswers() {
     if (state.mainExam == null) return;
     final codes = [state.mainExam!, ...state.otherExams];
+    final tn = codes.any(isTamilNaduExam);
+    final d = state.draft;
+    // A Tamil Nadu-only community (BCM, MBC/DNC, SCA) has no button on the central list: ask again.
+    final keep = tn || CommunityChoice.central.any((c) => c.$1 == d.community);
     state = state.copyWith(
       step: OnboardingStep.answers,
-      draft: state.draft.copyWith(
-        askTn: codes.any((c) => c.startsWith('tnpsc')),
-      ),
+      draft: d.copyWith(askTn: tn, clearCommunity: !keep),
       clearError: true,
     );
   }
 
-  /// Last answers screen: TN exams check eligibility (age limits); others go straight to the map preview.
+  /// Last answers screen: check the picked exams (age limits, qualification), then the result.
   Future<void> finishAnswers() async {
     if (!state.draft.isComplete) return;
-    if (state.draft.askTn) return checkEligibility();
-    continueToMapPreview();
+    return checkEligibility();
   }
 
   void chooseMainExam(String code) => state = state.copyWith(
     mainExam: code,
     otherExams: state.otherExams.where((c) => c != code).toList(),
   );
+
+  /// Removes the only chosen exam.
+  void clearMainExam() =>
+      state = state.copyWith(clearMainExam: true, otherExams: const []);
 
   /// Up to 2 more exams besides the main one.
   void toggleOtherExam(String code) {
@@ -694,3 +717,7 @@ final onboardingControllerProvider =
     NotifierProvider<OnboardingController, OnboardingState>(
       OnboardingController.new,
     );
+
+/// Tamil Nadu exams use Tamil Nadu community names and ask about Tamil medium (PSTM).
+bool isTamilNaduExam(String code) =>
+    code.startsWith('tnpsc') || code.startsWith('tn-');

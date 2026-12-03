@@ -425,3 +425,15 @@ reviewed questions only (D-2026-12-02-03, docs/content/MOCKS_AND_PYQ_POLICY.md).
   every phone to update, including the newest one. Runbook: docs/runbooks/app-updates.md.
 Decided by: founder (2026-12-03, "make it proper update system that we handle through desk application").
 Recorded by: Claude (feat/app-updates).
+
+- D-2026-12-03-02. The eligibility check covers only the learner's own picked exams (`examCodes`), asks the category
+  for every exam (Tamil Nadu communities for TNPSC and TN exams, General or EWS / OBC / SC / ST otherwise, or
+  "Prefer not to say", which uses the general limit), and never blocks studying: Continue is always shown. An exam
+  with no published rule is reported as "Rules not added yet" with its official link, never as "eligible for 0".
+  Official rules for 27 exams ship as `infra/supabase/sql/023_seed_eligibility_rules.sql` (version 2, above the
+  local SEED rules), read from each exam's latest official notification. Upper limits are stored as the last age
+  allowed in completed years: "must not have completed / attained N" and the SSC and IBPS date-of-birth windows
+  become N - 1; SBI's "not above N" stays N. Where posts differ, the widest range is stored.
+Decided by: founder (2026-12-03, "for all exam I tried it saying the same. kindly resolve this issue ... include all
+in the database").
+Recorded by: Claude (feat/eligibility-picker).
