@@ -65,6 +65,10 @@ HmFailure failureOf(Object error) {
       _hasOwnWords(e) ? e.message : 'Your account cannot do this.',
     );
   }
+  if (status >= 500 && e.code != HmApiException.unknownError && _hasOwnWords(e)) {
+    // The server named the problem (for example "The challenge is not ready yet"): say that, not a vague apology.
+    return HmFailure(HmToastKind.warning, e.message, retryable: true);
+  }
   if (e.code == HmApiException.unknownError || status >= 500) {
     return const HmFailure(
       HmToastKind.error,

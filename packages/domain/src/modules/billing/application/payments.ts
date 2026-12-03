@@ -1,3 +1,4 @@
+import { logGatewayFailure } from "./gateway-log.js";
 import { DomainError } from "../../../shared/errors.js";
 import type { Actor, Clock, SettingsPort } from "../../../shared/index.js";
 import { issueCreditNote, issueInvoice, type InvoiceDeps } from "./invoices.js";
@@ -332,7 +333,8 @@ export async function createOrder(
       receipt: `hm_${now.getTime().toString(36)}`,
       notes: { userId: user.userId, productId: product.id },
     });
-  } catch {
+  } catch (e) {
+    logGatewayFailure("createOrder", e);
     throw new DomainError("PAYMENT_GATEWAY_ERROR");
   }
   await d.store.createPending({ userId: user.userId, productId: product.id, orderId: order.id, amountPaise: product.pricePaise, at: now });
@@ -365,7 +367,8 @@ export async function createSeatOrder(d: BillingDeps, a: { userId: string; email
       receipt: `hm_seat_${now.getTime().toString(36)}`,
       notes: { userId: a.userId, institutionId: a.institutionId, productId: SEAT_PLAN_PRODUCT },
     });
-  } catch {
+  } catch (e) {
+    logGatewayFailure("createOrder", e);
     throw new DomainError("PAYMENT_GATEWAY_ERROR");
   }
   await d.store.createPending({ userId: a.userId, productId: SEAT_PLAN_PRODUCT, orderId: order.id, amountPaise: a.amountPaise, at: now });

@@ -41,7 +41,7 @@ export async function startCheck(deps: MasteryDeps, userId: string, topicId: str
   }
   const spec = checkSpec(kind);
   const questions = await deps.questions.pick({ topicId, count: spec.questions, minDifficulty: spec.minDifficulty });
-  if (questions.length < spec.questions) throw new DomainError("CHECK_NOT_AVAILABLE", { kind, reason: "not_enough_questions" });
+  if (questions.length < spec.questions) throw new DomainError("CHECK_NO_QUESTIONS", { kind, found: questions.length, needed: spec.questions });
   const check = await deps.repo.createCheck({
     userId,
     topicId,

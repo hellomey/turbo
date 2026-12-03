@@ -25,7 +25,9 @@ export async function startAttempt(deps: ExamHallDeps, userId: string, mockId: s
 
   const now = deps.clock.now();
   const { live } = checkWindow(mock, now);
+  // A mock that is not marked free is a Pro mock. A free account cannot start it, however it got the id.
   const pro = usesAllowance(mock) ? await deps.entitlements.isPro(userId) : true;
+  if (!pro) throw new DomainError("PRO_REQUIRED", { mockId });
   const weekStart = istWeekStart(now);
   const { attempt } = await deps.repo.startAttempt({
     userId,
