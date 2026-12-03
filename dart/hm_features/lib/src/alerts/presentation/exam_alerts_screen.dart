@@ -45,15 +45,6 @@ class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
     final together = widget.onOpenActivity != null;
     final inbox = together ? ref.watch(noticesProvider) : null;
     return HmScreen(
-      actions: [
-        if (widget.onOpenSettings != null)
-          IconButton(
-            key: const Key('alerts-open-settings'),
-            tooltip: 'Alert settings',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: widget.onOpenSettings,
-          ),
-      ],
       onRefresh: () async {
         ref.invalidate(noticesProvider);
         return ref.refresh(examAlertsProvider.future);

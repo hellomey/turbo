@@ -28,9 +28,9 @@ HmFailure failureOf(Object error) {
     );
   }
   if (error is! HmApiException) {
-    return const HmFailure(
+    return HmFailure(
       HmToastKind.error,
-      'Something on this phone went wrong. Try again, and if it keeps happening, tell us from Help.',
+      'Something on this phone went wrong (${error.runtimeType}). Try again, and if it keeps happening, tell us from Help.',
       retryable: true,
     );
   }
@@ -65,7 +65,9 @@ HmFailure failureOf(Object error) {
       _hasOwnWords(e) ? e.message : 'Your account cannot do this.',
     );
   }
-  if (status >= 500 && e.code != HmApiException.unknownError && _hasOwnWords(e)) {
+  if (status >= 500 &&
+      e.code != HmApiException.unknownError &&
+      _hasOwnWords(e)) {
     // The server named the problem (for example "The challenge is not ready yet"): say that, not a vague apology.
     return HmFailure(HmToastKind.warning, e.message, retryable: true);
   }
