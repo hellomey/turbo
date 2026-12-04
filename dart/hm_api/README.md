@@ -595,6 +595,7 @@ Class | Method | HTTP request | Description
 *SupportApi* | [**myTickets**](doc//SupportApi.md#mytickets) | **GET** /v1/support/tickets | My help requests, newest first.
 *SupportApi* | [**openTicket**](doc//SupportApi.md#openticket) | **POST** /v1/support/tickets | Ask for help. Billing requests start at high priority. Never include card details.
 *SupportApi* | [**replyToMyTicket**](doc//SupportApi.md#replytomyticket) | **POST** /v1/support/tickets/{ticketId}/replies | Reply to my help request. Reopens a solved request.
+*SupportApi* | [**requestHelpImageUpload**](doc//SupportApi.md#requesthelpimageupload) | **POST** /v1/support/images | A signed upload URL for one Help photo (jpeg, png or webp, up to 5 MB, up to 3 per request). Claimed when the request or reply is sent.
 *SupportApi* | [**saveSavedReply**](doc//SupportApi.md#savesavedreply) | **POST** /v1/desk/support/saved-replies | Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 *SupportApi* | [**savedReplies**](doc//SupportApi.md#savedreplies) | **GET** /v1/desk/support/saved-replies | Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
 *SupportApi* | [**supportInbox**](doc//SupportApi.md#supportinbox) | **GET** /v1/desk/support/tickets | Support inbox. Role SUPPORT_AGENT or ADMIN.
@@ -1347,6 +1348,9 @@ Class | Method | HTTP request | Description
  - [TextbookRef](doc//TextbookRef.md)
  - [Ticket](doc//Ticket.md)
  - [TicketCategory](doc//TicketCategory.md)
+ - [TicketImage](doc//TicketImage.md)
+ - [TicketImageUpload](doc//TicketImageUpload.md)
+ - [TicketImageUploadBody](doc//TicketImageUploadBody.md)
  - [TicketMessage](doc//TicketMessage.md)
  - [TicketPriority](doc//TicketPriority.md)
  - [TicketReplyBody](doc//TicketReplyBody.md)

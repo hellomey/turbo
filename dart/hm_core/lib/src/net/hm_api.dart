@@ -2206,16 +2206,30 @@ class HmApi {
 
   // ---------------------------------------------------------- Support (BOLT-0128)
 
-  /// `POST /v1/support/tickets` (aspirant): ask for help.
+  /// `POST /v1/support/images` (contract `TicketImageUpload`): a signed URL for one Help photo. Upload the bytes
+  /// with [putSignedUpload], then pass the returned `uploadId` in `imageIds` when sending.
+  Future<Map<String, dynamic>> requestHelpImageUpload({
+    required String contentType,
+    required int bytes,
+  }) async => _map(
+    await _write('POST', '/v1/support/images', {
+      'contentType': contentType,
+      'bytes': bytes,
+    }),
+  );
+
+  /// `POST /v1/support/tickets` (aspirant): ask for help, with up to 3 uploaded photos.
   Future<Map<String, dynamic>> openTicket({
     required String subject,
     required String category,
     required String body,
+    List<String> imageIds = const [],
   }) async => _map(
     await _write('POST', '/v1/support/tickets', {
       'subject': subject,
       'category': category,
       'body': body,
+      if (imageIds.isNotEmpty) 'imageIds': imageIds,
     }),
   );
 
@@ -2228,10 +2242,16 @@ class HmApi {
       _map(await _get('/v1/support/tickets/$id'));
 
   /// `POST /v1/support/tickets/{id}/replies` (aspirant)
-  Future<Map<String, dynamic>> replyToMyTicket(String id, String body) async =>
-      _map(
-        await _write('POST', '/v1/support/tickets/$id/replies', {'body': body}),
-      );
+  Future<Map<String, dynamic>> replyToMyTicket(
+    String id,
+    String body, {
+    List<String> imageIds = const [],
+  }) async => _map(
+    await _write('POST', '/v1/support/tickets/$id/replies', {
+      'body': body,
+      if (imageIds.isNotEmpty) 'imageIds': imageIds,
+    }),
+  );
 
   /// `GET /v1/desk/support/summary`
   Future<Map<String, dynamic>> supportSummary() async =>

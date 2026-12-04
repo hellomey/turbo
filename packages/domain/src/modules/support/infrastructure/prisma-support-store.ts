@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@heymey/db";
-import type { InboxFilter, MessageRow, SavedReplyRow, SupportStore, TicketRow } from "../application/support-service.js";
+import type { InboxFilter, MessageRow, SavedReplyRow, SupportStore, TicketImageRow, TicketRow } from "../application/support-service.js";
 
 const OPEN = ["waiting_on_us", "waiting_on_user"];
 
@@ -18,6 +18,22 @@ export class PrismaSupportStore implements SupportStore {
         messages: { create: { authorId: input.userId, kind: "user", body: input.body, createdAt: at } },
       },
     });
+  }
+
+  async createImage(row: TicketImageRow): Promise<void> {
+    await this.prisma.ticketImage.create({ data: row });
+  }
+
+  imagesByIds(userId: string, ids: string[]): Promise<TicketImageRow[]> {
+    return this.prisma.ticketImage.findMany({ where: { userId, id: { in: ids } } });
+  }
+
+  async claimImages(ticketId: string, ids: string[]): Promise<void> {
+    await this.prisma.ticketImage.updateMany({ where: { id: { in: ids }, ticketId: null }, data: { ticketId } });
+  }
+
+  imagesOfTicket(ticketId: string): Promise<TicketImageRow[]> {
+    return this.prisma.ticketImage.findMany({ where: { ticketId }, orderBy: { createdAt: "asc" } });
   }
 
   get(id: string): Promise<TicketRow | null> {

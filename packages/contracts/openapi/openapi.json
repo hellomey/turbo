@@ -7648,11 +7648,18 @@
             "items": {
               "$ref": "#/components/schemas/TicketMessage"
             }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketImage"
+            }
           }
         },
         "required": [
           "ticket",
-          "messages"
+          "messages",
+          "images"
         ]
       },
       "Ticket": {
@@ -7754,6 +7761,22 @@
           "createdAt"
         ]
       },
+      "TicketImage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url"
+        ]
+      },
       "OpenTicketBody": {
         "type": "object",
         "properties": {
@@ -7769,6 +7792,15 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 4000
+          },
+          "imageIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 3,
+            "default": []
           }
         },
         "required": [
@@ -7787,6 +7819,50 @@
           "technical",
           "other"
         ]
+      },
+      "TicketImageUpload": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploadUrl": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "uploadId",
+          "uploadUrl",
+          "expiresAt"
+        ]
+      },
+      "TicketImageUploadBody": {
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5242880
+          }
+        },
+        "required": [
+          "contentType",
+          "bytes"
+        ],
+        "additionalProperties": false
       },
       "MyTickets": {
         "type": "object",
@@ -7809,6 +7885,15 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 4000
+          },
+          "imageIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 3,
+            "default": []
           }
         },
         "required": [
@@ -7916,12 +8001,19 @@
             "items": {
               "$ref": "#/components/schemas/TicketMessage"
             }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketImage"
+            }
           }
         },
         "required": [
           "ticket",
           "user",
-          "messages"
+          "messages",
+          "images"
         ]
       },
       "RevealedEmail": {
@@ -31591,6 +31683,110 @@
           },
           "429": {
             "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/support/images": {
+      "post": {
+        "tags": [
+          "support"
+        ],
+        "operationId": "requestHelpImageUpload",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A signed upload URL for one Help photo (jpeg, png or webp, up to 5 MB, up to 3 per request). Claimed when the request or reply is sent.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 20,
+            "windowSeconds": 600
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketImageUploadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketImageUpload"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IMAGE_UPLOAD_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "IMAGE_UPLOADS_DISABLED",
             "content": {
               "application/json": {
                 "schema": {

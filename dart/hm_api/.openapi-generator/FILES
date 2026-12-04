@@ -761,6 +761,9 @@ doc/TaskList.md
 doc/TextbookRef.md
 doc/Ticket.md
 doc/TicketCategory.md
+doc/TicketImage.md
+doc/TicketImageUpload.md
+doc/TicketImageUploadBody.md
 doc/TicketMessage.md
 doc/TicketPriority.md
 doc/TicketReplyBody.md
@@ -1566,6 +1569,9 @@ lib/model/task_list.dart
 lib/model/textbook_ref.dart
 lib/model/ticket.dart
 lib/model/ticket_category.dart
+lib/model/ticket_image.dart
+lib/model/ticket_image_upload.dart
+lib/model/ticket_image_upload_body.dart
 lib/model/ticket_message.dart
 lib/model/ticket_priority.dart
 lib/model/ticket_reply_body.dart
@@ -2357,6 +2363,9 @@ test/sync_batch_result_test.dart
 test/task_list_test.dart
 test/textbook_ref_test.dart
 test/ticket_category_test.dart
+test/ticket_image_test.dart
+test/ticket_image_upload_body_test.dart
+test/ticket_image_upload_test.dart
 test/ticket_message_test.dart
 test/ticket_priority_test.dart
 test/ticket_reply_body_test.dart

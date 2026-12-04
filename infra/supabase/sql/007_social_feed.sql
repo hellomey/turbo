@@ -311,6 +311,18 @@ CREATE TABLE IF NOT EXISTS "SavedReply" (
     CONSTRAINT "SavedReply_pkey" PRIMARY KEY ("id")
 );
 
+CREATE TABLE IF NOT EXISTS "TicketImage" (
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "ticketId" UUID,
+    "path" TEXT NOT NULL,
+    "contentType" TEXT NOT NULL,
+    "bytes" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "TicketImage_pkey" PRIMARY KEY ("id")
+);
+
 -- Indexes
 CREATE INDEX IF NOT EXISTS "Post_createdAt_idx" ON "Post"("createdAt");
 CREATE INDEX IF NOT EXISTS "Post_trackCode_createdAt_idx" ON "Post"("trackCode", "createdAt");
@@ -351,6 +363,9 @@ CREATE INDEX IF NOT EXISTS "Ticket_status_updatedAt_idx" ON "Ticket"("status", "
 CREATE INDEX IF NOT EXISTS "Ticket_assigneeId_status_idx" ON "Ticket"("assigneeId", "status");
 CREATE INDEX IF NOT EXISTS "Ticket_userId_createdAt_idx" ON "Ticket"("userId", "createdAt");
 CREATE INDEX IF NOT EXISTS "TicketMessage_ticketId_createdAt_idx" ON "TicketMessage"("ticketId", "createdAt");
+CREATE UNIQUE INDEX IF NOT EXISTS "TicketImage_path_key" ON "TicketImage"("path");
+CREATE INDEX IF NOT EXISTS "TicketImage_ticketId_idx" ON "TicketImage"("ticketId");
+CREATE INDEX IF NOT EXISTS "TicketImage_userId_createdAt_idx" ON "TicketImage"("userId", "createdAt");
 
 -- Foreign keys (inside this module only)
 DO $$ BEGIN
@@ -369,6 +384,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '007_social_feed' AS file, 25 AS expected_tables,
-  25 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['Post', 'PostComment', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply']::text[]) AS t;
+SELECT '007_social_feed' AS file, 26 AS expected_tables,
+  26 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['Post', 'PostComment', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply', 'TicketImage']::text[]) AS t;

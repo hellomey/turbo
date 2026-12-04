@@ -1,17 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { createSupportModule, maskEmail, median, type MessageRow, type SupportStore, type TicketRow } from "../../src/modules/support/index.js";
+import { createSupportModule, maskEmail, median, type HelpImageStorage, type MessageRow, type SupportStore, type TicketImageRow, type TicketRow } from "../../src/modules/support/index.js";
 
 const USER = "00000000-0000-7000-8000-000000000001";
 const OTHER = "00000000-0000-7000-8000-000000000002";
 const AGENT = { userId: "00000000-0000-7000-8000-000000000009", role: "SUPPORT_AGENT" };
 
 function setup() {
+  const imageRows = new Map<string, TicketImageRow>();
+  const objects = new Map<string, { bytes: number; contentType: string }>();
+  let ids = 0;
+  const images: HelpImageStorage = {
+    signUpload: async (path) => ({ url: `https://storage.example/upload/${path}`, expiresAt: new Date("2026-11-29T11:00:00Z") }),
+    stat: async (path) => objects.get(path) ?? null,
+    signRead: async (paths) => new Map(paths.map((p) => [p, `https://storage.example/read/${p}`])),
+  };
   const tickets = new Map<string, TicketRow>();
   const messages = new Map<string, MessageRow[]>();
   const audit: string[] = [];
   let n = 0;
   let clock = new Date("2026-11-29T10:00:00Z");
   const store: SupportStore = {
+    createImage: async (r) => void imageRows.set(r.id, r),
+    imagesByIds: async (u, idl) => idl.flatMap((i) => (imageRows.get(i)?.userId === u ? [imageRows.get(i) as TicketImageRow] : [])),
+    claimImages: async (t, idl) => void idl.forEach((i) => imageRows.set(i, { ...(imageRows.get(i) as TicketImageRow), ticketId: t })),
+    imagesOfTicket: async (t) => [...imageRows.values()].filter((r) => r.ticketId === t),
     create: async (i, at) => {
       const id = `t${++n}`;
       const t: TicketRow = {
@@ -58,11 +70,40 @@ function setup() {
     audit: { record: async (e) => void audit.push(e.action), recordIn: async () => {} },
     people: { person: async () => ({ displayName: "Kumar", email: "kumar@example.com", joinedAt: clock }) },
     now: () => clock,
+    images,
+    newId: () => `00000000-0000-7000-8000-0000000001${String(++ids).padStart(2, "0")}`,
   });
-  return { support, tickets, audit, tick: (m: number) => (clock = new Date(clock.getTime() + m * 60000)) };
+  return { support, objects, tickets, audit, tick: (m: number) => (clock = new Date(clock.getTime() + m * 60000)) };
 }
 
 describe("Support (BOLT-0128)", () => {
+  it("attaches up to 3 photos: signed upload, claim on send, signed reads for Desk", async () => {
+    const { support, objects } = setup();
+    const up = await support.requestImageUpload(USER, { contentType: "image/jpeg", bytes: 1000 });
+    expect(up.uploadUrl).toContain(`${USER}/${up.uploadId}.jpg`);
+    objects.set(`${USER}/${up.uploadId}.jpg`, { bytes: 1000, contentType: "image/jpeg" });
+    const t = await support.open(USER, { subject: "Wrong answer", category: "content_mistake", body: "See the photo", imageIds: [up.uploadId] });
+    const desk = await support.ticket(t.id);
+    expect(desk.images).toHaveLength(1);
+    expect(desk.images[0]?.url).toContain("https://storage.example/read/");
+    expect((await support.myTicket(USER, t.id)).images).toHaveLength(1);
+  });
+
+  it("refuses photos that are too big, wrong type, missing in storage, someone else's, reused or more than 3", async () => {
+    const { support, objects } = setup();
+    await expect(support.requestImageUpload(USER, { contentType: "image/gif", bytes: 10 })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(support.requestImageUpload(USER, { contentType: "image/png", bytes: 6 * 1024 * 1024 })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    const a = await support.requestImageUpload(USER, { contentType: "image/png", bytes: 10 });
+    await expect(support.open(USER, { subject: "Missing file", category: "other", body: "No object", imageIds: [a.uploadId] })).rejects.toMatchObject({ code: "IMAGE_UPLOAD_INVALID" });
+    objects.set(`${USER}/${a.uploadId}.png`, { bytes: 10, contentType: "image/png" });
+    await expect(support.open(OTHER, { subject: "Not mine", category: "other", body: "Steal it", imageIds: [a.uploadId] })).rejects.toMatchObject({ code: "IMAGE_UPLOAD_INVALID" });
+    await support.open(USER, { subject: "First use", category: "other", body: "Fine", imageIds: [a.uploadId] });
+    await expect(support.open(USER, { subject: "Second use", category: "other", body: "Again", imageIds: [a.uploadId] })).rejects.toMatchObject({ code: "IMAGE_UPLOAD_INVALID" });
+    const many = [];
+    for (let i = 0; i < 4; i++) many.push((await support.requestImageUpload(USER, { contentType: "image/webp", bytes: 10 })).uploadId);
+    await expect(support.open(USER, { subject: "Too many", category: "other", body: "Four", imageIds: many })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+
   it("billing tickets start high; others normal", async () => {
     const { support } = setup();
     expect((await support.open(USER, { subject: "Payment failed", category: "billing", body: "Charged twice" })).priority).toBe("high");

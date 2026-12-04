@@ -1626,6 +1626,12 @@ class ApiClient {
           return Ticket.fromJson(value);
         case 'TicketCategory':
           return TicketCategoryTypeTransformer().decode(value);
+        case 'TicketImage':
+          return TicketImage.fromJson(value);
+        case 'TicketImageUpload':
+          return TicketImageUpload.fromJson(value);
+        case 'TicketImageUploadBody':
+          return TicketImageUploadBody.fromJson(value);
         case 'TicketMessage':
           return TicketMessage.fromJson(value);
         case 'TicketPriority':

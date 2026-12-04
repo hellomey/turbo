@@ -3,7 +3,9 @@ import type { PrismaClient } from "@heymey/db";
 import type { AuditApi } from "@heymey/domain/modules/audit";
 import { createSupportModule } from "@heymey/domain/modules/support";
 import type { UsersApi } from "@heymey/domain/modules/users";
-import { AUDIT_API, PRISMA, SUPPORT_API, USERS_API } from "../../platform/tokens.js";
+import type { ApiEnv } from "../../platform/env.js";
+import { helpImageStorageFrom } from "../../platform/supabase-storage.js";
+import { AUDIT_API, ENV, PRISMA, SUPPORT_API, USERS_API } from "../../platform/tokens.js";
 import { SupportController } from "./support.controller.js";
 
 /** HTTP adapter for the `support` module (BOLT-0128). Names come from users; emails stay masked unless revealed. */
@@ -12,11 +14,12 @@ import { SupportController } from "./support.controller.js";
   providers: [
     {
       provide: SUPPORT_API,
-      inject: [PRISMA, AUDIT_API, USERS_API],
-      useFactory: (prisma: PrismaClient, audit: AuditApi, users: UsersApi) =>
+      inject: [PRISMA, AUDIT_API, USERS_API, ENV],
+      useFactory: (prisma: PrismaClient, audit: AuditApi, users: UsersApi, env: ApiEnv) =>
         createSupportModule({
           prisma,
           audit,
+          images: helpImageStorageFrom(env),
           people: {
             person: async (id) => {
               const u = await users.getById(id);

@@ -14,25 +14,31 @@ class TicketReplyBody {
   /// Returns a new [TicketReplyBody] instance.
   TicketReplyBody({
     required this.body,
+    this.imageIds = const [],
   });
 
   String body;
 
+  List<String> imageIds;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is TicketReplyBody &&
-    other.body == body;
+    other.body == body &&
+    _deepEquality.equals(other.imageIds, imageIds);
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (body.hashCode);
+    (body.hashCode) +
+    (imageIds.hashCode);
 
   @override
-  String toString() => 'TicketReplyBody[body=$body]';
+  String toString() => 'TicketReplyBody[body=$body, imageIds=$imageIds]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'body'] = this.body;
+      json[r'imageIds'] = this.imageIds;
     return json;
   }
 
@@ -57,6 +63,9 @@ class TicketReplyBody {
 
       return TicketReplyBody(
         body: mapValueOfType<String>(json, r'body')!,
+        imageIds: json[r'imageIds'] is Iterable
+            ? (json[r'imageIds'] as Iterable).cast<String>().toList(growable: false)
+            : const [],
       );
     }
     return null;

@@ -45,3 +45,18 @@ model SavedReply {
   updatedAt  DateTime @updatedAt
   createdAt  DateTime @default(now())
 }
+
+/// A photo attached to a Help request (private Storage bucket help-images; up to 3 per request, 5 MB each).
+/// ticketId stays null until the request is created; unclaimed rows are ignored after an hour.
+model TicketImage {
+  id          String   @id @db.Uuid
+  userId      String   @db.Uuid
+  ticketId    String?  @db.Uuid
+  path        String   @unique
+  contentType String
+  bytes       Int
+  createdAt   DateTime @default(now())
+
+  @@index([ticketId])
+  @@index([userId, createdAt])
+}
