@@ -17,6 +17,16 @@ IconData reactionIcon(Reaction r) => switch (r) {
   Reaction.sad => Icons.sentiment_dissatisfied_rounded,
 };
 
+/// The 3D icon name for each reaction.
+HmIconName reactionName(Reaction r) => switch (r) {
+  Reaction.like => HmIconName.like,
+  Reaction.support => HmIconName.support,
+  Reaction.love => HmIconName.love,
+  Reaction.insightful => HmIconName.insightful,
+  Reaction.funny => HmIconName.funny,
+  Reaction.sad => HmIconName.sad,
+};
+
 Color reactionColor(Reaction r, HmPalette p) => switch (r) {
   Reaction.like => p.primaryText,
   Reaction.support => p.success,
@@ -157,13 +167,7 @@ class _ReactionButtonState extends State<ReactionButton> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          mine == null
-                              ? Icons.thumb_up_alt_outlined
-                              : reactionIcon(mine),
-                          size: 20,
-                          color: mine == null ? null : reactionColor(mine, p),
-                        ),
+                        _ReactionGlyph(mine: mine),
                         const SizedBox(width: HmSpace.xs),
                         Text(
                           label,
@@ -239,10 +243,12 @@ class ReactionPicker extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: r == selected ? p.surface2 : null,
                       ),
-                      child: Icon(
-                        reactionIcon(r),
-                        color: reactionColor(r, p),
-                        size: r == selected ? 28 : 26,
+                      child: Center(
+                        child: HmGlyph3d(
+                          icon: reactionName(r).active,
+                          color: reactionName(r).tint(p),
+                          size: r == selected ? 30 : 26,
+                        ),
                       ),
                     ),
                   ),
@@ -300,9 +306,8 @@ class ReactionSummary extends StatelessWidget {
     final p = context.hm;
     final top = post.topReactions;
     if (post.likeCount <= 0 || top.isEmpty) return const SizedBox.shrink();
-    final spoken = [
-      for (final r in top) '${post.reactions[r]} ${r.label}',
-    ].join(', ');
+    final spoken = [for (final r in top) '${post.reactions[r]} ${r.label}']
+        .join(', ');
     return Semantics(
       label: 'Reactions: $spoken',
       excludeSemantics: true,
@@ -312,20 +317,42 @@ class ReactionSummary extends StatelessWidget {
           for (final r in top.take(3))
             Padding(
               padding: const EdgeInsets.only(right: 2),
-              child: Icon(
-                reactionIcon(r),
+              child: HmGlyph3d(
+                icon: reactionName(r).active,
+                color: reactionName(r).tint(p),
                 size: 16,
-                color: reactionColor(r, p),
+                shadow: false,
               ),
             ),
           const SizedBox(width: HmSpace.xs),
           Text(
             '${post.likeCount}',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: p.textMuted),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: p.textMuted),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The icon inside the reaction button: the plain like outline, or the 3D icon of my reaction. It pops when a
+/// reaction is first chosen.
+class _ReactionGlyph extends StatelessWidget {
+  const _ReactionGlyph({required this.mine});
+
+  final Reaction? mine;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = mine;
+    return HmPop(
+      trigger: r,
+      playOnFirstBuild: false,
+      haptic: false,
+      child: HmIcon(
+        r == null ? HmIconName.like : reactionName(r),
+        active: r != null,
       ),
     );
   }

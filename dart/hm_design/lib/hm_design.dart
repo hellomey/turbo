@@ -19,6 +19,7 @@ export 'src/widgets/layout.dart';
 export 'src/widgets/progress.dart';
 export 'src/widgets/views.dart';
 export 'src/widgets/art.dart';
+export 'src/widgets/hm_icon.dart';
 export 'src/widgets/bento.dart';
 export 'src/widgets/motion.dart';
 export 'src/widgets/mey.dart';
