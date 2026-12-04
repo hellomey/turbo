@@ -97,4 +97,55 @@ describe("games firewall", () => {
       }
     }
   });
+
+  it("FW-034 Flame Dash is skill only and pays Points only: a clamped finish prize through the economy API, nothing for practice or a run that did not count, never Sparks, XP or a public board", async () => {
+    const day = "2026-12-04";
+    const questions = Array.from({ length: 14 }, (_, i) => ({
+      id: `0199f5a1-0000-7000-8000-${String(i + 1).padStart(12, "0")}`, version: 1, kind: "single_choice", stem: `Q${i}`,
+      options: [{ id: "a", text: "A" }, { id: "b", text: "B" }], correctOptionIds: ["a"], explanationMarkdown: "Because.",
+    }));
+    const runs: { userId: string; day: string; submittedAt: Date | null }[] = [];
+    const courses: unknown[] = [];
+    let optIn = false;
+    const repo = {
+      course: async () => (courses[0] as never) ?? null,
+      insertCourse: async (c: unknown) => (courses.length ? false : (courses.push(c), true)),
+      run: async (u: string, d: string) => (runs.find((r) => r.userId === u && r.day === d) as never) ?? null,
+      insertRun: async (r: never) => (runs.push(r), true),
+      finishRun: async (u: string, d: string, f: object) => {
+        const r = runs.find((x) => x.userId === u && x.day === d);
+        if (!r || r.submittedAt) return false;
+        Object.assign(r, f);
+        return true;
+      },
+      boardOptIn: async () => optIn,
+      setBoardOptIn: async (_u: string, on: boolean) => void (optIn = on),
+      friendsBoard: async () => [],
+    };
+    const rewards = new FakeRewards();
+    const clock = new FakeClock(`${day}T06:30:00.000Z`);
+    const games = createGames({
+      repository: new FakeGamesRepo(), clock, rewards, questions: fakeQuestions(), randomInt: () => 0,
+      flameDash: { repo, questions: { pool: async () => questions }, settings: { int: async (k, f) => (k === "flame_dash.finish_points" ? 100_000 : f), text: async (_k, f) => f } },
+    });
+    expect(games.rules().flameDash).toMatchObject({ chanceElement: "none", stake: "none", prizeCurrencies: ["POINTS"] });
+    const started = await games.startFlameDash(U, "g4", false);
+    // Practice before the scored run is locked, so it cannot leak answers.
+    await expect(games.startFlameDash(U, "g4", true)).rejects.toMatchObject({ code: "DASH_PRACTICE_LOCKED" });
+    // A run that did not count (no time passed) pays nothing.
+    expect(await games.submitFlameDash(U, { examCode: "g4", digest: started.digest, choices: [] })).toMatchObject({ notCounted: true, pointsAwarded: 0 });
+    expect(rewards.awards).toEqual([]);
+    // A good run (second player) pays a clamped whole number of Points, once, with the per-day key.
+    const V2 = "0199f5a0-0000-7000-8000-0000000000aa";
+    const c2 = await games.startFlameDash(V2, "g4", false);
+    clock.set(`${day}T06:31:00.000Z`);
+    const good = (courses[0] as { gates: { index: number; correctLane: string; opensAtMs: number }[] }).gates.map((g) => ({ gate: g.index, lane: g.correctLane, atMs: g.opensAtMs + 400 }));
+    const r = await games.submitFlameDash(V2, { examCode: "g4", digest: c2.digest, choices: good });
+    expect(r.pointsAwarded).toBe(50);
+    expect(rewards.awards).toEqual([{ userId: V2, game: "flame_dash", amount: 50, sourceKey: `flame_dash:${V2}:${day}` }]);
+    // Practice and the rules never touch rewards.
+    await games.practiceFlameDash(V2, { examCode: "g4", digest: c2.digest, choices: good });
+    expect(rewards.awards).toHaveLength(1);
+    expect(code(gamesDir)).not.toMatch(/sparks|xpAward|awardXp|entitlement|billing/i);
+  });
 });

@@ -6,7 +6,10 @@
 ///   application/   Riverpod providers, view models and the repository over hm_api
 library;
 
+export 'application/flame_dash_controller.dart';
 export 'application/play_controller.dart';
 export 'presentation/confidence_duel_screen.dart';
 export 'presentation/daily_spin_screen.dart';
+export 'presentation/flame_dash_card.dart';
+export 'presentation/flame_dash_screen.dart';
 export 'presentation/play_tab.dart';

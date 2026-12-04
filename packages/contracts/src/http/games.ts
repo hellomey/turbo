@@ -122,5 +122,107 @@ export const GameRules = z
     sleep: z.object({ from: z.string(), to: z.string(), timeZone: z.literal("Asia/Kolkata") }),
     dailySpin: z.object({ oddsVersion: z.number().int().positive(), spinsPerDay: z.number().int().positive(), prizes: z.array(SpinPrize) }),
     confidenceDuel: DuelRules,
+    flameDash: z.lazy(() => FlameDashRules).optional(),
   })
   .openapi("GameRules");
+
+/**
+ * Flame Dash: a 60-second daily course, skill only (no chance element). One scored run a day; the finish prize is a
+ * small number of Points set in Desk. The client never receives the right lane before the run is scored.
+ */
+export const FlameDashRules = z
+  .object({
+    durationSeconds: z.number().int().positive(),
+    gatesMin: z.number().int().positive(),
+    gatesMax: z.number().int().positive(),
+    lanesPerGate: z.object({ min: z.number().int(), max: z.number().int() }),
+    scoredRunsPerDay: z.literal(1),
+    stake: z.literal("none"),
+    chanceElement: z.literal("none"),
+    correctPoints: z.number().int(),
+    comboBonusPerStep: z.number().int(),
+    comboStepsMax: z.number().int(),
+    speedBonusMax: z.number().int(),
+    prizeCurrencies: z.array(z.literal("POINTS")),
+  })
+  .openapi("FlameDashRules");
+
+export const FlameDashQuery = z.object({ examCode: ExamCode }).openapi("FlameDashQuery");
+
+export const FlameDashBoardRow = z
+  .object({ displayName: z.string(), score: z.number().int().min(0), isMe: z.boolean() })
+  .openapi("FlameDashBoardRow");
+
+export const FlameDashReview = z
+  .object({
+    gate: z.number().int(),
+    prompt: z.string(),
+    chosenLane: z.string().nullable(),
+    correct: z.boolean(),
+    correctText: z.string(),
+    explanationMarkdown: z.string(),
+  })
+  .openapi("FlameDashReview");
+
+export const FlameDashResult = z
+  .object({
+    practice: z.boolean(),
+    score: z.number().int().min(0),
+    correctCount: z.number().int().min(0),
+    totalGates: z.number().int().min(0),
+    accuracyPercent: z.number().int().min(0).max(100),
+    bestCombo: z.number().int().min(0),
+    pointsAwarded: z.number().int().min(0),
+    /** True when the run could not be counted (too fast, too late); it is shown but earns nothing. */
+    notCounted: z.boolean(),
+    review: z.array(FlameDashReview),
+    board: z.array(FlameDashBoardRow),
+  })
+  .openapi("FlameDashResult");
+
+export const FlameDashState = z
+  .object({
+    day: z.string(),
+    examCode: ExamCode,
+    asleep: z.boolean(),
+    status: z.enum(["ready", "in_progress", "played", "not_enough_questions"]),
+    rules: FlameDashRules,
+    /** Points for finishing a scored run (Desk setting). Never Sparks. */
+    finishPoints: z.number().int().min(0),
+    result: FlameDashResult.nullable(),
+    boardOptIn: z.boolean(),
+    /** Yesterday's top of the friends board earns a flame trail today (cosmetic only). */
+    flameTrailToday: z.boolean(),
+    board: z.array(FlameDashBoardRow),
+    nextCourseAt: z.iso.datetime(),
+  })
+  .openapi("FlameDashState");
+
+export const FlameDashLane = z.object({ id: z.string(), text: z.string() }).openapi("FlameDashLane");
+export const FlameDashGate = z
+  .object({ index: z.number().int().min(0), prompt: z.string(), lanes: z.array(FlameDashLane).min(2).max(3), opensAtMs: z.number().int(), closesAtMs: z.number().int() })
+  .openapi("FlameDashGate");
+
+/** The course without answers. `startedAt` is server time; a repeat call returns the same run (reconnect restore). */
+export const FlameDashCourse = z
+  .object({
+    digest: z.string(),
+    practice: z.boolean(),
+    startedAt: z.iso.datetime(),
+    durationMs: z.number().int().positive(),
+    gates: z.array(FlameDashGate),
+  })
+  .openapi("FlameDashCourse");
+
+export const FlameDashStartBody = z.object({ examCode: ExamCode, practice: z.boolean().optional() }).openapi("FlameDashStartBody");
+
+export const FlameDashSubmitBody = z
+  .object({
+    examCode: ExamCode,
+    digest: z.string().min(8).max(128),
+    choices: z.array(z.object({ gate: z.number().int().min(0).max(19), lane: z.string().min(1).max(4), atMs: z.number().int().min(0).max(120_000) })).max(20),
+  })
+  .openapi("FlameDashSubmitBody");
+
+export const FlameDashBoardOptInBody = z.object({ optIn: z.boolean() }).openapi("FlameDashBoardOptInBody");
+export const FlameDashBoardOptIn = z.object({ optIn: z.boolean() }).openapi("FlameDashBoardOptIn");

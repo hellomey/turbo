@@ -4,7 +4,7 @@ import "./rules.css";
 
 export const metadata: Metadata = {
   title: "Game rules and odds | HeyMey",
-  description: "HeyMey games are free. Prizes are Points only. The exact Daily Spin odds and Confidence Duel scoring.",
+  description: "HeyMey games are free. Prizes are Points only. The exact Daily Spin odds, Confidence Duel scoring and Flame Dash rules.",
 };
 
 // Game facts mirror the server tables in packages/domain/src/modules/games (DAILY_SPIN_ODDS v1, DUEL_RULES), which the
@@ -83,6 +83,22 @@ export default function Page() {
         <li>Duels earn up to 50 Points a day. After that you can keep playing for practice.</li>
         <li>Answers sent within 10 seconds of the start earn no Points.</li>
         <li>If your connection drops, you get 60 extra seconds. After that the duel is still marked, with no Points.</li>
+      </ul>
+
+      <h2>Flame Dash</h2>
+      <p>
+        A 60-second run with Mey the lamp. Gates come along with two or three answers each; tap the right one to keep
+        the flame bright and build a combo. A wrong lane only dims the flame. There is no chance element: your score
+        comes from what you know and how quickly you tap.
+      </p>
+      <ul className="st-list">
+        <li>Everyone studying the same exam gets the same course on the same day, made from published questions on your own exam&apos;s topics.</li>
+        <li>Each right answer scores 100, plus 10 for every step of your combo (up to 5 steps), plus up to 40 for a quick tap.</li>
+        <li>One scored run a day. After it, you can practise the same course as often as you like. Practice is never recorded and earns nothing.</li>
+        <li>Finishing a counted run earns 10 Points. This amount is set by HeyMey; the game screen always shows the current amount. Nothing else is paid, and it is never Sparks or money.</li>
+        <li>Scores show only to your mates and squad mates who have also switched the friends board on. It is off until you turn it on. There is no public leaderboard.</li>
+        <li>Top of your friends board for the day earns a flame trail for Mey the next day. It is a look only and changes no score or prize.</li>
+        <li>A run sent faster than a person could play, or long after the clock ended, still shows your answers but is not counted.</li>
       </ul>
 
       <h2>When games are open</h2>
