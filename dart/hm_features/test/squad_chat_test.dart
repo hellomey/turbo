@@ -356,7 +356,10 @@ void main() {
       await tester.pumpWidget(_app(_screen(), api));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('msg-m1')), findsOneWidget);
-      expect(find.bySemanticsLabel('Seen'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == 'Seen'),
+        findsOneWidget,
+      );
       expect(find.text('This message was deleted'), findsOneWidget);
       expect(find.byKey(const Key('share-card-p1')), findsOneWidget);
       expect(find.text('Asha added Bala'), findsOneWidget);
