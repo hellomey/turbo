@@ -1,12 +1,13 @@
 import { Global, Logger, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import type { ExamsApi } from "@heymey/domain/modules/exams";
+import type { LimitsService } from "@heymey/domain/modules/billing";
 import { createFeedModule, suggestPeople, type Person } from "@heymey/domain/modules/feed";
 import { createSparksWallet, PrismaSparksStore, type EconomyProgressionApi } from "@heymey/domain/modules/economy";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
 import type { NotificationsApi } from "@heymey/domain/modules/notifications";
 import { isMinorOn, type UsersApi } from "@heymey/domain/modules/users";
-import { CLOCK, ECONOMY_API, ENV, EXAMS_API, FEED_API, MODERATION_API, NOTIFICATIONS_API, PRISMA, SETTINGS, USERS_API } from "../../platform/tokens.js";
+import { CLOCK, ECONOMY_API, ENV, EXAMS_API, FEED_API, LIMITS_API, MODERATION_API, NOTIFICATIONS_API, PRISMA, SETTINGS, USERS_API } from "../../platform/tokens.js";
 import type { ApiEnv } from "../../platform/env.js";
 import { imageStorageFrom } from "../../platform/supabase-storage.js";
 import { istDayKey, type Clock, type SettingsPort } from "@heymey/domain/shared";
@@ -24,7 +25,7 @@ const log = new Logger("feed");
   providers: [
     {
       provide: FEED_API,
-      inject: [PRISMA, MODERATION_API, USERS_API, EXAMS_API, SETTINGS, ENV, NOTIFICATIONS_API, ECONOMY_API, CLOCK],
+      inject: [PRISMA, MODERATION_API, USERS_API, EXAMS_API, SETTINGS, ENV, NOTIFICATIONS_API, ECONOMY_API, CLOCK, LIMITS_API],
       useFactory: (
         prisma: PrismaClient,
         moderation: ModerationApi,
@@ -35,6 +36,7 @@ const log = new Logger("feed");
         notifications: NotificationsApi,
         economy: EconomyProgressionApi,
         clock: Clock,
+        limits: LimitsService,
       ) => {
         const person = (u: { id: string; nickname: string | null; avatarId: number | null; avatarKey?: string | null }): Person => ({
           id: u.id,
@@ -48,6 +50,8 @@ const log = new Logger("feed");
           moderation,
           settings,
           sparks: wallet,
+          // R31: post impressions are for Pro authors.
+          entitlements: { isPro: (userId) => limits.isPro(userId) },
           sparksBalance: (userId) => wallet.balance(userId),
           // Without SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY image posting is off and the app says so.
           images: imageStorageFrom(env),

@@ -103,6 +103,8 @@ export interface SquadDeps {
   names: { displayNames(userIds: string[]): Promise<Map<string, string>> };
   now: () => Date;
   inviteCode: () => string;
+  /** R31: members a squad this person starts can hold (Free or Pro size). Absent = DEFAULT_CAPACITY. Existing squads keep theirs. */
+  capacityFor?: (userId: string) => Promise<number>;
 }
 
 /** What blocks a chat message, or null. Keeps squads safe and stops sharing personal details. */
@@ -177,7 +179,7 @@ export async function create(
       language: input.language,
       isOpen: input.isOpen,
       inviteCode: d.inviteCode(),
-      capacity: DEFAULT_CAPACITY,
+      capacity: d.capacityFor ? await d.capacityFor(userId) : DEFAULT_CAPACITY,
       ownerId: userId,
     },
     at,

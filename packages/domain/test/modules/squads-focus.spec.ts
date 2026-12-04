@@ -7,7 +7,7 @@ const B = "00000000-0000-7000-8000-00000000000b";
 const C = "00000000-0000-7000-8000-00000000000c";
 let clock = new Date("2026-11-29T10:00:00Z");
 
-function squadSetup(limits: Record<string, string[]> = {}) {
+function squadSetup(limits: Record<string, string[]> = {}, capacityFor?: (userId: string) => Promise<number>) {
   const squads = new Map<string, SquadRow>();
   const members = new Map<string, Map<string, MemberRow>>();
   const msgs: MessageRow[] = [];
@@ -92,6 +92,7 @@ function squadSetup(limits: Record<string, string[]> = {}) {
     names: { displayNames: async (ids) => new Map(ids.map((i) => [i, i === A ? "Arun" : "Bala"])) },
     now: () => clock,
     inviteCode: () => `CODE${n}XYZ`.slice(0, 8),
+    ...(capacityFor ? { capacityFor } : {}),
   });
   return { api, squads, msgs, reports };
 }
@@ -117,6 +118,14 @@ describe("Squads (BOLT-0133)", () => {
     expect(found.map((s) => s.name)).toEqual(["Group 4 Tigers", "Chennai VAO"]);
     expect(found[0]?.nearby).toBe(true);
     expect(await api.discover(A, { district: "Coimbatore", examCode: "tnpsc-group-4" }, "nearby", null)).toEqual([]);
+  });
+
+  it("R31: squad size comes from the owner's plan; the default stays 30 without a policy", async () => {
+    const policy = squadSetup({}, async (u) => (u === A ? 50 : 10));
+    expect((await policy.api.create(A, base)).capacity).toBe(50);
+    expect((await policy.api.create(B, { ...base, name: "Free squad" })).capacity).toBe(10);
+    const plain = squadSetup();
+    expect((await plain.api.create(A, base)).capacity).toBe(30);
   });
 
   it("invite-only squads need the code; joining is limited to 3 squads", async () => {
