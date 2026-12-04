@@ -6,6 +6,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:hm_features/src/expo/presentation/expo_hero_tile.dart';
 import 'package:hm_features/src/study_map/domain/study_map_view.dart';
 import 'package:hm_features/src/study_map/presentation/study_map_body.dart';
+import 'package:hm_features/src/study_map/presentation/lamp_path.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fakes.dart';
