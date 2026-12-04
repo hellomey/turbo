@@ -9,6 +9,7 @@ import '../../practice/presentation/study_widgets.dart';
 import '../../engage/application/engage_providers.dart'
     show routeOpenerProvider;
 import '../application/pyq_providers.dart';
+import 'request_paper_sheet.dart';
 
 /// PYQ Vault (§19.4 Q31, §11, INT-002-S09): filters by year, subject, difficulty. Older years are Pro and
 /// marked before a tap (§19.9 Q82, D-2026-10-22-20).
@@ -44,6 +45,7 @@ class PyqVaultScreen extends ConsumerWidget {
           onFilter: ref.read(pyqFilterProvider.notifier).set,
           onPractise: () => onPractise(filter),
           onSeePro: () => ref.read(routeOpenerProvider)(context, '/store'),
+          examCode: examCode,
         ),
       ),
     );
@@ -61,6 +63,7 @@ class PyqVaultBody extends StatelessWidget {
     this.page,
     this.loadingPage = false,
     this.pageError,
+    this.examCode,
   });
 
   final PyqFacetsView facets;
@@ -68,6 +71,9 @@ class PyqVaultBody extends StatelessWidget {
   final PyqPageView? page;
   final bool loadingPage;
   final String? pageError;
+
+  /// When set, the foot of the list offers "Request this paper".
+  final String? examCode;
   final ValueChanged<PyqFilter> onFilter;
   final VoidCallback onPractise;
 
@@ -221,6 +227,10 @@ class PyqVaultBody extends StatelessWidget {
                   )
                 : null,
           ),
+        if (examCode != null) ...[
+          const SizedBox(height: HmSpace.lg),
+          RequestPaperCard(examCode: examCode!),
+        ],
       ],
     );
   }
