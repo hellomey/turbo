@@ -442,3 +442,136 @@ class HmBetaChip extends StatelessWidget {
     );
   }
 }
+
+/// A compact hero for lists that already carry many tiles (Today): an eyebrow, a title of at most two
+/// lines, one short line, a small mascot at the side, one primary button and a row of small actions.
+/// About 40% shorter than [HmBentoHero]. At 200% text the mascot is dropped so nothing is squeezed.
+class HmCompactHero extends StatelessWidget {
+  const HmCompactHero({
+    super.key,
+    required this.title,
+    this.eyebrow,
+    this.message,
+    this.pic,
+    this.primaryLabel,
+    this.primarySemanticLabel,
+    this.primaryKey,
+    this.primaryIcon,
+    this.onPrimary,
+    this.actions = const [],
+    this.banner,
+  });
+
+  final String title;
+  final String? eyebrow;
+  final String? message;
+  final HmPic? pic;
+  final String? primaryLabel;
+  final String? primarySemanticLabel;
+  final Key? primaryKey;
+  final IconData? primaryIcon;
+  final VoidCallback? onPrimary;
+
+  /// Small actions under the primary button (use [HmGhostButton]).
+  final List<Widget> actions;
+
+  /// An optional status row above the button, such as "Done. Well done."
+  final Widget? banner;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.hm;
+    final plain = HmPlain.of(context);
+    final text = Theme.of(context).textTheme;
+    final fill = plain
+        ? p.surface
+        : (p.brightness == Brightness.light
+              ? context.tint(HmTint.amber)
+              : p.surface2);
+    final on = _onColor(p, fill);
+    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final showPic = pic != null && !plain && scale <= 1.4;
+    return HmCard(
+      color: fill,
+      padding: const EdgeInsets.all(HmSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (eyebrow != null) ...[
+                      Text(
+                        eyebrow!.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.labelLarge?.copyWith(
+                          color: p.brightness == Brightness.light
+                              ? p.goldText
+                              : on,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                      const SizedBox(height: HmSpace.xxs),
+                    ],
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleLarge?.copyWith(
+                          color: on,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (message != null) ...[
+                      const SizedBox(height: HmSpace.xxs),
+                      Text(
+                        message!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodyMedium?.copyWith(
+                          color: on.withValues(alpha: 0.8),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (showPic) ...[
+                const SizedBox(width: HmSpace.md),
+                ExcludeSemantics(child: HmPicture(pic!, height: 64)),
+              ],
+            ],
+          ),
+          if (banner != null) ...[const SizedBox(height: HmSpace.sm), banner!],
+          if (primaryLabel != null && onPrimary != null) ...[
+            const SizedBox(height: HmSpace.md),
+            HmPrimaryButton(
+              key: primaryKey,
+              label: primaryLabel!,
+              semanticLabel: primarySemanticLabel,
+              icon: primaryIcon,
+              onPressed: onPrimary,
+            ),
+          ],
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: HmSpace.xs),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: HmSpace.sm,
+              children: actions,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
