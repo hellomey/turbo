@@ -549,9 +549,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('change-icon')), findsOneWidget);
       expect(find.byKey(const Key('edit-description')), findsOneWidget);
-      expect(find.byKey(const Key('add-members')), findsOneWidget);
-      expect(find.byKey(const Key('admin-badge-$_me')), findsOneWidget);
-      expect(find.byKey(const Key('manage-$_other')), findsOneWidget);
+      expect(
+        find.byKey(const Key('add-members'), skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('admin-badge-$_me'), skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('manage-$_other'), skipOffstage: false),
+        findsOneWidget,
+      );
       await tester.scrollUntilVisible(
         find.byKey(const Key('squad-delete')),
         300,
@@ -568,7 +577,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('change-icon')), findsNothing);
       expect(find.byKey(const Key('edit-description')), findsNothing);
-      expect(find.byKey(const Key('add-members')), findsNothing);
+      expect(
+        find.byKey(const Key('add-members'), skipOffstage: false),
+        findsNothing,
+      );
       await tester.scrollUntilVisible(
         find.byKey(const Key('squad-leave')),
         300,
