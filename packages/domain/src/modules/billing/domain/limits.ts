@@ -45,7 +45,7 @@ export const LIMIT_SETTING_KEYS: Record<keyof LimitPolicy, string> = {
   tracksFree: "limits.tracks_free",
   tracksPro: "limits.tracks_pro",
   mocksPerMonthFree: "limits.mocks_per_month_free",
-  pyqFreeYears: "limits.pyq_free_years",
+  pyqFreeYears: "limits.free_pyq_years",
   mistakesFree: "limits.mistakes_free",
   aiDoubtFree: "limits.ai_doubt_free",
   aiDoubtPro: "limits.ai_doubt_pro",

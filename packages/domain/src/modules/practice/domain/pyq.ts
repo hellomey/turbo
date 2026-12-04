@@ -5,9 +5,9 @@ import { PRACTICE_CONFIG } from "./config.js";
  * PYQ Vault rules (blueprint §11 "PYQ: latest years free", §19.4; U-practice invariant 10). Pure.
  * Free users see full items only for the latest N exam years held for that exam; older years are `locked`.
  */
-export function unlockedYears(yearsHeld: readonly number[], entitled: boolean): ReadonlySet<number> {
+export function unlockedYears(yearsHeld: readonly number[], entitled: boolean, freeYears: number = PRACTICE_CONFIG.pyqFreeLatestYears): ReadonlySet<number> {
   const sorted = [...new Set(yearsHeld)].sort((a, b) => b - a);
-  return new Set(entitled ? sorted : sorted.slice(0, PRACTICE_CONFIG.pyqFreeLatestYears));
+  return new Set(entitled ? sorted : sorted.slice(0, freeYears));
 }
 
 /** Keyset cursor over (year desc, id asc). Opaque base64url for the client. */

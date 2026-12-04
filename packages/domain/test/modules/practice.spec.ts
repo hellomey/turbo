@@ -254,7 +254,7 @@ describe("practice use cases", () => {
 
   it("R31: a level-aware limit port sets the free daily cap (here 2) and Pro stays unlimited", async () => {
     const clock = new FakeClock("2026-10-22T10:00:00.000Z");
-    const limits = { dailyLimit: async (_u: string, pro: boolean) => (pro ? null : 2), mistakesCap: async () => null };
+    const limits = { dailyLimit: async (_u: string, pro: boolean) => (pro ? null : 2), mistakesCap: async () => null, pyqFreeYears: async () => 2 };
     const { api, content } = buildPractice(clock, { limits });
     const ids = content.bank.map((b) => b.question.id);
     const s = await api.startSession(USER, { mode: "practice", examCode: EXAM, size: 5 });
@@ -268,7 +268,7 @@ describe("practice use cases", () => {
 
   it("R31: free sees only the latest mistakes up to the cap, paged; older ones are kept", async () => {
     const clock = new FakeClock("2026-10-22T10:00:00.000Z");
-    const limits = { dailyLimit: async () => null, mistakesCap: async (_u: string, pro: boolean) => (pro ? null : 2) };
+    const limits = { dailyLimit: async () => null, mistakesCap: async (_u: string, pro: boolean) => (pro ? null : 2), pyqFreeYears: async () => 2 };
     const { api } = buildPractice(clock, { limits });
     const s = await api.startSession(USER, { mode: "practice", examCode: EXAM, size: 5 });
     for (const q of s.questions.slice(0, 3)) {
@@ -304,6 +304,15 @@ describe("practice use cases", () => {
     const drill = [...pro.repo.drillMap.values()][0];
     if (drill) drill.status = "done";
     expect(await codeOf(pro.api.startSession(USER, { mode: "drill", examCode: EXAM, drillId: drill?.id as string, size: 5 }))).toBe("PRACTICE_SESSION_CLOSED");
+  });
+
+  it("R31: the number of free PYQ years is a setting; older years stay visible but locked, Pro sees all", async () => {
+    const limits = { dailyLimit: async () => null, mistakesCap: async () => null, pyqFreeYears: async () => 1 };
+    const free = buildPractice(new FakeClock(), { limits });
+    expect((await free.api.pyqFacets(USER, EXAM)).years.map((y) => [y.year, y.locked])).toEqual([[2024, false], [2023, true], [2022, true], [2021, true]]);
+    const pro = buildPractice(new FakeClock(), { entitlement: "pro", limits });
+    expect((await pro.api.pyqFacets(USER, EXAM)).years.every((y) => !y.locked)).toBe(true);
+    expect([...unlockedYears([2019, 2024, 2022], false, 3)]).toEqual([2024, 2022, 2019]);
   });
 
   it("PYQ Vault: filters, cursor pages, older years locked without text for Free (inv. 10)", async () => {

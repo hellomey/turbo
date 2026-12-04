@@ -131,4 +131,6 @@ export interface PracticeLimitsPort {
   dailyLimit(userId: string, pro: boolean): Promise<number | null>;
   /** Mistakes a learner may open; `null` = all. */
   mistakesCap(userId: string, pro: boolean): Promise<number | null>;
+  /** Latest paper years open for free (Desk setting limits.free_pyq_years). */
+  pyqFreeYears(): Promise<number>;
 }

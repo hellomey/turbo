@@ -23,7 +23,7 @@ taken away. After a downgrade all data stays; limits only gate new use.
 | `limits.tracks_free` | 1 | Exams a free learner can follow. |
 | `limits.tracks_pro` | 3 | Exams a Pro learner can follow. |
 | `exam_hall.free_full_mocks_per_week` | 1 | Existing key. Free full mocks per IST week (see "Not yet monthly"). |
-| `limits.pyq_free_years` | 2 | Latest paper years open for free. Pro: all years with explanations. |
+| `limits.free_pyq_years` | 2 | Latest paper years open for free. Pro: all years with explanations. |
 | `limits.mistakes_free` | 20 | Latest mistakes a free learner can open. Older ones are kept. Pro: all. |
 | `limits.ai_doubt_free` | 3 | AI doubt help questions per day, free. |
 | `limits.ai_doubt_pro` | 25 | AI doubt help questions per day, Pro. |
@@ -52,5 +52,5 @@ The structured error for new gates is `LIMIT_REACHED` (HTTP 429) with details
 - Mocks are still counted per IST week, not per month; moving them needs the exam-hall allowance rows and the
   `weekStart` contract field changed together.
 - AI doubt help has no route yet, so its counter reads 0 and `assertWithin("ai_doubt")` is ready for it.
-- `limits.pyq_free_years`, `limits.tracks_*` and `limits.squad_size_*` are settings and appear in `/v1/me/limits` (tracks),
+- `limits.free_pyq_years`, `limits.tracks_*` and `limits.squad_size_*` are settings and appear in `/v1/me/limits` (tracks),
   but the PYQ, track-add and squad-create code still use their built-in values.

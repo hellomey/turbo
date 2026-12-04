@@ -41,6 +41,10 @@ async function entitledOf(d: PracticeDeps, userId: string): Promise<boolean> {
   return (await d.billing.entitlementOf(userId)) === "pro";
 }
 
+async function pyqFreeYears(d: PracticeDeps): Promise<number> {
+  return d.limits ? d.limits.pyqFreeYears() : PRACTICE_CONFIG.pyqFreeLatestYears;
+}
+
 async function limitOf(d: PracticeDeps, userId: string, entitled: boolean): Promise<number | null> {
   return d.limits ? d.limits.dailyLimit(userId, entitled) : dailyLimitFor(entitled ? "pro" : "free");
 }
@@ -90,7 +94,7 @@ export async function startSession(d: PracticeDeps, userId: string, body: StartP
     if (body.mode === "practice") {
       questions = await d.content.pick({ topicIds, count: size });
     } else if (body.mode === "pyq") {
-      const years = unlockedYears((await d.content.pyqYears(body.examCode)).map((y) => y.year), entitled);
+      const years = unlockedYears((await d.content.pyqYears(body.examCode)).map((y) => y.year), entitled, await pyqFreeYears(d));
       questions = years.size ? await d.content.pick({ topicIds, count: size, pyqExamCode: body.examCode, pyqYears: [...years] }) : [];
     } else {
       const rows = await d.repo.mistakes(userId, { topicIds, take: size });
@@ -334,7 +338,7 @@ export async function listDrills(d: PracticeDeps, userId: string): Promise<Conce
 export async function searchPyqs(d: PracticeDeps, userId: string, q: PyqQueryInput): Promise<PyqPageDto> {
   const scoped = q.subjectCode !== undefined || q.topicId !== undefined;
   const topicIds = await d.content.scope({ examCode: q.examCode, subjectCode: q.subjectCode, topicId: q.topicId });
-  const unlocked = unlockedYears((await d.content.pyqYears(q.examCode)).map((y) => y.year), await entitledOf(d, userId));
+  const unlocked = unlockedYears((await d.content.pyqYears(q.examCode)).map((y) => y.year), await entitledOf(d, userId), await pyqFreeYears(d));
   const rows = await d.content.pyqPage({
     examCode: q.examCode,
     topicIds: scoped ? topicIds : undefined,
@@ -356,7 +360,7 @@ export async function searchPyqs(d: PracticeDeps, userId: string, q: PyqQueryInp
 export async function pyqFacets(d: PracticeDeps, userId: string, examCode: string): Promise<PyqFacetsDto> {
   await d.content.scope({ examCode });
   const years = await d.content.pyqYears(examCode);
-  const unlocked = unlockedYears(years.map((y) => y.year), await entitledOf(d, userId));
+  const unlocked = unlockedYears(years.map((y) => y.year), await entitledOf(d, userId), await pyqFreeYears(d));
   return {
     examCode,
     years: years.map((y) => ({ year: y.year, count: y.count, locked: !unlocked.has(y.year) })),

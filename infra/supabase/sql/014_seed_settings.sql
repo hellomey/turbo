@@ -41,7 +41,7 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('limits.practice_daily_later',      '15'),
   ('limits.tracks_free',               '1'),
   ('limits.tracks_pro',                '3'),
-  ('limits.pyq_free_years',            '2'),
+  ('limits.free_pyq_years',            '2'),
   ('limits.mistakes_free',             '20'),
   ('limits.ai_doubt_free',             '3'),
   ('limits.ai_doubt_pro',              '25'),
