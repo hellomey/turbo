@@ -6,7 +6,9 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart';
+import '../../social/presentation/follow_state_button.dart';
 import '../application/feed_controller.dart';
+import '../domain/feed_models.dart' show FollowState, PersonView;
 import '../../study_map/application/study_providers.dart';
 import '../../study_map/domain/study_map_view.dart';
 import 'feed_screens.dart';
@@ -39,6 +41,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   bool _busy = false;
   Object? _error;
   int _seq = 0;
+  final _followState = <String, FollowState>{};
+  final _followBusy = <String>{};
 
   static const pause = Duration(milliseconds: 350);
 
@@ -185,6 +189,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     return null;
   }
 
+  Future<void> _toggle(PersonView p) async {
+    final current = _followState[p.id] ?? p.followState;
+    setState(() => _followBusy.add(p.id));
+    final toast = HmToast.of(context);
+    try {
+      final next = await toggleFollow(ref.read(hmApiProvider), p.id, current);
+      if (mounted) setState(() => _followState[p.id] = next);
+    } on Object catch (e) {
+      toast.show(messageOf(e), kind: HmToastKind.error);
+    } finally {
+      if (mounted) setState(() => _followBusy.remove(p.id));
+    }
+  }
+
   Widget _people(bool short) {
     final list = _results.people;
     final state = _state(short, list.isEmpty, 'people');
@@ -200,7 +218,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
               size: 40,
               ring: false,
             ),
-            title: Text(p.name),
+            title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+            trailing: FollowStateButton(
+              key: Key('search-follow-${p.id}'),
+              state: _followState[p.id] ?? p.followState,
+              name: p.name,
+              busy: _followBusy.contains(p.id),
+              onPressed: () => _toggle(p),
+            ),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => PublicProfileScreen(userId: p.id),

@@ -1,9 +1,16 @@
-// Chats (plan v2 §4 Social): my squad chats with the last message, its time and what I have not read.
+// Chats (plan v2 §4 Social, r29): squad chats and one-to-one chats in one list, with a search box, the filters
+// All, Unread, Drafts, Squads and People, a 3-dot menu on people chats, and a New message button.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart';
+import '../../social/application/direct_providers.dart';
+import '../../social/domain/direct_models.dart';
+import '../../social/presentation/direct_thread_screen.dart';
+import '../../social/presentation/follow_requests_screen.dart';
+import '../../social/presentation/new_message_screen.dart';
 import '../../tracks/application/tracks_provider.dart';
 import '../application/chats_provider.dart';
 
@@ -33,7 +40,80 @@ String chatTime(DateTime t, DateTime now) {
   return '${t.day} ${months[t.month - 1]}';
 }
 
-class ChatsScreen extends ConsumerWidget {
+enum ChatFilter {
+  all('All'),
+  unread('Unread'),
+  drafts('Drafts'),
+  squads('Squads'),
+  people('People');
+
+  const ChatFilter(this.label);
+  final String label;
+}
+
+/// One row of the merged list: a squad chat or a chat with one person.
+class ChatEntry {
+  const ChatEntry.squad(ChatPreview this.squad) : direct = null;
+  const ChatEntry.direct(DirectChatView this.direct) : squad = null;
+
+  final ChatPreview? squad;
+  final DirectChatView? direct;
+
+  bool get isSquad => squad != null;
+  String get id => isSquad ? squad!.squadId : direct!.chatId;
+  String get name => isSquad ? squad!.name : direct!.person.name;
+  int get unread => isSquad ? squad!.unread : direct!.unread;
+  bool get muted => !isSquad && direct!.muted;
+  bool get hiddenPreview => isSquad ? squad!.lastHidden : direct!.lastHidden;
+  DateTime? get at => isSquad ? squad!.lastAt : direct!.lastAt;
+  String? get avatarKey => isSquad ? null : direct!.person.avatarKey;
+
+  /// The text shown under the name (also what the search box matches besides the name).
+  String get preview {
+    if (isSquad) {
+      final c = squad!;
+      if (!c.hasMessages) return 'No messages yet. Say hello.';
+      if (c.lastHidden) return 'Message removed by moderation';
+      return '${c.lastMine ? 'You' : c.lastAuthor}: ${c.lastBody ?? ''}';
+    }
+    final c = direct!;
+    if (c.lastAt == null) return 'No messages yet. Say hello.';
+    if (c.lastHidden) return 'Message removed by moderation';
+    return '${c.lastMine ? 'You: ' : ''}${c.lastBody ?? ''}';
+  }
+}
+
+/// Squads and people together, newest first, then filtered and searched. Pure, so it is easy to test.
+List<ChatEntry> filterChats({
+  required List<ChatPreview> squads,
+  required List<DirectChatView> people,
+  required ChatFilter filter,
+  required String query,
+  required Map<String, String> drafts,
+}) {
+  final all = <ChatEntry>[
+    for (final s in squads) ChatEntry.squad(s),
+    for (final d in people) ChatEntry.direct(d),
+  ]..sort((a, b) => (b.at?.millisecondsSinceEpoch ?? 0) - (a.at?.millisecondsSinceEpoch ?? 0));
+  final q = query.trim().toLowerCase();
+  bool inFilter(ChatEntry e) => switch (filter) {
+    ChatFilter.all => true,
+    ChatFilter.unread => e.unread > 0,
+    ChatFilter.drafts => !e.isSquad && drafts.containsKey(e.id),
+    ChatFilter.squads => e.isSquad,
+    ChatFilter.people => !e.isSquad,
+  };
+  bool matches(ChatEntry e) =>
+      q.isEmpty ||
+      e.name.toLowerCase().contains(q) ||
+      e.preview.toLowerCase().contains(q);
+  return [
+    for (final e in all)
+      if (inFilter(e) && matches(e)) e,
+  ];
+}
+
+class ChatsScreen extends ConsumerStatefulWidget {
   const ChatsScreen({
     super.key,
     required this.onOpenSquad,
@@ -44,10 +124,102 @@ class ChatsScreen extends ConsumerWidget {
   final VoidCallback onFindSquads;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.hm;
-    final text = Theme.of(context).textTheme;
-    final inbox = ref.watch(chatInboxProvider);
+  ConsumerState<ChatsScreen> createState() => _ChatsScreenState();
+}
+
+class _ChatsScreenState extends ConsumerState<ChatsScreen> {
+  final _search = TextEditingController();
+  var _filter = ChatFilter.all;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _refresh() {
+    ref
+      ..invalidate(chatInboxProvider)
+      ..invalidate(directInboxProvider)
+      ..invalidate(followRequestCountProvider);
+  }
+
+  Future<void> _openDirect(DirectChatView c) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DirectThreadScreen(chatId: c.chatId, person: c.person),
+      ),
+    );
+    if (mounted) ref.invalidate(directInboxProvider);
+  }
+
+  Future<void> _menu(DirectChatView c, String action) async {
+    final toast = HmToast.of(context);
+    final api = ref.read(hmApiProvider);
+    switch (action) {
+      case 'mute':
+        try {
+          await api.updateDirectChat(c.chatId, muted: !c.muted);
+          ref.invalidate(directInboxProvider);
+          toast.success(c.muted ? 'Chat unmuted.' : 'Chat muted.');
+        } on Object catch (e) {
+          toast.show(messageOf(e), kind: HmToastKind.error);
+        }
+      case 'delete':
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (d) => AlertDialog(
+            title: Text('Delete chat with ${c.person.name}?'),
+            content: const Text(
+              'It is cleared for you only. The other person keeps their copy.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(d, false),
+                child: const Text('Keep'),
+              ),
+              TextButton(
+                key: const Key('delete-chat-confirm'),
+                onPressed: () => Navigator.pop(d, true),
+                child: const Text('Delete'),
+              ),
+            ],
+          ),
+        );
+        if (ok != true || !mounted) return;
+        try {
+          await api.deleteDirectChat(c.chatId);
+          ref.read(chatDraftsProvider.notifier).clear(c.chatId);
+          await refreshDirectUnread(ref);
+          toast.success('Chat deleted.');
+        } on Object catch (e) {
+          toast.show(messageOf(e), kind: HmToastKind.error);
+        }
+      case 'report':
+        if (c.lastId == null || c.lastMine || c.lastHidden) {
+          toast.show(
+            'Open the chat and long-press a message from them to report it.',
+            kind: HmToastKind.info,
+          );
+          return;
+        }
+        await reportDirectMessageFlow(context, ref, c.lastId!);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final squads = ref.watch(chatInboxProvider);
+    final people = ref.watch(directInboxProvider);
+    final drafts = ref.watch(chatDraftsProvider);
+    final requests = ref.watch(followRequestCountProvider).value ?? 0;
+
+    final loading =
+        (squads.isLoading && !squads.hasValue) ||
+        (people.isLoading && !people.hasValue);
+    final squadsFailed = squads.hasError && !squads.hasValue;
+    final peopleFailed = people.hasError && !people.hasValue;
+
     return HmScreen(
       title: 'Chats',
       actions: [
@@ -55,97 +227,326 @@ class ChatsScreen extends ConsumerWidget {
           key: const Key('chats-find'),
           tooltip: 'Find squads',
           icon: const Icon(Icons.group_add_outlined),
-          onPressed: onFindSquads,
+          onPressed: widget.onFindSquads,
         ),
       ],
-      body: inbox.when(
-        loading: () => const HmSkeletonList(label: 'Loading your chats'),
-        error: (e, _) => HmErrorView(
-          message: messageOf(e),
-          onRetry: () => ref.invalidate(chatInboxProvider),
-        ),
-        data: (v) {
-          if (v.items.isEmpty) {
-            return HmEmptyView(
-              art: HmArtName.mascotWave,
-              title: 'No chats yet',
-              message:
-                  'Join a squad to chat with people preparing for the same exam.',
-              actionLabel: 'Find squads',
-              onAction: onFindSquads,
-            );
-          }
-          final now = DateTime.now();
-          return RefreshIndicator(
-            onRefresh: () async => ref.invalidate(chatInboxProvider),
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(vertical: HmSpace.sm),
-              itemCount: v.items.length,
-              separatorBuilder: (_, _) => const Divider(height: 1, indent: 76),
-              itemBuilder: (context, i) {
-                final c = v.items[i];
-                final preview = !c.hasMessages
-                    ? 'No messages yet. Say hello.'
-                    : c.lastHidden
-                    ? 'Message removed by moderation'
-                    : '${c.lastMine ? 'You' : c.lastAuthor}: ${c.lastBody ?? ''}';
-                final unread = c.unread > 0;
-                return ListTile(
-                  key: Key('chat-${c.squadId}'),
-                  onTap: () => onOpenSquad(c.squadId),
-                  leading: HmAvatar(name: c.name, size: 48, ring: false),
-                  title: Text(
-                    c.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleMedium?.copyWith(
-                      fontWeight: unread ? FontWeight.w900 : FontWeight.w600,
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('chats-new-message'),
+        onPressed: () async {
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const NewMessageScreen()),
+          );
+          if (mounted) _refresh();
+        },
+        icon: const Icon(Icons.edit_outlined),
+        label: const Text('New message'),
+      ),
+      body: loading
+          ? const HmSkeletonList(label: 'Loading your chats')
+          : squadsFailed && peopleFailed
+          ? HmErrorView(message: messageOf(squads.error!), onRetry: _refresh)
+          : _content(
+              squads.value?.items ?? const [],
+              people.value?.items ?? const [],
+              drafts,
+              requests,
+              squadsFailed != peopleFailed,
+            ),
+    );
+  }
+
+  Widget _content(
+    List<ChatPreview> squads,
+    List<DirectChatView> people,
+    Map<String, String> drafts,
+    int requests,
+    bool partialFailed,
+  ) {
+    final p = context.hm;
+    final text = Theme.of(context).textTheme;
+    final rows = filterChats(
+      squads: squads,
+      people: people,
+      filter: _filter,
+      query: _search.text,
+      drafts: drafts,
+    );
+    final nothingAtAll = squads.isEmpty && people.isEmpty;
+    final now = DateTime.now();
+    return RefreshIndicator(
+      onRefresh: () async => _refresh(),
+      child: ListView(
+        key: const Key('chats-list'),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: 96),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              HmSpace.lg,
+              HmSpace.sm,
+              HmSpace.lg,
+              HmSpace.xs,
+            ),
+            child: TextField(
+              key: const Key('chats-search'),
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'Search chats',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _search.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () => setState(_search.clear),
+                      ),
+              ),
+            ),
+          ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: HmSpace.lg),
+            child: Row(
+              children: [
+                for (final f in ChatFilter.values)
+                  Padding(
+                    padding: const EdgeInsets.only(right: HmSpace.sm),
+                    child: ChoiceChip(
+                      key: Key('chats-filter-${f.name}'),
+                      label: Text(f.label),
+                      selected: _filter == f,
+                      onSelected: (_) => setState(() => _filter = f),
                     ),
                   ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        preview,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodyMedium?.copyWith(
-                          color: unread ? null : p.textMuted,
-                          fontStyle: c.lastHidden ? FontStyle.italic : null,
-                        ),
-                      ),
-                      Text(
-                        examName(c.examCode),
-                        style: text.bodySmall?.copyWith(color: p.textMuted),
-                      ),
-                    ],
+              ],
+            ),
+          ),
+          if (partialFailed)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                HmSpace.lg,
+                HmSpace.sm,
+                HmSpace.lg,
+                0,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Some chats could not load.',
+                      style: text.bodySmall?.copyWith(color: p.textMuted),
+                    ),
                   ),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (c.lastAt != null)
-                        Text(
-                          chatTime(c.lastAt!, now),
-                          style: text.bodySmall?.copyWith(
-                            color: unread ? p.primary : p.textMuted,
-                          ),
-                        ),
-                      const SizedBox(height: HmSpace.xs),
-                      if (unread)
-                        Badge(
-                          key: Key('chat-unread-${c.squadId}'),
-                          label: Text(c.unread > 99 ? '99+' : '${c.unread}'),
-                          backgroundColor: p.primary,
-                          textColor: p.onPrimary,
-                        ),
-                    ],
+                  TextButton(
+                    key: const Key('chats-retry'),
+                    onPressed: _refresh,
+                    child: const Text('Try again'),
+                  ),
+                ],
+              ),
+            ),
+          if (requests > 0)
+            ListTile(
+              key: const Key('chats-follow-requests'),
+              leading: CircleAvatar(
+                backgroundColor: p.surface3,
+                child: Icon(
+                  Icons.person_add_alt_1_rounded,
+                  color: p.primaryText,
+                ),
+              ),
+              title: const Text('Follow requests'),
+              subtitle: Text(
+                requests == 1
+                    ? '1 person is waiting'
+                    : '$requests people are waiting',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const FollowRequestsScreen(),
                   ),
                 );
+                if (mounted) _refresh();
               },
             ),
-          );
-        },
+          if (rows.isEmpty)
+            _empty(nothingAtAll)
+          else
+            for (final e in rows) ...[
+              _row(e, now, drafts),
+              const Divider(height: 1, indent: 76),
+            ],
+        ],
+      ),
+    );
+  }
+
+  Widget _empty(bool nothingAtAll) {
+    if (nothingAtAll) {
+      return Padding(
+        padding: const EdgeInsets.only(top: HmSpace.xl),
+        child: HmEmptyView(
+          art: HmArtName.mascotWave,
+          title: 'No chats yet',
+          message:
+              'Join a squad to chat with people preparing for the same exam, or send a message to someone you follow.',
+          actionLabel: 'Find squads',
+          onAction: widget.onFindSquads,
+        ),
+      );
+    }
+    final searching = _search.text.trim().isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.only(top: HmSpace.xl),
+      child: HmEmptyView(
+        key: const Key('chats-filter-empty'),
+        title: searching
+            ? 'No chats match'
+            : switch (_filter) {
+                ChatFilter.unread => 'Nothing unread',
+                ChatFilter.drafts => 'No drafts',
+                ChatFilter.squads => 'No squad chats',
+                ChatFilter.people => 'No messages with people yet',
+                ChatFilter.all => 'No chats',
+              },
+        message: searching
+            ? 'Try another name or word.'
+            : switch (_filter) {
+                ChatFilter.unread => 'You are all caught up.',
+                ChatFilter.drafts =>
+                  'A message you start and do not send waits here until you close the app.',
+                ChatFilter.squads => 'Join a squad to chat with your group.',
+                ChatFilter.people =>
+                  'Use New message to write to someone you follow.',
+                ChatFilter.all => 'Nothing to show.',
+              },
+      ),
+    );
+  }
+
+  Widget _row(ChatEntry e, DateTime now, Map<String, String> drafts) {
+    final p = context.hm;
+    final text = Theme.of(context).textTheme;
+    final unread = e.unread > 0 && !e.muted;
+    final draft = e.isSquad ? null : drafts[e.id];
+    return ListTile(
+      key: Key('chat-${e.id}'),
+      onTap: () =>
+          e.isSquad ? widget.onOpenSquad(e.id) : _openDirect(e.direct!),
+      leading: HmAvatar(
+        avatarKey: e.avatarKey,
+        name: e.name,
+        size: 48,
+        ring: false,
+      ),
+      title: Row(
+        children: [
+          Expanded(
+            child: Text(
+              e.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleMedium?.copyWith(
+                fontWeight: unread ? FontWeight.w900 : FontWeight.w600,
+              ),
+            ),
+          ),
+          if (e.muted)
+            Padding(
+              padding: const EdgeInsets.only(left: HmSpace.xs),
+              child: Icon(
+                Icons.notifications_off_outlined,
+                size: 16,
+                color: p.textMuted,
+                semanticLabel: 'Muted',
+              ),
+            ),
+        ],
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (draft != null)
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Draft: ',
+                    style: TextStyle(
+                      color: p.error,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  TextSpan(text: draft),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodyMedium,
+            )
+          else
+            Text(
+              e.preview,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodyMedium?.copyWith(
+                color: unread ? null : p.textMuted,
+                fontStyle: e.hiddenPreview ? FontStyle.italic : null,
+              ),
+            ),
+          if (e.isSquad)
+            Text(
+              examName(e.squad!.examCode),
+              style: text.bodySmall?.copyWith(color: p.textMuted),
+            ),
+        ],
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (e.at != null)
+                Text(
+                  chatTime(e.at!, now),
+                  style: text.bodySmall?.copyWith(
+                    color: unread ? p.primary : p.textMuted,
+                  ),
+                ),
+              const SizedBox(height: HmSpace.xs),
+              if (e.unread > 0)
+                Badge(
+                  key: Key('chat-unread-${e.id}'),
+                  label: Text(e.unread > 99 ? '99+' : '${e.unread}'),
+                  backgroundColor: e.muted ? p.textMuted : p.primary,
+                  textColor: p.onPrimary,
+                ),
+            ],
+          ),
+          if (!e.isSquad)
+            PopupMenuButton<String>(
+              key: Key('chat-menu-${e.id}'),
+              tooltip: 'More for ${e.name}',
+              onSelected: (a) => _menu(e.direct!, a),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'mute',
+                  child: Text(e.direct!.muted ? 'Unmute' : 'Mute'),
+                ),
+                const PopupMenuItem(
+                  value: 'delete',
+                  child: Text('Delete chat'),
+                ),
+                const PopupMenuItem(value: 'report', child: Text('Report')),
+              ],
+            ),
+        ],
       ),
     );
   }

@@ -59,3 +59,46 @@ model SquadNudge {
   @@index([toUserId, seenAt])
   @@index([fromUserId, toUserId, createdAt])
 }
+
+/// One-to-one chat between two people (r29, squads module). userLow < userHigh, so a pair has exactly one chat.
+/// Messages are encrypted at rest (AES-256-GCM) and disappear after `disappearSeconds` (0 = never; default 7 days).
+model DirectChat {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  userLow          String    @db.Uuid
+  userHigh         String    @db.Uuid
+  disappearSeconds Int       @default(604800)
+  lastMessageAt    DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@unique([userLow, userHigh])
+  @@index([userHigh])
+}
+
+/// Per person state of a direct chat: mute, "delete chat" (hides what came before clearedAt) and read position.
+model DirectChatMember {
+  chatId     String    @db.Uuid
+  userId     String    @db.Uuid
+  mutedAt    DateTime?
+  clearedAt  DateTime?
+  lastReadAt DateTime?
+
+  @@id([chatId, userId])
+  @@index([userId])
+}
+
+/// The text is only ever stored as ciphertext (AES-256-GCM, tag at the end) with its own nonce. expiresAt is set when
+/// the message is sent from the chat's timer; reads hide expired rows and the purge job deletes them.
+model DirectMessage {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  chatId     String    @db.Uuid
+  senderId   String    @db.Uuid
+  ciphertext Bytes
+  nonce      Bytes
+  keyVersion Int       @default(1)
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime?
+  hiddenAt   DateTime?
+
+  @@index([chatId, createdAt])
+  @@index([expiresAt])
+}

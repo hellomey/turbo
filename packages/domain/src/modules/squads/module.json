@@ -5,7 +5,10 @@
     "Squad",
     "SquadMember",
     "ChatMessage",
-    "SquadNudge"
+    "SquadNudge",
+    "DirectChat",
+    "DirectChatMember",
+    "DirectMessage"
   ],
   "responsibilities": [
     "Roles (Captain..Member)",

@@ -10,7 +10,9 @@
     "PostReaction",
     "PostUpload",
     "PostImage",
-    "PostView"
+    "PostView",
+    "UserSocial",
+    "FollowRequest"
   ],
   "responsibilities": [
     "For you (same exam track) and Mates (people I follow) tabs",

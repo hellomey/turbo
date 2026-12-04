@@ -5,9 +5,9 @@ import 'package:hm_design/hm_design.dart';
 import '../../common/ports.dart';
 import '../../exam_hall/domain/exam_hall_models.dart' show formatIst;
 import '../../feed/domain/feed_models.dart' show ago;
-import '../../feed/presentation/feed_screens.dart' show PublicProfileScreen;
 import '../../social/application/notices_controller.dart';
 import '../../social/domain/social_models.dart';
+import '../../social/presentation/notices_screen.dart' show openNotice;
 import '../application/alerts_controller.dart';
 import '../domain/alert_models.dart';
 
@@ -45,6 +45,7 @@ class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
     final together = widget.onOpenActivity != null;
     final inbox = together ? ref.watch(noticesProvider) : null;
     return HmScreen(
+      showAppBar: false,
       onRefresh: () async {
         ref.invalidate(noticesProvider);
         return ref.refresh(examAlertsProvider.future);
@@ -70,8 +71,9 @@ class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: HmSpace.lg),
-                child: Wrap(
-                  spacing: HmSpace.sm,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
                   children: [
                     for (final (f, label) in const [
                       (_Filter.all, 'All'),
@@ -84,7 +86,8 @@ class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
                         selected: _filter == f,
                         onSelected: (_) => setState(() => _filter = f),
                       ),
-                  ],
+                  ].expand((w) => [w, const SizedBox(width: HmSpace.sm)]).toList(),
+                  ),
                 ),
               ),
               Expanded(
@@ -175,19 +178,17 @@ class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
         for (final n in activity)
           row(
             key: Key('notification-${n.id}'),
-            icon: n.actorId == null
+            icon: n.kind == 'follow_request'
+                ? Icons.how_to_reg_outlined
+                : n.actorId == null
                 ? Icons.emoji_events_outlined
                 : Icons.person_add_alt_1_rounded,
             title: n.body,
             meta: ago(n.createdAt, now),
             unread: !n.read,
-            onTap: n.actorId == null
+            onTap: n.actorId == null && n.kind != 'follow_request'
                 ? null
-                : () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => PublicProfileScreen(userId: n.actorId!),
-                    ),
-                  ),
+                : () => openNotice(context, n),
           ),
         if (activity.isNotEmpty)
           TextButton(

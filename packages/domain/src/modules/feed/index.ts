@@ -6,6 +6,7 @@ import type { PrismaClient } from "@heymey/db";
 import { codeDefaults, type SettingsPort } from "../../shared/index.js";
 import * as svc from "./application/feed-service.js";
 import { PrismaFeedStore } from "./infrastructure/prisma-feed-store.js";
+import { PrismaSocialStore } from "./infrastructure/prisma-social-store.js";
 
 export const FeedModule = { name: "feed" } as const;
 
@@ -15,14 +16,19 @@ export type {
   FeedStore,
   ImageRow,
   ImageStorage,
+  FollowState,
   Person,
   PostKind,
   PostRow,
   ReactionCounts,
   ReactionType,
+  SocialSettings,
+  SocialStore,
   UploadRow,
 } from "./application/feed-service.js";
 export {
+  BIO_MAX,
+  SOCIAL_DEFAULTS,
   IMAGE_MAX_BYTES,
   IMAGE_MAX_COUNT,
   IMAGE_TYPES,
@@ -73,6 +79,18 @@ export interface FeedApi {
   /** Real post (not reposts), follower and following counts, for trophies. */
   counts(userId: string): ReturnType<typeof svc.counts>;
   profile(viewer: string, userId: string): ReturnType<typeof svc.profile>;
+  /** My bio, private-account switch and who may message me. */
+  mySocial(userId: string): ReturnType<typeof svc.mySocial>;
+  saveSocial(userId: string, patch: Partial<svc.SocialSettings>): ReturnType<typeof svc.saveSocial>;
+  /** Follow requests waiting for me (private account). */
+  followRequests(owner: string, q: { cursor?: string | null | undefined; limit: number }): ReturnType<typeof svc.listFollowRequests>;
+  followRequestCount(owner: string): Promise<number>;
+  answerFollowRequest(owner: string, requesterId: string, accept: boolean): ReturnType<typeof svc.answerFollowRequest>;
+  /** Real adult accounts to follow, same exam first. */
+  suggested(viewer: string): ReturnType<typeof svc.suggested>;
+  /** Used by direct messages: do these two follow each other, and does one of them take messages from anyone? */
+  relation(a: string, b: string): ReturnType<typeof svc.relation>;
+  allowsMessagesFromAnyone(userId: string): Promise<boolean>;
   search(viewer: string, q: string, type?: "all" | "people" | "posts"): ReturnType<typeof svc.search>;
   /** Desk (MODERATOR, ADMIN): newest posts, read-only, with whether a moderator hid each. */
   deskRecent(q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.deskRecent>;
@@ -91,6 +109,8 @@ export function createFeedModule(
       /** Post image storage; omit or null to switch image posting off. */
       images?: svc.ImageStorage | null;
       newId?: () => string;
+      /** Privacy, bio and follow requests. With a Prisma client the database store is used. */
+      social?: svc.SocialStore;
     },
 ): FeedApi {
   const d: svc.FeedDeps = {
@@ -101,6 +121,7 @@ export function createFeedModule(
     settings: deps.settings ?? codeDefaults,
     images: deps.images ?? null,
     newId: deps.newId ?? randomUUID,
+    ...("prisma" in deps ? { social: deps.social ?? new PrismaSocialStore(deps.prisma) } : deps.social ? { social: deps.social } : {}),
     ...(deps.hooks ? { hooks: deps.hooks } : {}),
   };
   return {
@@ -130,6 +151,14 @@ export function createFeedModule(
     following: (v, u, q) => svc.listFollow(d, v, u, "following", q),
     counts: (u) => svc.counts(d, u),
     profile: (v, u) => svc.profile(d, v, u),
+    mySocial: (u) => svc.mySocial(d, u),
+    saveSocial: (u, p) => svc.saveSocial(d, u, p),
+    followRequests: (o, q) => svc.listFollowRequests(d, o, q),
+    followRequestCount: (o) => svc.followRequestCount(d, o),
+    answerFollowRequest: (o, r, a) => svc.answerFollowRequest(d, o, r, a),
+    suggested: (v) => svc.suggested(d, v),
+    relation: (a, b) => svc.relation(d, a, b),
+    allowsMessagesFromAnyone: (u) => svc.allowsMessagesFromAnyone(d, u),
     search: (v, q, t) => svc.search(d, v, q, t),
     deskRecent: (q) => svc.deskRecent(d, q),
     deskSearch: (f) => svc.deskSearch(d, f),
@@ -137,3 +166,4 @@ export function createFeedModule(
   };
 }
 export * from "./infrastructure/growth-reads.js";
+export { suggestPeople } from "./infrastructure/suggest-people.js";

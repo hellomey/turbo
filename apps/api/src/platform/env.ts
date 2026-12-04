@@ -13,7 +13,9 @@ export const apiEnvSchema = baseEnv
   .extend(jobsEnv.shape)
   .extend(supabaseStorageEnv.shape)
   // r23 push: Firebase Cloud Messaging HTTP v1. Both unset = push off, in-app inbox only.
-  .extend({ FCM_PROJECT_ID: z.string().min(1).optional(), FCM_SERVICE_ACCOUNT_JSON: z.string().min(1).optional() });
+  .extend({ FCM_PROJECT_ID: z.string().min(1).optional(), FCM_SERVICE_ACCOUNT_JSON: z.string().min(1).optional() })
+  // r29 direct messages: 32 bytes as 64 hex characters or base64 (AES-256-GCM). Unset = messages are paused, nothing is stored.
+  .extend({ CHAT_ENCRYPTION_KEY: z.string().min(32).optional() });
 
 export type ApiEnv = ReturnType<typeof loadApiEnv>;
 
