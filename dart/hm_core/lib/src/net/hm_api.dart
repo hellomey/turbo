@@ -3274,16 +3274,66 @@ class HmApi {
     ),
   );
 
-  /// `POST /v1/chats/direct/{id}/messages` (contract `DirectMessageView`).
+  /// `POST /v1/chats/direct/{id}/messages` (contract `DirectMessageView`): text, a reply, a forwarded text, or a
+  /// photo ([imageId] from [createDirectChatImageUpload]) with an optional caption.
   Future<Map<String, dynamic>> sendDirectMessage(
     String chatId,
-    String body,
-  ) async => _map(
+    String body, {
+    String? replyToId,
+    String? imageId,
+    bool forwarded = false,
+  }) async => _map(
     await _write(
       'POST',
       '/v1/chats/direct/${Uri.encodeComponent(chatId)}/messages',
-      {'body': body},
+      {
+        'body': body,
+        'replyToId': ?replyToId,
+        'imageId': ?imageId,
+        if (forwarded) 'forwarded': true,
+      },
     ),
+  );
+
+  /// `POST /v1/chats/direct/{id}/images` (contract `ChatImageUpload`). Upload with [putSignedUpload], then send
+  /// `imageId`. `IMAGE_UPLOADS_DISABLED` when the server has no storage set up.
+  Future<Map<String, dynamic>> createDirectChatImageUpload(
+    String chatId,
+    String contentType,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/chats/direct/${Uri.encodeComponent(chatId)}/images',
+      {'contentType': contentType},
+    ),
+  );
+
+  /// `POST /v1/chats/direct/messages/{id}/react`: an emoji, or null to take my reaction back.
+  Future<void> reactToDirectMessage(String messageId, String? emoji) => _write(
+    'POST',
+    '/v1/chats/direct/messages/${Uri.encodeComponent(messageId)}/react',
+    {'emoji': emoji},
+  );
+
+  /// `POST /v1/chats/direct/messages/{id}/star`
+  Future<void> starDirectMessage(String messageId, bool starred) => _write(
+    'POST',
+    '/v1/chats/direct/messages/${Uri.encodeComponent(messageId)}/star',
+    {'starred': starred},
+  );
+
+  /// `POST /v1/chats/direct/messages/{id}/delete`: [scope] is `me` or `everyone`.
+  Future<void> deleteDirectMessage(String messageId, String scope) => _write(
+    'POST',
+    '/v1/chats/direct/messages/${Uri.encodeComponent(messageId)}/delete',
+    {'scope': scope},
+  );
+
+  /// `POST /v1/chats/direct/{id}/pin`: pins one message, or clears the pin with null.
+  Future<void> pinDirectMessage(String chatId, String? messageId) => _write(
+    'POST',
+    '/v1/chats/direct/${Uri.encodeComponent(chatId)}/pin',
+    {'messageId': messageId},
   );
 
   /// `POST /v1/chats/direct/{id}/read`

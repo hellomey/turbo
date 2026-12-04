@@ -70,6 +70,7 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
         return createDirectMessagesModule({
           prisma,
           cipher,
+          images: env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY ? new SupabaseImageStorage(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, CHAT_IMAGES_BUCKET) : null,
           moderation,
           now: () => clock.now(),
           people: {

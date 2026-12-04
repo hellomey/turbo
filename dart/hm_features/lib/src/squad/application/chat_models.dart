@@ -219,6 +219,48 @@ class ChatMsg {
     );
   }
 
+  /// One one-to-one message (contract `DirectMessageView`) as the shared chat widgets draw it. [peerName] names the
+  /// other person on their messages and in reply quotes. A share card travels inside the text; it is split out here.
+  factory ChatMsg.fromDirectJson(
+    Map<String, dynamic> j, {
+    required String peerName,
+  }) {
+    final mine = j['mine'] == true;
+    final reply = j['replyTo'];
+    final body = j['body'] as String?;
+    final shared = parseDirectShare(body);
+    return ChatMsg(
+      id: '${j['id']}',
+      userId: mine ? 'me' : 'peer',
+      displayName: mine ? '' : peerName,
+      kind: shared != null ? 'share' : '${j['kind'] ?? 'text'}',
+      body: shared != null ? shared.note : body,
+      hidden: j['hidden'] == true,
+      deleted: j['deleted'] == true,
+      mine: mine,
+      createdAt:
+          DateTime.tryParse('${j['createdAt'] ?? ''}')?.toLocal() ??
+          DateTime.now(),
+      tick: _tick(j['tick']),
+      replyTo: reply is Map
+          ? ChatQuote(
+              id: '${reply['id']}',
+              displayName: reply['mine'] == true ? 'You' : peerName,
+              snippet: '${reply['snippet'] ?? ''}',
+              kind: '${reply['kind'] ?? 'text'}',
+            )
+          : null,
+      forwarded: j['forwarded'] == true,
+      reactions: [
+        for (final r in (j['reactions'] as List? ?? const []))
+          if (r is Map) ChatReactionCount.fromJson(r.cast()),
+      ],
+      starred: j['starred'] == true,
+      imageUrl: j['imageUrl'] as String?,
+      share: shared?.card,
+    );
+  }
+
   /// A message I just sent, shown at once with a clock until the server answers.
   factory ChatMsg.pendingText({
     required String localId,

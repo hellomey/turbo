@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@heymey/db";
-import type { DirectChatRow, DirectMemberRow, DirectMessageRow, DirectStore } from "../application/direct-messages.js";
+import type { DirectChatRow, DirectMemberRow, DirectMessageRow, DirectPrivacyRow, DirectStore } from "../application/direct-messages.js";
+import type { LastSeenVisibility } from "../application/chat-service.js";
 
 const bytes = (b: Uint8Array): Buffer => Buffer.from(b);
 
@@ -13,6 +14,11 @@ function msg(r: {
   createdAt: Date;
   expiresAt: Date | null;
   hiddenAt: Date | null;
+  replyToId: string | null;
+  forwarded: boolean;
+  imagePath: string | null;
+  deletedAt: Date | null;
+  deletedBy: string | null;
 }): DirectMessageRow {
   return { ...r, ciphertext: bytes(r.ciphertext), nonce: bytes(r.nonce) };
 }
@@ -56,7 +62,11 @@ export class PrismaDirectStore implements DirectStore {
     return this.prisma.directChatMember.findUnique({ where: { chatId_userId: { chatId, userId } } });
   }
 
-  async updateMember(chatId: string, userId: string, patch: { mutedAt?: Date | null; clearedAt?: Date | null; lastReadAt?: Date | null }) {
+  async updateMember(
+    chatId: string,
+    userId: string,
+    patch: { mutedAt?: Date | null; clearedAt?: Date | null; lastReadAt?: Date | null; lastDeliveredAt?: Date | null; lastSeenReceiptAt?: Date | null },
+  ) {
     await this.prisma.directChatMember.update({ where: { chatId_userId: { chatId, userId } }, data: patch });
   }
 
@@ -64,10 +74,14 @@ export class PrismaDirectStore implements DirectStore {
     await this.prisma.directChat.update({ where: { id: chatId }, data: { disappearSeconds: seconds } });
   }
 
-  async addMessage(m: Omit<DirectMessageRow, "id" | "hiddenAt">): Promise<DirectMessageRow> {
+  async setPinned(chatId: string, messageId: string | null) {
+    await this.prisma.directChat.update({ where: { id: chatId }, data: { pinnedMessageId: messageId } });
+  }
+
+  async addMessage(m: Omit<DirectMessageRow, "id" | "hiddenAt" | "deletedAt" | "deletedBy">): Promise<DirectMessageRow> {
     const [row] = await this.prisma.$transaction([
       this.prisma.directMessage.create({
-        data: { chatId: m.chatId, senderId: m.senderId, ciphertext: new Uint8Array(m.ciphertext), nonce: new Uint8Array(m.nonce), keyVersion: m.keyVersion, createdAt: m.createdAt, expiresAt: m.expiresAt },
+        data: { chatId: m.chatId, senderId: m.senderId, ciphertext: new Uint8Array(m.ciphertext), nonce: new Uint8Array(m.nonce), keyVersion: m.keyVersion, createdAt: m.createdAt, expiresAt: m.expiresAt, replyToId: m.replyToId, forwarded: m.forwarded, imagePath: m.imagePath },
       }),
       this.prisma.directChat.update({ where: { id: m.chatId }, data: { lastMessageAt: m.createdAt } }),
     ]);
@@ -93,6 +107,69 @@ export class PrismaDirectStore implements DirectStore {
   async message(id: string): Promise<DirectMessageRow | null> {
     const r = await this.prisma.directMessage.findUnique({ where: { id } });
     return r ? msg(r) : null;
+  }
+
+  async messagesByIds(ids: string[]): Promise<DirectMessageRow[]> {
+    if (!ids.length) return [];
+    return (await this.prisma.directMessage.findMany({ where: { id: { in: ids } } })).map(msg);
+  }
+
+  async markDeleted(messageId: string, by: string, at: Date) {
+    await this.prisma.directMessage.update({ where: { id: messageId }, data: { deletedAt: at, deletedBy: by } });
+  }
+
+  // Reactions, stars and delete-for-me share the squad chat tables (no foreign key; message ids are unique).
+  async reactions(ids: string[]) {
+    if (!ids.length) return [];
+    const rows = await this.prisma.chatMessageReaction.findMany({ where: { messageId: { in: ids } } });
+    return rows.map((r) => ({ messageId: r.messageId, userId: r.userId, emoji: r.emoji }));
+  }
+
+  async setReaction(messageId: string, userId: string, emoji: string | null) {
+    if (emoji === null) {
+      await this.prisma.chatMessageReaction.deleteMany({ where: { messageId, userId } });
+      return;
+    }
+    await this.prisma.chatMessageReaction.upsert({
+      where: { messageId_userId: { messageId, userId } },
+      create: { messageId, userId, emoji },
+      update: { emoji },
+    });
+  }
+
+  async starredIds(userId: string, ids: string[]) {
+    if (!ids.length) return new Set<string>();
+    const rows = await this.prisma.chatMessageStar.findMany({ where: { userId, messageId: { in: ids } }, select: { messageId: true } });
+    return new Set(rows.map((r) => r.messageId));
+  }
+
+  async setStar(messageId: string, userId: string, on: boolean) {
+    if (!on) {
+      await this.prisma.chatMessageStar.deleteMany({ where: { messageId, userId } });
+      return;
+    }
+    await this.prisma.chatMessageStar.upsert({ where: { messageId_userId: { messageId, userId } }, create: { messageId, userId }, update: {} });
+  }
+
+  async hiddenForMe(userId: string, ids: string[]) {
+    if (!ids.length) return new Set<string>();
+    const rows = await this.prisma.chatMessageHidden.findMany({ where: { userId, messageId: { in: ids } }, select: { messageId: true } });
+    return new Set(rows.map((r) => r.messageId));
+  }
+
+  async hideForMe(messageId: string, userId: string) {
+    await this.prisma.chatMessageHidden.upsert({ where: { messageId_userId: { messageId, userId } }, create: { messageId, userId }, update: {} });
+  }
+
+  async imageUsed(path: string) {
+    return (await this.prisma.directMessage.count({ where: { imagePath: path } })) > 0;
+  }
+
+  async privacy(userIds: string[]): Promise<Map<string, DirectPrivacyRow>> {
+    const rows = await this.prisma.chatPrivacy.findMany({ where: { userId: { in: userIds } } });
+    return new Map(
+      rows.map((r) => [r.userId, { lastSeenAt: r.lastSeenAt, lastSeenVisibility: r.lastSeenVisibility as LastSeenVisibility, readReceipts: r.readReceipts }]),
+    );
   }
 
   async hide(ids: string[], at: Date) {
@@ -139,9 +216,13 @@ export class PrismaDirectStore implements DirectStore {
     const chats = await this.prisma.directChat.findMany({ where: { OR: [{ userLow: userId }, { userHigh: userId }] }, select: { id: true } });
     const ids = chats.map((c) => c.id);
     if (!ids.length) return 0;
+    const msgIds = (await this.prisma.directMessage.findMany({ where: { chatId: { in: ids } }, select: { id: true } })).map((x) => x.id);
     const [m] = await this.prisma.$transaction([
       this.prisma.directMessage.deleteMany({ where: { chatId: { in: ids } } }),
       this.prisma.directChatMember.deleteMany({ where: { chatId: { in: ids } } }),
+      this.prisma.chatMessageReaction.deleteMany({ where: { messageId: { in: msgIds } } }),
+      this.prisma.chatMessageStar.deleteMany({ where: { messageId: { in: msgIds } } }),
+      this.prisma.chatMessageHidden.deleteMany({ where: { messageId: { in: msgIds } } }),
       this.prisma.directChat.deleteMany({ where: { id: { in: ids } } }),
     ]);
     return m.count;
