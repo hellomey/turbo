@@ -468,9 +468,7 @@ class ProPayBar extends ConsumerWidget {
     if (sel == null) return const SizedBox.shrink();
     final busy = ref.watch(buyControllerProvider) != null;
     final product = sel.product;
-    final label =
-        '${subscription?.isPro == true ? 'Extend Pro' : 'Get Pro'}'
-        ' · ${product.price}';
+    final label = 'Get Pro · ${product.price}';
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

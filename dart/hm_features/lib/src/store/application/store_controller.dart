@@ -6,7 +6,14 @@ import 'package:hm_core/hm_core.dart';
 
 import '../data/checkout.dart';
 import '../data/play_billing.dart';
+import '../../exam_hall/application/exam_hall_controller.dart'
+    show mockListProvider;
+import '../../plan/application/plan_controller.dart' show todayProvider;
+import '../../practice/application/practice_providers.dart'
+    show practiceUsageProvider;
 import '../../profile/application/profile_controller.dart';
+import '../../readiness/application/readiness_providers.dart'
+    show readinessProvider;
 import '../domain/store_models.dart';
 
 final checkoutProvider = Provider<CheckoutPort>((ref) => createCheckout());
@@ -37,6 +44,20 @@ final invoiceIdsProvider = FutureProvider<Map<String, String>>((ref) async {
   };
 });
 
+/// Money changed what the learner may do, so everything that depends on Pro reloads at once: the plan, receipts, the
+/// account, today's limits, the readiness meter and the mock lists.
+void refreshEntitlements(Ref ref) {
+  ref
+    ..invalidate(subscriptionProvider)
+    ..invalidate(invoiceIdsProvider)
+    ..invalidate(meProvider)
+    ..invalidate(catalogueProvider)
+    ..invalidate(practiceUsageProvider)
+    ..invalidate(readinessProvider)
+    ..invalidate(todayProvider)
+    ..invalidate(mockListProvider);
+}
+
 /// True when the signed-in user has Pro right now (server truth).
 final isProProvider = Provider<bool>(
   (ref) => ref.watch(subscriptionProvider).value?.isPro ?? false,
@@ -66,6 +87,93 @@ final planChoiceProvider =
     NotifierProvider.autoDispose<PlanChoiceController, PlanChoice>(
       PlanChoiceController.new,
     );
+
+/// Waiting for the server to confirm a Pro payment that Checkout already accepted.
+@immutable
+class ProConfirm {
+  const ProConfirm({
+    this.awaiting = false,
+    this.polling = false,
+    this.timedOut = false,
+  });
+
+  /// A payment was made on this phone and Pro is not on yet.
+  final bool awaiting;
+  final bool polling;
+
+  /// Two minutes passed without confirmation; the learner can check again.
+  final bool timedOut;
+
+  ProConfirm copyWith({bool? awaiting, bool? polling, bool? timedOut}) =>
+      ProConfirm(
+        awaiting: awaiting ?? this.awaiting,
+        polling: polling ?? this.polling,
+        timedOut: timedOut ?? this.timedOut,
+      );
+}
+
+/// Asks the server for the entitlement every 3 seconds for up to 2 minutes. The confirming card starts it and stops it
+/// when the learner leaves the screen. Nothing is stored on the phone: after a restart the server's own subscription
+/// (paid at checkout, Pro not on yet) brings the same card back.
+class ProConfirmController extends Notifier<ProConfirm> {
+  static const interval = Duration(seconds: 3);
+  static const maxTicks = 40;
+
+  Timer? _timer;
+  int _ticks = 0;
+
+  @override
+  ProConfirm build() {
+    ref.onDispose(() => _timer?.cancel());
+    return const ProConfirm();
+  }
+
+  /// A purchase was paid and the server has not confirmed it yet.
+  void markAwaiting() => state = state.copyWith(awaiting: true);
+
+  void start() {
+    if (_timer != null) return;
+    _ticks = 0;
+    state = state.copyWith(polling: true, timedOut: false);
+    _timer = Timer.periodic(interval, (_) => unawaited(_tick()));
+  }
+
+  /// The learner left the screen. With no sign of a payment on the server, a stuck wait is dropped so they can buy.
+  void stop() {
+    _timer?.cancel();
+    _timer = null;
+    if (!ref.mounted) return;
+    final seen = ref.read(subscriptionProvider).value?.paidPending ?? false;
+    state = ProConfirm(awaiting: state.awaiting && !(state.timedOut && !seen));
+  }
+
+  Future<void> _tick() async {
+    _ticks++;
+    try {
+      ref.invalidate(subscriptionProvider);
+      final sub = await ref.read(subscriptionProvider.future);
+      if (!ref.mounted) return;
+      if (sub.isPro) {
+        _timer?.cancel();
+        _timer = null;
+        state = const ProConfirm();
+        refreshEntitlements(ref);
+        return;
+      }
+    } on Object {
+      // Offline or a slow server: try again on the next tick.
+    }
+    if (ref.mounted && _ticks >= maxTicks) {
+      _timer?.cancel();
+      _timer = null;
+      state = state.copyWith(polling: false, timedOut: true);
+    }
+  }
+}
+
+final proConfirmProvider = NotifierProvider<ProConfirmController, ProConfirm>(
+  ProConfirmController.new,
+);
 
 sealed class BuyOutcome {
   const BuyOutcome();
@@ -121,7 +229,7 @@ class BuyController extends Notifier<String?> {
       if (result['status'] != 'pending') {
         await ref.read(playBillingProvider).finish(p);
       }
-      if (ref.mounted) ref.invalidate(subscriptionProvider);
+      if (ref.mounted) refreshEntitlements(ref);
     } on Object {
       // Left unfinished: Play delivers it again on the next resync.
     }
@@ -158,7 +266,7 @@ class BuyController extends Notifier<String?> {
           purchaseToken: purchase.purchaseToken,
         );
     await ref.read(playBillingProvider).finish(purchase);
-    ref.invalidate(subscriptionProvider);
+    refreshEntitlements(ref);
     return BuyPaid(
       SubscriptionView.fromJson(
         Map<String, dynamic>.from(result['subscription'] as Map),
@@ -166,6 +274,29 @@ class BuyController extends Notifier<String?> {
       processing: result['status'] == 'pending',
     );
   }
+
+  /// Runs the server check of a payment Checkout already accepted. If the check cannot be reached (offline, slow
+  /// server), the money may be taken, so the screen waits and asks again instead of offering the buy button.
+  Future<Map<String, dynamic>> _verified(
+    Future<Map<String, dynamic>> Function() verify,
+  ) async {
+    try {
+      return await verify();
+    } on HmApiException catch (e) {
+      // A refused signature is a real failure; anything else may be a payment still on its way.
+      if (e.code == 'PAYMENT_SIGNATURE_INVALID' || e.code == 'NOT_FOUND') {
+        rethrow;
+      }
+      return _unconfirmed();
+    } on Object {
+      return _unconfirmed();
+    }
+  }
+
+  Map<String, dynamic> _unconfirmed() => {
+    'status': 'processing',
+    'subscription': const <String, dynamic>{'plan': 'free'},
+  };
 
   /// [confirmMandate] shows the server's e-mandate terms before an auto-renewing plan opens Checkout; false stops.
   Future<BuyOutcome> buy(
@@ -194,10 +325,12 @@ class BuyController extends Notifier<String?> {
           description: '${sub['description']}',
           email: sub['prefillEmail'] as String?,
         );
-        result = await api.verifySubscription(
-          '${sub['id']}',
-          paymentId: success.paymentId,
-          signature: success.signature,
+        result = await _verified(
+          () => api.verifySubscription(
+            '${sub['id']}',
+            paymentId: success.paymentId,
+            signature: success.signature,
+          ),
         );
       } else {
         final order = await api.createOrder(product.id);
@@ -209,18 +342,24 @@ class BuyController extends Notifier<String?> {
           description: '${order['description']}',
           email: order['prefillEmail'] as String?,
         );
-        result = await api.verifyPayment(
-          success.orderId ?? '${order['orderId']}',
-          paymentId: success.paymentId,
-          signature: success.signature,
+        result = await _verified(
+          () => api.verifyPayment(
+            success.orderId ?? '${order['orderId']}',
+            paymentId: success.paymentId,
+            signature: success.signature,
+          ),
         );
       }
-      ref.invalidate(subscriptionProvider);
+      final processing = result['status'] == 'processing';
+      if (processing && product.isPro) {
+        ref.read(proConfirmProvider.notifier).markAwaiting();
+      }
+      refreshEntitlements(ref);
       return BuyPaid(
         SubscriptionView.fromJson(
           Map<String, dynamic>.from(result['subscription'] as Map),
         ),
-        processing: result['status'] == 'processing',
+        processing: processing,
       );
     } on CheckoutCancelled catch (e) {
       return BuyCancelled(e.message);
@@ -240,9 +379,7 @@ class BuyController extends Notifier<String?> {
   Future<String?> refund(String purchaseId) async {
     try {
       await ref.read(hmApiProvider).selfRefund(purchaseId);
-      ref
-        ..invalidate(subscriptionProvider)
-        ..invalidate(invoiceIdsProvider);
+      refreshEntitlements(ref);
       return null;
     } on HmApiException catch (e) {
       final reason = e.details['reason'];
@@ -260,12 +397,27 @@ class BuyController extends Notifier<String?> {
   Future<String?> stopAutoRenew(String id) async {
     try {
       await ref.read(hmApiProvider).cancelSubscription(id);
-      ref.invalidate(subscriptionProvider);
+      refreshEntitlements(ref);
       return null;
     } on HmApiException catch (e) {
       return e.message;
     } on Object {
       return 'Could not stop auto-renew. Please try again.';
+    }
+  }
+
+  /// Restore purchases. Pro belongs to the account on the server, so this asks the server again (and, in the Play build,
+  /// asks Google Play for purchases it has not delivered). Returns an error message, or null.
+  Future<String?> restore() async {
+    try {
+      if (_playOn) await ref.read(playBillingProvider).resync();
+      refreshEntitlements(ref);
+      await ref.read(subscriptionProvider.future);
+      return null;
+    } on HmApiException catch (e) {
+      return e.message;
+    } on Object {
+      return 'Could not check your purchases. Please try again.';
     }
   }
 }
