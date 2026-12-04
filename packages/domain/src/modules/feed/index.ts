@@ -31,6 +31,8 @@ export type {
 } from "./application/feed-service.js";
 export {
   BIO_MAX,
+  handleOf,
+  parseMentions,
   SOCIAL_DEFAULTS,
   IMAGE_MAX_BYTES,
   IMAGE_MAX_COUNT,
@@ -81,7 +83,12 @@ export interface FeedApi {
   unrepost(userId: string, postId: string): ReturnType<typeof svc.unrepost>;
   saved(userId: string, q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.saved>;
   comments(viewer: string, postId: string, q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.comments>;
-  comment(userId: string, postId: string, body: string): ReturnType<typeof svc.addComment>;
+  /** A top-level comment, or (with replyTo) a reply under that comment's thread. */
+  comment(userId: string, postId: string, body: string, replyTo?: string): ReturnType<typeof svc.addComment>;
+  /** A reply to a comment or reply; it attaches to the top-level comment. The post is the comment's own post. */
+  reply(userId: string, commentId: string, body: string): ReturnType<typeof svc.replyTo>;
+  replies(viewer: string, commentId: string, q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.replies>;
+  likeComment(userId: string, commentId: string, on: boolean): ReturnType<typeof svc.setCommentLike>;
   removeComment(userId: string, commentId: string): Promise<{ deleted: boolean }>;
   report(userId: string, target: { kind: "post" | "post_comment"; id: string }, reason: string, note: string | null): ReturnType<typeof svc.report>;
   follow(userId: string, targetId: string, on: boolean): ReturnType<typeof svc.setFollow>;
@@ -165,7 +172,10 @@ export function createFeedModule(
     boostStatus: (u, id) => svc.boostStatus(d, u, id),
     saved: (u, q) => svc.saved(d, u, q),
     comments: (v, id, q) => svc.comments(d, v, id, q),
-    comment: (u, id, b) => svc.addComment(d, u, id, b),
+    comment: (u, id, b, r) => svc.addComment(d, u, id, b, r),
+    reply: (u, id, b) => svc.replyTo(d, u, id, b),
+    replies: (v, id, q) => svc.replies(d, v, id, q),
+    likeComment: (u, id, on) => svc.setCommentLike(d, u, id, on),
     removeComment: (u, id) => svc.deleteComment(d, u, id),
     report: (u, t, r, n) => svc.report(d, u, t, r, n),
     follow: (u, t, on) => svc.setFollow(d, u, t, on),
