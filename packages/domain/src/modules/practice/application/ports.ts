@@ -133,4 +133,6 @@ export interface PracticeLimitsPort {
   mistakesCap(userId: string, pro: boolean): Promise<number | null>;
   /** Latest paper years open for free (Desk setting limits.free_pyq_years). */
   pyqFreeYears(): Promise<number>;
+  /** Weeks of practice history free statistics show (Desk setting limits.stats_free_weeks). */
+  statsFreeWeeks(): Promise<number>;
 }

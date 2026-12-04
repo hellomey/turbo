@@ -96,8 +96,11 @@ class PracticeTrendStats {
     required this.weeks,
     required this.totalAnswered,
     required this.totalCorrect,
+    this.limitedToWeeks,
   });
 
+  /// Set when the free plan shows only the latest weeks. Null: the full history.
+  final int? limitedToWeeks;
   final List<({DateTime weekStart, int answered, int? accuracyPct})> weeks;
   final int totalAnswered;
   final int totalCorrect;
@@ -120,6 +123,9 @@ class PracticeTrendStats {
         ],
         totalAnswered: _int(j['totalAnswered']),
         totalCorrect: _int(j['totalCorrect']),
+        limitedToWeeks: j['limitedToWeeks'] is num
+            ? (j['limitedToWeeks'] as num).toInt()
+            : null,
       );
 }
 

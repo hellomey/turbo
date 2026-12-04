@@ -31,6 +31,7 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "limits.ai_doubt_free": { kind: "int", description: "Free plan: AI doubt help questions per day.", default: 3, min: 0, max: 100 },
   "limits.ai_doubt_pro": { kind: "int", description: "Pro: AI doubt help questions per day.", default: 25, min: 0, max: 500 },
   "limits.squad_size_free": { kind: "int", description: "Free plan: members in a squad you start.", default: 10, min: 2, max: 200 },
+  "limits.stats_free_weeks": { kind: "int", description: "Free plan: weeks of practice history in study statistics. Pro: the full history.", default: 2, min: 1, max: 8 },
   "limits.squad_size_pro": { kind: "int", description: "Pro: members in a squad you start.", default: 50, min: 2, max: 200 },
   "chest.odds": { kind: "text", description: "Daily chest prizes as JSON, e.g. [{\"points\":5,\"weight\":50}]. Points only (1-100 each); a bad value falls back to the default.", default: '[{"points":5,"weight":50},{"points":10,"weight":30},{"points":20,"weight":15},{"points":50,"weight":5}]', maxLength: 500 },
   "feed.post_max_length": { kind: "int", description: "Longest feed post, in characters.", default: 1500, min: 200, max: 1500 },

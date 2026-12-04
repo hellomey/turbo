@@ -16,10 +16,11 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('limits.ai_doubt_pro', '25'),
   ('limits.squad_size_free', '10'),
   ('limits.squad_size_pro', '50'),
-  ('limits.mocks_per_month_free', '1')
+  ('limits.mocks_per_month_free', '1'),
+  ('limits.stats_free_weeks', '2')
 ON CONFLICT ("key") DO NOTHING;
 
--- Verification: expect 12.
+-- Verification: expect 13.
 SELECT count(*) AS limit_settings FROM "Setting" WHERE "key" LIKE 'limits.%';
 
 COMMIT;

@@ -20,7 +20,7 @@ export interface LimitsService {
   policy(): Promise<LimitPolicy>;
   isPro(userId: string): Promise<boolean>;
   /** Port for `practice`: level-aware daily cap and the free mistakes cap. */
-  practiceLimits(): { dailyLimit(userId: string, pro: boolean): Promise<number | null>; mistakesCap(userId: string, pro: boolean): Promise<number | null>; pyqFreeYears(): Promise<number> };
+  practiceLimits(): { dailyLimit(userId: string, pro: boolean): Promise<number | null>; mistakesCap(userId: string, pro: boolean): Promise<number | null>; pyqFreeYears(): Promise<number>; statsFreeWeeks(): Promise<number> };
 }
 
 export function createLimitsService(p: LimitsPorts): LimitsService {
@@ -42,6 +42,7 @@ export function createLimitsService(p: LimitsPorts): LimitsService {
       dailyLimit: async (userId, pro) => practiceDailyLimit(await loadLimitPolicy(p.settings), await p.level(userId), pro),
       mistakesCap: async (_userId, pro) => mistakesVisible(await loadLimitPolicy(p.settings), pro),
       pyqFreeYears: async () => (await loadLimitPolicy(p.settings)).pyqFreeYears,
+      statsFreeWeeks: async () => (await loadLimitPolicy(p.settings)).statsFreeWeeks,
     }),
   };
 }

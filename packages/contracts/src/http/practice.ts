@@ -44,6 +44,8 @@ export const PracticeTrend = z
     ),
     totalAnswered: z.number().int().nonnegative(),
     totalCorrect: z.number().int().nonnegative(),
+    /** Set when the free plan shows only the latest weeks; Pro shows the full history. */
+    limitedToWeeks: z.number().int().nonnegative().optional(),
   })
   .openapi("PracticeTrend");
 

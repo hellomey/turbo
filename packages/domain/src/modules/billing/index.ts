@@ -280,6 +280,7 @@ export {
   LIMIT_SETTING_KEYS,
   buildLimits,
   limitReachedError,
+  limitTrendWeeks,
   loadLimitPolicy,
   mistakesVisible,
   nextIstMonthStart,

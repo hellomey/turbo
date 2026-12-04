@@ -18,6 +18,7 @@ import { gradeWithKey, type GradedAnswerDto, type QuestionDto } from "../../cont
 import { PRACTICE_CONFIG } from "../domain/config.js";
 import { dailyLimitFor, decideCount, judgedAnswerTime, usageOf, type PracticeModeValue, type PracticeUsageDto } from "../domain/limit.js";
 import { addWrong, drillDue, drillReason, isWeak } from "../domain/mistakes.js";
+import { limitTrendWeeks } from "../../billing/domain/limits.js";
 import { decodeCursor, encodeCursor, lockQuestion, unlockedYears } from "../domain/pyq.js";
 import type { CommitOutcome, PracticeDeps, StoredAnswer } from "./ports.js";
 
@@ -66,7 +67,10 @@ async function weakTopics(d: PracticeDeps, userId: string): Promise<string[]> {
 /** GET /v1/me/practice/trend: the last 8 IST weeks of answers and accuracy. */
 export async function getTrend(d: PracticeDeps, userId: string): Promise<PracticeTrendDto> {
   const today = istDayKey(d.clock.now());
-  return weeklyTrend(await d.repo.answerDays(userId, trendStart(today)), today);
+  const trend = weeklyTrend(await d.repo.answerDays(userId, trendStart(today)), today);
+  // R31: free statistics show the latest weeks only; Pro shows the full history.
+  if (!d.limits || (await entitledOf(d, userId))) return trend;
+  return limitTrendWeeks(trend, await d.limits.statsFreeWeeks());
 }
 
 /** GET /v1/me/practice/usage. */

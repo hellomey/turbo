@@ -6,6 +6,7 @@ import {
   buildLimits,
   createLimitsService,
   limitReachedError,
+  limitTrendWeeks,
   loadLimitPolicy,
   mistakesVisible,
   nextIstMonthStart,
@@ -154,5 +155,17 @@ describe("limits service", () => {
     expect(await port.dailyLimit("u", true)).toBeNull();
     expect(await port.mistakesCap("u", false)).toBe(20);
     expect(await port.mistakesCap("u", true)).toBeNull();
+  });
+});
+
+describe("free study statistics window", () => {
+  const week = (weekStart: string, answered: number, correct: number) => ({ weekStart, answered, correct, accuracyPct: answered ? Math.round((correct * 100) / answered) : null });
+  const full = { weeks: [week("2026-11-09", 10, 5), week("2026-11-16", 20, 10), week("2026-11-23", 10, 10), week("2026-11-30", 4, 2)], totalAnswered: 44, totalCorrect: 27 };
+  it("free keeps only the latest weeks and recomputes the totals; Pro keeps everything", () => {
+    const free = limitTrendWeeks(full, 2);
+    expect(free.weeks.map((w) => w.weekStart)).toEqual(["2026-11-23", "2026-11-30"]);
+    expect(free).toMatchObject({ totalAnswered: 14, totalCorrect: 12, limitedToWeeks: 2 });
+    expect(limitTrendWeeks(full, null)).toEqual(full);
+    expect(limitTrendWeeks(full, 8)).toEqual(full);
   });
 });

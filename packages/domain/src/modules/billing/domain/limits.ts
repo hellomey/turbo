@@ -21,6 +21,8 @@ export interface LimitPolicy {
   aiDoubtPro: number;
   squadSizeFree: number;
   squadSizePro: number;
+  /** Weeks of practice history the free statistics show. Pro: the full history. */
+  statsFreeWeeks: number;
 }
 
 export const DEFAULT_LIMIT_POLICY: LimitPolicy = {
@@ -36,6 +38,7 @@ export const DEFAULT_LIMIT_POLICY: LimitPolicy = {
   aiDoubtPro: 25,
   squadSizeFree: 10,
   squadSizePro: 50,
+  statsFreeWeeks: 2,
 };
 
 export const LIMIT_SETTING_KEYS: Record<keyof LimitPolicy, string> = {
@@ -51,6 +54,7 @@ export const LIMIT_SETTING_KEYS: Record<keyof LimitPolicy, string> = {
   aiDoubtPro: "limits.ai_doubt_pro",
   squadSizeFree: "limits.squad_size_free",
   squadSizePro: "limits.squad_size_pro",
+  statsFreeWeeks: "limits.stats_free_weeks",
 };
 
 export async function loadLimitPolicy(settings: SettingsPort): Promise<LimitPolicy> {
@@ -149,4 +153,23 @@ export function buildLimits(i: { policy: LimitPolicy; pro: boolean; level: numbe
 
 export function limitReachedError(l: FeatureLimit): DomainError {
   return new DomainError("LIMIT_REACHED", { feature: l.feature, limit: l.limit, used: l.used, resetsAt: l.resetsAt, proFeature: l.proFeature });
+}
+
+/**
+ * Free study statistics: only the latest `weeks` weeks of a weekly series, with the totals recomputed from what is
+ * shown (never invented). `null` or a window at least as long as the series leaves it unchanged. Pure.
+ */
+export function limitTrendWeeks<T extends { weeks: { answered: number; correct: number }[]; totalAnswered: number; totalCorrect: number }>(
+  trend: T,
+  weeks: number | null,
+): T & { limitedToWeeks?: number } {
+  if (weeks === null || weeks >= trend.weeks.length) return trend;
+  const kept = trend.weeks.slice(trend.weeks.length - Math.max(0, weeks));
+  return {
+    ...trend,
+    weeks: kept,
+    totalAnswered: kept.reduce((n, w) => n + w.answered, 0),
+    totalCorrect: kept.reduce((n, w) => n + w.correct, 0),
+    limitedToWeeks: weeks,
+  };
 }
