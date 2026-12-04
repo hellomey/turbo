@@ -83,6 +83,7 @@ doc/ClaimReferralBody.md
 doc/ClaimReferralResult.md
 doc/ClientKind.md
 doc/CommentBody.md
+doc/CommentLikeState.md
 doc/CommentPage.md
 doc/Community.md
 doc/ConceptDrill.md
@@ -237,6 +238,10 @@ doc/DirectChatSummary.md
 doc/DirectMessageView.md
 doc/DirectMessages.md
 doc/DirectMessagesPerson.md
+doc/DirectMessagesPinned.md
+doc/DirectPinBody.md
+doc/DirectPresence.md
+doc/DirectQuote.md
 doc/DistractingApp.md
 doc/DistractingAppList.md
 doc/DistractingAppRemoved.md
@@ -572,6 +577,7 @@ doc/PlayVerifyResult.md
 doc/PostAuthor.md
 doc/PostChatBody.md
 doc/PostComment.md
+doc/PostCommentReplyTo.md
 doc/PostImage.md
 doc/PostUploadBody.md
 doc/PostUploadTicket.md
@@ -587,6 +593,7 @@ doc/PracticeTrendWeeksInner.md
 doc/PracticeUsage.md
 doc/Product.md
 doc/ProductList.md
+doc/ProductPromo.md
 doc/ProfileAnswers.md
 doc/PublicProfile.md
 doc/PurchaseView.md
@@ -713,6 +720,7 @@ doc/SentAlerts.md
 doc/SessionGranted.md
 doc/SetFlagBody.md
 doc/SetPasswordBody.md
+doc/SetPromoBody.md
 doc/SetRolePermissionsBody.md
 doc/SetSettingBody.md
 doc/SetSquadAdminBody.md
@@ -976,6 +984,7 @@ lib/model/claim_referral_body.dart
 lib/model/claim_referral_result.dart
 lib/model/client_kind.dart
 lib/model/comment_body.dart
+lib/model/comment_like_state.dart
 lib/model/comment_page.dart
 lib/model/community.dart
 lib/model/concept_drill.dart
@@ -1128,6 +1137,10 @@ lib/model/direct_chat_summary.dart
 lib/model/direct_message_view.dart
 lib/model/direct_messages.dart
 lib/model/direct_messages_person.dart
+lib/model/direct_messages_pinned.dart
+lib/model/direct_pin_body.dart
+lib/model/direct_presence.dart
+lib/model/direct_quote.dart
 lib/model/distracting_app.dart
 lib/model/distracting_app_list.dart
 lib/model/distracting_app_removed.dart
@@ -1445,6 +1458,7 @@ lib/model/play_verify_result.dart
 lib/model/post_author.dart
 lib/model/post_chat_body.dart
 lib/model/post_comment.dart
+lib/model/post_comment_reply_to.dart
 lib/model/post_image.dart
 lib/model/post_upload_body.dart
 lib/model/post_upload_ticket.dart
@@ -1459,6 +1473,7 @@ lib/model/practice_trend_weeks_inner.dart
 lib/model/practice_usage.dart
 lib/model/product.dart
 lib/model/product_list.dart
+lib/model/product_promo.dart
 lib/model/profile_answers.dart
 lib/model/public_profile.dart
 lib/model/purchase_view.dart
@@ -1581,6 +1596,7 @@ lib/model/sent_alerts.dart
 lib/model/session_granted.dart
 lib/model/set_flag_body.dart
 lib/model/set_password_body.dart
+lib/model/set_promo_body.dart
 lib/model/set_role_permissions_body.dart
 lib/model/set_setting_body.dart
 lib/model/set_squad_admin_body.dart
@@ -1796,6 +1812,7 @@ test/claim_referral_body_test.dart
 test/claim_referral_result_test.dart
 test/client_kind_test.dart
 test/comment_body_test.dart
+test/comment_like_state_test.dart
 test/comment_page_test.dart
 test/community_test.dart
 test/concept_drill_list_test.dart
@@ -1949,7 +1966,11 @@ test/direct_chat_settings_test.dart
 test/direct_chat_summary_test.dart
 test/direct_message_view_test.dart
 test/direct_messages_person_test.dart
+test/direct_messages_pinned_test.dart
 test/direct_messages_test.dart
+test/direct_pin_body_test.dart
+test/direct_presence_test.dart
+test/direct_quote_test.dart
 test/distracting_app_list_test.dart
 test/distracting_app_removed_test.dart
 test/distracting_app_test.dart
@@ -2284,6 +2305,7 @@ test/platform_api_test.dart
 test/play_verify_result_test.dart
 test/post_author_test.dart
 test/post_chat_body_test.dart
+test/post_comment_reply_to_test.dart
 test/post_comment_test.dart
 test/post_image_test.dart
 test/post_upload_body_test.dart
@@ -2299,6 +2321,7 @@ test/practice_trend_test.dart
 test/practice_trend_weeks_inner_test.dart
 test/practice_usage_test.dart
 test/product_list_test.dart
+test/product_promo_test.dart
 test/product_test.dart
 test/profile_answers_test.dart
 test/public_profile_test.dart
@@ -2426,6 +2449,7 @@ test/sent_alerts_test.dart
 test/session_granted_test.dart
 test/set_flag_body_test.dart
 test/set_password_body_test.dart
+test/set_promo_body_test.dart
 test/set_role_permissions_body_test.dart
 test/set_setting_body_test.dart
 test/set_squad_admin_body_test.dart

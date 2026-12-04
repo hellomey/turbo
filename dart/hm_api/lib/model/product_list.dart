@@ -17,6 +17,7 @@ class ProductList {
     required this.currency,
     required this.priceNote,
     this.proFeatures = const [],
+    required this.serverNow,
     required this.live,
   });
 
@@ -28,6 +29,8 @@ class ProductList {
 
   List<String> proFeatures;
 
+  DateTime serverNow;
+
   bool live;
 
   @override
@@ -36,6 +39,7 @@ class ProductList {
     other.currency == currency &&
     other.priceNote == priceNote &&
     _deepEquality.equals(other.proFeatures, proFeatures) &&
+    other.serverNow == serverNow &&
     other.live == live;
 
   @override
@@ -45,10 +49,11 @@ class ProductList {
     (currency.hashCode) +
     (priceNote.hashCode) +
     (proFeatures.hashCode) +
+    (serverNow.hashCode) +
     (live.hashCode);
 
   @override
-  String toString() => 'ProductList[items=$items, currency=$currency, priceNote=$priceNote, proFeatures=$proFeatures, live=$live]';
+  String toString() => 'ProductList[items=$items, currency=$currency, priceNote=$priceNote, proFeatures=$proFeatures, serverNow=$serverNow, live=$live]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -56,6 +61,7 @@ class ProductList {
       json[r'currency'] = this.currency;
       json[r'priceNote'] = this.priceNote;
       json[r'proFeatures'] = this.proFeatures;
+      json[r'serverNow'] = this.serverNow.toUtc().toIso8601String();
       json[r'live'] = this.live;
     return json;
   }
@@ -79,6 +85,7 @@ class ProductList {
         assert(json[r'currency'] != null, 'Required key "ProductList[currency]" has a null value in JSON.');
         assert(json[r'priceNote'] != null, 'Required key "ProductList[priceNote]" has a null value in JSON.');
         assert(json[r'proFeatures'] != null, 'Required key "ProductList[proFeatures]" has a null value in JSON.');
+        assert(json[r'serverNow'] != null, 'Required key "ProductList[serverNow]" has a null value in JSON.');
         assert(json[r'live'] != null, 'Required key "ProductList[live]" has a null value in JSON.');
         return true;
       }());
@@ -90,6 +97,7 @@ class ProductList {
         proFeatures: json[r'proFeatures'] is Iterable
             ? (json[r'proFeatures'] as Iterable).cast<String>().toList(growable: false)
             : const [],
+        serverNow: mapDateTime(json, r'serverNow', r'')!,
         live: mapValueOfType<bool>(json, r'live')!,
       );
     }
@@ -142,6 +150,7 @@ class ProductList {
     'currency',
     'priceNote',
     'proFeatures',
+    'serverNow',
     'live',
   };
 }

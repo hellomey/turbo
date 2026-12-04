@@ -5840,7 +5840,9 @@
               "follow_accepted",
               "post_reaction",
               "post_comment",
-              "post_repost"
+              "post_repost",
+              "comment_reply",
+              "comment_mention"
             ]
           },
           "actorId": {
@@ -14208,6 +14210,10 @@
               "type": "string"
             }
           },
+          "serverNow": {
+            "type": "string",
+            "format": "date-time"
+          },
           "live": {
             "type": "boolean"
           }
@@ -14217,6 +14223,7 @@
           "currency",
           "priceNote",
           "proFeatures",
+          "serverNow",
           "live"
         ]
       },
@@ -14266,6 +14273,52 @@
           },
           "recurring": {
             "type": "boolean"
+          },
+          "perMonthPaise": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "promo": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "listPricePaise": {
+                "type": "integer"
+              },
+              "percentOff": {
+                "type": "integer"
+              },
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "endsAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "listPerMonthPaise": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "listPricePaise",
+              "percentOff",
+              "label",
+              "endsAt",
+              "listPerMonthPaise"
+            ]
           }
         },
         "required": [
@@ -14277,7 +14330,9 @@
           "days",
           "sparks",
           "badge",
-          "recurring"
+          "recurring",
+          "perMonthPaise",
+          "promo"
         ]
       },
       "CheckoutOrder": {
@@ -15005,6 +15060,31 @@
                   "string",
                   "null"
                 ]
+              },
+              "effectivePricePaise": {
+                "type": "integer"
+              },
+              "listPricePaise": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "promoLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "promoEndsAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "promoActive": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -15012,7 +15092,12 @@
               "sortOrder",
               "updatedBy",
               "updatedAt",
-              "razorpayPlanId"
+              "razorpayPlanId",
+              "effectivePricePaise",
+              "listPricePaise",
+              "promoLabel",
+              "promoEndsAt",
+              "promoActive"
             ]
           }
         ]
@@ -15050,6 +15135,45 @@
             "maxLength": 40
           }
         },
+        "additionalProperties": false
+      },
+      "SetPromoBody": {
+        "type": "object",
+        "properties": {
+          "listPricePaise": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 10000000
+          },
+          "pricePaise": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 10000000
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 30
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "confirm": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "listPricePaise",
+          "pricePaise",
+          "confirm"
+        ],
         "additionalProperties": false
       },
       "FeedPage": {
@@ -15711,6 +15835,49 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "parentCommentId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "replyTo": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "displayName"
+            ]
+          },
+          "replyCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "likeCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "likedByMe": {
+            "type": "boolean"
+          },
+          "isPostAuthor": {
+            "type": "boolean"
+          },
+          "canDelete": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -15718,7 +15885,14 @@
           "body",
           "author",
           "isMine",
-          "createdAt"
+          "createdAt",
+          "parentCommentId",
+          "replyTo",
+          "replyCount",
+          "likeCount",
+          "likedByMe",
+          "isPostAuthor",
+          "canDelete"
         ]
       },
       "CommentBody": {
@@ -15734,6 +15908,22 @@
           "body"
         ],
         "additionalProperties": false
+      },
+      "CommentLikeState": {
+        "type": "object",
+        "properties": {
+          "likeCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "likedByMe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "likeCount",
+          "likedByMe"
+        ]
       },
       "ReportedResult": {
         "type": "object",
@@ -16596,6 +16786,19 @@
               "$ref": "#/components/schemas/DirectMessageView"
             }
           },
+          "pinned": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DirectMessageView"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
           "muted": {
             "type": "boolean"
           },
@@ -16614,13 +16817,18 @@
                 ]
               }
             ]
+          },
+          "presence": {
+            "$ref": "#/components/schemas/DirectPresence"
           }
         },
         "required": [
           "items",
+          "pinned",
           "muted",
           "disappearSeconds",
-          "person"
+          "person",
+          "presence"
         ]
       },
       "DirectMessageView": {
@@ -16642,6 +16850,17 @@
           "hidden": {
             "type": "boolean"
           },
+          "deleted": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image",
+              "share"
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -16652,6 +16871,39 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "tick": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "sent",
+              "delivered",
+              "seen",
+              null
+            ]
+          },
+          "replyTo": {
+            "$ref": "#/components/schemas/DirectQuote"
+          },
+          "forwarded": {
+            "type": "boolean"
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatReaction"
+            }
+          },
+          "starred": {
+            "type": "boolean"
+          },
+          "imageUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -16659,8 +16911,67 @@
           "mine",
           "body",
           "hidden",
+          "deleted",
+          "kind",
           "createdAt",
-          "expiresAt"
+          "expiresAt",
+          "tick",
+          "replyTo",
+          "forwarded",
+          "reactions",
+          "starred",
+          "imageUrl"
+        ]
+      },
+      "DirectQuote": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "snippet": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image",
+              "share"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "mine",
+          "snippet",
+          "kind"
+        ]
+      },
+      "DirectPresence": {
+        "type": "object",
+        "properties": {
+          "online": {
+            "type": "boolean"
+          },
+          "lastSeenAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "online",
+          "lastSeenAt"
         ]
       },
       "SendDirectMessageBody": {
@@ -16668,8 +16979,19 @@
         "properties": {
           "body": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 1000
+          },
+          "replyToId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "imageId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "forwarded": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -16704,6 +17026,108 @@
             "maximum": 604800
           }
         },
+        "additionalProperties": false
+      },
+      "ChatImageUpload": {
+        "type": "object",
+        "properties": {
+          "imageId": {
+            "type": "string"
+          },
+          "uploadUrl": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "maxBytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imageId",
+          "uploadUrl",
+          "expiresAt",
+          "maxBytes"
+        ]
+      },
+      "ChatImageUploadBody": {
+        "type": "object",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          }
+        },
+        "required": [
+          "contentType"
+        ],
+        "additionalProperties": false
+      },
+      "DirectPinBody": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "messageId"
+        ],
+        "additionalProperties": false
+      },
+      "ChatReactBody": {
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 16
+          }
+        },
+        "required": [
+          "emoji"
+        ],
+        "additionalProperties": false
+      },
+      "StarBody": {
+        "type": "object",
+        "properties": {
+          "starred": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "starred"
+        ],
+        "additionalProperties": false
+      },
+      "DeleteMessageBody": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "me",
+              "everyone"
+            ]
+          }
+        },
+        "required": [
+          "scope"
+        ],
         "additionalProperties": false
       },
       "UpdateSquadInfoBody": {
@@ -16819,92 +17243,6 @@
         },
         "required": [
           "messageId"
-        ],
-        "additionalProperties": false
-      },
-      "ChatImageUpload": {
-        "type": "object",
-        "properties": {
-          "imageId": {
-            "type": "string"
-          },
-          "uploadUrl": {
-            "type": "string"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "maxBytes": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "imageId",
-          "uploadUrl",
-          "expiresAt",
-          "maxBytes"
-        ]
-      },
-      "ChatImageUploadBody": {
-        "type": "object",
-        "properties": {
-          "contentType": {
-            "type": "string",
-            "enum": [
-              "image/jpeg",
-              "image/png",
-              "image/webp"
-            ]
-          }
-        },
-        "required": [
-          "contentType"
-        ],
-        "additionalProperties": false
-      },
-      "ChatReactBody": {
-        "type": "object",
-        "properties": {
-          "emoji": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 16
-          }
-        },
-        "required": [
-          "emoji"
-        ],
-        "additionalProperties": false
-      },
-      "StarBody": {
-        "type": "object",
-        "properties": {
-          "starred": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "starred"
-        ],
-        "additionalProperties": false
-      },
-      "DeleteMessageBody": {
-        "type": "object",
-        "properties": {
-          "scope": {
-            "type": "string",
-            "enum": [
-              "me",
-              "everyone"
-            ]
-          }
-        },
-        "required": [
-          "scope"
         ],
         "additionalProperties": false
       },
@@ -45495,6 +45833,229 @@
         }
       }
     },
+    "/v1/desk/billing/products/{productId}/promo": {
+      "post": {
+        "tags": [
+          "billing",
+          "desk"
+        ],
+        "operationId": "setDeskProductPromo",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Start or change a real promo: list price, current price, optional label and end time. Role ADMIN. Needs `confirm` = the product code. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 40
+            },
+            "required": true,
+            "name": "productId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPromoBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskProduct"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed (list price not above current price, end time not ahead), or PRICE_CONFIRMATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/billing/products/{productId}/promo/end": {
+      "post": {
+        "tags": [
+          "billing",
+          "desk"
+        ],
+        "operationId": "endDeskProductPromo",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "End a promo now: the product returns to its list price. Role ADMIN. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 40
+            },
+            "required": true,
+            "name": "productId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskProduct"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No promo to end",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/feed": {
       "get": {
         "tags": [
@@ -47469,6 +48030,320 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PostComment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "POST_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/comments/{commentId}/replies": {
+      "get": {
+        "tags": [
+          "feed"
+        ],
+        "operationId": "listReplies",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Replies under a top-level comment, oldest first, paged with a cursor. Private accounts' posts only for followers.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "commentId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Replies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "POST_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "operationId": "addReply",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Reply to a comment or to a reply (it attaches to the top-level comment). @name mentions notify real accounts once.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "commentId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reply",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostComment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "POST_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/comments/{commentId}/like": {
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "operationId": "likeComment",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "commentId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Like state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentLikeState"
                 }
               }
             }
@@ -49663,7 +50538,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Send a message. Same text rules as squad chat (no phone numbers, links, emails or handles). Stored encrypted; it disappears after the chat timer.",
+        "summary": "Send a message, a reply, a forwarded text or a photo with an optional caption. Same text rules as squad chat (no phone numbers, links, emails or handles), also on a caption. Stored encrypted; it disappears after the chat timer.",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": true,
         "x-heymey-rate-limit": [
@@ -50043,6 +50918,586 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Deleted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chats/direct/{chatId}/images": {
+      "post": {
+        "tags": [
+          "messages"
+        ],
+        "operationId": "createDirectChatImageUpload",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "A short-lived signed URL to upload one chat photo (jpeg, png or webp, up to 5 MB) to private storage. Send the returned imageId in the message.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 40,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "chatId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatImageUploadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatImageUpload"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "IMAGE_UPLOADS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chats/direct/{chatId}/pin": {
+      "post": {
+        "tags": [
+          "messages"
+        ],
+        "operationId": "pinDirectMessage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Pin one message of this chat, or clear the pin with null. Either person may pin.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "chatId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectPinBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chats/direct/messages/{messageId}/react": {
+      "post": {
+        "tags": [
+          "messages"
+        ],
+        "operationId": "reactToDirectMessage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "React with an emoji. The same emoji again, or null, takes it back.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "messageId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatReactBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chats/direct/messages/{messageId}/star": {
+      "post": {
+        "tags": [
+          "messages"
+        ],
+        "operationId": "starDirectMessage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Star or unstar a message. Stars are private to me.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 240,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "messageId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StarBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chats/direct/messages/{messageId}/delete": {
+      "post": {
+        "tags": [
+          "messages"
+        ],
+        "operationId": "deleteDirectMessage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete for me, or for everyone (the sender, within 48 hours; CHAT_DELETE_EXPIRED after that).",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "messageId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteMessageBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
                 }
               }
             }

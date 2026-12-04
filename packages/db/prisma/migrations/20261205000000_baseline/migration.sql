@@ -337,6 +337,10 @@ CREATE TABLE "Product" (
     "updatedBy" UUID,
     "updatedAt" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP,
     "razorpayPlanId" TEXT,
+    "razorpayPlans" JSONB NOT NULL DEFAULT '{}',
+    "listPricePaise" INTEGER,
+    "promoLabel" TEXT,
+    "promoEndsAt" TIMESTAMP(3),
 
     CONSTRAINT "Product_pkey" PRIMARY KEY ("id")
 );
@@ -1113,8 +1117,21 @@ CREATE TABLE "PostComment" (
     "body" TEXT NOT NULL,
     "hiddenAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "parentCommentId" UUID,
+    "replyToUserId" UUID,
+    "likeCount" INTEGER NOT NULL DEFAULT 0,
+    "replyCount" INTEGER NOT NULL DEFAULT 0,
 
     CONSTRAINT "PostComment_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "PostCommentLike" (
+    "commentId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "PostCommentLike_pkey" PRIMARY KEY ("commentId","userId")
 );
 
 -- CreateTable
@@ -2223,6 +2240,7 @@ CREATE TABLE "DirectChat" (
     "disappearSeconds" INTEGER NOT NULL DEFAULT 604800,
     "lastMessageAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "pinnedMessageId" UUID,
 
     CONSTRAINT "DirectChat_pkey" PRIMARY KEY ("id")
 );
@@ -2234,6 +2252,8 @@ CREATE TABLE "DirectChatMember" (
     "mutedAt" TIMESTAMP(3),
     "clearedAt" TIMESTAMP(3),
     "lastReadAt" TIMESTAMP(3),
+    "lastDeliveredAt" TIMESTAMP(3),
+    "lastSeenReceiptAt" TIMESTAMP(3),
 
     CONSTRAINT "DirectChatMember_pkey" PRIMARY KEY ("chatId","userId")
 );
@@ -2249,6 +2269,11 @@ CREATE TABLE "DirectMessage" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "expiresAt" TIMESTAMP(3),
     "hiddenAt" TIMESTAMP(3),
+    "replyToId" UUID,
+    "forwarded" BOOLEAN NOT NULL DEFAULT false,
+    "imagePath" TEXT,
+    "deletedAt" TIMESTAMP(3),
+    "deletedBy" UUID,
 
     CONSTRAINT "DirectMessage_pkey" PRIMARY KEY ("id")
 );
@@ -2687,6 +2712,12 @@ CREATE INDEX "Post_authorId_createdAt_idx" ON "Post"("authorId", "createdAt");
 
 -- CreateIndex
 CREATE INDEX "PostComment_postId_createdAt_idx" ON "PostComment"("postId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "PostComment_parentCommentId_createdAt_idx" ON "PostComment"("parentCommentId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "PostCommentLike_userId_idx" ON "PostCommentLike"("userId");
 
 -- CreateIndex
 CREATE INDEX "PostLike_userId_idx" ON "PostLike"("userId");

@@ -2347,6 +2347,65 @@ class DeskApi {
     return null;
   }
 
+  /// End a promo now: the product returns to its list price. Role ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] productId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> endDeskProductPromoWithHttpInfo(String productId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/billing/products/{productId}/promo/end'
+      .replaceAll('{productId}', productId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// End a promo now: the product returns to its list price. Role ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] productId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<DeskProduct?> endDeskProductPromo(String productId, String idempotencyKey,) async {
+    final response = await endDeskProductPromoWithHttpInfo(productId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskProduct',) as DeskProduct;
+    
+    }
+    return null;
+  }
+
   /// First Desk sign-in: create the authenticator secret for this staff/partner account.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -7472,6 +7531,69 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskPaperSourceEnableResult',) as DeskPaperSourceEnableResult;
+    
+    }
+    return null;
+  }
+
+  /// Start or change a real promo: list price, current price, optional label and end time. Role ADMIN. Needs `confirm` = the product code. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] productId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetPromoBody] setPromoBody:
+  Future<Response> setDeskProductPromoWithHttpInfo(String productId, String idempotencyKey, { SetPromoBody? setPromoBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/billing/products/{productId}/promo'
+      .replaceAll('{productId}', productId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = setPromoBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Start or change a real promo: list price, current price, optional label and end time. Role ADMIN. Needs `confirm` = the product code. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] productId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetPromoBody] setPromoBody:
+  Future<DeskProduct?> setDeskProductPromo(String productId, String idempotencyKey, { SetPromoBody? setPromoBody, }) async {
+    final response = await setDeskProductPromoWithHttpInfo(productId, idempotencyKey,  setPromoBody: setPromoBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskProduct',) as DeskProduct;
     
     }
     return null;

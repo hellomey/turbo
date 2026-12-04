@@ -330,6 +330,8 @@ class ApiClient {
           return ClientKindTypeTransformer().decode(value);
         case 'CommentBody':
           return CommentBody.fromJson(value);
+        case 'CommentLikeState':
+          return CommentLikeState.fromJson(value);
         case 'CommentPage':
           return CommentPage.fromJson(value);
         case 'Community':
@@ -634,6 +636,14 @@ class ApiClient {
           return DirectMessages.fromJson(value);
         case 'DirectMessagesPerson':
           return DirectMessagesPerson.fromJson(value);
+        case 'DirectMessagesPinned':
+          return DirectMessagesPinned.fromJson(value);
+        case 'DirectPinBody':
+          return DirectPinBody.fromJson(value);
+        case 'DirectPresence':
+          return DirectPresence.fromJson(value);
+        case 'DirectQuote':
+          return DirectQuote.fromJson(value);
         case 'DistractingApp':
           return DistractingApp.fromJson(value);
         case 'DistractingAppList':
@@ -1268,6 +1278,8 @@ class ApiClient {
           return PostChatBody.fromJson(value);
         case 'PostComment':
           return PostComment.fromJson(value);
+        case 'PostCommentReplyTo':
+          return PostCommentReplyTo.fromJson(value);
         case 'PostImage':
           return PostImage.fromJson(value);
         case 'PostUploadBody':
@@ -1296,6 +1308,8 @@ class ApiClient {
           return Product.fromJson(value);
         case 'ProductList':
           return ProductList.fromJson(value);
+        case 'ProductPromo':
+          return ProductPromo.fromJson(value);
         case 'ProfileAnswers':
           return ProfileAnswers.fromJson(value);
         case 'PublicProfile':
@@ -1540,6 +1554,8 @@ class ApiClient {
           return SetFlagBody.fromJson(value);
         case 'SetPasswordBody':
           return SetPasswordBody.fromJson(value);
+        case 'SetPromoBody':
+          return SetPromoBody.fromJson(value);
         case 'SetRolePermissionsBody':
           return SetRolePermissionsBody.fromJson(value);
         case 'SetSettingBody':
