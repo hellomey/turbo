@@ -1,8 +1,8 @@
 import { DomainError } from "../../../shared/errors.js";
-import { checkWindow, classifySave, deadlineFor, durationForMock, istWeekStart, modeForPaper, remainingSeconds, usesAllowance } from "../domain/rules.js";
+import { checkWindow, classifySave, deadlineFor, durationForMock, istMonthStart, modeForPaper, remainingSeconds, usesAllowance } from "../domain/rules.js";
 import type { AttemptMode, AttemptRecord, MockRecord, PaperView, SavedAnswer } from "../domain/types.js";
 import type { ExamHallDeps, MockAnswersSavedDto, MockAttemptStateDto } from "./ports.js";
-import { freeWeeklyLimit } from "./mocks.js";
+import { freeMonthlyLimit } from "./mocks.js";
 import { mockOf, ownedAttempt, paperOf, questionIdsOf, settle, toSummary } from "./shared.js";
 
 /**
@@ -26,7 +26,7 @@ export async function startAttempt(deps: ExamHallDeps, userId: string, mockId: s
   const now = deps.clock.now();
   const { live } = checkWindow(mock, now);
   const pro = usesAllowance(mock) ? await deps.entitlements.isPro(userId) : true;
-  const weekStart = istWeekStart(now);
+  const periodStart = istMonthStart(now);
   const { attempt } = await deps.repo.startAttempt({
     userId,
     mockId,
@@ -34,9 +34,9 @@ export async function startAttempt(deps: ExamHallDeps, userId: string, mockId: s
     startedAt: now,
     deadlineAt: deadlineFor(now, durationForMock(paper.scheme, mock.sections), mock, live),
     schemeVersion: mock.schemeVersion,
-    istMonth: weekStart,
+    istMonth: periodStart,
     rankedIfFirst: live,
-    allowance: pro ? null : { weekStart, limit: await freeWeeklyLimit(deps) },
+    allowance: pro ? null : { periodStart, examCode: mock.examCode, limit: await freeMonthlyLimit(deps) },
   });
   return view(deps, attempt, mock, paper);
 }

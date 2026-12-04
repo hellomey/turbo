@@ -17,16 +17,22 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "referrals.claim_window_days": { kind: "int", description: "Days after joining in which a friend can still use an invite code.", default: 14, min: 1, max: 90 },
   "economy.check_in_points": { kind: "int", description: "Points for the daily check-in.", default: 10, min: 0, max: 100 },
   "economy.check_in_xp": { kind: "int", description: "XP for the daily check-in.", default: 5, min: 0, max: 100 },
-  "exam_hall.free_full_mocks_per_week": {
-    kind: "int",
-    description: "Full mocks a free learner can start each week (Monday to Sunday, IST). Sectional tests and State Mock Sunday are always free; Pro has no limit.",
-    default: 1,
-    min: 0,
-    max: 7,
-  },
+  "limits.mocks_per_month_free": { kind: "int", description: "Free plan: full mocks per exam per calendar month (IST). Sectional tests and State Mock Sunday are always free. Pro: every full mock.", default: 1, min: 0, max: 10 },
   "exam_hall.mock_target_full": { kind: "int", description: "Full mock tests the builder keeps ready per exam, made from reviewed questions in the exam's official pattern. 0 builds none.", default: 10, min: 0, max: 50 },
   "exam_hall.mock_target_sectional": { kind: "int", description: "Sectional tests the builder keeps ready per section of each exam's official pattern. 0 builds none.", default: 5, min: 0, max: 20 },
   "exam_hall.mock_free_full": { kind: "int", description: "How many of each exam's built full mocks are free for everyone. Later full mocks are Pro (free learners can still start one a week, see the weekly limit).", default: 2, min: 0, max: 10 },
+  "limits.level_gate": { kind: "int", description: "Free plan: the last level that gets the larger daily practice allowance. From the next level the smaller one applies. Pro is never limited.", default: 10, min: 1, max: 100 },
+  "limits.practice_daily_early": { kind: "int", description: "Free plan: practice questions counted per day up to the level gate.", default: 30, min: 0, max: 500 },
+  "limits.practice_daily_later": { kind: "int", description: "Free plan: practice questions counted per day after the level gate.", default: 15, min: 0, max: 500 },
+  "limits.tracks_free": { kind: "int", description: "Free plan: exams (tracks) a learner can follow.", default: 1, min: 1, max: 3 },
+  "limits.tracks_pro": { kind: "int", description: "Pro: exams (tracks) a learner can follow.", default: 3, min: 1, max: 3 },
+  "limits.free_pyq_years": { kind: "int", description: "Free plan: how many of the latest paper years per exam are open. Pro: all years.", default: 2, min: 0, max: 10 },
+  "limits.mistakes_free": { kind: "int", description: "Free plan: how many of the latest mistakes can be opened. Older ones are kept, not deleted. Pro: all.", default: 20, min: 0, max: 1000 },
+  "limits.ai_doubt_free": { kind: "int", description: "Free plan: AI doubt help questions per day.", default: 3, min: 0, max: 100 },
+  "limits.ai_doubt_pro": { kind: "int", description: "Pro: AI doubt help questions per day.", default: 25, min: 0, max: 500 },
+  "limits.squad_size_free": { kind: "int", description: "Free plan: members in a squad you start.", default: 10, min: 2, max: 200 },
+  "limits.stats_free_weeks": { kind: "int", description: "Free plan: weeks of practice history in study statistics. Pro: the full history.", default: 2, min: 1, max: 8 },
+  "limits.squad_size_pro": { kind: "int", description: "Pro: members in a squad you start.", default: 50, min: 2, max: 200 },
   "chest.odds": { kind: "text", description: "Daily chest prizes as JSON, e.g. [{\"points\":5,\"weight\":50}]. Points only (1-100 each); a bad value falls back to the default.", default: '[{"points":5,"weight":50},{"points":10,"weight":30},{"points":20,"weight":15},{"points":50,"weight":5}]', maxLength: 500 },
   "feed.post_max_length": { kind: "int", description: "Longest feed post, in characters.", default: 1500, min: 200, max: 1500 },
   // Boost (r30). A spend of bought Sparks, never a reward. Off until the founder sets the price and switches it on.
@@ -72,6 +78,7 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
 };
 
 const GROUPS: Record<string, string> = {
+  limits: "Plans and limits",
   referrals: "Referrals",
   economy: "Rewards",
   chest: "Rewards",

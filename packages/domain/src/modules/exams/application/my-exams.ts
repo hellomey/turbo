@@ -26,7 +26,8 @@ export async function setMyExams(
   repo: ExamsRepository,
   userId: string,
   input: UserExamsInput,
-  opts: { minor?: boolean } = {},
+  /** `trackCap`: most tracks this learner may follow (R31). Someone already above it keeps theirs but cannot add more. */
+  opts: { minor?: boolean; trackCap?: number } = {},
 ): Promise<UserExamsDto> {
   const choices = validateExamChoice(input);
   const all = (await repo.listPublished()).filter(isPublished);
@@ -39,6 +40,12 @@ export async function setMyExams(
   }
   const missing = choices.map((c) => c.examCode).filter((code) => !published.has(code));
   if (missing.length) throw new DomainError("EXAM_NOT_FOUND", { codes: missing });
+  if (opts.trackCap !== undefined) {
+    const existing = (await repo.getChoices(userId)).length;
+    if (choices.length > Math.max(opts.trackCap, existing)) {
+      throw new DomainError("LIMIT_REACHED", { feature: "tracks", limit: opts.trackCap, used: existing, resetsAt: null, proFeature: true });
+    }
+  }
   await assertCyclesBelong(repo, choices); // R2: attemptCycles (BOLT-0012)
   await repo.replaceChoices(userId, choices);
   return getMyExams(repo, userId);

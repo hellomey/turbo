@@ -280,3 +280,21 @@ export function createFinanceDesk(deps: {
     },
   };
 }
+
+// ---- R31 Free vs Pro limits (pure policy).
+export {
+  DEFAULT_LIMIT_POLICY,
+  LIMIT_SETTING_KEYS,
+  buildLimits,
+  limitReachedError,
+  limitTrendWeeks,
+  loadLimitPolicy,
+  mistakesVisible,
+  nextIstMonthStart,
+  practiceDailyLimit,
+  trackLimit,
+} from "./domain/limits.js";
+export type { FeatureLimit, LimitFeature, LimitPolicy, LimitUsage, LimitsView, ProOnlyFeature } from "./domain/limits.js";
+export { PrismaAiDoubtCounter } from "./infrastructure/prisma-ai-doubt-counter.js";
+export { createLimitsService } from "./application/limits-service.js";
+export type { AiDoubtCounter, LimitsPorts, LimitsService } from "./application/limits-service.js";

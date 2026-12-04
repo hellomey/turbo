@@ -7,7 +7,7 @@ const B = "00000000-0000-7000-8000-00000000000b";
 const C = "00000000-0000-7000-8000-00000000000c";
 const NOW = new Date(Date.UTC(2026, 11, 1, 6, 30));
 
-function setup(o: { storage?: boolean; restricted?: "suspend" | "mute"; people?: Person[]; now?: () => Date } = {}) {
+function setup(o: { storage?: boolean; restricted?: "suspend" | "mute"; people?: Person[]; now?: () => Date; pro?: string[] } = {}) {
   const store = new MemFeedStore();
   const storage = new MemImageStorage();
   let ids = 0;
@@ -16,6 +16,7 @@ function setup(o: { storage?: boolean; restricted?: "suspend" | "mute"; people?:
     images: o.storage === false ? null : storage,
     newId: () => `00000000-0000-7000-8000-${String(++ids).padStart(12, "0")}`,
     now: o.now ?? (() => NOW),
+    ...(o.pro ? { entitlements: { isPro: async (u: string) => o.pro!.includes(u) } } : {}),
     people: {
       people: async (list) => new Map(list.map((i) => [i, { id: i, displayName: `P${i.slice(-1)}`, avatarId: null }])),
       search: async (_q, limit) => (o.people ?? []).slice(0, limit),
@@ -91,6 +92,15 @@ describe("impressions are private to the author (release 2.1)", () => {
     expect(page.items.every((i) => i.impressions === null)).toBe(true);
     const search = await s.feed.search(B, "hello", "posts");
     expect(search.posts.map((p) => p.impressions)).toEqual([null]);
+  });
+
+  it("R31: impressions are a Pro perk; a free author sees null, a Pro author sees the number", async () => {
+    const s = setup({ pro: [B] });
+    s.store.add({ id: "p1", authorId: A });
+    s.store.add({ id: "p2", authorId: B });
+    await s.feed.recordViews(C, ["p1", "p2"]);
+    expect((await s.feed.get(A, "p1"))?.impressions).toBeNull();
+    expect((await s.feed.get(B, "p2"))?.impressions).toBe(1);
   });
 
   it("counts a viewer once a day and never twice across days; own and hidden posts are skipped", async () => {

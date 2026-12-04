@@ -7,6 +7,9 @@ import '../../common/ports.dart';
 import '../../engage/application/engage_providers.dart';
 import '../../engage/domain/next_action.dart';
 import '../../study_map/application/study_providers.dart';
+import '../../limits/limits.dart';
+import '../../store/application/store_controller.dart'
+    show subscriptionProvider;
 import '../application/listen_controller.dart';
 import '../domain/lesson_view.dart';
 import '../domain/markdown.dart';
@@ -132,7 +135,26 @@ class LessonBody extends ConsumerWidget {
                   icon: Icons.volume_up_rounded,
                   expand: false,
                   tone: HmButtonTone.secondary,
-                  onPressed: () => listen.listen(lesson.listenText),
+                  onPressed: () {
+                    // R31: Listen is Pro. Only gate once the plan is known, so a slow network never blocks reading.
+                    final plan = ref.read(subscriptionProvider).value;
+                    if (plan != null && !plan.isPro) {
+                      showProLimitSheetOnce(
+                        context,
+                        ref,
+                        const FeatureLimitView(
+                          feature: 'listen',
+                          limit: 0,
+                          used: 0,
+                          period: 'total',
+                          reached: true,
+                        ),
+                        force: true,
+                      );
+                      return;
+                    }
+                    listen.listen(lesson.listenText);
+                  },
                 ),
         ),
         Align(

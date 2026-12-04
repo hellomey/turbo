@@ -36,6 +36,7 @@ import {
   PracticeAnswerResult,
   PracticeSession,
   PracticeTrend,
+  MyLimits,
   PracticeUsage,
   PyqFacetQuery,
   PyqFacets,
@@ -216,6 +217,13 @@ export const studyRoutes: HmRoute[] = [
     method: "get", path: "/v1/me/practice/usage", tags: ["practice"], operationId: "getPracticeUsage",
     auth: "user", idempotent: false, security: bearer,
     responses: { 200: { description: "Today's usage (IST)", ...json(PracticeUsage) }, ...authErrors },
+  },
+  {
+    method: "get", path: "/v1/me/limits", tags: ["practice"], operationId: "getMyLimits",
+    auth: "user", idempotent: false, security: bearer,
+    rateLimit: perUser(300, 600),
+    summary: "What the free plan includes for me, what I have used, and when it opens again. Pro has no caps except AI doubt help and tracks.",
+    responses: { 200: { description: "Caps and usage", ...json(MyLimits) }, ...authErrors },
   },
   {
     method: "get", path: "/v1/me/practice/trend", tags: ["practice"], operationId: "getPracticeTrend",

@@ -80,14 +80,14 @@ class MockListView {
   /// Pro: unlimited full mocks and the full analysis (release 2.1).
   final bool pro;
 
-  /// Free: "Free full mocks this week: 0 of 1 used. Sectional tests are always free." (IST week, Monday to Sunday).
+  /// Free: "Free full mocks this month: 0 of 1 used. Sectional tests are always free." (IST month).
   String get allowanceLine {
     final limit = freeFullMocksLimit;
     if (pro || limit == null) {
       return 'Pro: unlimited full mocks, with time per question and your accuracy trend in every report.';
     }
     final used = freeFullMocksUsed.clamp(0, limit);
-    return 'Free full mocks this week: $used of $limit used. They come back on Monday. Sectional tests are always free.';
+    return 'Free full mocks this month: $used of $limit used for this exam. They come back on the 1st. Sectional tests are always free.';
   }
 }
 
@@ -488,7 +488,7 @@ abstract final class ExamHallCopy {
   static const lockedReport =
       'Pro adds section-wise results, the time you spent on each question and your accuracy across mocks.';
   static const freeLimit =
-      'You have used this week\'s free full mocks. They come back on Monday. Sectional tests and State Mock Sunday stay free, and Pro has no weekly limit.';
+      'You have used this month\'s free full mock for this exam. It comes back on the 1st. Sectional tests and State Mock Sunday stay free, and Pro has no monthly limit.';
   static const badReply =
       'The app could not read the reply from HeyMey. Update the app to the latest version, then try again.';
   static const unexpected =

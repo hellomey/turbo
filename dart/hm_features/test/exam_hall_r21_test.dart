@@ -98,13 +98,13 @@ void main() {
       expect(stateMockFromApi(info), isNull);
     });
 
-    test('the weekly allowance and the Pro analysis map from the contract', () {
+    test('the monthly allowance and the Pro analysis map from the contract', () {
       final list = mockListFromApi(
         api.MockList.fromJson({
           'items': <Object>[],
           'allowance': {
-            'weekStart': '2026-11-30',
-            'resetsAt': '2026-12-06T18:30:00.000Z',
+            'periodStart': '2026-12-01',
+            'resetsAt': '2026-12-31T18:30:00.000Z',
             'freeFullMocksUsed': 1,
             'freeFullMocksLimit': 1,
             'pro': false,
@@ -113,7 +113,7 @@ void main() {
       );
       expect(
         list.allowanceLine,
-        startsWith('Free full mocks this week: 1 of 1 used.'),
+        startsWith('Free full mocks this month: 1 of 1 used for this exam.'),
       );
 
       final report = reportFromApi(

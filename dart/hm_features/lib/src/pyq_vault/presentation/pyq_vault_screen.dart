@@ -6,6 +6,8 @@ import '../../common/ports.dart';
 import '../../practice/domain/practice_models.dart';
 import '../../practice/domain/study_rules.dart';
 import '../../practice/presentation/study_widgets.dart';
+import '../../engage/application/engage_providers.dart'
+    show routeOpenerProvider;
 import '../application/pyq_providers.dart';
 
 /// PYQ Vault (§19.4 Q31, §11, INT-002-S09): filters by year, subject, difficulty. Older years are Pro and
@@ -41,6 +43,7 @@ class PyqVaultScreen extends ConsumerWidget {
           pageError: page.hasError ? messageOf(page.error!) : null,
           onFilter: ref.read(pyqFilterProvider.notifier).set,
           onPractise: () => onPractise(filter),
+          onSeePro: () => ref.read(routeOpenerProvider)(context, '/store'),
         ),
       ),
     );
@@ -54,6 +57,7 @@ class PyqVaultBody extends StatelessWidget {
     required this.filter,
     required this.onFilter,
     required this.onPractise,
+    this.onSeePro,
     this.page,
     this.loadingPage = false,
     this.pageError,
@@ -66,6 +70,9 @@ class PyqVaultBody extends StatelessWidget {
   final String? pageError;
   final ValueChanged<PyqFilter> onFilter;
   final VoidCallback onPractise;
+
+  /// R31: opens the Pro screen from a locked year. Null hides the button (tests).
+  final VoidCallback? onSeePro;
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +213,13 @@ class PyqVaultBody extends StatelessWidget {
                   : null,
             ),
             subtitle: Text(item.question.source.line),
+            trailing: item.locked && onSeePro != null
+                ? HmGhostButton(
+                    key: const Key('pyq-see-pro'),
+                    label: 'See Pro',
+                    onPressed: onSeePro,
+                  )
+                : null,
           ),
       ],
     );

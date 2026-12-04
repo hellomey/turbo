@@ -36,6 +36,17 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('chest.odds',                  '"[{\"points\":5,\"weight\":50},{\"points\":10,\"weight\":30},{\"points\":20,\"weight\":15},{\"points\":50,\"weight\":5}]"'),
   ('feed.post_max_length',        '1500'),
   ('feed.comment_max_length',     '600'),
+  ('limits.level_gate',                '10'),
+  ('limits.practice_daily_early',      '30'),
+  ('limits.practice_daily_later',      '15'),
+  ('limits.tracks_free',               '1'),
+  ('limits.tracks_pro',                '3'),
+  ('limits.free_pyq_years',            '2'),
+  ('limits.mistakes_free',             '20'),
+  ('limits.ai_doubt_free',             '3'),
+  ('limits.ai_doubt_pro',              '25'),
+  ('limits.squad_size_free',           '10'),
+  ('limits.squad_size_pro',            '50'),
   ('boost.enabled',               '0'),
   ('boost.cost_sparks',           '50'),
   ('boost.hours',                 '24'),
@@ -91,7 +102,8 @@ DELETE FROM "Setting" WHERE "key" = 'app.android.latest_version';
 -- From legacy/22_mocks_media.sql.
 -- Free plan limit, edited in Desk (Admin > Settings). Pro has no limit.
 INSERT INTO "Setting" ("key", "value") VALUES
-  ('exam_hall.free_full_mocks_per_week', '1')
+  ('limits.mocks_per_month_free', '1'),
+  ('limits.stats_free_weeks', '2')
 ON CONFLICT ("key") DO NOTHING;
 
 -- R25 mock builder (025): how many mocks it keeps ready per exam, and how many full mocks are free for everyone.

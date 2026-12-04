@@ -133,8 +133,8 @@ export class PrismaExamHallRepository implements ExamHallRepository {
     return new Map(rows.map((r) => [r.mockId, r.id]));
   }
 
-  async allowanceUsed(userId: string, weekStart: string): Promise<number> {
-    return this.prisma.mockAllowanceUse.count({ where: { userId, istMonth: { startsWith: `W${weekStart}#` } } });
+  async allowanceUsed(userId: string, periodStart: string, examCode: string): Promise<number> {
+    return this.prisma.mockAllowanceUse.count({ where: { userId, istMonth: { startsWith: `M${periodStart}:${examCode}#` } } });
   }
 
   async startAttempt(input: StartAttemptInput): Promise<{ attempt: AttemptRecord; resumed: boolean }> {
@@ -158,9 +158,9 @@ export class PrismaExamHallRepository implements ExamHallRepository {
           },
         });
         if (input.allowance) {
-          // One allowance count per user at a time; the slot key ("W<Monday>#<n>") is the primary-key race guard.
+          // One allowance count per user at a time; the slot key ("M<month start>:<exam>#<n>") is the primary-key race guard.
           await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`exam-hall-allowance:${input.userId}`}))`;
-          const prefix = `W${input.allowance.weekStart}#`;
+          const prefix = `M${input.allowance.periodStart}:${input.allowance.examCode}#`;
           const used = await tx.mockAllowanceUse.count({ where: { userId: input.userId, istMonth: { startsWith: prefix } } });
           if (used >= input.allowance.limit) throw new DomainError("MOCK_FREE_LIMIT");
           await tx.mockAllowanceUse.create({ data: { userId: input.userId, istMonth: `${prefix}${used + 1}`, attemptId: row.id } });

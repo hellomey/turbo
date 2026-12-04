@@ -7,7 +7,7 @@ import type { PrismaClient } from "@heymey/db";
 import type { Clock, EventPublisher } from "../../shared/index.js";
 import type { EntitlementReader } from "../billing/index.js";
 import type { PracticeContentApi } from "../content/index.js";
-import type { PracticeDeps, PracticeRepository } from "./application/ports.js";
+import type { PracticeDeps, PracticeLimitsPort, PracticeRepository } from "./application/ports.js";
 import {
   acceptOfflineAnswer,
   answer,
@@ -95,6 +95,8 @@ export type {
   StartPracticeInput,
 } from "./application/practice-service.js";
 
+export type { PracticeLimitsPort } from "./application/ports.js";
+
 export interface PracticeApi {
   startSession(userId: string, body: StartPracticeInput): Promise<PracticeSessionDto>;
   answer(userId: string, sessionId: string, body: PracticeAnswerInput): Promise<PracticeAnswerResultDto>;
@@ -117,6 +119,7 @@ export function createPracticeModule(
     content: PracticeContentApi;
     billing: EntitlementReader;
     events?: EventPublisher;
+    limits?: PracticeLimitsPort;
   },
 ): PracticeApi {
   const d: PracticeDeps = {
@@ -125,6 +128,7 @@ export function createPracticeModule(
     billing: deps.billing,
     clock: deps.clock,
     events: deps.events ?? noEvents,
+    ...(deps.limits ? { limits: deps.limits } : {}),
   };
   return {
     startSession: (userId, body) => startSession(d, userId, body),

@@ -61,6 +61,7 @@ export function createSquadsModule(
     names: svc.SquadDeps["names"];
     now?: () => Date;
     inviteCode?: () => string;
+    capacityFor?: (userId: string) => Promise<number>;
   },
 ): SquadsApi {
   const d: svc.SquadDeps = {
@@ -69,6 +70,7 @@ export function createSquadsModule(
     names: deps.names,
     now: deps.now ?? (() => new Date()),
     inviteCode: deps.inviteCode ?? (() => newInviteCode()),
+    ...(deps.capacityFor ? { capacityFor: deps.capacityFor } : {}),
   };
   return {
     discover: (u, p, s, q) => svc.discover(d, u, p, s, q),

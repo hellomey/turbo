@@ -18,6 +18,7 @@ import { gradeWithKey, type GradedAnswerDto, type QuestionDto } from "../../cont
 import { PRACTICE_CONFIG } from "../domain/config.js";
 import { dailyLimitFor, decideCount, judgedAnswerTime, usageOf, type PracticeModeValue, type PracticeUsageDto } from "../domain/limit.js";
 import { addWrong, drillDue, drillReason, isWeak } from "../domain/mistakes.js";
+import { limitTrendWeeks } from "../../billing/domain/limits.js";
 import { decodeCursor, encodeCursor, lockQuestion, unlockedYears } from "../domain/pyq.js";
 import type { CommitOutcome, PracticeDeps, StoredAnswer } from "./ports.js";
 
@@ -41,9 +42,17 @@ async function entitledOf(d: PracticeDeps, userId: string): Promise<boolean> {
   return (await d.billing.entitlementOf(userId)) === "pro";
 }
 
+async function pyqFreeYears(d: PracticeDeps): Promise<number> {
+  return d.limits ? d.limits.pyqFreeYears() : PRACTICE_CONFIG.pyqFreeLatestYears;
+}
+
+async function limitOf(d: PracticeDeps, userId: string, entitled: boolean): Promise<number | null> {
+  return d.limits ? d.limits.dailyLimit(userId, entitled) : dailyLimitFor(entitled ? "pro" : "free");
+}
+
 async function usageNow(d: PracticeDeps, userId: string, entitled: boolean): Promise<PracticeUsageDto> {
   const now = d.clock.now();
-  return usageOf(now, await d.repo.dayCounter(userId, istDayKey(now)), dailyLimitFor(entitled ? "pro" : "free"));
+  return usageOf(now, await d.repo.dayCounter(userId, istDayKey(now)), await limitOf(d, userId, entitled));
 }
 
 async function weakTopics(d: PracticeDeps, userId: string): Promise<string[]> {
@@ -58,7 +67,10 @@ async function weakTopics(d: PracticeDeps, userId: string): Promise<string[]> {
 /** GET /v1/me/practice/trend: the last 8 IST weeks of answers and accuracy. */
 export async function getTrend(d: PracticeDeps, userId: string): Promise<PracticeTrendDto> {
   const today = istDayKey(d.clock.now());
-  return weeklyTrend(await d.repo.answerDays(userId, trendStart(today)), today);
+  const trend = weeklyTrend(await d.repo.answerDays(userId, trendStart(today)), today);
+  // R31: free statistics show the latest weeks only; Pro shows the full history.
+  if (!d.limits || (await entitledOf(d, userId))) return trend;
+  return limitTrendWeeks(trend, await d.limits.statsFreeWeeks());
 }
 
 /** GET /v1/me/practice/usage. */
@@ -86,7 +98,7 @@ export async function startSession(d: PracticeDeps, userId: string, body: StartP
     if (body.mode === "practice") {
       questions = await d.content.pick({ topicIds, count: size });
     } else if (body.mode === "pyq") {
-      const years = unlockedYears((await d.content.pyqYears(body.examCode)).map((y) => y.year), entitled);
+      const years = unlockedYears((await d.content.pyqYears(body.examCode)).map((y) => y.year), entitled, await pyqFreeYears(d));
       questions = years.size ? await d.content.pick({ topicIds, count: size, pyqExamCode: body.examCode, pyqYears: [...years] }) : [];
     } else {
       const rows = await d.repo.mistakes(userId, { topicIds, take: size });
@@ -139,7 +151,7 @@ async function record(d: PracticeDeps, r: RecordInput, entitled: boolean): Promi
   const offline = r.clientAt !== null;
   const answeredAt = judgedAnswerTime(now, r.clientAt);
   const istDay = istDayKey(answeredAt);
-  const limit = dailyLimitFor(entitled ? "pro" : "free");
+  const limit = await limitOf(d, r.userId, entitled);
   const topicId = r.graded.topicId;
   // Drill questions are picked outside the transaction (CSPRNG read); only Pro users can get a drill (inv. 9).
   const drillQuestionIds =
@@ -261,8 +273,21 @@ export async function acceptOfflineAnswer(d: PracticeDeps, userId: string, a: Pr
 /** GET /v1/me/mistakes: why mine was wrong, why the answer is right, which lamp to relight (§19.4 Q38). */
 export async function listMistakes(d: PracticeDeps, userId: string, q: { cursor?: string | undefined; limit: number }): Promise<MistakePageDto> {
   const after = decodeMistakeCursor(q.cursor);
-  const rows = await d.repo.mistakes(userId, { after, take: q.limit + 1 });
-  const page = rows.slice(0, q.limit);
+  const cap = d.limits ? await d.limits.mistakesCap(userId, await entitledOf(d, userId)) : null;
+  let rows: Awaited<ReturnType<PracticeDeps["repo"]["mistakes"]>>;
+  let page: typeof rows;
+  let more: boolean;
+  if (cap === null) {
+    rows = await d.repo.mistakes(userId, { after, take: q.limit + 1 });
+    page = rows.slice(0, q.limit);
+    more = rows.length > q.limit;
+  } else {
+    // Free: only the most recent `cap` mistakes are open; older ones are kept, not deleted.
+    rows = await d.repo.mistakes(userId, { take: cap });
+    const at = after ? rows.findIndex((r) => r.questionId === after.questionId) + 1 : 0;
+    page = rows.slice(at, at + q.limit);
+    more = at + q.limit < rows.length;
+  }
   const keys = new Map(
     (await d.content.atVersion(page.map((r) => ({ questionId: r.questionId, version: r.questionVersion })))).map((k) => [
       `${k.question.id}:${k.question.version}`,
@@ -284,7 +309,7 @@ export async function listMistakes(d: PracticeDeps, userId: string, q: { cursor?
     ];
   });
   const last = page[page.length - 1];
-  return { items, nextCursor: rows.length > q.limit && last ? encodeMistakeCursor(last.lastWrongAt, last.questionId) : null };
+  return { items, nextCursor: more && last ? encodeMistakeCursor(last.lastWrongAt, last.questionId) : null };
 }
 
 function encodeMistakeCursor(at: Date, questionId: string): string {
@@ -317,7 +342,7 @@ export async function listDrills(d: PracticeDeps, userId: string): Promise<Conce
 export async function searchPyqs(d: PracticeDeps, userId: string, q: PyqQueryInput): Promise<PyqPageDto> {
   const scoped = q.subjectCode !== undefined || q.topicId !== undefined;
   const topicIds = await d.content.scope({ examCode: q.examCode, subjectCode: q.subjectCode, topicId: q.topicId });
-  const unlocked = unlockedYears((await d.content.pyqYears(q.examCode)).map((y) => y.year), await entitledOf(d, userId));
+  const unlocked = unlockedYears((await d.content.pyqYears(q.examCode)).map((y) => y.year), await entitledOf(d, userId), await pyqFreeYears(d));
   const rows = await d.content.pyqPage({
     examCode: q.examCode,
     topicIds: scoped ? topicIds : undefined,
@@ -339,7 +364,7 @@ export async function searchPyqs(d: PracticeDeps, userId: string, q: PyqQueryInp
 export async function pyqFacets(d: PracticeDeps, userId: string, examCode: string): Promise<PyqFacetsDto> {
   await d.content.scope({ examCode });
   const years = await d.content.pyqYears(examCode);
-  const unlocked = unlockedYears(years.map((y) => y.year), await entitledOf(d, userId));
+  const unlocked = unlockedYears(years.map((y) => y.year), await entitledOf(d, userId), await pyqFreeYears(d));
   return {
     examCode,
     years: years.map((y) => ({ year: y.year, count: y.count, locked: !unlocked.has(y.year) })),

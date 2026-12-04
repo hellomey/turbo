@@ -713,7 +713,9 @@ class _PracticeTrend extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'No practice questions in the last 8 weeks.',
+            stats.limitedToWeeks == null
+                ? 'No practice questions in the last 8 weeks.'
+                : 'No practice questions in the last ${stats.limitedToWeeks} weeks.',
             style: text.bodyMedium?.copyWith(color: p.textMuted),
           ),
           if (onPractice != null)
@@ -738,7 +740,9 @@ class _PracticeTrend extends StatelessWidget {
             SizedBox(
               child: HmStat(
                 value: '${stats.totalAnswered}',
-                label: 'answered in 8 weeks',
+                label: stats.limitedToWeeks == null
+                    ? 'answered in 8 weeks'
+                    : 'answered in ${stats.limitedToWeeks} weeks',
               ),
             ),
             SizedBox(
@@ -760,6 +764,14 @@ class _PracticeTrend extends StatelessWidget {
           semanticLabel:
               'Accuracy by week, oldest first: ${[for (final w in stats.weeks) w.accuracyPct == null ? 'none' : '${w.accuracyPct}%'].join(', ')}',
         ),
+        if (stats.limitedToWeeks != null) ...[
+          const SizedBox(height: HmSpace.sm),
+          Text(
+            key: const Key('stats-free-window'),
+            'The free plan shows your latest ${stats.limitedToWeeks} weeks. Pro shows your full history. Nothing is removed.',
+            style: text.bodySmall?.copyWith(color: p.textMuted),
+          ),
+        ],
       ],
     );
   }
