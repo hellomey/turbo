@@ -1,4 +1,4 @@
-// Linear learning path (R22 bug 1): a topic opens only when every earlier topic of its subject is Lit, enforced on the server.
+// Open learning path (R29): nothing is locked; any topic can be opened and progress is kept.
 import { describe, expect, it } from "vitest";
 import { FakeClock } from "@heymey/testing";
 import { learningPathOf, type PathTopic } from "../../src/modules/mastery/index.js";
@@ -31,50 +31,39 @@ describe("learningPathOf (pure)", () => {
     { id: "b1", code: "b.1", name: "B1", order: 1, level: "core", subjectCode: "b", subjectName: "B", subjectOrder: 2 },
   ];
 
-  it("orders by subject, then level (basics first), then order; first unlit is current, later ones are locked", () => {
+  it("orders by subject, level, then order; Lit topics are done and every other topic is open", () => {
     const p = learningPathOf(topics, new Set(["a1"]));
     expect(p.items.map((i) => [i.topicId, i.status])).toEqual([
       ["a1", "done"],
       ["a2", "current"],
       ["b1", "current"],
-      ["b2", "locked"],
+      ["b2", "current"],
     ]);
-    expect(p.items.find((i) => i.topicId === "b2")?.blockedBy).toEqual({ topicId: "b1", name: "B1" });
+    expect(p.items.every((i) => i.blockedBy === null)).toBe(true);
   });
 
-  it("an empty set of lit topics opens only the first topic of each subject", () => {
-    const p = learningPathOf(topics, new Set());
-    expect(p.items.filter((i) => i.status === "current").map((i) => i.topicId)).toEqual(["a1", "b1"]);
-    expect(p.items.filter((i) => i.status === "locked").map((i) => i.topicId)).toEqual(["a2", "b2"]);
-  });
-
-  it("a later topic that is Lit while an earlier one is not still shows locked (legacy data) and never done", () => {
+  it("a later topic that is Lit while an earlier one is not is done, and the earlier one stays open", () => {
     const p = learningPathOf(topics, new Set(["a2"]));
     expect(p.items.find((i) => i.topicId === "a2")?.status).toBe("done");
     expect(p.items.find((i) => i.topicId === "a1")?.status).toBe("current");
   });
 });
 
-describe("linear progression on the server", () => {
-  it("lesson-complete on topic 2 is refused until topic 1 is Lit, then it opens", async () => {
+describe("open progression on the server", () => {
+  it("lesson-complete works on any topic without finishing the ones before it", async () => {
     const { api } = makeMastery(new FakeClock(START));
-    expect(await codeOf(api.completeLesson(U1, T(2)))).toBe("TOPIC_LOCKED");
-    await lightTopic(api, U1, T(1));
     expect(await codeOf(api.completeLesson(U1, T(2)))).toBe("ok");
+    expect(await codeOf(api.completeLesson(U1, T(3)))).toBe("ok");
   });
 
-  it("a Lit check on a locked topic is refused with TOPIC_LOCKED and names the blocker", async () => {
+  it("a Lit check on a later topic starts without finishing earlier ones", async () => {
     const { api } = makeMastery(new FakeClock(START));
-    try {
-      await api.startCheck(U1, T(3), "lit");
-      expect.unreachable();
-    } catch (e) {
-      expect((e as { code?: string }).code).toBe("TOPIC_LOCKED");
-      expect((e as { details?: { blockedBy?: { topicId: string } } }).details?.blockedBy?.topicId).toBe(T(1));
-    }
+    await api.completeLesson(U1, T(3));
+    const c = await api.startCheck(U1, T(3), "lit");
+    expect(c.questions).toHaveLength(3);
   });
 
-  it("the very first lesson-complete then Lit check works with no earlier state (the tester bug)", async () => {
+  it("the very first lesson-complete then Lit check works with no earlier state", async () => {
     const { api } = makeMastery(new FakeClock(START));
     const state = await api.completeLesson(U2, T(1));
     expect(state.nextCheck).toBe("lit");
@@ -82,49 +71,47 @@ describe("linear progression on the server", () => {
     expect(check.questions).toHaveLength(3);
   });
 
-  it("assertTopicOpen: open for the first topic, locked for the second", async () => {
+  it("assertTopicOpen: open for every topic, TOPIC_NOT_FOUND for an unknown one", async () => {
     const { api } = makeMastery(new FakeClock(START));
     expect(await codeOf(api.assertTopicOpen(U1, T(1)))).toBe("ok");
-    expect(await codeOf(api.assertTopicOpen(U1, T(2)))).toBe("TOPIC_LOCKED");
+    expect(await codeOf(api.assertTopicOpen(U1, T(2)))).toBe("ok");
+    expect(await codeOf(api.assertTopicOpen(U1, "00000000-0000-4000-8000-00000000ffff"))).toBe("TOPIC_NOT_FOUND");
   });
 
-  it("learningPath: statuses, a reason on locked topics and a continue target", async () => {
+  it("learningPath: nothing is locked, progress is kept and a continue target is given", async () => {
     const { api } = makeMastery(new FakeClock(START));
     let p = await api.learningPath(U2, "exam-a");
-    expect(p.items.map((i) => i.status)).toEqual(["current", "locked", "locked", "current"]);
+    expect(p.items.map((i) => i.status)).toEqual(["current", "current", "current", "current"]);
     expect(p.continueTopicId).toBe(T(1));
     await api.completeLesson(U2, T(1));
     p = await api.learningPath(U2, "exam-a");
     expect(p.items[0]?.nextCheck).toBe("lit");
     await lightTopic(api, U2, T(1));
     p = await api.learningPath(U2, "exam-a");
-    expect(p.items.map((i) => i.status)).toEqual(["done", "current", "locked", "current"]);
-    expect(p.items[2]?.blockedBy?.topicId).toBe(T(2));
+    expect(p.items.map((i) => i.status)).toEqual(["done", "current", "current", "current"]);
     expect(p.continueTopicId).toBe(T(2));
   });
 
-  it("learningPath for an exam the user does not follow is EXAM_NOT_FOUND-free but still computed", async () => {
+  it("learningPath for an exam the user does not follow is EXAM_NOT_FOUND", async () => {
     const { api } = makeMastery(new FakeClock(START));
     expect(await codeOf(api.learningPath(U1, "nope"))).toBe("EXAM_NOT_FOUND");
   });
 
-  it("offline lesson_complete for a locked topic is rejected, not applied", async () => {
+  it("offline lesson_complete for any topic is applied", async () => {
     const { api } = makeMastery(new FakeClock(START));
     const r = await api.syncAction(U1, { clientActionId: "11111111-1111-4111-8111-111111111111", clientAt: START, kind: "lesson_complete", topicId: T(2), via: "lesson" });
-    expect(r).toMatchObject({ status: "rejected", errorCode: "TOPIC_LOCKED" });
+    expect(r).not.toMatchObject({ status: "rejected" });
   });
 });
 
 describe("openTopicIds (batch for Today)", () => {
-  it("returns the open topics in one pass and drops the locked ones", async () => {
+  it("returns every asked topic as open", async () => {
     const { api } = makeMastery(new FakeClock(START));
     const open = await api.openTopicIds(U2, [T(1), T(2), T(3), T(4)]);
-    expect([...open].sort()).toEqual([T(1), T(4)].sort());
-    await lightTopic(api, U2, T(1));
-    expect([...(await api.openTopicIds(U2, [T(1), T(2), T(3)]))].sort()).toEqual([T(1), T(2)].sort());
+    expect([...open].sort()).toEqual([T(1), T(2), T(3), T(4)].sort());
   });
 
-  it("a topic outside the learner's exams is not held back, and an empty ask is empty", async () => {
+  it("a topic outside the learner's exams is open, and an empty ask is empty", async () => {
     const { api } = makeMastery(new FakeClock(START));
     expect((await api.openTopicIds(U2, [T(5)])).has(T(5))).toBe(true);
     expect((await api.openTopicIds(U2, [])).size).toBe(0);

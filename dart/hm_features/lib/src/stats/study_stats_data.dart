@@ -49,7 +49,7 @@ class FocusTimeStats {
     ];
     return FocusTimeStats(
       weekSeconds: _int(week['focusSeconds']),
-      dailyGoalMinutes: goal == 0 ? 120 : goal,
+      dailyGoalMinutes: goal == 0 ? 600 : goal,
       weekDays: _days(week['days']),
       monthDays: _days(month['days']),
       monthSubjects: [
