@@ -143,6 +143,12 @@ export const feedRoutes: HmRoute[] = [
     responses: { 200: { description: "Reposted", ...json(FeedPost) }, ...authErrors, ...notFound },
   },
   {
+    method: "delete", path: "/v1/posts/{postId}/repost", tags: ["feed"], operationId: "unrepost",
+    auth: "user", idempotent: true, security: bearer, rateLimit: perUser(60, 3600),
+    request: { headers: idempotency, params: postId },
+    responses: { 200: { description: "The original post, no longer reposted by you", ...json(FeedPost) }, ...authErrors, ...notFound },
+  },
+  {
     method: "get", path: "/v1/me/saved-posts", tags: ["feed"], operationId: "mySavedPosts",
     auth: "user", idempotent: false, security: bearer,
     responses: { 200: { description: "Saved posts", ...json(FeedPage) }, ...authErrors },

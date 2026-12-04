@@ -3,6 +3,7 @@
 library;
 
 export 'application/follow_list_controller.dart';
+export 'application/follow_state_provider.dart';
 export 'application/notices_controller.dart';
 export 'domain/social_models.dart';
 export 'presentation/follow_counts.dart';

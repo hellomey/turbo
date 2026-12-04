@@ -243,6 +243,14 @@ export class PrismaFeedStore implements FeedStore {
     return new Set(r.map((x) => x.repostOfId).filter((x): x is string => !!x));
   }
 
+  async repostIdOf(userId: string, originalId: string): Promise<string | null> {
+    const r = await this.prisma.post.findFirst({
+      where: { authorId: userId, kind: "repost", hiddenAt: null, repostOfId: originalId },
+      select: { id: true },
+    });
+    return r?.id ?? null;
+  }
+
   async saved(userId: string, before: Cursor | null, limit: number) {
     const marks = await this.prisma.postSave.findMany({
       where: { userId, ...(before ? { createdAt: { lt: before.at } } : {}) },

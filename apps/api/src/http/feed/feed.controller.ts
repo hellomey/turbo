@@ -156,6 +156,11 @@ export class FeedController {
     return this.feed.repost(requireAuth(req).userId, parse(Uuid, id));
   }
 
+  @Delete("v1/posts/:postId/repost")
+  unrepost(@Req() req: HmRequest, @Param("postId") id: string) {
+    return this.feed.unrepost(requireAuth(req).userId, parse(Uuid, id));
+  }
+
   @Get("v1/me/saved-posts")
   saved(@Req() req: HmRequest, @Query() query: unknown) {
     const q = parse(PageQuery, query);

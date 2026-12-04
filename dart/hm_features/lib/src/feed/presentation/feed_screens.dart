@@ -12,6 +12,7 @@ import '../../social/domain/social_models.dart' show FollowKind;
 import '../../social/application/direct_providers.dart'
     show suggestedPeopleProvider;
 import '../../social/presentation/follow_counts.dart';
+import '../../social/application/follow_state_provider.dart';
 import '../../social/presentation/follow_state_button.dart';
 import '../../social/presentation/new_message_screen.dart' show startDirectChat;
 import 'post_card.dart';
@@ -295,7 +296,6 @@ class PublicProfileScreen extends ConsumerStatefulWidget {
 
 class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
   var _grid = true;
-  var _busy = false;
 
   void _invalidate() => ref
     ..invalidate(publicProfileProvider(widget.userId))
@@ -303,18 +303,15 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
 
   Future<void> _toggleFollow(ProfileView pr) async {
     final toast = HmToast.of(context);
-    setState(() => _busy = true);
+    final notifier = ref.read(followStatesProvider.notifier);
     try {
-      await toggleFollow(
-        ref.read(hmApiProvider),
+      await notifier.toggle(
         widget.userId,
-        pr.followState,
+        notifier.of(widget.userId, pr.followState),
       );
       _invalidate();
     } on Object catch (e) {
       toast.failure(e);
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -357,6 +354,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
     final name = pr.person.name;
+    final fs = ref.watch(followStatesProvider)[widget.userId] ?? pr.followState;
     return ListView(
       key: const Key('profile-list'),
       physics: const AlwaysScrollableScrollPhysics(),
@@ -425,17 +423,22 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               Expanded(
                 child: HmChunkyButton(
                   key: const Key('profile-follow'),
-                  label: FollowStateButton.label(pr.followState),
-                  icon: switch (pr.followState) {
+                  label: FollowStateButton.label(fs),
+                  icon: switch (fs) {
                     FollowState.following => Icons.check_rounded,
                     FollowState.requested => Icons.hourglass_top_rounded,
                     FollowState.none => Icons.person_add_alt_rounded,
                   },
                   expand: true,
-                  tone: pr.followState == FollowState.none
+                  tone: fs == FollowState.none
                       ? HmButtonTone.primary
                       : HmButtonTone.secondary,
-                  onPressed: _busy ? null : () => _toggleFollow(pr),
+                  onPressed:
+                      ref
+                          .read(followStatesProvider.notifier)
+                          .isBusy(widget.userId)
+                      ? null
+                      : () => _toggleFollow(pr),
                 ),
               ),
               const SizedBox(width: HmSpace.sm),

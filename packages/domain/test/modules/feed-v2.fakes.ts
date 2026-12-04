@@ -109,6 +109,7 @@ export class MemFeedStore implements FeedStore {
   async unsave(postId: string, userId: string) { return this.saves.delete(`${postId}|${userId}`); }
   async savedBy(userId: string, ids: string[]) { return new Set(ids.filter((i) => this.saves.has(`${i}|${userId}`))); }
   async repostedBy() { return new Set<string>(); }
+  async repostIdOf() { return null; }
   async saved() { return []; }
   async addComment(): Promise<never> { throw new Error("not used"); }
   async comments() { return []; }

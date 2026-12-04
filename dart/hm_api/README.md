@@ -407,6 +407,7 @@ Class | Method | HTTP request | Description
 *FeedApi* | [**savePost**](doc//FeedApi.md#savepost) | **POST** /v1/posts/{postId}/save | 
 *FeedApi* | [**search**](doc//FeedApi.md#search) | **GET** /v1/search | Find learners by display name and posts by words or exam (at most 20 of each).
 *FeedApi* | [**sharePost**](doc//FeedApi.md#sharepost) | **POST** /v1/posts/share | Share a real study moment (a session, a lamp, a mock score) after the learner taps Share.
+*FeedApi* | [**unrepost**](doc//FeedApi.md#unrepost) | **DELETE** /v1/posts/{postId}/repost | 
 *FocusApi* | [**addFocusTask**](doc//FocusApi.md#addfocustask) | **POST** /v1/focus/tasks | Add a planner task.
 *FocusApi* | [**currentFocus**](doc//FocusApi.md#currentfocus) | **GET** /v1/focus/current | My running focus session, if any.
 *FocusApi* | [**deleteFocusTask**](doc//FocusApi.md#deletefocustask) | **POST** /v1/focus/tasks/{taskId}/delete | Delete a planner task.

@@ -136,6 +136,8 @@ export interface FeedStore {
   unsave(postId: string, userId: string): Promise<boolean>;
   savedBy(userId: string, postIds: string[]): Promise<Set<string>>;
   repostedBy(userId: string, postIds: string[]): Promise<Set<string>>;
+  /** The id of this person's live repost of [originalId], if any. */
+  repostIdOf(userId: string, originalId: string): Promise<string | null>;
   saved(userId: string, before: Cursor | null, limit: number): Promise<PostRow[]>;
   addComment(c: { postId: string; authorId: string; body: string; createdAt: Date }): Promise<CommentRow>;
   comments(postId: string, after: Cursor | null, limit: number): Promise<CommentRow[]>;
@@ -562,6 +564,15 @@ export async function repost(d: FeedDeps, userId: string, postId: string) {
     createdAt: d.now(),
   });
   return (await present(d, userId, [row]))[0];
+}
+
+/** Taking a repost back: the repost is hidden (its count on the original goes down) and the original is returned. */
+export async function unrepost(d: FeedDeps, userId: string, postId: string) {
+  const target = await visible(d, postId, userId);
+  const originalId = target.repostOfId ?? target.id;
+  const repostId = await d.store.repostIdOf(userId, originalId);
+  if (repostId) await d.store.hide(repostId, d.now());
+  return getPost(d, userId, originalId);
 }
 
 export async function saved(d: FeedDeps, userId: string, q: { cursor?: string | null; limit: number }) {

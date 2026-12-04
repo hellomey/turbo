@@ -66,6 +66,8 @@ export interface FeedApi {
   like(userId: string, postId: string, on: boolean): ReturnType<typeof svc.setLike>;
   save(userId: string, postId: string, on: boolean): ReturnType<typeof svc.setSave>;
   repost(userId: string, postId: string): ReturnType<typeof svc.repost>;
+  /** Undo a repost. Safe to call when there is none. */
+  unrepost(userId: string, postId: string): ReturnType<typeof svc.unrepost>;
   saved(userId: string, q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.saved>;
   comments(viewer: string, postId: string, q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.comments>;
   comment(userId: string, postId: string, body: string): ReturnType<typeof svc.addComment>;
@@ -141,6 +143,7 @@ export function createFeedModule(
     like: (u, id, on) => svc.setLike(d, u, id, on),
     save: (u, id, on) => svc.setSave(d, u, id, on),
     repost: (u, id) => svc.repost(d, u, id),
+    unrepost: (u, id) => svc.unrepost(d, u, id),
     saved: (u, q) => svc.saved(d, u, q),
     comments: (v, id, q) => svc.comments(d, v, id, q),
     comment: (u, id, b) => svc.addComment(d, u, id, b),

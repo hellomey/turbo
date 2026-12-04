@@ -2,11 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../common/ports.dart';
 import '../application/feed_controller.dart';
 import '../domain/feed_models.dart';
 import 'feed_screens.dart';
 import 'post_media.dart';
+import '../application/share_to_chat.dart';
+import 'share_sheet.dart';
 import 'reaction_picker.dart';
 
 const _kindLabel = {
@@ -130,7 +131,7 @@ class PostCard extends ConsumerWidget {
                   icon: Icons.repeat_rounded,
                   color: t.repostedByMe ? p.primaryText : null,
                   count: t.repostCount,
-                  label: 'Repost',
+                  label: t.repostedByMe ? 'Undo repost' : 'Repost',
                   onTap: () async => say(await actions.repost(post)),
                 ),
                 const Spacer(),
@@ -144,16 +145,10 @@ class PostCard extends ConsumerWidget {
                   onPressed: () => actions.save(post),
                 ),
                 IconButton(
+                  key: Key('share-${post.id}'),
                   tooltip: 'Share',
                   icon: const Icon(Icons.share_outlined),
-                  onPressed: () => ref
-                      .read(shareServiceProvider)
-                      .shareText(
-                        t.body.isEmpty
-                            ? '${t.author.name} shared a photo on HeyMey. Study with your mates: https://heymey.app/try?src=share'
-                            : '${t.author.name} on HeyMey: "${t.body.length > 200 ? '${t.body.substring(0, 200)}…' : t.body}" '
-                                  'Study with your mates: https://heymey.app/try?src=share',
-                      ),
+                  onPressed: () => showShareSheet(context, _shareObject(t)),
                 ),
               ],
             ),
@@ -166,6 +161,14 @@ class PostCard extends ConsumerWidget {
 
 void _snack(BuildContext context, String msg) => HmToast.of(context).show(msg);
 
+ShareObject _shareObject(PostView t) => ShareObject(
+  kind: t.kind == 'doubt' ? 'doubt' : 'post',
+  id: t.id,
+  title: t.body.isEmpty
+      ? '${t.author.name} shared a photo on HeyMey.'
+      : '${t.author.name} on HeyMey: "${t.body.length > 200 ? '${t.body.substring(0, 200)}...' : t.body}"',
+);
+
 Future<void> _menu(BuildContext context, WidgetRef ref, PostView post) async {
   final actions = ref.read(postActionsProvider);
   final choice = await showHmSheet<String>(
@@ -175,6 +178,20 @@ Future<void> _menu(BuildContext context, WidgetRef ref, PostView post) async {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          ListTile(
+            leading: const Icon(Icons.ios_share_rounded),
+            title: const Text('Share'),
+            onTap: () => Navigator.of(sheet).pop('share'),
+          ),
+          ListTile(
+            leading: Icon(
+              post.target.savedByMe
+                  ? Icons.bookmark_rounded
+                  : Icons.bookmark_border_rounded,
+            ),
+            title: Text(post.target.savedByMe ? 'Remove from saved' : 'Save'),
+            onTap: () => Navigator.of(sheet).pop('save'),
+          ),
           if (post.isMine)
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded),
@@ -199,6 +216,10 @@ Future<void> _menu(BuildContext context, WidgetRef ref, PostView post) async {
   );
   if (!context.mounted || choice == null) return;
   switch (choice) {
+    case 'share':
+      await showShareSheet(context, _shareObject(post.target));
+    case 'save':
+      await actions.save(post);
     case 'delete':
       final msg = await actions.delete(post);
       if (msg != null && context.mounted) _snack(context, msg);

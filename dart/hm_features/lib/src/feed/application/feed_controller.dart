@@ -121,6 +121,14 @@ class FeedController extends Notifier<FeedState> {
     ],
   );
 
+  /// Drops my own repost cards of [originalId] after the learner undoes a repost.
+  void removeRepostsOf(String originalId) => state = state.copyWith(
+    items: [
+      for (final x in state.items)
+        if (!(x.isMine && x.repostOf?.id == originalId)) x,
+    ],
+  );
+
   void remove(String id) => state = state.copyWith(
     items: [
       for (final x in state.items)
@@ -182,7 +190,7 @@ class PostActions {
 
   Future<String?> repost(PostView post) async {
     final t = post.target;
-    if (t.repostedByMe) return 'You already reposted this.';
+    if (t.repostedByMe) return _undoRepost(t);
     try {
       final r = PostView.fromJson(await _api.repost(t.id));
       _everywhere(
@@ -192,6 +200,28 @@ class PostActions {
       return 'Reposted to your mates.';
     } on HmApiException catch (e) {
       return e.message;
+    }
+  }
+
+  /// Tap Repost again to take it back: the repost leaves my mates' feed and the count goes down.
+  Future<String?> _undoRepost(PostView t) async {
+    _everywhere(
+      t.copyWith(
+        repostedByMe: false,
+        repostCount: t.repostCount > 0 ? t.repostCount - 1 : 0,
+      ),
+    );
+    try {
+      PostView.fromJson(await _api.unrepost(t.id));
+      for (final tab in FeedTab.values) {
+        ref.read(feedControllerProvider(tab).notifier).removeRepostsOf(t.id);
+      }
+      return 'Repost removed.';
+    } on Object catch (e) {
+      _everywhere(t);
+      return e is HmApiException
+          ? e.message
+          : 'Could not undo the repost. Try again.';
     }
   }
 

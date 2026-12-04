@@ -1208,6 +1208,10 @@ class HmApi {
     await _write('POST', '/v1/posts/${Uri.encodeComponent(id)}/repost', null),
   );
 
+  Future<Map<String, dynamic>> unrepost(String id) async => _map(
+    await _write('DELETE', '/v1/posts/${Uri.encodeComponent(id)}/repost', null),
+  );
+
   Future<Map<String, dynamic>> savedPosts({String? cursor}) async => _map(
     await _get(
       '/v1/me/saved-posts${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
