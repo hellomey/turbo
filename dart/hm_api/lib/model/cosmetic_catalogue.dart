@@ -28,7 +28,7 @@ class CosmeticCatalogue {
 
   int level;
 
-  /// Equipped item key by kind (frame, skin, theme, map_skin)
+  /// Equipped item key by kind (frame, skin, theme, map_skin, background)
   Map<String, String> equipped;
 
   @override

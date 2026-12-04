@@ -13,6 +13,7 @@ export { createEntitlementStub } from "./application/entitlements.js";
 import type { PrismaClient } from "@heymey/db";
 import { codeDefaults, DomainError, type Actor, type Clock, type SettingsPort } from "../../shared/index.js";
 import { createSparksWallet, PrismaSparksStore } from "../economy/index.js";
+import { isLiveKey } from "./application/payments.js";
 import * as payments from "./application/payments.js";
 import type { BillingDeps, BillingStore, PaymentGateway, PurchaseStatus } from "./application/payments.js";
 import type { ProductDef, ProductPatch } from "./domain/catalogue.js";
@@ -62,10 +63,14 @@ export interface BillingApi extends EntitlementReader {
   /** Payment receipts (read side). Issuing happens inside the paid and refund paths. */
   myInvoices(userId: string): ReturnType<typeof invoices.listMyInvoices>;
   myInvoice(userId: string, id: string): ReturnType<typeof invoices.getMyInvoice>;
+  /** The receipt as a PDF; owner only. */
+  invoicePdf(userId: string, id: string): ReturnType<typeof invoices.invoicePdf>;
   /** Short-lived signed path to the printable page; the caller prefixes its API base URL. */
   invoiceLink(userId: string, id: string): ReturnType<typeof invoices.invoiceLink>;
   /** The printable page for a link token (no bearer token; the signature is the credential). */
   invoiceDocument(token: string): Promise<string>;
+  /** The receipt PDF for a link token (the app opens it in the browser). */
+  invoicePdfByToken(token: string): ReturnType<typeof invoices.pdfByToken>;
   /** The learner's own full refund within the 7-day rule (self-refund.ts). */
   selfRefund(userId: string, purchaseId: string): ReturnType<typeof selfRefund.requestSelfRefund>;
   /** Job `payments-reconcile`: settle purchases stuck pending by asking Razorpay (see payments.reconcilePending). */
@@ -130,7 +135,7 @@ export function createBilling(
   };
   const invoiceStore = "prisma" in deps ? new PrismaInvoiceStore(deps.prisma) : deps.invoiceStore;
   const invoicing: invoices.InvoiceDeps | undefined = invoiceStore
-    ? { invoices: invoiceStore, settings: deps.settings ?? codeDefaults, clock: deps.clock, linkSecret: deps.invoiceLinkSecret, ...(deps.mailer ? { mailer: deps.mailer } : {}) }
+    ? { invoices: invoiceStore, settings: deps.settings ?? codeDefaults, clock: deps.clock, linkSecret: deps.invoiceLinkSecret, testMode: !isLiveKey(deps.gateway.keyId), ...(deps.mailer ? { mailer: deps.mailer } : {}) }
     : undefined;
   const need = () => {
     if (!invoicing) throw new Error("invoices are not configured");
@@ -174,8 +179,10 @@ export function createBilling(
     desk: (f) => payments.deskPayments(d, f),
     myInvoices: (u) => invoices.listMyInvoices(need(), u),
     myInvoice: (u, id) => invoices.getMyInvoice(need(), u, id),
+    invoicePdf: (u, id) => invoices.invoicePdf(need(), u, id),
     invoiceLink: (u, id) => invoices.invoiceLink(need(), u, id),
     invoiceDocument: (t) => invoices.renderByToken(need(), t),
+    invoicePdfByToken: (t) => invoices.pdfByToken(need(), t),
     selfRefund: (u, id) => selfRefund.requestSelfRefund(d, u, id),
     reconcile: async (o) => {
       const r = await payments.reconcilePending(d, o);
@@ -273,3 +280,22 @@ export function createFinanceDesk(deps: {
     },
   };
 }
+
+// ---- R31 Free vs Pro limits (pure policy).
+export {
+  DEFAULT_LIMIT_POLICY,
+  LIMIT_SETTING_KEYS,
+  buildLimits,
+  limitReachedError,
+  limitTrendWeeks,
+  loadLimitPolicy,
+  mistakesVisible,
+  nextIstMonthStart,
+  practiceDailyLimit,
+  trackLimit,
+} from "./domain/limits.js";
+export type { FeatureLimit, LimitFeature, LimitPolicy, LimitUsage, LimitsView, ProOnlyFeature } from "./domain/limits.js";
+export { PrismaAiDoubtCounter } from "./infrastructure/prisma-ai-doubt-counter.js";
+export { createLimitsService } from "./application/limits-service.js";
+export type { AiDoubtCounter, LimitsPorts, LimitsService } from "./application/limits-service.js";
+

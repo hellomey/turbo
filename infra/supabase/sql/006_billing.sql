@@ -157,6 +157,14 @@ CREATE TABLE IF NOT EXISTS "Refund" (
     CONSTRAINT "Refund_pkey" PRIMARY KEY ("id")
 );
 
+CREATE TABLE IF NOT EXISTS "AiDoubtDay" (
+    "userId" UUID NOT NULL,
+    "istDay" TEXT NOT NULL,
+    "used" INTEGER NOT NULL DEFAULT 0,
+
+    CONSTRAINT "AiDoubtDay_pkey" PRIMARY KEY ("userId","istDay")
+);
+
 CREATE TABLE IF NOT EXISTS "Institution" (
     "id" UUID NOT NULL,
     "name" TEXT NOT NULL,
@@ -317,6 +325,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '006_billing' AS file, 15 AS expected_tables,
-  15 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['Purchase', 'Entitlement', 'Product', 'Subscription', 'Invoice', 'CreditNote', 'DocumentCounter', 'Refund', 'Institution', 'InstitutionAdmin', 'Batch', 'BatchInvite', 'SeatPlan', 'Seat', 'InstitutionInvite']::text[]) AS t;
+SELECT '006_billing' AS file, 16 AS expected_tables,
+  16 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['Purchase', 'Entitlement', 'Product', 'Subscription', 'Invoice', 'CreditNote', 'DocumentCounter', 'Refund', 'AiDoubtDay', 'Institution', 'InstitutionAdmin', 'Batch', 'BatchInvite', 'SeatPlan', 'Seat', 'InstitutionInvite']::text[]) AS t;

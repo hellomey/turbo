@@ -18,6 +18,7 @@ class GameRules {
     required this.sleep,
     required this.dailySpin,
     required this.confidenceDuel,
+    this.flameDash,
   });
 
   List<GameRulesPrizeCurrenciesEnum> prizeCurrencies;
@@ -30,13 +31,22 @@ class GameRules {
 
   DuelRules confidenceDuel;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  FlameDashRules? flameDash;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is GameRules &&
     _deepEquality.equals(other.prizeCurrencies, prizeCurrencies) &&
     other.stake == stake &&
     other.sleep == sleep &&
     other.dailySpin == dailySpin &&
-    other.confidenceDuel == confidenceDuel;
+    other.confidenceDuel == confidenceDuel &&
+    other.flameDash == flameDash;
 
   @override
   int get hashCode =>
@@ -45,10 +55,11 @@ class GameRules {
     (stake.hashCode) +
     (sleep.hashCode) +
     (dailySpin.hashCode) +
-    (confidenceDuel.hashCode);
+    (confidenceDuel.hashCode) +
+    (flameDash == null ? 0 : flameDash!.hashCode);
 
   @override
-  String toString() => 'GameRules[prizeCurrencies=$prizeCurrencies, stake=$stake, sleep=$sleep, dailySpin=$dailySpin, confidenceDuel=$confidenceDuel]';
+  String toString() => 'GameRules[prizeCurrencies=$prizeCurrencies, stake=$stake, sleep=$sleep, dailySpin=$dailySpin, confidenceDuel=$confidenceDuel, flameDash=$flameDash]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -57,6 +68,11 @@ class GameRules {
       json[r'sleep'] = this.sleep;
       json[r'dailySpin'] = this.dailySpin;
       json[r'confidenceDuel'] = this.confidenceDuel;
+    if (this.flameDash != null) {
+      json[r'flameDash'] = this.flameDash;
+    } else {
+      json[r'flameDash'] = null;
+    }
     return json;
   }
 
@@ -89,6 +105,7 @@ class GameRules {
         sleep: GameRulesSleep.fromJson(json[r'sleep'])!,
         dailySpin: GameRulesDailySpin.fromJson(json[r'dailySpin'])!,
         confidenceDuel: DuelRules.fromJson(json[r'confidenceDuel'])!,
+        flameDash: FlameDashRules.fromJson(json[r'flameDash']),
       );
     }
     return null;

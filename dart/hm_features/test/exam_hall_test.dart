@@ -45,7 +45,7 @@ void main() {
       expect(formatMarks(103, 3), '34.33');
       expect(
         mockList.allowanceLine,
-        'Free full mocks this week: 0 of 1 used. They come back on Monday. Sectional tests are always free.',
+        'Free full mocks this month: 0 of 1 used for this exam. They come back on the 1st. Sectional tests are always free.',
       );
       expect(mockFull.accessLabel, 'Free');
       expect(mockPro.accessLabel, 'Pro');
@@ -283,7 +283,7 @@ void main() {
       expect(find.byIcon(Icons.lock_outline), findsOneWidget);
       expect(
         find.text(
-          'Free full mocks this week: 0 of 1 used. They come back on Monday. Sectional tests are always free.',
+          'Free full mocks this month: 0 of 1 used for this exam. They come back on the 1st. Sectional tests are always free.',
         ),
         findsOneWidget,
       );

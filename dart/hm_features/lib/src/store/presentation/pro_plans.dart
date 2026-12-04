@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../application/store_controller.dart';
 import '../domain/store_models.dart';
+import 'pricing/pro_plan_carousel.dart';
 
 /// The learner's current pick: which plan, and whether it renews by UPI Autopay.
 class ProSelection {
@@ -81,14 +82,13 @@ class ProPlansSection extends ConsumerWidget {
         .firstOrNull;
     final length = plans.where((x) => x.any.kind != 'exam_pass').toList();
     final exam = plans.where((x) => x.any.kind == 'exam_pass').toList();
-    final recommended = length.where((x) => x.badge != null).firstOrNull;
-
-    Widget card(ProPlan plan, {required bool vertical}) => ProPlanCard(
+    Widget card(ProPlan plan) => ProPlanCard(
       key: Key('plan-${plan.key}'),
       plan: plan,
       selected: plan.key == sel.plan.key,
-      recommended: plan.key == recommended?.key,
-      vertical: vertical,
+      recommended:
+          plan.key == length.where((x) => x.badge != null).firstOrNull?.key,
+      vertical: false,
       autoRenew: sel.autoRenew && plan.canRenew,
       savingPaise: savingsPaise(plan, monthly),
       onTap: () => controller.pick(plan.key),
@@ -106,40 +106,22 @@ class ProPlansSection extends ConsumerWidget {
         ),
         const SizedBox(height: HmSpace.xs),
         Text(
-          'The price you see is what you pay. Pick a length, then decide '
-          'below whether it renews.',
+          'The price you see is what you pay. Swipe to compare lengths, then '
+          'decide below whether it renews.',
           style: text.bodyMedium?.copyWith(color: p.textMuted),
         ),
         const SizedBox(height: HmSpace.md),
-        LayoutBuilder(
-          builder: (context, box) {
-            final scale = MediaQuery.textScalerOf(context).scale(1);
-            final wide = box.maxWidth >= 560 && scale <= 1.3;
-            if (wide) {
-              return IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < length.length; i++) ...[
-                      if (i > 0) const SizedBox(width: HmSpace.md),
-                      Expanded(child: card(length[i], vertical: true)),
-                    ],
-                  ],
-                ),
-              );
-            }
-            return Column(
-              children: [
-                for (final plan in length) ...[
-                  card(plan, vertical: false),
-                  const SizedBox(height: HmSpace.md),
-                ],
-              ],
-            );
-          },
+        ProPlanCarousel(
+          plans: length,
+          selectedKey: sel.plan.key,
+          autoRenew: sel.autoRenew,
+          features: catalogue.proFeatures,
+          isPro: subscription?.isPro == true,
+          onPick: controller.pick,
         ),
+        const SizedBox(height: HmSpace.md),
         for (final plan in exam) ...[
-          card(plan, vertical: false),
+          card(plan),
           const SizedBox(height: HmSpace.md),
         ],
         _AutoRenewCard(
@@ -468,9 +450,7 @@ class ProPayBar extends ConsumerWidget {
     if (sel == null) return const SizedBox.shrink();
     final busy = ref.watch(buyControllerProvider) != null;
     final product = sel.product;
-    final label =
-        '${subscription?.isPro == true ? 'Extend Pro' : 'Get Pro'}'
-        ' · ${product.price}';
+    final label = 'Get Pro · ${product.price}';
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

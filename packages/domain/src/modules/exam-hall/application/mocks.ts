@@ -1,5 +1,5 @@
 import { EXAM_HALL_CONFIG } from "../domain/config.js";
-import { istWeekResetsAt, istWeekStart, nextStateMockSunday, usesAllowance } from "../domain/rules.js";
+import { istMonthResetsAt, istMonthStart, nextStateMockSunday, usesAllowance } from "../domain/rules.js";
 import { DomainError } from "../../../shared/errors.js";
 import { checkWindow, modeForPaper } from "../domain/rules.js";
 import type { ExamHallDeps, MockBriefDto, MockListDto, StateMockInfoDto } from "./ports.js";
@@ -7,17 +7,17 @@ import { paperOf, toSummary } from "./shared.js";
 
 /**
  * GET /v1/mocks?examCode (§9.9, §11, §13): published mocks whose scheme version is PUBLISHED (unverified schemes in
- * production stay draft and are not listed). Free users see `locked` on full mocks once this IST week's allowance is used.
+ * production stay draft and are not listed). Free users see `locked` on full mocks once this IST month's allowance is used.
  * Descriptive papers are listed nowhere in Phase 2 (R4).
  */
 export async function listMocks(deps: ExamHallDeps, userId: string, examCode: string): Promise<MockListDto> {
   const now = deps.clock.now();
-  const weekStart = istWeekStart(now);
+  const periodStart = istMonthStart(now);
   const [mocks, pro, used, limit] = await Promise.all([
     deps.repo.listPublishedMocks(examCode),
     deps.entitlements.isPro(userId),
-    deps.repo.allowanceUsed(userId, weekStart),
-    freeWeeklyLimit(deps),
+    deps.repo.allowanceUsed(userId, periodStart, examCode),
+    freeMonthlyLimit(deps),
   ]);
   const spent = !pro && used >= limit;
   const last = await deps.repo.lastAttemptIds(userId, mocks.map((m) => m.id));
@@ -34,8 +34,8 @@ export async function listMocks(deps: ExamHallDeps, userId: string, examCode: st
   return {
     items,
     allowance: {
-      weekStart,
-      resetsAt: istWeekResetsAt(now).toISOString(),
+      periodStart,
+      resetsAt: istMonthResetsAt(now).toISOString(),
       freeFullMocksUsed: used,
       freeFullMocksLimit: pro ? null : limit,
       pro,
@@ -43,9 +43,9 @@ export async function listMocks(deps: ExamHallDeps, userId: string, examCode: st
   };
 }
 
-/** Free full mocks per IST week, from Desk settings (0 = sectional tests and State Mock Sunday only). */
-export async function freeWeeklyLimit(deps: Pick<ExamHallDeps, "settings">): Promise<number> {
-  const n = await deps.settings.int(EXAM_HALL_CONFIG.freeFullMocksPerWeekSetting, EXAM_HALL_CONFIG.freeFullMocksPerWeekDefault);
+/** Free full mocks per exam per IST month, from Desk settings (0 = sectional tests and State Mock Sunday only). */
+export async function freeMonthlyLimit(deps: Pick<ExamHallDeps, "settings">): Promise<number> {
+  const n = await deps.settings.int(EXAM_HALL_CONFIG.freeFullMocksPerMonthSetting, EXAM_HALL_CONFIG.freeFullMocksPerMonthDefault);
   return Math.max(0, n);
 }
 
@@ -73,11 +73,11 @@ export async function mockBrief(deps: ExamHallDeps, userId: string, mockId: stri
   if (paper.scheme.status !== "published") throw new DomainError("MOCK_NOT_FOUND", { mockId });
   const mode = modeForPaper(paper);
   const now = deps.clock.now();
-  const weekStart = istWeekStart(now);
+  const periodStart = istMonthStart(now);
   const [pro, used, limit, last] = await Promise.all([
     deps.entitlements.isPro(userId),
-    deps.repo.allowanceUsed(userId, weekStart),
-    freeWeeklyLimit(deps),
+    deps.repo.allowanceUsed(userId, periodStart, mock.examCode),
+    freeMonthlyLimit(deps),
     deps.repo.lastAttemptIds(userId, [mock.id]),
   ]);
   const live = (() => {

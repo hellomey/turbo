@@ -3,6 +3,7 @@ import { EXAMS } from "../lib/exams";
 
 const pages: { path: string; priority: number; changeFrequency: "weekly" | "monthly" }[] = [
   { path: "", priority: 1, changeFrequency: "weekly" },
+  { path: "/try", priority: 0.9, changeFrequency: "weekly" },
   { path: "/exams", priority: 0.9, changeFrequency: "weekly" },
   ...EXAMS.map((e) => ({ path: `/exams/${e.code}`, priority: 0.8, changeFrequency: "weekly" as const })),
   { path: "/rules", priority: 0.4, changeFrequency: "monthly" },

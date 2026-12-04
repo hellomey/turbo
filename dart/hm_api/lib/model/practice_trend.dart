@@ -16,6 +16,7 @@ class PracticeTrend {
     this.weeks = const [],
     required this.totalAnswered,
     required this.totalCorrect,
+    this.limitedToWeeks,
   });
 
   List<PracticeTrendWeeksInner> weeks;
@@ -26,27 +27,43 @@ class PracticeTrend {
   /// Minimum value: 0
   int totalCorrect;
 
+  /// Minimum value: 0
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  int? limitedToWeeks;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is PracticeTrend &&
     _deepEquality.equals(other.weeks, weeks) &&
     other.totalAnswered == totalAnswered &&
-    other.totalCorrect == totalCorrect;
+    other.totalCorrect == totalCorrect &&
+    other.limitedToWeeks == limitedToWeeks;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (weeks.hashCode) +
     (totalAnswered.hashCode) +
-    (totalCorrect.hashCode);
+    (totalCorrect.hashCode) +
+    (limitedToWeeks == null ? 0 : limitedToWeeks!.hashCode);
 
   @override
-  String toString() => 'PracticeTrend[weeks=$weeks, totalAnswered=$totalAnswered, totalCorrect=$totalCorrect]';
+  String toString() => 'PracticeTrend[weeks=$weeks, totalAnswered=$totalAnswered, totalCorrect=$totalCorrect, limitedToWeeks=$limitedToWeeks]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'weeks'] = this.weeks;
       json[r'totalAnswered'] = this.totalAnswered;
       json[r'totalCorrect'] = this.totalCorrect;
+    if (this.limitedToWeeks != null) {
+      json[r'limitedToWeeks'] = this.limitedToWeeks;
+    } else {
+      json[r'limitedToWeeks'] = null;
+    }
     return json;
   }
 
@@ -75,6 +92,7 @@ class PracticeTrend {
         weeks: PracticeTrendWeeksInner.listFromJson(json[r'weeks']),
         totalAnswered: mapValueOfType<int>(json, r'totalAnswered')!,
         totalCorrect: mapValueOfType<int>(json, r'totalCorrect')!,
+        limitedToWeeks: mapValueOfType<int>(json, r'limitedToWeeks'),
       );
     }
     return null;

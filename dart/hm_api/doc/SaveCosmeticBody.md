@@ -23,6 +23,7 @@ Name | Type | Description | Notes
 **artworkUrl** | **String** |  | [optional] 
 **palette** | **List<String>** |  | [optional] [default to const []]
 **sortOrder** | **int** |  | [optional] [default to 0]
+**proOnly** | **bool** | Only for Pro learners. Must use the free unlock rule: Pro items are never priced | [optional] [default to false]
 **active** | **bool** |  | [optional] [default to true]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

@@ -94,7 +94,9 @@ def fetch_stored(url: str) -> bytes:
         buf.extend(chunk)
         if len(buf) > MAX_STORED_BYTES:
             raise ValueError("stored file larger than the limit")
-    return bytes(buf)
+    out = bytes(buf)
+    del buf  # the download buffer and its copy would otherwise both stay alive for the whole job
+    return out
 
 
 def _post(path: str, items: list[dict], timeout: int) -> dict:

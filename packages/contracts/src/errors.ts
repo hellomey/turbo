@@ -33,6 +33,7 @@ export const ERROR_CODES = {
   EXAM_NOT_FOUND: "We couldn't find that exam.",
   LESSON_NOT_FOUND: "This lesson is not ready yet.",
 
+  LIMIT_REACHED: "You have used what the free plan includes for this. Pro removes the limit, or it opens again later.",
   PRACTICE_DAILY_LIMIT: "You've used today's free questions. More open tomorrow at 12 AM.",
   AI_LIMIT_REACHED: "You've used your AI help for now.",
   AI_BUSY: "AI help is busy. Here is the written explanation.",
@@ -41,6 +42,11 @@ export const ERROR_CODES = {
   DUEL_NOT_FOUND: "We couldn't find that duel. Please start a new one.",
   DUEL_ALREADY_SUBMITTED: "This duel is already done. Start a new one.",
   DUEL_NO_QUESTIONS: "There are not enough questions for a duel in this exam yet.",
+  DASH_NOT_ENOUGH_QUESTIONS: "There are not enough questions for your exam yet. Flame Dash will open when there are.",
+  DASH_ALREADY_PLAYED: "You've played today's Flame Dash. A new course opens tomorrow.",
+  DASH_RUN_NOT_FOUND: "We couldn't find your run. Please start again.",
+  DASH_COURSE_CHANGED: "Today's course changed. Please start again.",
+  DASH_PRACTICE_LOCKED: "Practice opens after you finish today's scored run.",
 
   // Phase 2: core study (INT-002, BOLT-0008). Added, never renamed.
   TOPIC_NOT_FOUND: "We couldn't find that topic.",

@@ -99,7 +99,7 @@ class MockStartBody extends StatelessWidget {
         if (mock.locked && message == null) ...[
           const SizedBox(height: 16),
           Text(
-            // Locked = this week's free full mocks are used (release 2.1).
+            // Locked = this month's free full mocks are used (release 2.1).
             ExamHallCopy.freeLimit,
             key: const Key('mock-locked-note'),
             style: text.bodyLarge,

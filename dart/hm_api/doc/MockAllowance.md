@@ -8,7 +8,7 @@ import 'package:hm_api/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**weekStart** | [**DateTime**](DateTime.md) |  | 
+**periodStart** | [**DateTime**](DateTime.md) |  | 
 **resetsAt** | [**DateTime**](DateTime.md) |  | 
 **freeFullMocksUsed** | **int** |  | 
 **freeFullMocksLimit** | **int** |  | 

@@ -6,13 +6,14 @@ import type { ExamAlertsApi } from "@heymey/domain/modules/exams";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
 import { createBadges, type NotificationsApi } from "@heymey/domain/modules/notifications";
 import { DomainError, istDayKey, type Clock } from "@heymey/domain/shared";
+import type { LimitsService } from "@heymey/domain/modules/billing";
 import { createChatCipher, createChatModule, createDirectMessagesModule, createSquadsModule, type ChatCipher, type DirectMessagesApi, type SquadsApi } from "@heymey/domain/modules/squads";
 import type { FeedApi } from "@heymey/domain/modules/feed";
 import { isMinorOn } from "@heymey/domain/modules/users";
 import type { ApiEnv } from "../../platform/env.js";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import { CHAT_IMAGES_BUCKET, SupabaseImageStorage } from "../../platform/supabase-storage.js";
-import { AUDIT_API, BADGES_API, CHAT_API, CALENDAR_FEED_API, CLOCK, DIRECT_MESSAGES_API, DISTRACTING_APPS_API, ENV, EXAM_ALERTS_API, FEED_API, FOCUS_API, MODERATION_API, NOTIFICATIONS_API, PRISMA, ROOMS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
+import { AUDIT_API, BADGES_API, CHAT_API, CALENDAR_FEED_API, CLOCK, DIRECT_MESSAGES_API, DISTRACTING_APPS_API, ENV, EXAM_ALERTS_API, FEED_API, FOCUS_API, LIMITS_API, MODERATION_API, NOTIFICATIONS_API, PRISMA, ROOMS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
 import { DirectMessagesController } from "./direct-messages.controller.js";
 import { BadgesController } from "./badges.controller.js";
 import { RankingsController } from "./rankings.controller.js";
@@ -41,9 +42,18 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
   providers: [
     {
       provide: SQUADS_API,
-      inject: [PRISMA, MODERATION_API, USERS_API],
-      useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi) =>
-        createSquadsModule({ prisma, moderation, names: { displayNames: displayNames(users) } }),
+      inject: [PRISMA, MODERATION_API, USERS_API, LIMITS_API],
+      useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, limits: LimitsService) =>
+        createSquadsModule({
+          prisma,
+          moderation,
+          names: { displayNames: displayNames(users) },
+          // R31: a Pro owner's new squad is bigger. Squads that already exist keep their size.
+          capacityFor: async (userId) => {
+            const p = await limits.policy();
+            return (await limits.isPro(userId)) ? p.squadSizePro : p.squadSizeFree;
+          },
+        }),
     },
     {
       // r29 one-to-one messages. Who may message whom comes from the feed (follows and the "allow anyone" switch); the key

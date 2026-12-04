@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import type { FakeClock } from "@heymey/testing";
 import { DomainError, type DomainEvent } from "../../src/shared/index.js";
+import type { PracticeLimitsPort } from "../../src/modules/practice/index.js";
 import type { PracticeContentApi, QuestionDto, QuestionWithKey } from "../../src/modules/content/index.js";
 import {
   createPracticeModule,
@@ -189,7 +190,7 @@ export class FakeContent implements PracticeContentApi {
   }
 }
 
-export function buildPractice(clock: FakeClock, opts: { entitlement?: "free" | "pro" } = {}) {
+export function buildPractice(clock: FakeClock, opts: { entitlement?: "free" | "pro"; limits?: PracticeLimitsPort } = {}) {
   const repo = new MemoryPracticeRepo();
   const content = new FakeContent();
   const events: DomainEvent[] = [];
@@ -199,6 +200,7 @@ export function buildPractice(clock: FakeClock, opts: { entitlement?: "free" | "
     content,
     billing: { entitlementOf: async () => opts.entitlement ?? "free" },
     events: { publish: async (e) => void events.push(e) },
+    ...(opts.limits ? { limits: opts.limits } : {}),
   });
   return { api, repo, content, events };
 }

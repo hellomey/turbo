@@ -24,6 +24,7 @@ Name | Type | Description | Notes
 **bundledAsset** | **String** | Avatar picture shipped inside the app, e.g. female/braids_diya.webp | 
 **palette** | **List<String>** | Two to four colours the app uses to draw a frame, theme or Map skin | [default to const []]
 **sortOrder** | **int** |  | 
+**proOnly** | **bool** | Part of HeyMey Pro: free learners cannot use it, and it is never sold | 
 **active** | **bool** |  | 
 **updatedBy** | **String** |  | 
 **updatedAt** | [**DateTime**](DateTime.md) |  | 

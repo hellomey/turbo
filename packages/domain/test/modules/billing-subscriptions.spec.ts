@@ -288,14 +288,64 @@ describe("UPI Autopay subscriptions: charges", () => {
     expect(h.audits.filter((a) => a.action === "billing.paid")).toHaveLength(1);
   });
 
-  it("a payment not captured yet answers processing and grants nothing", async () => {
+  it("a verified checkout whose payment is only authorized still grants Pro at once, once", async () => {
     const h = harness();
     const c = await subscribed(h);
     h.rp.payments.set("pay_1", { status: "authorized", amount: 12_900, currency: "INR" });
     h.rp.subs.set(c.subscriptionId, { status: "authenticated" });
     const r = await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
+    expect(r.status).toBe("paid");
+    expect(r.subscription.plan).toBe("pro");
+    expect(proEnds(h)).toHaveLength(1);
+    const again = await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
+    expect(again.status).toBe("paid");
+    expect(proEnds(h)).toHaveLength(1);
+  });
+
+  it("a verified checkout grants even when Razorpay cannot be read back, using the subscription's own price", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    // No payment and no subscription state registered: the fake answers 404 for both.
+    h.rp.subs.delete(c.subscriptionId);
+    const r = await h.billing.verifySubscription("u1", c.id, "pay_9", subSig("pay_9", c.subscriptionId));
+    expect(r.status).toBe("paid");
+    expect(proEnds(h)).toHaveLength(1);
+    expect(h.store.rows[0]).toMatchObject({ orderId: "sub:pay_9", amountPaise: 12_900, status: "paid" });
+  });
+
+  it("a failed payment grants nothing and answers processing", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    h.rp.payments.set("pay_1", { status: "failed", amount: 12_900, currency: "INR" });
+    const r = await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
     expect(r.status).toBe("processing");
     expect(proEnds(h)).toHaveLength(0);
+  });
+
+  it("webhook first, then checkout verify: one charge row, one entitlement, one audit", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    const body = chargedEvent(c.subscriptionId, "pay_1");
+    await h.billing.webhook(body, sign(body));
+    h.rp.payments.set("pay_1", { status: "captured", amount: 12_900, currency: "INR" });
+    const r = await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
+    expect(r.status).toBe("paid");
+    expect(h.store.rows.filter((x) => x.orderId === "sub:pay_1")).toHaveLength(1);
+    expect(proEnds(h)).toHaveLength(1);
+    expect(h.audits.filter((a) => a.action === "billing.paid")).toHaveLength(1);
+  });
+
+  it("verify first, then webhook, then verify again: still one of everything", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
+    const body = chargedEvent(c.subscriptionId, "pay_1");
+    await h.billing.webhook(body, sign(body));
+    await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
+    expect(h.store.rows.filter((x) => x.orderId === "sub:pay_1")).toHaveLength(1);
+    expect(proEnds(h)).toHaveLength(1);
+    expect(h.audits.filter((a) => a.action === "billing.paid")).toHaveLength(1);
+    expect(h.sparksCredits).toEqual([]);
   });
 
   it("each charge adds the product's days on top, exactly once, with no Sparks (firewall)", async () => {

@@ -32,12 +32,12 @@ export const MockSummary = z
   })
   .openapi("MockSummary");
 
-/** Free plan: a set number of full mocks per IST week (Desk setting exam_hall.free_full_mocks_per_week); Pro: no limit. */
+/** Free plan: a set number of full mocks per exam per IST month (Desk setting limits.mocks_per_month_free); Pro: no limit. */
 export const MockAllowance = z
   .object({
-    /** Monday (IST) of the current week. */
-    weekStart: z.iso.date(),
-    /** When the weekly count starts again (next Monday 00:00 IST). */
+    /** First day (IST) of the current month. */
+    periodStart: z.iso.date(),
+    /** When the monthly count starts again (1st of next month, 00:00 IST). */
     resetsAt: z.iso.datetime(),
     freeFullMocksUsed: z.number().int().nonnegative(),
     /** null = no limit (Pro). */

@@ -25,3 +25,9 @@ Both Supabase URLs must carry `sslmode=require`, or the API refuses to boot with
 Vercel rebuilds the API only when a commit on `main` changes `apps/api`, `packages` or `pnpm-lock.yaml`
 (see `ignoreCommand` in `vercel.json`). After changing an environment variable, redeploy from the Vercel dashboard or
 push such a change.
+
+Razorpay: `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` must be one matching pair from a single key generation (Dashboard,
+Test Mode, Account & Settings, API Keys). Regenerating a key invalidates the old pair, so update both variables and
+redeploy. Leave the Razorpay IP whitelist off: Vercel has no fixed outbound IP. A `createPlan failed status=401` line in
+the logs right after the `razorpay config keyId=...` line means the deployment still holds an old pair; check that the
+deployment ID in the log is the one built after the variables were saved.

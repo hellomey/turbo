@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens.dart';
+import 'avatar_decor.dart';
 
 part 'avatar_catalogue.dart';
 
@@ -79,6 +80,35 @@ abstract final class HmAvatars {
   }
 
   static String? remoteUrl(String? key) => key == null ? null : _remote[key];
+
+  /// Warms Flutter's image cache for [keys] before a list scrolls into view, so avatars appear with the row instead
+  /// of popping in. Cached pictures are skipped and a failed load is ignored (the initials tile is shown). No extra
+  /// package: Flutter's own cache is enough for these small pictures.
+  static Future<void> prefetch(
+    BuildContext context,
+    Iterable<String?> keys, {
+    double size = 48,
+  }) async {
+    final px = (size * MediaQuery.devicePixelRatioOf(context)).ceil();
+    for (final key in keys.toSet()) {
+      final bundled = byKey(key);
+      final url = remoteUrl(key);
+      final ImageProvider? provider = bundled != null
+          ? ResizeImage(
+              AssetImage(bundled.assetPath, package: 'hm_design'),
+              width: px,
+            )
+          : url != null
+          ? ResizeImage(NetworkImage(url), width: px)
+          : null;
+      if (provider == null) continue;
+      try {
+        await precacheImage(provider, context);
+      } on Object {
+        // The avatar widget falls back to initials.
+      }
+    }
+  }
 }
 
 /// The one avatar widget. Draws the catalogue picture for [avatarKey]; with no key, an unknown key or a picture that
@@ -92,6 +122,7 @@ class HmAvatar extends StatelessWidget {
     this.size = 64,
     this.ring = true,
     this.frame,
+    this.decor,
   });
 
   final String? avatarKey;
@@ -99,6 +130,9 @@ class HmAvatar extends StatelessWidget {
   final double size;
   final bool ring;
   final List<Color>? frame;
+
+  /// A full look: frame tier and an optional Pro background. When set it replaces [frame].
+  final HmAvatarDecor? decor;
 
   /// Up to two initials: "Asha K" gives AK, "Priya" gives P. A name with no letters gives H (HeyMey), never a question
   /// mark.
@@ -187,8 +221,21 @@ class HmAvatar extends StatelessWidget {
     final p = context.hm;
     final inner = _picture(context);
     if (!ring) return ExcludeSemantics(child: inner);
-    final colours = (frame != null && frame!.length >= 2)
-        ? [...frame!, frame!.first]
+    final d = decor;
+    if (d != null && !d.isPlain) {
+      return ExcludeSemantics(
+        child: HmAvatarStage(
+          size: size,
+          decor: d,
+          ringBase: [p.primary, const Color(0xFFFFD36E)],
+          inner: p.surface,
+          child: inner,
+        ),
+      );
+    }
+    final frame = d?.frame ?? this.frame;
+    final colours = (frame != null && frame.length >= 2)
+        ? [...frame, frame.first]
         : [p.primary, const Color(0xFFFFD36E), p.primary];
     return ExcludeSemantics(
       child: Container(
