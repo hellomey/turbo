@@ -17,7 +17,7 @@ class SearchResult {
     this.posts = const [],
   });
 
-  List<PostAuthor> people;
+  List<SearchPerson> people;
 
   List<FeedPost> posts;
 
@@ -63,7 +63,7 @@ class SearchResult {
       }());
 
       return SearchResult(
-        people: PostAuthor.listFromJson(json[r'people']),
+        people: SearchPerson.listFromJson(json[r'people']),
         posts: FeedPost.listFromJson(json[r'posts']),
       );
     }

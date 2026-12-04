@@ -205,6 +205,15 @@ doc/DeskTrackPatch.md
 doc/DeskUnplacedList.md
 doc/DeskUnplacedPaper.md
 doc/DeskUnread.md
+doc/DirectChatInbox.md
+doc/DirectChatItem.md
+doc/DirectChatItemLast.md
+doc/DirectChatSettings.md
+doc/DirectChatSettingsBody.md
+doc/DirectChatSummary.md
+doc/DirectMessageView.md
+doc/DirectMessages.md
+doc/DirectMessagesPerson.md
 doc/DistractingApp.md
 doc/DistractingAppList.md
 doc/DistractingAppRemoved.md
@@ -288,6 +297,10 @@ doc/FocusStats.md
 doc/FocusStatsDaysInner.md
 doc/FocusStatsExamsInner.md
 doc/FocusStatsSubjectsInner.md
+doc/FollowRequestAnswer.md
+doc/FollowRequestAnswerBody.md
+doc/FollowRequestCount.md
+doc/FollowState.md
 doc/GameRules.md
 doc/GameRulesDailySpin.md
 doc/GameRulesSleep.md
@@ -374,6 +387,7 @@ doc/Me.md
 doc/MeBadges.md
 doc/MediaSignBody.md
 doc/MediaSignature.md
+doc/MessagesApi.md
 doc/MilestoneCheck.md
 doc/MilestoneItem.md
 doc/MilestoneList.md
@@ -449,6 +463,7 @@ doc/OnboardInstitutionBody.md
 doc/OnboardInstitutionBodyMentorsInner.md
 doc/OnboardInstitutionBodySeatPlan.md
 doc/OnboardInstitutionResult.md
+doc/OpenDirectChatBody.md
 doc/OpenTicketBody.md
 doc/OpsApi.md
 doc/OpsSummary.md
@@ -532,6 +547,7 @@ doc/PushTokenAck.md
 doc/PutAlertSettingsBody.md
 doc/PutAnalyticsConsentBody.md
 doc/PutPlanBody.md
+doc/PutSocialSettingsBody.md
 doc/PyqFacets.md
 doc/PyqFacetsSubjectsInner.md
 doc/PyqFacetsYearsInner.md
@@ -631,6 +647,7 @@ doc/SaveReplyBody.md
 doc/SavedMockAnswer.md
 doc/SavedReplies.md
 doc/SavedReply.md
+doc/SearchPerson.md
 doc/SearchResult.md
 doc/SeasonChallenge.md
 doc/SeasonChallengeList.md
@@ -641,6 +658,7 @@ doc/SeatPlanRow.md
 doc/SeatPlanStatus.md
 doc/SectionResult.md
 doc/SelfRefundResult.md
+doc/SendDirectMessageBody.md
 doc/SendSignalBody.md
 doc/SentAlert.md
 doc/SentAlerts.md
@@ -661,6 +679,7 @@ doc/SignInMethods.md
 doc/SignalSent.md
 doc/SiteChangeAck.md
 doc/SiteChangeWebhookBody.md
+doc/SocialSettings.md
 doc/SparksLedger.md
 doc/SparksLedgerEntry.md
 doc/SparksOverview.md
@@ -799,6 +818,7 @@ lib/api/guardian_api.dart
 lib/api/institutions_api.dart
 lib/api/internal_api.dart
 lib/api/mastery_api.dart
+lib/api/messages_api.dart
 lib/api/moderation_api.dart
 lib/api/notifications_api.dart
 lib/api/ops_api.dart
@@ -1018,6 +1038,15 @@ lib/model/desk_track_patch.dart
 lib/model/desk_unplaced_list.dart
 lib/model/desk_unplaced_paper.dart
 lib/model/desk_unread.dart
+lib/model/direct_chat_inbox.dart
+lib/model/direct_chat_item.dart
+lib/model/direct_chat_item_last.dart
+lib/model/direct_chat_settings.dart
+lib/model/direct_chat_settings_body.dart
+lib/model/direct_chat_summary.dart
+lib/model/direct_message_view.dart
+lib/model/direct_messages.dart
+lib/model/direct_messages_person.dart
 lib/model/distracting_app.dart
 lib/model/distracting_app_list.dart
 lib/model/distracting_app_removed.dart
@@ -1094,6 +1123,10 @@ lib/model/focus_stats.dart
 lib/model/focus_stats_days_inner.dart
 lib/model/focus_stats_exams_inner.dart
 lib/model/focus_stats_subjects_inner.dart
+lib/model/follow_request_answer.dart
+lib/model/follow_request_answer_body.dart
+lib/model/follow_request_count.dart
+lib/model/follow_state.dart
 lib/model/game_rules.dart
 lib/model/game_rules_daily_spin.dart
 lib/model/game_rules_sleep.dart
@@ -1248,6 +1281,7 @@ lib/model/onboard_institution_body.dart
 lib/model/onboard_institution_body_mentors_inner.dart
 lib/model/onboard_institution_body_seat_plan.dart
 lib/model/onboard_institution_result.dart
+lib/model/open_direct_chat_body.dart
 lib/model/open_ticket_body.dart
 lib/model/ops_summary.dart
 lib/model/ops_summary_sources_inner.dart
@@ -1327,6 +1361,7 @@ lib/model/push_token_ack.dart
 lib/model/put_alert_settings_body.dart
 lib/model/put_analytics_consent_body.dart
 lib/model/put_plan_body.dart
+lib/model/put_social_settings_body.dart
 lib/model/pyq_facets.dart
 lib/model/pyq_facets_subjects_inner.dart
 lib/model/pyq_facets_years_inner.dart
@@ -1422,6 +1457,7 @@ lib/model/save_reply_body.dart
 lib/model/saved_mock_answer.dart
 lib/model/saved_replies.dart
 lib/model/saved_reply.dart
+lib/model/search_person.dart
 lib/model/search_result.dart
 lib/model/season_challenge.dart
 lib/model/season_challenge_list.dart
@@ -1432,6 +1468,7 @@ lib/model/seat_plan_row.dart
 lib/model/seat_plan_status.dart
 lib/model/section_result.dart
 lib/model/self_refund_result.dart
+lib/model/send_direct_message_body.dart
 lib/model/send_signal_body.dart
 lib/model/sent_alert.dart
 lib/model/sent_alerts.dart
@@ -1452,6 +1489,7 @@ lib/model/sign_in_methods.dart
 lib/model/signal_sent.dart
 lib/model/site_change_ack.dart
 lib/model/site_change_webhook_body.dart
+lib/model/social_settings.dart
 lib/model/sparks_ledger.dart
 lib/model/sparks_ledger_entry.dart
 lib/model/sparks_overview.dart
@@ -1764,6 +1802,15 @@ test/desk_track_test.dart
 test/desk_unplaced_list_test.dart
 test/desk_unplaced_paper_test.dart
 test/desk_unread_test.dart
+test/direct_chat_inbox_test.dart
+test/direct_chat_item_last_test.dart
+test/direct_chat_item_test.dart
+test/direct_chat_settings_body_test.dart
+test/direct_chat_settings_test.dart
+test/direct_chat_summary_test.dart
+test/direct_message_view_test.dart
+test/direct_messages_person_test.dart
+test/direct_messages_test.dart
 test/distracting_app_list_test.dart
 test/distracting_app_removed_test.dart
 test/distracting_app_test.dart
@@ -1847,6 +1894,10 @@ test/focus_stats_days_inner_test.dart
 test/focus_stats_exams_inner_test.dart
 test/focus_stats_subjects_inner_test.dart
 test/focus_stats_test.dart
+test/follow_request_answer_body_test.dart
+test/follow_request_answer_test.dart
+test/follow_request_count_test.dart
+test/follow_state_test.dart
 test/game_rules_daily_spin_test.dart
 test/game_rules_sleep_test.dart
 test/game_rules_test.dart
@@ -1933,6 +1984,7 @@ test/me_badges_test.dart
 test/me_test.dart
 test/media_sign_body_test.dart
 test/media_signature_test.dart
+test/messages_api_test.dart
 test/milestone_check_test.dart
 test/milestone_item_test.dart
 test/milestone_list_test.dart
@@ -2008,6 +2060,7 @@ test/onboard_institution_body_mentors_inner_test.dart
 test/onboard_institution_body_seat_plan_test.dart
 test/onboard_institution_body_test.dart
 test/onboard_institution_result_test.dart
+test/open_direct_chat_body_test.dart
 test/open_ticket_body_test.dart
 test/ops_api_test.dart
 test/ops_summary_sources_inner_test.dart
@@ -2091,6 +2144,7 @@ test/push_token_ack_test.dart
 test/put_alert_settings_body_test.dart
 test/put_analytics_consent_body_test.dart
 test/put_plan_body_test.dart
+test/put_social_settings_body_test.dart
 test/pyq_facets_subjects_inner_test.dart
 test/pyq_facets_test.dart
 test/pyq_facets_years_inner_test.dart
@@ -2190,6 +2244,7 @@ test/save_reply_body_test.dart
 test/saved_mock_answer_test.dart
 test/saved_replies_test.dart
 test/saved_reply_test.dart
+test/search_person_test.dart
 test/search_result_test.dart
 test/season_challenge_list_test.dart
 test/season_challenge_test.dart
@@ -2200,6 +2255,7 @@ test/seat_plan_row_test.dart
 test/seat_plan_status_test.dart
 test/section_result_test.dart
 test/self_refund_result_test.dart
+test/send_direct_message_body_test.dart
 test/send_signal_body_test.dart
 test/sent_alert_test.dart
 test/sent_alerts_test.dart
@@ -2220,6 +2276,7 @@ test/sign_in_methods_test.dart
 test/signal_sent_test.dart
 test/site_change_ack_test.dart
 test/site_change_webhook_body_test.dart
+test/social_settings_test.dart
 test/sparks_ledger_entry_test.dart
 test/sparks_ledger_test.dart
 test/sparks_overview_last30_days_test.dart

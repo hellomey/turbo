@@ -106,6 +106,9 @@ String parameterToString(dynamic value) {
   if (value is ExamChangeStatus) {
     return ExamChangeStatusTypeTransformer().encode(value).toString();
   }
+  if (value is FollowState) {
+    return FollowStateTypeTransformer().encode(value).toString();
+  }
   if (value is InstitutionInviteRole) {
     return InstitutionInviteRoleTypeTransformer().encode(value).toString();
   }

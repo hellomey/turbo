@@ -378,6 +378,7 @@ Class | Method | HTTP request | Description
 *ExpoApi* | [**submitExpoChallenge**](doc//ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).
 *ExpoApi* | [**updateSeasonChallenge**](doc//ExpoApi.md#updateseasonchallenge) | **POST** /v1/desk/challenges/{challengeId} | Change a challenge's settings. An archived challenge is locked; a live one keeps its code prefix. Role OPS or ADMIN. Audited with before and after.
 *FeedApi* | [**addComment**](doc//FeedApi.md#addcomment) | **POST** /v1/posts/{postId}/comments | 
+*FeedApi* | [**answerFollowRequest**](doc//FeedApi.md#answerfollowrequest) | **POST** /v1/me/follow-requests/{userId} | Accept (they become my follower) or reject a follow request.
 *FeedApi* | [**bulkDeskFeed**](doc//FeedApi.md#bulkdeskfeed) | **POST** /v1/desk/feed/bulk | Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
 *FeedApi* | [**createPost**](doc//FeedApi.md#createpost) | **POST** /v1/posts | Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.
 *FeedApi* | [**createPostUpload**](doc//FeedApi.md#createpostupload) | **POST** /v1/posts/uploads | Ask for a short-lived signed URL to upload one post image (JPEG, PNG or WebP, at most 5 MB). The app strips EXIF and resizes first.
@@ -385,15 +386,20 @@ Class | Method | HTTP request | Description
 *FeedApi* | [**deletePost**](doc//FeedApi.md#deletepost) | **DELETE** /v1/posts/{postId} | 
 *FeedApi* | [**followPerson**](doc//FeedApi.md#followperson) | **POST** /v1/people/{userId}/follow | 
 *FeedApi* | [**getFeed**](doc//FeedApi.md#getfeed) | **GET** /v1/feed | For you (my exam track) or Mates (people I follow and me), newest first.
+*FeedApi* | [**getFollowRequestCount**](doc//FeedApi.md#getfollowrequestcount) | **GET** /v1/me/follow-requests/count | How many follow requests are waiting for me.
+*FeedApi* | [**getMySocialSettings**](doc//FeedApi.md#getmysocialsettings) | **GET** /v1/me/social | My bio, whether my account is private, and whether anyone may message me.
 *FeedApi* | [**getPost**](doc//FeedApi.md#getpost) | **GET** /v1/posts/{postId} | 
 *FeedApi* | [**getPublicProfile**](doc//FeedApi.md#getpublicprofile) | **GET** /v1/people/{userId} | A learner's public profile: display name, avatar, exam, counts and recent posts.
 *FeedApi* | [**hideDeskFeedItem**](doc//FeedApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 *FeedApi* | [**likePost**](doc//FeedApi.md#likepost) | **POST** /v1/posts/{postId}/like | 
 *FeedApi* | [**listComments**](doc//FeedApi.md#listcomments) | **GET** /v1/posts/{postId}/comments | 
 *FeedApi* | [**listDeskFeed**](doc//FeedApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
+*FeedApi* | [**listFollowRequests**](doc//FeedApi.md#listfollowrequests) | **GET** /v1/me/follow-requests | People waiting for me to accept their follow (private account), newest first.
 *FeedApi* | [**listFollowers**](doc//FeedApi.md#listfollowers) | **GET** /v1/people/{userId}/followers | Who follows this learner, newest first, 20 at a time. Display names only. People under 18 never appear.
 *FeedApi* | [**listFollowing**](doc//FeedApi.md#listfollowing) | **GET** /v1/people/{userId}/following | Who this learner follows, newest first, 20 at a time. Display names only. People under 18 never appear.
+*FeedApi* | [**listSuggestedPeople**](doc//FeedApi.md#listsuggestedpeople) | **GET** /v1/people/suggested | Suggested accounts: real adult accounts, same exam first, never people I follow. Empty when there is no one to suggest.
 *FeedApi* | [**mySavedPosts**](doc//FeedApi.md#mysavedposts) | **GET** /v1/me/saved-posts | 
+*FeedApi* | [**putMySocialSettings**](doc//FeedApi.md#putmysocialsettings) | **PUT** /v1/me/social | Change my bio or the private-account and message switches. Only the fields sent change.
 *FeedApi* | [**reactToPost**](doc//FeedApi.md#reacttopost) | **POST** /v1/posts/{postId}/react | Set my reaction (like, support, love, insightful, funny, sad), change it, or remove it with null.
 *FeedApi* | [**recordPostViews**](doc//FeedApi.md#recordpostviews) | **POST** /v1/posts/views | Posts that stayed on my screen for at least a second. Counted once per viewer per day; only authors see the totals.
 *FeedApi* | [**reportPost**](doc//FeedApi.md#reportpost) | **POST** /v1/posts/report | Report a post or comment to Desk Moderation.
@@ -469,6 +475,14 @@ Class | Method | HTTP request | Description
 *MasteryApi* | [**startTopicCheck**](doc//MasteryApi.md#starttopiccheck) | **POST** /v1/topics/{topicId}/checks | Start a Lit / recall / relight / Gold check. The server picks the questions and sets any deadline.
 *MasteryApi* | [**submitTopicCheck**](doc//MasteryApi.md#submittopiccheck) | **POST** /v1/checks/{checkId}/submit | Grade a check on the server and move the rings. Late Gold answers are not counted.
 *MasteryApi* | [**syncStudyActions**](doc//MasteryApi.md#syncstudyactions) | **POST** /v1/sync/study-actions | Offline outbox batch (§39). Each clientActionId is accepted once; returns authoritative lamp states.
+*MessagesApi* | [**deleteDirectChat**](doc//MessagesApi.md#deletedirectchat) | **DELETE** /v1/chats/direct/{chatId} | Delete the chat for me. The other person keeps their copy; a new message from them brings the chat back.
+*MessagesApi* | [**listDirectChats**](doc//MessagesApi.md#listdirectchats) | **GET** /v1/chats/direct | My one-to-one chats with something to show: last message and unread count each, newest first. Polled about once a minute.
+*MessagesApi* | [**listDirectMessages**](doc//MessagesApi.md#listdirectmessages) | **GET** /v1/chats/direct/{chatId}/messages | The newest 50 messages that have not disappeared, oldest first; `after` returns only newer ones.
+*MessagesApi* | [**markDirectChatRead**](doc//MessagesApi.md#markdirectchatread) | **POST** /v1/chats/direct/{chatId}/read | Mark this chat read up to now (when it is opened).
+*MessagesApi* | [**openDirectChat**](doc//MessagesApi.md#opendirectchat) | **POST** /v1/chats/direct | Open (or start) my chat with one person. Allowed between people who follow each other, or when they allow messages from anyone (DM_NOT_ALLOWED otherwise).
+*MessagesApi* | [**reportDirectMessage**](doc//MessagesApi.md#reportdirectmessage) | **POST** /v1/chats/direct/messages/{messageId}/report | Report a message to the moderators. They receive the stored text and a few messages around it.
+*MessagesApi* | [**sendDirectMessage**](doc//MessagesApi.md#senddirectmessage) | **POST** /v1/chats/direct/{chatId}/messages | Send a message. Same text rules as squad chat (no phone numbers, links, emails or handles). Stored encrypted; it disappears after the chat timer.
+*MessagesApi* | [**updateDirectChat**](doc//MessagesApi.md#updatedirectchat) | **POST** /v1/chats/direct/{chatId}/settings | Mute the chat, or set when new messages disappear: off, 24 hours or 7 days. The timer applies to messages sent from now on.
 *ModerationApi* | [**appealSanction**](doc//ModerationApi.md#appealsanction) | **POST** /v1/me/sanctions/{sanctionId}/appeal | Appeal a warning or limit once. Another moderator decides.
 *ModerationApi* | [**bulkDeskFeed**](doc//ModerationApi.md#bulkdeskfeed) | **POST** /v1/desk/feed/bulk | Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
 *ModerationApi* | [**deskCloseRoom**](doc//ModerationApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
@@ -805,6 +819,15 @@ Class | Method | HTTP request | Description
  - [DeskUnplacedList](doc//DeskUnplacedList.md)
  - [DeskUnplacedPaper](doc//DeskUnplacedPaper.md)
  - [DeskUnread](doc//DeskUnread.md)
+ - [DirectChatInbox](doc//DirectChatInbox.md)
+ - [DirectChatItem](doc//DirectChatItem.md)
+ - [DirectChatItemLast](doc//DirectChatItemLast.md)
+ - [DirectChatSettings](doc//DirectChatSettings.md)
+ - [DirectChatSettingsBody](doc//DirectChatSettingsBody.md)
+ - [DirectChatSummary](doc//DirectChatSummary.md)
+ - [DirectMessageView](doc//DirectMessageView.md)
+ - [DirectMessages](doc//DirectMessages.md)
+ - [DirectMessagesPerson](doc//DirectMessagesPerson.md)
  - [DistractingApp](doc//DistractingApp.md)
  - [DistractingAppList](doc//DistractingAppList.md)
  - [DistractingAppRemoved](doc//DistractingAppRemoved.md)
@@ -881,6 +904,10 @@ Class | Method | HTTP request | Description
  - [FocusStatsDaysInner](doc//FocusStatsDaysInner.md)
  - [FocusStatsExamsInner](doc//FocusStatsExamsInner.md)
  - [FocusStatsSubjectsInner](doc//FocusStatsSubjectsInner.md)
+ - [FollowRequestAnswer](doc//FollowRequestAnswer.md)
+ - [FollowRequestAnswerBody](doc//FollowRequestAnswerBody.md)
+ - [FollowRequestCount](doc//FollowRequestCount.md)
+ - [FollowState](doc//FollowState.md)
  - [GameRules](doc//GameRules.md)
  - [GameRulesDailySpin](doc//GameRulesDailySpin.md)
  - [GameRulesSleep](doc//GameRulesSleep.md)
@@ -1035,6 +1062,7 @@ Class | Method | HTTP request | Description
  - [OnboardInstitutionBodyMentorsInner](doc//OnboardInstitutionBodyMentorsInner.md)
  - [OnboardInstitutionBodySeatPlan](doc//OnboardInstitutionBodySeatPlan.md)
  - [OnboardInstitutionResult](doc//OnboardInstitutionResult.md)
+ - [OpenDirectChatBody](doc//OpenDirectChatBody.md)
  - [OpenTicketBody](doc//OpenTicketBody.md)
  - [OpsSummary](doc//OpsSummary.md)
  - [OpsSummarySourcesInner](doc//OpsSummarySourcesInner.md)
@@ -1114,6 +1142,7 @@ Class | Method | HTTP request | Description
  - [PutAlertSettingsBody](doc//PutAlertSettingsBody.md)
  - [PutAnalyticsConsentBody](doc//PutAnalyticsConsentBody.md)
  - [PutPlanBody](doc//PutPlanBody.md)
+ - [PutSocialSettingsBody](doc//PutSocialSettingsBody.md)
  - [PyqFacets](doc//PyqFacets.md)
  - [PyqFacetsSubjectsInner](doc//PyqFacetsSubjectsInner.md)
  - [PyqFacetsYearsInner](doc//PyqFacetsYearsInner.md)
@@ -1209,6 +1238,7 @@ Class | Method | HTTP request | Description
  - [SavedMockAnswer](doc//SavedMockAnswer.md)
  - [SavedReplies](doc//SavedReplies.md)
  - [SavedReply](doc//SavedReply.md)
+ - [SearchPerson](doc//SearchPerson.md)
  - [SearchResult](doc//SearchResult.md)
  - [SeasonChallenge](doc//SeasonChallenge.md)
  - [SeasonChallengeList](doc//SeasonChallengeList.md)
@@ -1219,6 +1249,7 @@ Class | Method | HTTP request | Description
  - [SeatPlanStatus](doc//SeatPlanStatus.md)
  - [SectionResult](doc//SectionResult.md)
  - [SelfRefundResult](doc//SelfRefundResult.md)
+ - [SendDirectMessageBody](doc//SendDirectMessageBody.md)
  - [SendSignalBody](doc//SendSignalBody.md)
  - [SentAlert](doc//SentAlert.md)
  - [SentAlerts](doc//SentAlerts.md)
@@ -1239,6 +1270,7 @@ Class | Method | HTTP request | Description
  - [SignalSent](doc//SignalSent.md)
  - [SiteChangeAck](doc//SiteChangeAck.md)
  - [SiteChangeWebhookBody](doc//SiteChangeWebhookBody.md)
+ - [SocialSettings](doc//SocialSettings.md)
  - [SparksLedger](doc//SparksLedger.md)
  - [SparksLedgerEntry](doc//SparksLedgerEntry.md)
  - [SparksOverview](doc//SparksOverview.md)
