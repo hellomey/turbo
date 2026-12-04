@@ -10,6 +10,8 @@ import '../../feed/domain/feed_models.dart' show PersonView;
 import '../../feed/presentation/feed_screens.dart' show PublicProfileScreen;
 import '../application/direct_providers.dart';
 import '../domain/direct_models.dart';
+import '../../squad/application/chat_models.dart';
+import '../../squad/presentation/chat/message_bubble.dart' show ChatShareCard;
 
 /// The reasons offered when reporting a message (same list as squad chat).
 const reportReasons = <(String, String)>[
@@ -452,18 +454,26 @@ class _DirectThreadScreenState extends ConsumerState<DirectThreadScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      m.hidden
-                          ? 'Removed by a moderator'
-                          : (m.body ?? 'This message cannot be shown.'),
-                      style: text.bodyLarge?.copyWith(
-                        fontStyle: m.hidden ? FontStyle.italic : null,
-                        color: m.hidden ? p.textMuted : null,
+                  if (parseDirectShare(m.body) case final share?) ...[
+                    ChatShareCard(share: share.card),
+                    if ((share.note ?? '').isNotEmpty)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(share.note!, style: text.bodyLarge),
+                      ),
+                  ] else
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        m.hidden
+                            ? 'Removed by a moderator'
+                            : (m.body ?? 'This message cannot be shown.'),
+                        style: text.bodyLarge?.copyWith(
+                          fontStyle: m.hidden ? FontStyle.italic : null,
+                          color: m.hidden ? p.textMuted : null,
+                        ),
                       ),
                     ),
-                  ),
                   Text(
                     _clock(m.createdAt),
                     style: text.labelSmall?.copyWith(color: p.textMuted),

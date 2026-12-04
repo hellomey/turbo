@@ -13,3 +13,12 @@ export 'application/chats_provider.dart';
 export 'presentation/chats_screen.dart';
 export 'presentation/rankings_screen.dart';
 export 'presentation/rooms_screens.dart';
+export 'application/chat_models.dart';
+export 'application/share_opener.dart';
+export 'application/squad_chat_controller.dart';
+export 'presentation/chat/chat_extras_screens.dart';
+export 'presentation/chat/message_bubble.dart'
+    show ChatShareCard, ChatBubble, ChatTicks;
+export 'presentation/chat/squad_chat_screen.dart';
+export 'presentation/chat/squad_icons.dart';
+export 'presentation/chat/squad_info_screen.dart';
