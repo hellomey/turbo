@@ -73,8 +73,11 @@ class _HmChunkyButtonState extends State<HmChunkyButton> {
     // secondary; it shrinks a little while pressed. Inside [HmPlain] it renders flat.
     final radius = BorderRadius.circular(HmRadius.pill);
     final filled = widget.tone != HmButtonTone.secondary && enabled;
-    final labelStyle = Theme.of(context).textTheme.labelLarge
-        ?.copyWith(color: ink, fontWeight: FontWeight.w900, fontSize: 17);
+    final labelStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
+      color: ink,
+      fontWeight: FontWeight.w900,
+      fontSize: 17,
+    );
 
     final content = widget.busy
         ? SizedBox.square(
@@ -255,8 +258,9 @@ class HmGhostButton extends StatelessWidget {
     final style = TextButton.styleFrom(
       foregroundColor: p.primaryText,
       minimumSize: const Size(HmSizes.minTapTarget, HmSizes.minTapTarget),
-      textStyle: Theme.of(context).textTheme.labelLarge
-          ?.copyWith(fontWeight: FontWeight.w900),
+      textStyle: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w900),
     );
     final text = Text(label, textAlign: TextAlign.center);
     return Semantics(

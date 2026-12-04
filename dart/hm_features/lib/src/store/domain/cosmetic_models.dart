@@ -7,6 +7,7 @@ const cosmeticKindLabels = {
   'skin': 'Lamp skins',
   'theme': 'Themes',
   'map_skin': 'Map skins',
+  'background': 'Backgrounds',
 };
 
 const cosmeticKindSingular = {
@@ -15,6 +16,7 @@ const cosmeticKindSingular = {
   'skin': 'Lamp skin',
   'theme': 'Theme',
   'map_skin': 'Map skin',
+  'background': 'Background',
 };
 
 const cosmeticRarityLabels = {
@@ -52,6 +54,7 @@ class CosmeticItemView {
     this.owned = false,
     this.equipped = false,
     this.canBuy = false,
+    this.proOnly = false,
     this.lockedReason,
   });
 
@@ -78,6 +81,9 @@ class CosmeticItemView {
   final bool equipped;
   final bool canBuy;
 
+  /// Part of HeyMey Pro: free learners can look but not use it.
+  final bool proOnly;
+
   /// Plain English: what to do to unlock it. Null when owned.
   final String? lockedReason;
 
@@ -102,6 +108,7 @@ class CosmeticItemView {
     owned: j['owned'] == true,
     equipped: j['equipped'] == true,
     canBuy: j['canBuy'] == true,
+    proOnly: j['proOnly'] == true,
     lockedReason: j['lockedReason'] as String?,
   );
 }
@@ -131,6 +138,7 @@ class CosmeticCatalogueView {
   ];
 
   CosmeticItemView? get equippedFrame => equippedOf('frame');
+  CosmeticItemView? get equippedBackground => equippedOf('background');
 
   /// The item of [kind] I have on, or null.
   CosmeticItemView? equippedOf(String kind) {

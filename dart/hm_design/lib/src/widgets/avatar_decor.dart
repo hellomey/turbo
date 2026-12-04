@@ -87,7 +87,7 @@ class HmAvatarStage extends StatefulWidget {
 }
 
 class _HmAvatarStageState extends State<HmAvatarStage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   AnimationController? _c;
 
   bool get _wantsMotion =>

@@ -180,6 +180,7 @@ class ProfileTab extends ConsumerWidget {
               HmAvatar(
                 avatarKey: user.avatarKey,
                 frame: ref.watch(myFrameColoursProvider),
+                decor: ref.watch(myAvatarDecorProvider),
                 name: name,
                 size: 84,
               ),

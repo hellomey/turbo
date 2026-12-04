@@ -375,8 +375,9 @@ class HmStatusChip extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: Theme.of(context).textTheme.labelMedium
-                  ?.copyWith(color: fg),
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium?.copyWith(color: fg),
             ),
           ),
         ],

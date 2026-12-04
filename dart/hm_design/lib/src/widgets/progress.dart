@@ -106,8 +106,9 @@ class _HmProgressBarState extends State<HmProgressBar>
                                 child: Transform(
                                   transform: Matrix4.skewX(-0.4),
                                   child: ColoredBox(
-                                    color: const Color(0xFFFFFFFF)
-                                        .withValues(alpha: 0.45),
+                                    color: const Color(
+                                      0xFFFFFFFF,
+                                    ).withValues(alpha: 0.45),
                                   ),
                                 ),
                               );

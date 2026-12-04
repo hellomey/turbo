@@ -21,6 +21,7 @@ class HmSnapCarousel extends StatefulWidget {
     this.onPageChanged,
     this.fraction = 0.84,
     this.label = 'Item',
+    this.keyPrefix = 'carousel',
   });
 
   final int itemCount;
@@ -36,6 +37,9 @@ class HmSnapCarousel extends StatefulWidget {
 
   /// Spoken before the position, for example "Plan" gives "Plan 2 of 3".
   final String label;
+
+  /// Prefix for the dot keys (`carousel-dot-0`), so two carousels on one screen stay distinct in tests.
+  final String keyPrefix;
 
   @override
   State<HmSnapCarousel> createState() => _HmSnapCarouselState();
@@ -111,14 +115,14 @@ class _HmSnapCarouselState extends State<HmSnapCarousel> {
                 child: widget.itemBuilder(context, i),
               ),
               builder: (context, child) {
+                if (still) return child!;
                 var offset = (_current - i).abs().toDouble();
                 if (_controller.hasClients &&
                     _controller.position.haveDimensions) {
-                  offset = ((_controller.page ?? _current.toDouble()) - i).abs();
+                  offset = ((_controller.page ?? _current.toDouble()) - i)
+                      .abs();
                 }
-                final scale = still
-                    ? 1.0
-                    : 1 - 0.06 * offset.clamp(0.0, 1.0);
+                final scale = still ? 1.0 : 1 - 0.06 * offset.clamp(0.0, 1.0);
                 return Transform.scale(scale: scale, child: child);
               },
             ),
@@ -132,7 +136,7 @@ class _HmSnapCarouselState extends State<HmSnapCarousel> {
               children: [
                 for (var i = 0; i < widget.itemCount; i++)
                   _Dot(
-                    key: Key('carousel-dot-$i'),
+                    key: Key('${widget.keyPrefix}-dot-$i'),
                     selected: i == _current,
                     label: '${widget.label} ${i + 1} of ${widget.itemCount}',
                     onTap: () {
