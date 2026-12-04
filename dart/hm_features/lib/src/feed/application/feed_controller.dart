@@ -275,15 +275,6 @@ class PostActions {
 
 final postActionsProvider = Provider<PostActions>(PostActions.new);
 
-final commentsProvider = FutureProvider.autoDispose
-    .family<List<CommentView>, String>((ref, postId) async {
-      final page = await ref.watch(hmApiProvider).comments(postId);
-      return [
-        for (final c in (page['items'] as List? ?? const []))
-          CommentView.fromJson(Map<String, dynamic>.from(c as Map)),
-      ];
-    });
-
 final postProvider = FutureProvider.autoDispose.family<PostView, String>(
   (ref, id) async =>
       PostView.fromJson(await ref.watch(hmApiProvider).getPost(id)),

@@ -1252,6 +1252,33 @@ class HmApi {
         ),
       );
 
+  /// Replies under one top-level comment, oldest first. Asking with a reply's id returns its thread.
+  Future<Map<String, dynamic>> replies(
+    String commentId, {
+    String? cursor,
+  }) async => _map(
+    await _get(
+      '/v1/comments/${Uri.encodeComponent(commentId)}/replies${cursor == null ? '' : '?cursor=${Uri.encodeQueryComponent(cursor)}'}',
+    ),
+  );
+
+  /// Reply to a comment or to a reply. It attaches to the top-level comment.
+  Future<Map<String, dynamic>> addReply(String commentId, String body) async =>
+      _map(
+        await _write(
+          'POST',
+          '/v1/comments/${Uri.encodeComponent(commentId)}/replies',
+          {'body': body},
+        ),
+      );
+
+  /// Like or unlike a comment or reply. Answers with the server's count.
+  Future<Map<String, dynamic>> likeComment(String id, bool on) async => _map(
+    await _write('POST', '/v1/comments/${Uri.encodeComponent(id)}/like', {
+      'on': on,
+    }),
+  );
+
   Future<void> deleteComment(String id) async =>
       _write('DELETE', '/v1/comments/${Uri.encodeComponent(id)}', null);
 

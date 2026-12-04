@@ -47,7 +47,8 @@ IconData noticeIcon(NoticeView n) => switch (n.kind) {
   'follow_request' => Icons.how_to_reg_outlined,
   'new_follower' || 'follow_accepted' => Icons.person_add_alt_1_rounded,
   'post_reaction' => Icons.favorite_rounded,
-  'post_comment' => Icons.mode_comment_outlined,
+  'post_comment' || 'comment_reply' => Icons.mode_comment_outlined,
+  'comment_mention' => Icons.alternate_email_rounded,
   'post_repost' => Icons.repeat_rounded,
   _ => Icons.emoji_events_outlined,
 };
@@ -56,9 +57,13 @@ IconData noticeIcon(NoticeView n) => switch (n.kind) {
 void openNoticeTarget(BuildContext context, NoticeView n) {
   final route = n.route;
   if (route != null && route.startsWith('/post/')) {
+    final target = Uri.parse(route);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PostScreen(postId: route.substring('/post/'.length)),
+        builder: (_) => PostScreen(
+          postId: target.pathSegments.last,
+          focusCommentId: target.queryParameters['comment'],
+        ),
       ),
     );
     return;
