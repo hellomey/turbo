@@ -135,11 +135,11 @@ model DirectChat {
 
 /// Per person state of a direct chat: mute, "delete chat" (hides what came before clearedAt) and read position.
 model DirectChatMember {
-  chatId     String    @db.Uuid
-  userId     String    @db.Uuid
-  mutedAt    DateTime?
-  clearedAt  DateTime?
-  lastReadAt DateTime?
+  chatId            String    @db.Uuid
+  userId            String    @db.Uuid
+  mutedAt           DateTime?
+  clearedAt         DateTime?
+  lastReadAt        DateTime?
   /// r32: ticks. Delivered = fetched the chat; seen = opened it with read receipts on.
   lastDeliveredAt   DateTime?
   lastSeenReceiptAt DateTime?
