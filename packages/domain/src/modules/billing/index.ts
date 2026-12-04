@@ -195,11 +195,18 @@ export function createBilling(
 
 /** Razorpay keys from the environment. Accepts the founder's names (RAZORPAY_API_KEY / RAZORPAY_SECRET) too. */
 export function razorpayFromEnv(env: Record<string, string | undefined>): RazorpayGateway {
-  return new RazorpayGateway({
-    keyId: env.RAZORPAY_KEY_ID ?? env.RAZORPAY_API_KEY,
-    keySecret: env.RAZORPAY_KEY_SECRET ?? env.RAZORPAY_SECRET,
-    webhookSecret: env.RAZORPAY_WEBHOOK_SECRET,
-  });
+  // A pasted secret often carries a trailing newline, a space or quotes; Razorpay then answers 401. Clean them.
+  const clean = (v: string | undefined): string | undefined => {
+    const t = v?.trim().replace(/^["']|["']$/g, "").trim();
+    return t ? t : undefined;
+  };
+  const keyId = clean(env.RAZORPAY_KEY_ID) ?? clean(env.RAZORPAY_API_KEY);
+  const keySecret = clean(env.RAZORPAY_KEY_SECRET) ?? clean(env.RAZORPAY_SECRET);
+  // Safe to log: the public key id prefix and the lengths. Never the secret itself.
+  console.info(
+    `razorpay config keyId=${keyId ? `${keyId.slice(0, 12)}... (${keyId.length})` : "missing"} secretLength=${keySecret?.length ?? 0} webhook=${clean(env.RAZORPAY_WEBHOOK_SECRET) ? "set" : "missing"}`,
+  );
+  return new RazorpayGateway({ keyId, keySecret, webhookSecret: clean(env.RAZORPAY_WEBHOOK_SECRET) });
 }
 /** RAZORPAY_PLAN_IDS="pro_sub_1m=plan_A,pro_sub_3m=plan_B": Razorpay plan per recurring product for this environment. */
 export function planIdsFromEnv(raw: string | undefined): Record<string, string> {
