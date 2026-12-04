@@ -48,9 +48,10 @@ String signInFailureMessage(int code, String? details, String fallback) {
       d.contains('securityerror')) {
     return passkeysComingSoon;
   }
-  if (d.contains('screen lock') ||
-      d.contains('no create options') ||
-      d.contains('provider')) {
+  if (d.contains('reauth')) {
+    return 'Google needs to confirm this account again. Pick another Google account, or open your phone Settings, Google, and sign in again, then try once more.';
+  }
+  if (d.contains('screen lock') || d.contains('no create options')) {
     return 'Set a screen lock (PIN, pattern or fingerprint) and turn on Google Password Manager, then try again.';
   }
   if (code == 202) {
@@ -120,6 +121,10 @@ class CredentialManagerSignIn implements SignInPlatform {
       return await run();
     } on CredentialException catch (e) {
       if (_cancelled.contains(e.code)) return null;
+      // Raw platform text goes to the logs only, so a failure can be traced without showing it to the learner.
+      debugPrint(
+        'sign-in sheet failed: code=${e.code} message=${e.message} details=${e.details}',
+      );
       throw SignInPlatformException(
         signInFailureMessage(e.code, '${e.message} ${e.details}', failure),
       );
