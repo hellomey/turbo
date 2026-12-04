@@ -305,6 +305,42 @@ class Store:
             (state, reasons, draft_id),
         )
 
+    # ------------------------------------------------------------ question clean-up (sql 036)
+    def update_draft_text(self, draft_id: str, stem: str, options: list[dict]) -> None:
+        self.q('UPDATE "PaperQuestionDraft" SET "stem" = %s, "options" = %s, "updatedAt" = now() WHERE "id" = %s AND "status" = %s', (stem, Jsonb(options), draft_id, "pending"))
+
+    def reject_draft(self, draft_id: str, note: str) -> None:
+        """Soft reject of a pending draft; a person can still reopen it in Desk."""
+        self.q('UPDATE "PaperQuestionDraft" SET "status" = %s, "reviewNote" = %s, "updatedAt" = now() WHERE "id" = %s AND "status" = %s', ("rejected", note, draft_id, "pending"))
+
+    def get_verdicts(self, keys: list[str]) -> dict[str, dict]:
+        if not keys:
+            return {}
+        return {r["key"]: r["verdict"] for r in self.q('SELECT "key", "verdict" FROM "AiVerdictCache" WHERE "key" = ANY(%s)', (keys,))}
+
+    def put_verdicts(self, rows: dict[str, dict], model: str) -> None:
+        for k, v in rows.items():
+            self.q('INSERT INTO "AiVerdictCache" ("key", "verdict", "model") VALUES (%s, %s, %s) ON CONFLICT ("key") DO NOTHING', (k, Jsonb(v), model))
+
+    def tokens_today(self) -> int:
+        r = self.one("""SELECT COALESCE(SUM("promptTokens" + "completionTokens"), 0)::bigint AS n FROM "AiUsageDay" WHERE "day" = (now() AT TIME ZONE 'utc')::date""")
+        return int(r["n"]) if r else 0
+
+    def add_tokens(self, model: str, prompt: int, completion: int) -> None:
+        self.q(
+            "INSERT INTO \"AiUsageDay\" (\"day\", \"model\", \"promptTokens\", \"completionTokens\", \"calls\") VALUES ((now() AT TIME ZONE 'utc')::date, %s, %s, %s, 1) "
+            'ON CONFLICT ("day", "model") DO UPDATE SET "promptTokens" = "AiUsageDay"."promptTokens" + EXCLUDED."promptTokens", '
+            '"completionTokens" = "AiUsageDay"."completionTokens" + EXCLUDED."completionTokens", "calls" = "AiUsageDay"."calls" + 1',
+            (model, prompt, completion),
+        )
+
+    def daily_budget(self) -> int | None:
+        r = self.one('SELECT "value" FROM "Setting" WHERE "key" = %s', ("ai.daily_token_budget",))
+        try:
+            return int(r["value"]) if r else None
+        except (TypeError, ValueError):
+            return None
+
     def known_drafts(self, exam: str, file_id: str) -> list[dict]:
         """Drafts of one exam from files stored BEFORE this one, for duplicate detection (so A is never a copy of a later B,
         and a re-run gives the same answer). Capped so memory stays small."""
