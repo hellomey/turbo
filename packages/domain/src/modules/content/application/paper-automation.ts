@@ -11,8 +11,11 @@
  */
 import type { Actor } from "../../../shared/ports.js";
 import type { SettingsPort } from "../../../shared/settings.js";
+import type { ContentOpsStore } from "./content-ops.js";
 
-export type AutomationKind = "question_published" | "question_taken_down" | "alert_published" | "topic_tagged" | "paper_published";
+export type AutomationKind =
+  | "question_published" | "question_taken_down" | "alert_published" | "topic_tagged" | "paper_published"
+  | "bulk_topics_published" | "bulk_lessons_published" | "bulk_questions_published" | "bulk_papers_approved";
 
 export interface LogRow {
   id: number;
@@ -64,6 +67,8 @@ export interface AutomationDeps {
   settings: SettingsPort;
   audit: { record(e: { actor: Actor; action: string; target: string; before?: unknown; after?: unknown }): Promise<void> };
   now: () => Date;
+  /** R30: undo of Desk bulk publishing (topics, lessons, questions). */
+  ops?: Pick<ContentOpsStore, "revert">;
 }
 
 export const AUTO_PUBLISH_SETTING = "papers.auto_publish";
@@ -128,6 +133,22 @@ export async function listAutomation(d: AutomationDeps, q: { kind?: AutomationKi
   };
 }
 
+function idsOf(payload: Record<string, unknown>): string[] {
+  return Array.isArray(payload.ids) ? payload.ids.filter((x): x is string => typeof x === "string") : [];
+}
+
+async function revertBulk(d: AutomationDeps, kind: "topics" | "lessons" | "questions", payload: Record<string, unknown>): Promise<boolean> {
+  if (!d.ops) return false;
+  return (await d.ops.revert(kind, idsOf(payload))) > 0;
+}
+
+/** Undo of a bulk approval: each approved draft goes back to pending (its learner question is hidden). Drafts already moved are skipped. */
+async function takeDownAll(d: AutomationDeps, ids: string[], at: Date): Promise<number> {
+  let n = 0;
+  for (const id of ids) if (await d.store.takeDown(id, "bulk_approval_undone", at)) n += 1;
+  return n;
+}
+
 /** Undo each listed action once. An action already undone, or unknown, is skipped. */
 export async function undoAutomation(d: AutomationDeps, actor: Actor, ids: number[]) {
   const rows = await d.store.logRows([...new Set(ids)]);
@@ -136,7 +157,11 @@ export async function undoAutomation(d: AutomationDeps, actor: Actor, ids: numbe
     if (r.undoneAt) continue;
     const at = d.now();
     const ok =
-      r.kind === "question_published" ? (await d.store.takeDown(r.ref, "automation_undone", at)) !== null
+      r.kind === "bulk_topics_published" ? await revertBulk(d, "topics", r.payload)
+      : r.kind === "bulk_lessons_published" ? await revertBulk(d, "lessons", r.payload)
+      : r.kind === "bulk_questions_published" ? await revertBulk(d, "questions", r.payload)
+      : r.kind === "bulk_papers_approved" ? (await takeDownAll(d, idsOf(r.payload), at)) > 0
+      : r.kind === "question_published" ? (await d.store.takeDown(r.ref, "automation_undone", at)) !== null
       : r.kind === "question_taken_down" ? await d.store.republish(r.ref, at)
       : r.kind === "topic_tagged" ? await d.store.clearTopic(r.ref)
       : r.kind === "paper_published" ? await d.store.setPaperStatus(r.ref, "hidden")

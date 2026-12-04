@@ -128,6 +128,7 @@ States: `todo`, `doing`, `review`, `blocked`, `done`. Depends lists bolts that m
 | BOLT-0058 | Group 4 papers and keys collected; eligibility rules and patterns from official notifications with URL and date | 0057 | Thirutham | Nov 25 | todo | - |
 | BOLT-0059 | Daily official-page watcher sending changes to the Desk queue | 0032, 0054 | Thirutham, Kaaval | Nov 27 | todo | - |
 | BOLT-0060 | Group 2/2A collection | 0058 | Thirutham | Dec 1 | todo | - |
+| R30-OPS | Ops content coverage, official syllabus r30 (049-051), papers page watcher, Desk bulk publish with undo | - | Thirutham | Dec 4 | in PR (feat/r30-ops) | Unreachable sources in content/syllabus/MISSING.md |
 
 ### Ezhuthu (content)
 

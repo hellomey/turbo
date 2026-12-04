@@ -320,12 +320,22 @@ class ApiClient {
           return ConsentState.fromJson(value);
         case 'ConsentStateChoicesInner':
           return ConsentStateChoicesInner.fromJson(value);
+        case 'ContentBulkKind':
+          return ContentBulkKindTypeTransformer().decode(value);
+        case 'ContentCoverage':
+          return ContentCoverage.fromJson(value);
+        case 'ContentCoverageRow':
+          return ContentCoverageRow.fromJson(value);
         case 'ContentLanguage':
           return ContentLanguageTypeTransformer().decode(value);
         case 'ContentPack':
           return ContentPack.fromJson(value);
         case 'ContentPackList':
           return ContentPackList.fromJson(value);
+        case 'ContentPublishBody':
+          return ContentPublishBody.fromJson(value);
+        case 'ContentPublishResult':
+          return ContentPublishResult.fromJson(value);
         case 'CosmeticBuyResult':
           return CosmeticBuyResult.fromJson(value);
         case 'CosmeticCatalogue':

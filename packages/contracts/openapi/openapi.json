@@ -12370,7 +12370,11 @@
           "question_taken_down",
           "alert_published",
           "topic_tagged",
-          "paper_published"
+          "paper_published",
+          "bulk_topics_published",
+          "bulk_lessons_published",
+          "bulk_questions_published",
+          "bulk_papers_approved"
         ]
       },
       "DeskAutomationUndoResult": {
@@ -19468,6 +19472,169 @@
             "maxLength": 64
           }
         }
+      },
+      "ContentCoverage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentCoverageRow"
+            }
+          },
+          "generatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "generatedAt"
+        ]
+      },
+      "ContentCoverageRow": {
+        "type": "object",
+        "properties": {
+          "examCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "topics": {
+            "type": "integer"
+          },
+          "topicsHeld": {
+            "type": "integer"
+          },
+          "topicsWithLessons": {
+            "type": "integer"
+          },
+          "lessonsInReview": {
+            "type": "integer"
+          },
+          "topicsWithQuestions": {
+            "type": "integer"
+          },
+          "questionsInReview": {
+            "type": "integer"
+          },
+          "questionsPublished": {
+            "type": "integer"
+          },
+          "papersPending": {
+            "type": "integer"
+          },
+          "papersAutoChecked": {
+            "type": "integer"
+          },
+          "papersApproved": {
+            "type": "integer"
+          },
+          "pyqPublished": {
+            "type": "integer"
+          },
+          "gapPercent": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "examCode",
+          "name",
+          "topics",
+          "topicsHeld",
+          "topicsWithLessons",
+          "lessonsInReview",
+          "topicsWithQuestions",
+          "questionsInReview",
+          "questionsPublished",
+          "papersPending",
+          "papersAutoChecked",
+          "papersApproved",
+          "pyqPublished",
+          "gapPercent"
+        ]
+      },
+      "ContentPublishResult": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ContentBulkKind"
+          },
+          "examCode": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "matched": {
+            "type": "integer"
+          },
+          "changed": {
+            "type": "integer"
+          },
+          "remaining": {
+            "type": "integer"
+          },
+          "logId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "examCode",
+          "dryRun",
+          "matched",
+          "changed",
+          "remaining",
+          "logId",
+          "note"
+        ]
+      },
+      "ContentBulkKind": {
+        "type": "string",
+        "enum": [
+          "topics",
+          "lessons",
+          "questions"
+        ]
+      },
+      "ContentPublishBody": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ContentBulkKind"
+          },
+          "examCode": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 200
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          },
+          "confirmReviewed": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "kind",
+          "examCode"
+        ],
+        "additionalProperties": false
       },
       "FinancePaymentPage": {
         "type": "object",
@@ -55416,6 +55583,178 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BuildMocksResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/ops/content-coverage": {
+      "get": {
+        "tags": [
+          "ops",
+          "desk"
+        ],
+        "operationId": "deskContentCoverage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Per exam: topics, topics with lessons, topics with three or more published questions, official paper drafts (pending, auto-checked, approved) and published previous-year questions, sorted by the largest gap. Role OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Coverage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentCoverage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/ops/content-publish": {
+      "post": {
+        "tags": [
+          "ops",
+          "desk"
+        ],
+        "operationId": "deskContentPublish",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Publish, for one exam and in chunks, official-syllabus topics held for review (OPS or ADMIN), or lessons and practice questions waiting in review (ADMIN only). Questions stay labelled \"Practice set, not official\". The changed ids go to the Automation log, which can undo them. Audited.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentPublishBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Chunk result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentPublishResult"
                 }
               }
             }

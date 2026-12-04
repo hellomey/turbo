@@ -1,0 +1,410 @@
+# r30-tnpsc: official syllabus, one subject per paper (or per shared topic block). Built by scripts/content/build-syllabus-r30.mjs; edit the data modules, not this file.
+# Every subject is its own verifiable unit with source_url, source_title and retrieved_at. Draft until a reviewer checks it against the official document.
+# Subject names: '<Level> · Group <N> · Paper <N> <Title>' (see content/syllabus/README-r29.md). Topic ids are stable hashes of the topic code.
+exam:
+  code: tnpsc-group-1a
+  official_syllabus_url: https://tnpsc.gov.in/English/syllabus.html
+review_status: in_review
+
+subjects:
+  - code: r30-tn-g1a-mains-p2
+    name: "TNPSC Group 1A · Mains · Paper II General Studies I (Degree standard)"
+    exam: tnpsc-group-1a
+    level: core
+    source_url: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+    source_title: "TNPSC syllabus: Combined Civil Services IA (Main) Examination, Assistant Conservator of Forests (Group IA), Papers II to IV"
+    retrieved_at: "2026-12-04T10:40Z"
+    sources:
+      - url: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+        title: "TNPSC syllabus: Combined Civil Services IA (Main) Examination, Assistant Conservator of Forests (Group IA), Papers II to IV"
+        retrieved_at: "2026-12-04T10:40Z"
+    notes: "Descriptive paper, 250 marks. Group 1A Paper I is the Tamil Eligibility Test (Tamil-script PDF, not machine readable; see MISSING.md)."
+    topics:
+      - id: f57fcd60-5580-73f9-85b2-2928e63644aa
+        code: r30-tn-g1a-mains-p2.u01-modern-history-of-india-with-specific-reference-to-t
+        name: "Unit I · Modern History of India with specific reference to Tamil Nadu"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+      - id: 1b8b6fdd-4daf-7c3f-8df3-1c5b800fb595
+        code: r30-tn-g1a-mains-p2.u02-tamil-nadu-economy-and-social-issues-in-tamil-nadu
+        name: "Unit II · Tamil Nadu Economy and Social Issues in Tamil Nadu"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+      - id: 5dbb55f2-36c2-77c4-8623-ca8ad55c6234
+        code: r30-tn-g1a-mains-p2.u03-constitution-polity-and-governance-in-india-with-spe
+        name: "Unit III · Constitution, Polity and Governance in India with specific reference to Tamil Nadu"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+
+  - code: r30-tn-g1a-mains-p3
+    name: "TNPSC Group 1A · Mains · Paper III General Studies II (Degree standard)"
+    exam: tnpsc-group-1a
+    level: core
+    source_url: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+    source_title: "TNPSC syllabus: Combined Civil Services IA (Main) Examination, Assistant Conservator of Forests (Group IA), Papers II to IV"
+    retrieved_at: "2026-12-04T10:40Z"
+    sources:
+      - url: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+        title: "TNPSC syllabus: Combined Civil Services IA (Main) Examination, Assistant Conservator of Forests (Group IA), Papers II to IV"
+        retrieved_at: "2026-12-04T10:40Z"
+    notes: "Descriptive paper, 250 marks. Group 1A Paper I is the Tamil Eligibility Test (Tamil-script PDF, not machine readable; see MISSING.md)."
+    topics:
+      - id: 68060608-9bbc-7d75-8aa1-276dcbe3b998
+        code: r30-tn-g1a-mains-p3.u01-general-science
+        name: "Unit I · General Science"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+      - id: 0c64f6d5-7558-7595-85ba-dafd2d0e7fb0
+        code: r30-tn-g1a-mains-p3.u02-science-and-technology-in-development
+        name: "Unit II · Science and Technology in Development"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+      - id: fd194eef-3eb3-7ad3-8f02-3a4979557643
+        code: r30-tn-g1a-mains-p3.u03-geography-of-india-climate-change-and-disaster-manag
+        name: "Unit III · Geography of India, Climate Change and Disaster Management"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+
+  - code: r30-tn-g1a-mains-p4
+    name: "TNPSC Group 1A · Mains · Paper IV General Studies III (Degree standard)"
+    exam: tnpsc-group-1a
+    level: core
+    source_url: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+    source_title: "TNPSC syllabus: Combined Civil Services IA (Main) Examination, Assistant Conservator of Forests (Group IA), Papers II to IV"
+    retrieved_at: "2026-12-04T10:40Z"
+    sources:
+      - url: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+        title: "TNPSC syllabus: Combined Civil Services IA (Main) Examination, Assistant Conservator of Forests (Group IA), Papers II to IV"
+        retrieved_at: "2026-12-04T10:40Z"
+    notes: "Descriptive paper, 250 marks. Group 1A Paper I is the Tamil Eligibility Test (Tamil-script PDF, not machine readable; see MISSING.md)."
+    topics:
+      - id: e2cd934f-765b-7a6f-8011-b5c42cd31cfd
+        code: r30-tn-g1a-mains-p4.u01-forestry
+        name: "Unit I · Forestry"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+      - id: cee383c6-3f20-795b-80c1-93b90bb1476c
+        code: r30-tn-g1a-mains-p4.u02-environment
+        name: "Unit II · Environment"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+      - id: 0e4aedb3-8fc6-7849-8558-3355932a14fb
+        code: r30-tn-g1a-mains-p4.u03-biodiversity-conservation-and-wildlife-management
+        name: "Unit III · Biodiversity Conservation and Wildlife Management"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf"
+
+  - code: r30-tn-g1b-mains-p2
+    name: "TNPSC Group 1B · Mains · Paper II General Studies (Degree standard)"
+    exam: tnpsc-group-1b
+    level: core
+    source_url: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+    source_title: "TNPSC syllabus: Combined Civil Services IB (Main) Examination, Assistant Commissioner HR and CE (Group IB), Papers II to IV"
+    retrieved_at: "2026-12-04T10:41Z"
+    sources:
+      - url: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+        title: "TNPSC syllabus: Combined Civil Services IB (Main) Examination, Assistant Commissioner HR and CE (Group IB), Papers II to IV"
+        retrieved_at: "2026-12-04T10:41Z"
+    notes: "Descriptive paper, 250 marks, nine units of 25 marks (Unit I 50). Unit VI may be answered in Tamil or English."
+    topics:
+      - id: 0a36ecc8-bac7-7f28-8925-6815b0b92625
+        code: r30-tn-g1b-mains-p2.u01-modern-history-of-india-and-indian-culture
+        name: "Unit I · Modern History of India and Indian Culture"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 4abcda9e-d596-786d-8a31-8bf1e2c8f568
+        code: r30-tn-g1b-mains-p2.u02-social-issues-in-india-and-tamil-nadu
+        name: "Unit II · Social Issues in India and Tamil Nadu"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 5c6f59f3-192b-789e-85be-fa09aa2dcab0
+        code: r30-tn-g1b-mains-p2.u03-ethics-and-integrity
+        name: "Unit III · Ethics and Integrity"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 0cb97cd8-47ca-7437-8408-c19ec488d423
+        code: r30-tn-g1b-mains-p2.u04-indian-polity-and-emerging-political-trends-across-t
+        name: "Unit IV · Indian Polity and Emerging Political Trends across the World affecting India"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 315dc092-1fb0-7702-87d0-b79c88b4f0d6
+        code: r30-tn-g1b-mains-p2.u05-role-and-impact-of-science-and-technology-in-the-dev
+        name: "Unit V · Role and Impact of Science and Technology in the Development of India"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 3f008396-84b2-7e43-875e-108be88efb8c
+        code: r30-tn-g1b-mains-p2.u06-tamil-society-culture-and-heritage
+        name: "Unit VI · Tamil Society, Culture and Heritage"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: d411612d-9434-7144-8f5e-1d8e1bfa4230
+        code: r30-tn-g1b-mains-p2.u07-general-geography-and-geography-of-india-with-specia
+        name: "Unit VII · General Geography and Geography of India with Special Reference to Tamil Nadu"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: b35358ee-e48b-7fcf-805b-85b09622f8ae
+        code: r30-tn-g1b-mains-p2.u08-environment-biodiversity-and-disaster-management
+        name: "Unit VIII · Environment, Biodiversity and Disaster Management"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: f34e7e52-2c24-7c31-8571-c1e11e062d0f
+        code: r30-tn-g1b-mains-p2.u09-indian-economy-current-economic-trends-and-impact-of
+        name: "Unit IX · Indian Economy: Current Economic Trends and Impact of Global Economy on India"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+
+  - code: r30-tn-g1b-mains-p3
+    name: "TNPSC Group 1B · Mains · Paper III Hindu Religion (Degree standard)"
+    exam: tnpsc-group-1b
+    level: core
+    source_url: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+    source_title: "TNPSC syllabus: Combined Civil Services IB (Main) Examination, Assistant Commissioner HR and CE (Group IB), Papers II to IV"
+    retrieved_at: "2026-12-04T10:41Z"
+    sources:
+      - url: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+        title: "TNPSC syllabus: Combined Civil Services IB (Main) Examination, Assistant Commissioner HR and CE (Group IB), Papers II to IV"
+        retrieved_at: "2026-12-04T10:41Z"
+    notes: "Descriptive paper, 250 marks, ten units of 25 marks."
+    topics:
+      - id: d2a7d753-f07d-7cbe-8e98-1366208bf533
+        code: r30-tn-g1b-mains-p3.u01-introduction-to-philosophy-and-religious-culture
+        name: "Unit I · Introduction to Philosophy and Religious Culture"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: ac88f38b-8981-7fd3-8bc2-ea435b785669
+        code: r30-tn-g1b-mains-p3.u02-indian-philosophical-systems
+        name: "Unit II · Indian Philosophical Systems"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 9100f6c7-c725-75c4-8354-d165bc206b6e
+        code: r30-tn-g1b-mains-p3.u03-sacred-literature-of-hinduism
+        name: "Unit III · Sacred Literature of Hinduism"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: f12fc543-a989-79ae-8140-41d83367d94a
+        code: r30-tn-g1b-mains-p3.u04-saivism
+        name: "Unit IV · Saivism"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: b750f461-1e70-7462-85f4-74fd4aa8cac6
+        code: r30-tn-g1b-mains-p3.u05-historical-development-of-vaishnavism
+        name: "Unit V · Historical Development of Vaishnavism"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 3cf881d4-6af4-7c76-861c-104724bcd75f
+        code: r30-tn-g1b-mains-p3.u06-saints-and-sages
+        name: "Unit VI · Saints and Sages"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: ea550133-c5b8-79ea-8b8c-fe02db420c28
+        code: r30-tn-g1b-mains-p3.u07-salient-features-of-hindu-culture
+        name: "Unit VII · Salient Features of Hindu Culture"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: b1011704-cd2c-74ec-857d-b31b63c33ada
+        code: r30-tn-g1b-mains-p3.u08-beliefs-and-practices
+        name: "Unit VIII · Beliefs and Practices"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 2b4b0bba-e00e-7661-832e-d9f07bb932e9
+        code: r30-tn-g1b-mains-p3.u09-social-consciousness-of-hindu-festivals
+        name: "Unit IX · Social Consciousness of Hindu Festivals"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: c68a5083-86ed-7df8-8db8-dbc5f0484d63
+        code: r30-tn-g1b-mains-p3.u10-ecology-and-temple-maintenance
+        name: "Unit X · Ecology and Temple Maintenance"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+
+  - code: r30-tn-g1b-mains-p4
+    name: "TNPSC Group 1B · Mains · Paper IV Law (Degree standard)"
+    exam: tnpsc-group-1b
+    level: core
+    source_url: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+    source_title: "TNPSC syllabus: Combined Civil Services IB (Main) Examination, Assistant Commissioner HR and CE (Group IB), Papers II to IV"
+    retrieved_at: "2026-12-04T10:41Z"
+    sources:
+      - url: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+        title: "TNPSC syllabus: Combined Civil Services IB (Main) Examination, Assistant Commissioner HR and CE (Group IB), Papers II to IV"
+        retrieved_at: "2026-12-04T10:41Z"
+    notes: "Descriptive paper, 250 marks, ten units of 25 marks."
+    topics:
+      - id: 6feee55e-e43b-7ab4-8eec-e1afe8fbaf32
+        code: r30-tn-g1b-mains-p4.u01-jurisprudence
+        name: "Unit I · Jurisprudence"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 478900e3-852a-7255-84dc-f5b34960f5fd
+        code: r30-tn-g1b-mains-p4.u02-constitution-and-human-rights-law
+        name: "Unit II · Constitution and Human Rights Law"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 1877cfb6-966f-7bf5-8e33-9b3f73f2f86a
+        code: r30-tn-g1b-mains-p4.u03-administrative-law
+        name: "Unit III · Administrative Law"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: ab07346a-1c0d-7462-8c2b-c178fc5c19f4
+        code: r30-tn-g1b-mains-p4.u04-contract-law
+        name: "Unit IV · Contract Law"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: a8a45905-71d3-70bf-8be6-dce9d3f6e971
+        code: r30-tn-g1b-mains-p4.u05-law-of-torts-and-bharatiya-nyaya-sanhita
+        name: "Unit V · Law of Torts and Bharatiya Nyaya Sanhita"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 0da03962-ed12-74cf-8365-6281f2982a89
+        code: r30-tn-g1b-mains-p4.u06-transfer-of-property
+        name: "Unit VI · Transfer of Property"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: ee640520-8566-7e4f-86c3-52efb8266901
+        code: r30-tn-g1b-mains-p4.u07-land-and-tenancy-laws
+        name: "Unit VII · Land and Tenancy Laws"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: 7f90669f-2f58-71cb-8ed4-470d1fe62b87
+        code: r30-tn-g1b-mains-p4.u08-environmental-law
+        name: "Unit VIII · Environmental Law"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: ee9be496-8352-7820-8296-e94a14eda204
+        code: r30-tn-g1b-mains-p4.u09-procedural-law
+        name: "Unit IX · Procedural Law"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+      - id: d601da55-2a75-749f-86f3-f79378689dd3
+        code: r30-tn-g1b-mains-p4.u10-personal-heritage-and-archaeology-laws
+        name: "Unit X · Personal, Heritage and Archaeology Laws"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/507_Group_1B%20mains.pdf"
+
+  - code: r30-tn-g1c-mains-p2
+    name: "TNPSC Group 1C · Mains · Paper II General Studies (Degree standard)"
+    exam: tnpsc-group-1c
+    level: core
+    source_url: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20II_Comb.pdf"
+    source_title: "TNPSC syllabus: Group IC (District Educational Officer) Main Examination, Paper II General Studies"
+    retrieved_at: "2026-12-04T10:42Z"
+    sources:
+      - url: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20II_Comb.pdf"
+        title: "TNPSC syllabus: Group IC (District Educational Officer) Main Examination, Paper II General Studies"
+        retrieved_at: "2026-12-04T10:42Z"
+    notes: "Descriptive paper, 250 marks. The unit headings are the first four units of the Group 1B General Studies paper."
+    topics:
+      - id: e5878901-f8e0-7545-8eb7-cea62c36c6de
+        code: r30-tn-g1c-mains-p2.u01-modern-history-of-india-and-indian-culture
+        name: "Unit I · Modern History of India and Indian Culture"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20II_Comb.pdf"
+      - id: 0e4846ff-8863-7a14-8d15-77f12d6d5f4d
+        code: r30-tn-g1c-mains-p2.u02-social-issues-in-india-and-tamil-nadu
+        name: "Unit II · Social Issues in India and Tamil Nadu"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20II_Comb.pdf"
+      - id: 26be7a44-8a32-7931-8ec5-f34a6b60d76a
+        code: r30-tn-g1c-mains-p2.u03-ethics-and-integrity
+        name: "Unit III · Ethics and Integrity"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20II_Comb.pdf"
+      - id: ac4812a1-fd1e-79e5-85d2-56d8f9e7c3bb
+        code: r30-tn-g1c-mains-p2.u04-indian-polity-and-emerging-political-trends-across-t
+        name: "Unit IV · Indian Polity and Emerging Political Trends across the World affecting India"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20II_Comb.pdf"
+
+  - code: r30-tn-g1c-mains-p3
+    name: "TNPSC Group 1C · Mains · Paper III General Studies (Degree standard)"
+    exam: tnpsc-group-1c
+    level: core
+    source_url: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20%20III_Comb.pdf"
+    source_title: "TNPSC syllabus: Group IC (District Educational Officer) Main Examination, Paper III General Studies, code 466"
+    retrieved_at: "2026-12-04T10:43Z"
+    sources:
+      - url: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20%20III_Comb.pdf"
+        title: "TNPSC syllabus: Group IC (District Educational Officer) Main Examination, Paper III General Studies, code 466"
+        retrieved_at: "2026-12-04T10:43Z"
+    notes: "Descriptive paper, 250 marks, code 466."
+    topics:
+      - id: abdcdd7a-8a11-7191-888e-5c8e6f8bd06e
+        code: r30-tn-g1c-mains-p3.u01-role-and-impact-of-science-and-technology-in-the-dev
+        name: "Unit I · Role and Impact of Science and Technology in the Development of India"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20%20III_Comb.pdf"
+      - id: ecbc78fb-ca42-7952-87f8-172ead8f9b05
+        code: r30-tn-g1c-mains-p3.u02-tamil-society-culture-and-heritage
+        name: "Unit II · Tamil Society, Culture and Heritage"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20%20III_Comb.pdf"
+      - id: 0e15ebff-34ca-7b8d-8c42-a35bf2c3e145
+        code: r30-tn-g1c-mains-p3.u03-general-geography-and-geography-of-india-with-specia
+        name: "Unit III · General Geography and Geography of India with Special Reference to Tamil Nadu"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20%20III_Comb.pdf"
+      - id: 0876321e-25e9-7843-83dd-d452cfc5302d
+        code: r30-tn-g1c-mains-p3.u04-environment-biodiversity-and-disaster-management
+        name: "Unit IV · Environment, Biodiversity and Disaster Management"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20%20III_Comb.pdf"
+      - id: 6d1919eb-ba17-7735-82b2-53e5bfaa54cc
+        code: r30-tn-g1c-mains-p3.u05-indian-economy-current-economic-trends-and-impact-of
+        name: "Unit V · Indian Economy: Current Economic Trends and Impact of Global Economy on India"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/6_General%20Studies%20-%20Paper%20%20III_Comb.pdf"
+
+  - code: r30-tn-g5a-english
+    name: "TNPSC Group 5A · General English (Degree standard, descriptive)"
+    exam: tnpsc-group-5a
+    level: core
+    source_url: "https://tnpsc.gov.in/static_pdf/syllabus/English%20Syllabus%20Group%20VA.pdf"
+    source_title: "TNPSC syllabus: Combined Civil Services Examination (Group-VA), General English, descriptive, code 390"
+    retrieved_at: "2026-12-04T10:44Z"
+    sources:
+      - url: "https://tnpsc.gov.in/static_pdf/syllabus/English%20Syllabus%20Group%20VA.pdf"
+        title: "TNPSC syllabus: Combined Civil Services Examination (Group-VA), General English, descriptive, code 390"
+        retrieved_at: "2026-12-04T10:44Z"
+    notes: "Marks per unit as printed: essay 10, letter 10, precis 15, reading comprehension 10, translation 15, hints development 5, notification 20, grammar 15. General Tamil for Group 5A is a Tamil-script PDF and is not extracted."
+    topics:
+      - id: 563a3e89-6a41-76c5-886f-990e7c98aa11
+        code: r30-tn-g5a-english.u01-essay-writing-300-words
+        name: "Unit I · Essay Writing (300 words)"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/English%20Syllabus%20Group%20VA.pdf"
+      - id: 55ed991e-95c3-78ec-8486-2037bebdbbe4
+        code: r30-tn-g5a-english.u02-letter-writing
+        name: "Unit II · Letter Writing"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/English%20Syllabus%20Group%20VA.pdf"
+      - id: 059b2464-ada1-7caf-8959-b683e336ffac
+        code: r30-tn-g5a-english.u03-precis-writing
+        name: "Unit III · Precis Writing"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/English%20Syllabus%20Group%20VA.pdf"
+      - id: e2b8fd9c-db1b-73ef-8520-7db6aa34bcc6
+        code: r30-tn-g5a-english.u04-reading-comprehension
+        name: "Unit IV · Reading Comprehension"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/English%20Syllabus%20Group%20VA.pdf"
+      - id: b945c2fe-786b-7100-8bb3-ab3fee2c5310
+        code: r30-tn-g5a-english.u05-translation-tamil-to-english-english-to-tamil
+        name: "Unit V · Translation (Tamil to English, English to Tamil)"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/English%20Syllabus%20Group%20VA.pdf"
+      - id: 1152de3d-4870-746e-8d31-a1aefdfb305e
+        code: r30-tn-g5a-english.u06-hints-development
+        name: "Unit VI · Hints Development"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/English%20Syllabus%20Group%20VA.pdf"
+      - id: bcbc2377-b8a0-7a49-844f-caca483dd02d
+        code: r30-tn-g5a-english.u07-notification-announcements-and-circulars
+        name: "Unit VII · Notification, Announcements and Circulars"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/English%20Syllabus%20Group%20VA.pdf"
+      - id: 0a0b8b98-277f-7c65-852c-27b7fd43d049
+        code: r30-tn-g5a-english.u08-grammar-and-sentence-transformation
+        name: "Unit VIII · Grammar and Sentence Transformation"
+        level: core
+        source: "https://tnpsc.gov.in/static_pdf/syllabus/English%20Syllabus%20Group%20VA.pdf"
+

@@ -227,23 +227,30 @@ export async function decide(d: PaperQuestionsDeps, actor: Actor, id: string, b:
  * one more. A draft that cannot be approved (for example no answer after all) is reported and left pending.
  */
 export async function approveAutoChecked(d: PaperQuestionsDeps, actor: Actor, b: { examCode?: string | undefined; limit: number }) {
+  const { approved, failed, remaining } = await approveAutoCheckedBatch(d, actor, b);
+  return { approved, failed, remaining };
+}
+
+/** Same as `approveAutoChecked` and also returns the approved draft ids, so the caller can log the batch for bulk undo (R30). */
+export async function approveAutoCheckedBatch(d: PaperQuestionsDeps, actor: Actor, b: { examCode?: string | undefined; limit: number }) {
   const pipeline = d.pipeline;
-  if (!pipeline) return { approved: 0, failed: [] as { id: string; reason: string }[], remaining: 0 };
+  if (!pipeline) return { approved: 0, failed: [] as { id: string; reason: string }[], remaining: 0, ids: [] as string[] };
   const filter = { status: "pending", examCode: b.examCode, sort: "confidence_desc" as const, reviewState: "auto_checked" as const };
   const { ids } = await pipeline.rankedDrafts(filter, 0, b.limit);
-  let approved = 0;
+  const approvedIds: string[] = [];
   const failed: { id: string; reason: string }[] = [];
   for (const id of ids) {
     try {
       await decide(d, actor, id, { decision: "approve", note: "Approved with the auto-checked batch" });
-      approved += 1;
+      approvedIds.push(id);
     } catch (e) {
       failed.push({ id, reason: e instanceof DomainError ? e.code : "ERROR" });
     }
   }
+  const approved = approvedIds.length;
   const remaining = (await pipeline.rankedDrafts(filter, 0, 1)).total;
   await d.audit.record({ actor, action: "paper_question.batch_approved", target: "paper_questions:auto_checked", after: { approved, failed: failed.length, examCode: b.examCode ?? null } });
-  return { approved, failed, remaining };
+  return { approved, failed, remaining, ids: approvedIds };
 }
 
 /**

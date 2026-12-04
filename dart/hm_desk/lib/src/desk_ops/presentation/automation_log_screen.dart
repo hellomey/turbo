@@ -34,6 +34,10 @@ const _kinds = {
   'alert_published': 'Exam Alert published',
   'topic_tagged': 'Topic tagged',
   'paper_published': 'Official paper published',
+  'bulk_topics_published': 'Syllabus topics published in bulk',
+  'bulk_lessons_published': 'Lessons published in bulk',
+  'bulk_questions_published': 'Questions published in bulk',
+  'bulk_papers_approved': 'Paper questions approved in bulk',
 };
 
 String _when(Object? iso) {

@@ -3430,6 +3430,28 @@ class HmApi {
     await _write('POST', '/v1/desk/ops/mocks/build', {'examCode': ?examCode}),
   );
 
+  /// `GET /v1/desk/ops/content-coverage` (contract `ContentCoverage`): per exam, how far content is from ready.
+  Future<Map<String, dynamic>> deskContentCoverage() async =>
+      _map(await _get('/v1/desk/ops/content-coverage'));
+
+  /// `POST /v1/desk/ops/content-publish` (contract `ContentPublishResult`): one chunk of bulk publishing for one exam.
+  /// [kind] is `topics`, `lessons` or `questions`. [dryRun] counts and changes nothing.
+  Future<Map<String, dynamic>> deskContentPublish({
+    required String kind,
+    required String examCode,
+    bool dryRun = false,
+    bool confirmReviewed = false,
+    int limit = 200,
+  }) async => _map(
+    await _write('POST', '/v1/desk/ops/content-publish', {
+      'kind': kind,
+      'examCode': examCode,
+      'dryRun': dryRun,
+      'confirmReviewed': confirmReviewed,
+      'limit': limit,
+    }),
+  );
+
   /// `GET /v1/desk/papers/coverage` (contract `DeskPaperCoverage`).
   Future<Map<String, dynamic>> deskPaperCoverage() async =>
       _map(await _get('/v1/desk/papers/coverage'));
