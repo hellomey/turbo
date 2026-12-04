@@ -13,26 +13,46 @@ part of openapi.api;
 class PostChatBody {
   /// Returns a new [PostChatBody] instance.
   PostChatBody({
-    required this.body,
+    this.body = '',
+    this.replyToId,
+    this.imageId,
   });
 
   String body;
 
+  String? replyToId;
+
+  String? imageId;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is PostChatBody &&
-    other.body == body;
+    other.body == body &&
+    other.replyToId == replyToId &&
+    other.imageId == imageId;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (body.hashCode);
+    (body.hashCode) +
+    (replyToId == null ? 0 : replyToId!.hashCode) +
+    (imageId == null ? 0 : imageId!.hashCode);
 
   @override
-  String toString() => 'PostChatBody[body=$body]';
+  String toString() => 'PostChatBody[body=$body, replyToId=$replyToId, imageId=$imageId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'body'] = this.body;
+    if (this.replyToId != null) {
+      json[r'replyToId'] = this.replyToId;
+    } else {
+      json[r'replyToId'] = null;
+    }
+    if (this.imageId != null) {
+      json[r'imageId'] = this.imageId;
+    } else {
+      json[r'imageId'] = null;
+    }
     return json;
   }
 
@@ -51,12 +71,13 @@ class PostChatBody {
         requiredKeys.forEach((key) {
           assert(json.containsKey(key), 'Required key "PostChatBody[$key]" is missing from JSON.');
         });
-        assert(json[r'body'] != null, 'Required key "PostChatBody[body]" has a null value in JSON.');
         return true;
       }());
 
       return PostChatBody(
-        body: mapValueOfType<String>(json, r'body')!,
+        body: mapValueOfType<String>(json, r'body') ?? '',
+        replyToId: mapValueOfType<String>(json, r'replyToId'),
+        imageId: mapValueOfType<String>(json, r'imageId'),
       );
     }
     return null;
@@ -104,7 +125,6 @@ class PostChatBody {
 
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
-    'body',
   };
 }
 

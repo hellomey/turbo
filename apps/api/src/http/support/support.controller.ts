@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Req } from "@nestjs/common";
-import { DeskReplyBody, OpenTicketBody, SaveReplyBody, SupportInboxQuery, TicketReplyBody, TicketUpdateBody, z } from "@heymey/contracts";
-import type { MessageRow, SupportApi, TicketRow } from "@heymey/domain/modules/support";
+import { DeskReplyBody, OpenTicketBody, TicketImageUploadBody, SaveReplyBody, SupportInboxQuery, TicketReplyBody, TicketUpdateBody, z } from "@heymey/contracts";
+import type { MessageRow, SupportApi, TicketImageView, TicketRow } from "@heymey/domain/modules/support";
 import { DomainError } from "@heymey/domain/shared";
 import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
@@ -26,6 +26,7 @@ function ticket(t: TicketRow & { userName?: string }) {
     ...(t.userName ? { userName: t.userName } : {}),
   };
 }
+const imageOut = (i: TicketImageView) => ({ id: i.id, url: i.url });
 const message = (m: MessageRow) => ({ id: m.id, kind: m.kind, body: m.body, createdAt: m.createdAt.toISOString() });
 
 /** Support (BOLT-0128): in-app Help for aspirants, and the Support Desk (SUPPORT_AGENT or ADMIN). */
@@ -45,7 +46,13 @@ export class SupportController {
     const userId = requireAuth(req).userId;
     const t = await this.support.open(userId, parse(OpenTicketBody, body));
     const thread = await this.support.myTicket(userId, t.id);
-    return { ticket: ticket(thread.ticket), messages: thread.messages.map(message) };
+    return { ticket: ticket(thread.ticket), messages: thread.messages.map(message), images: thread.images.map(imageOut) };
+  }
+
+  @Post("v1/support/images")
+  @HttpCode(200)
+  async requestImage(@Req() req: HmRequest, @Body() body: unknown) {
+    return this.support.requestImageUpload(requireAuth(req).userId, parse(TicketImageUploadBody, body));
   }
 
   @Get("v1/support/tickets")
@@ -56,14 +63,15 @@ export class SupportController {
   @Get("v1/support/tickets/:ticketId")
   async myTicket(@Req() req: HmRequest, @Param("ticketId") id: string) {
     const t = await this.support.myTicket(requireAuth(req).userId, parse(Uuid, id));
-    return { ticket: ticket(t.ticket), messages: t.messages.map(message) };
+    return { ticket: ticket(t.ticket), messages: t.messages.map(message), images: t.images.map(imageOut) };
   }
 
   @Post("v1/support/tickets/:ticketId/replies")
   @HttpCode(200)
   async userReply(@Req() req: HmRequest, @Param("ticketId") id: string, @Body() body: unknown) {
-    const t = await this.support.userReply(requireAuth(req).userId, parse(Uuid, id), parse(TicketReplyBody, body).body);
-    return { ticket: ticket(t.ticket), messages: t.messages.map(message) };
+    const input = parse(TicketReplyBody, body);
+    const t = await this.support.userReply(requireAuth(req).userId, parse(Uuid, id), input.body, input.imageIds);
+    return { ticket: ticket(t.ticket), messages: t.messages.map(message), images: t.images.map(imageOut) };
   }
 
   @Get("v1/desk/support/summary")
@@ -85,6 +93,7 @@ export class SupportController {
       ticket: ticket(t.ticket),
       user: { ...t.user, joinedAt: iso(t.user.joinedAt) },
       messages: t.messages.map(message),
+      images: t.images.map(imageOut),
     };
   }
 

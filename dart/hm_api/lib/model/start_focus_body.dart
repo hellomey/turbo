@@ -23,7 +23,7 @@ class StartFocusBody {
   StartFocusBodyModeEnum mode;
 
   /// Minimum value: 5
-  /// Maximum value: 240
+  /// Maximum value: 900
   int plannedMinutes;
 
   @override

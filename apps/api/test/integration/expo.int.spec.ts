@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 // BOLT-0112 stall: expo challenge, my sticker code and Desk redeem end to end on REAL Postgres (Testcontainers).
 // Uses the real expo-challenge-1 set from content/questions via the aptitude-content seeder.
 import { createHmac, randomUUID } from "node:crypto";

@@ -264,6 +264,8 @@ export interface NoticeItem {
   createdAt: string;
   read: boolean;
   route: string | null;
+  /** How many people this row stands for ("Asha and 4 others liked your post"). 1 for a single event. */
+  count: number;
 }
 
 function inbox(d: NotificationsDeps): NoticeRepository {
@@ -291,17 +293,42 @@ export async function notices(d: NotificationsDeps, userId: string, q: { cursor?
   const rows = await repo.page(userId, before, q.limit + 1, kinds);
   const page = rows.slice(0, q.limit);
   const last = page.at(-1);
-  const items: NoticeItem[] = page.map((r) => ({
-    id: r.id,
-    kind: r.kind,
-    actorId: r.actorId,
-    title: r.title,
-    body: r.body,
-    createdAt: r.createdAt.toISOString(),
-    read: r.readAt !== null,
-    route: r.route ?? null,
-  }));
+  const items = collapse(page);
   return { items, nextCursor: rows.length > q.limit && last ? encodeNoticeCursor(last) : null, unread: await repo.unread(userId, kinds) };
+}
+
+const PLURAL_BODY: Record<string, string> = {
+  post_reaction: "reacted to your post",
+  post_repost: "reposted your post",
+  post_comment: "commented on your post",
+};
+
+/**
+ * Likes, reposts and comments on the same post collapse into one row: the newest person's name, "and N others", the
+ * newest time, read only when every one of them is read. Everything else stays one row per event.
+ */
+export function collapse(rows: readonly NoticeRow[]): NoticeItem[] {
+  const out: NoticeItem[] = [];
+  const groups = new Map<string, NoticeItem>();
+  for (const r of rows) {
+    const base: NoticeItem = { id: r.id, kind: r.kind, actorId: r.actorId, title: r.title, body: r.body, createdAt: r.createdAt.toISOString(), read: r.readAt !== null, route: r.route ?? null, count: 1 };
+    const verb = PLURAL_BODY[r.kind];
+    if (!verb || !r.route) {
+      out.push(base);
+      continue;
+    }
+    const key = `${r.kind}|${r.route}`;
+    const g = groups.get(key);
+    if (!g) {
+      groups.set(key, base);
+      out.push(base);
+      continue;
+    }
+    g.count += 1;
+    g.read = g.read && base.read;
+    g.body = `${g.title} and ${g.count - 1} ${g.count === 2 ? "other" : "others"} ${verb}`;
+  }
+  return out;
 }
 
 export const unreadNotices = (d: NotificationsDeps, userId: string) => inbox(d).unread(userId);
@@ -324,6 +351,29 @@ export async function notifyFollowRequest(d: NotificationsDeps, a: { requesterId
     body: `${name} asked to follow you.`,
     route: "/follow-requests",
     dedupeKey: `follow_request:${a.requesterId}:${a.ownerId}`,
+    createdAt: d.clock.now(),
+  });
+  return { notice: !!created };
+}
+
+const POST_BODY = { reaction: "reacted to your post.", comment: "commented on your post.", repost: "reposted your post." } as const;
+
+/**
+ * Someone reacted to, commented on or reposted a post: one inbox row for the author, no push (the inbox collapses many
+ * of them into one line). `ref` is the actor for reactions and reposts and the comment id for comments, so replays
+ * and react, unreact, react again tell the author once.
+ */
+export async function notifyPostActivity(d: NotificationsDeps, a: { kind: "reaction" | "comment" | "repost"; actorId: string; ownerId: string; postId: string; ref: string; actorName: string }) {
+  const name = a.actorName.trim().slice(0, NAME_MAX) || "A learner";
+  const kind = `post_${a.kind}`;
+  const created = await inbox(d).create({
+    userId: a.ownerId,
+    kind,
+    actorId: a.actorId,
+    title: name,
+    body: `${name} ${POST_BODY[a.kind]}`,
+    route: `/post/${a.postId}`,
+    dedupeKey: `${kind}:${a.postId}:${a.ref}`,
     createdAt: d.clock.now(),
   });
   return { notice: !!created };

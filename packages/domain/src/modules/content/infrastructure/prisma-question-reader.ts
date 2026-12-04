@@ -13,21 +13,26 @@ function whyWrong(json: unknown): Record<string, string> {
 export class PrismaQuestionReader implements QuestionReader {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async withKeys(questionIds: readonly string[]): Promise<QuestionWithKey[]> {
+  async withKeys(questionIds: readonly string[], opts?: { includeInReview?: boolean }): Promise<QuestionWithKey[]> {
+    const statuses = opts?.includeInReview ? ["published", "in_review"] : ["published"];
     if (!questionIds.length) return [];
     const rows = await this.prisma.question.findMany({
-      where: { id: { in: [...questionIds] }, status: "published" },
-      include: { versions: { where: { status: "published" }, orderBy: { version: "desc" }, take: 1 } },
+      where: { id: { in: [...questionIds] }, status: { in: statuses } },
+      include: { versions: { where: { status: { in: statuses } }, orderBy: { version: "desc" }, take: 3 } },
     });
-    const sourceIds = rows.flatMap((r) => (r.versions[0]?.sourceId ? [r.versions[0].sourceId] : []));
+    const pickV = (r: (typeof rows)[number]) => r.versions.find((x) => x.status === "published") ?? r.versions[0];
+    const sourceIds = rows.flatMap((r) => {
+      const sid = pickV(r)?.sourceId;
+      return sid ? [sid] : [];
+    });
     const sources = new Map(
       (sourceIds.length ? await this.prisma.source.findMany({ where: { id: { in: sourceIds } } }) : []).map((s) => [s.id, s]),
     );
     return rows.flatMap((q) => {
-      const v = q.versions[0];
+      const v = q.versions.find((x) => x.status === "published") ?? q.versions[0];
       if (!v) return [];
       const src = v.sourceId ? (sources.get(v.sourceId) ?? null) : null;
-      const source = sourceOf(src, { examCode: q.pyqExamCode, paperCode: q.pyqPaperCode, year: q.pyqYear, number: q.pyqNumber }, v.reviewedBy);
+      const source = sourceOf(src, { examCode: q.pyqExamCode, paperCode: q.pyqPaperCode, year: q.pyqYear, number: q.pyqNumber }, v.status === "published" ? v.reviewedBy : null);
       return [
         {
           question: {

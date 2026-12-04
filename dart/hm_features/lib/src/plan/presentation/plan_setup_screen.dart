@@ -20,6 +20,13 @@ class PlanSetupScreen extends ConsumerWidget {
     final c = ref.read(planSetupControllerProvider.notifier);
     return HmScreen(
       title: 'Build your plan',
+      actions: [
+        TextButton(
+          key: const Key('plan-set-later'),
+          onPressed: onDone,
+          child: const Text('Set later'),
+        ),
+      ],
       body: setup.when(
         loading: () => const HmSkeletonList(label: 'Loading your exams'),
         error: (e, _) => HmErrorView(

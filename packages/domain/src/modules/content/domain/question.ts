@@ -25,7 +25,7 @@ export interface QuestionWithKey {
 
 /** Port: read published questions with their keys. Unknown or unpublished ids are left out. */
 export interface QuestionReader {
-  withKeys(questionIds: readonly string[]): Promise<QuestionWithKey[]>;
+  withKeys(questionIds: readonly string[], opts?: { includeInReview?: boolean }): Promise<QuestionWithKey[]>;
 }
 
 /** Contract `QuestionSource` from a stored Source row and the question's PYQ facts. */

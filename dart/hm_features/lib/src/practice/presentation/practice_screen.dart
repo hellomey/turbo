@@ -217,7 +217,7 @@ class _Center extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(HmSpace.xl),
+    padding: const EdgeInsets.all(HmSpace.lg),
     children: [
       Center(child: HmPop(child: HmArt(art, size: 140))),
       const SizedBox(height: HmSpace.lg),

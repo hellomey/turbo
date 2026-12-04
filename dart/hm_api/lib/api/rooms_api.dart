@@ -75,7 +75,7 @@ class RoomsApi {
     return null;
   }
 
-  /// Start a study room (2 to 6 people, 15 to 240 minutes). A squad room is for that squad; any other room gets an invite code.
+  /// Start a study room (2 to 6 people, 15 minutes to 15 hours). A squad room is for that squad; any other room gets an invite code.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -111,7 +111,7 @@ class RoomsApi {
     );
   }
 
-  /// Start a study room (2 to 6 people, 15 to 240 minutes). A squad room is for that squad; any other room gets an invite code.
+  /// Start a study room (2 to 6 people, 15 minutes to 15 hours). A squad room is for that squad; any other room gets an invite code.
   ///
   /// Parameters:
   ///

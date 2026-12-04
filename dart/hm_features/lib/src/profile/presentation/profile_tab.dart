@@ -9,6 +9,7 @@ import '../../common/ports.dart';
 import '../../progress/application/progress_controller.dart';
 import '../../progress/application/trophies_controller.dart';
 import '../../progress/presentation/trophies_screen.dart';
+import '../../feed/presentation/feed_screens.dart' show PublicProfileScreen;
 import '../../social/presentation/follow_counts.dart';
 import '../../study_map/application/study_providers.dart';
 import '../../store/application/cosmetics_controller.dart';
@@ -164,8 +165,16 @@ class ProfileTab extends ConsumerWidget {
             ? user.nickname!.trim()
             : (user.isGuest ? 'Guest' : 'Add your name');
         final examTitle = exam == null ? null : examName(exam);
+        final canOpenPublic = !user.isGuest && !user.isMinor;
         final header = HmCard(
           key: const Key('profile-header'),
+          onTap: canOpenPublic
+              ? () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => PublicProfileScreen(userId: user.id),
+                  ),
+                )
+              : null,
           child: Row(
             children: [
               HmAvatar(
@@ -226,6 +235,10 @@ class ProfileTab extends ConsumerWidget {
                         semanticLabel:
                             '${(progress.levelFraction * 100).round()}% of the way to level ${progress.level + 1}',
                       ),
+                    ],
+                    if (canOpenPublic) ...[
+                      const SizedBox(height: HmSpace.xs),
+                      MyFollowCounts(userId: user.id, compact: true),
                     ],
                   ],
                 ),
@@ -402,10 +415,6 @@ class ProfileTab extends ConsumerWidget {
                       ),
                     ],
                     const SizedBox(height: HmSpace.md),
-                    if (!user.isGuest && !user.isMinor) ...[
-                      const SizedBox(height: HmSpace.sm),
-                      MyFollowCounts(userId: user.id),
-                    ],
                     const SizedBox(height: HmSpace.md),
                     HmEnter(
                       index: 1,

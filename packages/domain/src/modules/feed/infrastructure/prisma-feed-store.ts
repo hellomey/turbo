@@ -48,6 +48,10 @@ export class PrismaFeedStore implements FeedStore {
     return r ? post(r) : null;
   }
 
+  async edit(id: string, body: string, at: Date): Promise<void> {
+    await this.prisma.post.update({ where: { id }, data: { body, editedAt: at } });
+  }
+
   async hide(id: string, at: Date) {
     const r = await this.prisma.post.update({ where: { id }, data: { hiddenAt: at } });
     if (r.repostOfId) await this.prisma.post.updateMany({ where: { id: r.repostOfId, repostCount: { gt: 0 } }, data: { repostCount: { decrement: 1 } } });
@@ -241,6 +245,14 @@ export class PrismaFeedStore implements FeedStore {
       select: { repostOfId: true },
     });
     return new Set(r.map((x) => x.repostOfId).filter((x): x is string => !!x));
+  }
+
+  async repostIdOf(userId: string, originalId: string): Promise<string | null> {
+    const r = await this.prisma.post.findFirst({
+      where: { authorId: userId, kind: "repost", hiddenAt: null, repostOfId: originalId },
+      select: { id: true },
+    });
+    return r?.id ?? null;
   }
 
   async saved(userId: string, before: Cursor | null, limit: number) {

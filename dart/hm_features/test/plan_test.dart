@@ -137,8 +137,11 @@ void main() {
       await tester.pumpWidget(f.harness().app(today(log)));
       await tester.pumpAndSettle();
       // Secondary tiles wait under "More for today" (R22).
-      await tester.tap(find.byKey(const Key('more-section-toggle')));
-      await tester.pumpAndSettle();
+      // It opens by itself the first time Today shows on a day, so open it only if it is still closed.
+      if (find.byKey(const Key('today-open-exam-hall')).evaluate().isEmpty) {
+        await tester.tap(find.byKey(const Key('more-section-toggle')));
+        await tester.pumpAndSettle();
+      }
       expect(find.byKey(const Key('rank-bar')), findsOneWidget);
       expect(find.text('4 lamps dimming · 8 min'), findsOneWidget);
       expect(find.byKey(const Key('today-pocket-10')), findsOneWidget);
@@ -177,8 +180,11 @@ void main() {
       await tester.pumpWidget(f.harness(calm: true).app(today([])));
       await tester.pumpAndSettle();
       // Secondary tiles wait under "More for today" (R22).
-      await tester.tap(find.byKey(const Key('more-section-toggle')));
-      await tester.pumpAndSettle();
+      // It opens by itself the first time Today shows on a day, so open it only if it is still closed.
+      if (find.byKey(const Key('today-open-exam-hall')).evaluate().isEmpty) {
+        await tester.tap(find.byKey(const Key('more-section-toggle')));
+        await tester.pumpAndSettle();
+      }
       expect(find.byKey(const Key('rank-bar')), findsNothing);
       expect(find.byKey(const Key('today-pocket-5')), findsNothing);
       expect(find.byKey(const Key('today-open-plan')), findsNothing);

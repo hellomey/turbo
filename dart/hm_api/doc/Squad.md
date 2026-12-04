@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **isOpen** | **bool** |  | 
 **memberCount** | **int** |  | 
 **capacity** | **int** |  | 
+**iconKey** | **String** |  | 
 **nearby** | **bool** |  | [optional] 
 **sameExam** | **bool** |  | [optional] 
 **inviteCode** | **String** |  | [optional] 

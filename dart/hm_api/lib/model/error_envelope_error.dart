@@ -214,6 +214,10 @@ class ErrorEnvelopeErrorCodeEnum {
   static const KIND_CHANGE_REFUSED = ErrorEnvelopeErrorCodeEnum._(r'KIND_CHANGE_REFUSED');
   static const ARTWORK_UPLOADS_DISABLED = ErrorEnvelopeErrorCodeEnum._(r'ARTWORK_UPLOADS_DISABLED');
   static const POST_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'POST_NOT_FOUND');
+  static const BOOST_OFF = ErrorEnvelopeErrorCodeEnum._(r'BOOST_OFF');
+  static const BOOST_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'BOOST_NOT_ALLOWED');
+  static const BOOST_ALREADY_LIVE = ErrorEnvelopeErrorCodeEnum._(r'BOOST_ALREADY_LIVE');
+  static const POST_NOT_EDITABLE = ErrorEnvelopeErrorCodeEnum._(r'POST_NOT_EDITABLE');
   static const FEED_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'FEED_RESTRICTED');
   static const IMAGE_UPLOADS_DISABLED = ErrorEnvelopeErrorCodeEnum._(r'IMAGE_UPLOADS_DISABLED');
   static const IMAGE_UPLOAD_INVALID = ErrorEnvelopeErrorCodeEnum._(r'IMAGE_UPLOAD_INVALID');
@@ -225,6 +229,8 @@ class ErrorEnvelopeErrorCodeEnum {
   static const SQUAD_MESSAGE_BLOCKED = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_MESSAGE_BLOCKED');
   static const SQUAD_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_RESTRICTED');
   static const NUDGE_TOO_SOON = ErrorEnvelopeErrorCodeEnum._(r'NUDGE_TOO_SOON');
+  static const CHAT_NOT_ADMIN = ErrorEnvelopeErrorCodeEnum._(r'CHAT_NOT_ADMIN');
+  static const CHAT_DELETE_EXPIRED = ErrorEnvelopeErrorCodeEnum._(r'CHAT_DELETE_EXPIRED');
   static const DM_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'DM_NOT_ALLOWED');
   static const FOCUS_NOT_RUNNING = ErrorEnvelopeErrorCodeEnum._(r'FOCUS_NOT_RUNNING');
   static const CASE_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CASE_NOT_FOUND');
@@ -405,6 +411,10 @@ class ErrorEnvelopeErrorCodeEnum {
     KIND_CHANGE_REFUSED,
     ARTWORK_UPLOADS_DISABLED,
     POST_NOT_FOUND,
+    BOOST_OFF,
+    BOOST_NOT_ALLOWED,
+    BOOST_ALREADY_LIVE,
+    POST_NOT_EDITABLE,
     FEED_RESTRICTED,
     IMAGE_UPLOADS_DISABLED,
     IMAGE_UPLOAD_INVALID,
@@ -416,6 +426,8 @@ class ErrorEnvelopeErrorCodeEnum {
     SQUAD_MESSAGE_BLOCKED,
     SQUAD_RESTRICTED,
     NUDGE_TOO_SOON,
+    CHAT_NOT_ADMIN,
+    CHAT_DELETE_EXPIRED,
     DM_NOT_ALLOWED,
     FOCUS_NOT_RUNNING,
     CASE_NOT_FOUND,
@@ -631,6 +643,10 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'KIND_CHANGE_REFUSED': return ErrorEnvelopeErrorCodeEnum.KIND_CHANGE_REFUSED;
         case r'ARTWORK_UPLOADS_DISABLED': return ErrorEnvelopeErrorCodeEnum.ARTWORK_UPLOADS_DISABLED;
         case r'POST_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.POST_NOT_FOUND;
+        case r'BOOST_OFF': return ErrorEnvelopeErrorCodeEnum.BOOST_OFF;
+        case r'BOOST_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.BOOST_NOT_ALLOWED;
+        case r'BOOST_ALREADY_LIVE': return ErrorEnvelopeErrorCodeEnum.BOOST_ALREADY_LIVE;
+        case r'POST_NOT_EDITABLE': return ErrorEnvelopeErrorCodeEnum.POST_NOT_EDITABLE;
         case r'FEED_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.FEED_RESTRICTED;
         case r'IMAGE_UPLOADS_DISABLED': return ErrorEnvelopeErrorCodeEnum.IMAGE_UPLOADS_DISABLED;
         case r'IMAGE_UPLOAD_INVALID': return ErrorEnvelopeErrorCodeEnum.IMAGE_UPLOAD_INVALID;
@@ -642,6 +658,8 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'SQUAD_MESSAGE_BLOCKED': return ErrorEnvelopeErrorCodeEnum.SQUAD_MESSAGE_BLOCKED;
         case r'SQUAD_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.SQUAD_RESTRICTED;
         case r'NUDGE_TOO_SOON': return ErrorEnvelopeErrorCodeEnum.NUDGE_TOO_SOON;
+        case r'CHAT_NOT_ADMIN': return ErrorEnvelopeErrorCodeEnum.CHAT_NOT_ADMIN;
+        case r'CHAT_DELETE_EXPIRED': return ErrorEnvelopeErrorCodeEnum.CHAT_DELETE_EXPIRED;
         case r'DM_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.DM_NOT_ALLOWED;
         case r'FOCUS_NOT_RUNNING': return ErrorEnvelopeErrorCodeEnum.FOCUS_NOT_RUNNING;
         case r'CASE_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CASE_NOT_FOUND;

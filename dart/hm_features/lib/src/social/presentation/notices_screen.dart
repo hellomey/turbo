@@ -3,11 +3,9 @@ import '../../common/ports.dart' show messageOf;
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../feed/domain/feed_models.dart' show ago;
-import '../../feed/presentation/feed_screens.dart' show PublicProfileScreen;
 import '../application/notices_controller.dart';
 import '../domain/social_models.dart';
-import 'follow_requests_screen.dart';
+import 'notice_tile.dart';
 
 /// The in-app inbox (r22): who followed you. Opening it marks everything read; unread rows keep a dot for this
 /// visit. Tapping a row opens that person's profile.
@@ -45,26 +43,11 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
           hasMore: s.hasMore,
           loadingMore: s.loadingMore,
           onLoadMore: () => ref.read(noticesProvider.notifier).loadMore(),
-          onOpen: (n) => openNotice(context, n),
+          onOpen: (n) => openNoticeTarget(context, n),
         ),
       ),
     );
   }
-}
-
-/// Where a tap on an activity row goes: the requests screen for a follow request, otherwise the person's profile.
-void openNotice(BuildContext context, NoticeView n) {
-  if (n.kind == 'follow_request') {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const FollowRequestsScreen()),
-    );
-    return;
-  }
-  final actor = n.actorId;
-  if (actor == null) return;
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => PublicProfileScreen(userId: actor)),
-  );
 }
 
 /// Layout only, for tests and goldens.
@@ -92,25 +75,39 @@ class NoticesBody extends StatelessWidget {
       return const HmEmptyView(
         title: 'Nothing new',
         message:
-            'When someone follows you, you will see it here. Posts that help other learners are the best way to be found.',
+            'Follows, requests, reactions, comments and reposts show up here. Posts that help other learners are the best way to be found.',
       );
     }
     final text = Theme.of(context).textTheme;
     final p = context.hm;
     final clock = now ?? DateTime.now();
-    return ListView.separated(
+    final groups = groupNotices(items, clock);
+    return ListView(
       key: const Key('notices-list'),
-      padding: const EdgeInsets.fromLTRB(
-        HmSpace.md,
-        HmSpace.sm,
-        HmSpace.md,
-        HmSpace.xl,
-      ),
-      itemCount: items.length + (hasMore ? 1 : 0),
-      separatorBuilder: (_, _) => Divider(height: 1, color: p.outline),
-      itemBuilder: (context, i) {
-        if (i == items.length) {
-          return Padding(
+      padding: const EdgeInsets.only(bottom: HmSpace.xl),
+      children: [
+        for (final MapEntry(key: group, value: rows) in groups.entries) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              HmSpace.lg,
+              HmSpace.lg,
+              HmSpace.lg,
+              HmSpace.xs,
+            ),
+            child: Semantics(
+              header: true,
+              child: Text(
+                group.label,
+                key: Key('notices-group-${group.name}'),
+                style: text.titleMedium,
+              ),
+            ),
+          ),
+          for (final n in rows)
+            NoticeTile(key: ValueKey(n.id), notice: n, now: clock),
+        ],
+        if (hasMore)
+          Padding(
             padding: const EdgeInsets.all(HmSpace.md),
             child: Center(
               child: HmSecondaryButton(
@@ -119,62 +116,17 @@ class NoticesBody extends StatelessWidget {
                 onPressed: loadingMore ? null : onLoadMore,
               ),
             ),
-          );
-        }
-        final n = items[i];
-        return Semantics(
-          container: true,
-          label: '${n.body}${n.read ? '' : ' New.'}',
-          child: InkWell(
-            key: Key('notice-${n.id}'),
-            onTap: n.actorId == null ? null : () => onOpen(n),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: HmSpace.md),
-              child: Row(
-                children: [
-                  Icon(
-                    n.kind == 'follow_request'
-                        ? Icons.how_to_reg_outlined
-                        : Icons.person_add_alt_1_rounded,
-                    color: p.primaryText,
-                  ),
-                  const SizedBox(width: HmSpace.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          n.body,
-                          style: text.bodyLarge?.copyWith(
-                            fontWeight: n.read
-                                ? FontWeight.w500
-                                : FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          ago(n.createdAt, clock),
-                          style: text.bodySmall?.copyWith(color: p.textMuted),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (!n.read)
-                    Container(
-                      key: Key('notice-dot-${n.id}'),
-                      width: 10,
-                      height: 10,
-                      margin: const EdgeInsets.only(left: HmSpace.sm),
-                      decoration: BoxDecoration(
-                        color: p.primary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                ],
-              ),
+          ),
+        if (items.isNotEmpty && !hasMore)
+          Padding(
+            padding: const EdgeInsets.all(HmSpace.lg),
+            child: Text(
+              'That is everything.',
+              textAlign: TextAlign.center,
+              style: text.bodySmall?.copyWith(color: p.textMuted),
             ),
           ),
-        );
-      },
+      ],
     );
   }
 }

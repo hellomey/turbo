@@ -14,6 +14,7 @@ Method | HTTP request | Description
 [**myTickets**](SupportApi.md#mytickets) | **GET** /v1/support/tickets | My help requests, newest first.
 [**openTicket**](SupportApi.md#openticket) | **POST** /v1/support/tickets | Ask for help. Billing requests start at high priority. Never include card details.
 [**replyToMyTicket**](SupportApi.md#replytomyticket) | **POST** /v1/support/tickets/{ticketId}/replies | Reply to my help request. Reopens a solved request.
+[**requestHelpImageUpload**](SupportApi.md#requesthelpimageupload) | **POST** /v1/support/images | A signed upload URL for one Help photo (jpeg, png or webp, up to 5 MB, up to 3 per request). Claimed when the request or reply is sent.
 [**saveSavedReply**](SupportApi.md#savesavedreply) | **POST** /v1/desk/support/saved-replies | Create or edit a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 [**savedReplies**](SupportApi.md#savedreplies) | **GET** /v1/desk/support/saved-replies | Saved replies, most used first. Role SUPPORT_AGENT or ADMIN.
 [**supportInbox**](SupportApi.md#supportinbox) | **GET** /v1/desk/support/tickets | Support inbox. Role SUPPORT_AGENT or ADMIN.
@@ -251,6 +252,53 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**MyTicketThread**](MyTicketThread.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **requestHelpImageUpload**
+> TicketImageUpload requestHelpImageUpload(ticketImageUploadBody)
+
+A signed upload URL for one Help photo (jpeg, png or webp, up to 5 MB, up to 3 per request). Claimed when the request or reply is sent.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = SupportApi();
+final ticketImageUploadBody = TicketImageUploadBody(); // TicketImageUploadBody | 
+
+try {
+    final result = api_instance.requestHelpImageUpload(ticketImageUploadBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling SupportApi->requestHelpImageUpload: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **ticketImageUploadBody** | [**TicketImageUploadBody**](TicketImageUploadBody.md)|  | [optional] 
+
+### Return type
+
+[**TicketImageUpload**](TicketImageUpload.md)
 
 ### Authorization
 

@@ -1089,6 +1089,7 @@ CREATE TABLE "Post" (
     "repostCount" INTEGER NOT NULL DEFAULT 0,
     "viewerCount" INTEGER NOT NULL DEFAULT 0,
     "hiddenAt" TIMESTAMP(3),
+    "editedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Post_pkey" PRIMARY KEY ("id")
@@ -1202,6 +1203,21 @@ CREATE TABLE "FollowRequest" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "FollowRequest_pkey" PRIMARY KEY ("requesterId","targetId")
+);
+
+-- CreateTable
+CREATE TABLE "PostBoost" (
+    "id" UUID NOT NULL,
+    "postId" UUID NOT NULL,
+    "authorId" UUID NOT NULL,
+    "trackCode" TEXT,
+    "sparks" INTEGER NOT NULL,
+    "startsAt" TIMESTAMP(3) NOT NULL,
+    "endsAt" TIMESTAMP(3) NOT NULL,
+    "refundedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "PostBoost_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -2095,6 +2111,8 @@ CREATE TABLE "Squad" (
     "memberCount" INTEGER NOT NULL DEFAULT 0,
     "ownerId" UUID NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "iconKey" TEXT NOT NULL DEFAULT 'lamp',
+    "pinnedMessageId" UUID,
 
     CONSTRAINT "Squad_pkey" PRIMARY KEY ("id")
 );
@@ -2107,6 +2125,9 @@ CREATE TABLE "SquadMember" (
     "showStudying" BOOLEAN NOT NULL DEFAULT true,
     "joinedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "lastReadAt" TIMESTAMP(3),
+    "mutedAt" TIMESTAMP(3),
+    "lastDeliveredAt" TIMESTAMP(3),
+    "lastSeenReceiptAt" TIMESTAMP(3),
 
     CONSTRAINT "SquadMember_pkey" PRIMARY KEY ("squadId","userId")
 );
@@ -2119,8 +2140,57 @@ CREATE TABLE "ChatMessage" (
     "body" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "hiddenAt" TIMESTAMP(3),
+    "kind" TEXT NOT NULL DEFAULT 'text',
+    "replyToId" UUID,
+    "forwarded" BOOLEAN NOT NULL DEFAULT false,
+    "imagePath" TEXT,
+    "shareType" TEXT,
+    "shareId" TEXT,
+    "shareTitle" TEXT,
+    "shareSubtitle" TEXT,
+    "deletedAt" TIMESTAMP(3),
+    "deletedBy" UUID,
 
     CONSTRAINT "ChatMessage_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ChatMessageReaction" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "emoji" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageReaction_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+-- CreateTable
+CREATE TABLE "ChatMessageStar" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageStar_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+-- CreateTable
+CREATE TABLE "ChatMessageHidden" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageHidden_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+-- CreateTable
+CREATE TABLE "ChatPrivacy" (
+    "userId" UUID NOT NULL,
+    "lastSeenAt" TIMESTAMP(3),
+    "lastSeenVisibility" TEXT NOT NULL DEFAULT 'contacts',
+    "readReceipts" BOOLEAN NOT NULL DEFAULT true,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatPrivacy_pkey" PRIMARY KEY ("userId")
 );
 
 -- CreateTable
@@ -2215,6 +2285,19 @@ CREATE TABLE "SavedReply" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "SavedReply_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "TicketImage" (
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "ticketId" UUID,
+    "path" TEXT NOT NULL,
+    "contentType" TEXT NOT NULL,
+    "bytes" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "TicketImage_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -2632,6 +2715,15 @@ CREATE INDEX "PostView_viewerId_idx" ON "PostView"("viewerId");
 CREATE INDEX "FollowRequest_targetId_createdAt_idx" ON "FollowRequest"("targetId", "createdAt");
 
 -- CreateIndex
+CREATE INDEX "PostBoost_postId_endsAt_idx" ON "PostBoost"("postId", "endsAt");
+
+-- CreateIndex
+CREATE INDEX "PostBoost_trackCode_endsAt_idx" ON "PostBoost"("trackCode", "endsAt");
+
+-- CreateIndex
+CREATE INDEX "PostBoost_authorId_endsAt_idx" ON "PostBoost"("authorId", "endsAt");
+
+-- CreateIndex
 CREATE INDEX "FocusSession_userId_startedAt_idx" ON "FocusSession"("userId", "startedAt");
 
 -- CreateIndex
@@ -2899,6 +2991,12 @@ CREATE INDEX "SquadMember_userId_idx" ON "SquadMember"("userId");
 CREATE INDEX "ChatMessage_squadId_createdAt_idx" ON "ChatMessage"("squadId", "createdAt");
 
 -- CreateIndex
+CREATE INDEX "ChatMessageStar_userId_createdAt_idx" ON "ChatMessageStar"("userId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "ChatMessageHidden_userId_idx" ON "ChatMessageHidden"("userId");
+
+-- CreateIndex
 CREATE INDEX "SquadNudge_toUserId_seenAt_idx" ON "SquadNudge"("toUserId", "seenAt");
 
 -- CreateIndex
@@ -2933,6 +3031,15 @@ CREATE INDEX "Ticket_userId_createdAt_idx" ON "Ticket"("userId", "createdAt");
 
 -- CreateIndex
 CREATE INDEX "TicketMessage_ticketId_createdAt_idx" ON "TicketMessage"("ticketId", "createdAt");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "TicketImage_path_key" ON "TicketImage"("path");
+
+-- CreateIndex
+CREATE INDEX "TicketImage_ticketId_idx" ON "TicketImage"("ticketId");
+
+-- CreateIndex
+CREATE INDEX "TicketImage_userId_createdAt_idx" ON "TicketImage"("userId", "createdAt");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Subject_code_key" ON "Subject"("code");
@@ -3130,6 +3237,10 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('chest.odds',                  '"[{\"points\":5,\"weight\":50},{\"points\":10,\"weight\":30},{\"points\":20,\"weight\":15},{\"points\":50,\"weight\":5}]"'),
   ('feed.post_max_length',        '1500'),
   ('feed.comment_max_length',     '600'),
+  ('boost.enabled',               '0'),
+  ('boost.cost_sparks',           '50'),
+  ('boost.hours',                 '24'),
+  ('boost.max_live_slots',        '2'),
   ('billing.price_note',          '"The price you see is what you pay. Nothing is added at checkout. You get a receipt by email and in the app."'),
   ('billing.seller_name',         '"HeyMey Technologies"'),
   ('billing.seller_registration', '"MSME (Udyam) registration: UDYAM-TN-03-0218546"'),

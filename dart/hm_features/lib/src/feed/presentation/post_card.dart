@@ -2,11 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../common/ports.dart';
 import '../application/feed_controller.dart';
 import '../domain/feed_models.dart';
 import 'feed_screens.dart';
 import 'post_media.dart';
+import '../application/share_to_chat.dart';
+import 'share_sheet.dart';
 import 'reaction_picker.dart';
 
 const _kindLabel = {
@@ -130,7 +131,7 @@ class PostCard extends ConsumerWidget {
                   icon: Icons.repeat_rounded,
                   color: t.repostedByMe ? p.primaryText : null,
                   count: t.repostCount,
-                  label: 'Repost',
+                  label: t.repostedByMe ? 'Undo repost' : 'Repost',
                   onTap: () async => say(await actions.repost(post)),
                 ),
                 const Spacer(),
@@ -144,16 +145,10 @@ class PostCard extends ConsumerWidget {
                   onPressed: () => actions.save(post),
                 ),
                 IconButton(
+                  key: Key('share-${post.id}'),
                   tooltip: 'Share',
                   icon: const Icon(Icons.share_outlined),
-                  onPressed: () => ref
-                      .read(shareServiceProvider)
-                      .shareText(
-                        t.body.isEmpty
-                            ? '${t.author.name} shared a photo on HeyMey. Study with your mates: https://heymey.app/try?src=share'
-                            : '${t.author.name} on HeyMey: "${t.body.length > 200 ? '${t.body.substring(0, 200)}…' : t.body}" '
-                                  'Study with your mates: https://heymey.app/try?src=share',
-                      ),
+                  onPressed: () => showShareSheet(context, _shareObject(t)),
                 ),
               ],
             ),
@@ -166,8 +161,130 @@ class PostCard extends ConsumerWidget {
 
 void _snack(BuildContext context, String msg) => HmToast.of(context).show(msg);
 
+/// Only what the author wrote can be edited: not reposts and not posts the app wrote from a result.
+bool _editable(PostView t) =>
+    t.kind == 'text' || t.kind == 'doubt' || t.kind == 'question';
+
+Future<String?> _editSheet(BuildContext context, String current) =>
+    showHmSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheet) => _EditPostSheet(initial: current),
+    );
+
+Future<bool?> _confirmBoost(
+  BuildContext context,
+  BoostOfferView offer,
+) => showDialog<bool>(
+  context: context,
+  builder: (d) => AlertDialog(
+    title: const Text('Boost this post?'),
+    content: Text(
+      'It is shown to more learners of your exam for ${offer.hours} hours. '
+      'This costs ${offer.costSparks} Sparks. Boosting does not change who may see your post or how it is moderated. '
+      'You get the Sparks back only if a moderator removes the post.',
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(d).pop(false),
+        child: const Text('Not now'),
+      ),
+      FilledButton(
+        key: const Key('boost-confirm'),
+        onPressed: () => Navigator.of(d).pop(true),
+        child: Text('Boost for ${offer.costSparks} Sparks'),
+      ),
+    ],
+  ),
+);
+
+class _EditPostSheet extends StatefulWidget {
+  const _EditPostSheet({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_EditPostSheet> createState() => _EditPostSheetState();
+}
+
+class _EditPostSheetState extends State<_EditPostSheet> {
+  late final _c = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        HmSpace.lg,
+        0,
+        HmSpace.lg,
+        HmSpace.lg + inset,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Edit post',
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: HmSpace.sm),
+          TextField(
+            key: const Key('edit-post-field'),
+            controller: _c,
+            autofocus: true,
+            minLines: 3,
+            maxLines: 8,
+            maxLength: 1500,
+            decoration: const InputDecoration(
+              helperText: 'People will see that you edited it.',
+            ),
+          ),
+          const SizedBox(height: HmSpace.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancel'),
+              ),
+              const SizedBox(width: HmSpace.sm),
+              FilledButton(
+                key: const Key('edit-post-save'),
+                onPressed: () => Navigator.of(context).pop(_c.text.trim()),
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+ShareObject _shareObject(PostView t) => ShareObject(
+  kind: t.kind == 'doubt' ? 'doubt' : 'post',
+  id: t.id,
+  title: t.body.isEmpty
+      ? '${t.author.name} shared a photo on HeyMey.'
+      : '${t.author.name} on HeyMey: "${t.body.length > 200 ? '${t.body.substring(0, 200)}...' : t.body}"',
+);
+
 Future<void> _menu(BuildContext context, WidgetRef ref, PostView post) async {
   final actions = ref.read(postActionsProvider);
+  // Boost is only offered to the author, and only when the server says it is on.
+  final offer = post.isMine
+      ? await ref.read(boostOfferProvider.future)
+      : BoostOfferView.off;
+  if (!context.mounted) return;
   final choice = await showHmSheet<String>(
     context: context,
     showDragHandle: true,
@@ -175,6 +292,42 @@ Future<void> _menu(BuildContext context, WidgetRef ref, PostView post) async {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          ListTile(
+            leading: const Icon(Icons.ios_share_rounded),
+            title: const Text('Share'),
+            onTap: () => Navigator.of(sheet).pop('share'),
+          ),
+          ListTile(
+            leading: Icon(
+              post.target.savedByMe
+                  ? Icons.bookmark_rounded
+                  : Icons.bookmark_border_rounded,
+            ),
+            title: Text(post.target.savedByMe ? 'Remove from saved' : 'Save'),
+            onTap: () => Navigator.of(sheet).pop('save'),
+          ),
+          if (post.isMine && _editable(post.target))
+            ListTile(
+              key: const Key('post-menu-edit'),
+              leading: const Icon(Icons.edit_outlined),
+              title: const Text('Edit post'),
+              onTap: () => Navigator.of(sheet).pop('edit'),
+            ),
+          if (post.isMine && offer.enabled && post.kind != 'repost')
+            ListTile(
+              key: const Key('post-menu-boost'),
+              leading: const Icon(Icons.rocket_launch_outlined),
+              title: Text(post.boosted ? 'Boosted right now' : 'Boost post'),
+              subtitle: Text(
+                post.boosted
+                    ? 'Your post is being shown to more learners.'
+                    : offer.affordable
+                    ? '${offer.costSparks} Sparks for ${offer.hours} hours. You have ${offer.balance}.'
+                    : 'Needs ${offer.costSparks} Sparks. You have ${offer.balance}.',
+              ),
+              enabled: !post.boosted && offer.affordable,
+              onTap: () => Navigator.of(sheet).pop('boost'),
+            ),
           if (post.isMine)
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded),
@@ -199,6 +352,20 @@ Future<void> _menu(BuildContext context, WidgetRef ref, PostView post) async {
   );
   if (!context.mounted || choice == null) return;
   switch (choice) {
+    case 'share':
+      await showShareSheet(context, _shareObject(post.target));
+    case 'save':
+      await actions.save(post);
+    case 'edit':
+      final text = await _editSheet(context, post.target.body);
+      if (text == null || text == post.target.body.trim()) return;
+      final msg = await actions.edit(post.target, text);
+      if (context.mounted) _snack(context, msg ?? 'Post updated.');
+    case 'boost':
+      final ok = await _confirmBoost(context, offer);
+      if (ok != true) return;
+      final msg = await actions.boost(post.target);
+      if (msg != null && context.mounted) _snack(context, msg);
     case 'delete':
       final msg = await actions.delete(post);
       if (msg != null && context.mounted) _snack(context, msg);
@@ -281,6 +448,8 @@ class _Header extends StatelessWidget {
                 [
                   if (track.isNotEmpty) track,
                   ago(post.createdAt, DateTime.now()),
+                  if (post.editedAt != null) 'edited',
+                  if (post.boosted) 'Boosted',
                 ].join(' · '),
                 style: text.bodySmall?.copyWith(color: p.textMuted),
               ),

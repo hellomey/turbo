@@ -79,6 +79,8 @@ class Env:
     stats: Counter = field(default_factory=Counter)
     # D-2026-12-02-02: asks the API to publish auto-checked drafts (it does nothing while papers.auto_publish is 0).
     auto_publish: Callable[[], dict] | None = None
+    # r30: runs the official-page watcher (watch.py) before the daily crawl; None in tests and local runs.
+    watch: Callable[[str], dict] | None = None
 
 
 class Skip(Exception):

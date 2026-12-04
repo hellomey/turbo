@@ -1,0 +1,241 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hm_core/hm_core.dart';
+import 'package:hm_design/hm_design.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../common/ports.dart' show messageOf;
+import '../../feed/domain/feed_models.dart' show FollowState, ago;
+import '../../feed/presentation/feed_screens.dart'
+    show PostScreen, PublicProfileScreen;
+import '../application/direct_providers.dart';
+import '../application/follow_state_provider.dart';
+import '../domain/social_models.dart';
+import 'follow_state_button.dart';
+
+/// Which block of the activity list a row belongs to.
+enum NoticeGroup {
+  today('Today'),
+  thisWeek('This week'),
+  earlier('Earlier');
+
+  const NoticeGroup(this.label);
+  final String label;
+}
+
+/// Today, then the last seven days, then everything older. Newest first inside each block; empty blocks are left out.
+Map<NoticeGroup, List<NoticeView>> groupNotices(
+  Iterable<NoticeView> items,
+  DateTime now,
+) {
+  final startOfToday = DateTime(now.year, now.month, now.day);
+  final weekAgo = startOfToday.subtract(const Duration(days: 6));
+  final out = {for (final g in NoticeGroup.values) g: <NoticeView>[]};
+  for (final n in items) {
+    final at = n.createdAt.toLocal();
+    final g = !at.isBefore(startOfToday)
+        ? NoticeGroup.today
+        : !at.isBefore(weekAgo)
+        ? NoticeGroup.thisWeek
+        : NoticeGroup.earlier;
+    out[g]!.add(n);
+  }
+  out.removeWhere((_, v) => v.isEmpty);
+  return out;
+}
+
+IconData noticeIcon(NoticeView n) => switch (n.kind) {
+  'follow_request' => Icons.how_to_reg_outlined,
+  'new_follower' || 'follow_accepted' => Icons.person_add_alt_1_rounded,
+  'post_reaction' => Icons.favorite_rounded,
+  'post_comment' => Icons.mode_comment_outlined,
+  'post_repost' => Icons.repeat_rounded,
+  _ => Icons.emoji_events_outlined,
+};
+
+/// Where a tap on an activity row goes: a post, the requests list, a profile, or nowhere.
+void openNoticeTarget(BuildContext context, NoticeView n) {
+  final route = n.route;
+  if (route != null && route.startsWith('/post/')) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PostScreen(postId: route.substring('/post/'.length)),
+      ),
+    );
+    return;
+  }
+  final actor = n.actorId;
+  if (actor == null) return;
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => PublicProfileScreen(userId: actor)),
+  );
+}
+
+/// One activity row: icon, the sentence, the time, an unread dot, and when it helps a button right on the row:
+/// Accept and Reject for a follow request, Follow back for a new follower.
+class NoticeTile extends ConsumerStatefulWidget {
+  const NoticeTile({super.key, required this.notice, required this.now});
+
+  final NoticeView notice;
+  final DateTime now;
+
+  @override
+  ConsumerState<NoticeTile> createState() => _NoticeTileState();
+}
+
+class _NoticeTileState extends ConsumerState<NoticeTile> {
+  /// Set once the learner answered a request here: `accepted` or `rejected`.
+  String? _answered;
+  var _busy = false;
+
+  Future<void> _answer(bool accept) async {
+    final actor = widget.notice.actorId;
+    if (actor == null || _busy) return;
+    setState(() => _busy = true);
+    final toast = HmToast.of(context);
+    try {
+      await ref.read(hmApiProvider).answerFollowRequest(actor, accept: accept);
+      if (mounted) setState(() => _answered = accept ? 'accepted' : 'rejected');
+      ref
+        ..invalidate(followRequestsProvider)
+        ..invalidate(followRequestCountProvider);
+    } on Object catch (e) {
+      // A request the person already withdrew is simply gone.
+      if (e is HmApiException && e.code == 'NOT_FOUND') {
+        if (mounted) setState(() => _answered = 'rejected');
+      } else {
+        toast.show(messageOf(e), kind: HmToastKind.error);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _followBack(String actor) async {
+    final toast = HmToast.of(context);
+    final n = ref.read(followStatesProvider.notifier);
+    try {
+      await n.toggle(actor, n.of(actor, FollowState.none));
+    } on Object catch (e) {
+      toast.show(messageOf(e), kind: HmToastKind.error);
+    }
+  }
+
+  Widget? _action(BuildContext context) {
+    final n = widget.notice;
+    final actor = n.actorId;
+    if (actor == null) return null;
+    if (n.kind == 'follow_request') {
+      final done = _answered;
+      if (done != null) {
+        return Text(
+          done == 'accepted' ? 'Accepted' : 'Removed',
+          key: Key('notice-answered-${n.id}'),
+          style: Theme.of(context).textTheme.labelLarge,
+        );
+      }
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilledButton(
+            key: Key('notice-accept-${n.id}'),
+            onPressed: _busy ? null : () => _answer(true),
+            child: const Text('Accept'),
+          ),
+          const SizedBox(width: HmSpace.sm),
+          OutlinedButton(
+            key: Key('notice-reject-${n.id}'),
+            onPressed: _busy ? null : () => _answer(false),
+            child: const Text('Reject'),
+          ),
+        ],
+      );
+    }
+    if (n.kind == 'new_follower') {
+      final state = ref.watch(followStatesProvider)[actor] ?? FollowState.none;
+      return FollowStateButton(
+        key: Key('notice-follow-${n.id}'),
+        state: state,
+        name: n.title,
+        text: state == FollowState.none ? 'Follow back' : null,
+        onPressed: () => _followBack(actor),
+      );
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final n = widget.notice;
+    final p = context.hm;
+    final text = Theme.of(context).textTheme;
+    final action = _action(context);
+    final open = n.actorId == null && n.route == null
+        ? null
+        : () => openNoticeTarget(context, n);
+    return Semantics(
+      container: true,
+      label: '${n.body}${n.read ? '' : ' New.'}',
+      child: Material(
+        color: n.read ? Colors.transparent : p.primary.withValues(alpha: 0.08),
+        child: InkWell(
+          key: Key('notice-${n.id}'),
+          onTap: open,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: HmSpace.lg,
+              vertical: HmSpace.sm,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  backgroundColor: p.surface3,
+                  child: Icon(noticeIcon(n), color: p.primaryText),
+                ),
+                const SizedBox(width: HmSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        n.body,
+                        style: text.bodyLarge?.copyWith(
+                          fontWeight: n.read
+                              ? FontWeight.w500
+                              : FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        ago(n.createdAt, widget.now),
+                        style: text.bodySmall?.copyWith(color: p.textMuted),
+                      ),
+                      if (action != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: HmSpace.sm),
+                          child: action,
+                        ),
+                    ],
+                  ),
+                ),
+                if (!n.read)
+                  Container(
+                    key: Key('notice-dot-${n.id}'),
+                    width: 10,
+                    height: 10,
+                    margin: const EdgeInsets.only(
+                      left: HmSpace.sm,
+                      top: HmSpace.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: p.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,40 +1,68 @@
-# Missing or partial syllabus sources (R29)
+# Missing or partial syllabus sources (R29, updated R30)
 
-Checked on 2026-12-04 at 1 request per second with a generic crawler name. Nothing below was guessed or filled from
-coaching sites. Retry owner: Thedal (search). Where a human download unblocks it, say so.
+Checked on 2026-12-04 at 1 request per second with a generic crawler name (`HeyMeyResearchBot`, no personal details).
+Nothing below was guessed or filled from coaching sites, apps or secondary write-ups. Retry owner: Thedal (search).
+Where a human download unblocks it, say so. R30 added `r30-*.yaml` (see `README-r30.md`); the R29 table is kept below with what changed.
 
-## Not reachable
+## Done in R30 (reached and written, `in_review`, held until a reviewer publishes)
+
+| Exam | What | Source |
+| --- | --- | --- |
+| TNPSC Group 1A (Asst. Conservator of Forests) | Mains Papers II, III, IV unit level | `tnpsc.gov.in/static_pdf/syllabus/499_Group-1A mains.pdf` |
+| TNPSC Group 1B (Asst. Commissioner HR and CE) | Mains Paper II General Studies (9 units), Paper III Hindu Religion (10), Paper IV Law (10) | `507_Group_1B mains.pdf` |
+| TNPSC Group 1C (District Educational Officer) | Mains Paper II (4 units), Paper III (5 units) | `6_General Studies - Paper II_Comb.pdf`, `... Paper III_Comb.pdf` |
+| TNPSC Group 1A, 1B, 1C | Prelims: the official text matches the Group 1 prelims file except for title lines, so the existing `r29-tn-common-pre-gs` and `-aptitude` topics are tagged to the three exams (049) | `497_forest.pdf`, `497_hrce.pdf`, `Group_IC_Preliminary_Syllabus 497.pdf` |
+| TNPSC Group 5A (Asst. Section Officer, Secretariat) | General English, 8 units | `English Syllabus Group VA.pdf` |
+| CUET UG 2026 | General Test, English, Physics, Chemistry, Biology, Mathematics, Applied Mathematics | NTA syllabus PDFs linked from `cuet.nta.nic.in/cuetug-2026-syllabus/` |
+| UGC NET | Paper 1, and Paper 2 Commerce, Computer Science and Applications, Education, Economics (10 units each) | `ugcnet.nta.ac.in` points to `ugcnetonline.in/syllabus-new.php` for the syllabus; those PDFs |
+
+The exam codes `tnpsc-group-1a`, `1b`, `1c` are not in the `Exam` catalogue yet: create the three tracks in Desk (Tracks), then run 049 again; it adds the tags.
+
+## Not reachable (R30 re-check)
 
 | Exam | What is missing | Why | To unblock |
 | --- | --- | --- | --- |
-| UPSC Civil Services (upsc-cse) | Prelims GS Paper 1 and CSAT Paper 2 units, Mains Papers A and B, Essay, GS I to IV, the list of optional subjects and their syllabi | `upsc.gov.in` answers every automated request, including `robots.txt` and the notice PDFs, with HTTP 403 Access Denied. Not worked around. `upsconline.gov.in` and `dopt.gov.in` home pages carry no syllabus. | A person downloads the current Civil Services notice PDF into `content/raw/` (git-ignored), or the founder approves fetching through the papers service. |
-| NDA, CDS, AFCAT (`nda`, `cds`, `afcat`) | all syllabi | NDA and CDS are on `upsc.gov.in` (403). AFCAT not attempted this round. | Same as above. |
-| RRB NTPC, Group D, ALP (`rrb-ntpc`, `rrb-group-d`, `rrb-alp`) | all syllabi | `rrbcdg.gov.in`, `rrbchennai.gov.in` and `rrbahmedabad.gov.in` time out or refuse the connection from this client. `indianrailways.gov.in` is reachable but hosts no CEN syllabus. | Retry from another network, or a human saves the CEN notice PDFs. |
-| SBI PO and Clerk, RBI Grade B and Assistant (`sbi-po`, `sbi-clerk`, `rbi-grade-b`, `rbi-assistant`) | sections and topics | Only the current-openings page was found; no information handout PDF was located on `sbi.co.in` or `rbi.org.in` this round. | Locate the handout URL and add it to `data-govt.mjs`. |
+| UPSC Civil Services, NDA, CDS (`upsc-cse`, `nda`, `cds`) | All syllabi | `upsc.gov.in` answered every automated request with HTTP 403 on 2026-12-04 (R29). It was not contacted again in R30 and is not worked around. The papers service reads Internet Archive copies of UPSC *papers*; syllabus notices are not in that list. | A person saves the current notice PDFs into `content/raw/` (git-ignored), or the founder approves another route. |
+| AFCAT (`afcat`) | Syllabus | Not attempted. | Retry. |
+| RRB NTPC, Group D, ALP | All syllabi | `rrbcdg.gov.in` failed to connect on 2026-12-04; `rrbchennai.gov.in` and `rrbahmedabad.gov.in` timed out in R29. | Another network, or a human saves the CEN notice PDFs. |
+| SBI PO and Clerk, RBI Grade B and Assistant | Sections and topics | `sbi.co.in/web/careers` redirects (301) to a careers page with no handout found; `rbi.org.in` home page loads but no syllabus handout was located. | Someone supplies the handout URL. |
+| NEET UG (`neet-ug`) | Syllabus | `neet.nta.nic.in` answers HTTP 403. The syllabus is published by NMC; the `nmc.org.in` home page loads but no syllabus link was found on it. Nothing was taken from the coaching and news pages that search returns. | A person downloads the NMC syllabus PDF, or gives its exact URL. |
+| JEE Main, JEE Advanced | Syllabus | `jeemain.nta.nic.in` answers HTTP 403; `jeeadv.ac.in` not attempted. | Same. |
+| CSIR NET (`csir-net`) | Syllabus | `csirnet.nta.ac.in` loads, but its syllabus link goes to `ntacsir2024.onlineapplicationform.org`, whose syllabus page returned 404. | Current syllabus URL. |
+| GATE | Syllabus | `gate2027.iitr.ac.in` failed to connect. | Retry later or another year's site. |
+| CAT | Syllabus | The IIMs publish a pattern, not a syllabus; `iimcat.ac.in` redirects (302) and no syllabus document was found. | None expected. |
+| CLAT UG and PG | Syllabus | `consortiumofnlus.ac.in` loads (no robots.txt); no syllabus document found on it. The pattern is in the notification. | Notification PDF URL. |
+| TNPSC Tamil Eligibility Tests, Group 5A General Tamil, Group 1 mains Paper 1 | Unit titles | Tamil-script PDFs in a legacy font; text is not machine readable. | A person types the headings from the PDFs. |
+| TNPSC Group 3, 7, 8, CTSE | Syllabus | They are not on `tnpsc.gov.in/English/syllabus.html` (it lists Groups 1, 1A, 1B, 1C, 2, 2A, 4, 5A and the technical posts). | The Group notification, when published. |
+| TRB PG Assistant, BT, SGT, Polytechnic | Syllabus | SGT and BT: legacy-font gazette. PG Assistant: 15 per-subject PDFs on `trb.tn.gov.in`, not fetched. | Fetch per subject (R31). |
 
-## Reached, but only partly captured
+## Reached, not written in R30 (ready to write when time allows)
+
+| Exam | Status |
+| --- | --- |
+| UGC NET Paper 2, about 80 other subjects | Same `ugcnetonline.in` pattern; only five subjects written. |
+| CUET UG domain subjects beyond the seven written | The 2026 PDFs exist for about 30 domain subjects (Accountancy, Business Studies, Economics, History, Geography, Political Science, Sociology, Psychology, Computer Science and others). |
+| School boards (CBSE Classes 9 to 12, Samacheer Kalvi) | CBSE curriculum PDFs are reachable at `cbseacademic.nic.in/curriculum_2026.html`. Not written: the catalogue has no board exam codes yet (only `school-primary` and `school-middle` appear in the seed), and under-18 tracks wait for the guardian flow (CLAUDE.md section 5). |
+| CMA (ICMAI) | `icmai.in` home page loads; no syllabus document followed. |
+| Other state PSCs, judicial services, ACCA, study-abroad tests | Not started. They keep earlier unsourced outlines (`full-*.yaml`). |
+| CA Study Guidelines note | ICAI changes inclusions and exclusions by attempt; not applied. Reviewers check the applicable attempt. |
+| CS elective papers (4.1 to 4.6, 7.1 to 7.5) chapter level | Still paper and part level. The PDF is the same ICSI Syllabus 2022 file; not done in R30. |
+
+## Reached in R29, only partly captured (unchanged)
 
 | Exam | Captured | Not captured |
 | --- | --- | --- |
-| CA (ICAI) | Foundation, Intermediate and Final, every paper, chapter level, from the ICAI syllabus PDFs. | ICAI changes inclusions and exclusions every year by Study Guidelines and Annual Finance Act notes; those are not applied. Reviewers must check the applicable attempt. |
-| CS (ICSI) | Restructured CSEET (as `cs-foundation`), Executive Groups 1 and 2, Professional Group 1 Papers 1 to 3 and Group 2 Papers 5 and 6, chapter level, from ICSI Syllabus 2022 and the CSEET syllabus. Lessons the syllabus marks as deleted from the Executive Programme are left out and named in each subject's `notes`. | The 11 elective papers (Paper 4.1 to 4.6, 7.1 to 7.5) are at paper and part level only; their chapters are in the same PDF and are queued. The older CSEET format (Legal Aptitude, Logical Reasoning, Current Affairs) is superseded from June 2026 and is not written. ICSI's old `icsi.edu/media/...` links now return 404; the files were found through the site's new page API. The Executive and Professional syllabus has a "Syllabus 2027" exposure draft; it is a draft and is not used. |
-| TNPSC | Group 1 prelims and mains Papers 2 to 4, Group 2 prelims and mains, Group 2A prelims and mains, Group 4 (SSLC) General Studies, Aptitude and Reasoning, Tamil units. Prelims General Studies is cluster level; mains and Group 4 General Studies are unit level only. | Group 1 mains Paper 1 and the Tamil Eligibility Tests (Tamil-script PDFs, legacy-font text is not machine readable). Group 2 and 2A Part C General Tamil unit titles (same reason). Tamil-script sub-topic detail inside Group 4 Part C. Group 3, 5A, 7, 8, CTSE and Group 1A to 1C, VI, VA rows exist in the catalogue; their syllabi were not extracted. VAO: TNPSC publishes no separate VAO syllabus (it is Group 4), so no VAO subject exists. |
-| SSC | CGL (Tier 1 and Tier 2, Statistics), CHSL (Tier 1 and Tier 2), MTS and Havaldar, Constable GD, from the exam notices' indicative syllabi. Shared blocks are written once. | CPO, JE, Stenographer, Selection Post, CAPF. The static scheme PDFs `MTS.pdf` and `GD.pdf` do not exist (404); the notices were used instead. CHSL Tier 2 skill and typing tests are not syllabus topics and are not listed. |
-| IBPS | PO prelims and mains, Clerk (CSA) prelims, from the information handouts. IBPS publishes sections and sample question types, not a chapter-wise syllabus, so topics are section level. | Clerk mains handout, IBPS RRB (Officer Scale and Office Assistant), IBPS SO. |
-| CTET | Paper 1 and Paper 2, every subject, from the September 2026 Information Bulletin (Appendix I). | Class-wise detail ("refer to NCERT syllabus and textbooks") is outside the bulletin. |
-| TN TET (TRB) | Paper 1 and Paper 2 Child Development and Pedagogy units; subject blocks at subject level from the 27 Oct 2026 revised syllabus PDFs. | Class-wise Language, Mathematics, Science, Social Science and EVS detail inside the two PDFs. |
-| TRB PG Assistant, BT and SGT, Polytechnic, Special Teachers (`tn-trb-pg`, `tn-trb-bt`, `tn-trb-poly`) | nothing | The SGT and BT syllabus is a bilingual gazette in a legacy Tamil font (text unreadable). The PG Assistant syllabus is 15 per-subject PDFs listed on the TRB site and not yet fetched. |
-
-## Not started this round (catalogue tracks with no official-source rewrite yet)
-
-Other state PSCs (KPSC, Kerala PSC, APPSC, TGPSC, MPSC, UPPSC, BPSC, RPSC, WBPSC, MPPSC), judicial services, CMA, UGC NET, CSIR
-NET, GATE, CAT, school boards (Samacheer Kalvi and others), JEE, NEET, CUET, CLAT, ACCA, study-abroad tests. They keep their earlier
-draft outlines (`full-*.yaml`, `v2-*.yaml`) until their official documents are read. Boards and entrance exams also need the
-guardian flow decisions in CLAUDE.md section 5 before they go live.
+| CA (ICAI) | Foundation, Intermediate and Final, every paper, chapter level, from the ICAI syllabus PDFs. | Annual inclusions and exclusions (Study Guidelines, Finance Act notes). |
+| CS (ICSI) | Restructured CSEET, Executive Groups 1 and 2, Professional Group 1 Papers 1 to 3 and Group 2 Papers 5 and 6, chapter level, from ICSI Syllabus 2022. Lessons the syllabus marks deleted are named in each subject's `notes`. | The 11 electives (paper and part level only). The older CSEET format is superseded from June 2026. The "Syllabus 2027" exposure draft is a draft and is not used. |
+| TNPSC | Group 1 prelims and mains Papers 2 to 4, Group 2 and 2A, Group 4 General Studies, Aptitude, Tamil units. | Group 1 mains Paper 1 and the Tamil Eligibility Tests; Group 2 and 2A Part C General Tamil titles. VAO has no separate syllabus (it is Group 4). |
+| SSC | CGL, CHSL, MTS, GD indicative syllabi from the notices. | CPO, JE, Stenographer, Selection Post, CAPF. |
+| IBPS | PO prelims and mains, Clerk prelims, section level. | Clerk mains, RRB, SO. |
+| CTET | Paper 1 and Paper 2, every subject. | Class-wise detail. |
+| TN TET | Paper 1 and Paper 2 pedagogy units; subject blocks at subject level. | Class-wise detail inside the PDFs. |
 
 ## Review notes
 
-- Everything written here is `in_review`. Desk Review verifies each paper against its `source_url` before it reaches learners.
-- The older outlines (`full-*`, `v2-*`) remain and overlap; see `README-r29.md` for the retirement statement in SQL 035.
-- One site oddity worth a human look: the ICSI home page now serves a single-page app whose page text comes from `/api/pages/<slug>/`.
-  The documents themselves are on `icsis3-console.icsi.edu:9002`. They were fetched over TLS with normal certificate checks.
+- Everything written is `in_review`. R30 topics are also HELD (inserted retired by 049) until Desk, Ops, Content coverage publishes them.
+- The older outlines (`full-*`, `v2-*`) remain and overlap; see `README-r29.md`.
+- A syllabus topic has no review status column in the database; visibility is "not retired and tagged to the exam". That is why R30 uses
+  the retired flag as the hold, and why 040 topics are already live.

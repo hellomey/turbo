@@ -2,7 +2,7 @@ import { Global, Logger, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import type { ExamsApi } from "@heymey/domain/modules/exams";
 import { createFeedModule, suggestPeople, type Person } from "@heymey/domain/modules/feed";
-import type { EconomyProgressionApi } from "@heymey/domain/modules/economy";
+import { createSparksWallet, PrismaSparksStore, type EconomyProgressionApi } from "@heymey/domain/modules/economy";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
 import type { NotificationsApi } from "@heymey/domain/modules/notifications";
 import { isMinorOn, type UsersApi } from "@heymey/domain/modules/users";
@@ -42,10 +42,13 @@ const log = new Logger("feed");
           avatarId: u.avatarId,
           avatarKey: u.avatarKey ?? null,
         });
+        const wallet = createSparksWallet(new PrismaSparksStore(prisma));
         return createFeedModule({
           prisma,
           moderation,
           settings,
+          sparks: wallet,
+          sparksBalance: (userId) => wallet.balance(userId),
           // Without SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY image posting is off and the app says so.
           images: imageStorageFrom(env),
           people: {
@@ -91,6 +94,14 @@ const log = new Logger("feed");
                 await economy.evaluateTrophies(ownerId);
               } catch (e) {
                 log.warn(`follow accepted side effects failed error=${e instanceof Error ? e.name : "unknown"}`);
+              }
+            },
+            onPostActivity: async (a) => {
+              try {
+                const actor = await users.getById(a.actorId);
+                await notifications.notifyPostActivity({ ...a, actorName: actor?.nickname?.trim() || "A learner" });
+              } catch (e) {
+                log.warn(`post activity notice failed error=${e instanceof Error ? e.name : "unknown"}`);
               }
             },
             onPosted: async (userId) => {

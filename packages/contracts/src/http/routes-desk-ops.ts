@@ -1,5 +1,6 @@
 import { z } from "../zod.js";
 import { ErrorEnvelope } from "../errors.js";
+import { ContentCoverage, ContentPublishBody, ContentPublishResult } from "./desk-ops-content.js";
 import type { HmRoute } from "./common.js";
 import {
   AuditExport,
@@ -73,6 +74,20 @@ export const deskOpsRoutes: HmRoute[] = [
     summary: "Build or top up auto mocks from published questions, for one exam or all. done=false means call again. Role OPS or ADMIN. Audited.",
     request: { headers: idempotency, body: json(BuildMocksBody) },
     responses: { 200: { description: "Built", ...json(BuildMocksResult) }, ...authErrors },
+  },
+  // ---- Ops: Content coverage (R30)
+  {
+    method: "get", path: "/v1/desk/ops/content-coverage", tags: ["ops", "desk"], operationId: "deskContentCoverage",
+    auth: "desk", idempotent: false, security: bearer, rateLimit: perUser(120, 600),
+    summary: "Per exam: topics, topics with lessons, topics with three or more published questions, official paper drafts (pending, auto-checked, approved) and published previous-year questions, sorted by the largest gap. Role OPS or ADMIN.",
+    responses: { 200: { description: "Coverage", ...json(ContentCoverage) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/ops/content-publish", tags: ["ops", "desk"], operationId: "deskContentPublish",
+    auth: "desk", idempotent: true, security: bearer, rateLimit: perUser(60, 600),
+    summary: "Publish, for one exam and in chunks, official-syllabus topics held for review (OPS or ADMIN), or lessons and practice questions waiting in review (ADMIN only). Questions stay labelled \"Practice set, not official\". The changed ids go to the Automation log, which can undo them. Audited.",
+    request: { headers: idempotency, body: json(ContentPublishBody) },
+    responses: { 200: { description: "Chunk result", ...json(ContentPublishResult) }, ...authErrors },
   },
   // ---- Finance
   {

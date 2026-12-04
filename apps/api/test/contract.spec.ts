@@ -43,6 +43,8 @@ describe("contract", () => {
       // BOLT-0014: machine caller (changedetection.io) cannot send an Idempotency-Key; each (watchUuid, changeId)
       // is stored once and a replay gets 409 WEBHOOK_REPLAYED (U-exams logical design, Contract).
       "/v1/webhooks/changedetection",
+      // r30: a signed upload URL for one Help photo. It only hands out a short-lived URL; an unused photo expires, so a repeat changes nothing.
+      "/v1/support/images",
       // Plan v2 §8: machine caller (pg_cron + pg_net) with a shared secret; every job is idempotent and chunked.
       "/v1/internal/jobs/{name}",
       // BOLT-0136: machine caller (papers service) upserts by official URL, so a repeat changes nothing.

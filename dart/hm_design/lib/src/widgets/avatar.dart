@@ -100,15 +100,30 @@ class HmAvatar extends StatelessWidget {
   final bool ring;
   final List<Color>? frame;
 
-  /// Up to two initials: "Asha K" gives AK, "Priya" gives P, empty gives ?.
+  /// Up to two initials: "Asha K" gives AK, "Priya" gives P. A name with no letters gives H (HeyMey), never a question
+  /// mark.
   static String initials(String name) {
     final parts = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-    if (parts.isEmpty) return '?';
+    if (parts.isEmpty) return 'H';
     return parts
         .take(2)
         .map((w) => String.fromCharCode(w.runes.first).toUpperCase())
         .join();
   }
+
+  /// Warm tile colours; the same name always lands on the same one.
+  static const _tiles = [
+    Color(0xFFFFEFD5),
+    Color(0xFFFFD9C7),
+    Color(0xFFE3F2D5),
+    Color(0xFFD5E8F7),
+    Color(0xFFEBDDF7),
+    Color(0xFFFFF0B8),
+  ];
+
+  /// Deterministic tile colour for [seed] (the name, or the avatar key when there is no name).
+  static Color tileColour(String seed) =>
+      _tiles[HmAvatars._hash(seed.isEmpty ? 'HeyMey' : seed) % _tiles.length];
 
   Widget _initials(BuildContext context) {
     final p = context.hm;
@@ -117,9 +132,9 @@ class HmAvatar extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Color(0xFFFFEFD5),
+        color: tileColour(name.isEmpty ? (avatarKey ?? '') : name),
       ),
       child: Text(
         text,
@@ -153,6 +168,8 @@ class HmAvatar extends StatelessWidget {
         height: size,
         fit: BoxFit.cover,
         cacheWidth: px,
+        frameBuilder: (context, child, frame, sync) =>
+            sync || frame != null ? child : _initials(context),
         errorBuilder: (context, _, _) => _initials(context),
       );
     } else {

@@ -150,49 +150,50 @@ void main() {
     expect(find.textContaining('No open squads near you yet'), findsOneWidget);
   });
 
-  testWidgets(
-    'Study Timer home shows today and explains blocking off Android',
-    (tester) async {
-      await pump(
-        tester,
-        FocusHome(
-          onStartSession: (_, _) {},
-          onResume: (_) {},
-          onOpenStats: () {},
-          onOpenPlanner: () {},
-          onOpenSquads: () {},
-          onOpenAllowedApps: () {},
+  testWidgets('Study Timer home shows today and explains blocking off Android', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      FocusHome(
+        onStartSession: (_, _) {},
+        onResume: (_) {},
+        onOpenStats: () {},
+        onOpenPlanner: () {},
+        onOpenSquads: () {},
+        onOpenAllowedApps: () {},
+      ),
+      [
+        focusBlockerProvider.overrideWithValue(_NoBlocker()),
+        focusPrefsProvider.overrideWith(_FakePrefs.new),
+        currentFocusProvider.overrideWith((_) async => null),
+        focusTasksProvider.overrideWith((ref, day) async => []),
+        focusStatsProvider.overrideWith(
+          (ref, unit) async => {
+            'todaySeconds': 3600,
+            'goalMinutes': 120,
+            'exams': [
+              {
+                'examCode': 'tnpsc-group-4',
+                'examDate': '2026-12-20',
+                'daysLeft': 21,
+                'isMain': true,
+              },
+            ],
+          },
         ),
-        [
-          focusBlockerProvider.overrideWithValue(_NoBlocker()),
-          focusPrefsProvider.overrideWith(_FakePrefs.new),
-          currentFocusProvider.overrideWith((_) async => null),
-          focusTasksProvider.overrideWith((ref, day) async => []),
-          focusStatsProvider.overrideWith(
-            (ref, unit) async => {
-              'todaySeconds': 3600,
-              'goalMinutes': 120,
-              'exams': [
-                {
-                  'examCode': 'tnpsc-group-4',
-                  'examDate': '2026-12-20',
-                  'daysLeft': 21,
-                  'isMain': true,
-                },
-              ],
-            },
-          ),
-        ],
-      );
-      expect(find.text('D-21'), findsOneWidget);
-      expect(find.text('Daily goal: 2h 0m'), findsOneWidget);
-      expect(
-        find.textContaining('Blocking other apps works in the Android app'),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('focus-start')), findsOneWidget);
-    },
-  );
+      ],
+    );
+    expect(find.text('D-21'), findsOneWidget);
+    expect(find.text('Daily goal: 2h 0m'), findsOneWidget);
+    // The merged Study screen is a longer list now, so scroll down to the blocking note and Start.
+    final note = find.textContaining(
+      'Blocking other apps works in the Android app',
+    );
+    await tester.scrollUntilVisible(note, 300);
+    expect(note, findsOneWidget);
+    expect(find.byKey(const Key('focus-start')), findsOneWidget);
+  });
 }
 
 class _FakePrefs extends FocusPrefsNotifier {

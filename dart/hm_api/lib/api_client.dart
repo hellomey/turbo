@@ -186,6 +186,12 @@ class ApiClient {
           return AccuracyPoint.fromJson(value);
         case 'AddInstitutionAdminBody':
           return AddInstitutionAdminBody.fromJson(value);
+        case 'AddSquadMembersBody':
+          return AddSquadMembersBody.fromJson(value);
+        case 'AddSquadMembersResult':
+          return AddSquadMembersResult.fromJson(value);
+        case 'AddSquadMembersResultSkippedInner':
+          return AddSquadMembersResultSkippedInner.fromJson(value);
         case 'AddTaskBody':
           return AddTaskBody.fromJson(value);
         case 'AlertDraft':
@@ -242,6 +248,10 @@ class ApiClient {
           return BatchProgressExport.fromJson(value);
         case 'BatchProgressRow':
           return BatchProgressRow.fromJson(value);
+        case 'BoostOffer':
+          return BoostOffer.fromJson(value);
+        case 'BoostStatus':
+          return BoostStatus.fromJson(value);
         case 'BuildMocksBody':
           return BuildMocksBody.fromJson(value);
         case 'BuildMocksResult':
@@ -264,6 +274,10 @@ class ApiClient {
           return ChallengePhaseTypeTransformer().decode(value);
         case 'ChallengeStatus':
           return ChallengeStatusTypeTransformer().decode(value);
+        case 'ChatImageUpload':
+          return ChatImageUpload.fromJson(value);
+        case 'ChatImageUploadBody':
+          return ChatImageUploadBody.fromJson(value);
         case 'ChatInbox':
           return ChatInbox.fromJson(value);
         case 'ChatInboxItemsInner':
@@ -274,6 +288,26 @@ class ApiClient {
           return ChatMessageView.fromJson(value);
         case 'ChatPage':
           return ChatPage.fromJson(value);
+        case 'ChatPagePinned':
+          return ChatPagePinned.fromJson(value);
+        case 'ChatPresence':
+          return ChatPresence.fromJson(value);
+        case 'ChatPresenceItemsInner':
+          return ChatPresenceItemsInner.fromJson(value);
+        case 'ChatPrivacy':
+          return ChatPrivacy.fromJson(value);
+        case 'ChatPrivacyBody':
+          return ChatPrivacyBody.fromJson(value);
+        case 'ChatQuote':
+          return ChatQuote.fromJson(value);
+        case 'ChatReactBody':
+          return ChatReactBody.fromJson(value);
+        case 'ChatReaction':
+          return ChatReaction.fromJson(value);
+        case 'ChatShareCard':
+          return ChatShareCard.fromJson(value);
+        case 'ChatTarget':
+          return ChatTarget.fromJson(value);
         case 'CheckInResult':
           return CheckInResult.fromJson(value);
         case 'CheckInResultAwarded':
@@ -320,12 +354,22 @@ class ApiClient {
           return ConsentState.fromJson(value);
         case 'ConsentStateChoicesInner':
           return ConsentStateChoicesInner.fromJson(value);
+        case 'ContentBulkKind':
+          return ContentBulkKindTypeTransformer().decode(value);
+        case 'ContentCoverage':
+          return ContentCoverage.fromJson(value);
+        case 'ContentCoverageRow':
+          return ContentCoverageRow.fromJson(value);
         case 'ContentLanguage':
           return ContentLanguageTypeTransformer().decode(value);
         case 'ContentPack':
           return ContentPack.fromJson(value);
         case 'ContentPackList':
           return ContentPackList.fromJson(value);
+        case 'ContentPublishBody':
+          return ContentPublishBody.fromJson(value);
+        case 'ContentPublishResult':
+          return ContentPublishResult.fromJson(value);
         case 'CosmeticBuyResult':
           return CosmeticBuyResult.fromJson(value);
         case 'CosmeticCatalogue':
@@ -374,6 +418,8 @@ class ApiClient {
           return DeleteAccountBody.fromJson(value);
         case 'DeleteAccountResponse':
           return DeleteAccountResponse.fromJson(value);
+        case 'DeleteMessageBody':
+          return DeleteMessageBody.fromJson(value);
         case 'Deleted':
           return Deleted.fromJson(value);
         case 'DeskAutomationEntry':
@@ -610,6 +656,8 @@ class ApiClient {
           return EarnedMilestone.fromJson(value);
         case 'EarnedTrophy':
           return EarnedTrophy.fromJson(value);
+        case 'EditPostBody':
+          return EditPostBody.fromJson(value);
         case 'EligibilityCheckBody':
           return EligibilityCheckBody.fromJson(value);
         case 'EligibilityReason':
@@ -748,6 +796,10 @@ class ApiClient {
           return FollowRequestCount.fromJson(value);
         case 'FollowState':
           return FollowStateTypeTransformer().decode(value);
+        case 'ForwardBody':
+          return ForwardBody.fromJson(value);
+        case 'ForwardResult':
+          return ForwardResult.fromJson(value);
         case 'GameRules':
           return GameRules.fromJson(value);
         case 'GameRulesDailySpin':
@@ -882,6 +934,8 @@ class ApiClient {
           return LearningPathItemBlockedBy.fromJson(value);
         case 'LeaveInstituteResult':
           return LeaveInstituteResult.fromJson(value);
+        case 'LeaveSquadResult':
+          return LeaveSquadResult.fromJson(value);
         case 'Lesson':
           return Lesson.fromJson(value);
         case 'LessonCompleteBody':
@@ -910,6 +964,10 @@ class ApiClient {
           return MediaSignBody.fromJson(value);
         case 'MediaSignature':
           return MediaSignature.fromJson(value);
+        case 'MessageInfo':
+          return MessageInfo.fromJson(value);
+        case 'MessageInfoSeenInner':
+          return MessageInfoSeenInner.fromJson(value);
         case 'MilestoneCheck':
           return MilestoneCheck.fromJson(value);
         case 'MilestoneItem':
@@ -996,6 +1054,8 @@ class ApiClient {
           return ModUserRecord.fromJson(value);
         case 'ModUserRecordUser':
           return ModUserRecordUser.fromJson(value);
+        case 'MuteSquadBody':
+          return MuteSquadBody.fromJson(value);
         case 'MyDataExport':
           return MyDataExport.fromJson(value);
         case 'MyGuardian':
@@ -1150,6 +1210,8 @@ class ApiClient {
           return PersonPage.fromJson(value);
         case 'PersonRow':
           return PersonRow.fromJson(value);
+        case 'PinMessageBody':
+          return PinMessageBody.fromJson(value);
         case 'Plan':
           return Plan.fromJson(value);
         case 'PlanDays':
@@ -1448,6 +1510,8 @@ class ApiClient {
           return SetRolePermissionsBody.fromJson(value);
         case 'SetSettingBody':
           return SetSettingBody.fromJson(value);
+        case 'SetSquadAdminBody':
+          return SetSquadAdminBody.fromJson(value);
         case 'SetStaffEnabledBody':
           return SetStaffEnabledBody.fromJson(value);
         case 'SetSwitchBody':
@@ -1462,6 +1526,10 @@ class ApiClient {
           return ShareExpoResultBody.fromJson(value);
         case 'SharePostBody':
           return SharePostBody.fromJson(value);
+        case 'ShareToChatBody':
+          return ShareToChatBody.fromJson(value);
+        case 'ShareToChatResult':
+          return ShareToChatResult.fromJson(value);
         case 'ShowStudyingBody':
           return ShowStudyingBody.fromJson(value);
         case 'SignInMethods':
@@ -1520,6 +1588,12 @@ class ApiClient {
           return StallStatsLeaderboardInner.fromJson(value);
         case 'StallStatsRecentRedemptionsInner':
           return StallStatsRecentRedemptionsInner.fromJson(value);
+        case 'StarBody':
+          return StarBody.fromJson(value);
+        case 'StarredList':
+          return StarredList.fromJson(value);
+        case 'StarredListItemsInner':
+          return StarredListItemsInner.fromJson(value);
         case 'StartCheckBody':
           return StartCheckBody.fromJson(value);
         case 'StartFocusBody':
@@ -1626,6 +1700,12 @@ class ApiClient {
           return Ticket.fromJson(value);
         case 'TicketCategory':
           return TicketCategoryTypeTransformer().decode(value);
+        case 'TicketImage':
+          return TicketImage.fromJson(value);
+        case 'TicketImageUpload':
+          return TicketImageUpload.fromJson(value);
+        case 'TicketImageUploadBody':
+          return TicketImageUploadBody.fromJson(value);
         case 'TicketMessage':
           return TicketMessage.fromJson(value);
         case 'TicketPriority':
@@ -1676,6 +1756,8 @@ class ApiClient {
           return UpdatePlanItemBody.fromJson(value);
         case 'UpdateProductBody':
           return UpdateProductBody.fromJson(value);
+        case 'UpdateSquadInfoBody':
+          return UpdateSquadInfoBody.fromJson(value);
         case 'UpdateTaskBody':
           return UpdateTaskBody.fromJson(value);
         case 'UserExams':

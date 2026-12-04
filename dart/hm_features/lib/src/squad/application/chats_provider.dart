@@ -15,6 +15,8 @@ class ChatPreview {
     required this.name,
     required this.examCode,
     required this.unread,
+    this.iconKey = 'lamp',
+    this.muted = false,
     this.lastAuthor,
     this.lastBody,
     this.lastHidden = false,
@@ -30,6 +32,8 @@ class ChatPreview {
       name: '${j['name'] ?? ''}',
       examCode: '${j['examCode'] ?? ''}',
       unread: (j['unread'] as num?)?.toInt() ?? 0,
+      iconKey: '${j['iconKey'] ?? 'lamp'}',
+      muted: j['muted'] == true,
       lastAuthor: l?['displayName'] as String?,
       lastBody: l?['body'] as String?,
       lastHidden: l?['hidden'] == true,
@@ -42,6 +46,10 @@ class ChatPreview {
   final String name;
   final String examCode;
   final int unread;
+
+  /// The in-app group icon key (r30).
+  final String iconKey;
+  final bool muted;
   final String? lastAuthor;
   final String? lastBody;
   final bool lastHidden;

@@ -15,6 +15,8 @@ export const Squad = z
     isOpen: z.boolean(),
     memberCount: z.int(),
     capacity: z.int(),
+    /** One of the in-app group icons (r30), never an uploaded photo. */
+    iconKey: z.string(),
     nearby: z.boolean().optional(),
     sameExam: z.boolean().optional(),
     inviteCode: z.string().optional(),
@@ -56,32 +58,68 @@ export const SquadMemberView = z
     studyingSubject: z.string().nullable(),
     weekFocusMinutes: z.int().nullable(),
     showStudying: z.boolean(),
+    /** Active now, per that person's last seen setting (r30). */
+    online: z.boolean(),
+    lastSeenAt: z.iso.datetime().nullable(),
   })
   .openapi("SquadMemberView");
 
 export const SquadDetail = z
-  .object({ squad: Squad, members: z.array(SquadMemberView), myShowStudying: z.boolean() })
+  .object({ squad: Squad, members: z.array(SquadMemberView), myShowStudying: z.boolean(), muted: z.boolean(), isAdmin: z.boolean() })
   .openapi("SquadDetail");
 
 export const ShowStudyingBody = z.object({ show: z.boolean() }).strict().openapi("ShowStudyingBody");
 
 export const ChatQuery = z.object({ after: z.iso.datetime().optional(), before: z.iso.datetime().optional() });
 
+export const ChatKind = z.enum(["text", "image", "share", "system"]);
+
+export const ChatReaction = z.object({ emoji: z.string(), count: z.int(), mine: z.boolean() }).openapi("ChatReaction");
+
+export const ChatShareCard = z
+  .object({ objectType: z.string(), objectId: z.string(), title: z.string(), subtitle: z.string().nullable() })
+  .openapi("ChatShareCard");
+
+export const ChatQuote = z
+  .object({ id: z.uuid(), displayName: z.string(), snippet: z.string(), kind: ChatKind })
+  .openapi("ChatQuote");
+
+/**
+ * One squad message. `tick` is only set on my own messages: sent (one tick), delivered (two ticks) or seen (two yellow
+ * ticks, only with read receipts on). `body` and `imageUrl` are null once a message is deleted or hidden by moderation.
+ */
 export const ChatMessageView = z
   .object({
     id: z.uuid(),
     userId: z.uuid(),
     displayName: z.string(),
+    kind: ChatKind,
     body: z.string().nullable(),
     hidden: z.boolean(),
+    deleted: z.boolean(),
     mine: z.boolean(),
     createdAt: z.iso.datetime(),
+    tick: z.enum(["sent", "delivered", "seen"]).nullable(),
+    replyTo: ChatQuote.nullable(),
+    forwarded: z.boolean(),
+    reactions: z.array(ChatReaction),
+    starred: z.boolean(),
+    imageUrl: z.string().nullable(),
+    share: ChatShareCard.nullable(),
   })
   .openapi("ChatMessageView");
 
-export const ChatPage = z.object({ items: z.array(ChatMessageView) }).openapi("ChatPage");
+export const ChatPage = z.object({ items: z.array(ChatMessageView), pinned: ChatMessageView.nullable() }).openapi("ChatPage");
 
-export const PostChatBody = z.object({ body: z.string().min(1).max(1000) }).strict().openapi("PostChatBody");
+export const PostChatBody = z
+  .object({
+    body: z.string().max(1000).default(""),
+    replyToId: z.uuid().nullish(),
+    /** From POST /v1/squads/{squadId}/images after the file is uploaded. */
+    imageId: z.string().max(60).nullish(),
+  })
+  .strict()
+  .openapi("PostChatBody");
 
 export const ReportChatBody = z
   .object({ reason: z.enum(["harassment", "spam", "hate", "self_harm", "cheating", "other"]), note: z.string().max(500).nullish() })
@@ -111,6 +149,8 @@ export const ChatInbox = z
         name: z.string(),
         examCode: z.string(),
         unread: z.int(),
+        iconKey: z.string(),
+        muted: z.boolean(),
         last: z
           .object({ displayName: z.string(), body: z.string().nullable(), hidden: z.boolean(), mine: z.boolean(), createdAt: z.iso.datetime() })
           .nullable(),
@@ -182,7 +222,7 @@ export const FocusSession = z
 export const CurrentFocus = z.object({ session: FocusSession.nullable() }).openapi("CurrentFocus");
 
 export const StartFocusBody = z
-  .object({ subject: z.string().min(2).max(40), mode: z.enum(["pomodoro", "stopwatch"]), plannedMinutes: z.int().min(5).max(240) })
+  .object({ subject: z.string().min(2).max(40), mode: z.enum(["pomodoro", "stopwatch"]), plannedMinutes: z.int().min(5).max(900) })
   .strict()
   .openapi("StartFocusBody");
 
@@ -240,5 +280,5 @@ export const UpdateTaskBody = z
   .strict()
   .openapi("UpdateTaskBody");
 
-export const FocusGoalBody = z.object({ dailyGoalMinutes: z.int().min(15).max(720) }).strict().openapi("FocusGoalBody");
+export const FocusGoalBody = z.object({ dailyGoalMinutes: z.int().min(15).max(900) }).strict().openapi("FocusGoalBody");
 export const FocusGoal = z.object({ dailyGoalMinutes: z.int() }).openapi("FocusGoal");

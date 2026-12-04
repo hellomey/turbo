@@ -39,7 +39,7 @@ export const Notice = z
   .object({
     id: z.uuid(),
     /** Apps before r23 get only new_follower; newer apps pass all=true and also get nudge and milestone rows. */
-    kind: z.enum(["new_follower", "nudge", "milestone", "follow_request", "follow_accepted"]),
+    kind: z.enum(["new_follower", "nudge", "milestone", "follow_request", "follow_accepted", "post_reaction", "post_comment", "post_repost"]),
     /** The person who caused it, when there is one. The app opens their profile. */
     actorId: z.uuid().nullable(),
     title: z.string(),
@@ -48,6 +48,8 @@ export const Notice = z
     read: z.boolean(),
     /** App route opened on tap (nudges); null for rows that open a profile. */
     route: z.string().nullable(),
+    /** How many people this row stands for ("Asha and 4 others"); 1 for a single event. */
+    count: z.int().min(1),
   })
   .openapi("Notice");
 

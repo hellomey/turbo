@@ -686,6 +686,10 @@ class OnboardingController extends Notifier<OnboardingState> {
       state = state.copyWith(consents: {...state.consents, purpose: granted});
 
   /// Records consent (every purpose: ticked = true, untouched = false), then saves answers and exams.
+  /// True only after this phone created the account (consent was just recorded). Signing in to an existing
+  /// account never sets it, so those learners are not sent to plan setup again.
+  bool newAccount = false;
+
   Future<void> acceptConsents() async {
     final notice = state.notice;
     if (notice == null || !state.requiredConsentsGiven || state.busy) return;
@@ -702,6 +706,7 @@ class OnboardingController extends Notifier<OnboardingState> {
       if (main != null) await _repo.saveExams(main, state.otherExams);
       if (state.draft.dateOfBirth != null) await _repo.saveProfile(state.draft);
       await _saveAvatar();
+      newAccount = true;
       state = state.copyWith(step: OnboardingStep.done, busy: false);
     } on HmApiException catch (e) {
       state = state.copyWith(busy: false, error: e.message);

@@ -40,7 +40,7 @@ export async function startCheck(deps: MasteryDeps, userId: string, topicId: str
     if (goldLimitReached(today)) throw new DomainError("GOLD_DAILY_LIMIT", { topicId });
   }
   const spec = checkSpec(kind);
-  const questions = await deps.questions.pick({ topicId, count: spec.questions, minDifficulty: spec.minDifficulty });
+  const questions = await deps.questions.pick({ topicId, count: spec.questions, minDifficulty: spec.minDifficulty, allowPractice: kind !== "gold" });
   if (questions.length < spec.questions) throw new DomainError("CHECK_NOT_AVAILABLE", { kind, reason: "not_enough_questions" });
   const check = await deps.repo.createCheck({
     userId,

@@ -32,3 +32,13 @@ stay `draft` with `verifiedBy` NULL until staff check them against the current o
 Update 2026-12-04 (R29): the ICAI Foundation scheme page is reachable under `/post/syllabus-nset-fnd`; the ICSI syllabus PDFs are on
 `icsis3-console.icsi.edu:9002` (old `icsi.edu/media/...` links return 404); `upsc.gov.in` still returns 403 and the RRB sites time
 out. Full list of gaps: `content/syllabus/MISSING.md`.
+
+R30 additions (retrieved 2026-12-04, 1 request per second, generic crawler name; syllabus text extracted with pdftotext, headings only; held until a reviewer publishes):
+
+| Source URL | Title | Retrieved | Notes |
+| --- | --- | --- | --- |
+| https://tnpsc.gov.in/static_pdf/syllabus/499_Group-1A%20mains.pdf , 507_Group_1B%20mains.pdf , 6_General%20Studies%20-%20Paper%20II_Comb.pdf , ...Paper%20%20III_Comb.pdf , English%20Syllabus%20Group%20VA.pdf | TNPSC Group 1A, 1B, 1C mains and Group 5A General English syllabi | 2026-12-04 | unit titles; 1A/1B/1C prelims compared with the Group 1 file (title lines differ only) |
+| https://cdnbbsr.s3waas.gov.in/s3d1a21da7bca4abff8b0b61b87597de73/uploads/2025/12/ (7 PDFs listed on https://cuet.nta.nic.in/cuetug-2026-syllabus/) | NTA CUET (UG) 2026 syllabus: General Test, English, Physics, Chemistry, Biology, Mathematics | 2026-12-04 | unit and chapter headings |
+| https://www.ugcnetonline.in/syllabus-new.php (showPdf.php?p1=NTA_All_R_Syllabus/...) | UGC NET Paper 1, Commerce, Computer Science, Education, Economics | 2026-12-04 | named in the NTA information bulletin (June 2025, section 2.3) as the place to download syllabi |
+
+Not reachable or not located in R30: see content/syllabus/MISSING.md (NEET UG and JEE Main answer 403; NMC, GATE, CSIR NET, CAT, CLAT syllabus documents not found; UPSC not contacted again).

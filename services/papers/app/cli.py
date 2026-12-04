@@ -12,6 +12,8 @@
   daily [--exams a,b] [--budget-minutes N] [--trigger T]
                                one bounded daily run: revive, queue crawls, work the queue, log the run, notify Desk
   coverage [--markdown]        which official source feeds each catalogue exam, or why none can
+  watch [--dry-run] [--only id]
+                               hash the official index pages in sources.yaml; a change queues that source's crawl and tells Desk
 """
 
 from __future__ import annotations
@@ -147,6 +149,34 @@ def cmd_daily(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_watch(a: argparse.Namespace) -> int:
+    from datetime import datetime, timezone
+
+    from . import watch
+
+    pages = [p for p in watch.load_pages() if not a.only or p.id == a.only]
+    if a.dry_run:  # prints what would be fetched, touches nothing (no network, no database)
+        print(json.dumps([{"id": p.id, "url": p.url, "rate_limit_seconds": p.rate_limit_seconds, "source": p.source} for p in pages], indent=2))
+        return 0
+    from .store import Store
+
+    store = Store()
+    try:
+        day = datetime.now(timezone.utc).strftime("%Y%m%d")
+        out = watch.run_watch(
+            pages,
+            watch.session_for,
+            store,
+            queue_crawl=lambda sid, key: bool(store.enqueue("crawl", sid, sid, {}, priority=1, key=key)),
+            notify=lambda key, title, body, count: store.notify_desk(key, title, body, count),
+            day=day,
+        )
+    finally:
+        store.close()
+    print(json.dumps(out))
+    return 0
+
+
 def cmd_coverage(a: argparse.Namespace) -> int:
     from .coverage import table
 
@@ -193,6 +223,10 @@ def main(argv: list[str] | None = None) -> int:
     dl.add_argument("--budget-minutes", type=float, default=300)
     dl.add_argument("--trigger", default="cli", choices=["schedule", "workflow_dispatch", "desk", "cli"])
     dl.set_defaults(fn=cmd_daily)
+    w = sub.add_parser("watch")
+    w.add_argument("--dry-run", action="store_true")
+    w.add_argument("--only", default="")
+    w.set_defaults(fn=cmd_watch)
     cv = sub.add_parser("coverage")
     cv.add_argument("--markdown", action="store_true")
     cv.set_defaults(fn=cmd_coverage)

@@ -256,7 +256,8 @@ class _ReviewFilters extends ConsumerWidget {
   }
 }
 
-/// The largest batch one click approves; more stay for the next click.
+/// The size of one request. "Approve all" repeats it until none is left (R30), so the server is never asked for more
+/// than this at a time; the whole run is one batch in the Automation log per request, each undoable there.
 const autoApproveLimit = 100;
 
 /// Pending drafts that passed every automatic check (official key answer, four or five options, clean text, figure
@@ -271,16 +272,18 @@ class _AutoCheckedBatch extends ConsumerStatefulWidget {
 
 class _AutoCheckedBatchState extends ConsumerState<_AutoCheckedBatch> {
   bool _busy = false;
+  String? _progress;
 
   Future<void> _approve() async {
-    final n = widget.count < autoApproveLimit ? widget.count : autoApproveLimit;
+    final n = widget.count;
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         title: Text('Approve $n auto-checked questions?'),
         content: const Text(
-          'They go live for learners once approved. Each one is recorded '
-          'under your name. Spot-check a few with the "Auto-checked" filter '
+          'They go live for learners once approved, in batches of 100. Each '
+          'one is recorded under your name, and each batch can be undone from '
+          'the Automation log. Spot-check a few with the "Auto-checked" filter '
           'first if you have not yet.',
         ),
         actions: [
@@ -300,11 +303,21 @@ class _AutoCheckedBatchState extends ConsumerState<_AutoCheckedBatch> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
-      final r = await ref
-          .read(hmApiProvider)
-          .approveAutoCheckedPaperQuestions(limit: autoApproveLimit);
-      final approved = (r['approved'] as num?)?.toInt() ?? 0;
-      final failed = (r['failed'] as List?)?.length ?? 0;
+      var approved = 0;
+      var failed = 0;
+      // Chunk by chunk until nothing is left to try. A chunk that approved nothing, or only left drafts that failed, ends the run.
+      for (var i = 0; i < 200 && mounted; i++) {
+        final r = await ref
+            .read(hmApiProvider)
+            .approveAutoCheckedPaperQuestions(limit: autoApproveLimit);
+        final done = (r['approved'] as num?)?.toInt() ?? 0;
+        final bad = (r['failed'] as List?)?.length ?? 0;
+        final left = (r['remaining'] as num?)?.toInt() ?? 0;
+        approved += done;
+        failed += bad;
+        if (mounted) setState(() => _progress = '$approved of $n');
+        if (done == 0 || left - bad <= 0) break;
+      }
       messenger.showSnackBar(
         SnackBar(
           content: Text(
@@ -319,7 +332,12 @@ class _AutoCheckedBatchState extends ConsumerState<_AutoCheckedBatch> {
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(_err(e))));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _progress = null;
+        });
+      }
     }
   }
 
@@ -337,8 +355,8 @@ class _AutoCheckedBatchState extends ConsumerState<_AutoCheckedBatch> {
           alignment: Alignment.centerLeft,
           child: DeskButton(
             key: const Key('pq-approve-auto'),
-            label: widget.count > autoApproveLimit
-                ? 'Approve the first $autoApproveLimit'
+            label: _busy && _progress != null
+                ? 'Approving ($_progress)'
                 : 'Approve all ${widget.count}',
             icon: Icons.done_all,
             busy: _busy,

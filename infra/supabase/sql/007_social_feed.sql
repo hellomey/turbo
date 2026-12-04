@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS "Post" (
     "repostCount" INTEGER NOT NULL DEFAULT 0,
     "viewerCount" INTEGER NOT NULL DEFAULT 0,
     "hiddenAt" TIMESTAMP(3),
+    "editedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Post_pkey" PRIMARY KEY ("id")
@@ -123,6 +124,20 @@ CREATE TABLE IF NOT EXISTS "FollowRequest" (
     CONSTRAINT "FollowRequest_pkey" PRIMARY KEY ("requesterId","targetId")
 );
 
+CREATE TABLE IF NOT EXISTS "PostBoost" (
+    "id" UUID NOT NULL,
+    "postId" UUID NOT NULL,
+    "authorId" UUID NOT NULL,
+    "trackCode" TEXT,
+    "sparks" INTEGER NOT NULL,
+    "startsAt" TIMESTAMP(3) NOT NULL,
+    "endsAt" TIMESTAMP(3) NOT NULL,
+    "refundedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "PostBoost_pkey" PRIMARY KEY ("id")
+);
+
 CREATE TABLE IF NOT EXISTS "ModerationCase" (
     "id" UUID NOT NULL,
     "targetKind" TEXT NOT NULL,
@@ -198,6 +213,8 @@ CREATE TABLE IF NOT EXISTS "Squad" (
     "memberCount" INTEGER NOT NULL DEFAULT 0,
     "ownerId" UUID NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "iconKey" TEXT NOT NULL DEFAULT 'lamp',
+    "pinnedMessageId" UUID,
 
     CONSTRAINT "Squad_pkey" PRIMARY KEY ("id")
 );
@@ -209,6 +226,9 @@ CREATE TABLE IF NOT EXISTS "SquadMember" (
     "showStudying" BOOLEAN NOT NULL DEFAULT true,
     "joinedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "lastReadAt" TIMESTAMP(3),
+    "mutedAt" TIMESTAMP(3),
+    "lastDeliveredAt" TIMESTAMP(3),
+    "lastSeenReceiptAt" TIMESTAMP(3),
 
     CONSTRAINT "SquadMember_pkey" PRIMARY KEY ("squadId","userId")
 );
@@ -220,8 +240,53 @@ CREATE TABLE IF NOT EXISTS "ChatMessage" (
     "body" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "hiddenAt" TIMESTAMP(3),
+    "kind" TEXT NOT NULL DEFAULT 'text',
+    "replyToId" UUID,
+    "forwarded" BOOLEAN NOT NULL DEFAULT false,
+    "imagePath" TEXT,
+    "shareType" TEXT,
+    "shareId" TEXT,
+    "shareTitle" TEXT,
+    "shareSubtitle" TEXT,
+    "deletedAt" TIMESTAMP(3),
+    "deletedBy" UUID,
 
     CONSTRAINT "ChatMessage_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE IF NOT EXISTS "ChatMessageReaction" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "emoji" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageReaction_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+CREATE TABLE IF NOT EXISTS "ChatMessageStar" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageStar_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+CREATE TABLE IF NOT EXISTS "ChatMessageHidden" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageHidden_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+CREATE TABLE IF NOT EXISTS "ChatPrivacy" (
+    "userId" UUID NOT NULL,
+    "lastSeenAt" TIMESTAMP(3),
+    "lastSeenVisibility" TEXT NOT NULL DEFAULT 'contacts',
+    "readReceipts" BOOLEAN NOT NULL DEFAULT true,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatPrivacy_pkey" PRIMARY KEY ("userId")
 );
 
 CREATE TABLE IF NOT EXISTS "SquadNudge" (
@@ -311,6 +376,18 @@ CREATE TABLE IF NOT EXISTS "SavedReply" (
     CONSTRAINT "SavedReply_pkey" PRIMARY KEY ("id")
 );
 
+CREATE TABLE IF NOT EXISTS "TicketImage" (
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "ticketId" UUID,
+    "path" TEXT NOT NULL,
+    "contentType" TEXT NOT NULL,
+    "bytes" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "TicketImage_pkey" PRIMARY KEY ("id")
+);
+
 -- Indexes
 CREATE INDEX IF NOT EXISTS "Post_createdAt_idx" ON "Post"("createdAt");
 CREATE INDEX IF NOT EXISTS "Post_trackCode_createdAt_idx" ON "Post"("trackCode", "createdAt");
@@ -328,6 +405,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS "PostImage_path_key" ON "PostImage"("path");
 CREATE INDEX IF NOT EXISTS "PostImage_postId_position_idx" ON "PostImage"("postId", "position");
 CREATE INDEX IF NOT EXISTS "PostView_viewerId_idx" ON "PostView"("viewerId");
 CREATE INDEX IF NOT EXISTS "FollowRequest_targetId_createdAt_idx" ON "FollowRequest"("targetId", "createdAt");
+CREATE INDEX IF NOT EXISTS "PostBoost_postId_endsAt_idx" ON "PostBoost"("postId", "endsAt");
+CREATE INDEX IF NOT EXISTS "PostBoost_trackCode_endsAt_idx" ON "PostBoost"("trackCode", "endsAt");
+CREATE INDEX IF NOT EXISTS "PostBoost_authorId_endsAt_idx" ON "PostBoost"("authorId", "endsAt");
 CREATE INDEX IF NOT EXISTS "ModerationCase_status_autoFlagged_createdAt_idx" ON "ModerationCase"("status", "autoFlagged", "createdAt");
 CREATE INDEX IF NOT EXISTS "ModerationCase_targetUserId_idx" ON "ModerationCase"("targetUserId");
 CREATE UNIQUE INDEX IF NOT EXISTS "ModerationCase_targetKind_targetId_key" ON "ModerationCase"("targetKind", "targetId");
@@ -339,6 +419,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS "Squad_inviteCode_key" ON "Squad"("inviteCode"
 CREATE INDEX IF NOT EXISTS "Squad_examCode_district_idx" ON "Squad"("examCode", "district");
 CREATE INDEX IF NOT EXISTS "SquadMember_userId_idx" ON "SquadMember"("userId");
 CREATE INDEX IF NOT EXISTS "ChatMessage_squadId_createdAt_idx" ON "ChatMessage"("squadId", "createdAt");
+CREATE INDEX IF NOT EXISTS "ChatMessageStar_userId_createdAt_idx" ON "ChatMessageStar"("userId", "createdAt");
+CREATE INDEX IF NOT EXISTS "ChatMessageHidden_userId_idx" ON "ChatMessageHidden"("userId");
 CREATE INDEX IF NOT EXISTS "SquadNudge_toUserId_seenAt_idx" ON "SquadNudge"("toUserId", "seenAt");
 CREATE INDEX IF NOT EXISTS "SquadNudge_fromUserId_toUserId_createdAt_idx" ON "SquadNudge"("fromUserId", "toUserId", "createdAt");
 CREATE INDEX IF NOT EXISTS "DirectChat_userHigh_idx" ON "DirectChat"("userHigh");
@@ -351,6 +433,9 @@ CREATE INDEX IF NOT EXISTS "Ticket_status_updatedAt_idx" ON "Ticket"("status", "
 CREATE INDEX IF NOT EXISTS "Ticket_assigneeId_status_idx" ON "Ticket"("assigneeId", "status");
 CREATE INDEX IF NOT EXISTS "Ticket_userId_createdAt_idx" ON "Ticket"("userId", "createdAt");
 CREATE INDEX IF NOT EXISTS "TicketMessage_ticketId_createdAt_idx" ON "TicketMessage"("ticketId", "createdAt");
+CREATE UNIQUE INDEX IF NOT EXISTS "TicketImage_path_key" ON "TicketImage"("path");
+CREATE INDEX IF NOT EXISTS "TicketImage_ticketId_idx" ON "TicketImage"("ticketId");
+CREATE INDEX IF NOT EXISTS "TicketImage_userId_createdAt_idx" ON "TicketImage"("userId", "createdAt");
 
 -- Foreign keys (inside this module only)
 DO $$ BEGIN
@@ -369,6 +454,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '007_social_feed' AS file, 25 AS expected_tables,
-  25 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['Post', 'PostComment', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply']::text[]) AS t;
+SELECT '007_social_feed' AS file, 31 AS expected_tables,
+  31 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['Post', 'PostComment', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'PostBoost', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'ChatMessageReaction', 'ChatMessageStar', 'ChatMessageHidden', 'ChatPrivacy', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply', 'TicketImage']::text[]) AS t;

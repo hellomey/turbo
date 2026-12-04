@@ -300,8 +300,22 @@ def _env() -> jobs.Env:
     from .store import Store
 
     storage.configure()
+    store = Store()
+
+    def run_page_watch(day: str) -> dict:
+        from . import watch
+
+        return watch.run_watch(
+            watch.load_pages(),
+            watch.session_for,
+            store,
+            queue_crawl=lambda sid, key: bool(store.enqueue("crawl", sid, sid, {}, priority=1, key=key)),
+            notify=lambda key, title, body, count: store.notify_desk(key, title, body, count),
+            day=day,
+        )
+
     return jobs.Env(
-        store=Store(),
+        store=store,
         upload_pdf=storage.upload_pdf,
         upload_figure=storage.upload_figure,
         fetch_stored=storage.fetch_stored,
@@ -309,6 +323,7 @@ def _env() -> jobs.Env:
         report_questions=storage.report_questions,
         log=log,
         auto_publish=storage.auto_publish,
+        watch=run_page_watch,
     )
 
 

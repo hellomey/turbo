@@ -34,16 +34,36 @@ export const TicketMessage = z
   })
   .openapi("TicketMessage");
 
+export const TicketImage = z.object({ id: z.uuid(), url: z.string() }).openapi("TicketImage");
+
+/** Ask for a signed URL to upload one Help photo (up to 3 per request, 5 MB each; the app compresses first). */
+export const TicketImageUploadBody = z
+  .object({ contentType: z.enum(["image/jpeg", "image/png", "image/webp"]), bytes: z.int().min(1).max(5242880) })
+  .strict()
+  .openapi("TicketImageUploadBody");
+
+export const TicketImageUpload = z
+  .object({ uploadId: z.uuid(), uploadUrl: z.string(), expiresAt: z.iso.datetime() })
+  .openapi("TicketImageUpload");
+
 export const OpenTicketBody = z
-  .object({ subject: z.string().min(3).max(120), category: TicketCategory, body: z.string().min(2).max(4000) })
+  .object({
+    subject: z.string().min(3).max(120),
+    category: TicketCategory,
+    body: z.string().min(2).max(4000),
+    imageIds: z.array(z.uuid()).max(3).default([]),
+  })
   .strict()
   .openapi("OpenTicketBody");
 
-export const TicketReplyBody = z.object({ body: z.string().min(2).max(4000) }).strict().openapi("TicketReplyBody");
+export const TicketReplyBody = z
+  .object({ body: z.string().min(2).max(4000), imageIds: z.array(z.uuid()).max(3).default([]) })
+  .strict()
+  .openapi("TicketReplyBody");
 
 export const MyTickets = z.object({ items: z.array(Ticket) }).openapi("MyTickets");
 
-export const MyTicketThread = z.object({ ticket: Ticket, messages: z.array(TicketMessage) }).openapi("MyTicketThread");
+export const MyTicketThread = z.object({ ticket: Ticket, messages: z.array(TicketMessage), images: z.array(TicketImage) }).openapi("MyTicketThread");
 
 export const SupportSummary = z
   .object({
@@ -72,6 +92,7 @@ export const DeskTicket = z
     ticket: Ticket,
     user: z.object({ displayName: z.string(), maskedEmail: z.string().nullable(), joinedAt: z.iso.datetime().nullable() }),
     messages: z.array(TicketMessage),
+    images: z.array(TicketImage),
   })
   .openapi("DeskTicket");
 

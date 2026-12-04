@@ -183,6 +183,36 @@ export async function sendMessage(d: DirectDeps, userId: string, chatId: string,
   return view(row, text, userId);
 }
 
+/** A shared object travels as a marked JSON text, encrypted like any other message; the app draws it as a card. */
+export const SHARE_PREFIX = "[[hm-share]]";
+
+export interface DirectShare {
+  objectType: string;
+  objectId: string;
+  title: string;
+  subtitle: string | null;
+  note: string | null;
+}
+
+/** Sends a share card. The note passes the usual text rules; the card fields were checked by the caller. */
+export async function sendShare(d: DirectDeps, userId: string, chatId: string, share: DirectShare) {
+  if (share.note) {
+    const problem = directProblem(share.note);
+    if (problem) throw new DomainError("SQUAD_MESSAGE_BLOCKED", { reason: problem });
+  }
+  const { chat } = await mine(d, userId, chatId);
+  const otherId = otherOf(chat, userId);
+  await personOrGone(d, otherId);
+  await assertCanTalk(d, userId);
+  await assertMayMessage(d, userId, otherId);
+  const at = d.now();
+  const text = SHARE_PREFIX + JSON.stringify({ t: share.objectType, i: share.objectId, ti: share.title, st: share.subtitle, n: share.note });
+  const enc = d.cipher.encrypt(text, aadOf({ chatId, senderId: userId }));
+  const expiresAt = chat.disappearSeconds > 0 ? new Date(at.getTime() + chat.disappearSeconds * 1000) : null;
+  const row = await d.store.addMessage({ chatId, senderId: userId, ...enc, createdAt: at, expiresAt });
+  return view(row, text, userId);
+}
+
 function view(m: DirectMessageRow, body: string | null, viewer: string) {
   return {
     id: m.id,
@@ -257,7 +287,8 @@ export async function inbox(d: DirectDeps, userId: string) {
   const items = rows.flatMap((r) => {
     const other = people.get(otherOf(r.chat, userId));
     if (!other) return []; // deleted account
-    const body = r.last ? text(r.last) : null;
+    const raw = r.last ? text(r.last) : null;
+    const body = raw !== null && raw.startsWith(SHARE_PREFIX) ? "Shared an item" : raw;
     return [
       {
         ...summary(r.chat, r.me, other),

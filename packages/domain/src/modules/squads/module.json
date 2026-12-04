@@ -8,14 +8,19 @@
     "SquadNudge",
     "DirectChat",
     "DirectChatMember",
-    "DirectMessage"
+    "DirectMessage",
+    "ChatMessageReaction",
+    "ChatMessageStar",
+    "ChatMessageHidden",
+    "ChatPrivacy"
   ],
   "responsibilities": [
     "Roles (Captain..Member)",
     "battle matching + flags",
     "Help Requests with reputation",
     "chat with phone/link filter",
-    "captains never see private scores"
+    "captains never see private scores",
+    "WhatsApp-style chat: ticks, reactions, pins, deletes, shares, group admin, presence settings (r30)"
   ],
   "dependsOn": [
     "moderation"
