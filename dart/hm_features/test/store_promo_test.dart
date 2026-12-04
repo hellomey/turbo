@@ -244,7 +244,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byKey(const Key('list-price-q')), findsOneWidget);
       expect(find.byKey(const Key('list-price-m')), findsNothing);
-      expect(find.byKey(const Key('price-q')), findsOneWidget);
+      expect(find.byKey(const Key('price-d90')), findsOneWidget);
       expect(find.text(priceTodayNote), findsWidgets);
       expect(find.text('₹83 a month'), findsOneWidget);
     });

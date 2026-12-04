@@ -198,7 +198,13 @@ void main() {
       await t.pump();
       expect(find.text('23% off'), findsOneWidget);
       expect(find.text('₹99'), findsOneWidget);
-      expect(find.text('Launch price'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('promo-preview')),
+          matching: find.text('Launch price'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Fix the form to see the preview.'), findsNothing);
     });
 

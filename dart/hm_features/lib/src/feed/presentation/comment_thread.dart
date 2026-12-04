@@ -91,14 +91,14 @@ class CommentsSection extends ConsumerWidget {
               )
             else if (s.moreFailed)
               _MoreRow(
-                key: const Key('comments-more-retry'),
+                buttonKey: const Key('comments-more-retry'),
                 label: 'Could not load more. Try again',
                 onTap: () =>
                     ref.read(commentThreadProvider(postId).notifier).loadMore(),
               )
             else if (s.hasMore)
               _MoreRow(
-                key: const Key('comments-more'),
+                buttonKey: const Key('comments-more'),
                 label: 'View more comments',
                 onTap: () =>
                     ref.read(commentThreadProvider(postId).notifier).loadMore(),
@@ -111,7 +111,9 @@ class CommentsSection extends ConsumerWidget {
 }
 
 class _MoreRow extends StatelessWidget {
-  const _MoreRow({super.key, required this.label, required this.onTap});
+  const _MoreRow({this.buttonKey, required this.label, required this.onTap});
+
+  final Key? buttonKey;
 
   final String label;
   final VoidCallback onTap;
@@ -120,6 +122,7 @@ class _MoreRow extends StatelessWidget {
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
     child: TextButton(
+      key: buttonKey,
       onPressed: onTap,
       style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
       child: Text(label),
@@ -180,13 +183,13 @@ class _RepliesBlock extends ConsumerWidget {
             )
           else if (block.expanded && block.failed)
             _MoreRow(
-              key: Key('replies-retry-${top.id}'),
+              buttonKey: Key('replies-retry-${top.id}'),
               label: 'Could not load replies. Try again',
               onTap: () => ctl.loadMoreReplies(top.id),
             )
           else if (block.expanded && block.hasMore)
             _MoreRow(
-              key: Key('replies-more-${top.id}'),
+              buttonKey: Key('replies-more-${top.id}'),
               label: left > 0
                   ? 'View $left more ${left == 1 ? 'reply' : 'replies'}'
                   : 'View more replies',
@@ -194,13 +197,13 @@ class _RepliesBlock extends ConsumerWidget {
             ),
           if (!block.expanded)
             _MoreRow(
-              key: Key('replies-view-${top.id}'),
+              buttonKey: Key('replies-view-${top.id}'),
               label: 'View $n ${n == 1 ? 'reply' : 'replies'}',
               onTap: () => ctl.toggleReplies(top.id),
             )
           else if (!block.loading && !block.failed)
             _MoreRow(
-              key: Key('replies-hide-${top.id}'),
+              buttonKey: Key('replies-hide-${top.id}'),
               label: 'Hide replies',
               onTap: () => ctl.toggleReplies(top.id),
             ),

@@ -225,31 +225,51 @@ class CommentThreadController extends AsyncNotifier<CommentThreadState> {
     var cur = state.value;
     if (cur == null) return false;
     if (cur.items.any((c) => c.id == commentId)) return true;
+    // Replies are listed only under their top-level comment, so look through the threads, paging the top level a few
+    // times when needed.
+    final checked = <String>{};
     try {
-      final page = await _api.replies(commentId);
-      final thread = _commentsOf(page);
-      final rootId = thread.isEmpty ? null : thread.first.parentCommentId;
-      if (rootId == null) return false;
-      // Make sure the top-level comment is on screen: page forward a few times.
-      for (var i = 0; i < 5; i++) {
+      for (var round = 0; round < 6; round++) {
         cur = state.value;
         if (cur == null) return false;
-        if (cur.items.any((c) => c.id == rootId) || !cur.hasMore) break;
+        for (final top in cur.items) {
+          if (top.replyCount == 0 || !checked.add(top.id)) continue;
+          String? cursor;
+          final found = <CommentView>[];
+          String? next;
+          var hit = false;
+          for (var page = 0; page < 5; page++) {
+            final json = await _api.replies(top.id, cursor: cursor);
+            found.addAll(_commentsOf(json));
+            next = _cursorOf(json);
+            if (found.any((c) => c.id == commentId)) {
+              hit = true;
+              break;
+            }
+            if (next == null) break;
+            cursor = next;
+          }
+          if (hit) {
+            _set(
+              (s) => _withBlock(
+                s,
+                top.id,
+                ReplyBlock(
+                  items: found,
+                  nextCursor: next,
+                  expanded: true,
+                  loaded: true,
+                ),
+              ),
+            );
+            return state.value?.find(commentId) != null;
+          }
+        }
+        cur = state.value;
+        if (cur == null || !cur.hasMore) return false;
         await loadMore();
       }
-      _set(
-        (s) => _withBlock(
-          s,
-          rootId,
-          ReplyBlock(
-            items: thread,
-            nextCursor: _cursorOf(page),
-            expanded: true,
-            loaded: true,
-          ),
-        ),
-      );
-      return state.value?.find(commentId) != null;
+      return false;
     } on Object {
       return false;
     }

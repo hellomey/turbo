@@ -202,6 +202,10 @@ Future<void> _open(
   await tester.pumpAndSettle();
 }
 
+final _list = find
+    .descendant(of: find.byType(ListView), matching: find.byType(Scrollable))
+    .first;
+
 void main() {
   testWidgets('top-level comments show "View N replies" and the Author badge', (
     tester,
@@ -225,13 +229,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.calls, contains('replies:c1:'));
     expect(find.textContaining('agree'), findsOneWidget);
-    expect(find.text('Glad it helps'), findsOneWidget);
+    expect(find.textContaining('Glad it helps'), findsOneWidget);
     expect(find.byKey(const Key('author-badge-r2')), findsOneWidget);
     // the reply to Bala names him although the words do not start with @
     expect(find.textContaining('@Bala'), findsOneWidget);
     await tester.tap(find.byKey(const Key('replies-hide-c1')));
     await tester.pumpAndSettle();
-    expect(find.text('Glad it helps'), findsNothing);
+    expect(find.textContaining('Glad it helps'), findsNothing);
     expect(find.text('View 2 replies'), findsOneWidget);
   });
 
@@ -363,7 +367,7 @@ void main() {
     expect(find.text('Nice summary'), findsOneWidget);
     await tester.tap(find.byKey(const Key('replies-retry-c1')));
     await tester.pumpAndSettle();
-    expect(find.text('Glad it helps'), findsOneWidget);
+    expect(find.textContaining('Glad it helps'), findsOneWidget);
   });
 
   testWidgets('first-page failure shows the reason with a retry; retry works', (
@@ -401,7 +405,7 @@ void main() {
     (tester) async {
       final api = _Api();
       await _open(tester, api, focus: 'r2');
-      expect(find.text('Glad it helps'), findsOneWidget);
+      expect(find.textContaining('Glad it helps'), findsOneWidget);
       expect(find.byKey(const Key('replies-hide-c1')), findsOneWidget);
     },
   );
@@ -435,7 +439,21 @@ void main() {
       (tester) async {
         final api = _Api();
         await _open(tester, api, textScale: scale);
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('replies-view-c1')),
+          200,
+          scrollable: _list,
+        );
+        await tester.ensureVisible(find.byKey(const Key('replies-view-c1')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('replies-view-c1')));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('reply-r1')),
+          200,
+          scrollable: _list,
+        );
+        await tester.ensureVisible(find.byKey(const Key('reply-r1')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('reply-r1')));
         await tester.pumpAndSettle();

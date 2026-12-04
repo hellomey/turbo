@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
@@ -110,6 +112,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
   final _keys = <String, GlobalKey>{};
   bool _sending = false;
   bool _revealed = false;
+  Timer? _highlightTimer;
   CommentView? _replyTo;
   String? _prefill;
   String? _highlight;
@@ -129,6 +132,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
 
   @override
   void dispose() {
+    _highlightTimer?.cancel();
     _input.dispose();
     _focus.dispose();
     super.dispose();
@@ -158,7 +162,8 @@ class _PostScreenState extends ConsumerState<PostScreen> {
         );
       }
     });
-    Future<void>.delayed(const Duration(seconds: 3), () {
+    _highlightTimer?.cancel();
+    _highlightTimer = Timer(const Duration(seconds: 3), () {
       if (mounted) setState(() => _highlight = null);
     });
   }
