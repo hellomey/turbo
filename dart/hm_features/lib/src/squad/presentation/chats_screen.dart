@@ -13,6 +13,8 @@ import '../../social/presentation/follow_requests_screen.dart';
 import '../../social/presentation/new_message_screen.dart';
 import '../../tracks/application/tracks_provider.dart';
 import '../application/chats_provider.dart';
+import 'chat/chat_extras_screens.dart';
+import 'chat/squad_icons.dart';
 
 /// "14:05" today, "Yesterday", or "3 Dec".
 String chatTime(DateTime t, DateTime now) {
@@ -63,7 +65,7 @@ class ChatEntry {
   String get id => isSquad ? squad!.squadId : direct!.chatId;
   String get name => isSquad ? squad!.name : direct!.person.name;
   int get unread => isSquad ? squad!.unread : direct!.unread;
-  bool get muted => !isSquad && direct!.muted;
+  bool get muted => isSquad ? squad!.muted : direct!.muted;
   bool get hiddenPreview => isSquad ? squad!.lastHidden : direct!.lastHidden;
   DateTime? get at => isSquad ? squad!.lastAt : direct!.lastAt;
   String? get avatarKey => isSquad ? null : direct!.person.avatarKey;
@@ -228,6 +230,21 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     return HmScreen(
       title: 'Chats',
       actions: [
+        PopupMenuButton<String>(
+          key: const Key('chats-menu'),
+          tooltip: 'More',
+          onSelected: (v) => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => v == 'starred'
+                  ? const StarredMessagesScreen()
+                  : const ChatPrivacyScreen(),
+            ),
+          ),
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 'starred', child: Text('Starred messages')),
+            PopupMenuItem(value: 'privacy', child: Text('Chat privacy')),
+          ],
+        ),
         IconButton(
           key: const Key('chats-find'),
           tooltip: 'Find squads',
@@ -442,12 +459,14 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
       key: Key('chat-${e.id}'),
       onTap: () =>
           e.isSquad ? widget.onOpenSquad(e.id) : _openDirect(e.direct!),
-      leading: HmAvatar(
-        avatarKey: e.avatarKey,
-        name: e.name,
-        size: 48,
-        ring: false,
-      ),
+      leading: e.isSquad
+          ? SquadIconAvatar(iconKey: e.squad!.iconKey, size: 48)
+          : HmAvatar(
+              avatarKey: e.avatarKey,
+              name: e.name,
+              size: 48,
+              ring: false,
+            ),
       title: Row(
         children: [
           Expanded(

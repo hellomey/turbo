@@ -42,6 +42,16 @@ BEGIN
         USING (bucket_id <> 'post-images') WITH CHECK (bucket_id <> 'post-images');
     EXCEPTION WHEN duplicate_object THEN NULL;
     END;
+    -- Squad chat images (r30): same pattern, its own bucket (also in 043 for databases built before it).
+    INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    VALUES ('chat-images', 'chat-images', false, 5242880, ARRAY['image/jpeg', 'image/png', 'image/webp'])
+    ON CONFLICT (id) DO UPDATE SET public = false, file_size_limit = EXCLUDED.file_size_limit,
+      allowed_mime_types = EXCLUDED.allowed_mime_types;
+    BEGIN
+      CREATE POLICY "chat_images_no_client_access" ON storage.objects AS RESTRICTIVE FOR ALL TO anon, authenticated
+        USING (bucket_id <> 'chat-images') WITH CHECK (bucket_id <> 'chat-images');
+    EXCEPTION WHEN duplicate_object THEN NULL;
+    END;
   END IF;
 END $$;
 

@@ -53,6 +53,8 @@ import { gamesRoutes } from "./routes-games.js";
 import { billingRoutes } from "./routes-billing.js";
 import { feedRoutes } from "./routes-feed.js";
 import { directMessageRoutes } from "./routes-direct-messages.js";
+import { chatRoutes } from "./routes-chat.js";
+import { LeaveSquadResult } from "./chat.js";
 import { deskContentRoutes } from "./routes-desk-content.js";
 import { deskOpsRoutes } from "./routes-desk-ops.js";
 import { AppVersion, AppVersionQuery } from "./app.js";
@@ -1038,9 +1040,9 @@ export const routes: HmRoute[] = [
     method: "post", path: "/v1/squads/{squadId}/leave", tags: ["squads"], operationId: "leaveSquad",
     auth: "user", idempotent: true, security: bearer,
     rateLimit: [{ scope: "user", limit: 30, windowSeconds: 600 }],
-    summary: "Leave a squad.",
+    summary: "Leave a squad. The longest-standing member becomes admin if the last admin leaves; the squad is deleted when nobody is left.",
     request: { params: uuidParam("squadId"), headers: idempotency },
-    responses: { 200: { description: "Left", ...json(Ok) }, ...authErrors },
+    responses: { 200: { description: "Left", ...json(LeaveSquadResult) }, ...authErrors },
   },
   {
     method: "get", path: "/v1/squads/{squadId}", tags: ["squads"], operationId: "squadDetail",
@@ -1474,6 +1476,7 @@ export const routes: HmRoute[] = [
   // ---------------------------------------------------------------- feed (plan v2 Phase 2)
   ...feedRoutes,
   ...directMessageRoutes,
+  ...chatRoutes,
   // ---------------------------------------------------------------- referrals (plan v2 Phase 4)
   ...referralRoutes,
   // ---------------------------------------------------------------- institutions (plan v2 Phase 8)

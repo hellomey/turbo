@@ -6,18 +6,20 @@ import type { ExamAlertsApi } from "@heymey/domain/modules/exams";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
 import { createBadges, type NotificationsApi } from "@heymey/domain/modules/notifications";
 import { DomainError, istDayKey, type Clock } from "@heymey/domain/shared";
-import { createChatCipher, createDirectMessagesModule, createSquadsModule, type ChatCipher, type DirectMessagesApi, type SquadsApi } from "@heymey/domain/modules/squads";
+import { createChatCipher, createChatModule, createDirectMessagesModule, createSquadsModule, type ChatApi, type ChatCipher, type DirectMessagesApi, type SquadsApi } from "@heymey/domain/modules/squads";
 import type { FeedApi } from "@heymey/domain/modules/feed";
 import { isMinorOn } from "@heymey/domain/modules/users";
 import type { ApiEnv } from "../../platform/env.js";
 import type { UsersApi } from "@heymey/domain/modules/users";
-import { AUDIT_API, BADGES_API, CALENDAR_FEED_API, CLOCK, DIRECT_MESSAGES_API, DISTRACTING_APPS_API, ENV, EXAM_ALERTS_API, FEED_API, FOCUS_API, MODERATION_API, NOTIFICATIONS_API, PRISMA, ROOMS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
+import { CHAT_IMAGES_BUCKET, SupabaseImageStorage } from "../../platform/supabase-storage.js";
+import { AUDIT_API, BADGES_API, CHAT_API, CALENDAR_FEED_API, CLOCK, DIRECT_MESSAGES_API, DISTRACTING_APPS_API, ENV, EXAM_ALERTS_API, FEED_API, FOCUS_API, MODERATION_API, NOTIFICATIONS_API, PRISMA, ROOMS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
 import { DirectMessagesController } from "./direct-messages.controller.js";
 import { BadgesController } from "./badges.controller.js";
 import { RankingsController } from "./rankings.controller.js";
 import { FocusAppsController } from "./focus-apps.controller.js";
 import { RoomsController } from "./rooms.controller.js";
 import { SquadsController } from "./squads.controller.js";
+import { ChatController } from "./chat.controller.js";
 
 const displayNames = (users: UsersApi) => async (ids: string[]) => {
   const out = new Map<string, string>();
@@ -35,7 +37,7 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
  */
 @Global()
 @Module({
-  controllers: [SquadsController, DirectMessagesController, RankingsController, RoomsController, FocusAppsController, BadgesController],
+  controllers: [SquadsController, ChatController, DirectMessagesController, RankingsController, RoomsController, FocusAppsController, BadgesController],
   providers: [
     {
       provide: SQUADS_API,
@@ -79,6 +81,36 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
         });
       },
     },
+    {
+      // r30 WhatsApp-style squad chat. Photos go to the private chat-images bucket; without the Supabase settings photo
+      // sending is off and the app says so. Sharing into a person's chat reuses the direct message rules.
+      provide: CHAT_API,
+      inject: [PRISMA, MODERATION_API, USERS_API, FEED_API, DIRECT_MESSAGES_API, ENV, CLOCK],
+      useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, feed: FeedApi, direct: DirectMessagesApi, env: ApiEnv, clock: Clock) =>
+        createChatModule({
+          prisma,
+          moderation,
+          names: { displayNames: displayNames(users) },
+          now: () => clock.now(),
+          images: env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY ? new SupabaseImageStorage(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, CHAT_IMAGES_BUCKET) : null,
+          people: {
+            isMinor: async (userId) => {
+              const u = await users.getById(userId);
+              return !!u && isMinorOn(u.minorUntil, istDayKey(clock.now()));
+            },
+            exists: async (userId) => {
+              const u = await users.getById(userId);
+              return !!u && !u.deletedAt;
+            },
+            mutualFollow: async (a, b) => (await feed.relation(a, b)).mutual,
+          },
+          direct: {
+            openWith: async (userId, otherId) => ({ chatId: (await direct.open(userId, otherId)).chatId }),
+            sendText: async (userId, chatId, body) => ({ id: (await direct.send(userId, chatId, body)).id }),
+            sendShare: async (userId, chatId, share) => ({ id: (await direct.sendShare(userId, chatId, share)).id }),
+          },
+        }),
+    },
     { provide: FOCUS_API, inject: [PRISMA], useFactory: (prisma: PrismaClient) => createFocusModule({ prisma }) },
     {
       provide: ROOMS_API,
@@ -115,6 +147,6 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
     },
   ],
   // Global so the jobs module can purge expired messages and erase a person's chats.
-  exports: [DIRECT_MESSAGES_API],
+  exports: [DIRECT_MESSAGES_API, CHAT_API],
 })
 export class SquadsHttpModule {}

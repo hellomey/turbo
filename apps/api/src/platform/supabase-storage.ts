@@ -2,6 +2,8 @@ import type { ImageStorage } from "@heymey/domain/modules/feed";
 
 /** The private bucket for post images (infra/supabase/sql/012_rls_grants.sql). */
 export const POST_IMAGES_BUCKET = "post-images";
+/** The private bucket for squad chat images (infra/supabase/sql/043_chat_images_bucket.sql). */
+export const CHAT_IMAGES_BUCKET = "chat-images";
 /** Supabase signed upload tokens last two hours; we tell the app one hour, the same as the claim window. */
 const UPLOAD_URL_TTL_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 8_000;

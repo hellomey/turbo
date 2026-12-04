@@ -5,6 +5,9 @@ README.md
 analysis_options.yaml
 doc/AccuracyPoint.md
 doc/AddInstitutionAdminBody.md
+doc/AddSquadMembersBody.md
+doc/AddSquadMembersResult.md
+doc/AddSquadMembersResultSkippedInner.md
 doc/AddTaskBody.md
 doc/AiApi.md
 doc/AlertDraft.md
@@ -50,11 +53,23 @@ doc/ChallengeBody.md
 doc/ChallengePatchBody.md
 doc/ChallengePhase.md
 doc/ChallengeStatus.md
+doc/ChatImageUpload.md
+doc/ChatImageUploadBody.md
 doc/ChatInbox.md
 doc/ChatInboxItemsInner.md
 doc/ChatInboxItemsInnerLast.md
 doc/ChatMessageView.md
 doc/ChatPage.md
+doc/ChatPagePinned.md
+doc/ChatPresence.md
+doc/ChatPresenceItemsInner.md
+doc/ChatPrivacy.md
+doc/ChatPrivacyBody.md
+doc/ChatQuote.md
+doc/ChatReactBody.md
+doc/ChatReaction.md
+doc/ChatShareCard.md
+doc/ChatTarget.md
 doc/CheckInResult.md
 doc/CheckInResultAwarded.md
 doc/CheckKind.md
@@ -106,6 +121,7 @@ doc/DailySpinStateTodaysPrize.md
 doc/DeclineGuardianRequest200Response.md
 doc/DeleteAccountBody.md
 doc/DeleteAccountResponse.md
+doc/DeleteMessageBody.md
 doc/Deleted.md
 doc/DeskApi.md
 doc/DeskAutomationEntry.md
@@ -301,6 +317,8 @@ doc/FollowRequestAnswer.md
 doc/FollowRequestAnswerBody.md
 doc/FollowRequestCount.md
 doc/FollowState.md
+doc/ForwardBody.md
+doc/ForwardResult.md
 doc/GameRules.md
 doc/GameRulesDailySpin.md
 doc/GameRulesSleep.md
@@ -372,6 +390,7 @@ doc/LearningPath.md
 doc/LearningPathItem.md
 doc/LearningPathItemBlockedBy.md
 doc/LeaveInstituteResult.md
+doc/LeaveSquadResult.md
 doc/Lesson.md
 doc/LessonCompleteBody.md
 doc/LessonDraft.md
@@ -387,6 +406,8 @@ doc/Me.md
 doc/MeBadges.md
 doc/MediaSignBody.md
 doc/MediaSignature.md
+doc/MessageInfo.md
+doc/MessageInfoSeenInner.md
 doc/MessagesApi.md
 doc/MilestoneCheck.md
 doc/MilestoneItem.md
@@ -432,6 +453,7 @@ doc/ModSummary.md
 doc/ModUserRecord.md
 doc/ModUserRecordUser.md
 doc/ModerationApi.md
+doc/MuteSquadBody.md
 doc/MyDataExport.md
 doc/MyGuardian.md
 doc/MyInstitute.md
@@ -511,6 +533,7 @@ doc/PastPaper.md
 doc/PermissionDef.md
 doc/PersonPage.md
 doc/PersonRow.md
+doc/PinMessageBody.md
 doc/Plan.md
 doc/PlanApi.md
 doc/PlanDays.md
@@ -667,6 +690,7 @@ doc/SetFlagBody.md
 doc/SetPasswordBody.md
 doc/SetRolePermissionsBody.md
 doc/SetSettingBody.md
+doc/SetSquadAdminBody.md
 doc/SetStaffEnabledBody.md
 doc/SetSwitchBody.md
 doc/SettingSet.md
@@ -674,6 +698,8 @@ doc/SettingView.md
 doc/SettingsList.md
 doc/ShareExpoResultBody.md
 doc/SharePostBody.md
+doc/ShareToChatBody.md
+doc/ShareToChatResult.md
 doc/ShowStudyingBody.md
 doc/SignInMethods.md
 doc/SignalSent.md
@@ -704,6 +730,9 @@ doc/StaffTotpReset.md
 doc/StallStats.md
 doc/StallStatsLeaderboardInner.md
 doc/StallStatsRecentRedemptionsInner.md
+doc/StarBody.md
+doc/StarredList.md
+doc/StarredListItemsInner.md
 doc/StartCheckBody.md
 doc/StartFocusBody.md
 doc/StartMockBody.md
@@ -786,6 +815,7 @@ doc/UpdateInstitutionBody.md
 doc/UpdateMeBody.md
 doc/UpdatePlanItemBody.md
 doc/UpdateProductBody.md
+doc/UpdateSquadInfoBody.md
 doc/UpdateTaskBody.md
 doc/UserExams.md
 doc/UserExamsBody.md
@@ -846,6 +876,9 @@ lib/auth/http_bearer_auth.dart
 lib/auth/oauth.dart
 lib/model/accuracy_point.dart
 lib/model/add_institution_admin_body.dart
+lib/model/add_squad_members_body.dart
+lib/model/add_squad_members_result.dart
+lib/model/add_squad_members_result_skipped_inner.dart
 lib/model/add_task_body.dart
 lib/model/alert_draft.dart
 lib/model/alert_draft_body.dart
@@ -885,11 +918,23 @@ lib/model/challenge_body.dart
 lib/model/challenge_patch_body.dart
 lib/model/challenge_phase.dart
 lib/model/challenge_status.dart
+lib/model/chat_image_upload.dart
+lib/model/chat_image_upload_body.dart
 lib/model/chat_inbox.dart
 lib/model/chat_inbox_items_inner.dart
 lib/model/chat_inbox_items_inner_last.dart
 lib/model/chat_message_view.dart
 lib/model/chat_page.dart
+lib/model/chat_page_pinned.dart
+lib/model/chat_presence.dart
+lib/model/chat_presence_items_inner.dart
+lib/model/chat_privacy.dart
+lib/model/chat_privacy_body.dart
+lib/model/chat_quote.dart
+lib/model/chat_react_body.dart
+lib/model/chat_reaction.dart
+lib/model/chat_share_card.dart
+lib/model/chat_target.dart
 lib/model/check_in_result.dart
 lib/model/check_in_result_awarded.dart
 lib/model/check_kind.dart
@@ -940,6 +985,7 @@ lib/model/daily_spin_state_todays_prize.dart
 lib/model/decline_guardian_request200_response.dart
 lib/model/delete_account_body.dart
 lib/model/delete_account_response.dart
+lib/model/delete_message_body.dart
 lib/model/deleted.dart
 lib/model/desk_automation_entry.dart
 lib/model/desk_automation_list.dart
@@ -1127,6 +1173,8 @@ lib/model/follow_request_answer.dart
 lib/model/follow_request_answer_body.dart
 lib/model/follow_request_count.dart
 lib/model/follow_state.dart
+lib/model/forward_body.dart
+lib/model/forward_result.dart
 lib/model/game_rules.dart
 lib/model/game_rules_daily_spin.dart
 lib/model/game_rules_sleep.dart
@@ -1194,6 +1242,7 @@ lib/model/learning_path.dart
 lib/model/learning_path_item.dart
 lib/model/learning_path_item_blocked_by.dart
 lib/model/leave_institute_result.dart
+lib/model/leave_squad_result.dart
 lib/model/lesson.dart
 lib/model/lesson_complete_body.dart
 lib/model/lesson_draft.dart
@@ -1208,6 +1257,8 @@ lib/model/me.dart
 lib/model/me_badges.dart
 lib/model/media_sign_body.dart
 lib/model/media_signature.dart
+lib/model/message_info.dart
+lib/model/message_info_seen_inner.dart
 lib/model/milestone_check.dart
 lib/model/milestone_item.dart
 lib/model/milestone_list.dart
@@ -1251,6 +1302,7 @@ lib/model/mod_sanction.dart
 lib/model/mod_summary.dart
 lib/model/mod_user_record.dart
 lib/model/mod_user_record_user.dart
+lib/model/mute_squad_body.dart
 lib/model/my_data_export.dart
 lib/model/my_guardian.dart
 lib/model/my_institute.dart
@@ -1328,6 +1380,7 @@ lib/model/past_paper.dart
 lib/model/permission_def.dart
 lib/model/person_page.dart
 lib/model/person_row.dart
+lib/model/pin_message_body.dart
 lib/model/plan.dart
 lib/model/plan_days.dart
 lib/model/plan_days_days_inner.dart
@@ -1477,6 +1530,7 @@ lib/model/set_flag_body.dart
 lib/model/set_password_body.dart
 lib/model/set_role_permissions_body.dart
 lib/model/set_setting_body.dart
+lib/model/set_squad_admin_body.dart
 lib/model/set_staff_enabled_body.dart
 lib/model/set_switch_body.dart
 lib/model/setting_set.dart
@@ -1484,6 +1538,8 @@ lib/model/setting_view.dart
 lib/model/settings_list.dart
 lib/model/share_expo_result_body.dart
 lib/model/share_post_body.dart
+lib/model/share_to_chat_body.dart
+lib/model/share_to_chat_result.dart
 lib/model/show_studying_body.dart
 lib/model/sign_in_methods.dart
 lib/model/signal_sent.dart
@@ -1513,6 +1569,9 @@ lib/model/staff_totp_reset.dart
 lib/model/stall_stats.dart
 lib/model/stall_stats_leaderboard_inner.dart
 lib/model/stall_stats_recent_redemptions_inner.dart
+lib/model/star_body.dart
+lib/model/starred_list.dart
+lib/model/starred_list_items_inner.dart
 lib/model/start_check_body.dart
 lib/model/start_focus_body.dart
 lib/model/start_mock_body.dart
@@ -1591,6 +1650,7 @@ lib/model/update_institution_body.dart
 lib/model/update_me_body.dart
 lib/model/update_plan_item_body.dart
 lib/model/update_product_body.dart
+lib/model/update_squad_info_body.dart
 lib/model/update_task_body.dart
 lib/model/user_exams.dart
 lib/model/user_exams_body.dart
@@ -1602,6 +1662,9 @@ lib/model/weekly_leaderboard.dart
 pubspec.yaml
 test/accuracy_point_test.dart
 test/add_institution_admin_body_test.dart
+test/add_squad_members_body_test.dart
+test/add_squad_members_result_skipped_inner_test.dart
+test/add_squad_members_result_test.dart
 test/add_task_body_test.dart
 test/ai_api_test.dart
 test/alert_draft_body_test.dart
@@ -1647,11 +1710,23 @@ test/challenge_body_test.dart
 test/challenge_patch_body_test.dart
 test/challenge_phase_test.dart
 test/challenge_status_test.dart
+test/chat_image_upload_body_test.dart
+test/chat_image_upload_test.dart
 test/chat_inbox_items_inner_last_test.dart
 test/chat_inbox_items_inner_test.dart
 test/chat_inbox_test.dart
 test/chat_message_view_test.dart
+test/chat_page_pinned_test.dart
 test/chat_page_test.dart
+test/chat_presence_items_inner_test.dart
+test/chat_presence_test.dart
+test/chat_privacy_body_test.dart
+test/chat_privacy_test.dart
+test/chat_quote_test.dart
+test/chat_react_body_test.dart
+test/chat_reaction_test.dart
+test/chat_share_card_test.dart
+test/chat_target_test.dart
 test/check_in_result_awarded_test.dart
 test/check_in_result_test.dart
 test/check_kind_test.dart
@@ -1703,6 +1778,7 @@ test/daily_spin_state_todays_prize_test.dart
 test/decline_guardian_request200_response_test.dart
 test/delete_account_body_test.dart
 test/delete_account_response_test.dart
+test/delete_message_body_test.dart
 test/deleted_test.dart
 test/desk_api_test.dart
 test/desk_automation_entry_test.dart
@@ -1898,6 +1974,8 @@ test/follow_request_answer_body_test.dart
 test/follow_request_answer_test.dart
 test/follow_request_count_test.dart
 test/follow_state_test.dart
+test/forward_body_test.dart
+test/forward_result_test.dart
 test/game_rules_daily_spin_test.dart
 test/game_rules_sleep_test.dart
 test/game_rules_test.dart
@@ -1969,6 +2047,7 @@ test/learning_path_item_blocked_by_test.dart
 test/learning_path_item_test.dart
 test/learning_path_test.dart
 test/leave_institute_result_test.dart
+test/leave_squad_result_test.dart
 test/lesson_complete_body_test.dart
 test/lesson_draft_test.dart
 test/lesson_for_review_test.dart
@@ -1984,6 +2063,8 @@ test/me_badges_test.dart
 test/me_test.dart
 test/media_sign_body_test.dart
 test/media_signature_test.dart
+test/message_info_seen_inner_test.dart
+test/message_info_test.dart
 test/messages_api_test.dart
 test/milestone_check_test.dart
 test/milestone_item_test.dart
@@ -2029,6 +2110,7 @@ test/mod_summary_test.dart
 test/mod_user_record_test.dart
 test/mod_user_record_user_test.dart
 test/moderation_api_test.dart
+test/mute_squad_body_test.dart
 test/my_data_export_test.dart
 test/my_guardian_test.dart
 test/my_institute_response_test.dart
@@ -2108,6 +2190,7 @@ test/past_paper_test.dart
 test/permission_def_test.dart
 test/person_page_test.dart
 test/person_row_test.dart
+test/pin_message_body_test.dart
 test/plan_api_test.dart
 test/plan_days_days_inner_test.dart
 test/plan_days_test.dart
@@ -2264,6 +2347,7 @@ test/set_flag_body_test.dart
 test/set_password_body_test.dart
 test/set_role_permissions_body_test.dart
 test/set_setting_body_test.dart
+test/set_squad_admin_body_test.dart
 test/set_staff_enabled_body_test.dart
 test/set_switch_body_test.dart
 test/setting_set_test.dart
@@ -2271,6 +2355,8 @@ test/setting_view_test.dart
 test/settings_list_test.dart
 test/share_expo_result_body_test.dart
 test/share_post_body_test.dart
+test/share_to_chat_body_test.dart
+test/share_to_chat_result_test.dart
 test/show_studying_body_test.dart
 test/sign_in_methods_test.dart
 test/signal_sent_test.dart
@@ -2301,6 +2387,9 @@ test/staff_totp_reset_test.dart
 test/stall_stats_leaderboard_inner_test.dart
 test/stall_stats_recent_redemptions_inner_test.dart
 test/stall_stats_test.dart
+test/star_body_test.dart
+test/starred_list_items_inner_test.dart
+test/starred_list_test.dart
 test/start_check_body_test.dart
 test/start_focus_body_test.dart
 test/start_mock_body_test.dart
@@ -2383,6 +2472,7 @@ test/update_institution_body_test.dart
 test/update_me_body_test.dart
 test/update_plan_item_body_test.dart
 test/update_product_body_test.dart
+test/update_squad_info_body_test.dart
 test/update_task_body_test.dart
 test/user_exams_body_test.dart
 test/user_exams_main_test.dart

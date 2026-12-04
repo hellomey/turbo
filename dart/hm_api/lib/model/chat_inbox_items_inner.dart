@@ -17,6 +17,8 @@ class ChatInboxItemsInner {
     required this.name,
     required this.examCode,
     required this.unread,
+    required this.iconKey,
+    required this.muted,
     required this.last,
   });
 
@@ -28,6 +30,10 @@ class ChatInboxItemsInner {
 
   int unread;
 
+  String iconKey;
+
+  bool muted;
+
   ChatInboxItemsInnerLast? last;
 
   @override
@@ -36,6 +42,8 @@ class ChatInboxItemsInner {
     other.name == name &&
     other.examCode == examCode &&
     other.unread == unread &&
+    other.iconKey == iconKey &&
+    other.muted == muted &&
     other.last == last;
 
   @override
@@ -45,10 +53,12 @@ class ChatInboxItemsInner {
     (name.hashCode) +
     (examCode.hashCode) +
     (unread.hashCode) +
+    (iconKey.hashCode) +
+    (muted.hashCode) +
     (last.hashCode);
 
   @override
-  String toString() => 'ChatInboxItemsInner[squadId=$squadId, name=$name, examCode=$examCode, unread=$unread, last=$last]';
+  String toString() => 'ChatInboxItemsInner[squadId=$squadId, name=$name, examCode=$examCode, unread=$unread, iconKey=$iconKey, muted=$muted, last=$last]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -56,6 +66,8 @@ class ChatInboxItemsInner {
       json[r'name'] = this.name;
       json[r'examCode'] = this.examCode;
       json[r'unread'] = this.unread;
+      json[r'iconKey'] = this.iconKey;
+      json[r'muted'] = this.muted;
       json[r'last'] = this.last;
     return json;
   }
@@ -79,6 +91,8 @@ class ChatInboxItemsInner {
         assert(json[r'name'] != null, 'Required key "ChatInboxItemsInner[name]" has a null value in JSON.');
         assert(json[r'examCode'] != null, 'Required key "ChatInboxItemsInner[examCode]" has a null value in JSON.');
         assert(json[r'unread'] != null, 'Required key "ChatInboxItemsInner[unread]" has a null value in JSON.');
+        assert(json[r'iconKey'] != null, 'Required key "ChatInboxItemsInner[iconKey]" has a null value in JSON.');
+        assert(json[r'muted'] != null, 'Required key "ChatInboxItemsInner[muted]" has a null value in JSON.');
         return true;
       }());
 
@@ -87,6 +101,8 @@ class ChatInboxItemsInner {
         name: mapValueOfType<String>(json, r'name')!,
         examCode: mapValueOfType<String>(json, r'examCode')!,
         unread: mapValueOfType<int>(json, r'unread')!,
+        iconKey: mapValueOfType<String>(json, r'iconKey')!,
+        muted: mapValueOfType<bool>(json, r'muted')!,
         last: ChatInboxItemsInnerLast.fromJson(json[r'last']),
       );
     }
@@ -139,6 +155,8 @@ class ChatInboxItemsInner {
     'name',
     'examCode',
     'unread',
+    'iconKey',
+    'muted',
     'last',
   };
 }

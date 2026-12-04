@@ -3011,6 +3011,166 @@ class HmApi {
 
   // ------------------------------------------------------------------ direct messages and private accounts (r29)
 
+  // ---------------------------------------------------------- Squad chat, WhatsApp style (r30)
+
+  /// `GET /v1/squads/{id}/messages` (contract `ChatPage`): `items` plus the `pinned` message (or null).
+  /// Fetching also marks the chat as delivered for me (the second tick for the sender).
+  Future<Map<String, dynamic>> squadChat(
+    String id, {
+    String? after,
+    String? before,
+  }) async => _map(
+    await _get(
+      '/v1/squads/$id/messages${_query({'after': after, 'before': before})}',
+    ),
+  );
+
+  /// `POST /v1/squads/{id}/messages` with a reply and/or an uploaded photo ([imageId] from [createChatImageUpload]).
+  Future<Map<String, dynamic>> postSquadChat(
+    String id, {
+    String body = '',
+    String? replyToId,
+    String? imageId,
+  }) async => _map(
+    await _write('POST', '/v1/squads/$id/messages', {
+      'body': body,
+      'replyToId': ?replyToId,
+      'imageId': ?imageId,
+    }),
+  );
+
+  /// `POST /v1/squads/{id}/images` (contract `ChatImageUpload`): a signed URL for one private chat photo.
+  /// Upload the bytes with [putSignedUpload], then send `imageId` in the message.
+  /// `IMAGE_UPLOADS_DISABLED` when the server has no storage set up.
+  Future<Map<String, dynamic>> createChatImageUpload(
+    String squadId,
+    String contentType,
+  ) async => _map(
+    await _write('POST', '/v1/squads/$squadId/images', {
+      'contentType': contentType,
+    }),
+  );
+
+  /// `POST /v1/squads/messages/{id}/react`: an emoji, or null to take my reaction back.
+  Future<void> reactToSquadMessage(String messageId, String? emoji) =>
+      _write('POST', '/v1/squads/messages/$messageId/react', {'emoji': emoji});
+
+  /// `POST /v1/squads/messages/{id}/star`
+  Future<void> starSquadMessage(String messageId, bool starred) => _write(
+    'POST',
+    '/v1/squads/messages/$messageId/star',
+    {'starred': starred},
+  );
+
+  /// `POST /v1/squads/messages/{id}/delete`: [scope] is `me` or `everyone`.
+  Future<void> deleteSquadMessage(String messageId, String scope) =>
+      _write('POST', '/v1/squads/messages/$messageId/delete', {'scope': scope});
+
+  /// `GET /v1/squads/messages/{id}/info` (contract `MessageInfo`): who got and saw my message.
+  Future<Map<String, dynamic>> squadMessageInfo(String messageId) async =>
+      _map(await _get('/v1/squads/messages/$messageId/info'));
+
+  /// `GET /v1/chats/starred` (contract `StarredList`).
+  Future<List<Map<String, dynamic>>> starredChatMessages() async =>
+      _items(await _get('/v1/chats/starred'));
+
+  /// `POST /v1/chats/forward` (contract `ForwardResult`). Each target is `{targetType, targetId}`.
+  Future<Map<String, dynamic>> forwardChatMessages(
+    List<String> messageIds,
+    List<Map<String, String>> targets,
+  ) async => _map(
+    await _write('POST', '/v1/chats/forward', {
+      'messageIds': messageIds,
+      'targets': targets,
+    }),
+  );
+
+  /// `POST /v1/chats/share` (contract `ShareToChatResult`): a preview card for any shareable object.
+  /// [targetType] is `squad`, `direct` (chat id) or `person` (user id).
+  Future<Map<String, dynamic>> shareToChat({
+    required String targetType,
+    required String targetId,
+    required String objectType,
+    required String objectId,
+    required String title,
+    String? subtitle,
+    String? note,
+  }) async => _map(
+    await _write('POST', '/v1/chats/share', {
+      'targetType': targetType,
+      'targetId': targetId,
+      'objectType': objectType,
+      'objectId': objectId,
+      'title': title,
+      'subtitle': ?subtitle,
+      'note': ?note,
+    }),
+  );
+
+  /// `POST /v1/squads/{id}/info`: admins change the description or the group icon (one of the in-app keys).
+  Future<void> updateSquadInfo(
+    String squadId, {
+    String? description,
+    String? iconKey,
+  }) => _write('POST', '/v1/squads/$squadId/info', {
+    'description': ?description,
+    'iconKey': ?iconKey,
+  });
+
+  /// `POST /v1/squads/{id}/members` (contract `AddSquadMembersResult`).
+  Future<Map<String, dynamic>> addSquadMembers(
+    String squadId,
+    List<String> userIds,
+  ) async => _map(
+    await _write('POST', '/v1/squads/$squadId/members', {'userIds': userIds}),
+  );
+
+  /// `POST /v1/squads/{id}/members/{userId}/remove`
+  Future<void> removeSquadMember(String squadId, String userId) =>
+      _write('POST', '/v1/squads/$squadId/members/$userId/remove', null);
+
+  /// `POST /v1/squads/{id}/members/{userId}/admin`
+  Future<void> setSquadAdmin(String squadId, String userId, bool admin) =>
+      _write('POST', '/v1/squads/$squadId/members/$userId/admin', {
+        'admin': admin,
+      });
+
+  /// `POST /v1/squads/{id}/delete`: admins delete the squad for everyone.
+  Future<void> deleteSquad(String squadId) =>
+      _write('POST', '/v1/squads/$squadId/delete', null);
+
+  /// `POST /v1/squads/{id}/mute`
+  Future<void> muteSquad(String squadId, bool muted) =>
+      _write('POST', '/v1/squads/$squadId/mute', {'muted': muted});
+
+  /// `POST /v1/squads/{id}/pin`: admins pin a message, or null to unpin.
+  Future<void> pinSquadMessage(String squadId, String? messageId) =>
+      _write('POST', '/v1/squads/$squadId/pin', {'messageId': messageId});
+
+  /// `GET /v1/chats/privacy` (contract `ChatPrivacy`).
+  Future<Map<String, dynamic>> chatPrivacy() async =>
+      _map(await _get('/v1/chats/privacy'));
+
+  /// `POST /v1/chats/privacy`: `lastSeenVisibility` is everyone, contacts or nobody; `readReceipts` on or off.
+  Future<Map<String, dynamic>> setChatPrivacy({
+    String? lastSeenVisibility,
+    bool? readReceipts,
+  }) async => _map(
+    await _write('POST', '/v1/chats/privacy', {
+      'lastSeenVisibility': ?lastSeenVisibility,
+      'readReceipts': ?readReceipts,
+    }),
+  );
+
+  /// `GET /v1/chats/presence` (contract `ChatPresence`): active now and last seen, up to 50 people.
+  Future<List<Map<String, dynamic>>> chatPresence(
+    List<String> userIds,
+  ) async => _items(
+    await _get(
+      '/v1/chats/presence${_query({'userIds': userIds.take(50).join(',')})}',
+    ),
+  );
+
   /// `GET /v1/chats/direct` (contract `DirectChatInbox`): my one-to-one chats, newest first.
   Future<Map<String, dynamic>> directChats() async =>
       _map(await _get('/v1/chats/direct'));

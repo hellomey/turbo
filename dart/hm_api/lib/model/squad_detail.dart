@@ -16,6 +16,8 @@ class SquadDetail {
     required this.squad,
     this.members = const [],
     required this.myShowStudying,
+    required this.muted,
+    required this.isAdmin,
   });
 
   Squad squad;
@@ -24,27 +26,37 @@ class SquadDetail {
 
   bool myShowStudying;
 
+  bool muted;
+
+  bool isAdmin;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is SquadDetail &&
     other.squad == squad &&
     _deepEquality.equals(other.members, members) &&
-    other.myShowStudying == myShowStudying;
+    other.myShowStudying == myShowStudying &&
+    other.muted == muted &&
+    other.isAdmin == isAdmin;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (squad.hashCode) +
     (members.hashCode) +
-    (myShowStudying.hashCode);
+    (myShowStudying.hashCode) +
+    (muted.hashCode) +
+    (isAdmin.hashCode);
 
   @override
-  String toString() => 'SquadDetail[squad=$squad, members=$members, myShowStudying=$myShowStudying]';
+  String toString() => 'SquadDetail[squad=$squad, members=$members, myShowStudying=$myShowStudying, muted=$muted, isAdmin=$isAdmin]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'squad'] = this.squad;
       json[r'members'] = this.members;
       json[r'myShowStudying'] = this.myShowStudying;
+      json[r'muted'] = this.muted;
+      json[r'isAdmin'] = this.isAdmin;
     return json;
   }
 
@@ -66,6 +78,8 @@ class SquadDetail {
         assert(json[r'squad'] != null, 'Required key "SquadDetail[squad]" has a null value in JSON.');
         assert(json[r'members'] != null, 'Required key "SquadDetail[members]" has a null value in JSON.');
         assert(json[r'myShowStudying'] != null, 'Required key "SquadDetail[myShowStudying]" has a null value in JSON.');
+        assert(json[r'muted'] != null, 'Required key "SquadDetail[muted]" has a null value in JSON.');
+        assert(json[r'isAdmin'] != null, 'Required key "SquadDetail[isAdmin]" has a null value in JSON.');
         return true;
       }());
 
@@ -73,6 +87,8 @@ class SquadDetail {
         squad: Squad.fromJson(json[r'squad'])!,
         members: SquadMemberView.listFromJson(json[r'members']),
         myShowStudying: mapValueOfType<bool>(json, r'myShowStudying')!,
+        muted: mapValueOfType<bool>(json, r'muted')!,
+        isAdmin: mapValueOfType<bool>(json, r'isAdmin')!,
       );
     }
     return null;
@@ -123,6 +139,8 @@ class SquadDetail {
     'squad',
     'members',
     'myShowStudying',
+    'muted',
+    'isAdmin',
   };
 }
 
