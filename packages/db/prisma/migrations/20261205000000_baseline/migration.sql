@@ -717,6 +717,7 @@ CREATE TABLE "CosmeticItem" (
     "bundledAsset" TEXT,
     "palette" TEXT[] DEFAULT ARRAY[]::TEXT[],
     "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "proOnly" BOOLEAN NOT NULL DEFAULT false,
     "active" BOOLEAN NOT NULL DEFAULT true,
     "updatedBy" UUID,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -3237,6 +3238,17 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('chest.odds',                  '"[{\"points\":5,\"weight\":50},{\"points\":10,\"weight\":30},{\"points\":20,\"weight\":15},{\"points\":50,\"weight\":5}]"'),
   ('feed.post_max_length',        '1500'),
   ('feed.comment_max_length',     '600'),
+  ('limits.level_gate',                '10'),
+  ('limits.practice_daily_early',      '30'),
+  ('limits.practice_daily_later',      '15'),
+  ('limits.tracks_free',               '1'),
+  ('limits.tracks_pro',                '3'),
+  ('limits.free_pyq_years',            '2'),
+  ('limits.mistakes_free',             '20'),
+  ('limits.ai_doubt_free',             '3'),
+  ('limits.ai_doubt_pro',              '25'),
+  ('limits.squad_size_free',           '10'),
+  ('limits.squad_size_pro',            '50'),
   ('boost.enabled',               '0'),
   ('boost.cost_sparks',           '50'),
   ('boost.hours',                 '24'),
@@ -3272,7 +3284,8 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('app.play.min_build', '0')
 ON CONFLICT ("key") DO NOTHING;
 INSERT INTO "Setting" ("key", "value") VALUES
-  ('exam_hall.free_full_mocks_per_week', '1')
+  ('limits.mocks_per_month_free', '1'),
+  ('limits.stats_free_weeks', '2')
 ON CONFLICT ("key") DO NOTHING;
 INSERT INTO "Setting" ("key", "value") VALUES
   ('exam_hall.mock_target_full', '10'),

@@ -28,6 +28,7 @@ class SaveCosmeticBody {
     this.artworkUrl,
     this.palette = const [],
     this.sortOrder = 0,
+    this.proOnly = false,
     this.active = true,
   });
 
@@ -69,6 +70,9 @@ class SaveCosmeticBody {
   /// Maximum value: 100000
   int sortOrder;
 
+  /// Only for Pro learners. Must use the free unlock rule: Pro items are never priced
+  bool proOnly;
+
   bool active;
 
   @override
@@ -88,6 +92,7 @@ class SaveCosmeticBody {
     other.artworkUrl == artworkUrl &&
     _deepEquality.equals(other.palette, palette) &&
     other.sortOrder == sortOrder &&
+    other.proOnly == proOnly &&
     other.active == active;
 
   @override
@@ -108,10 +113,11 @@ class SaveCosmeticBody {
     (artworkUrl == null ? 0 : artworkUrl!.hashCode) +
     (palette.hashCode) +
     (sortOrder.hashCode) +
+    (proOnly.hashCode) +
     (active.hashCode);
 
   @override
-  String toString() => 'SaveCosmeticBody[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, palette=$palette, sortOrder=$sortOrder, active=$active]';
+  String toString() => 'SaveCosmeticBody[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, palette=$palette, sortOrder=$sortOrder, proOnly=$proOnly, active=$active]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -158,6 +164,7 @@ class SaveCosmeticBody {
     }
       json[r'palette'] = this.palette;
       json[r'sortOrder'] = this.sortOrder;
+      json[r'proOnly'] = this.proOnly;
       json[r'active'] = this.active;
     return json;
   }
@@ -203,6 +210,7 @@ class SaveCosmeticBody {
             ? (json[r'palette'] as Iterable).cast<String>().toList(growable: false)
             : const [],
         sortOrder: mapValueOfType<int>(json, r'sortOrder') ?? 0,
+        proOnly: mapValueOfType<bool>(json, r'proOnly') ?? false,
         active: mapValueOfType<bool>(json, r'active') ?? true,
       );
     }

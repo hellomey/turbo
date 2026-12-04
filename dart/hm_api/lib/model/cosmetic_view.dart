@@ -29,6 +29,7 @@ class CosmeticView {
     required this.bundledAsset,
     this.palette = const [],
     required this.sortOrder,
+    required this.proOnly,
     required this.trophyTitle,
     required this.owned,
     required this.equipped,
@@ -71,6 +72,9 @@ class CosmeticView {
 
   int sortOrder;
 
+  /// Part of HeyMey Pro: free learners cannot use it, and it is never sold
+  bool proOnly;
+
   String? trophyTitle;
 
   /// Free items, earned items and bought items are all owned
@@ -102,6 +106,7 @@ class CosmeticView {
     other.bundledAsset == bundledAsset &&
     _deepEquality.equals(other.palette, palette) &&
     other.sortOrder == sortOrder &&
+    other.proOnly == proOnly &&
     other.trophyTitle == trophyTitle &&
     other.owned == owned &&
     other.equipped == equipped &&
@@ -127,6 +132,7 @@ class CosmeticView {
     (bundledAsset == null ? 0 : bundledAsset!.hashCode) +
     (palette.hashCode) +
     (sortOrder.hashCode) +
+    (proOnly.hashCode) +
     (trophyTitle == null ? 0 : trophyTitle!.hashCode) +
     (owned.hashCode) +
     (equipped.hashCode) +
@@ -134,7 +140,7 @@ class CosmeticView {
     (lockedReason == null ? 0 : lockedReason!.hashCode);
 
   @override
-  String toString() => 'CosmeticView[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, bundledAsset=$bundledAsset, palette=$palette, sortOrder=$sortOrder, trophyTitle=$trophyTitle, owned=$owned, equipped=$equipped, canBuy=$canBuy, lockedReason=$lockedReason]';
+  String toString() => 'CosmeticView[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, bundledAsset=$bundledAsset, palette=$palette, sortOrder=$sortOrder, proOnly=$proOnly, trophyTitle=$trophyTitle, owned=$owned, equipped=$equipped, canBuy=$canBuy, lockedReason=$lockedReason]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -186,6 +192,7 @@ class CosmeticView {
     }
       json[r'palette'] = this.palette;
       json[r'sortOrder'] = this.sortOrder;
+      json[r'proOnly'] = this.proOnly;
     if (this.trophyTitle != null) {
       json[r'trophyTitle'] = this.trophyTitle;
     } else {
@@ -225,6 +232,7 @@ class CosmeticView {
         assert(json[r'unlockRule'] != null, 'Required key "CosmeticView[unlockRule]" has a null value in JSON.');
         assert(json[r'palette'] != null, 'Required key "CosmeticView[palette]" has a null value in JSON.');
         assert(json[r'sortOrder'] != null, 'Required key "CosmeticView[sortOrder]" has a null value in JSON.');
+        assert(json[r'proOnly'] != null, 'Required key "CosmeticView[proOnly]" has a null value in JSON.');
         assert(json[r'owned'] != null, 'Required key "CosmeticView[owned]" has a null value in JSON.');
         assert(json[r'equipped'] != null, 'Required key "CosmeticView[equipped]" has a null value in JSON.');
         assert(json[r'canBuy'] != null, 'Required key "CosmeticView[canBuy]" has a null value in JSON.');
@@ -250,6 +258,7 @@ class CosmeticView {
             ? (json[r'palette'] as Iterable).cast<String>().toList(growable: false)
             : const [],
         sortOrder: mapValueOfType<int>(json, r'sortOrder')!,
+        proOnly: mapValueOfType<bool>(json, r'proOnly')!,
         trophyTitle: mapValueOfType<String>(json, r'trophyTitle'),
         owned: mapValueOfType<bool>(json, r'owned')!,
         equipped: mapValueOfType<bool>(json, r'equipped')!,
@@ -318,6 +327,7 @@ class CosmeticView {
     'bundledAsset',
     'palette',
     'sortOrder',
+    'proOnly',
     'trophyTitle',
     'owned',
     'equipped',

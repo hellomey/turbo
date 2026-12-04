@@ -100,6 +100,7 @@
                   "CONSENT_REQUIRED",
                   "EXAM_NOT_FOUND",
                   "LESSON_NOT_FOUND",
+                  "LIMIT_REACHED",
                   "PRACTICE_DAILY_LIMIT",
                   "AI_LIMIT_REACHED",
                   "AI_BUSY",
@@ -108,6 +109,11 @@
                   "DUEL_NOT_FOUND",
                   "DUEL_ALREADY_SUBMITTED",
                   "DUEL_NO_QUESTIONS",
+                  "DASH_NOT_ENOUGH_QUESTIONS",
+                  "DASH_ALREADY_PLAYED",
+                  "DASH_RUN_NOT_FOUND",
+                  "DASH_COURSE_CHANGED",
+                  "DASH_PRACTICE_LOCKED",
                   "TOPIC_NOT_FOUND",
                   "QUESTION_NOT_FOUND",
                   "CHECK_NOT_AVAILABLE",
@@ -3778,6 +3784,123 @@
           "timeMs"
         ]
       },
+      "MyLimits": {
+        "type": "object",
+        "properties": {
+          "pro": {
+            "type": "boolean"
+          },
+          "level": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "levelGate": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeatureLimit"
+            }
+          },
+          "proOnly": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "feature": {
+                  "type": "string",
+                  "enum": [
+                    "readiness_trend",
+                    "stats_full",
+                    "listen",
+                    "post_impressions"
+                  ]
+                },
+                "allowed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "feature",
+                "allowed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "pro",
+          "level",
+          "levelGate",
+          "limits",
+          "proOnly"
+        ]
+      },
+      "FeatureLimit": {
+        "type": "object",
+        "properties": {
+          "feature": {
+            "type": "string",
+            "enum": [
+              "practice",
+              "tracks",
+              "mocks",
+              "mistakes",
+              "ai_doubt"
+            ]
+          },
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remaining": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "total"
+            ]
+          },
+          "resetsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "reached": {
+            "type": "boolean"
+          },
+          "proFeature": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "feature",
+          "limit",
+          "used",
+          "remaining",
+          "period",
+          "resetsAt",
+          "reached",
+          "proFeature"
+        ]
+      },
       "PracticeTrend": {
         "type": "object",
         "properties": {
@@ -3820,6 +3943,10 @@
             "minimum": 0
           },
           "totalCorrect": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limitedToWeeks": {
             "type": "integer",
             "minimum": 0
           }
@@ -4276,7 +4403,7 @@
       "MockAllowance": {
         "type": "object",
         "properties": {
-          "weekStart": {
+          "periodStart": {
             "type": "string",
             "format": "date"
           },
@@ -4300,7 +4427,7 @@
           }
         },
         "required": [
-          "weekStart",
+          "periodStart",
           "resetsAt",
           "freeFullMocksUsed",
           "freeFullMocksLimit",
@@ -13258,6 +13385,9 @@
           },
           "confidenceDuel": {
             "$ref": "#/components/schemas/DuelRules"
+          },
+          "flameDash": {
+            "$ref": "#/components/schemas/FlameDashRules"
           }
         },
         "required": [
@@ -13370,6 +13500,91 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 3
+      },
+      "FlameDashRules": {
+        "type": "object",
+        "properties": {
+          "durationSeconds": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "gatesMin": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "gatesMax": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "lanesPerGate": {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "integer"
+              },
+              "max": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "min",
+              "max"
+            ]
+          },
+          "scoredRunsPerDay": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "stake": {
+            "type": "string",
+            "enum": [
+              "none"
+            ]
+          },
+          "chanceElement": {
+            "type": "string",
+            "enum": [
+              "none"
+            ]
+          },
+          "correctPoints": {
+            "type": "integer"
+          },
+          "comboBonusPerStep": {
+            "type": "integer"
+          },
+          "comboStepsMax": {
+            "type": "integer"
+          },
+          "speedBonusMax": {
+            "type": "integer"
+          },
+          "prizeCurrencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "POINTS"
+              ]
+            }
+          }
+        },
+        "required": [
+          "durationSeconds",
+          "gatesMin",
+          "gatesMax",
+          "lanesPerGate",
+          "scoredRunsPerDay",
+          "stake",
+          "chanceElement",
+          "correctPoints",
+          "comboBonusPerStep",
+          "comboStepsMax",
+          "speedBonusMax",
+          "prizeCurrencies"
+        ]
       },
       "DailySpinState": {
         "type": "object",
@@ -13627,6 +13842,348 @@
           "answers"
         ],
         "additionalProperties": false
+      },
+      "FlameDashState": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string"
+          },
+          "examCode": {
+            "$ref": "#/components/schemas/ExamCode"
+          },
+          "asleep": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "in_progress",
+              "played",
+              "not_enough_questions"
+            ]
+          },
+          "rules": {
+            "$ref": "#/components/schemas/FlameDashRules"
+          },
+          "finishPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "result": {
+            "$ref": "#/components/schemas/FlameDashResult"
+          },
+          "boardOptIn": {
+            "type": "boolean"
+          },
+          "flameTrailToday": {
+            "type": "boolean"
+          },
+          "board": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlameDashBoardRow"
+            }
+          },
+          "nextCourseAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "day",
+          "examCode",
+          "asleep",
+          "status",
+          "rules",
+          "finishPoints",
+          "result",
+          "boardOptIn",
+          "flameTrailToday",
+          "board",
+          "nextCourseAt"
+        ]
+      },
+      "FlameDashResult": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "practice": {
+            "type": "boolean"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "correctCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalGates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accuracyPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "bestCombo": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pointsAwarded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notCounted": {
+            "type": "boolean"
+          },
+          "review": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlameDashReview"
+            }
+          },
+          "board": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlameDashBoardRow"
+            }
+          }
+        },
+        "required": [
+          "practice",
+          "score",
+          "correctCount",
+          "totalGates",
+          "accuracyPercent",
+          "bestCombo",
+          "pointsAwarded",
+          "notCounted",
+          "review",
+          "board"
+        ]
+      },
+      "FlameDashReview": {
+        "type": "object",
+        "properties": {
+          "gate": {
+            "type": "integer"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "chosenLane": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "correct": {
+            "type": "boolean"
+          },
+          "correctText": {
+            "type": "string"
+          },
+          "explanationMarkdown": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "gate",
+          "prompt",
+          "chosenLane",
+          "correct",
+          "correctText",
+          "explanationMarkdown"
+        ]
+      },
+      "FlameDashBoardRow": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "isMe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "displayName",
+          "score",
+          "isMe"
+        ]
+      },
+      "FlameDashCourse": {
+        "type": "object",
+        "properties": {
+          "digest": {
+            "type": "string"
+          },
+          "practice": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationMs": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "gates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlameDashGate"
+            }
+          }
+        },
+        "required": [
+          "digest",
+          "practice",
+          "startedAt",
+          "durationMs",
+          "gates"
+        ]
+      },
+      "FlameDashGate": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "lanes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlameDashLane"
+            },
+            "minItems": 2,
+            "maxItems": 3
+          },
+          "opensAtMs": {
+            "type": "integer"
+          },
+          "closesAtMs": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "prompt",
+          "lanes",
+          "opensAtMs",
+          "closesAtMs"
+        ]
+      },
+      "FlameDashLane": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      },
+      "FlameDashStartBody": {
+        "type": "object",
+        "properties": {
+          "examCode": {
+            "$ref": "#/components/schemas/ExamCode"
+          },
+          "practice": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "examCode"
+        ]
+      },
+      "FlameDashSubmitBody": {
+        "type": "object",
+        "properties": {
+          "examCode": {
+            "$ref": "#/components/schemas/ExamCode"
+          },
+          "digest": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gate": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 19
+                },
+                "lane": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4
+                },
+                "atMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 120000
+                }
+              },
+              "required": [
+                "gate",
+                "lane",
+                "atMs"
+              ]
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "examCode",
+          "digest",
+          "choices"
+        ]
+      },
+      "FlameDashBoardOptIn": {
+        "type": "object",
+        "properties": {
+          "optIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "optIn"
+        ]
+      },
+      "FlameDashBoardOptInBody": {
+        "type": "object",
+        "properties": {
+          "optIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "optIn"
+        ]
       },
       "ProductList": {
         "type": "object",
@@ -18636,7 +19193,7 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "Equipped item key by kind (frame, skin, theme, map_skin)"
+            "description": "Equipped item key by kind (frame, skin, theme, map_skin, background)"
           }
         },
         "required": [
@@ -18729,6 +19286,10 @@
           "sortOrder": {
             "type": "integer"
           },
+          "proOnly": {
+            "type": "boolean",
+            "description": "Part of HeyMey Pro: free learners cannot use it, and it is never sold"
+          },
           "trophyTitle": {
             "type": [
               "string",
@@ -18771,6 +19332,7 @@
           "bundledAsset",
           "palette",
           "sortOrder",
+          "proOnly",
           "trophyTitle",
           "owned",
           "equipped",
@@ -18789,7 +19351,8 @@
           "frame",
           "skin",
           "theme",
-          "map_skin"
+          "map_skin",
+          "background"
         ]
       },
       "CosmeticRarity": {
@@ -18858,7 +19421,8 @@
               "frame",
               "skin",
               "theme",
-              "map_skin"
+              "map_skin",
+              "background"
             ]
           },
           "key": {
@@ -18989,6 +19553,10 @@
           "sortOrder": {
             "type": "integer"
           },
+          "proOnly": {
+            "type": "boolean",
+            "description": "Part of HeyMey Pro: free learners cannot use it, and it is never sold"
+          },
           "active": {
             "type": "boolean"
           },
@@ -19024,6 +19592,7 @@
           "bundledAsset",
           "palette",
           "sortOrder",
+          "proOnly",
           "active",
           "updatedBy",
           "updatedAt",
@@ -19129,6 +19698,11 @@
             "minimum": 0,
             "maximum": 100000,
             "default": 0
+          },
+          "proOnly": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only for Pro learners. Must use the free unlock rule: Pro items are never priced"
           },
           "active": {
             "type": "boolean",
@@ -26350,6 +26924,81 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PracticeUsage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/limits": {
+      "get": {
+        "tags": [
+          "practice"
+        ],
+        "operationId": "getMyLimits",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "What the free plan includes for me, what I have used, and when it opens again. Pro has no caps except AI doubt help and tracks.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Caps and usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLimits"
                 }
               }
             }
@@ -42650,6 +43299,511 @@
         }
       }
     },
+    "/v1/games/flame-dash": {
+      "get": {
+        "tags": [
+          "games"
+        ],
+        "operationId": "getFlameDash",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Flame Dash today: rules, what is awarded, whether today's scored run is used, the friends board and the flame trail.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 120,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/ExamCode"
+            },
+            "required": true,
+            "name": "examCode",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "State",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlameDashState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/games/flame-dash/start": {
+      "post": {
+        "tags": [
+          "games"
+        ],
+        "operationId": "startFlameDash",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Start today's scored run (the server clock starts) or, after it, a practice run. The course has no answers. A repeat call within the run returns the same run.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlameDashStartBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Course",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlameDashCourse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sleeping, already played, practice not open yet or not enough questions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/games/flame-dash/submit": {
+      "post": {
+        "tags": [
+          "games"
+        ],
+        "operationId": "submitFlameDash",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Submit the lane choices with timestamps. The server scores them against the stored course and server time. One scored run a day.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlameDashSubmitBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Scored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlameDashResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No run started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already played or the course changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/games/flame-dash/practice": {
+      "post": {
+        "tags": [
+          "games"
+        ],
+        "operationId": "submitFlameDashPractice",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Grade a practice run on the same course. Nothing is recorded and nothing is awarded. Opens after today's scored run.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlameDashSubmitBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Graded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlameDashResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Practice not open yet or the course changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/games/flame-dash/board": {
+      "put": {
+        "tags": [
+          "games"
+        ],
+        "operationId": "setFlameDashBoard",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Opt in or out of the friends-only board. Your score shows only to mates and squad mates who also opted in. There is no public board.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 3600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlameDashBoardOptInBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlameDashBoardOptIn"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/billing/products": {
       "get": {
         "tags": [
@@ -43900,13 +45054,109 @@
         }
       }
     },
+    "/v1/billing/invoices/{id}/pdf": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "operationId": "getMyInvoicePdf",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One of my receipts as a PDF, for its owner only. With Razorpay test keys the page says: TEST - not a tax invoice. Someone else's id is NOT_FOUND.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 30,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF file",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/invoices/doc/{token}": {
       "get": {
         "tags": [
           "billing"
         ],
         "operationId": "viewInvoiceDocument",
-        "summary": "Printable HTML receipt for a link token.",
+        "summary": "Printable HTML receipt for a link token. With ?format=pdf the same receipt as a PDF file.",
         "x-heymey-auth": "public",
         "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [
@@ -43926,13 +45176,29 @@
             "required": true,
             "name": "token",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf"
+              ]
+            },
+            "required": false,
+            "name": "format",
+            "in": "query"
           }
         ],
         "responses": {
           "200": {
-            "description": "HTML page",
+            "description": "HTML page, or a PDF file with ?format=pdf",
             "content": {
               "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/pdf": {
                 "schema": {
                   "type": "string"
                 }

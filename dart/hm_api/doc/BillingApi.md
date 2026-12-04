@@ -20,6 +20,7 @@ Method | HTTP request | Description
 [**getFinanceReconciliation**](BillingApi.md#getfinancereconciliation) | **GET** /v1/desk/finance/reconciliation | Compares recorded Razorpay payments with the access learners hold: paid without access, refunded still active, stuck. Role FINANCE or ADMIN.
 [**getFinanceSummary**](BillingApi.md#getfinancesummary) | **GET** /v1/desk/finance/summary | Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
 [**getMyInvoice**](BillingApi.md#getmyinvoice) | **GET** /v1/me/invoices/{id} | One of my receipts as JSON. Someone else's id is NOT_FOUND.
+[**getMyInvoicePdf**](BillingApi.md#getmyinvoicepdf) | **GET** /v1/billing/invoices/{id}/pdf | One of my receipts as a PDF, for its owner only. With Razorpay test keys the page says: TEST - not a tax invoice. Someone else's id is NOT_FOUND.
 [**getMySubscription**](BillingApi.md#getmysubscription) | **GET** /v1/me/subscription | My plan, Pro end date, Sparks balance and receipts.
 [**listDeskPayments**](BillingApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
 [**listDeskProducts**](BillingApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
@@ -33,7 +34,7 @@ Method | HTTP request | Description
 [**verifyPayment**](BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
 [**verifyPlayPurchase**](BillingApi.md#verifyplaypurchase) | **POST** /v1/billing/play/verify | Play Store build only: checks a Google Play purchase token with Google and grants the one-time product once. The token must carry this account's id. Off (PAYMENTS_NOT_SET_UP) until the founder turns on Play Billing.
 [**verifySubscription**](BillingApi.md#verifysubscription) | **POST** /v1/billing/subscriptions/{id}/verify | Checks Razorpay's signature (payment_id|subscription_id) after Checkout. Grants the first charge once it is captured; otherwise the webhook does.
-[**viewInvoiceDocument**](BillingApi.md#viewinvoicedocument) | **GET** /v1/invoices/doc/{token} | Printable HTML receipt for a link token.
+[**viewInvoiceDocument**](BillingApi.md#viewinvoicedocument) | **GET** /v1/invoices/doc/{token} | Printable HTML receipt for a link token. With ?format=pdf the same receipt as a PDF file.
 
 
 # **cancelSubscription**
@@ -564,6 +565,53 @@ Name | Type | Description  | Notes
 
  - **Content-Type**: Not defined
  - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getMyInvoicePdf**
+> String getMyInvoicePdf(id)
+
+One of my receipts as a PDF, for its owner only. With Razorpay test keys the page says: TEST - not a tax invoice. Someone else's id is NOT_FOUND.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = BillingApi();
+final id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.getMyInvoicePdf(id);
+    print(result);
+} catch (e) {
+    print('Exception when calling BillingApi->getMyInvoicePdf: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+
+### Return type
+
+**String**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/pdf, application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -1179,9 +1227,9 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **viewInvoiceDocument**
-> String viewInvoiceDocument(token)
+> String viewInvoiceDocument(token, format)
 
-Printable HTML receipt for a link token.
+Printable HTML receipt for a link token. With ?format=pdf the same receipt as a PDF file.
 
 ### Example
 ```dart
@@ -1189,9 +1237,10 @@ import 'package:hm_api/api.dart';
 
 final api_instance = BillingApi();
 final token = token_example; // String | 
+final format = format_example; // String | 
 
 try {
-    final result = api_instance.viewInvoiceDocument(token);
+    final result = api_instance.viewInvoiceDocument(token, format);
     print(result);
 } catch (e) {
     print('Exception when calling BillingApi->viewInvoiceDocument: $e\n');
@@ -1203,6 +1252,7 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **token** | **String**|  | 
+ **format** | **String**|  | [optional] 
 
 ### Return type
 
@@ -1215,7 +1265,7 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: text/html, application/json
+ - **Accept**: text/html, application/pdf, application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

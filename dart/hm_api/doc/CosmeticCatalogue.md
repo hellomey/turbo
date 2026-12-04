@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **points** | **int** |  | 
 **sparks** | **int** |  | 
 **level** | **int** |  | 
-**equipped** | **Map<String, String>** | Equipped item key by kind (frame, skin, theme, map_skin) | [default to const {}]
+**equipped** | **Map<String, String>** | Equipped item key by kind (frame, skin, theme, map_skin, background) | [default to const {}]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 
