@@ -97,7 +97,7 @@ class MemSparks implements SparksStore {
   }
 }
 
-function setup(o: { xp?: number; points?: number; sparks?: number; trophies?: string[] } = {}) {
+function setup(o: { xp?: number; points?: number; sparks?: number; trophies?: string[]; pro?: boolean } = {}) {
   const store = new MemStore();
   const sparksStore = new MemSparks();
   if (o.sparks) sparksStore.rows.push({ delta: o.sparks, key: "purchase:seed" });
@@ -121,6 +121,7 @@ function setup(o: { xp?: number; points?: number; sparks?: number; trophies?: st
     },
     audit: { record: async (e) => void audits.push({ action: e.action, target: e.target }), recordIn: async () => undefined },
     now: () => new Date("2026-12-01T00:00:00Z"),
+    isPro: async () => o.pro === true,
   };
   return { store, ledger, audits, sparksStore, api: createCosmeticsModule({ deps }) };
 }
@@ -243,6 +244,23 @@ describe("store", () => {
     await expect(api.equip(USER, "frame", "theme_free")).rejects.toMatchObject({ code: "COSMETIC_NOT_FOUND" });
     await expect(api.equip(USER, "avatar", "frame_free")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     expect((await api.equip(USER, "frame", null)).equipped).toEqual({});
+  });
+
+  it("avatar backgrounds are Pro only: free learners get PRO_REQUIRED, Pro learners can equip and remove them", async () => {
+    const free = setup();
+    free.store.rows.set("bg_dusk", item({ key: "bg_dusk", kind: "background", proOnly: true, rarity: "rare" }));
+    await expect(free.api.equip(USER, "background", "bg_dusk")).rejects.toMatchObject({ code: "PRO_REQUIRED" });
+    const cat = await free.api.catalogue(USER);
+    expect(cat.items.find((i) => i.key === "bg_dusk")).toMatchObject({ owned: false, canBuy: false, proOnly: true });
+    const pro = setup({ pro: true });
+    pro.store.rows.set("bg_dusk", item({ key: "bg_dusk", kind: "background", proOnly: true }));
+    expect((await pro.api.equip(USER, "background", "bg_dusk")).equipped).toEqual({ background: "bg_dusk" });
+    expect((await pro.api.catalogue(USER)).items[0]).toMatchObject({ owned: true, equipped: true });
+    expect((await pro.api.equip(USER, "background", null)).equipped).toEqual({});
+  });
+
+  it("a Pro item can never be priced for Sparks or Points", () => {
+    expect(() => validateCosmetic({ key: "bg_x", kind: "background", name: "Bg", rarity: "rare", unlockRule: "sparks", pricePoints: null, priceSparks: 50, minLevel: null, trophyCode: null, seasonTag: null, collection: null, artworkUrl: null, palette: ["#111111", "#222222"], sortOrder: 1, proOnly: true })).toThrow();
   });
 
   it("catalogue hides inactive items and shows owned and equipped state", async () => {

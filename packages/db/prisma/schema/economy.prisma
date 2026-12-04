@@ -117,7 +117,7 @@ model UserMetric {
 model CosmeticItem {
   /// Stable key used by the app and the account, e.g. f_braids_diya or frame_neem_leaf. Never reused.
   key          String   @id
-  /// avatar | frame | skin | theme | map_skin
+  /// avatar | frame | skin | theme | map_skin | background
   kind         String
   name         String
   description  String   @default("")
@@ -142,6 +142,8 @@ model CosmeticItem {
   /// 2 to 4 hex colours the app uses to draw frames, themes and Map skins.
   palette      String[] @default([])
   sortOrder    Int      @default(0)
+  /// Part of HeyMey Pro (avatar backgrounds). Free to Pro learners, never priced.
+  proOnly      Boolean  @default(false)
   active       Boolean  @default(true)
   updatedBy    String?  @db.Uuid
   createdAt    DateTime @default(now())
