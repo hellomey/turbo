@@ -39,6 +39,20 @@ class HmAvatarBackground {
 
   /// Aurora and rays drift slowly for a few seconds. The rest stay still.
   bool get animated => pattern == 'aurora' || pattern == 'rays';
+
+  /// A quiet full-width wash of the same colours, for a header banner behind the avatar. The avatar itself keeps
+  /// its own round background; the banner is never a tile of it.
+  LinearGradient softGradient({double alpha = 0.22}) => LinearGradient(
+    colors: [
+      for (final c
+          in (colors.length >= 2
+              ? colors
+              : const [Color(0xFFFFE2B0), Color(0xFFF59E0B)]))
+        c.withValues(alpha: alpha),
+    ],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
 }
 
 /// A frame (colours and tier) and an optional background, as the learner has equipped them.
