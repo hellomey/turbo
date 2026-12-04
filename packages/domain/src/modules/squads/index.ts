@@ -18,7 +18,7 @@ export type { MemberRow, MessageRow, ModerationPort, NudgeRow, SquadRow, SquadSt
 export type { DirectChatRow, DirectDeps, DirectMemberRow, DirectMessageRow, DirectPerson, DirectStore } from "./application/direct-messages.js";
 export { DEFAULT_DISAPPEAR_SECONDS, DISAPPEAR_CHOICES, SHARE_PREFIX, directProblem } from "./application/direct-messages.js";
 export type {
-  ChatDeps, ChatDirectPort, ChatImagePort, ChatMemberState, ChatMsg, ChatStore, ChatView, LastSeenVisibility, PresenceView, PrivacyRow, ShareInput, Target, Tick,
+  ChatDeps, ChatDirectPort, ChatImagePort, ChatMemberState, ChatMsg, ChatStore, ChatView, LastSeenVisibility, MessageKind, PresenceView, PrivacyRow, ShareInput, Target, Tick,
 } from "./application/chat-service.js";
 export { defaultIconFor, DELETE_FOR_EVERYONE_MS, IMAGE_MAX_BYTES, IMAGE_TYPES, isReactionEmoji, SQUAD_ICONS, tickOf } from "./application/chat-service.js";
 export { createChatCipher, parseChatKey, type ChatCipher } from "./domain/chat-crypto.js";

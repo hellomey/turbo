@@ -432,3 +432,5 @@ export function createQuestionAdmin(
 
 export type { AutomationKind, BulkFilter, LogRow } from "./application/paper-automation.js";
 export type { ReviewState } from "./application/paper-pipeline.js";
+
+export type { BulkKind, CoverageRow as ContentCoverageRow } from "./application/content-ops.js";
