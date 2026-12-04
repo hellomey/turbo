@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../application/store_controller.dart';
 import '../domain/store_models.dart';
 import 'pricing/pro_plan_carousel.dart';
+import 'pricing/promo_price.dart';
 
 /// The learner's current pick: which plan, and whether it renews by UPI Autopay.
 class ProSelection {
@@ -118,6 +119,7 @@ class ProPlansSection extends ConsumerWidget {
           features: catalogue.proFeatures,
           isPro: subscription?.isPro == true,
           onPick: controller.pick,
+          onPromoEnded: () => ref.invalidate(catalogueProvider),
         ),
         const SizedBox(height: HmSpace.md),
         for (final plan in exam) ...[
@@ -183,10 +185,13 @@ class ProPlanCard extends StatelessWidget {
       textAlign: vertical ? TextAlign.center : TextAlign.start,
       style: text.titleMedium?.copyWith(fontWeight: FontWeight.w900),
     );
-    final price = Text(
-      product.price,
-      key: Key('price-${plan.key}'),
-      style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+    final price = PromoPrice(
+      product: product,
+      price: Text(
+        product.price,
+        key: Key('price-${plan.key}'),
+        style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+      ),
     );
     final details = <Widget>[
       if (hint != null)
@@ -366,15 +371,16 @@ class _AutoRenewCard extends StatelessWidget {
           subtitle = 'This plan always renews';
           explain =
               'You pay ${product.price} today. It renews on $end until you '
-              'stop it. Stop in one tap under Plan and receipts; the time you '
+              'stop it, always at ${product.price}, the price you subscribe at. Stop in one tap under Plan and receipts; the time you '
               'paid for stays.';
         } else if (selection.autoRenew) {
           subtitle = 'On, renews until you stop it';
           explain =
               'You pay ${product.price} today. It renews on $end for '
               '${product.price}, then every ${plan.every}, '
-              'through UPI Autopay or your card. Your bank sends a notice '
-              'before each charge. Stop in one tap under Plan and receipts, '
+              'through UPI Autopay or your card. That price stays the same '
+              'for as long as you keep it on, even if our prices change. '
+              'Your bank sends a notice before each charge. Stop in one tap under Plan and receipts, '
               'and the time you paid for stays.';
         } else {
           subtitle = 'Off, you pay once';

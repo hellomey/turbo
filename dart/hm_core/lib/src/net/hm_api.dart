@@ -646,6 +646,35 @@ class HmApi {
     }),
   );
 
+  /// `POST /v1/desk/billing/products/{productId}/promo` (ADMIN, contract `SetPromoBody`). A real promo: the original
+  /// price, the current price, an optional label and an optional end time. [confirm] must equal the product code.
+  Future<Map<String, dynamic>> setDeskProductPromo(
+    String productId, {
+    required int listPricePaise,
+    required int pricePaise,
+    required String confirm,
+    String? label,
+    DateTime? endsAt,
+  }) async => _map(
+    await _write('POST', '/v1/desk/billing/products/$productId/promo', {
+      'listPricePaise': listPricePaise,
+      'pricePaise': pricePaise,
+      'label': label,
+      'endsAt': endsAt?.toUtc().toIso8601String(),
+      'confirm': confirm,
+    }),
+  );
+
+  /// `POST /v1/desk/billing/products/{productId}/promo/end` (ADMIN): ends the promo now, back to the list price.
+  Future<Map<String, dynamic>> endDeskProductPromo(String productId) async =>
+      _map(
+        await _write(
+          'POST',
+          '/v1/desk/billing/products/$productId/promo/end',
+          <String, dynamic>{},
+        ),
+      );
+
   // ------------------------------------------------------------------ exam catalogue (plan v2 Phase 3)
 
   /// `GET /v1/exams` (public, contract `ExamList`): every published exam with its category.
