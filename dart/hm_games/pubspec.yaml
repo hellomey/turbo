@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
   hm_design:
     path: ../hm_design
+  material_ui: ^1.7.0
   hm_core:
     path: ../hm_core
 

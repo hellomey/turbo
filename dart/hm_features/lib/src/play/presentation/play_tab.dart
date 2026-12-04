@@ -9,6 +9,7 @@ import '../../expo/presentation/expo_challenge_screen.dart';
 import '../../progress/application/progress_controller.dart';
 import '../application/play_controller.dart';
 import 'confidence_duel_screen.dart';
+import 'flame_dash_card.dart';
 import 'daily_spin_screen.dart';
 
 /// Play hub (§10.5, BOLT-0115, design/ui/19): Daily Spin is the amber hero, Confidence Duel and Rules & odds sit
@@ -200,6 +201,8 @@ class PlayTab extends ConsumerWidget {
                           const SizedBox(height: HmSpace.md),
                           pair,
                         ],
+                        const SizedBox(height: HmSpace.md),
+                        const HmEnter(index: 3, child: FlameDashCard()),
                         const SizedBox(height: HmSpace.md),
                         HmEnter(index: 3, child: pointsCard),
                         const SizedBox(height: HmSpace.md),

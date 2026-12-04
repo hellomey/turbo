@@ -42,6 +42,11 @@ export const ERROR_CODES = {
   DUEL_NOT_FOUND: "We couldn't find that duel. Please start a new one.",
   DUEL_ALREADY_SUBMITTED: "This duel is already done. Start a new one.",
   DUEL_NO_QUESTIONS: "There are not enough questions for a duel in this exam yet.",
+  DASH_NOT_ENOUGH_QUESTIONS: "There are not enough questions for your exam yet. Flame Dash will open when there are.",
+  DASH_ALREADY_PLAYED: "You've played today's Flame Dash. A new course opens tomorrow.",
+  DASH_RUN_NOT_FOUND: "We couldn't find your run. Please start again.",
+  DASH_COURSE_CHANGED: "Today's course changed. Please start again.",
+  DASH_PRACTICE_LOCKED: "Practice opens after you finish today's scored run.",
 
   // Phase 2: core study (INT-002, BOLT-0008). Added, never renamed.
   TOPIC_NOT_FOUND: "We couldn't find that topic.",

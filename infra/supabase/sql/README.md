@@ -50,6 +50,8 @@ Staging first. Production only after staging rebuilt cleanly and the app was smo
 | 25 | `052_r31_plan_limits.sql` | Free vs Pro limits as Desk settings (Plans and limits). Existing rows are never overwritten. Run after 014. | `limit_settings = 13` |
 | 26 | `053_r31_mock_month_allowance.sql` | The free full mock allowance is per exam per IST month: adds the monthly setting, removes the weekly one. Old weekly rows are left alone. | `1` and `0` |
 | 27 | `054_r31_ai_doubt_counter.sql` | The daily counter table for AI doubt help (free 3, Pro 25). | `1` and `0` |
+| 55 | `055_flame_dash.sql` | Flame Dash (R31): the cached daily course per exam and day, one scored run per user per day, and the friends-board opt-in. RLS on, no app-role rights. | `tables_found = 3` |
+| 56 | `056_flame_dash_settings.sql` | Desk settings for Flame Dash: finish Points (default 10, clamped 0 to 50) and the fewest questions needed (default 12). Keeps existing values. | 2 rows |
 
 Run 012 again whenever a later file adds a table (it is safe to repeat).
 
