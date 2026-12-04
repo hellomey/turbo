@@ -1,4 +1,4 @@
--- 037_follow_requests: private accounts, short bios and follow requests (r29). Run after 012.
+-- 039_follow_requests: private accounts, short bios and follow requests (r29). Run after 012.
 -- No row in "UserSocial" means a public account with no bio and direct messages only between people who follow each
 -- other. Safe to run again.
 
@@ -35,5 +35,5 @@ END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '037_follow_requests' AS file, 2 - count(to_regclass(format('public.%I', t))) AS missing
+SELECT '039_follow_requests' AS file, 2 - count(to_regclass(format('public.%I', t))) AS missing
 FROM unnest(ARRAY['UserSocial', 'FollowRequest']::text[]) AS t;

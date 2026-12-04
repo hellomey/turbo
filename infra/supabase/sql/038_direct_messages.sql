@@ -1,4 +1,4 @@
--- 036_direct_messages: one-to-one chats (r29). Run after 013 (jobs) and 012 (rights).
+-- 038_direct_messages: one-to-one chats (r29). Run after 013 (jobs) and 012 (rights).
 -- Messages are stored only as AES-256-GCM ciphertext (the API holds the key in CHAT_ENCRYPTION_KEY; the key is never in
 -- the database or the repo). Each chat has a disappearing-message timer (0 = off, 86400 = 24 h, 604800 = 7 days, the
 -- default). The API hides expired messages on every read; the heymey-purge-direct-messages job deletes them in chunks.
@@ -65,7 +65,7 @@ SELECT cron.schedule('heymey-purge-direct-messages', '*/10 * * * *', $$SELECT pu
 COMMIT;
 
 -- Verify: missing must be 0, job must be 1.
-SELECT '036_direct_messages' AS file,
+SELECT '038_direct_messages' AS file,
   3 - count(to_regclass(format('public.%I', t))) AS missing,
   (SELECT count(*) FROM cron.job WHERE jobname = 'heymey-purge-direct-messages') AS job
 FROM unnest(ARRAY['DirectChat', 'DirectChatMember', 'DirectMessage']::text[]) AS t;
