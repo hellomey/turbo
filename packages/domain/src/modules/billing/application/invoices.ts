@@ -14,6 +14,7 @@ import {
   type InvoiceRecord,
   type SellerFacts,
 } from "../domain/invoice.js";
+import { renderInvoicePdf } from "../domain/invoice-pdf.js";
 
 export type InvoiceDraft = Omit<InvoiceRecord, "id" | "seq" | "number">;
 
@@ -40,6 +41,8 @@ export interface InvoiceDeps {
   clock: Clock;
   /** Secret for short-lived invoice links. Without it links are refused. */
   linkSecret: string | undefined;
+  /** Razorpay test keys: the PDF says "TEST - not a tax invoice". */
+  testMode?: boolean;
   /** Emails the receipt to the buyer once it is issued. Optional; a send failure never blocks the payment. */
   mailer?: { send(m: { to: string; subject: string; text: string; html: string }): Promise<void> };
 }
@@ -175,4 +178,22 @@ export async function renderByToken(d: InvoiceDeps, token: string): Promise<stri
   if (!t) throw new DomainError("NOT_FOUND");
   const inv = await owned(d, t.userId, t.invoiceId);
   return renderInvoiceHtml(inv, await d.invoices.creditNoteOf(inv.id), await sellerFacts(d.settings));
+}
+
+async function pdfOf(d: InvoiceDeps, inv: InvoiceRecord): Promise<{ filename: string; data: Buffer }> {
+  const data = renderInvoicePdf(inv, await d.invoices.creditNoteOf(inv.id), await sellerFacts(d.settings), { testMode: d.testMode ?? false });
+  return { filename: `heymey-receipt-${inv.number.replace(/[^A-Za-z0-9]+/g, "-")}.pdf`, data };
+}
+
+/** The receipt as a PDF, for its owner only (not found and not yours look the same). */
+export async function invoicePdf(d: InvoiceDeps, userId: string, id: string): Promise<{ filename: string; data: Buffer }> {
+  return pdfOf(d, await owned(d, userId, id));
+}
+
+/** The same PDF behind a link token, so the phone's browser can download it without a bearer token. */
+export async function pdfByToken(d: InvoiceDeps, token: string): Promise<{ filename: string; data: Buffer }> {
+  if (!d.linkSecret) throw new DomainError("NOT_FOUND");
+  const t = verifyInvoiceToken(d.linkSecret, token, d.clock.now().getTime());
+  if (!t) throw new DomainError("NOT_FOUND");
+  return pdfOf(d, await owned(d, t.userId, t.invoiceId));
 }

@@ -110,17 +110,38 @@ export class BillingController {
     return this.billing.invoiceLink(requireAuth(req).userId, parse(z.uuid(), id));
   }
 
+  /** The owner's receipt as a PDF. Private and never cached. */
+  @Get("v1/billing/invoices/:id/pdf")
+  async invoicePdf(@Req() req: HmRequest, @Param("id") id: string, @Res({ passthrough: true }) reply: FastifyReply): Promise<Buffer> {
+    const { filename, data } = await this.billing.invoicePdf(requireAuth(req).userId, parse(z.uuid(), id));
+    void reply
+      .type("application/pdf")
+      .header("Content-Disposition", `inline; filename="${filename}"`)
+      .header("Cache-Control", "no-store, private")
+      .header("X-Content-Type-Options", "nosniff");
+    return data;
+  }
+
   /** Public: the signed token is the credential. Plain HTML, nothing that can run, never cached or leaked by referrer. */
   @Get("v1/invoices/doc/:token")
-  async invoiceDocument(@Param("token") token: string, @Res({ passthrough: true }) reply: FastifyReply): Promise<string> {
-    const html = await this.billing.invoiceDocument(parse(z.string().min(20).max(400), token));
-    void reply
-      .type("text/html; charset=utf-8")
-      .header("Cache-Control", "no-store, private")
-      .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-      .header("X-Content-Type-Options", "nosniff")
-      .header("Referrer-Policy", "no-referrer")
-      .header("X-Robots-Tag", "noindex");
+  async invoiceDocument(@Param("token") token: string, @Query("format") format: string | undefined, @Res({ passthrough: true }) reply: FastifyReply): Promise<string | Buffer> {
+    const t = parse(z.string().min(20).max(400), token);
+    const locked = () =>
+      void reply
+        .header("Cache-Control", "no-store, private")
+        .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+        .header("X-Content-Type-Options", "nosniff")
+        .header("Referrer-Policy", "no-referrer")
+        .header("X-Robots-Tag", "noindex");
+    if (format === "pdf") {
+      const { filename, data } = await this.billing.invoicePdfByToken(t);
+      locked();
+      void reply.type("application/pdf").header("Content-Disposition", `inline; filename="${filename}"`);
+      return data;
+    }
+    const html = await this.billing.invoiceDocument(t);
+    locked();
+    void reply.type("text/html; charset=utf-8");
     return html;
   }
 

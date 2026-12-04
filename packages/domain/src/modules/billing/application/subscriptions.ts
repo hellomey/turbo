@@ -163,13 +163,23 @@ export async function verifySubscription(d: BillingDeps, userId: string, id: str
   if (!sub || sub.userId !== userId) throw new DomainError("NOT_FOUND");
   if (!gw.verifySubscriptionPayment(sub.razorpaySubscriptionId, paymentId, signature)) throw new DomainError("PAYMENT_SIGNATURE_INVALID");
   let granted = false;
+  // The signature proves this payment belongs to this subscription and was made at checkout, so access is granted now
+  // instead of waiting for the webhook (which stays the source of truth: the charge row is keyed by the payment, so
+  // whichever of the two arrives second finds the row paid and changes nothing). A failed or refunded payment is the
+  // only thing that holds access back. If Razorpay cannot be reached, the subscription's own price is what was charged.
+  let payment: { status: string; amountPaise: number; currency: string } | null = null;
   try {
-    const [payment, remote] = await Promise.all([gw.fetchPayment(paymentId), gw.fetchSubscription(sub.razorpaySubscriptionId)]);
-    await sync(d, sub, remote);
-    if (payment.status === "captured") await charge(d, sub, paymentId, payment.amountPaise, payment.currency, { via: "checkout", paymentId });
-  } catch (e) {
-    if (e instanceof DomainError) throw e;
-    // The webhook settles it; the app shows "processing".
+    payment = await gw.fetchPayment(paymentId);
+  } catch {
+    payment = null;
+  }
+  try {
+    await sync(d, sub, await gw.fetchSubscription(sub.razorpaySubscriptionId));
+  } catch {
+    // The webhook and the reconcile job settle the status.
+  }
+  if (!payment || payment.status === "captured" || payment.status === "authorized") {
+    await charge(d, sub, paymentId, payment?.amountPaise ?? sub.amountPaise, payment?.currency ?? "INR", { via: "checkout", paymentId });
   }
   // Paid once the charge row is paid, whether this call or an earlier webhook granted it.
   if ((await d.store.byOrderId(`${SUB_SOURCE}${paymentId}`))?.status === "paid") granted = true;
