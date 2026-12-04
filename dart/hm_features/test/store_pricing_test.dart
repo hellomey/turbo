@@ -277,17 +277,23 @@ void main() {
     'shows three plan cards with prices from the catalogue and the recommended one marked',
     (tester) async {
       await _pump(tester, _Api(_full));
-      for (final k in ['d30', 'd90', 'd365']) {
-        expect(find.byKey(Key('plan-$k')), findsOneWidget);
-      }
+      // The plans are a swipe: one card in the middle, the next peeking in.
+      expect(find.byKey(const Key('plan-d30')), findsOneWidget);
+      expect(find.byKey(const Key('plan-d90')), findsOneWidget);
       expect(find.byKey(const Key('price-d30')), findsOneWidget);
+      expect(find.byKey(const Key('saving-d30')), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('carousel-dot-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('carousel-dot-2')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('plan-d365')), findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(const Key('price-d90'))).data,
         '₹399',
       );
       expect(find.text('₹83 a month'), findsOneWidget);
       expect(find.byKey(const Key('saving-d365')), findsOneWidget);
-      expect(find.byKey(const Key('saving-d30')), findsNothing);
+      // Best value is computed from the prices, so it marks the 12 month card only.
       expect(find.text('Best value'), findsOneWidget);
       expect(find.byKey(const Key('pro-not-now')), findsOneWidget);
     },
@@ -325,7 +331,11 @@ void main() {
     (tester) async {
       final api = _Api(_full);
       await _pump(tester, api);
-      await tester.tap(find.byKey(const Key('plan-d90')));
+      await tester.ensureVisible(find.byKey(const Key('carousel-dot-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('carousel-dot-1')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('autorenew-switch')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('autorenew-switch')));
       await tester.pumpAndSettle();
@@ -386,6 +396,8 @@ void main() {
       final api = _Api(_full);
       final checkout = _Checkout(dismiss: true);
       await _pump(tester, api, checkout: checkout);
+      await tester.ensureVisible(find.byKey(const Key('autorenew-switch')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('autorenew-switch')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('pro-continue')));
@@ -455,11 +467,15 @@ void main() {
     testWidgets('lays out without overflow: $name', (tester) async {
       await _pump(tester, _Api(_full), size: size, textScale: scale);
       expect(tester.takeException(), isNull);
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('sparks-sparks_800')),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
+      final page = find.byType(Scrollable).first;
+      for (
+        var n = 0;
+        n < 40 && find.byKey(const Key('sparks-sparks_800')).evaluate().isEmpty;
+        n++
+      ) {
+        await tester.drag(page, const Offset(0, -300));
+        await tester.pump();
+      }
       expect(tester.takeException(), isNull);
       // The pinned button stays reachable.
       expect(find.byKey(const Key('pro-continue')), findsOneWidget);
