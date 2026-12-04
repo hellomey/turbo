@@ -107,7 +107,7 @@ const sql = [
   "-- Needs 003 (tables) and 015 (exams). Topics stay in review until staff verify each paper against its source_url in Desk.",
   "-- HELD: unlike 040, these topics are inserted with retiredAt set, so they are NOT on any Study Map yet. Desk (Ops, Content coverage, Publish held",
   "-- topics) or the optional 050_publish_syllabus_topics_optional.sql brings them back, per exam, after a reviewer checked each paper against its source_url.",
-  "-- An exam code that is not in \"Exam\" yet (for example tnpsc-group-1a, 1b, 1c) gets no tag; create the track in Desk, then run this file again.",
+  "-- An exam code that is not in \"Exam\" yet gets no tag (tnpsc-group-1a, 1b, 1c come from 015); run 015 first, then this file.",
   "",
   "BEGIN;",
   "",

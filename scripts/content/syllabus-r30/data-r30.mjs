@@ -23,7 +23,7 @@ export const R30_UNITS = [
     ["p3", "Paper III General Studies II", ["General Science", "Science and Technology in Development", "Geography of India, Climate Change and Disaster Management"]],
     ["p4", "Paper IV General Studies III", ["Forestry", "Environment", "Biodiversity Conservation and Wildlife Management"]],
   ].map(([p, title, us]) => ({
-    file: "r30-tnpsc",
+    file: "r30-tnpsc-1a",
     exam: "tnpsc-group-1a",
     code: `r30-tn-g1a-mains-${p}`,
     name: `TNPSC Group 1A · Mains · ${title} (Degree standard)`,
@@ -34,7 +34,7 @@ export const R30_UNITS = [
   })),
   // ================================================================ TNPSC Group 1B (Assistant Commissioner, HR and CE)
   {
-    file: "r30-tnpsc",
+    file: "r30-tnpsc-1b",
     exam: "tnpsc-group-1b",
     code: "r30-tn-g1b-mains-p2",
     name: "TNPSC Group 1B · Mains · Paper II General Studies (Degree standard)",
@@ -54,7 +54,7 @@ export const R30_UNITS = [
     ]),
   },
   {
-    file: "r30-tnpsc",
+    file: "r30-tnpsc-1b",
     exam: "tnpsc-group-1b",
     code: "r30-tn-g1b-mains-p3",
     name: "TNPSC Group 1B · Mains · Paper III Hindu Religion (Degree standard)",
@@ -75,7 +75,7 @@ export const R30_UNITS = [
     ]),
   },
   {
-    file: "r30-tnpsc",
+    file: "r30-tnpsc-1b",
     exam: "tnpsc-group-1b",
     code: "r30-tn-g1b-mains-p4",
     name: "TNPSC Group 1B · Mains · Paper IV Law (Degree standard)",
@@ -97,7 +97,7 @@ export const R30_UNITS = [
   },
   // ================================================================ TNPSC Group 1C (District Educational Officer)
   {
-    file: "r30-tnpsc",
+    file: "r30-tnpsc-1c",
     exam: "tnpsc-group-1c",
     code: "r30-tn-g1c-mains-p2",
     name: "TNPSC Group 1C · Mains · Paper II General Studies (Degree standard)",
@@ -107,7 +107,7 @@ export const R30_UNITS = [
     topics: units(["Modern History of India and Indian Culture", "Social Issues in India and Tamil Nadu", "Ethics and Integrity", "Indian Polity and Emerging Political Trends across the World affecting India"]),
   },
   {
-    file: "r30-tnpsc",
+    file: "r30-tnpsc-1c",
     exam: "tnpsc-group-1c",
     code: "r30-tn-g1c-mains-p3",
     name: "TNPSC Group 1C · Mains · Paper III General Studies (Degree standard)",
@@ -124,7 +124,7 @@ export const R30_UNITS = [
   },
   // ================================================================ TNPSC Group 5A (Assistant Section Officer, Secretariat)
   {
-    file: "r30-tnpsc",
+    file: "r30-tnpsc-5a",
     exam: "tnpsc-group-5a",
     code: "r30-tn-g5a-english",
     name: "TNPSC Group 5A · General English (Degree standard, descriptive)",

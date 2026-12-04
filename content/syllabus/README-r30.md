@@ -6,7 +6,7 @@ from `scripts/content/syllabus-r29/lib.mjs`). Edit the data module, never the YA
 
 | File | Exams | Subjects |
 | --- | --- | --- |
-| `r30-tnpsc.yaml` | `tnpsc-group-1a`, `tnpsc-group-1b`, `tnpsc-group-1c`, `tnpsc-group-5a` | Mains papers of Groups 1A, 1B, 1C; Group 5A General English |
+| `r30-tnpsc-1a.yaml`, `-1b`, `-1c`, `-5a` | `tnpsc-group-1a`, `1b`, `1c`, `5a` (one file per exam) | Mains papers of Groups 1A, 1B, 1C; Group 5A General English |
 | `r30-cuet.yaml` | `cuet-ug` | General Test, English, Physics, Chemistry, Biology, Mathematics, Applied Mathematics |
 | `r30-ugc-net.yaml` | `ugc-net` | Paper 1, and Paper 2 Commerce, Computer Science, Education, Economics |
 
