@@ -11,6 +11,8 @@ import '../../practice/domain/study_rules.dart';
 import '../../tracks/presentation/choose_exam_prompt.dart';
 import '../application/study_providers.dart';
 import '../domain/study_map_view.dart';
+import '../domain/subject_groups.dart';
+import 'group_progress_strip.dart';
 import 'lamp_path.dart';
 
 /// The Study Map (§10.6): a winding lamp path with a subject filter and a floating lamp count
@@ -37,6 +39,9 @@ class _StudyMapBodyState extends State<StudyMapBody> {
   /// null = every subject.
   String? _subject;
 
+  /// null = every group. Only used when the syllabus has Groups or Papers.
+  String? _group;
+
   void _tap(BuildContext context, TopicView topic) {
     if (!topic.hasLesson) {
       HmToast.of(context).show('Lesson coming soon.');
@@ -49,7 +54,11 @@ class _StudyMapBodyState extends State<StudyMapBody> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
-    final subjects = widget.map.subjects;
+    final allSubjects = widget.map.subjects;
+    final groups = groupSubjects(allSubjects);
+    final group = groups.where((g) => g.label == _group).firstOrNull;
+    // Subjects of the chosen group only; a flat syllabus keeps every subject.
+    final subjects = group?.subjects ?? allSubjects;
     final shown = [
       for (final s in subjects)
         if (_subject == null || s.code == _subject) ...s.topics,
@@ -69,8 +78,15 @@ class _StudyMapBodyState extends State<StudyMapBody> {
           title,
           const SizedBox(height: HmSpace.lg),
           ?widget.header,
-          for (final subject in subjects)
-            _LiteSubject(subject: subject, onTap: (t) => _tap(context, t)),
+          if (groups.isEmpty)
+            for (final subject in subjects)
+              _LiteSubject(subject: subject, onTap: (t) => _tap(context, t))
+          else
+            for (final g in groups) ...[
+              HmSectionTitle('${g.label}: ${g.lit} of ${g.total} lamps lit'),
+              for (final subject in g.subjects)
+                _LiteSubject(subject: subject, onTap: (t) => _tap(context, t)),
+            ],
         ],
       );
     }
@@ -126,6 +142,17 @@ class _StudyMapBodyState extends State<StudyMapBody> {
           children: [
             title,
             const SizedBox(height: HmSpace.md),
+            if (groups.isNotEmpty) ...[
+              GroupProgressStrip(
+                groups: groups,
+                selected: _group,
+                onSelect: (g) => setState(() {
+                  _group = g;
+                  _subject = null;
+                }),
+              ),
+              const SizedBox(height: HmSpace.md),
+            ],
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,

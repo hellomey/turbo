@@ -209,6 +209,9 @@ class _HmMeySaysState extends State<HmMeySays>
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final ink = Theme.of(context).colorScheme.onSurface;
+    final pal = context.hm;
+    // Dark mode: the bubble takes a raised dark surface so the light text stays readable on it.
+    final dark = pal.brightness == Brightness.dark;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -220,8 +223,8 @@ class _HmMeySaysState extends State<HmMeySays>
             child: ExcludeSemantics(
               child: CustomPaint(
                 painter: _BubblePainter(
-                  fill: Colors.white,
-                  edge: const Color(0xFFF1D9AE),
+                  fill: dark ? pal.surface2 : Colors.white,
+                  edge: dark ? pal.outline : const Color(0xFFF1D9AE),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(22, 14, 16, 14),
@@ -233,7 +236,7 @@ class _HmMeySaysState extends State<HmMeySays>
                         Text(
                           widget.eyebrow!,
                           style: text.labelMedium?.copyWith(
-                            color: const Color(0xFF9A5800),
+                            color: pal.primaryText,
                             fontWeight: FontWeight.w800,
                           ),
                         ),

@@ -367,6 +367,8 @@ Future<void> showCreateSheet(
   VoidCallback? onRoom,
   VoidCallback? onMock,
   VoidCallback? onPractice,
+  VoidCallback? onPapers,
+  VoidCallback? onCurrentAffairs,
 }) => showHmSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -399,8 +401,8 @@ Future<void> showCreateSheet(
       if (onFocus != null)
         (
           Icons.timer_outlined,
-          'Start a focus session',
-          'Pomodoro with app blocking',
+          'Study timer',
+          'Focus session with app blocking',
           onFocus,
         ),
       if (onPractice != null)
@@ -423,6 +425,20 @@ Future<void> showCreateSheet(
           'Start a study room',
           'Study on camera with up to 5 others',
           onRoom,
+        ),
+      if (onPapers != null)
+        (
+          Icons.description_outlined,
+          'Question papers',
+          'Official past papers and answer keys',
+          onPapers,
+        ),
+      if (onCurrentAffairs != null)
+        (
+          Icons.newspaper_rounded,
+          'Current affairs',
+          'The news that matters for your exam',
+          onCurrentAffairs,
         ),
       if (onGroup != null)
         (
