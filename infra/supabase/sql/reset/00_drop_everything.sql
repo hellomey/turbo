@@ -69,6 +69,7 @@ DO $$
 BEGIN
   IF to_regclass('storage.objects') IS NOT NULL THEN
     DROP POLICY IF EXISTS "post_images_no_client_access" ON storage.objects;
+    DROP POLICY IF EXISTS "chat_images_no_client_access" ON storage.objects;
   END IF;
 END $$;
 
