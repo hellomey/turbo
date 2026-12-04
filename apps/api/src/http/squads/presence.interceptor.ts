@@ -1,8 +1,10 @@
-import { CallHandler, ExecutionContext, Inject, Injectable, NestInterceptor } from "@nestjs/common";
+import type { CallHandler, ExecutionContext, NestInterceptor } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import type { ChatApi } from "@heymey/domain/modules/squads";
 import type { Observable } from "rxjs";
 import type { HmRequest } from "../../platform/request-context.js";
-import { CHAT_API } from "../../platform/tokens.js";
+import type { Clock } from "@heymey/domain/shared";
+import { CHAT_API, CLOCK } from "../../platform/tokens.js";
 
 const SKIP_BEFORE_NEXT_WRITE_MS = 60_000;
 
@@ -15,13 +17,13 @@ const SKIP_BEFORE_NEXT_WRITE_MS = 60_000;
 export class PresenceInterceptor implements NestInterceptor {
   private readonly lastWrite = new Map<string, number>();
 
-  constructor(@Inject(CHAT_API) private readonly chat: ChatApi) {}
+  constructor(@Inject(CHAT_API) private readonly chat: ChatApi, @Inject(CLOCK) private readonly clock: Clock) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const req = context.switchToHttp().getRequest<HmRequest>();
     const userId = req.auth?.userId;
     if (userId && !req.auth?.isMinor) {
-      const now = Date.now();
+      const now = this.clock.now().getTime();
       if (now - (this.lastWrite.get(userId) ?? 0) >= SKIP_BEFORE_NEXT_WRITE_MS) {
         this.lastWrite.set(userId, now);
         if (this.lastWrite.size > 5000) this.lastWrite.clear();

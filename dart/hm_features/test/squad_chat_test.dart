@@ -557,10 +557,13 @@ void main() {
         find.byKey(const Key('admin-badge-$_me'), skipOffstage: false),
         findsOneWidget,
       );
-      expect(
-        find.byKey(const Key('manage-$_other'), skipOffstage: false),
-        findsOneWidget,
+      // The member list builds lazily, and the rows above it are taller now: scroll to the other member's menu.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('manage-$_other')),
+        300,
+        scrollable: find.byType(Scrollable).first,
       );
+      expect(find.byKey(const Key('manage-$_other')), findsOneWidget);
       await tester.scrollUntilVisible(
         find.byKey(const Key('squad-delete')),
         300,

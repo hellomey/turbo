@@ -6,7 +6,7 @@ import type { ExamAlertsApi } from "@heymey/domain/modules/exams";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
 import { createBadges, type NotificationsApi } from "@heymey/domain/modules/notifications";
 import { DomainError, istDayKey, type Clock } from "@heymey/domain/shared";
-import { createChatCipher, createChatModule, createDirectMessagesModule, createSquadsModule, type ChatApi, type ChatCipher, type DirectMessagesApi, type SquadsApi } from "@heymey/domain/modules/squads";
+import { createChatCipher, createChatModule, createDirectMessagesModule, createSquadsModule, type ChatCipher, type DirectMessagesApi, type SquadsApi } from "@heymey/domain/modules/squads";
 import type { FeedApi } from "@heymey/domain/modules/feed";
 import { isMinorOn } from "@heymey/domain/modules/users";
 import type { ApiEnv } from "../../platform/env.js";
