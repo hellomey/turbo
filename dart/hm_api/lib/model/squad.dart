@@ -22,6 +22,7 @@ class Squad {
     required this.isOpen,
     required this.memberCount,
     required this.capacity,
+    required this.iconKey,
     this.nearby,
     this.sameExam,
     this.inviteCode,
@@ -44,6 +45,8 @@ class Squad {
   int memberCount;
 
   int capacity;
+
+  String iconKey;
 
   ///
   /// Please note: This property should have been non-nullable! Since the specification file
@@ -80,6 +83,7 @@ class Squad {
     other.isOpen == isOpen &&
     other.memberCount == memberCount &&
     other.capacity == capacity &&
+    other.iconKey == iconKey &&
     other.nearby == nearby &&
     other.sameExam == sameExam &&
     other.inviteCode == inviteCode;
@@ -96,12 +100,13 @@ class Squad {
     (isOpen.hashCode) +
     (memberCount.hashCode) +
     (capacity.hashCode) +
+    (iconKey.hashCode) +
     (nearby == null ? 0 : nearby!.hashCode) +
     (sameExam == null ? 0 : sameExam!.hashCode) +
     (inviteCode == null ? 0 : inviteCode!.hashCode);
 
   @override
-  String toString() => 'Squad[id=$id, name=$name, description=$description, examCode=$examCode, district=$district, language=$language, isOpen=$isOpen, memberCount=$memberCount, capacity=$capacity, nearby=$nearby, sameExam=$sameExam, inviteCode=$inviteCode]';
+  String toString() => 'Squad[id=$id, name=$name, description=$description, examCode=$examCode, district=$district, language=$language, isOpen=$isOpen, memberCount=$memberCount, capacity=$capacity, iconKey=$iconKey, nearby=$nearby, sameExam=$sameExam, inviteCode=$inviteCode]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -118,6 +123,7 @@ class Squad {
       json[r'isOpen'] = this.isOpen;
       json[r'memberCount'] = this.memberCount;
       json[r'capacity'] = this.capacity;
+      json[r'iconKey'] = this.iconKey;
     if (this.nearby != null) {
       json[r'nearby'] = this.nearby;
     } else {
@@ -159,6 +165,7 @@ class Squad {
         assert(json[r'isOpen'] != null, 'Required key "Squad[isOpen]" has a null value in JSON.');
         assert(json[r'memberCount'] != null, 'Required key "Squad[memberCount]" has a null value in JSON.');
         assert(json[r'capacity'] != null, 'Required key "Squad[capacity]" has a null value in JSON.');
+        assert(json[r'iconKey'] != null, 'Required key "Squad[iconKey]" has a null value in JSON.');
         return true;
       }());
 
@@ -172,6 +179,7 @@ class Squad {
         isOpen: mapValueOfType<bool>(json, r'isOpen')!,
         memberCount: mapValueOfType<int>(json, r'memberCount')!,
         capacity: mapValueOfType<int>(json, r'capacity')!,
+        iconKey: mapValueOfType<String>(json, r'iconKey')!,
         nearby: mapValueOfType<bool>(json, r'nearby'),
         sameExam: mapValueOfType<bool>(json, r'sameExam'),
         inviteCode: mapValueOfType<String>(json, r'inviteCode'),
@@ -231,6 +239,7 @@ class Squad {
     'isOpen',
     'memberCount',
     'capacity',
+    'iconKey',
   };
 }
 

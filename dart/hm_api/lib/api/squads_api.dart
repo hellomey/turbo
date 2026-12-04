@@ -16,6 +16,132 @@ class SquadsApi {
 
   final ApiClient apiClient;
 
+  /// Admins: add people I follow and who follow me back. Others are skipped with a reason.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [AddSquadMembersBody] addSquadMembersBody:
+  Future<Response> addSquadMembersWithHttpInfo(String squadId, String idempotencyKey, { AddSquadMembersBody? addSquadMembersBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/members'
+      .replaceAll('{squadId}', squadId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = addSquadMembersBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Admins: add people I follow and who follow me back. Others are skipped with a reason.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [AddSquadMembersBody] addSquadMembersBody:
+  Future<AddSquadMembersResult?> addSquadMembers(String squadId, String idempotencyKey, { AddSquadMembersBody? addSquadMembersBody, }) async {
+    final response = await addSquadMembersWithHttpInfo(squadId, idempotencyKey,  addSquadMembersBody: addSquadMembersBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AddSquadMembersResult',) as AddSquadMembersResult;
+    
+    }
+    return null;
+  }
+
+  /// A short-lived signed URL to upload one chat photo (jpeg, png or webp, up to 5 MB) to private storage. Send the returned imageId in the message.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChatImageUploadBody] chatImageUploadBody:
+  Future<Response> createChatImageUploadWithHttpInfo(String squadId, String idempotencyKey, { ChatImageUploadBody? chatImageUploadBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/images'
+      .replaceAll('{squadId}', squadId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = chatImageUploadBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// A short-lived signed URL to upload one chat photo (jpeg, png or webp, up to 5 MB) to private storage. Send the returned imageId in the message.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChatImageUploadBody] chatImageUploadBody:
+  Future<ChatImageUpload?> createChatImageUpload(String squadId, String idempotencyKey, { ChatImageUploadBody? chatImageUploadBody, }) async {
+    final response = await createChatImageUploadWithHttpInfo(squadId, idempotencyKey,  chatImageUploadBody: chatImageUploadBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ChatImageUpload',) as ChatImageUpload;
+    
+    }
+    return null;
+  }
+
   /// Start a squad. I become its captain.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -69,6 +195,128 @@ class SquadsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Squad',) as Squad;
+    
+    }
+    return null;
+  }
+
+  /// Admins: delete the squad for everyone, with its messages and photos.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> deleteSquadWithHttpInfo(String squadId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/delete'
+      .replaceAll('{squadId}', squadId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Admins: delete the squad for everyone, with its messages and photos.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Ok?> deleteSquad(String squadId, String idempotencyKey,) async {
+    final response = await deleteSquadWithHttpInfo(squadId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
+    
+    }
+    return null;
+  }
+
+  /// Delete for me, or for everyone (the sender within 48 hours, an admin any time).
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] messageId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeleteMessageBody] deleteMessageBody:
+  Future<Response> deleteSquadMessageWithHttpInfo(String messageId, String idempotencyKey, { DeleteMessageBody? deleteMessageBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/messages/{messageId}/delete'
+      .replaceAll('{messageId}', messageId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = deleteMessageBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Delete for me, or for everyone (the sender within 48 hours, an admin any time).
+  ///
+  /// Parameters:
+  ///
+  /// * [String] messageId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeleteMessageBody] deleteMessageBody:
+  Future<Ok?> deleteSquadMessage(String messageId, String idempotencyKey, { DeleteMessageBody? deleteMessageBody, }) async {
+    final response = await deleteSquadMessageWithHttpInfo(messageId, idempotencyKey,  deleteMessageBody: deleteMessageBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
     
     }
     return null;
@@ -137,6 +385,162 @@ class SquadsApi {
     return null;
   }
 
+  /// Forward up to 5 text or shared-item messages to up to 5 squads or people. Photos are skipped.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ForwardBody] forwardBody:
+  Future<Response> forwardChatMessagesWithHttpInfo(String idempotencyKey, { ForwardBody? forwardBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/chats/forward';
+
+    // ignore: prefer_final_locals
+    Object? postBody = forwardBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Forward up to 5 text or shared-item messages to up to 5 squads or people. Photos are skipped.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ForwardBody] forwardBody:
+  Future<ForwardResult?> forwardChatMessages(String idempotencyKey, { ForwardBody? forwardBody, }) async {
+    final response = await forwardChatMessagesWithHttpInfo(idempotencyKey,  forwardBody: forwardBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ForwardResult',) as ForwardResult;
+    
+    }
+    return null;
+  }
+
+  /// Active now and last seen for up to 50 people, as far as each person allows.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userIds (required):
+  Future<Response> getChatPresenceWithHttpInfo(String userIds,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/chats/presence';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+      queryParams.addAll(_queryParams('', 'userIds', userIds));
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Active now and last seen for up to 50 people, as far as each person allows.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userIds (required):
+  Future<ChatPresence?> getChatPresence(String userIds,) async {
+    final response = await getChatPresenceWithHttpInfo(userIds,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ChatPresence',) as ChatPresence;
+    
+    }
+    return null;
+  }
+
+  /// My last seen and read receipt settings.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getChatPrivacyWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/chats/privacy';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// My last seen and read receipt settings.
+  Future<ChatPrivacy?> getChatPrivacy() async {
+    final response = await getChatPrivacyWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ChatPrivacy',) as ChatPrivacy;
+    
+    }
+    return null;
+  }
+
   /// Join an open squad, or any squad with its invite code.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -195,7 +599,7 @@ class SquadsApi {
     return null;
   }
 
-  /// Leave a squad.
+  /// Leave a squad. The longest-standing member becomes admin if the last admin leaves; the squad is deleted when nobody is left.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -232,14 +636,14 @@ class SquadsApi {
     );
   }
 
-  /// Leave a squad.
+  /// Leave a squad. The longest-standing member becomes admin if the last admin leaves; the squad is deleted when nobody is left.
   ///
   /// Parameters:
   ///
   /// * [String] squadId (required):
   ///
   /// * [String] idempotencyKey (required):
-  Future<Ok?> leaveSquad(String squadId, String idempotencyKey,) async {
+  Future<LeaveSquadResult?> leaveSquad(String squadId, String idempotencyKey,) async {
     final response = await leaveSquadWithHttpInfo(squadId, idempotencyKey,);
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
@@ -248,7 +652,7 @@ class SquadsApi {
     // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
-      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'LeaveSquadResult',) as LeaveSquadResult;
     
     }
     return null;
@@ -300,6 +704,69 @@ class SquadsApi {
   /// * [String] idempotencyKey (required):
   Future<Ok?> markSquadRead(String squadId, String idempotencyKey,) async {
     final response = await markSquadReadWithHttpInfo(squadId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
+    
+    }
+    return null;
+  }
+
+  /// Mute or unmute the chat badge of this squad.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [MuteSquadBody] muteSquadBody:
+  Future<Response> muteSquadWithHttpInfo(String squadId, String idempotencyKey, { MuteSquadBody? muteSquadBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/mute'
+      .replaceAll('{squadId}', squadId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = muteSquadBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Mute or unmute the chat badge of this squad.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [MuteSquadBody] muteSquadBody:
+  Future<Ok?> muteSquad(String squadId, String idempotencyKey, { MuteSquadBody? muteSquadBody, }) async {
+    final response = await muteSquadWithHttpInfo(squadId, idempotencyKey,  muteSquadBody: muteSquadBody, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }
@@ -464,6 +931,69 @@ class SquadsApi {
     return null;
   }
 
+  /// Admins: pin one message to the top of the chat, or send messageId null to unpin.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [PinMessageBody] pinMessageBody:
+  Future<Response> pinSquadMessageWithHttpInfo(String squadId, String idempotencyKey, { PinMessageBody? pinMessageBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/pin'
+      .replaceAll('{squadId}', squadId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = pinMessageBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Admins: pin one message to the top of the chat, or send messageId null to unpin.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [PinMessageBody] pinMessageBody:
+  Future<Ok?> pinSquadMessage(String squadId, String idempotencyKey, { PinMessageBody? pinMessageBody, }) async {
+    final response = await pinSquadMessageWithHttpInfo(squadId, idempotencyKey,  pinMessageBody: pinMessageBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
+    
+    }
+    return null;
+  }
+
   /// Send a chat message. No phone numbers, links, emails or handles.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -604,6 +1134,133 @@ class SquadsApi {
     return null;
   }
 
+  /// React with an emoji. The same emoji again, or null, takes it back.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] messageId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChatReactBody] chatReactBody:
+  Future<Response> reactToSquadMessageWithHttpInfo(String messageId, String idempotencyKey, { ChatReactBody? chatReactBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/messages/{messageId}/react'
+      .replaceAll('{messageId}', messageId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = chatReactBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// React with an emoji. The same emoji again, or null, takes it back.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] messageId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChatReactBody] chatReactBody:
+  Future<Ok?> reactToSquadMessage(String messageId, String idempotencyKey, { ChatReactBody? chatReactBody, }) async {
+    final response = await reactToSquadMessageWithHttpInfo(messageId, idempotencyKey,  chatReactBody: chatReactBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
+    
+    }
+    return null;
+  }
+
+  /// Admins: remove a member. Only the captain can remove another admin.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> removeSquadMemberWithHttpInfo(String squadId, String userId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/members/{userId}/remove'
+      .replaceAll('{squadId}', squadId)
+      .replaceAll('{userId}', userId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Admins: remove a member. Only the captain can remove another admin.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Ok?> removeSquadMember(String squadId, String userId, String idempotencyKey,) async {
+    final response = await removeSquadMemberWithHttpInfo(squadId, userId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
+    
+    }
+    return null;
+  }
+
   /// Report a message to the moderators.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -721,6 +1378,132 @@ class SquadsApi {
     return null;
   }
 
+  /// Choose who sees my last seen (everyone, my contacts, nobody) and turn read receipts on or off.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChatPrivacyBody] chatPrivacyBody:
+  Future<Response> setChatPrivacyWithHttpInfo(String idempotencyKey, { ChatPrivacyBody? chatPrivacyBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/chats/privacy';
+
+    // ignore: prefer_final_locals
+    Object? postBody = chatPrivacyBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Choose who sees my last seen (everyone, my contacts, nobody) and turn read receipts on or off.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ChatPrivacyBody] chatPrivacyBody:
+  Future<ChatPrivacy?> setChatPrivacy(String idempotencyKey, { ChatPrivacyBody? chatPrivacyBody, }) async {
+    final response = await setChatPrivacyWithHttpInfo(idempotencyKey,  chatPrivacyBody: chatPrivacyBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ChatPrivacy',) as ChatPrivacy;
+    
+    }
+    return null;
+  }
+
+  /// Admins: make a member an admin, or take admin back.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetSquadAdminBody] setSquadAdminBody:
+  Future<Response> setSquadAdminWithHttpInfo(String squadId, String userId, String idempotencyKey, { SetSquadAdminBody? setSquadAdminBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/members/{userId}/admin'
+      .replaceAll('{squadId}', squadId)
+      .replaceAll('{userId}', userId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = setSquadAdminBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Admins: make a member an admin, or take admin back.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [SetSquadAdminBody] setSquadAdminBody:
+  Future<Ok?> setSquadAdmin(String squadId, String userId, String idempotencyKey, { SetSquadAdminBody? setSquadAdminBody, }) async {
+    final response = await setSquadAdminWithHttpInfo(squadId, userId, idempotencyKey,  setSquadAdminBody: setSquadAdminBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
+    
+    }
+    return null;
+  }
+
   /// Show or hide when I am studying and my weekly hours in this squad.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -779,6 +1562,64 @@ class SquadsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
+    
+    }
+    return null;
+  }
+
+  /// Share a post, doubt or any object into a squad or one-to-one chat as a preview card. Not for under-18 accounts.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ShareToChatBody] shareToChatBody:
+  Future<Response> shareToChatWithHttpInfo(String idempotencyKey, { ShareToChatBody? shareToChatBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/chats/share';
+
+    // ignore: prefer_final_locals
+    Object? postBody = shareToChatBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Share a post, doubt or any object into a squad or one-to-one chat as a preview card. Not for under-18 accounts.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ShareToChatBody] shareToChatBody:
+  Future<ShareToChatResult?> shareToChat(String idempotencyKey, { ShareToChatBody? shareToChatBody, }) async {
+    final response = await shareToChatWithHttpInfo(idempotencyKey,  shareToChatBody: shareToChatBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ShareToChatResult',) as ShareToChatResult;
     
     }
     return null;
@@ -876,6 +1717,59 @@ class SquadsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SquadDetail',) as SquadDetail;
+    
+    }
+    return null;
+  }
+
+  /// Message info for my own message: who has it and who has seen it (seen only with read receipts on).
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] messageId (required):
+  Future<Response> squadMessageInfoWithHttpInfo(String messageId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/messages/{messageId}/info'
+      .replaceAll('{messageId}', messageId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Message info for my own message: who has it and who has seen it (seen only with read receipts on).
+  ///
+  /// Parameters:
+  ///
+  /// * [String] messageId (required):
+  Future<MessageInfo?> squadMessageInfo(String messageId,) async {
+    final response = await squadMessageInfoWithHttpInfo(messageId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'MessageInfo',) as MessageInfo;
     
     }
     return null;
@@ -988,6 +1882,176 @@ class SquadsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SquadRanking',) as SquadRanking;
+    
+    }
+    return null;
+  }
+
+  /// Star or unstar a message. Stars are private to me.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] messageId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [StarBody] starBody:
+  Future<Response> starSquadMessageWithHttpInfo(String messageId, String idempotencyKey, { StarBody? starBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/messages/{messageId}/star'
+      .replaceAll('{messageId}', messageId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = starBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Star or unstar a message. Stars are private to me.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] messageId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [StarBody] starBody:
+  Future<Ok?> starSquadMessage(String messageId, String idempotencyKey, { StarBody? starBody, }) async {
+    final response = await starSquadMessageWithHttpInfo(messageId, idempotencyKey,  starBody: starBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
+    
+    }
+    return null;
+  }
+
+  /// My starred squad messages, newest first.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> starredChatMessagesWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/chats/starred';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// My starred squad messages, newest first.
+  Future<StarredList?> starredChatMessages() async {
+    final response = await starredChatMessagesWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StarredList',) as StarredList;
+    
+    }
+    return null;
+  }
+
+  /// Admins: change the group description or pick a new group icon from the in-app set. Adds a line to the chat.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [UpdateSquadInfoBody] updateSquadInfoBody:
+  Future<Response> updateSquadInfoWithHttpInfo(String squadId, String idempotencyKey, { UpdateSquadInfoBody? updateSquadInfoBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/info'
+      .replaceAll('{squadId}', squadId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = updateSquadInfoBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Admins: change the group description or pick a new group icon from the in-app set. Adds a line to the chat.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [UpdateSquadInfoBody] updateSquadInfoBody:
+  Future<Ok?> updateSquadInfo(String squadId, String idempotencyKey, { UpdateSquadInfoBody? updateSquadInfoBody, }) async {
+    final response = await updateSquadInfoWithHttpInfo(squadId, idempotencyKey,  updateSquadInfoBody: updateSquadInfoBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Ok',) as Ok;
     
     }
     return null;

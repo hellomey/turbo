@@ -565,23 +565,41 @@ Class | Method | HTTP request | Description
 *RoomsApi* | [**removeRoomPeer**](doc//RoomsApi.md#removeroompeer) | **POST** /v1/rooms/{roomId}/remove | Remove a person from the room; they cannot rejoin it. The person who started it only.
 *RoomsApi* | [**reportRoom**](doc//RoomsApi.md#reportroom) | **POST** /v1/rooms/{roomId}/report | Report a room to moderators and leave it. A room a moderator acts on is hidden and closed to new joins.
 *RoomsApi* | [**sendRoomSignal**](doc//RoomsApi.md#sendroomsignal) | **POST** /v1/rooms/{roomId}/signals | Send an offer, answer, ICE candidate or bye to one person in the room (at most 8 KB). Relayed as text, never stored after 10 minutes.
+*SquadsApi* | [**addSquadMembers**](doc//SquadsApi.md#addsquadmembers) | **POST** /v1/squads/{squadId}/members | Admins: add people I follow and who follow me back. Others are skipped with a reason.
+*SquadsApi* | [**createChatImageUpload**](doc//SquadsApi.md#createchatimageupload) | **POST** /v1/squads/{squadId}/images | A short-lived signed URL to upload one chat photo (jpeg, png or webp, up to 5 MB) to private storage. Send the returned imageId in the message.
 *SquadsApi* | [**createSquad**](doc//SquadsApi.md#createsquad) | **POST** /v1/squads | Start a squad. I become its captain.
+*SquadsApi* | [**deleteSquad**](doc//SquadsApi.md#deletesquad) | **POST** /v1/squads/{squadId}/delete | Admins: delete the squad for everyone, with its messages and photos.
+*SquadsApi* | [**deleteSquadMessage**](doc//SquadsApi.md#deletesquadmessage) | **POST** /v1/squads/messages/{messageId}/delete | Delete for me, or for everyone (the sender within 48 hours, an admin any time).
 *SquadsApi* | [**discoverSquads**](doc//SquadsApi.md#discoversquads) | **GET** /v1/squads/discover | Open squads for me: near me (same district), for my exam, or all.
+*SquadsApi* | [**forwardChatMessages**](doc//SquadsApi.md#forwardchatmessages) | **POST** /v1/chats/forward | Forward up to 5 text or shared-item messages to up to 5 squads or people. Photos are skipped.
+*SquadsApi* | [**getChatPresence**](doc//SquadsApi.md#getchatpresence) | **GET** /v1/chats/presence | Active now and last seen for up to 50 people, as far as each person allows.
+*SquadsApi* | [**getChatPrivacy**](doc//SquadsApi.md#getchatprivacy) | **GET** /v1/chats/privacy | My last seen and read receipt settings.
 *SquadsApi* | [**joinSquad**](doc//SquadsApi.md#joinsquad) | **POST** /v1/squads/join | Join an open squad, or any squad with its invite code.
-*SquadsApi* | [**leaveSquad**](doc//SquadsApi.md#leavesquad) | **POST** /v1/squads/{squadId}/leave | Leave a squad.
+*SquadsApi* | [**leaveSquad**](doc//SquadsApi.md#leavesquad) | **POST** /v1/squads/{squadId}/leave | Leave a squad. The longest-standing member becomes admin if the last admin leaves; the squad is deleted when nobody is left.
 *SquadsApi* | [**markSquadRead**](doc//SquadsApi.md#marksquadread) | **POST** /v1/squads/{squadId}/read | Mark this squad chat read up to now (when the chat is opened).
+*SquadsApi* | [**muteSquad**](doc//SquadsApi.md#mutesquad) | **POST** /v1/squads/{squadId}/mute | Mute or unmute the chat badge of this squad.
 *SquadsApi* | [**myNudges**](doc//SquadsApi.md#mynudges) | **GET** /v1/me/nudges | Wake-up nudges I have not seen.
 *SquadsApi* | [**mySquads**](doc//SquadsApi.md#mysquads) | **GET** /v1/squads/mine | Squads I am in (up to 3), with invite codes.
 *SquadsApi* | [**nudgeSquadMate**](doc//SquadsApi.md#nudgesquadmate) | **POST** /v1/squads/{squadId}/nudge | Send a friendly wake-up nudge to a squad mate (once every 6 hours each).
+*SquadsApi* | [**pinSquadMessage**](doc//SquadsApi.md#pinsquadmessage) | **POST** /v1/squads/{squadId}/pin | Admins: pin one message to the top of the chat, or send messageId null to unpin.
 *SquadsApi* | [**postSquadMessage**](doc//SquadsApi.md#postsquadmessage) | **POST** /v1/squads/{squadId}/messages | Send a chat message. No phone numbers, links, emails or handles.
 *SquadsApi* | [**rankings**](doc//SquadsApi.md#rankings) | **GET** /v1/rankings | Study hours or Points this week or month, for my exam, district, a squad of mine, or everyone. Opted-in people only.
+*SquadsApi* | [**reactToSquadMessage**](doc//SquadsApi.md#reacttosquadmessage) | **POST** /v1/squads/messages/{messageId}/react | React with an emoji. The same emoji again, or null, takes it back.
+*SquadsApi* | [**removeSquadMember**](doc//SquadsApi.md#removesquadmember) | **POST** /v1/squads/{squadId}/members/{userId}/remove | Admins: remove a member. Only the captain can remove another admin.
 *SquadsApi* | [**reportSquadMessage**](doc//SquadsApi.md#reportsquadmessage) | **POST** /v1/squads/messages/{messageId}/report | Report a message to the moderators.
 *SquadsApi* | [**seenNudges**](doc//SquadsApi.md#seennudges) | **POST** /v1/me/nudges/seen | Mark my nudges as seen.
+*SquadsApi* | [**setChatPrivacy**](doc//SquadsApi.md#setchatprivacy) | **POST** /v1/chats/privacy | Choose who sees my last seen (everyone, my contacts, nobody) and turn read receipts on or off.
+*SquadsApi* | [**setSquadAdmin**](doc//SquadsApi.md#setsquadadmin) | **POST** /v1/squads/{squadId}/members/{userId}/admin | Admins: make a member an admin, or take admin back.
 *SquadsApi* | [**setSquadPrivacy**](doc//SquadsApi.md#setsquadprivacy) | **POST** /v1/squads/{squadId}/privacy | Show or hide when I am studying and my weekly hours in this squad.
+*SquadsApi* | [**shareToChat**](doc//SquadsApi.md#sharetochat) | **POST** /v1/chats/share | Share a post, doubt or any object into a squad or one-to-one chat as a preview card. Not for under-18 accounts.
 *SquadsApi* | [**squadChats**](doc//SquadsApi.md#squadchats) | **GET** /v1/squads/chats | My squad chats: last message and unread count each, newest first. Polled about once a minute.
 *SquadsApi* | [**squadDetail**](doc//SquadsApi.md#squaddetail) | **GET** /v1/squads/{squadId} | A squad I am in: members, who is studying now, and weekly hours of members who share them.
+*SquadsApi* | [**squadMessageInfo**](doc//SquadsApi.md#squadmessageinfo) | **GET** /v1/squads/messages/{messageId}/info | Message info for my own message: who has it and who has seen it (seen only with read receipts on).
 *SquadsApi* | [**squadMessages**](doc//SquadsApi.md#squadmessages) | **GET** /v1/squads/{squadId}/messages | Chat messages, newest 50, or those after a time (polling). Moderated messages come back hidden.
 *SquadsApi* | [**squadRanking**](doc//SquadsApi.md#squadranking) | **GET** /v1/squads/ranking | This week: squads of my main exam ranked by the study hours members chose to share.
+*SquadsApi* | [**starSquadMessage**](doc//SquadsApi.md#starsquadmessage) | **POST** /v1/squads/messages/{messageId}/star | Star or unstar a message. Stars are private to me.
+*SquadsApi* | [**starredChatMessages**](doc//SquadsApi.md#starredchatmessages) | **GET** /v1/chats/starred | My starred squad messages, newest first.
+*SquadsApi* | [**updateSquadInfo**](doc//SquadsApi.md#updatesquadinfo) | **POST** /v1/squads/{squadId}/info | Admins: change the group description or pick a new group icon from the in-app set. Adds a line to the chat.
 *StoreApi* | [**buyCosmetic**](doc//StoreApi.md#buycosmetic) | **POST** /v1/cosmetics/{key}/buy | Buy one item with the Points or Sparks its rule asks for. Free, level and trophy items are never bought. Safe to retry.
 *StoreApi* | [**cosmeticArtworkTicket**](doc//StoreApi.md#cosmeticartworkticket) | **POST** /v1/desk/cosmetics/artwork-ticket | A short-lived signed upload for one artwork image on Cloudinary. 503 ARTWORK_UPLOADS_DISABLED when uploads are not set up. Role OPS or ADMIN.
 *StoreApi* | [**deskCosmetics**](doc//StoreApi.md#deskcosmetics) | **GET** /v1/desk/cosmetics | The whole catalogue, hidden items too, filtered and paged. Role OPS or ADMIN.
@@ -627,6 +645,9 @@ Class | Method | HTTP request | Description
 
  - [AccuracyPoint](doc//AccuracyPoint.md)
  - [AddInstitutionAdminBody](doc//AddInstitutionAdminBody.md)
+ - [AddSquadMembersBody](doc//AddSquadMembersBody.md)
+ - [AddSquadMembersResult](doc//AddSquadMembersResult.md)
+ - [AddSquadMembersResultSkippedInner](doc//AddSquadMembersResultSkippedInner.md)
  - [AddTaskBody](doc//AddTaskBody.md)
  - [AlertDraft](doc//AlertDraft.md)
  - [AlertDraftBody](doc//AlertDraftBody.md)
@@ -666,11 +687,23 @@ Class | Method | HTTP request | Description
  - [ChallengePatchBody](doc//ChallengePatchBody.md)
  - [ChallengePhase](doc//ChallengePhase.md)
  - [ChallengeStatus](doc//ChallengeStatus.md)
+ - [ChatImageUpload](doc//ChatImageUpload.md)
+ - [ChatImageUploadBody](doc//ChatImageUploadBody.md)
  - [ChatInbox](doc//ChatInbox.md)
  - [ChatInboxItemsInner](doc//ChatInboxItemsInner.md)
  - [ChatInboxItemsInnerLast](doc//ChatInboxItemsInnerLast.md)
  - [ChatMessageView](doc//ChatMessageView.md)
  - [ChatPage](doc//ChatPage.md)
+ - [ChatPagePinned](doc//ChatPagePinned.md)
+ - [ChatPresence](doc//ChatPresence.md)
+ - [ChatPresenceItemsInner](doc//ChatPresenceItemsInner.md)
+ - [ChatPrivacy](doc//ChatPrivacy.md)
+ - [ChatPrivacyBody](doc//ChatPrivacyBody.md)
+ - [ChatQuote](doc//ChatQuote.md)
+ - [ChatReactBody](doc//ChatReactBody.md)
+ - [ChatReaction](doc//ChatReaction.md)
+ - [ChatShareCard](doc//ChatShareCard.md)
+ - [ChatTarget](doc//ChatTarget.md)
  - [CheckInResult](doc//CheckInResult.md)
  - [CheckInResultAwarded](doc//CheckInResultAwarded.md)
  - [CheckKind](doc//CheckKind.md)
@@ -721,6 +754,7 @@ Class | Method | HTTP request | Description
  - [DeclineGuardianRequest200Response](doc//DeclineGuardianRequest200Response.md)
  - [DeleteAccountBody](doc//DeleteAccountBody.md)
  - [DeleteAccountResponse](doc//DeleteAccountResponse.md)
+ - [DeleteMessageBody](doc//DeleteMessageBody.md)
  - [Deleted](doc//Deleted.md)
  - [DeskAutomationEntry](doc//DeskAutomationEntry.md)
  - [DeskAutomationList](doc//DeskAutomationList.md)
@@ -908,6 +942,8 @@ Class | Method | HTTP request | Description
  - [FollowRequestAnswerBody](doc//FollowRequestAnswerBody.md)
  - [FollowRequestCount](doc//FollowRequestCount.md)
  - [FollowState](doc//FollowState.md)
+ - [ForwardBody](doc//ForwardBody.md)
+ - [ForwardResult](doc//ForwardResult.md)
  - [GameRules](doc//GameRules.md)
  - [GameRulesDailySpin](doc//GameRulesDailySpin.md)
  - [GameRulesSleep](doc//GameRulesSleep.md)
@@ -975,6 +1011,7 @@ Class | Method | HTTP request | Description
  - [LearningPathItem](doc//LearningPathItem.md)
  - [LearningPathItemBlockedBy](doc//LearningPathItemBlockedBy.md)
  - [LeaveInstituteResult](doc//LeaveInstituteResult.md)
+ - [LeaveSquadResult](doc//LeaveSquadResult.md)
  - [Lesson](doc//Lesson.md)
  - [LessonCompleteBody](doc//LessonCompleteBody.md)
  - [LessonDraft](doc//LessonDraft.md)
@@ -989,6 +1026,8 @@ Class | Method | HTTP request | Description
  - [MeBadges](doc//MeBadges.md)
  - [MediaSignBody](doc//MediaSignBody.md)
  - [MediaSignature](doc//MediaSignature.md)
+ - [MessageInfo](doc//MessageInfo.md)
+ - [MessageInfoSeenInner](doc//MessageInfoSeenInner.md)
  - [MilestoneCheck](doc//MilestoneCheck.md)
  - [MilestoneItem](doc//MilestoneItem.md)
  - [MilestoneList](doc//MilestoneList.md)
@@ -1032,6 +1071,7 @@ Class | Method | HTTP request | Description
  - [ModSummary](doc//ModSummary.md)
  - [ModUserRecord](doc//ModUserRecord.md)
  - [ModUserRecordUser](doc//ModUserRecordUser.md)
+ - [MuteSquadBody](doc//MuteSquadBody.md)
  - [MyDataExport](doc//MyDataExport.md)
  - [MyGuardian](doc//MyGuardian.md)
  - [MyInstitute](doc//MyInstitute.md)
@@ -1109,6 +1149,7 @@ Class | Method | HTTP request | Description
  - [PermissionDef](doc//PermissionDef.md)
  - [PersonPage](doc//PersonPage.md)
  - [PersonRow](doc//PersonRow.md)
+ - [PinMessageBody](doc//PinMessageBody.md)
  - [Plan](doc//Plan.md)
  - [PlanDays](doc//PlanDays.md)
  - [PlanDaysDaysInner](doc//PlanDaysDaysInner.md)
@@ -1258,6 +1299,7 @@ Class | Method | HTTP request | Description
  - [SetPasswordBody](doc//SetPasswordBody.md)
  - [SetRolePermissionsBody](doc//SetRolePermissionsBody.md)
  - [SetSettingBody](doc//SetSettingBody.md)
+ - [SetSquadAdminBody](doc//SetSquadAdminBody.md)
  - [SetStaffEnabledBody](doc//SetStaffEnabledBody.md)
  - [SetSwitchBody](doc//SetSwitchBody.md)
  - [SettingSet](doc//SettingSet.md)
@@ -1265,6 +1307,8 @@ Class | Method | HTTP request | Description
  - [SettingsList](doc//SettingsList.md)
  - [ShareExpoResultBody](doc//ShareExpoResultBody.md)
  - [SharePostBody](doc//SharePostBody.md)
+ - [ShareToChatBody](doc//ShareToChatBody.md)
+ - [ShareToChatResult](doc//ShareToChatResult.md)
  - [ShowStudyingBody](doc//ShowStudyingBody.md)
  - [SignInMethods](doc//SignInMethods.md)
  - [SignalSent](doc//SignalSent.md)
@@ -1294,6 +1338,9 @@ Class | Method | HTTP request | Description
  - [StallStats](doc//StallStats.md)
  - [StallStatsLeaderboardInner](doc//StallStatsLeaderboardInner.md)
  - [StallStatsRecentRedemptionsInner](doc//StallStatsRecentRedemptionsInner.md)
+ - [StarBody](doc//StarBody.md)
+ - [StarredList](doc//StarredList.md)
+ - [StarredListItemsInner](doc//StarredListItemsInner.md)
  - [StartCheckBody](doc//StartCheckBody.md)
  - [StartFocusBody](doc//StartFocusBody.md)
  - [StartMockBody](doc//StartMockBody.md)
@@ -1372,6 +1419,7 @@ Class | Method | HTTP request | Description
  - [UpdateMeBody](doc//UpdateMeBody.md)
  - [UpdatePlanItemBody](doc//UpdatePlanItemBody.md)
  - [UpdateProductBody](doc//UpdateProductBody.md)
+ - [UpdateSquadInfoBody](doc//UpdateSquadInfoBody.md)
  - [UpdateTaskBody](doc//UpdateTaskBody.md)
  - [UserExams](doc//UserExams.md)
  - [UserExamsBody](doc//UserExamsBody.md)
