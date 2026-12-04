@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../engage/application/engage_providers.dart'
+    show routeOpenerProvider;
 import '../../engage/domain/engage_rules.dart';
 import '../../engage/domain/next_action.dart' show quickQuestionCount;
 import '../../engage/presentation/next_step_panel.dart';
 import '../../engage/presentation/notify_explainer.dart';
+import '../../limits/limits.dart';
 import '../application/practice_controller.dart';
 import '../domain/practice_models.dart';
 import '../domain/study_rules.dart';
@@ -40,7 +43,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       final ctl = ref.read(provider.notifier);
       final limit = ref.read(provider).usage?.limit;
       ctl.limitSheetShown();
-      await LimitSheet.show(context, limit: limit);
+      await LimitSheet.show(
+        context,
+        limit: limit,
+        onSeePro: () => ref.read(routeOpenerProvider)(context, '/store'),
+      );
     });
     ref.listen(provider.select((s) => s.finished), (was, now) {
       if (was != true && now) {
@@ -71,6 +78,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
               onNext: ctl.next,
               onDone: () => Navigator.of(context).maybePop(),
               onRelight: widget.onRelight,
+              levelNote: const LevelGateBanner(),
               nextStep: state.finished && state.gradedCount > 0
                   ? NextStepPanel(done: practiceDone(widget.request, state))
                   : null,
@@ -90,7 +98,11 @@ class PracticeBody extends StatelessWidget {
     required this.onDone,
     this.onRelight,
     this.nextStep,
+    this.levelNote,
   });
+
+  /// R31: the free-plan level gate, said before a limit is reached. Null in tests and for Pro.
+  final Widget? levelNote;
 
   /// Shown under the session summary: the next step and "Done for today" (release 2.3).
   final Widget? nextStep;
@@ -144,6 +156,11 @@ class PracticeBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (levelNote != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: HmSpace.sm),
+                  child: levelNote,
+                ),
               if (usageLine != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: HmSpace.sm),
