@@ -334,6 +334,18 @@ class Store:
             (model, prompt, completion),
         )
 
+    # ------------------------------------------------------------ page watcher (sources.yaml, see watch.py)
+    def watch_get(self, page_id: str) -> dict | None:
+        r = self.one('SELECT "value" FROM "Setting" WHERE "key" = %s', (f"papers.watch.{page_id}",))
+        return dict(r["value"]) if r and isinstance(r["value"], dict) else None
+
+    def watch_put(self, page_id: str, value: dict) -> None:
+        self.q(
+            'INSERT INTO "Setting" ("key","value","updatedAt") VALUES (%s, %s, now()) '
+            'ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value", "updatedAt" = now()',
+            (f"papers.watch.{page_id}", Jsonb(value)),
+        )
+
     def daily_budget(self) -> int | None:
         r = self.one('SELECT "value" FROM "Setting" WHERE "key" = %s', ("ai.daily_token_budget",))
         try:

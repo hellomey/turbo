@@ -48,7 +48,7 @@ describe("exam catalogue (R24)", () => {
     "wbpsc-wbcs", "mppsc-sse",
     "cds", "afcat", "nda", "ctet", "tn-tet", "tn-trb-pg", "tn-trb-bt", "tn-trb-poly", "judicial-services",
     "ca-foundation", "ca-inter", "ca-final", "cs-foundation", "cs-executive", "cs-professional",
-    "cma-foundation", "cma-inter", "cma-final", "ugc-net", "csir-net",
+    "cma-foundation", "cma-inter", "cma-final", "ugc-net", "csir-net", "tnpsc-group-1a", "tnpsc-group-1b", "tnpsc-group-1c",
   ];
 
   it("lists exactly the founder's exams, each once, in government or professional", () => {

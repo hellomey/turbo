@@ -1,5 +1,6 @@
 """The daily run (r24): one bounded pass of the whole pipeline, started by GitHub Actions at 03:00 IST.
 
+    watch   hash the official index pages in sources.yaml; a changed page queues its source first (watch.py)
     revive  dead jobs from earlier days get one fresh set of attempts (failures are retried the next day, not in a loop)
     queue   one crawl per enabled source, optionally only the sources that feed the chosen exams
     work    the job queue (crawl, download, OCR, parse, map with auto-check) until it is empty or the budget is spent
@@ -51,6 +52,12 @@ def run_daily(env: jobs.Env, *, trigger: str, exams: list[str], budget_seconds: 
     revived = queued = remaining = published = 0
     try:
         revived = store.revive_dead(REVIVE_AFTER_HOURS, REVIVE_WITHIN_DAYS)
+        if env.watch is not None:
+            try:  # a watcher failure never stops the crawl: the pages are read again tomorrow
+                env.watch(day)
+            except Exception as e:
+                env.log(f"page watcher failed: {e.__class__.__name__}")
+                status = "partial"
         queued = sum(1 for sid in chosen if store.enqueue("crawl", sid, sid, {}, priority=2, key=f"crawl:{sid}:daily:{day}"))
         t0 = clock()
         while clock() - t0 < budget_seconds:

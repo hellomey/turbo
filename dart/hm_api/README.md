@@ -199,6 +199,8 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**deleteSavedReply**](doc//DeskApi.md#deletesavedreply) | **POST** /v1/desk/support/saved-replies/{replyId}/delete | Delete a saved reply. Audited. Role SUPPORT_AGENT or ADMIN.
 *DeskApi* | [**deskBuildMocks**](doc//DeskApi.md#deskbuildmocks) | **POST** /v1/desk/ops/mocks/build | Build or top up auto mocks from published questions, for one exam or all. done=false means call again. Role OPS or ADMIN. Audited.
 *DeskApi* | [**deskCloseRoom**](doc//DeskApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
+*DeskApi* | [**deskContentCoverage**](doc//DeskApi.md#deskcontentcoverage) | **GET** /v1/desk/ops/content-coverage | Per exam: topics, topics with lessons, topics with three or more published questions, official paper drafts (pending, auto-checked, approved) and published previous-year questions, sorted by the largest gap. Role OPS or ADMIN.
+*DeskApi* | [**deskContentPublish**](doc//DeskApi.md#deskcontentpublish) | **POST** /v1/desk/ops/content-publish | Publish, for one exam and in chunks, official-syllabus topics held for review (OPS or ADMIN), or lessons and practice questions waiting in review (ADMIN only). Questions stay labelled \"Practice set, not official\". The changed ids go to the Automation log, which can undo them. Audited.
 *DeskApi* | [**deskCosmetics**](doc//DeskApi.md#deskcosmetics) | **GET** /v1/desk/cosmetics | The whole catalogue, hidden items too, filtered and paged. Role OPS or ADMIN.
 *DeskApi* | [**deskDistractingApps**](doc//DeskApi.md#deskdistractingapps) | **GET** /v1/desk/ops/distracting-apps | Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
 *DeskApi* | [**deskGuardianLink**](doc//DeskApi.md#deskguardianlink) | **GET** /v1/desk/guardian/{childId} | Guardian link state for a child account (SUPPORT_AGENT or ADMIN). No guardian email or name.
@@ -516,6 +518,8 @@ Class | Method | HTTP request | Description
 *OpsApi* | [**approveAlertDraft**](doc//OpsApi.md#approvealertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/approve | Publish a draft to everyone following the exam. The author cannot approve. Role OPS or ADMIN. Audited.
 *OpsApi* | [**createAlertDraft**](doc//OpsApi.md#createalertdraft) | **POST** /v1/desk/ops/alert-drafts | Write an Exam Alert. It must link an official page. A second person publishes it. Role OPS or ADMIN. Audited.
 *OpsApi* | [**deskBuildMocks**](doc//OpsApi.md#deskbuildmocks) | **POST** /v1/desk/ops/mocks/build | Build or top up auto mocks from published questions, for one exam or all. done=false means call again. Role OPS or ADMIN. Audited.
+*OpsApi* | [**deskContentCoverage**](doc//OpsApi.md#deskcontentcoverage) | **GET** /v1/desk/ops/content-coverage | Per exam: topics, topics with lessons, topics with three or more published questions, official paper drafts (pending, auto-checked, approved) and published previous-year questions, sorted by the largest gap. Role OPS or ADMIN.
+*OpsApi* | [**deskContentPublish**](doc//OpsApi.md#deskcontentpublish) | **POST** /v1/desk/ops/content-publish | Publish, for one exam and in chunks, official-syllabus topics held for review (OPS or ADMIN), or lessons and practice questions waiting in review (ADMIN only). Questions stay labelled \"Practice set, not official\". The changed ids go to the Automation log, which can undo them. Audited.
 *OpsApi* | [**deskDistractingApps**](doc//OpsApi.md#deskdistractingapps) | **GET** /v1/desk/ops/distracting-apps | Every entry of the distracting apps list, hidden ones too. Role OPS or ADMIN.
 *OpsApi* | [**deskMockCoverage**](doc//OpsApi.md#deskmockcoverage) | **GET** /v1/desk/ops/mocks | Per published exam: the paper pattern against the published question pool, live mocks and what is missing. Role OPS or ADMIN.
 *OpsApi* | [**discardAlertDraft**](doc//OpsApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
@@ -735,9 +739,14 @@ Class | Method | HTTP request | Description
  - [ConsentPurpose](doc//ConsentPurpose.md)
  - [ConsentState](doc//ConsentState.md)
  - [ConsentStateChoicesInner](doc//ConsentStateChoicesInner.md)
+ - [ContentBulkKind](doc//ContentBulkKind.md)
+ - [ContentCoverage](doc//ContentCoverage.md)
+ - [ContentCoverageRow](doc//ContentCoverageRow.md)
  - [ContentLanguage](doc//ContentLanguage.md)
  - [ContentPack](doc//ContentPack.md)
  - [ContentPackList](doc//ContentPackList.md)
+ - [ContentPublishBody](doc//ContentPublishBody.md)
+ - [ContentPublishResult](doc//ContentPublishResult.md)
  - [CosmeticBuyResult](doc//CosmeticBuyResult.md)
  - [CosmeticCatalogue](doc//CosmeticCatalogue.md)
  - [CosmeticEquipBody](doc//CosmeticEquipBody.md)

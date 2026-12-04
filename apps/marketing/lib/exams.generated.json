@@ -214,6 +214,39 @@
     "pattern": null
   },
   {
+    "code": "tnpsc-group-1a",
+    "name": "TNPSC Group 1A",
+    "category": "government",
+    "conductingBody": "TNPSC",
+    "officialUrl": "https://www.tnpsc.gov.in/",
+    "description": "Combined Civil Services Examination - IA: Assistant Conservator of Forests.",
+    "fullCourse": false,
+    "audience": "adult",
+    "pattern": null
+  },
+  {
+    "code": "tnpsc-group-1b",
+    "name": "TNPSC Group 1B",
+    "category": "government",
+    "conductingBody": "TNPSC",
+    "officialUrl": "https://www.tnpsc.gov.in/",
+    "description": "Combined Civil Services Examination - IB: Assistant Commissioner, Hindu Religious and Charitable Endowments.",
+    "fullCourse": false,
+    "audience": "adult",
+    "pattern": null
+  },
+  {
+    "code": "tnpsc-group-1c",
+    "name": "TNPSC Group 1C",
+    "category": "government",
+    "conductingBody": "TNPSC",
+    "officialUrl": "https://www.tnpsc.gov.in/",
+    "description": "Combined Civil Services Examination - IC: District Educational Officer.",
+    "fullCourse": false,
+    "audience": "adult",
+    "pattern": null
+  },
+  {
     "code": "tnpsc-group-5a",
     "name": "TNPSC Group 5A",
     "category": "government",

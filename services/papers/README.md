@@ -289,3 +289,13 @@ Statuses come from one live crawl per source on 2026-12-02 (robots.txt first, on
 | ugc-net | ugcnet, csirnet | specific | Live: 179 UGC NET and 7 CSIR NET keys and papers. |
 | uppsc | uppsc | partial | uppsc.up.nic.in previous-papers page live: 49 files, none PCS on page 1; later pages are ASP.NET postbacks the crawler cannot follow. |
 | wbpsc | wbpsc | manual | wbpsc.gov.in did not answer from the test machine on 2026-12-02 (connection failed); retried daily, Ops adds papers by hand meanwhile. |
+
+## Page watcher (r30)
+
+`sources.yaml` lists the official index pages (paper lists, answer-key lists, syllabus pages) per exam, each with its own rate limit
+(at least 1 s, robots.txt first). `python -m app.cli watch` hashes the list of document links on each page (page chrome and visitor
+counters are ignored) and compares it with the last value, kept in the `Setting` table under `papers.watch.<id>`. A changed page queues
+a priority crawl of its source and raises one Desk notification; nothing is published. The daily run does this before it queues the
+crawls, and a watcher failure never stops the run. `python -m app.cli watch --dry-run` prints the pages without any network or database.
+Pages that refuse crawlers (upsc.gov.in, neet.nta.nic.in, jeemain.nta.nic.in answer 403) are not listed and never contacted.
+Tests use saved HTML fixtures (`tests/fixtures/watch_index_v*.html`), no live network.
