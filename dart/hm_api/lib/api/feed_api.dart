@@ -74,6 +74,69 @@ class FeedApi {
     return null;
   }
 
+  /// Accept (they become my follower) or reject a follow request.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [FollowRequestAnswerBody] followRequestAnswerBody:
+  Future<Response> answerFollowRequestWithHttpInfo(String userId, String idempotencyKey, { FollowRequestAnswerBody? followRequestAnswerBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/follow-requests/{userId}'
+      .replaceAll('{userId}', userId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = followRequestAnswerBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Accept (they become my follower) or reject a follow request.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [FollowRequestAnswerBody] followRequestAnswerBody:
+  Future<FollowRequestAnswer?> answerFollowRequest(String userId, String idempotencyKey, { FollowRequestAnswerBody? followRequestAnswerBody, }) async {
+    final response = await answerFollowRequestWithHttpInfo(userId, idempotencyKey,  followRequestAnswerBody: followRequestAnswerBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FollowRequestAnswer',) as FollowRequestAnswer;
+    
+    }
+    return null;
+  }
+
   /// Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -453,6 +516,94 @@ class FeedApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FeedPage',) as FeedPage;
+    
+    }
+    return null;
+  }
+
+  /// How many follow requests are waiting for me.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getFollowRequestCountWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/follow-requests/count';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// How many follow requests are waiting for me.
+  Future<FollowRequestCount?> getFollowRequestCount() async {
+    final response = await getFollowRequestCountWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FollowRequestCount',) as FollowRequestCount;
+    
+    }
+    return null;
+  }
+
+  /// My bio, whether my account is private, and whether anyone may message me.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getMySocialSettingsWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/social';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// My bio, whether my account is private, and whether anyone may message me.
+  Future<SocialSettings?> getMySocialSettings() async {
+    final response = await getMySocialSettingsWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SocialSettings',) as SocialSettings;
     
     }
     return null;
@@ -842,6 +993,69 @@ class FeedApi {
     return null;
   }
 
+  /// People waiting for me to accept their follow (private account), newest first.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<Response> listFollowRequestsWithHttpInfo({ String? cursor, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/follow-requests';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (cursor != null) {
+      queryParams.addAll(_queryParams('', 'cursor', cursor));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// People waiting for me to accept their follow (private account), newest first.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<PersonPage?> listFollowRequests({ String? cursor, int? limit, }) async {
+    final response = await listFollowRequestsWithHttpInfo( cursor: cursor, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PersonPage',) as PersonPage;
+    
+    }
+    return null;
+  }
+
   /// Who follows this learner, newest first, 20 at a time. Display names only. People under 18 never appear.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -978,6 +1192,50 @@ class FeedApi {
     return null;
   }
 
+  /// Suggested accounts: real adult accounts, same exam first, never people I follow. Empty when there is no one to suggest.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> listSuggestedPeopleWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/people/suggested';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Suggested accounts: real adult accounts, same exam first, never people I follow. Empty when there is no one to suggest.
+  Future<PersonPage?> listSuggestedPeople() async {
+    final response = await listSuggestedPeopleWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PersonPage',) as PersonPage;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'GET /v1/me/saved-posts' operation and returns the [Response].
   Future<Response> mySavedPostsWithHttpInfo() async {
     // ignore: prefer_const_declarations
@@ -1014,6 +1272,64 @@ class FeedApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FeedPage',) as FeedPage;
+    
+    }
+    return null;
+  }
+
+  /// Change my bio or the private-account and message switches. Only the fields sent change.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [PutSocialSettingsBody] putSocialSettingsBody:
+  Future<Response> putMySocialSettingsWithHttpInfo(String idempotencyKey, { PutSocialSettingsBody? putSocialSettingsBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/me/social';
+
+    // ignore: prefer_final_locals
+    Object? postBody = putSocialSettingsBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PUT',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Change my bio or the private-account and message switches. Only the fields sent change.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [PutSocialSettingsBody] putSocialSettingsBody:
+  Future<SocialSettings?> putMySocialSettings(String idempotencyKey, { PutSocialSettingsBody? putSocialSettingsBody, }) async {
+    final response = await putMySocialSettingsWithHttpInfo(idempotencyKey,  putSocialSettingsBody: putSocialSettingsBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SocialSettings',) as SocialSettings;
     
     }
     return null;

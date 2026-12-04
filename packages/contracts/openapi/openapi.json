@@ -15738,26 +15738,9 @@
             "type": "boolean"
           },
           "disappearSeconds": {
-            "anyOf": [
-              {
-                "type": "number",
-                "enum": [
-                  0
-                ]
-              },
-              {
-                "type": "number",
-                "enum": [
-                  86400
-                ]
-              },
-              {
-                "type": "number",
-                "enum": [
-                  604800
-                ]
-              }
-            ]
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 604800
           }
         },
         "additionalProperties": false

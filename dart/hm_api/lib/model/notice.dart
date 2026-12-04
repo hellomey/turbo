@@ -193,12 +193,16 @@ class NoticeKindEnum {
   static const newFollower = NoticeKindEnum._(r'new_follower');
   static const nudge = NoticeKindEnum._(r'nudge');
   static const milestone = NoticeKindEnum._(r'milestone');
+  static const followRequest = NoticeKindEnum._(r'follow_request');
+  static const followAccepted = NoticeKindEnum._(r'follow_accepted');
 
   /// List of all possible values in this [enum][NoticeKindEnum].
   static const values = <NoticeKindEnum>[
     newFollower,
     nudge,
     milestone,
+    followRequest,
+    followAccepted,
   ];
 
   static NoticeKindEnum? fromJson(dynamic value) => NoticeKindEnumTypeTransformer().decode(value);
@@ -240,6 +244,8 @@ class NoticeKindEnumTypeTransformer {
         case r'new_follower': return NoticeKindEnum.newFollower;
         case r'nudge': return NoticeKindEnum.nudge;
         case r'milestone': return NoticeKindEnum.milestone;
+        case r'follow_request': return NoticeKindEnum.followRequest;
+        case r'follow_accepted': return NoticeKindEnum.followAccepted;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

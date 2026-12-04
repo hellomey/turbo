@@ -66,7 +66,7 @@ export const SendDirectMessageBody = z.object({ body: z.string().min(1).max(1000
 export const DirectChatSettingsBody = z
   .object({
     muted: z.boolean().optional(),
-    disappearSeconds: z.union([z.literal(0), z.literal(86400), z.literal(604800)]).optional(),
+    disappearSeconds: z.int().min(0).max(604800).optional(),
   })
   .strict()
   .openapi("DirectChatSettingsBody");

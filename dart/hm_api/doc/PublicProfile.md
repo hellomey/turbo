@@ -17,6 +17,11 @@ Name | Type | Description | Notes
 **following** | **int** |  | 
 **posts** | **int** |  | 
 **followedByMe** | **bool** |  | 
+**followState** | [**FollowState**](FollowState.md) |  | 
+**bio** | **String** |  | 
+**isPrivate** | **bool** |  | 
+**canMessage** | **bool** |  | 
+**postsHidden** | **bool** |  | 
 **isMe** | **bool** |  | 
 **recentPosts** | [**List<FeedPost>**](FeedPost.md) |  | [default to const []]
 

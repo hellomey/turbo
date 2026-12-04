@@ -18,8 +18,10 @@ class PersonRow {
     required this.avatarId,
     this.avatarSeed,
     this.avatarStyle,
+    this.avatarKey,
     required this.trackCode,
     required this.followedByMe,
+    this.followState,
     required this.isMe,
   });
 
@@ -33,9 +35,19 @@ class PersonRow {
 
   String? avatarStyle;
 
+  String? avatarKey;
+
   String? trackCode;
 
   bool followedByMe;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  FollowState? followState;
 
   bool isMe;
 
@@ -46,8 +58,10 @@ class PersonRow {
     other.avatarId == avatarId &&
     other.avatarSeed == avatarSeed &&
     other.avatarStyle == avatarStyle &&
+    other.avatarKey == avatarKey &&
     other.trackCode == trackCode &&
     other.followedByMe == followedByMe &&
+    other.followState == followState &&
     other.isMe == isMe;
 
   @override
@@ -58,12 +72,14 @@ class PersonRow {
     (avatarId == null ? 0 : avatarId!.hashCode) +
     (avatarSeed == null ? 0 : avatarSeed!.hashCode) +
     (avatarStyle == null ? 0 : avatarStyle!.hashCode) +
+    (avatarKey == null ? 0 : avatarKey!.hashCode) +
     (trackCode == null ? 0 : trackCode!.hashCode) +
     (followedByMe.hashCode) +
+    (followState == null ? 0 : followState!.hashCode) +
     (isMe.hashCode);
 
   @override
-  String toString() => 'PersonRow[id=$id, displayName=$displayName, avatarId=$avatarId, avatarSeed=$avatarSeed, avatarStyle=$avatarStyle, trackCode=$trackCode, followedByMe=$followedByMe, isMe=$isMe]';
+  String toString() => 'PersonRow[id=$id, displayName=$displayName, avatarId=$avatarId, avatarSeed=$avatarSeed, avatarStyle=$avatarStyle, avatarKey=$avatarKey, trackCode=$trackCode, followedByMe=$followedByMe, followState=$followState, isMe=$isMe]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -84,12 +100,22 @@ class PersonRow {
     } else {
       json[r'avatarStyle'] = null;
     }
+    if (this.avatarKey != null) {
+      json[r'avatarKey'] = this.avatarKey;
+    } else {
+      json[r'avatarKey'] = null;
+    }
     if (this.trackCode != null) {
       json[r'trackCode'] = this.trackCode;
     } else {
       json[r'trackCode'] = null;
     }
       json[r'followedByMe'] = this.followedByMe;
+    if (this.followState != null) {
+      json[r'followState'] = this.followState;
+    } else {
+      json[r'followState'] = null;
+    }
       json[r'isMe'] = this.isMe;
     return json;
   }
@@ -122,8 +148,10 @@ class PersonRow {
         avatarId: mapValueOfType<int>(json, r'avatarId'),
         avatarSeed: mapValueOfType<String>(json, r'avatarSeed'),
         avatarStyle: mapValueOfType<String>(json, r'avatarStyle'),
+        avatarKey: mapValueOfType<String>(json, r'avatarKey'),
         trackCode: mapValueOfType<String>(json, r'trackCode'),
         followedByMe: mapValueOfType<bool>(json, r'followedByMe')!,
+        followState: FollowState.fromJson(json[r'followState']),
         isMe: mapValueOfType<bool>(json, r'isMe')!,
       );
     }
