@@ -252,6 +252,36 @@ describe("practice use cases", () => {
     expect((await api.mistakes(USER, { limit: 10 })).items).toHaveLength(2);
   });
 
+  it("R31: a level-aware limit port sets the free daily cap (here 2) and Pro stays unlimited", async () => {
+    const clock = new FakeClock("2026-10-22T10:00:00.000Z");
+    const limits = { dailyLimit: async (_u: string, pro: boolean) => (pro ? null : 2), mistakesCap: async () => null };
+    const { api, content } = buildPractice(clock, { limits });
+    const ids = content.bank.map((b) => b.question.id);
+    const s = await api.startSession(USER, { mode: "practice", examCode: EXAM, size: 5 });
+    await api.answer(USER, s.sessionId, body(ids[0] as string));
+    const r = await api.answer(USER, s.sessionId, body(ids[1] as string));
+    expect(r.usage).toMatchObject({ used: 2, limit: 2 });
+    expect(await codeOf(api.answer(USER, s.sessionId, body(ids[2] as string)))).toBe("PRACTICE_DAILY_LIMIT");
+    const pro = buildPractice(new FakeClock("2026-10-22T10:00:00.000Z"), { entitlement: "pro", limits });
+    expect((await pro.api.usage(USER)).limit).toBeNull();
+  });
+
+  it("R31: free sees only the latest mistakes up to the cap, paged; older ones are kept", async () => {
+    const clock = new FakeClock("2026-10-22T10:00:00.000Z");
+    const limits = { dailyLimit: async () => null, mistakesCap: async (_u: string, pro: boolean) => (pro ? null : 2) };
+    const { api } = buildPractice(clock, { limits });
+    const s = await api.startSession(USER, { mode: "practice", examCode: EXAM, size: 5 });
+    for (const q of s.questions.slice(0, 3)) {
+      clock.advanceMinutes(1);
+      await api.answer(USER, s.sessionId, body(q.id, ["b"]));
+    }
+    const p1 = await api.mistakes(USER, { limit: 1 });
+    expect(p1.items.map((i) => i.questionId)).toEqual([s.questions[2]?.id]);
+    const p2 = await api.mistakes(USER, { limit: 1, cursor: p1.nextCursor as string });
+    expect(p2.items.map((i) => i.questionId)).toEqual([s.questions[1]?.id]);
+    expect(p2.nextCursor).toBeNull();
+  });
+
   it("drills: Free never gets one and sees locked; Pro gets exactly one open drill after 3 wrong (inv. 9)", async () => {
     const clock = new FakeClock("2026-10-22T10:00:00.000Z");
     const free = buildPractice(clock);

@@ -132,3 +132,29 @@ export const PyqFacets = z
   .openapi("PyqFacets");
 
 export const PyqFacetQuery = z.object({ examCode: ExamCode });
+
+/** R31: caps and usage for the signed-in learner (Free vs Pro). `limit` null = unlimited. Nothing here is personal data. */
+export const FeatureLimit = z
+  .object({
+    feature: z.enum(["practice", "tracks", "mocks", "mistakes", "ai_doubt"]),
+    limit: z.number().int().nonnegative().nullable(),
+    used: z.number().int().nonnegative(),
+    remaining: z.number().int().nonnegative().nullable(),
+    period: z.enum(["day", "week", "total"]),
+    resetsAt: z.iso.datetime().nullable(),
+    reached: z.boolean(),
+    /** True when Pro lifts or raises this limit. */
+    proFeature: z.boolean(),
+  })
+  .openapi("FeatureLimit");
+
+export const MyLimits = z
+  .object({
+    pro: z.boolean(),
+    level: z.number().int().positive(),
+    /** Last level with the larger free daily practice allowance. */
+    levelGate: z.number().int().positive(),
+    limits: z.array(FeatureLimit),
+    proOnly: z.array(z.object({ feature: z.enum(["readiness_trend", "stats_full", "listen", "post_impressions"]), allowed: z.boolean() })),
+  })
+  .openapi("MyLimits");

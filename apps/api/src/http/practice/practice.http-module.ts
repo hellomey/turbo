@@ -1,13 +1,17 @@
 import { randomInt } from "node:crypto";
 import { Global, Module } from "@nestjs/common";
+import { ModuleRef } from "@nestjs/core";
 import type { PrismaClient } from "@heymey/db";
-import type { BillingApi, EntitlementReader } from "@heymey/domain/modules/billing";
+import { createLimitsService, type BillingApi, type EntitlementReader, type LimitsService } from "@heymey/domain/modules/billing";
+import { levelFor } from "@heymey/domain/modules/economy";
+import { istWeekStart } from "@heymey/domain/modules/exam-hall";
 import { createPracticeContent, type PracticeContentApi } from "@heymey/domain/modules/content";
-import { createPracticeModule } from "@heymey/domain/modules/practice";
+import { createPracticeModule, type PracticeApi } from "@heymey/domain/modules/practice";
 import type { SyllabusApi } from "@heymey/domain/modules/syllabus";
-import type { Clock } from "@heymey/domain/shared";
-import { BILLING_API, CLOCK, ENTITLEMENTS, PRACTICE_API, PRACTICE_CONTENT_API, PRISMA, SYLLABUS_API } from "../../platform/tokens.js";
+import { istDayKey, type Clock, type SettingsPort } from "@heymey/domain/shared";
+import { BILLING_API, CLOCK, ENTITLEMENTS, LIMITS_API, PRACTICE_API, PRACTICE_CONTENT_API, PRISMA, SETTINGS, SYLLABUS_API } from "../../platform/tokens.js";
 import { QuestionsController } from "../content/questions.controller.js";
+import { LimitsController } from "./limits.controller.js";
 import { PracticeController } from "./practice.controller.js";
 
 /**
@@ -17,7 +21,7 @@ import { PracticeController } from "./practice.controller.js";
  */
 @Global()
 @Module({
-  controllers: [PracticeController, QuestionsController],
+  controllers: [PracticeController, QuestionsController, LimitsController],
   providers: [
     // Real entitlements from billing (plan v2 Phase 1).
     { provide: ENTITLEMENTS, inject: [BILLING_API], useFactory: (billing: BillingApi): EntitlementReader => billing },
@@ -29,11 +33,34 @@ import { PracticeController } from "./practice.controller.js";
     },
     {
       provide: PRACTICE_API,
-      inject: [PRISMA, CLOCK, PRACTICE_CONTENT_API, ENTITLEMENTS],
-      useFactory: (prisma: PrismaClient, clock: Clock, content: PracticeContentApi, billing: EntitlementReader) =>
-        createPracticeModule({ prisma, clock, content, billing }),
+      inject: [PRISMA, CLOCK, PRACTICE_CONTENT_API, ENTITLEMENTS, LIMITS_API],
+      useFactory: (prisma: PrismaClient, clock: Clock, content: PracticeContentApi, billing: EntitlementReader, limits: LimitsService) =>
+        createPracticeModule({ prisma, clock, content, billing, limits: limits.practiceLimits() }),
+    },
+    {
+      // R31 Free vs Pro limits. Postgres counters only (the practice day counter, the mock allowance rows, track choices).
+      provide: LIMITS_API,
+      inject: [PRISMA, CLOCK, SETTINGS, ENTITLEMENTS, ModuleRef],
+      useFactory: (prisma: PrismaClient, clock: Clock, settings: SettingsPort, billing: EntitlementReader, refs: ModuleRef): LimitsService =>
+        createLimitsService({
+          settings,
+          clock,
+          isPro: async (userId) => (await billing.entitlementOf(userId)) === "pro",
+          level: async (userId) => levelFor((await prisma.xpAward.aggregate({ where: { userId }, _sum: { amount: true } }))._sum.amount ?? 0).level,
+          usage: async (userId, now) => {
+            const [day, mocks, tracks, mistakes] = await Promise.all([
+              prisma.practiceDayCounter.findUnique({ where: { userId_istDay: { userId, istDay: istDayKey(now) } } }),
+              prisma.mockAllowanceUse.count({ where: { userId, istMonth: { startsWith: `W${istWeekStart(now)}#` } } }),
+              prisma.userExamChoice.count({ where: { userId } }),
+              // Free users see at most the cap, so one page of 50 is enough to show "N of 20".
+              refs.get<PracticeApi>(PRACTICE_API, { strict: false }).mistakes(userId, { limit: 50 }),
+            ]);
+            // shortcut: no AI doubt route exists yet, so its counter stays 0 until it ships.
+            return { practiceToday: day?.counted ?? 0, mocksThisWeek: mocks, mistakes: mistakes.items.length, aiDoubtToday: 0, tracks };
+          },
+        }),
     },
   ],
-  exports: [PRACTICE_API, PRACTICE_CONTENT_API, ENTITLEMENTS],
+  exports: [PRACTICE_API, PRACTICE_CONTENT_API, ENTITLEMENTS, LIMITS_API],
 })
 export class PracticeHttpModule {}

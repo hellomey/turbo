@@ -122,4 +122,13 @@ export interface PracticeDeps {
   billing: EntitlementReader;
   clock: Clock;
   events: EventPublisher;
+  /** R31: level-aware free limits from Desk settings. Absent = the fixed defaults (30/day, all mistakes). */
+  limits?: PracticeLimitsPort;
+}
+
+export interface PracticeLimitsPort {
+  /** Questions counted per IST day; `null` = unlimited. */
+  dailyLimit(userId: string, pro: boolean): Promise<number | null>;
+  /** Mistakes a learner may open; `null` = all. */
+  mistakesCap(userId: string, pro: boolean): Promise<number | null>;
 }

@@ -41,9 +41,13 @@ async function entitledOf(d: PracticeDeps, userId: string): Promise<boolean> {
   return (await d.billing.entitlementOf(userId)) === "pro";
 }
 
+async function limitOf(d: PracticeDeps, userId: string, entitled: boolean): Promise<number | null> {
+  return d.limits ? d.limits.dailyLimit(userId, entitled) : dailyLimitFor(entitled ? "pro" : "free");
+}
+
 async function usageNow(d: PracticeDeps, userId: string, entitled: boolean): Promise<PracticeUsageDto> {
   const now = d.clock.now();
-  return usageOf(now, await d.repo.dayCounter(userId, istDayKey(now)), dailyLimitFor(entitled ? "pro" : "free"));
+  return usageOf(now, await d.repo.dayCounter(userId, istDayKey(now)), await limitOf(d, userId, entitled));
 }
 
 async function weakTopics(d: PracticeDeps, userId: string): Promise<string[]> {
@@ -139,7 +143,7 @@ async function record(d: PracticeDeps, r: RecordInput, entitled: boolean): Promi
   const offline = r.clientAt !== null;
   const answeredAt = judgedAnswerTime(now, r.clientAt);
   const istDay = istDayKey(answeredAt);
-  const limit = dailyLimitFor(entitled ? "pro" : "free");
+  const limit = await limitOf(d, r.userId, entitled);
   const topicId = r.graded.topicId;
   // Drill questions are picked outside the transaction (CSPRNG read); only Pro users can get a drill (inv. 9).
   const drillQuestionIds =
@@ -261,8 +265,21 @@ export async function acceptOfflineAnswer(d: PracticeDeps, userId: string, a: Pr
 /** GET /v1/me/mistakes: why mine was wrong, why the answer is right, which lamp to relight (§19.4 Q38). */
 export async function listMistakes(d: PracticeDeps, userId: string, q: { cursor?: string | undefined; limit: number }): Promise<MistakePageDto> {
   const after = decodeMistakeCursor(q.cursor);
-  const rows = await d.repo.mistakes(userId, { after, take: q.limit + 1 });
-  const page = rows.slice(0, q.limit);
+  const cap = d.limits ? await d.limits.mistakesCap(userId, await entitledOf(d, userId)) : null;
+  let rows: Awaited<ReturnType<PracticeDeps["repo"]["mistakes"]>>;
+  let page: typeof rows;
+  let more: boolean;
+  if (cap === null) {
+    rows = await d.repo.mistakes(userId, { after, take: q.limit + 1 });
+    page = rows.slice(0, q.limit);
+    more = rows.length > q.limit;
+  } else {
+    // Free: only the most recent `cap` mistakes are open; older ones are kept, not deleted.
+    rows = await d.repo.mistakes(userId, { take: cap });
+    const at = after ? rows.findIndex((r) => r.questionId === after.questionId) + 1 : 0;
+    page = rows.slice(at, at + q.limit);
+    more = at + q.limit < rows.length;
+  }
   const keys = new Map(
     (await d.content.atVersion(page.map((r) => ({ questionId: r.questionId, version: r.questionVersion })))).map((k) => [
       `${k.question.id}:${k.question.version}`,
@@ -284,7 +301,7 @@ export async function listMistakes(d: PracticeDeps, userId: string, q: { cursor?
     ];
   });
   const last = page[page.length - 1];
-  return { items, nextCursor: rows.length > q.limit && last ? encodeMistakeCursor(last.lastWrongAt, last.questionId) : null };
+  return { items, nextCursor: more && last ? encodeMistakeCursor(last.lastWrongAt, last.questionId) : null };
 }
 
 function encodeMistakeCursor(at: Date, questionId: string): string {

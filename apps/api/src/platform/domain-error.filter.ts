@@ -61,6 +61,7 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   RATE_LIMITED: 429,
   OTP_LOCKED: 429,
   PRACTICE_DAILY_LIMIT: 429,
+  LIMIT_REACHED: 429,
   AI_LIMIT_REACHED: 429,
   RANKED_DAILY_CAP: 429,
   // BOLT-0014: Exam Alerts webhook + Desk review (U-exams logical design, failure modes)

@@ -33,6 +33,7 @@ export const ERROR_CODES = {
   EXAM_NOT_FOUND: "We couldn't find that exam.",
   LESSON_NOT_FOUND: "This lesson is not ready yet.",
 
+  LIMIT_REACHED: "You have used what the free plan includes for this. Pro removes the limit, or it opens again later.",
   PRACTICE_DAILY_LIMIT: "You've used today's free questions. More open tomorrow at 12 AM.",
   AI_LIMIT_REACHED: "You've used your AI help for now.",
   AI_BUSY: "AI help is busy. Here is the written explanation.",

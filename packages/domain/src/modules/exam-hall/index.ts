@@ -117,3 +117,5 @@ export function createExamHallModule(deps: ExamHallModuleDeps): ExamHallApi {
   };
 }
 export * from "./infrastructure/growth-reads.js";
+
+export { istWeekStart } from "./domain/rules.js";

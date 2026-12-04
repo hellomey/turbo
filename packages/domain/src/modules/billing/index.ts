@@ -273,3 +273,19 @@ export function createFinanceDesk(deps: {
     },
   };
 }
+
+// ---- R31 Free vs Pro limits (pure policy).
+export {
+  DEFAULT_LIMIT_POLICY,
+  LIMIT_SETTING_KEYS,
+  buildLimits,
+  limitReachedError,
+  loadLimitPolicy,
+  mistakesVisible,
+  nextIstWeekStart,
+  practiceDailyLimit,
+  trackLimit,
+} from "./domain/limits.js";
+export type { FeatureLimit, LimitFeature, LimitPolicy, LimitUsage, LimitsView, ProOnlyFeature } from "./domain/limits.js";
+export { createLimitsService } from "./application/limits-service.js";
+export type { LimitsPorts, LimitsService } from "./application/limits-service.js";

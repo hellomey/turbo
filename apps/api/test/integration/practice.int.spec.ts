@@ -131,6 +131,10 @@ describe("practice over HTTP (BOLT-0010)", () => {
 
     const usage = await call("GET", "/v1/me/practice/usage", { token });
     expect(usage.json()).toMatchObject({ used: 30, limit: 30, limitSheetShownToday: true });
+    const limits = (await call("GET", "/v1/me/limits", { token })).json();
+    expect(limits).toMatchObject({ pro: false, level: 1, levelGate: 10 });
+    expect(limits.limits.find((l: { feature: string }) => l.feature === "practice")).toMatchObject({ limit: 30, used: 30, reached: true, period: "day" });
+    expect((await call("GET", "/v1/me/limits")).statusCode).toBe(401);
     const userId = (await prisma.practiceAnswer.findFirstOrThrow({ where: { sessionId: s.sessionId } })).userId;
     expect(await prisma.practiceAnswer.count({ where: { userId } })).toBe(30);
   });
