@@ -15,7 +15,7 @@ import { PrismaSquadStore } from "./infrastructure/prisma-squad-store.js";
 export const SquadsModule = { name: "squads" } as const;
 
 export type { MemberRow, MessageRow, ModerationPort, NudgeRow, SquadRow, SquadStore } from "./application/squads-service.js";
-export type { DirectChatRow, DirectDeps, DirectMemberRow, DirectMessageRow, DirectPerson, DirectStore } from "./application/direct-messages.js";
+export type { DirectChatRow, DirectDeps, DirectMemberRow, DirectMessageRow, DirectPerson, DirectPrivacyRow, DirectSendInput, DirectMessageView, DirectStore } from "./application/direct-messages.js";
 export { DEFAULT_DISAPPEAR_SECONDS, DISAPPEAR_CHOICES, SHARE_PREFIX, directProblem } from "./application/direct-messages.js";
 export type {
   ChatDeps, ChatDirectPort, ChatImagePort, ChatMemberState, ChatMsg, ChatStore, ChatView, LastSeenVisibility, MessageKind, PresenceView, PrivacyRow, ShareInput, Target, Tick,
@@ -96,7 +96,12 @@ export function createSquadsModule(
 /** One-to-one chats (r29): encrypted at rest, disappearing, moderated like squad chat. */
 export interface DirectMessagesApi {
   open(userId: string, otherId: string): ReturnType<typeof dm.openChat>;
-  send(userId: string, chatId: string, body: string): ReturnType<typeof dm.sendMessage>;
+  send(userId: string, chatId: string, input: string | dm.DirectSendInput): ReturnType<typeof dm.sendMessage>;
+  imageUploadUrl(userId: string, chatId: string, contentType: string): ReturnType<typeof dm.imageUploadUrl>;
+  react(userId: string, messageId: string, emoji: string | null): ReturnType<typeof dm.react>;
+  star(userId: string, messageId: string, on: boolean): ReturnType<typeof dm.star>;
+  deleteMessage(userId: string, messageId: string, scope: "me" | "everyone"): ReturnType<typeof dm.deleteMessage>;
+  pin(userId: string, chatId: string, messageId: string | null): ReturnType<typeof dm.pin>;
   messages(userId: string, chatId: string, after: Date | null): ReturnType<typeof dm.messages>;
   markRead(userId: string, chatId: string): ReturnType<typeof dm.markRead>;
   /** Sends a share card (see docs/r30/chat.md). */
@@ -116,6 +121,7 @@ export function createDirectMessagesModule(
     cipher: ChatCipher;
     moderation: dm.DirectModerationPort;
     people: dm.DirectDeps["people"];
+    images?: dm.DirectDeps["images"];
     now?: () => Date;
   },
 ): DirectMessagesApi {
@@ -124,11 +130,17 @@ export function createDirectMessagesModule(
     cipher: deps.cipher,
     moderation: deps.moderation,
     people: deps.people,
+    images: deps.images ?? null,
     now: deps.now ?? (() => new Date()),
   };
   return {
     open: (u, o) => dm.openChat(d, u, o),
     send: (u, c, b) => dm.sendMessage(d, u, c, b),
+    imageUploadUrl: (u, c, t) => dm.imageUploadUrl(d, u, c, t),
+    react: (u, m, e) => dm.react(d, u, m, e),
+    star: (u, m, o) => dm.star(d, u, m, o),
+    deleteMessage: (u, m, sc) => dm.deleteMessage(d, u, m, sc),
+    pin: (u, c, m) => dm.pin(d, u, c, m),
     messages: (u, c, a) => dm.messages(d, u, c, a),
     markRead: (u, c) => dm.markRead(d, u, c),
     sendShare: (u, c, sh) => dm.sendShare(d, u, c, sh),
