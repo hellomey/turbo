@@ -2095,6 +2095,8 @@ CREATE TABLE "Squad" (
     "memberCount" INTEGER NOT NULL DEFAULT 0,
     "ownerId" UUID NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "iconKey" TEXT NOT NULL DEFAULT 'lamp',
+    "pinnedMessageId" UUID,
 
     CONSTRAINT "Squad_pkey" PRIMARY KEY ("id")
 );
@@ -2107,6 +2109,9 @@ CREATE TABLE "SquadMember" (
     "showStudying" BOOLEAN NOT NULL DEFAULT true,
     "joinedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "lastReadAt" TIMESTAMP(3),
+    "mutedAt" TIMESTAMP(3),
+    "lastDeliveredAt" TIMESTAMP(3),
+    "lastSeenReceiptAt" TIMESTAMP(3),
 
     CONSTRAINT "SquadMember_pkey" PRIMARY KEY ("squadId","userId")
 );
@@ -2119,8 +2124,57 @@ CREATE TABLE "ChatMessage" (
     "body" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "hiddenAt" TIMESTAMP(3),
+    "kind" TEXT NOT NULL DEFAULT 'text',
+    "replyToId" UUID,
+    "forwarded" BOOLEAN NOT NULL DEFAULT false,
+    "imagePath" TEXT,
+    "shareType" TEXT,
+    "shareId" TEXT,
+    "shareTitle" TEXT,
+    "shareSubtitle" TEXT,
+    "deletedAt" TIMESTAMP(3),
+    "deletedBy" UUID,
 
     CONSTRAINT "ChatMessage_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ChatMessageReaction" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "emoji" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageReaction_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+-- CreateTable
+CREATE TABLE "ChatMessageStar" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageStar_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+-- CreateTable
+CREATE TABLE "ChatMessageHidden" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageHidden_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+-- CreateTable
+CREATE TABLE "ChatPrivacy" (
+    "userId" UUID NOT NULL,
+    "lastSeenAt" TIMESTAMP(3),
+    "lastSeenVisibility" TEXT NOT NULL DEFAULT 'contacts',
+    "readReceipts" BOOLEAN NOT NULL DEFAULT true,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatPrivacy_pkey" PRIMARY KEY ("userId")
 );
 
 -- CreateTable
@@ -2897,6 +2951,12 @@ CREATE INDEX "SquadMember_userId_idx" ON "SquadMember"("userId");
 
 -- CreateIndex
 CREATE INDEX "ChatMessage_squadId_createdAt_idx" ON "ChatMessage"("squadId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "ChatMessageStar_userId_createdAt_idx" ON "ChatMessageStar"("userId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "ChatMessageHidden_userId_idx" ON "ChatMessageHidden"("userId");
 
 -- CreateIndex
 CREATE INDEX "SquadNudge_toUserId_seenAt_idx" ON "SquadNudge"("toUserId", "seenAt");

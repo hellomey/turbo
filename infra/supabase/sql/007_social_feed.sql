@@ -198,6 +198,8 @@ CREATE TABLE IF NOT EXISTS "Squad" (
     "memberCount" INTEGER NOT NULL DEFAULT 0,
     "ownerId" UUID NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "iconKey" TEXT NOT NULL DEFAULT 'lamp',
+    "pinnedMessageId" UUID,
 
     CONSTRAINT "Squad_pkey" PRIMARY KEY ("id")
 );
@@ -209,6 +211,9 @@ CREATE TABLE IF NOT EXISTS "SquadMember" (
     "showStudying" BOOLEAN NOT NULL DEFAULT true,
     "joinedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "lastReadAt" TIMESTAMP(3),
+    "mutedAt" TIMESTAMP(3),
+    "lastDeliveredAt" TIMESTAMP(3),
+    "lastSeenReceiptAt" TIMESTAMP(3),
 
     CONSTRAINT "SquadMember_pkey" PRIMARY KEY ("squadId","userId")
 );
@@ -220,8 +225,53 @@ CREATE TABLE IF NOT EXISTS "ChatMessage" (
     "body" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "hiddenAt" TIMESTAMP(3),
+    "kind" TEXT NOT NULL DEFAULT 'text',
+    "replyToId" UUID,
+    "forwarded" BOOLEAN NOT NULL DEFAULT false,
+    "imagePath" TEXT,
+    "shareType" TEXT,
+    "shareId" TEXT,
+    "shareTitle" TEXT,
+    "shareSubtitle" TEXT,
+    "deletedAt" TIMESTAMP(3),
+    "deletedBy" UUID,
 
     CONSTRAINT "ChatMessage_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE IF NOT EXISTS "ChatMessageReaction" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "emoji" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageReaction_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+CREATE TABLE IF NOT EXISTS "ChatMessageStar" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageStar_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+CREATE TABLE IF NOT EXISTS "ChatMessageHidden" (
+    "messageId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatMessageHidden_pkey" PRIMARY KEY ("messageId","userId")
+);
+
+CREATE TABLE IF NOT EXISTS "ChatPrivacy" (
+    "userId" UUID NOT NULL,
+    "lastSeenAt" TIMESTAMP(3),
+    "lastSeenVisibility" TEXT NOT NULL DEFAULT 'contacts',
+    "readReceipts" BOOLEAN NOT NULL DEFAULT true,
+    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ChatPrivacy_pkey" PRIMARY KEY ("userId")
 );
 
 CREATE TABLE IF NOT EXISTS "SquadNudge" (
@@ -339,6 +389,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS "Squad_inviteCode_key" ON "Squad"("inviteCode"
 CREATE INDEX IF NOT EXISTS "Squad_examCode_district_idx" ON "Squad"("examCode", "district");
 CREATE INDEX IF NOT EXISTS "SquadMember_userId_idx" ON "SquadMember"("userId");
 CREATE INDEX IF NOT EXISTS "ChatMessage_squadId_createdAt_idx" ON "ChatMessage"("squadId", "createdAt");
+CREATE INDEX IF NOT EXISTS "ChatMessageStar_userId_createdAt_idx" ON "ChatMessageStar"("userId", "createdAt");
+CREATE INDEX IF NOT EXISTS "ChatMessageHidden_userId_idx" ON "ChatMessageHidden"("userId");
 CREATE INDEX IF NOT EXISTS "SquadNudge_toUserId_seenAt_idx" ON "SquadNudge"("toUserId", "seenAt");
 CREATE INDEX IF NOT EXISTS "SquadNudge_fromUserId_toUserId_createdAt_idx" ON "SquadNudge"("fromUserId", "toUserId", "createdAt");
 CREATE INDEX IF NOT EXISTS "DirectChat_userHigh_idx" ON "DirectChat"("userHigh");
@@ -369,6 +421,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '007_social_feed' AS file, 25 AS expected_tables,
-  25 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['Post', 'PostComment', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply']::text[]) AS t;
+SELECT '007_social_feed' AS file, 29 AS expected_tables,
+  29 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['Post', 'PostComment', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'ChatMessageReaction', 'ChatMessageStar', 'ChatMessageHidden', 'ChatPrivacy', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply']::text[]) AS t;
