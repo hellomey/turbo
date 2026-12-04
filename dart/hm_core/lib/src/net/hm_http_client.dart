@@ -52,7 +52,7 @@ class HmHttpClient extends http.BaseClient {
     final tokens = await _tokens.read();
     final usedToken = tokens?.accessToken;
     final first = _copy(base, bearer: usedToken);
-    var response = await _inner.send(first);
+    var response = await _sendRead(base, first);
 
     final canRetry =
         response.statusCode == 401 &&
@@ -66,6 +66,36 @@ class HmHttpClient extends http.BaseClient {
     await response.stream.drain<void>();
     response = await _inner.send(_copy(base, bearer: fresh));
     return response;
+  }
+
+  /// Reads are safe to repeat: one quiet second try, after a short pause, when the network drops or the gateway
+  /// answers 502/503/504. Writes are never retried here (they carry an Idempotency-Key and the caller decides).
+  Future<http.StreamedResponse> _sendRead(
+    http.BaseRequest base,
+    http.BaseRequest first,
+  ) async {
+    if (base.method.toUpperCase() != 'GET' || base is! http.Request) {
+      return _inner.send(first);
+    }
+    try {
+      final r = await _inner.send(first);
+      if (r.statusCode != 502 && r.statusCode != 503 && r.statusCode != 504) {
+        return r;
+      }
+      await r.stream.drain<void>();
+    } on Exception {
+      // Dropped connection: fall through to the retry.
+    }
+    await Future<void>.delayed(retryDelay);
+    return _inner.send(_copy(base, bearer: _bearerOf(first)));
+  }
+
+  /// Pause before the single retry of a read. Tests set it to zero.
+  static Duration retryDelay = const Duration(milliseconds: 600);
+
+  String? _bearerOf(http.BaseRequest r) {
+    final h = r.headers['authorization'];
+    return h != null && h.startsWith('Bearer ') ? h.substring(7) : null;
   }
 
   /// Returns an access token newer than [staleToken], refreshing at most once at a time.

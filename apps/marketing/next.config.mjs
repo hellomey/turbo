@@ -32,6 +32,14 @@ const nextConfig = {
       { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
     ];
     return [
+      // Android checks this file for passkeys and app links: JSON, no redirect, cached briefly so a fix lands fast.
+      {
+        source: "/.well-known/assetlinks.json",
+        headers: [
+          { key: "Content-Type", value: "application/json" },
+          { key: "Cache-Control", value: "public, max-age=300" },
+        ],
+      },
       { source: "/rive/:path*", headers: immutable },
       { source: "/fonts/:path*", headers: immutable },
       { source: "/images/:path*", headers: immutable },

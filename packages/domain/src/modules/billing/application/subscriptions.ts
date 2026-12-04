@@ -32,7 +32,10 @@ const statusOf = (s: string | undefined): SubStatus | null => (SUB_STATUSES.incl
 const fromUnix = (n: unknown): Date | null => (typeof n === "number" && n > 0 ? new Date(n * 1000) : null);
 
 function need(d: BillingDeps): { subs: SubscriptionStore; gw: SubscriptionGateway } {
-  if (!d.subs || !d.subGateway || !d.gateway.configured) throw new DomainError("PAYMENTS_NOT_SET_UP");
+  if (!d.subs || !d.subGateway || !d.gateway.configured) {
+    console.error("razorpay subscriptions not configured: set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the API environment");
+    throw new DomainError("PAYMENTS_NOT_SET_UP");
+  }
   return { subs: d.subs, gw: d.subGateway };
 }
 

@@ -157,7 +157,7 @@ class _PasskeysSheetState extends ConsumerState<PasskeysSheet> {
               )
             else
               Text(
-                'This device cannot create passkeys. Try the HeyMey app on Android or a recent browser.',
+                passkeysComingSoon,
                 style: text.bodyMedium?.copyWith(color: muted),
               ),
           ],
