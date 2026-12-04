@@ -118,12 +118,17 @@ abstract final class LimitsCopy {
     'mistakes' => 'Older mistakes are kept for you.',
     'ai_doubt' => "You've used today's AI doubt help.",
     'tracks' => 'The free plan follows one exam.',
+    'listen' => 'Listen is part of Pro.',
     'squad_size' => 'This squad is full on the free plan.',
     'pyq_years' => 'Older paper years are in Pro.',
     _ => "You've used what the free plan includes.",
   };
 
   static String sheetBody(FeatureLimitView l) {
+    if (l.feature == 'listen') {
+      return 'Reading every lesson stays free. Pro adds Listen, so you can hear a lesson read aloud. '
+          'Your Study Map, focus timer and plan stay open either way.';
+    }
     final opens = switch (l.period) {
       'day' => 'More open tomorrow at 12 AM.',
       'week' => 'It opens again on Monday.',

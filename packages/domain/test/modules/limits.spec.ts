@@ -169,3 +169,62 @@ describe("free study statistics window", () => {
     expect(limitTrendWeeks(full, 8)).toEqual(full);
   });
 });
+
+describe("AI doubt help allowance (ready for the route)", () => {
+  const counter = () => {
+    const used = new Map<string, number>();
+    return {
+      used,
+      port: {
+        used: async (u: string, day: string) => used.get(`${u}|${day}`) ?? 0,
+        tryTake: async (u: string, day: string, limit: number) => {
+          const k = `${u}|${day}`;
+          const n = used.get(k) ?? 0;
+          if (n >= limit) return null;
+          used.set(k, n + 1);
+          return n + 1;
+        },
+      },
+    };
+  };
+  const make = (pro: boolean, c: ReturnType<typeof counter>["port"], now = NOW) =>
+    createLimitsService({
+      settings: { int: async (_k, f) => f, text: async (_k, f) => f },
+      clock: { now: () => now },
+      isPro: async () => pro,
+      level: async () => 1,
+      usage: async (u, n) => ({ ...none, aiDoubtToday: await c.used(u, "2026-12-04") }),
+      aiDoubt: c,
+    });
+
+  it("free gets 3 a day, then LIMIT_REACHED; the fourth is refused and not counted", async () => {
+    const c = counter();
+    const svc = make(false, c.port);
+    expect(await svc.consumeAiDoubt("u")).toEqual({ used: 1, limit: 3, remaining: 2 });
+    await svc.consumeAiDoubt("u");
+    await svc.consumeAiDoubt("u");
+    await expect(svc.consumeAiDoubt("u")).rejects.toMatchObject({ code: "LIMIT_REACHED", details: { feature: "ai_doubt", limit: 3, used: 3 } });
+    expect(c.used.get("u|2026-12-04")).toBe(3);
+  });
+
+  it("Pro gets 25 a day", async () => {
+    const c = counter();
+    const svc = make(true, c.port);
+    for (let i = 0; i < 25; i++) await svc.consumeAiDoubt("u");
+    await expect(svc.consumeAiDoubt("u")).rejects.toMatchObject({ code: "LIMIT_REACHED", details: { limit: 25 } });
+  });
+
+  it("the count is per IST day and per person", async () => {
+    const c = counter();
+    for (let i = 0; i < 3; i++) await make(false, c.port).consumeAiDoubt("u");
+    await expect(make(false, c.port).consumeAiDoubt("u")).rejects.toMatchObject({ code: "LIMIT_REACHED" });
+    await expect(make(false, c.port).consumeAiDoubt("other")).resolves.toMatchObject({ used: 1 });
+    // 05 Dec 00:00 IST is a new day.
+    await expect(make(false, c.port, new Date("2026-12-04T18:30:00.000Z")).consumeAiDoubt("u")).resolves.toMatchObject({ used: 1 });
+  });
+
+  it("without a counter it refuses to guess", async () => {
+    const svc = createLimitsService({ settings: { int: async (_k, f) => f, text: async (_k, f) => f }, clock: { now: () => NOW }, isPro: async () => false, level: async () => 1, usage: async () => none });
+    await expect(svc.consumeAiDoubt("u")).rejects.toMatchObject({ code: "FEATURE_PAUSED" });
+  });
+});

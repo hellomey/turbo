@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { Global, Module } from "@nestjs/common";
 import { ModuleRef } from "@nestjs/core";
 import type { PrismaClient } from "@heymey/db";
-import { createLimitsService, type BillingApi, type EntitlementReader, type LimitsService } from "@heymey/domain/modules/billing";
+import { createLimitsService, PrismaAiDoubtCounter, type BillingApi, type EntitlementReader, type LimitsService } from "@heymey/domain/modules/billing";
 import { levelFor } from "@heymey/domain/modules/economy";
 import { istMonthStart } from "@heymey/domain/modules/exam-hall";
 import { createPracticeContent, type PracticeContentApi } from "@heymey/domain/modules/content";
@@ -52,18 +52,20 @@ function maxPerExam(keys: string[]): number {
         createLimitsService({
           settings,
           clock,
+          aiDoubt: new PrismaAiDoubtCounter(prisma),
           isPro: async (userId) => (await billing.entitlementOf(userId)) === "pro",
           level: async (userId) => levelFor((await prisma.xpAward.aggregate({ where: { userId }, _sum: { amount: true } }))._sum.amount ?? 0).level,
           usage: async (userId, now) => {
-            const [day, mocks, tracks, mistakes] = await Promise.all([
+            const counter = new PrismaAiDoubtCounter(prisma);
+            const [day, mocks, tracks, mistakes, aiDoubt] = await Promise.all([
               prisma.practiceDayCounter.findUnique({ where: { userId_istDay: { userId, istDay: istDayKey(now) } } }),
               prisma.mockAllowanceUse.findMany({ where: { userId, istMonth: { startsWith: `M${istMonthStart(now)}:` } }, select: { istMonth: true } }),
               prisma.userExamChoice.count({ where: { userId } }),
               // Free users see at most the cap, so one page of 50 is enough to show "N of 20".
               refs.get<PracticeApi>(PRACTICE_API, { strict: false }).mistakes(userId, { limit: 50 }),
+              counter.used(userId, istDayKey(now)),
             ]);
-            // shortcut: no AI doubt route exists yet, so its counter stays 0 until it ships.
-            return { practiceToday: day?.counted ?? 0, mocksThisMonth: maxPerExam(mocks.map((m) => m.istMonth)), mistakes: mistakes.items.length, aiDoubtToday: 0, tracks };
+            return { practiceToday: day?.counted ?? 0, mocksThisMonth: maxPerExam(mocks.map((m) => m.istMonth)), mistakes: mistakes.items.length, aiDoubtToday: aiDoubt, tracks };
           },
         }),
     },
