@@ -27,8 +27,9 @@ class RequestPaperCard extends StatelessWidget {
       children: [
         Text(
           'Missing a paper?',
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(fontWeight: FontWeight.w800),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: HmSpace.xs),
         const Text(
@@ -113,8 +114,9 @@ class _RequestPaperSheetState extends ConsumerState<RequestPaperSheet> {
         children: [
           Text(
             'Tell us which paper',
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: HmSpace.md),
           HmTextField(

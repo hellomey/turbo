@@ -58,7 +58,5 @@ class ReaderSurfaceConfig {
   final bool selectionEnabled;
 }
 
-typedef ReaderSurfaceBuilder = Widget Function(
-  BuildContext context,
-  ReaderSurfaceConfig config,
-);
+typedef ReaderSurfaceBuilder =
+    Widget Function(BuildContext context, ReaderSurfaceConfig config);

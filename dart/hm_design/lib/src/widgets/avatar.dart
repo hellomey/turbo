@@ -79,6 +79,35 @@ abstract final class HmAvatars {
   }
 
   static String? remoteUrl(String? key) => key == null ? null : _remote[key];
+
+  /// Warms Flutter's image cache for [keys] before a list scrolls into view, so avatars appear with the row instead
+  /// of popping in. Cached pictures are skipped and a failed load is ignored (the initials tile is shown). No extra
+  /// package: Flutter's own cache is enough for these small pictures.
+  static Future<void> prefetch(
+    BuildContext context,
+    Iterable<String?> keys, {
+    double size = 48,
+  }) async {
+    final px = (size * MediaQuery.devicePixelRatioOf(context)).ceil();
+    for (final key in keys.toSet()) {
+      final bundled = byKey(key);
+      final url = remoteUrl(key);
+      final ImageProvider? provider = bundled != null
+          ? ResizeImage(
+              AssetImage(bundled.assetPath, package: 'hm_design'),
+              width: px,
+            )
+          : url != null
+          ? ResizeImage(NetworkImage(url), width: px)
+          : null;
+      if (provider == null) continue;
+      try {
+        await precacheImage(provider, context);
+      } on Object {
+        // The avatar widget falls back to initials.
+      }
+    }
+  }
 }
 
 /// The one avatar widget. Draws the catalogue picture for [avatarKey]; with no key, an unknown key or a picture that

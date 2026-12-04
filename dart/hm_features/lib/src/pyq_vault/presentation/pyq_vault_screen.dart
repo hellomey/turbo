@@ -195,7 +195,8 @@ class PyqVaultBody extends StatelessWidget {
           const HmEmptyView(
             key: Key('pyq-empty'),
             title: 'No questions here yet',
-            message: 'Questions appear after our team checks each one against the official paper. Try another year or subject, or open the full papers from Question papers.',
+            message:
+                'Questions appear after our team checks each one against the official paper. Try another year or subject, or open the full papers from Question papers.',
           ),
         for (final item in page?.items ?? const <PyqItemView>[])
           ListTile(

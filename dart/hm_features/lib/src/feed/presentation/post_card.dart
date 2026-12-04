@@ -232,8 +232,9 @@ class _EditPostSheetState extends State<_EditPostSheet> {
         children: [
           Text(
             'Edit post',
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: HmSpace.sm),
           TextField(

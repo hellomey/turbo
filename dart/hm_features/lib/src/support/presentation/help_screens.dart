@@ -82,7 +82,8 @@ class HelpScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(HmSpace.lg),
           children: [
             const HmMeySays(
-              text: 'Tell us what happened. A person from the HeyMey team reads every request and replies here.',
+              text:
+                  'Tell us what happened. A person from the HeyMey team reads every request and replies here.',
               pose: HmPic.meyWave,
             ),
             const SizedBox(height: HmSpace.lg),
@@ -334,21 +335,26 @@ class TicketThreadScreen extends ConsumerStatefulWidget {
 
 class _TicketThreadScreenState extends ConsumerState<TicketThreadScreen> {
   final _reply = TextEditingController();
+  final _replyPhotos = HelpPhotos();
   bool _busy = false;
 
   @override
   void dispose() {
     _reply.dispose();
+    _replyPhotos.dispose();
     super.dispose();
   }
 
   Future<void> _send() async {
     final body = _reply.text.trim();
-    if (body.length < 2 || _busy) return;
+    if (body.length < 2 || _busy || _replyPhotos.preparing) return;
     setState(() => _busy = true);
     final messenger = HmToast.of(context);
     try {
-      await ref.read(hmApiProvider).replyToMyTicket(widget.id, body);
+      final api = ref.read(hmApiProvider);
+      final ids = await _replyPhotos.uploadAll(api);
+      await api.replyToMyTicket(widget.id, body, imageIds: ids);
+      _replyPhotos.items.clear();
       _reply.clear();
       ref.invalidate(myTicketProvider(widget.id));
       ref.invalidate(myTicketsProvider);
@@ -495,25 +501,31 @@ class _TicketThreadScreenState extends ConsumerState<TicketThreadScreen> {
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.all(HmSpace.md),
-                  child: Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: TextField(
-                          key: const Key('help-reply'),
-                          controller: _reply,
-                          minLines: 1,
-                          maxLines: 4,
-                          decoration: const InputDecoration(
-                            hintText: 'Write a reply',
+                      HelpPhotoField(photos: _replyPhotos),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              key: const Key('help-reply'),
+                              controller: _reply,
+                              minLines: 1,
+                              maxLines: 4,
+                              decoration: const InputDecoration(
+                                hintText: 'Write a reply',
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: HmSpace.sm),
-                      IconButton.filled(
-                        key: const Key('help-reply-send'),
-                        tooltip: 'Send',
-                        onPressed: _busy ? null : _send,
-                        icon: const Icon(Icons.send_rounded),
+                          const SizedBox(width: HmSpace.sm),
+                          IconButton.filled(
+                            key: const Key('help-reply-send'),
+                            tooltip: 'Send',
+                            onPressed: _busy ? null : _send,
+                            icon: const Icon(Icons.send_rounded),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -574,7 +586,8 @@ class MyLimitsScreen extends ConsumerWidget {
         data: (items) => items.isEmpty
             ? const HmEmptyView(
                 title: 'All good',
-                message: 'You have no warnings or limits. Thanks for keeping squads kind.',
+                message:
+                    'You have no warnings or limits. Thanks for keeping squads kind.',
               )
             : ListView(
                 padding: const EdgeInsets.all(HmSpace.lg),

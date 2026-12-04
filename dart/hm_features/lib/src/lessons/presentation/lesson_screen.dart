@@ -65,7 +65,8 @@ class _NoLesson extends StatelessWidget {
     art: null,
     kind: HmIllustrationKind.book,
     title: 'This lesson is not written yet',
-    message: 'Our team is still preparing it. You can practise questions on this topic now.',
+    message:
+        'Our team is still preparing it. You can practise questions on this topic now.',
     actionLabel: onPractise == null ? null : 'Practise this topic',
     onAction: onPractise,
   );

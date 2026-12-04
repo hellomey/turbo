@@ -1037,7 +1037,8 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
               data: (items) => items.isEmpty
                   ? const HmEmptyView(
                       title: 'Plan your day',
-                      message: 'Add the topics you want to finish. Tick them off as you go.',
+                      message:
+                          'Add the topics you want to finish. Tick them off as you go.',
                     )
                   : ListView(
                       padding: const EdgeInsets.all(HmSpace.md),

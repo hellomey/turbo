@@ -36,19 +36,22 @@ abstract final class HowItWorksCopy {
     GuideStep(
       pic: HmPic.meyHoldLamp,
       title: 'Every topic is a lamp',
-      body: 'Read a lesson, then pass a short check. That lights the lamp on your Study Map.',
+      body:
+          'Read a lesson, then pass a short check. That lights the lamp on your Study Map.',
       where: 'Map tab',
     ),
     GuideStep(
       pic: HmPic.meyThink,
       title: 'Lamps dim as you forget',
-      body: 'A dim lamp needs a quick recall to relight. Pass the later checks and the lamp turns Gold.',
+      body:
+          'A dim lamp needs a quick recall to relight. Pass the later checks and the lamp turns Gold.',
       where: 'Map tab',
     ),
     GuideStep(
       pic: HmPic.meyPencil,
       title: 'Practice finds weak spots',
-      body: 'Practice and past papers show what to fix. Questions you miss go to a list you can redo.',
+      body:
+          'Practice and past papers show what to fix. Questions you miss go to a list you can redo.',
       where: 'Map tab',
     ),
     GuideStep(
@@ -62,25 +65,29 @@ abstract final class HowItWorksCopy {
     GuideStep(
       pic: HmPic.meyProud,
       title: 'Readiness is a plain score',
-      body: 'It comes from a simple formula, not a guess about your result. Open it to see what counts.',
+      body:
+          'It comes from a simple formula, not a guess about your result. Open it to see what counts.',
       where: 'Today',
     ),
     GuideStep(
       pic: HmPic.meyCalendar,
       title: 'My Plan gives one step at a time',
-      body: 'It spreads your study over the days before your exam. Missed a day? Rebalance moves the work forward.',
+      body:
+          'It spreads your study over the days before your exam. Missed a day? Rebalance moves the work forward.',
       where: 'Today, My Plan',
     ),
     GuideStep(
       pic: HmPic.meyFired,
       title: 'Focus when you need it',
-      body: 'Start the focus timer for a study session. On Android it can block distracting apps until you finish.',
+      body:
+          'Start the focus timer for a study session. On Android it can block distracting apps until you finish.',
       where: 'Today, Focus',
     ),
     GuideStep(
       pic: HmPic.meySquad,
       title: 'Learn with other learners',
-      body: 'The feed shows people preparing for your exam. Post a doubt with the + button, and answer one when you can.',
+      body:
+          'The feed shows people preparing for your exam. Post a doubt with the + button, and answer one when you can.',
       where: 'Today, + button',
     ),
   ];

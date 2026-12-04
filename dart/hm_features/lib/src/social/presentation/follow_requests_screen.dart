@@ -13,7 +13,7 @@ import '../domain/social_models.dart';
 class FollowRequestsScreen extends ConsumerWidget {
   const FollowRequestsScreen({super.key});
 
-  Future<void> _answer(
+  static Future<void> answer(
     BuildContext context,
     WidgetRef ref,
     FollowRowView row, {
@@ -66,7 +66,8 @@ class FollowRequestsScreen extends ConsumerWidget {
             ? const HmEmptyView(
                 art: HmArtName.mascotWave,
                 title: 'No requests right now',
-                message: 'When someone asks to follow your private account, you can accept or reject them here.',
+                message:
+                    'When someone asks to follow your private account, you can accept or reject them here.',
               )
             : ListView.separated(
                 key: const Key('follow-requests-list'),
@@ -127,17 +128,13 @@ class FollowRequestsScreen extends ConsumerWidget {
                                 children: [
                                   FilledButton(
                                     key: Key('accept-${row.person.id}'),
-                                    onPressed: () => _answer(
-                                      context,
-                                      ref,
-                                      row,
-                                      accept: true,
-                                    ),
+                                    onPressed: () =>
+                                        answer(context, ref, row, accept: true),
                                     child: const Text('Accept'),
                                   ),
                                   OutlinedButton(
                                     key: Key('reject-${row.person.id}'),
-                                    onPressed: () => _answer(
+                                    onPressed: () => answer(
                                       context,
                                       ref,
                                       row,

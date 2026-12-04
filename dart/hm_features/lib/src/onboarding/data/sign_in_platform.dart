@@ -221,8 +221,9 @@ Map<String, dynamic> _clean(Map<String, dynamic> json) {
 final androidSdkProvider = FutureProvider<int?>((ref) async {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
   try {
-    return await const MethodChannel('heymey/device')
-        .invokeMethod<int>('sdkInt');
+    return await const MethodChannel(
+      'heymey/device',
+    ).invokeMethod<int>('sdkInt');
   } on Exception {
     return null;
   }

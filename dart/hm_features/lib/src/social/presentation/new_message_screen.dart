@@ -149,7 +149,8 @@ class _NewMessageScreenState extends ConsumerState<NewMessageScreen> {
                     data: (people) => people.isEmpty
                         ? const HmEmptyView(
                             title: 'Nobody to suggest yet',
-                            message: 'Follow a few learners and they will show up here. Or search for someone by name.',
+                            message:
+                                'Follow a few learners and they will show up here. Or search for someone by name.',
                           )
                         : _list(
                             people,

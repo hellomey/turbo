@@ -562,12 +562,13 @@ class _Composer extends StatelessWidget {
               maxLength: 1000,
               onChanged: onChanged,
               textCapitalization: TextCapitalization.sentences,
-              buildCounter: (
-                _, {
-                required currentLength,
-                required isFocused,
-                maxLength,
-              }) => null,
+              buildCounter:
+                  (
+                    _, {
+                    required currentLength,
+                    required isFocused,
+                    maxLength,
+                  }) => null,
               decoration: const InputDecoration(hintText: 'Message'),
             ),
           ),

@@ -16,7 +16,8 @@ void openExamPicker(BuildContext context, WidgetRef ref) =>
 class ChooseExamPrompt extends ConsumerWidget {
   const ChooseExamPrompt({
     super.key,
-    this.message = 'Your Study Map, lessons, plan and mocks are built around your main exam. Pick it to begin.',
+    this.message =
+        'Your Study Map, lessons, plan and mocks are built around your main exam. Pick it to begin.',
   });
 
   final String message;

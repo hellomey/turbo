@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_design/hm_design.dart';
+import 'package:hm_features/src/feed/domain/feed_models.dart' show PersonView;
+import 'package:hm_features/src/social/application/direct_providers.dart';
+import 'package:hm_features/src/social/domain/social_models.dart';
+import 'package:hm_features/src/social/presentation/follow_requests_strip.dart';
 import 'package:hm_features/src/feed/application/share_to_chat.dart';
 import 'package:hm_features/src/feed/presentation/share_sheet.dart';
 import 'package:hm_features/src/pyq_vault/presentation/request_paper_sheet.dart';
@@ -28,6 +32,7 @@ Widget _wrap(Widget child, {List<Override> overrides = const []}) =>
     );
 
 void main() {
+  followStripTests();
   testWidgets('share sheet sends to a squad and offers Open chat', (t) async {
     final repo = _Repo(const [
       ShareTarget(id: 's1', name: 'Group 4 squad', isSquad: true),
@@ -57,5 +62,45 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('Say which paper'), findsOneWidget);
     expect(find.text('Not now'), findsOneWidget);
+  });
+}
+
+void followStripTests() {
+  testWidgets('Activity shows follow requests with Accept and Reject on top', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      _wrap(
+        const FollowRequestsStrip(),
+        overrides: [
+          followRequestsProvider.overrideWith(
+            (ref) async => const [
+              FollowRowView(
+                person: PersonView(id: 'u1', name: 'Asha K'),
+                followedByMe: false,
+                isMe: false,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Follow requests'), findsOneWidget);
+    expect(find.byKey(const Key('strip-accept-u1')), findsOneWidget);
+    expect(find.byKey(const Key('strip-reject-u1')), findsOneWidget);
+  });
+
+  testWidgets('Activity strip is empty when nobody is waiting', (t) async {
+    await t.pumpWidget(
+      _wrap(
+        const FollowRequestsStrip(),
+        overrides: [
+          followRequestsProvider.overrideWith((ref) async => const []),
+        ],
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Follow requests'), findsNothing);
   });
 }

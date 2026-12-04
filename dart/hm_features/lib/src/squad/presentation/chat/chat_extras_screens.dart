@@ -35,7 +35,8 @@ class StarredMessagesScreen extends ConsumerWidget {
         data: (rows) => rows.isEmpty
             ? const HmEmptyView(
                 title: 'Nothing starred yet',
-                message: 'Long-press a message in a squad chat and tap the star to keep it here.',
+                message:
+                    'Long-press a message in a squad chat and tap the star to keep it here.',
               )
             : RefreshIndicator(
                 onRefresh: () async => ref.invalidate(starredMessagesProvider),
@@ -339,8 +340,9 @@ class _ForwardSheetState extends State<_ForwardSheet> {
           children: [
             Text(
               'Forward to',
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: HmSpace.sm),
             Flexible(

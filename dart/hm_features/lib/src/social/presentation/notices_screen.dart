@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../application/notices_controller.dart';
 import '../domain/social_models.dart';
+import 'follow_requests_strip.dart';
 import 'notice_tile.dart';
 
 /// The in-app inbox (r22): who followed you. Opening it marks everything read; unread rows keep a dot for this
@@ -46,6 +47,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
           loadingMore: s.loadingMore,
           onLoadMore: () => ref.read(noticesProvider.notifier).loadMore(),
           onOpen: (n) => openNoticeTarget(context, n),
+          header: const FollowRequestsStrip(),
         ),
       ),
     );
@@ -62,6 +64,7 @@ class NoticesBody extends StatelessWidget {
     this.loadingMore = false,
     this.onLoadMore,
     this.now,
+    this.header,
   });
 
   final List<NoticeView> items;
@@ -71,13 +74,25 @@ class NoticesBody extends StatelessWidget {
   final VoidCallback? onLoadMore;
   final DateTime? now;
 
+  /// Shown above the groups (follow requests). Null in layout tests.
+  final Widget? header;
+
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const HmEmptyView(
+      final empty = const HmEmptyView(
         title: 'Nothing new',
-        message: 'Follows, requests, reactions, comments and reposts show up here. Posts that help other learners are the best way to be found.',
+        message:
+            'Follows, requests, reactions, comments and reposts show up here. Posts that help other learners are the best way to be found.',
       );
+      return header == null
+          ? empty
+          : Column(
+              children: [
+                header!,
+                Expanded(child: empty),
+              ],
+            );
     }
     final text = Theme.of(context).textTheme;
     final p = context.hm;
@@ -87,6 +102,7 @@ class NoticesBody extends StatelessWidget {
       key: const Key('notices-list'),
       padding: const EdgeInsets.only(bottom: HmSpace.xl),
       children: [
+        ?header,
         for (final MapEntry(key: group, value: rows) in groups.entries) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(
