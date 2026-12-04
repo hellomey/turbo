@@ -88,18 +88,7 @@ class NoticesController extends AsyncNotifier<NoticesState> {
       if (ref.mounted) {
         state = AsyncData(
           NoticesState(
-            items: [
-              for (final n in cur.items)
-                NoticeView(
-                  id: n.id,
-                  kind: n.kind,
-                  actorId: n.actorId,
-                  title: n.title,
-                  body: n.body,
-                  createdAt: n.createdAt,
-                  read: true,
-                ),
-            ],
+            items: [for (final n in cur.items) n.asRead()],
             nextCursor: cur.nextCursor,
           ),
         );

@@ -1,6 +1,7 @@
 @Tags(['golden'])
 library;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:hm_features/hm_features.dart';
@@ -171,7 +172,7 @@ void main() {
                   data: MediaQuery.of(
                     context,
                   ).copyWith(textScaler: TextScaler.linear(scale)),
-                  child: build(),
+                  child: ProviderScope(child: build()),
                 ),
               ),
               theme: theme,

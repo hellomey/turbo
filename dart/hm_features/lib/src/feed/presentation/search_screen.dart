@@ -6,9 +6,10 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart';
+import '../../social/application/follow_state_provider.dart';
 import '../../social/presentation/follow_state_button.dart';
 import '../application/feed_controller.dart';
-import '../domain/feed_models.dart' show FollowState, PersonView;
+import '../domain/feed_models.dart' show PersonView;
 import '../../study_map/application/study_providers.dart';
 import '../../study_map/domain/study_map_view.dart';
 import 'feed_screens.dart';
@@ -41,8 +42,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   bool _busy = false;
   Object? _error;
   int _seq = 0;
-  final _followState = <String, FollowState>{};
-  final _followBusy = <String>{};
 
   static const pause = Duration(milliseconds: 350);
 
@@ -190,21 +189,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
   }
 
   Future<void> _toggle(PersonView p) async {
-    final current = _followState[p.id] ?? p.followState;
-    setState(() => _followBusy.add(p.id));
+    final current = ref
+        .read(followStatesProvider.notifier)
+        .of(p.id, p.followState);
     final toast = HmToast.of(context);
     try {
-      final next = await toggleFollow(ref.read(hmApiProvider), p.id, current);
-      if (mounted) setState(() => _followState[p.id] = next);
+      await ref.read(followStatesProvider.notifier).toggle(p.id, current);
     } on Object catch (e) {
       toast.show(messageOf(e), kind: HmToastKind.error);
-    } finally {
-      if (mounted) setState(() => _followBusy.remove(p.id));
     }
   }
 
   Widget _people(bool short) {
     final list = _results.people;
+    final follows = ref.watch(followStatesProvider);
     final state = _state(short, list.isEmpty, 'people');
     if (state != null) return state;
     return ListView(
@@ -221,9 +219,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
             title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
             trailing: FollowStateButton(
               key: Key('search-follow-${p.id}'),
-              state: _followState[p.id] ?? p.followState,
+              state: follows[p.id] ?? p.followState,
               name: p.name,
-              busy: _followBusy.contains(p.id),
+              busy: false,
               onPressed: () => _toggle(p),
             ),
             onTap: () => Navigator.of(context).push(

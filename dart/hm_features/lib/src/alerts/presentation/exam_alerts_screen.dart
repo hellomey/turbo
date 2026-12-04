@@ -7,7 +7,7 @@ import '../../exam_hall/domain/exam_hall_models.dart' show formatIst;
 import '../../feed/domain/feed_models.dart' show ago;
 import '../../social/application/notices_controller.dart';
 import '../../social/domain/social_models.dart';
-import '../../social/presentation/notices_screen.dart' show openNotice;
+import '../../social/presentation/notice_tile.dart';
 import '../application/alerts_controller.dart';
 import '../domain/alert_models.dart';
 
@@ -180,22 +180,14 @@ class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
               child: const Text('See all exam alerts'),
             ),
         ],
-        if (activity.isNotEmpty) heading('Activity'),
-        for (final n in activity)
-          row(
-            key: Key('notification-${n.id}'),
-            icon: n.kind == 'follow_request'
-                ? Icons.how_to_reg_outlined
-                : n.actorId == null
-                ? Icons.emoji_events_outlined
-                : Icons.person_add_alt_1_rounded,
-            title: n.body,
-            meta: ago(n.createdAt, now),
-            unread: !n.read,
-            onTap: n.actorId == null && n.kind != 'follow_request'
-                ? null
-                : () => openNotice(context, n),
-          ),
+        for (final MapEntry(key: group, value: rows) in groupNotices(
+          activity,
+          now,
+        ).entries) ...[
+          heading(group.label),
+          for (final n in rows)
+            NoticeTile(key: ValueKey(n.id), notice: n, now: now),
+        ],
         if (activity.isNotEmpty)
           TextButton(
             key: const Key('alerts-open-activity'),

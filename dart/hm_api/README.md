@@ -379,11 +379,15 @@ Class | Method | HTTP request | Description
 *ExpoApi* | [**updateSeasonChallenge**](doc//ExpoApi.md#updateseasonchallenge) | **POST** /v1/desk/challenges/{challengeId} | Change a challenge's settings. An archived challenge is locked; a live one keeps its code prefix. Role OPS or ADMIN. Audited with before and after.
 *FeedApi* | [**addComment**](doc//FeedApi.md#addcomment) | **POST** /v1/posts/{postId}/comments | 
 *FeedApi* | [**answerFollowRequest**](doc//FeedApi.md#answerfollowrequest) | **POST** /v1/me/follow-requests/{userId} | Accept (they become my follower) or reject a follow request.
+*FeedApi* | [**boostOffer**](doc//FeedApi.md#boostoffer) | **GET** /v1/boost/offer | 
+*FeedApi* | [**boostPost**](doc//FeedApi.md#boostpost) | **POST** /v1/posts/{postId}/boost | 
+*FeedApi* | [**boostStatus**](doc//FeedApi.md#booststatus) | **GET** /v1/posts/{postId}/boost | 
 *FeedApi* | [**bulkDeskFeed**](doc//FeedApi.md#bulkdeskfeed) | **POST** /v1/desk/feed/bulk | Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
 *FeedApi* | [**createPost**](doc//FeedApi.md#createpost) | **POST** /v1/posts | Write a post, a doubt or a question, with up to 4 images from POST /v1/posts/uploads. No phone numbers, emails or off-app handles.
 *FeedApi* | [**createPostUpload**](doc//FeedApi.md#createpostupload) | **POST** /v1/posts/uploads | Ask for a short-lived signed URL to upload one post image (JPEG, PNG or WebP, at most 5 MB). The app strips EXIF and resizes first.
 *FeedApi* | [**deleteComment**](doc//FeedApi.md#deletecomment) | **DELETE** /v1/comments/{commentId} | 
 *FeedApi* | [**deletePost**](doc//FeedApi.md#deletepost) | **DELETE** /v1/posts/{postId} | 
+*FeedApi* | [**editPost**](doc//FeedApi.md#editpost) | **PATCH** /v1/posts/{postId} | 
 *FeedApi* | [**followPerson**](doc//FeedApi.md#followperson) | **POST** /v1/people/{userId}/follow | 
 *FeedApi* | [**getFeed**](doc//FeedApi.md#getfeed) | **GET** /v1/feed | For you (my exam track) or Mates (people I follow and me), newest first.
 *FeedApi* | [**getFollowRequestCount**](doc//FeedApi.md#getfollowrequestcount) | **GET** /v1/me/follow-requests/count | How many follow requests are waiting for me.
@@ -407,6 +411,7 @@ Class | Method | HTTP request | Description
 *FeedApi* | [**savePost**](doc//FeedApi.md#savepost) | **POST** /v1/posts/{postId}/save | 
 *FeedApi* | [**search**](doc//FeedApi.md#search) | **GET** /v1/search | Find learners by display name and posts by words or exam (at most 20 of each).
 *FeedApi* | [**sharePost**](doc//FeedApi.md#sharepost) | **POST** /v1/posts/share | Share a real study moment (a session, a lamp, a mock score) after the learner taps Share.
+*FeedApi* | [**unrepost**](doc//FeedApi.md#unrepost) | **DELETE** /v1/posts/{postId}/repost | 
 *FocusApi* | [**addFocusTask**](doc//FocusApi.md#addfocustask) | **POST** /v1/focus/tasks | Add a planner task.
 *FocusApi* | [**currentFocus**](doc//FocusApi.md#currentfocus) | **GET** /v1/focus/current | My running focus session, if any.
 *FocusApi* | [**deleteFocusTask**](doc//FocusApi.md#deletefocustask) | **POST** /v1/focus/tasks/{taskId}/delete | Delete a planner task.
@@ -676,6 +681,8 @@ Class | Method | HTTP request | Description
  - [BatchProgress](doc//BatchProgress.md)
  - [BatchProgressExport](doc//BatchProgressExport.md)
  - [BatchProgressRow](doc//BatchProgressRow.md)
+ - [BoostOffer](doc//BoostOffer.md)
+ - [BoostStatus](doc//BoostStatus.md)
  - [BuildMocksBody](doc//BuildMocksBody.md)
  - [BuildMocksResult](doc//BuildMocksResult.md)
  - [BulkQuestionAction](doc//BulkQuestionAction.md)
@@ -873,6 +880,7 @@ Class | Method | HTTP request | Description
  - [DuelScoringRow](doc//DuelScoringRow.md)
  - [EarnedMilestone](doc//EarnedMilestone.md)
  - [EarnedTrophy](doc//EarnedTrophy.md)
+ - [EditPostBody](doc//EditPostBody.md)
  - [EligibilityCheckBody](doc//EligibilityCheckBody.md)
  - [EligibilityReason](doc//EligibilityReason.md)
  - [EligibilityResult](doc//EligibilityResult.md)

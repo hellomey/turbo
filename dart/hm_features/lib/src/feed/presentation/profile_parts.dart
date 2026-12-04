@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart';
 import '../../social/application/direct_providers.dart';
+import '../../social/application/follow_state_provider.dart';
 import '../../social/presentation/follow_state_button.dart';
 import '../domain/feed_models.dart';
 import 'post_media.dart';
@@ -217,31 +217,24 @@ class SuggestedAccountsRow extends ConsumerStatefulWidget {
 }
 
 class _SuggestedAccountsRowState extends ConsumerState<SuggestedAccountsRow> {
-  final _state = <String, FollowState>{};
-  final _busy = <String>{};
   final _dismissed = <String>{};
 
   Future<void> _follow(PersonView person) async {
-    final current = _state[person.id] ?? person.followState;
-    setState(() => _busy.add(person.id));
+    final current = ref
+        .read(followStatesProvider.notifier)
+        .of(person.id, person.followState);
     final toast = HmToast.of(context);
     try {
-      final next = await toggleFollow(
-        ref.read(hmApiProvider),
-        person.id,
-        current,
-      );
-      if (mounted) setState(() => _state[person.id] = next);
+      await ref.read(followStatesProvider.notifier).toggle(person.id, current);
     } on Object catch (e) {
       toast.show(messageOf(e), kind: HmToastKind.error);
-    } finally {
-      if (mounted) setState(() => _busy.remove(person.id));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final suggested = ref.watch(suggestedPeopleProvider);
+    final follows = ref.watch(followStatesProvider);
     final p = context.hm;
     final text = Theme.of(context).textTheme;
     return suggested.when(
@@ -290,7 +283,7 @@ class _SuggestedAccountsRowState extends ConsumerState<SuggestedAccountsRow> {
                 separatorBuilder: (_, _) => const SizedBox(width: HmSpace.sm),
                 itemBuilder: (context, i) {
                   final person = people[i];
-                  final state = _state[person.id] ?? person.followState;
+                  final state = follows[person.id] ?? person.followState;
                   return Container(
                     key: Key('suggested-${person.id}'),
                     width: 156,
@@ -345,7 +338,9 @@ class _SuggestedAccountsRowState extends ConsumerState<SuggestedAccountsRow> {
                           key: Key('suggested-follow-${person.id}'),
                           state: state,
                           name: person.name,
-                          busy: _busy.contains(person.id),
+                          busy: ref
+                              .read(followStatesProvider.notifier)
+                              .isBusy(person.id),
                           onPressed: () => _follow(person),
                         ),
                       ],

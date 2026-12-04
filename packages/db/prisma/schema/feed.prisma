@@ -14,6 +14,7 @@ model Post {
   repostCount  Int       @default(0)
   viewerCount  Int       @default(0) // unique viewers (release 2.1); shown to the author only
   hiddenAt     DateTime? // author deleted it, or a moderator hid it
+  editedAt     DateTime? // set when the author changes the text after posting; shown as "edited"
   createdAt    DateTime  @default(now())
 
   @@index([createdAt])
@@ -134,4 +135,22 @@ model FollowRequest {
 
   @@id([requesterId, targetId])
   @@index([targetId, createdAt])
+}
+
+/// A paid boost (r30): the author spent Sparks to put one post at the top of For you for a few hours. One live boost per
+/// post. The Sparks debit is a SparksLedger spend row (reference boost:<postId>); a moderation removal refunds it once.
+model PostBoost {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  postId     String    @db.Uuid
+  authorId   String    @db.Uuid
+  trackCode  String?
+  sparks     Int
+  startsAt   DateTime
+  endsAt     DateTime
+  refundedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([postId, endsAt])
+  @@index([trackCode, endsAt])
+  @@index([authorId, endsAt])
 }

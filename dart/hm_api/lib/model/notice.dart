@@ -21,6 +21,7 @@ class Notice {
     required this.createdAt,
     required this.read,
     required this.route,
+    required this.count,
   });
 
   String id;
@@ -39,6 +40,9 @@ class Notice {
 
   String? route;
 
+  /// Minimum value: 1
+  int count;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is Notice &&
     other.id == id &&
@@ -48,7 +52,8 @@ class Notice {
     other.body == body &&
     other.createdAt == createdAt &&
     other.read == read &&
-    other.route == route;
+    other.route == route &&
+    other.count == count;
 
   @override
   int get hashCode =>
@@ -60,10 +65,11 @@ class Notice {
     (body.hashCode) +
     (createdAt.hashCode) +
     (read.hashCode) +
-    (route == null ? 0 : route!.hashCode);
+    (route == null ? 0 : route!.hashCode) +
+    (count.hashCode);
 
   @override
-  String toString() => 'Notice[id=$id, kind=$kind, actorId=$actorId, title=$title, body=$body, createdAt=$createdAt, read=$read, route=$route]';
+  String toString() => 'Notice[id=$id, kind=$kind, actorId=$actorId, title=$title, body=$body, createdAt=$createdAt, read=$read, route=$route, count=$count]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -83,6 +89,7 @@ class Notice {
     } else {
       json[r'route'] = null;
     }
+      json[r'count'] = this.count;
     return json;
   }
 
@@ -107,6 +114,7 @@ class Notice {
         assert(json[r'body'] != null, 'Required key "Notice[body]" has a null value in JSON.');
         assert(json[r'createdAt'] != null, 'Required key "Notice[createdAt]" has a null value in JSON.');
         assert(json[r'read'] != null, 'Required key "Notice[read]" has a null value in JSON.');
+        assert(json[r'count'] != null, 'Required key "Notice[count]" has a null value in JSON.');
         return true;
       }());
 
@@ -119,6 +127,7 @@ class Notice {
         createdAt: mapDateTime(json, r'createdAt', r'')!,
         read: mapValueOfType<bool>(json, r'read')!,
         route: mapValueOfType<String>(json, r'route'),
+        count: mapValueOfType<int>(json, r'count')!,
       );
     }
     return null;
@@ -174,6 +183,7 @@ class Notice {
     'createdAt',
     'read',
     'route',
+    'count',
   };
 }
 
@@ -195,6 +205,9 @@ class NoticeKindEnum {
   static const milestone = NoticeKindEnum._(r'milestone');
   static const followRequest = NoticeKindEnum._(r'follow_request');
   static const followAccepted = NoticeKindEnum._(r'follow_accepted');
+  static const postReaction = NoticeKindEnum._(r'post_reaction');
+  static const postComment = NoticeKindEnum._(r'post_comment');
+  static const postRepost = NoticeKindEnum._(r'post_repost');
 
   /// List of all possible values in this [enum][NoticeKindEnum].
   static const values = <NoticeKindEnum>[
@@ -203,6 +216,9 @@ class NoticeKindEnum {
     milestone,
     followRequest,
     followAccepted,
+    postReaction,
+    postComment,
+    postRepost,
   ];
 
   static NoticeKindEnum? fromJson(dynamic value) => NoticeKindEnumTypeTransformer().decode(value);
@@ -246,6 +262,9 @@ class NoticeKindEnumTypeTransformer {
         case r'milestone': return NoticeKindEnum.milestone;
         case r'follow_request': return NoticeKindEnum.followRequest;
         case r'follow_accepted': return NoticeKindEnum.followAccepted;
+        case r'post_reaction': return NoticeKindEnum.postReaction;
+        case r'post_comment': return NoticeKindEnum.postComment;
+        case r'post_repost': return NoticeKindEnum.postRepost;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

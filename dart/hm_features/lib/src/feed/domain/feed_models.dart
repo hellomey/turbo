@@ -104,6 +104,8 @@ class PostView {
     this.reactions = const {},
     this.myReaction,
     this.impressions,
+    this.editedAt,
+    this.boosted = false,
   });
 
   final String id;
@@ -130,6 +132,12 @@ class PostView {
 
   /// Unique viewers. Only set on my own posts; the server sends null for everyone else's.
   final int? impressions;
+
+  /// When the author last changed the text; null if never. Shown as "edited".
+  final DateTime? editedAt;
+
+  /// A paid boost is running on this post.
+  final bool boosted;
 
   /// The post the actions act on: the original for a repost.
   PostView get target => repostOf ?? this;
@@ -173,10 +181,13 @@ class PostView {
     Map<Reaction, int>? reactions,
     Reaction? myReaction,
     bool clearReaction = false,
+    String? body,
+    DateTime? editedAt,
+    bool? boosted,
   }) => PostView(
     id: id,
     kind: kind,
-    body: body,
+    body: body ?? this.body,
     author: author,
     createdAt: createdAt,
     likeCount: likeCount ?? this.likeCount,
@@ -192,6 +203,8 @@ class PostView {
     reactions: reactions ?? this.reactions,
     myReaction: clearReaction ? null : (myReaction ?? this.myReaction),
     impressions: impressions,
+    editedAt: editedAt ?? this.editedAt,
+    boosted: boosted ?? this.boosted,
   );
 
   static Map<Reaction, int> _counts(Object? j) {
@@ -235,6 +248,10 @@ class PostView {
         ? Reaction.fromWire(j['myReaction'])
         : (j['likedByMe'] == true ? Reaction.like : null),
     impressions: (j['impressions'] as num?)?.toInt(),
+    editedAt: j['editedAt'] == null
+        ? null
+        : DateTime.tryParse('${j['editedAt']}'),
+    boosted: j['boosted'] == true,
   );
 }
 
