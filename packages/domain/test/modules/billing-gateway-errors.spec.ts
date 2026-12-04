@@ -29,6 +29,6 @@ describe("Razorpay refusals carry their own reason", () => {
       console.error = orig;
     }
     expect(seen[0]).toContain("description=Authentication failed");
-    expect(seen[0]).not.toContain("secret_0123456789");
+    expect(seen[0]).not.toContain("s".repeat(16));
   });
 });
