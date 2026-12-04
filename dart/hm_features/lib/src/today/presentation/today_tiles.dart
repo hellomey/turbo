@@ -83,6 +83,7 @@ class TodayHeader extends ConsumerWidget {
                 child: HmAvatar(
                   avatarKey: ref.watch(meProvider).value?.avatarKey,
                   frame: ref.watch(myFrameColoursProvider),
+                  decor: ref.watch(myAvatarDecorProvider),
                   name: name ?? '',
                   size: 44,
                 ),

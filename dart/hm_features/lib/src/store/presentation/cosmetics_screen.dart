@@ -9,6 +9,7 @@ import '../../common/ports.dart';
 import '../../profile/application/profile_controller.dart';
 import '../application/cosmetics_controller.dart';
 import '../domain/cosmetic_models.dart';
+import 'store_screens.dart';
 
 /// Skins and frames: frames for your avatar ring, lamp skins, themes and Study Map skins. Points and Sparks buy
 /// things here; level, trophy and Season Pass items unlock by their rule. Sparks are only ever bought with money and
@@ -22,6 +23,38 @@ class CosmeticsScreen extends ConsumerStatefulWidget {
 
 class _CosmeticsScreenState extends ConsumerState<CosmeticsScreen> {
   String? _kind;
+
+  /// An item the learner is only looking at on their own avatar. Nothing is bought or saved.
+  CosmeticItemView? _tryOn;
+
+  Future<void> _askPro(CosmeticItemView item) async {
+    final see = await showDialog<bool>(
+      context: context,
+      builder: (_) => HmDialog(
+        title: Text('${item.name} is part of Pro'),
+        content: const Text(
+          'Pro unlocks avatar backgrounds, premium frames and skins. You can '
+          'still try it on your avatar first.',
+        ),
+        actions: [
+          TextButton(
+            key: const Key('pro-ask-not-now'),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Not now'),
+          ),
+          FilledButton(
+            key: const Key('pro-ask-see'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('See Pro'),
+          ),
+        ],
+      ),
+    );
+    if (see != true || !mounted) return;
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const StoreScreen()));
+  }
 
   Future<void> _buy(CosmeticItemView item, CosmeticCatalogueView cat) async {
     final toast = HmToast.of(context);
@@ -47,10 +80,12 @@ class _CosmeticsScreenState extends ConsumerState<CosmeticsScreen> {
 
   Future<void> _equip(CosmeticItemView item, {required bool on}) async {
     final toast = HmToast.of(context);
+    if (on && item.proOnly && !item.owned) return _askPro(item);
     final result = await ref
         .read(cosmeticActionsProvider.notifier)
         .equip(item.kind, on ? item : null);
     if (!mounted) return;
+    if (!result.ok && result.message!.contains('Pro')) return _askPro(item);
     if (result.ok) {
       unawaited(HapticFeedback.selectionClick());
       toast.show(
@@ -80,6 +115,9 @@ class _CosmeticsScreenState extends ConsumerState<CosmeticsScreen> {
           onKind: (k) => setState(() => _kind = k),
           onBuy: (i) => _buy(i, cat),
           onEquip: _equip,
+          tryOn: _tryOn,
+          onTryOn: (i) =>
+              setState(() => _tryOn = _tryOn?.key == i.key ? null : i),
         ),
       ),
     );
@@ -93,8 +131,12 @@ class _Body extends ConsumerWidget {
     required this.onKind,
     required this.onBuy,
     required this.onEquip,
+    required this.tryOn,
+    required this.onTryOn,
   });
 
+  final CosmeticItemView? tryOn;
+  final ValueChanged<CosmeticItemView> onTryOn;
   final CosmeticCatalogueView catalogue;
   final String? kind;
   final ValueChanged<String?> onKind;
@@ -124,10 +166,18 @@ class _Body extends ConsumerWidget {
                   Semantics(
                     label: 'Your avatar with the frame you have on',
                     child: HmAvatar(
+                      key: const Key('cosmetics-hero-avatar'),
                       avatarKey: me?.avatarKey,
                       name: me?.nickname ?? '',
-                      size: 72,
-                      frame: catalogue.equippedFrame?.palette,
+                      size: 96,
+                      decor: decorOf(
+                        tryOn?.kind == 'frame'
+                            ? tryOn
+                            : catalogue.equippedFrame,
+                        tryOn?.kind == 'background'
+                            ? tryOn
+                            : catalogue.equippedBackground,
+                      ),
                     ),
                   ),
                   const SizedBox(width: HmSpace.lg),
@@ -136,6 +186,12 @@ class _Body extends ConsumerWidget {
                       spacing: HmSpace.sm,
                       runSpacing: HmSpace.sm,
                       children: [
+                        if (tryOn != null)
+                          HmTag(
+                            key: const Key('trying-on'),
+                            label: 'Trying on ${tryOn!.name}',
+                            icon: Icons.visibility_outlined,
+                          ),
                         HmTag(
                           key: const Key('cosmetics-points'),
                           label: '${catalogue.points} Points',
@@ -206,6 +262,8 @@ class _Body extends ConsumerWidget {
                     enabled: busy == null,
                     onBuy: () => onBuy(item),
                     onEquip: (on) => onEquip(item, on: on),
+                    trying: tryOn?.key == item.key,
+                    onTryOn: () => onTryOn(item),
                   ),
                 ),
             ],
@@ -250,8 +308,12 @@ class _ItemCard extends StatelessWidget {
     required this.enabled,
     required this.onBuy,
     required this.onEquip,
+    required this.trying,
+    required this.onTryOn,
   });
 
+  final bool trying;
+  final VoidCallback onTryOn;
   final CosmeticItemView item;
   final CosmeticCatalogueView catalogue;
   final String? myKey;
@@ -314,7 +376,17 @@ class _ItemCard extends StatelessWidget {
               HmTag(
                 label: cosmeticRarityLabels[item.rarity] ?? item.rarity,
                 dense: true,
+                icon: HmRarity.parse(item.rarity).animated
+                    ? Icons.auto_awesome_rounded
+                    : null,
               ),
+              if (item.proOnly)
+                const HmTag(
+                  key: Key('pro-badge'),
+                  label: 'Pro',
+                  dense: true,
+                  icon: Icons.workspace_premium_rounded,
+                ),
               HmTag(
                 label: cosmeticKindSingular[item.kind] ?? item.kind,
                 dense: true,
@@ -329,6 +401,17 @@ class _ItemCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: HmSpace.md),
+          if (item.kind != 'theme' &&
+              item.kind != 'map_skin' &&
+              item.kind != 'skin') ...[
+            HmSecondaryButton(
+              key: Key('tryon-${item.key}'),
+              label: trying ? 'Stop trying on' : 'Try on',
+              icon: Icons.visibility_outlined,
+              onPressed: onTryOn,
+            ),
+            const SizedBox(height: HmSpace.sm),
+          ],
           if (item.owned)
             HmChunkyButton(
               key: Key('equip-${item.key}'),
@@ -338,6 +421,12 @@ class _ItemCard extends StatelessWidget {
                   : HmButtonTone.primary,
               busy: busy,
               onPressed: enabled ? () => onEquip(!item.equipped) : null,
+            )
+          else if (item.proOnly)
+            HmChunkyButton(
+              key: Key('get-pro-${item.key}'),
+              label: 'Get Pro to use this',
+              onPressed: enabled ? () => onEquip(true) : null,
             )
           else if (item.canBuy)
             HmChunkyButton(
@@ -420,7 +509,23 @@ class CosmeticPreview extends StatelessWidget {
           avatarKey: avatarKey,
           name: name,
           size: size,
-          frame: colours,
+          decor: HmAvatarDecor(
+            frame: colours,
+            rarity: HmRarity.parse(item.rarity),
+          ),
+        );
+      case 'background':
+        return HmAvatar(
+          avatarKey: avatarKey,
+          name: name,
+          size: size,
+          decor: HmAvatarDecor(
+            background: HmAvatarBackground(
+              pattern: item.collection ?? 'gradient',
+              colors: colours,
+              rarity: HmRarity.parse(item.rarity),
+            ),
+          ),
         );
       case 'skin':
         return Container(
@@ -429,6 +534,14 @@ class CosmeticPreview extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: RadialGradient(colors: [colours.last, colours.first]),
+            boxShadow: HmRarity.parse(item.rarity).animated
+                ? [
+                    BoxShadow(
+                      color: colours.last.withValues(alpha: 0.5),
+                      blurRadius: size * 0.22,
+                    ),
+                  ]
+                : null,
           ),
           child: Icon(
             Icons.local_fire_department_rounded,

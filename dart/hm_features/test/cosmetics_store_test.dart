@@ -108,6 +108,7 @@ Future<_Api> _pump(
 }
 
 void main() {
+  proBackgroundTests();
   testWidgets('shows owned, buyable and locked items with plain reasons', (
     t,
   ) async {
@@ -153,5 +154,89 @@ void main() {
   testWidgets('an offline load shows a retry, not a blank screen', (t) async {
     await _pump(t, () async => throw HmApiException.network());
     expect(find.text('Try again'), findsOneWidget);
+  });
+}
+
+CosmeticCatalogueView _withBackgrounds({required bool pro}) =>
+    CosmeticCatalogueView.fromJson({
+      'items': [
+        {
+          'key': 'frame_crown',
+          'kind': 'frame',
+          'name': 'Lamp crown',
+          'description': '',
+          'rarity': 'legendary',
+          'unlockRule': 'sparks',
+          'priceSparks': 150,
+          'palette': ['#B8860B', '#FFE08A', '#FFF6D6'],
+          'owned': false,
+          'equipped': false,
+          'canBuy': true,
+          'proOnly': false,
+          'lockedReason': 'Costs 150 Sparks',
+        },
+        {
+          'key': 'bg_aurora',
+          'kind': 'background',
+          'name': 'Aurora ink',
+          'description': 'Slow light.',
+          'rarity': 'epic',
+          'unlockRule': 'free',
+          'collection': 'aurora',
+          'palette': ['#0F2A3D', '#3DDC97', '#4F8CFF'],
+          'owned': pro,
+          'equipped': false,
+          'canBuy': false,
+          'proOnly': true,
+          'lockedReason': pro ? null : 'Part of HeyMey Pro',
+        },
+      ],
+      'points': 0,
+      'sparks': 200,
+      'level': 2,
+      'equipped': <String, String>{},
+    });
+
+void proBackgroundTests() {
+  testWidgets('a Pro background shows a Pro badge and a tier mark', (t) async {
+    await _pump(t, () async => _withBackgrounds(pro: false));
+    expect(find.byKey(const Key('pro-badge')), findsOneWidget);
+    expect(find.text('Legendary'), findsOneWidget);
+    expect(find.text('Backgrounds'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a free learner is offered Pro, can say Not now, and nothing is sent',
+    (t) async {
+      final api = await _pump(t, () async => _withBackgrounds(pro: false));
+      await t.tap(find.byKey(const Key('get-pro-bg_aurora')));
+      await t.pumpAndSettle();
+      expect(find.text('Aurora ink is part of Pro'), findsOneWidget);
+      await t.tap(find.byKey(const Key('pro-ask-not-now')));
+      await t.pumpAndSettle();
+      expect(api.calls, isEmpty);
+      expect(find.byKey(const Key('pro-ask-see')), findsNothing);
+    },
+  );
+
+  testWidgets('a Pro learner puts a background on with one tap', (t) async {
+    final api = await _pump(t, () async => _withBackgrounds(pro: true));
+    await t.tap(find.byKey(const Key('equip-bg_aurora')));
+    await t.pumpAndSettle();
+    expect(api.calls, ['equip:background:bg_aurora']);
+  });
+
+  testWidgets('try on previews on the hero avatar and sends nothing', (
+    t,
+  ) async {
+    final api = await _pump(t, () async => _withBackgrounds(pro: false));
+    await t.tap(find.byKey(const Key('tryon-bg_aurora')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('trying-on')), findsOneWidget);
+    expect(find.text('Trying on Aurora ink'), findsOneWidget);
+    await t.tap(find.byKey(const Key('tryon-bg_aurora')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('trying-on')), findsNothing);
+    expect(api.calls, isEmpty);
   });
 }

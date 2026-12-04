@@ -220,6 +220,7 @@ class ProfileSideSheet extends ConsumerWidget {
                           name: name,
                           size: 64,
                           frame: ref.watch(myFrameColoursProvider),
+                          decor: ref.watch(myAvatarDecorProvider),
                         ),
                         const Spacer(),
                         if (isPro)

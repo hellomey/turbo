@@ -6,14 +6,14 @@
  */
 import { DomainError } from "../../../shared/errors.js";
 
-export const COSMETIC_KINDS = ["avatar", "frame", "skin", "theme", "map_skin"] as const;
+export const COSMETIC_KINDS = ["avatar", "frame", "skin", "theme", "map_skin", "background"] as const;
 export type CosmeticKind = (typeof COSMETIC_KINDS)[number];
 export const COSMETIC_RARITIES = ["common", "rare", "epic", "legendary"] as const;
 export const UNLOCK_RULES = ["free", "points", "xp_level", "trophy", "season_pass", "sparks"] as const;
 export type UnlockRule = (typeof UNLOCK_RULES)[number];
 
 /** Kinds a learner puts on through the store. Avatars are chosen on the profile and stored on the account. */
-export const EQUIPPABLE_KINDS = ["frame", "skin", "theme", "map_skin"] as const;
+export const EQUIPPABLE_KINDS = ["frame", "skin", "theme", "map_skin", "background"] as const;
 
 export interface CosmeticItemRow {
   key: string;
@@ -32,6 +32,8 @@ export interface CosmeticItemRow {
   bundledAsset: string | null;
   palette: string[];
   sortOrder: number;
+  /** Only learners with Pro can use it. Never sold, so never priced. */
+  proOnly?: boolean;
   active: boolean;
   updatedBy: string | null;
   updatedAt: Date;
@@ -45,6 +47,8 @@ export interface Holdings {
   bought: ReadonlySet<string>;
   /** Trophy code to title, from the database catalogue. */
   trophyTitles?: ReadonlyMap<string, string>;
+  /** The learner has Pro. Unlocks Pro-only items. */
+  isPro?: boolean;
 }
 
 export interface UnlockState {
@@ -57,6 +61,9 @@ export interface UnlockState {
 export const isSoldForMoney = (item: Pick<CosmeticItemRow, "unlockRule">): boolean => item.unlockRule === "sparks";
 
 export function unlockState(item: CosmeticItemRow, h: Holdings): UnlockState {
+  if (item.proOnly) {
+    return h.isPro ? { owned: true, canBuy: false, lockedReason: null } : { owned: false, canBuy: false, lockedReason: "Part of HeyMey Pro" };
+  }
   if (item.unlockRule === "free" || h.bought.has(item.key)) return { owned: true, canBuy: false, lockedReason: null };
   switch (item.unlockRule) {
     case "points":
@@ -115,6 +122,7 @@ export interface CosmeticInput {
   artworkUrl: string | null;
   palette: string[];
   sortOrder: number;
+  proOnly?: boolean;
   active?: boolean;
 }
 
@@ -129,6 +137,7 @@ export function validateCosmetic(i: CosmeticInput, cloudName?: string | null): v
   if (!(COSMETIC_RARITIES as readonly string[]).includes(i.rarity)) bad("rarity", "Unknown rarity");
   if (!(UNLOCK_RULES as readonly string[]).includes(i.unlockRule)) bad("unlockRule", "Unknown unlock rule");
   if (!i.name.trim() || i.name.trim().length > 60) bad("name", "Name must be 1 to 60 characters");
+  if (i.proOnly && i.unlockRule !== "free") bad("proOnly", "A Pro item is free to Pro learners and is never priced");
   const wantsPoints = i.unlockRule === "points";
   const wantsSparks = i.unlockRule === "sparks";
   if (wantsPoints !== (i.pricePoints !== null)) bad("pricePoints", wantsPoints ? "Set a Points price" : "Only a Points item has a Points price");
