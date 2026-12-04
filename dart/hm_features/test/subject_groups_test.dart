@@ -33,6 +33,9 @@ void main() {
   });
 
   test('falls back to flat with fewer than two groups', () {
-    expect(groupSubjects([subject('Group 1 Accounting', []), subject('Polity', [])]), isEmpty);
+    expect(
+      groupSubjects([subject('Group 1 Accounting', []), subject('Polity', [])]),
+      isEmpty,
+    );
   });
 }

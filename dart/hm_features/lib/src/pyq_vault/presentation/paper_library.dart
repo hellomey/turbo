@@ -55,7 +55,8 @@ class _PaperLibraryState extends ConsumerState<PaperLibrary> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_picks.isNotEmpty) _Crumbs(picks: _picks, onBack: _back, onJump: _jump),
+        if (_picks.isNotEmpty)
+          _Crumbs(picks: _picks, onBack: _back, onJump: _jump),
         if (step != null)
           _Choices(
             key: ValueKey('choices-${step.name}-${_picks.length}'),
@@ -71,11 +72,16 @@ class _PaperLibraryState extends ConsumerState<PaperLibrary> {
 
   void _back() => setState(_picks.removeLast);
 
-  void _jump(int count) => setState(() => _picks.removeRange(count, _picks.length));
+  void _jump(int count) =>
+      setState(() => _picks.removeRange(count, _picks.length));
 }
 
 class _Crumbs extends StatelessWidget {
-  const _Crumbs({required this.picks, required this.onBack, required this.onJump});
+  const _Crumbs({
+    required this.picks,
+    required this.onBack,
+    required this.onJump,
+  });
 
   final List<(VaultStep, String)> picks;
   final VoidCallback onBack;
@@ -108,7 +114,9 @@ class _Crumbs extends StatelessWidget {
                       picks[i].$2.isEmpty ? 'Other' : picks[i].$2,
                       style: text.labelLarge,
                     ),
-                    onPressed: i == picks.length - 1 ? null : () => onJump(i + 1),
+                    onPressed: i == picks.length - 1
+                        ? null
+                        : () => onJump(i + 1),
                   ),
               ],
             ),
@@ -120,7 +128,12 @@ class _Crumbs extends StatelessWidget {
 }
 
 class _Choices extends StatelessWidget {
-  const _Choices({super.key, required this.step, required this.papers, required this.onPick});
+  const _Choices({
+    super.key,
+    required this.step,
+    required this.papers,
+    required this.onPick,
+  });
 
   final VaultStep step;
   final List<VaultPaper> papers;
@@ -144,7 +157,11 @@ class _Choices extends StatelessWidget {
       ..sort(
         step == VaultStep.session
             ? (a, b) => sessionOrder(a, b)
-            : (a, b) => a == '' ? 1 : b == '' ? -1 : a.compareTo(b),
+            : (a, b) => a == ''
+                  ? 1
+                  : b == ''
+                  ? -1
+                  : a.compareTo(b),
       );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -175,25 +192,26 @@ class _Choices extends StatelessWidget {
                           '${v.isEmpty ? 'Other' : v}, ${counts[v]} papers. Opens the list.',
                       child: Row(
                         children: [
-                          Icon(
-                            switch (step) {
-                              VaultStep.session => Icons.event_note_rounded,
-                              VaultStep.subject => Icons.menu_book_rounded,
-                              VaultStep.group => Icons.folder_open_rounded,
-                              VaultStep.level => Icons.stacked_bar_chart_rounded,
-                            },
-                            color: p.primaryText,
-                          ),
+                          Icon(switch (step) {
+                            VaultStep.session => Icons.event_note_rounded,
+                            VaultStep.subject => Icons.menu_book_rounded,
+                            VaultStep.group => Icons.folder_open_rounded,
+                            VaultStep.level => Icons.stacked_bar_chart_rounded,
+                          }, color: p.primaryText),
                           const SizedBox(width: HmSpace.md),
                           Expanded(
                             child: Text(
                               v.isEmpty ? 'Other' : v,
-                              style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                              style: text.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                           Text(
                             '${counts[v]}',
-                            style: text.labelLarge?.copyWith(color: p.textMuted),
+                            style: text.labelLarge?.copyWith(
+                              color: p.textMuted,
+                            ),
                           ),
                           const Icon(Icons.chevron_right_rounded),
                         ],
@@ -259,7 +277,9 @@ class PaperCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  paper.isKey ? Icons.fact_check_outlined : Icons.description_outlined,
+                  paper.isKey
+                      ? Icons.fact_check_outlined
+                      : Icons.description_outlined,
                   color: p.primaryText,
                   size: 28,
                 ),
@@ -267,7 +287,9 @@ class PaperCard extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     paper.title,
-                    style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                    style: text.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -277,8 +299,10 @@ class PaperCard extends ConsumerWidget {
               spacing: 6,
               runSpacing: 4,
               children: [
-                if (paper.session != null) HmTag(label: paper.session!, dense: true),
-                if (paper.language == 'ta') const HmTag(label: 'Tamil', dense: true),
+                if (paper.session != null)
+                  HmTag(label: paper.session!, dense: true),
+                if (paper.language == 'ta')
+                  const HmTag(label: 'Tamil', dense: true),
                 if (paper.language == 'both')
                   const HmTag(label: 'Tamil and English', dense: true),
                 if (paper.isKey) const HmTag(label: 'Answer key', dense: true),
@@ -307,7 +331,8 @@ class PaperCard extends ConsumerWidget {
               const SizedBox(height: HmSpace.xs),
               TextButton.icon(
                 key: Key('paper-source-${paper.id}'),
-                onPressed: () => ref.read(linkOpenerProvider).open(paper.sourceUrl!),
+                onPressed: () =>
+                    ref.read(linkOpenerProvider).open(paper.sourceUrl!),
                 icon: const Icon(Icons.open_in_new_rounded, size: 18),
                 label: const Text('Open official source'),
               ),
@@ -335,7 +360,10 @@ class _Unavailable extends StatelessWidget {
             Icon(Icons.hourglass_empty_rounded, size: 20, color: p.textMuted),
             const SizedBox(width: HmSpace.sm),
             const Expanded(
-              child: Text(unavailablePaperMessage, key: Key('paper-unavailable')),
+              child: Text(
+                unavailablePaperMessage,
+                key: Key('paper-unavailable'),
+              ),
             ),
           ],
         ),
@@ -352,7 +380,11 @@ class _Unavailable extends StatelessWidget {
 }
 
 class _Actions extends ConsumerWidget {
-  const _Actions({required this.paper, required this.idKey, this.viewLabel = 'View PDF'});
+  const _Actions({
+    required this.paper,
+    required this.idKey,
+    this.viewLabel = 'View PDF',
+  });
 
   final VaultPaper paper;
   final String idKey;
@@ -376,7 +408,10 @@ class _Actions extends ConsumerWidget {
           key: Key('$idKey-download'),
           style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
           onPressed: () => _download(context, ref),
-          icon: Icon(isFile ? Icons.download_rounded : Icons.open_in_new_rounded, size: 18),
+          icon: Icon(
+            isFile ? Icons.download_rounded : Icons.open_in_new_rounded,
+            size: 18,
+          ),
           label: Text(isFile ? 'Download' : 'Open official page'),
         ),
       ],
@@ -386,7 +421,10 @@ class _Actions extends ConsumerWidget {
   Future<void> _view(BuildContext context, WidgetRef ref) async {
     final file = paper.fileUrl;
     if (file == null) return _download(context, ref);
-    await openPdfReader(context, ReaderDoc(id: file, title: paper.title, url: file));
+    await openPdfReader(
+      context,
+      ReaderDoc(id: file, title: paper.title, url: file),
+    );
   }
 
   Future<void> _download(BuildContext context, WidgetRef ref) async {

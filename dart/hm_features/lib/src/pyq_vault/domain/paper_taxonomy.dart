@@ -126,7 +126,9 @@ String _monthName(String m) {
     'Nov',
     'Dec',
   ];
-  final i = idx.indexWhere((x) => x.toLowerCase() == m.toLowerCase().substring(0, 3));
+  final i = idx.indexWhere(
+    (x) => x.toLowerCase() == m.toLowerCase().substring(0, 3),
+  );
   return i < 0 ? m : idx[i];
 }
 

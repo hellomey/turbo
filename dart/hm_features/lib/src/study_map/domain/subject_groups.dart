@@ -9,10 +9,8 @@ class SubjectGroup {
   final List<SubjectView> subjects;
 
   int get total => subjects.fold(0, (a, s) => a + s.topics.length);
-  int get lit => subjects.fold(
-    0,
-    (a, s) => a + s.topics.where((t) => t.lamp.lit).length,
-  );
+  int get lit =>
+      subjects.fold(0, (a, s) => a + s.topics.where((t) => t.lamp.lit).length);
   double get fraction => total == 0 ? 0 : lit / total;
 }
 

@@ -388,7 +388,10 @@ class GameRulesScreen extends ConsumerWidget {
                   spacing: HmSpace.xs,
                   runSpacing: HmSpace.xs,
                   children: [
-                    HmTag(label: 'Free to play', icon: Icons.check_circle_outline_rounded),
+                    HmTag(
+                      label: 'Free to play',
+                      icon: Icons.check_circle_outline_rounded,
+                    ),
                     HmTag(label: 'No stake', icon: Icons.block_rounded),
                     HmTag(label: 'Points only', icon: Icons.stars_rounded),
                   ],
@@ -413,11 +416,16 @@ class GameRulesScreen extends ConsumerWidget {
                               Row(
                                 children: [
                                   Expanded(
-                                    child: Text(prize.label, style: text.bodyMedium),
+                                    child: Text(
+                                      prize.label,
+                                      style: text.bodyMedium,
+                                    ),
                                   ),
                                   Text(
                                     prize.percentText,
-                                    style: text.titleSmall?.copyWith(fontWeight: FontWeight.w900),
+                                    style: text.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w900,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -428,7 +436,9 @@ class GameRulesScreen extends ConsumerWidget {
                                   value: (prize.percent / 100).clamp(0.0, 1.0),
                                   minHeight: 6,
                                   color: p.primary,
-                                  backgroundColor: p.primary.withValues(alpha: 0.12),
+                                  backgroundColor: p.primary.withValues(
+                                    alpha: 0.12,
+                                  ),
                                 ),
                               ),
                             ],
@@ -437,7 +447,10 @@ class GameRulesScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const HmSectionTitle('Confidence Duel', icon: Icons.bolt_rounded),
+                const HmSectionTitle(
+                  'Confidence Duel',
+                  icon: Icons.bolt_rounded,
+                ),
                 DuelRulesCard(rules: g.duel),
                 const SizedBox(height: HmSpace.md),
                 HmCard(

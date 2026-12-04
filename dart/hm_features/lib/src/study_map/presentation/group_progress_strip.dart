@@ -23,7 +23,9 @@ class GroupProgressStrip extends StatelessWidget {
     final p = context.hm;
     return LayoutBuilder(
       builder: (context, c) {
-        final cols = c.maxWidth >= 640 ? groups.length.clamp(1, 4) : (c.maxWidth >= 360 ? 2 : 1);
+        final cols = c.maxWidth >= 640
+            ? groups.length.clamp(1, 4)
+            : (c.maxWidth >= 360 ? 2 : 1);
         final w = (c.maxWidth - (cols - 1) * HmSpace.sm) / cols;
         return Wrap(
           key: const Key('map-groups'),
@@ -45,7 +47,9 @@ class GroupProgressStrip extends StatelessWidget {
                     children: [
                       Text(
                         g.label,
-                        style: text.titleSmall?.copyWith(fontWeight: FontWeight.w900),
+                        style: text.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
