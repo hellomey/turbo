@@ -102,7 +102,7 @@ DELETE FROM "Setting" WHERE "key" = 'app.android.latest_version';
 -- From legacy/22_mocks_media.sql.
 -- Free plan limit, edited in Desk (Admin > Settings). Pro has no limit.
 INSERT INTO "Setting" ("key", "value") VALUES
-  ('exam_hall.free_full_mocks_per_week', '1')
+  ('limits.mocks_per_month_free', '1')
 ON CONFLICT ("key") DO NOTHING;
 
 -- R25 mock builder (025): how many mocks it keeps ready per exam, and how many full mocks are free for everyone.

@@ -282,7 +282,7 @@ export {
   limitReachedError,
   loadLimitPolicy,
   mistakesVisible,
-  nextIstWeekStart,
+  nextIstMonthStart,
   practiceDailyLimit,
   trackLimit,
 } from "./domain/limits.js";

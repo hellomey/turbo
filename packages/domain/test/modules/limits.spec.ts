@@ -8,7 +8,7 @@ import {
   limitReachedError,
   loadLimitPolicy,
   mistakesVisible,
-  nextIstWeekStart,
+  nextIstMonthStart,
   practiceDailyLimit,
   trackLimit,
 } from "../../src/modules/billing/index.js";
@@ -17,7 +17,7 @@ import { DomainError } from "../../src/shared/index.js";
 
 const P = DEFAULT_LIMIT_POLICY;
 const NOW = new Date("2026-12-04T06:30:00.000Z");
-const none = { practiceToday: 0, mocksThisWeek: 0, mistakes: 0, aiDoubtToday: 0, tracks: 1 };
+const none = { practiceToday: 0, mocksThisMonth: 0, mistakes: 0, aiDoubtToday: 0, tracks: 1 };
 const find = (r: ReturnType<typeof buildLimits>, f: string) => r.limits.find((l) => l.feature === f)!;
 
 describe("practice daily limit", () => {
@@ -47,13 +47,13 @@ describe("tracks, mistakes", () => {
   });
 });
 
-describe("week rollover (IST)", () => {
-  it("resets at the next Monday 00:00 IST", () => {
-    expect(nextIstWeekStart(NOW).toISOString()).toBe("2026-12-06T18:30:00.000Z"); // Friday 4 Dec
+describe("month rollover (IST)", () => {
+  it("resets at the next IST month start", () => {
+    expect(nextIstMonthStart(NOW).toISOString()).toBe("2026-12-31T18:30:00.000Z");
   });
-  it("Sunday 23:59 IST is still this week; Monday 00:00 IST opens the next", () => {
-    expect(nextIstWeekStart(new Date("2026-12-06T18:29:00.000Z")).toISOString()).toBe("2026-12-06T18:30:00.000Z");
-    expect(nextIstWeekStart(new Date("2026-12-06T18:30:00.000Z")).toISOString()).toBe("2026-12-13T18:30:00.000Z");
+  it("the last IST minute of December is still December", () => {
+    expect(nextIstMonthStart(new Date("2026-12-31T18:29:00.000Z")).toISOString()).toBe("2026-12-31T18:30:00.000Z");
+    expect(nextIstMonthStart(new Date("2026-12-31T18:30:00.000Z")).toISOString()).toBe("2027-01-31T18:30:00.000Z");
   });
 });
 
@@ -70,7 +70,7 @@ describe("buildLimits", () => {
     expect(p).toMatchObject({ limit: 15, remaining: 0, reached: true });
   });
   it("Pro: no caps, nothing reached, bigger AI and track allowance", () => {
-    const r = buildLimits({ policy: P, pro: true, level: 50, now: NOW, usage: { ...none, practiceToday: 999, mistakes: 500, mocksThisWeek: 9 } });
+    const r = buildLimits({ policy: P, pro: true, level: 50, now: NOW, usage: { ...none, practiceToday: 999, mistakes: 500, mocksThisMonth: 9 } });
     expect(find(r, "practice")).toMatchObject({ limit: null, remaining: null, reached: false });
     expect(find(r, "mocks")).toMatchObject({ limit: null, reached: false });
     expect(find(r, "mistakes").limit).toBeNull();
@@ -78,9 +78,9 @@ describe("buildLimits", () => {
     expect(find(r, "tracks").limit).toBe(3);
     expect(r.proOnly.every((f) => f.allowed)).toBe(true);
   });
-  it("free: one mock a week, AI 3 a day, Pro-only features locked", () => {
-    const r = buildLimits({ policy: P, pro: false, level: 1, now: NOW, usage: { ...none, mocksThisWeek: 1, aiDoubtToday: 3 } });
-    expect(find(r, "mocks")).toMatchObject({ limit: 1, reached: true, period: "week", resetsAt: "2026-12-06T18:30:00.000Z" });
+  it("free: one mock a month, AI 3 a day, Pro-only features locked", () => {
+    const r = buildLimits({ policy: P, pro: false, level: 1, now: NOW, usage: { ...none, mocksThisMonth: 1, aiDoubtToday: 3 } });
+    expect(find(r, "mocks")).toMatchObject({ limit: 1, reached: true, period: "month", resetsAt: "2026-12-31T18:30:00.000Z" });
     expect(find(r, "ai_doubt")).toMatchObject({ limit: 3, reached: true });
     expect(find(r, "mistakes")).toMatchObject({ limit: 20, period: "total" });
     expect(r.proOnly.map((f) => f.feature).sort()).toEqual(["listen", "post_impressions", "readiness_trend", "stats_full"]);

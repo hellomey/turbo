@@ -4,7 +4,7 @@ import { ModuleRef } from "@nestjs/core";
 import type { PrismaClient } from "@heymey/db";
 import { createLimitsService, type BillingApi, type EntitlementReader, type LimitsService } from "@heymey/domain/modules/billing";
 import { levelFor } from "@heymey/domain/modules/economy";
-import { istWeekStart } from "@heymey/domain/modules/exam-hall";
+import { istMonthStart } from "@heymey/domain/modules/exam-hall";
 import { createPracticeContent, type PracticeContentApi } from "@heymey/domain/modules/content";
 import { createPracticeModule, type PracticeApi } from "@heymey/domain/modules/practice";
 import type { SyllabusApi } from "@heymey/domain/modules/syllabus";
@@ -13,6 +13,13 @@ import { BILLING_API, CLOCK, ENTITLEMENTS, LIMITS_API, PRACTICE_API, PRACTICE_CO
 import { QuestionsController } from "../content/questions.controller.js";
 import { LimitsController } from "./limits.controller.js";
 import { PracticeController } from "./practice.controller.js";
+
+/** Allowance keys look like `M2026-12-01:tnpsc-group-4#1`; the cap is per exam, so show the busiest exam. */
+function maxPerExam(keys: string[]): number {
+  const per = new Map<string, number>();
+  for (const k of keys) per.set(k.split("#")[0] ?? k, (per.get(k.split("#")[0] ?? k) ?? 0) + 1);
+  return Math.max(0, ...per.values());
+}
 
 /**
  * HTTP adapter for `practice` + the Phase 2 `content` routes (BOLT-0010, blueprint §10.6, §11, §19.4, §39). Owner: backend.
@@ -50,13 +57,13 @@ import { PracticeController } from "./practice.controller.js";
           usage: async (userId, now) => {
             const [day, mocks, tracks, mistakes] = await Promise.all([
               prisma.practiceDayCounter.findUnique({ where: { userId_istDay: { userId, istDay: istDayKey(now) } } }),
-              prisma.mockAllowanceUse.count({ where: { userId, istMonth: { startsWith: `W${istWeekStart(now)}#` } } }),
+              prisma.mockAllowanceUse.findMany({ where: { userId, istMonth: { startsWith: `M${istMonthStart(now)}:` } }, select: { istMonth: true } }),
               prisma.userExamChoice.count({ where: { userId } }),
               // Free users see at most the cap, so one page of 50 is enough to show "N of 20".
               refs.get<PracticeApi>(PRACTICE_API, { strict: false }).mistakes(userId, { limit: 50 }),
             ]);
             // shortcut: no AI doubt route exists yet, so its counter stays 0 until it ships.
-            return { practiceToday: day?.counted ?? 0, mocksThisWeek: mocks, mistakes: mistakes.items.length, aiDoubtToday: 0, tracks };
+            return { practiceToday: day?.counted ?? 0, mocksThisMonth: maxPerExam(mocks.map((m) => m.istMonth)), mistakes: mistakes.items.length, aiDoubtToday: 0, tracks };
           },
         }),
     },

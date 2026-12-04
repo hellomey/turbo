@@ -30,7 +30,7 @@ export interface StartAttemptInput {
   /** Ranked only if the start is inside the live window AND this is the user's first attempt of the mock. */
   rankedIfFirst: boolean;
   /** Free full mock: count it against the weekly allowance (MOCK_FREE_LIMIT once `limit` are used). null = not counted. */
-  allowance: { weekStart: string; limit: number } | null;
+  allowance: { periodStart: string; examCode: string; limit: number } | null;
 }
 
 export interface FinishInput {
@@ -53,11 +53,11 @@ export interface ExamHallRepository {
   nextStateMock(examCode: string, now: Date): Promise<MockRecord | null>;
   findInProgress(userId: string, mockId: string): Promise<AttemptRecord | null>;
   lastAttemptIds(userId: string, mockIds: string[]): Promise<Map<string, string>>;
-  /** Free full mocks started in the IST week that starts on `weekStart`. */
-  allowanceUsed(userId: string, weekStart: string): Promise<number>;
+  /** Free full mocks of one exam started in the IST month that starts on `periodStart`. */
+  allowanceUsed(userId: string, periodStart: string, examCode: string): Promise<number>;
   /**
    * ONE transaction, serialised per (user, mock) and per user for the allowance: returns the in-progress attempt if there
-   * is one (resume), otherwise records the allowance use (MOCK_FREE_LIMIT when the week's limit is reached) and creates
+   * is one (resume), otherwise records the allowance use (MOCK_FREE_LIMIT when the month's limit is reached) and creates
    * the attempt.
    */
   startAttempt(input: StartAttemptInput): Promise<{ attempt: AttemptRecord; resumed: boolean }>;

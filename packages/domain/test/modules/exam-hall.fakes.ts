@@ -13,7 +13,7 @@ export class FakeExamHallRepo implements ExamHallRepository {
   mocks = new Map<string, MockRecord>();
   attempts = new Map<string, AttemptRecord>();
   answerRows = new Map<string, Map<string, SavedAnswer>>();
-  /** "user|weekStart" -> free full mocks started that week. */
+  /** "user|periodStart|examCode" -> free full mocks started that month. */
   allowance = new Map<string, number>();
   ranks = new Map<string, Map<string, RankRow & { publishedAt: Date }>>();
 
@@ -38,13 +38,13 @@ export class FakeExamHallRepo implements ExamHallRepository {
     for (const a of this.attempts.values()) if (a.userId === userId && mockIds.includes(a.mockId)) m.set(a.mockId, a.id);
     return m;
   }
-  async allowanceUsed(userId: string, weekStart: string) {
-    return this.allowance.get(`${userId}|${weekStart}`) ?? 0;
+  async allowanceUsed(userId: string, periodStart: string, examCode: string) {
+    return this.allowance.get(`${userId}|${periodStart}|${examCode}`) ?? 0;
   }
   async startAttempt(input: StartAttemptInput) {
     const open = await this.findInProgress(input.userId, input.mockId);
     if (open) return { attempt: open, resumed: true };
-    const key = input.allowance ? `${input.userId}|${input.allowance.weekStart}` : "";
+    const key = input.allowance ? `${input.userId}|${input.allowance.periodStart}|${input.allowance.examCode}` : "";
     if (input.allowance && (this.allowance.get(key) ?? 0) >= input.allowance.limit) throw new DomainError("MOCK_FREE_LIMIT");
     const before = [...this.attempts.values()].some((a) => a.userId === input.userId && a.mockId === input.mockId);
     const attempt: AttemptRecord = {

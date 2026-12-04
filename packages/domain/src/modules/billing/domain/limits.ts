@@ -13,8 +13,8 @@ export interface LimitPolicy {
   practiceDailyLater: number;
   tracksFree: number;
   tracksPro: number;
-  /** Free full mocks per IST week. Read from the existing exam_hall setting, which exam-hall already enforces. */
-  mocksPerWeekFree: number;
+  /** Free full mocks per exam per IST month. exam-hall reads the same setting. */
+  mocksPerMonthFree: number;
   pyqFreeYears: number;
   mistakesFree: number;
   aiDoubtFree: number;
@@ -29,7 +29,7 @@ export const DEFAULT_LIMIT_POLICY: LimitPolicy = {
   practiceDailyLater: 15,
   tracksFree: 1,
   tracksPro: 3,
-  mocksPerWeekFree: 1,
+  mocksPerMonthFree: 1,
   pyqFreeYears: 2,
   mistakesFree: 20,
   aiDoubtFree: 3,
@@ -44,7 +44,7 @@ export const LIMIT_SETTING_KEYS: Record<keyof LimitPolicy, string> = {
   practiceDailyLater: "limits.practice_daily_later",
   tracksFree: "limits.tracks_free",
   tracksPro: "limits.tracks_pro",
-  mocksPerWeekFree: "exam_hall.free_full_mocks_per_week",
+  mocksPerMonthFree: "limits.mocks_per_month_free",
   pyqFreeYears: "limits.pyq_free_years",
   mistakesFree: "limits.mistakes_free",
   aiDoubtFree: "limits.ai_doubt_free",
@@ -73,11 +73,10 @@ export const mistakesVisible = (policy: LimitPolicy, pro: boolean): number | nul
 const IST_MS = 330 * 60_000;
 const DAY_MS = 86_400_000;
 
-/** First instant of the next IST week (Monday 00:00 IST): when the weekly free mock opens again. */
-export function nextIstWeekStart(now: Date): Date {
-  const midnight = Math.floor((now.getTime() + IST_MS) / DAY_MS) * DAY_MS;
-  const sinceMonday = (new Date(midnight).getUTCDay() + 6) % 7;
-  return new Date(midnight - sinceMonday * DAY_MS + 7 * DAY_MS - IST_MS);
+/** First instant of the next IST month: when the monthly free mock opens again. */
+export function nextIstMonthStart(now: Date): Date {
+  const ist = new Date(now.getTime() + IST_MS);
+  return new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth() + 1, 1) - IST_MS);
 }
 
 function nextIstMidnight(now: Date): Date {
@@ -94,7 +93,7 @@ export interface FeatureLimit {
   limit: number | null;
   used: number;
   remaining: number | null;
-  period: "day" | "week" | "total";
+  period: "day" | "month" | "total";
   resetsAt: string | null;
   reached: boolean;
   /** True when Pro lifts or raises this limit (every capped feature). */
@@ -111,7 +110,7 @@ export interface LimitsView {
 
 export interface LimitUsage {
   practiceToday: number;
-  mocksThisWeek: number;
+  mocksThisMonth: number;
   mistakes: number;
   aiDoubtToday: number;
   tracks: number;
@@ -139,7 +138,7 @@ export function buildLimits(i: { policy: LimitPolicy; pro: boolean; level: numbe
     levelGate: p.levelGate,
     limits: [
       one("practice", practiceDailyLimit(p, i.level, pro), u.practiceToday, "day", day),
-      one("mocks", pro ? null : p.mocksPerWeekFree, u.mocksThisWeek, "week", nextIstWeekStart(now)),
+      one("mocks", pro ? null : p.mocksPerMonthFree, u.mocksThisMonth, "month", nextIstMonthStart(now)),
       one("mistakes", mistakesVisible(p, pro), u.mistakes, "total", null),
       one("ai_doubt", pro ? p.aiDoubtPro : p.aiDoubtFree, u.aiDoubtToday, "day", day),
       one("tracks", trackLimit(p, pro), u.tracks, "total", null),
