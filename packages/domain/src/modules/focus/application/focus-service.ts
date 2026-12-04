@@ -5,7 +5,7 @@
  */
 import { DomainError } from "../../../shared/index.js";
 
-export const MAX_SESSION_MINUTES = 240;
+export const MAX_SESSION_MINUTES = 900;
 const IST = 5.5 * 3600 * 1000;
 
 export interface SessionRow {
@@ -208,7 +208,7 @@ export async function deleteTask(d: FocusDeps, userId: string, id: string) {
 
 export async function setGoal(d: FocusDeps, userId: string, minutes: number) {
   const m = Math.round(minutes);
-  if (m < 15 || m > 720) throw new DomainError("VALIDATION_FAILED", { field: "dailyGoalMinutes" });
+  if (m < 15 || m > 900) throw new DomainError("VALIDATION_FAILED", { field: "dailyGoalMinutes" });
   await d.store.setGoal(userId, m);
   return { dailyGoalMinutes: m };
 }

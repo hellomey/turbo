@@ -10114,7 +10114,7 @@
           "plannedMinutes": {
             "type": "integer",
             "minimum": 5,
-            "maximum": 240
+            "maximum": 900
           }
         },
         "required": [
@@ -10398,7 +10398,7 @@
           "dailyGoalMinutes": {
             "type": "integer",
             "minimum": 15,
-            "maximum": 720
+            "maximum": 900
           }
         },
         "required": [
@@ -17204,7 +17204,7 @@
           "minutes": {
             "type": "integer",
             "minimum": 15,
-            "maximum": 240
+            "maximum": 900
           },
           "maxPeople": {
             "type": "integer",
@@ -50724,7 +50724,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Start a study room (2 to 6 people, 15 to 240 minutes). A squad room is for that squad; any other room gets an invite code.",
+        "summary": "Start a study room (2 to 6 people, 15 minutes to 15 hours). A squad room is for that squad; any other room gets an invite code.",
         "x-heymey-auth": "user",
         "x-heymey-idempotent": true,
         "x-heymey-rate-limit": [

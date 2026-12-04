@@ -557,6 +557,32 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('a topic with too few questions shows a calm state, not an error', (
+      tester,
+    ) async {
+      final f = StudyFakes()
+        ..repo.checkError = const HmApiException(
+          'CHECK_NOT_AVAILABLE',
+          'This check is not open yet.',
+          statusCode: 409,
+          details: {'reason': 'not_enough_questions'},
+        );
+      await tester.pumpWidget(
+        f.harness().app(
+          const CheckScreen(
+            request: (topicId: 't-1', kind: CheckKind.lit, lessonStep: false),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(StudyCopy.preparingTitle), findsOneWidget);
+      expect(find.text(StudyCopy.readLesson), findsOneWidget);
+      expect(find.byKey(const Key('check-try-another')), findsOneWidget);
+      expect(find.text('This check is not open yet.'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets(
       'relight queue lists lamps with minutes and a labelled button',
       (tester) async {

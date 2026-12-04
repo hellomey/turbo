@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../engage/application/engage_providers.dart';
 import '../../engage/domain/engage_rules.dart';
 import '../../engage/presentation/next_step_panel.dart';
 import '../../engage/presentation/notify_explainer.dart';
@@ -156,6 +157,11 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
         onBack: ctl.back,
         onSubmit: ctl.submit,
         onDone: () => Navigator.of(context).maybePop(),
+        onReadLesson: () => ref.read(routeOpenerProvider)(
+          context,
+          '/lesson/${widget.request.topicId}',
+        ),
+        onTryAnother: () => Navigator.of(context).maybePop(),
         calm: ref.watch(meProvider).value?.calmMode ?? false,
         topicTitle:
             widget.request.kind == CheckKind.lit &&
@@ -203,6 +209,8 @@ class CheckBody extends StatelessWidget {
     required this.kind,
     required this.onFinishLesson,
     required this.onRetry,
+    required this.onReadLesson,
+    required this.onTryAnother,
     required this.onChoose,
     required this.onNext,
     required this.onBack,
@@ -233,6 +241,8 @@ class CheckBody extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onSubmit;
   final VoidCallback onDone;
+  final VoidCallback onReadLesson;
+  final VoidCallback onTryAnother;
 
   @override
   Widget build(BuildContext context) {
@@ -270,6 +280,24 @@ class CheckBody extends StatelessWidget {
         );
       case CheckStage.loading:
         return const HmSkeletonList(count: 2, label: 'Loading the check');
+      case CheckStage.preparing:
+        return ListView(
+          padding: const EdgeInsets.all(HmSpace.lg),
+          children: [
+            HmEmptyView(
+              title: StudyCopy.preparingTitle,
+              message: StudyCopy.preparingBody,
+              actionLabel: StudyCopy.readLesson,
+              onAction: onReadLesson,
+            ),
+            const SizedBox(height: HmSpace.sm),
+            HmSecondaryButton(
+              key: const Key('check-try-another'),
+              label: StudyCopy.tryAnotherTopic,
+              onPressed: onTryAnother,
+            ),
+          ],
+        );
       case CheckStage.failed:
         return HmErrorView(
           message: state.message ?? StudyCopy.checkNeedsConnection,
@@ -298,6 +326,17 @@ class CheckBody extends StatelessWidget {
                       ),
                       style: text.bodyMedium?.copyWith(
                         color: context.hm.textMuted,
+                      ),
+                    ),
+                  if (check.questions.any((x) => x.source.unverified))
+                    Padding(
+                      padding: const EdgeInsets.only(top: HmSpace.xs),
+                      child: Text(
+                        SourceView.unverifiedLabel,
+                        key: const Key('check-practice-label'),
+                        style: text.labelLarge?.copyWith(
+                          color: context.hm.textMuted,
+                        ),
                       ),
                     ),
                   if (timeLeft != null)

@@ -9,7 +9,7 @@
 import { DomainError } from "../../../shared/index.js";
 
 export const ROOM_MAX_PEOPLE = 6;
-export const ROOM_MAX_MINUTES = 240;
+export const ROOM_MAX_MINUTES = 900;
 export const ROOM_MIN_MINUTES = 15;
 /** Largest signalling payload, in UTF-8 bytes. An SDP offer is usually 2 to 6 KB. */
 export const SIGNAL_MAX_BYTES = 8192;

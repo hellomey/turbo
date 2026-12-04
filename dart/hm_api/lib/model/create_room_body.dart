@@ -24,7 +24,7 @@ class CreateRoomBody {
   String? squadId;
 
   /// Minimum value: 15
-  /// Maximum value: 240
+  /// Maximum value: 900
   int minutes;
 
   /// Minimum value: 2

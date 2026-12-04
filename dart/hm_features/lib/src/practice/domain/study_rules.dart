@@ -33,6 +33,14 @@ bool shouldShowLimitSheet({
 
 /// Simple-English copy (§10.2). Limit text is T2: compliance + founder approval (D-2026-10-22-19).
 abstract final class StudyCopy {
+  static const checkNotOpenYet =
+      'This check opens after the step before it. Read the lesson first, then try again.';
+  static const preparingTitle =
+      'We are still preparing questions for this topic';
+  static const preparingBody =
+      'Your lesson is ready. The questions will follow soon.';
+  static const readLesson = 'Read the lesson';
+  static const tryAnotherTopic = 'Try another topic';
   static String limitTitle(int? limit) => limit == null
       ? "You've used today's free questions."
       : "You've used today's $limit free questions.";

@@ -38,7 +38,7 @@ export const roomRoutes: HmRoute[] = [
   {
     method: "post", path: "/v1/rooms", tags: ["rooms"], operationId: "createRoom",
     auth: "user", idempotent: true, security: bearer, rateLimit: perUser(20, 3600),
-    summary: "Start a study room (2 to 6 people, 15 to 240 minutes). A squad room is for that squad; any other room gets an invite code.",
+    summary: "Start a study room (2 to 6 people, 15 minutes to 15 hours). A squad room is for that squad; any other room gets an invite code.",
     request: { headers: idempotency, body: json(CreateRoomBody) },
     responses: { 200: { description: "Room", ...json(Room) }, ...authErrors },
   },

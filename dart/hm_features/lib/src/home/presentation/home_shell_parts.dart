@@ -401,8 +401,8 @@ Future<void> showCreateSheet(
       if (onFocus != null)
         (
           Icons.timer_outlined,
-          'Study timer',
-          'Focus session with app blocking',
+          'Study',
+          'Solo timer or a study room with mates',
           onFocus,
         ),
       if (onPractice != null)

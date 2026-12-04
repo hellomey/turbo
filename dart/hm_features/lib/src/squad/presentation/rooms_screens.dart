@@ -29,8 +29,28 @@ String _fmt(Duration d) {
 }
 
 /// The rooms list: from the Create sheet ("Start a study room") or from a squad ([squadId]).
-class RoomsScreen extends ConsumerWidget {
+class RoomsScreen extends StatelessWidget {
   const RoomsScreen({super.key, this.squadId, this.squadName});
+
+  final String? squadId;
+  final String? squadName;
+
+  @override
+  Widget build(BuildContext context) =>
+      RoomsPanel(squadId: squadId, squadName: squadName);
+}
+
+/// The rooms list and its actions. As a page it has its own bar; with [inline] it sits inside the Study screen.
+class RoomsPanel extends ConsumerWidget {
+  const RoomsPanel({
+    super.key,
+    this.squadId,
+    this.squadName,
+    this.inline = false,
+  });
+
+  /// Shown inside another scrolling screen: no Scaffold, and the actions are buttons instead of a floating one.
+  final bool inline;
 
   /// Set when opened from a squad: new rooms are for that squad.
   final String? squadId;
@@ -92,6 +112,64 @@ class RoomsScreen extends ConsumerWidget {
     final items = (rooms.value ?? const <Map<String, dynamic>>[])
         .where((r) => squadId == null || r['squadId'] == squadId)
         .toList();
+    final intro = Text(
+      'Study on camera with up to 5 others. Camera and mic start off. Nothing is recorded.',
+      style: text.bodyMedium?.copyWith(color: p.textMuted),
+    );
+    final list = <Widget>[
+      if (rooms.isLoading && rooms.value == null)
+        const Center(child: HmSpinner())
+      else if (rooms.hasError)
+        HmErrorView(
+          key: const Key('rooms-error'),
+          message: errorText(rooms.error!),
+          onRetry: () => ref.invalidate(roomsProvider),
+        )
+      else if (items.isEmpty)
+        HmCard(
+          key: const Key('rooms-empty'),
+          child: Text(
+            squadId == null
+                ? 'No open rooms right now. Start one, or join a friend's room with its code.'
+                : 'No open rooms in this squad right now. Start one and your squad can join.',
+            style: text.bodyLarge,
+          ),
+        )
+      else
+        for (final r in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: HmSpace.sm),
+            child: _RoomTile(
+              room: r,
+              onJoin: () => r['squadId'] == null && r['inviteCode'] != null
+                  ? _join(context, ref, code: '${r['inviteCode']}')
+                  : _join(context, ref, roomId: '${r['id']}'),
+            ),
+          ),
+    ];
+    if (inline) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          intro,
+          const SizedBox(height: HmSpace.md),
+          HmPrimaryButton(
+            key: const Key('rooms-start'),
+            label: 'Start a study room',
+            icon: Icons.video_call_rounded,
+            onPressed: () => _start(context, ref),
+          ),
+          const SizedBox(height: HmSpace.sm),
+          HmSecondaryButton(
+            key: const Key('rooms-join-code'),
+            label: 'Join with a code',
+            onPressed: () => _code(context, ref),
+          ),
+          const SizedBox(height: HmSpace.md),
+          ...list,
+        ],
+      );
+    }
     return Scaffold(
       backgroundColor: p.background,
       appBar: AppBar(
@@ -121,39 +199,7 @@ class RoomsScreen extends ConsumerWidget {
             HmSpace.lg,
             96,
           ),
-          children: [
-            Text(
-              'Study on camera with up to 5 others. Camera and mic start off. Nothing is recorded.',
-              style: text.bodyMedium?.copyWith(color: p.textMuted),
-            ),
-            const SizedBox(height: HmSpace.md),
-            if (rooms.isLoading && rooms.value == null)
-              const Center(child: HmSpinner())
-            else if (rooms.hasError)
-              Text(errorText(rooms.error!), key: const Key('rooms-error'))
-            else if (items.isEmpty)
-              HmCard(
-                key: const Key('rooms-empty'),
-                child: Text(
-                  squadId == null
-                      ? 'No open rooms right now. Start one, or join a friend\'s room with its code.'
-                      : 'No open rooms in this squad right now. Start one and your squad can join.',
-                  style: text.bodyLarge,
-                ),
-              )
-            else
-              for (final r in items)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: HmSpace.sm),
-                  child: _RoomTile(
-                    room: r,
-                    onJoin: () =>
-                        r['squadId'] == null && r['inviteCode'] != null
-                        ? _join(context, ref, code: '${r['inviteCode']}')
-                        : _join(context, ref, roomId: '${r['id']}'),
-                  ),
-                ),
-          ],
+          children: [intro, const SizedBox(height: HmSpace.md), ...list],
         ),
       ),
     );
@@ -249,6 +295,13 @@ class _RoomCodeDialogState extends State<_RoomCodeDialog> {
 }
 
 /// Start a room: a title and how long. A squad room is for the squad; any other room gets a code to share.
+/// Room length presets in minutes: 1h, 2h, 4h, 8h, 12h. Anything from 15 minutes to 15 hours is allowed via Custom.
+const roomPresetMinutes = [60, 120, 240, 480, 720];
+
+String roomMinutesLabel(int m) => m < 60
+    ? '$m min'
+    : '${m ~/ 60} h${m % 60 == 0 ? '' : ' ${m % 60} min'}';
+
 class StartRoomSheet extends ConsumerStatefulWidget {
   const StartRoomSheet({super.key, this.squadId, this.squadName});
   final String? squadId;
@@ -260,6 +313,7 @@ class StartRoomSheet extends ConsumerStatefulWidget {
 class _StartRoomSheetState extends ConsumerState<StartRoomSheet> {
   final _title = TextEditingController(text: 'Study together');
   int _minutes = 60;
+  bool _custom = false;
   bool _busy = false;
 
   @override
@@ -318,22 +372,47 @@ class _StartRoomSheetState extends ConsumerState<StartRoomSheet> {
             maxLength: 60,
             decoration: const InputDecoration(labelText: 'Room name'),
           ),
+          Text('How long', style: text.titleSmall),
+          const SizedBox(height: HmSpace.xs),
           Wrap(
             spacing: HmSpace.sm,
+            runSpacing: HmSpace.xs,
             children: [
-              for (final m in const [30, 60, 90, 120])
+              for (final m in roomPresetMinutes)
                 ChoiceChip(
                   key: Key('room-minutes-$m'),
-                  label: Text(
-                    m < 60
-                        ? '$m min'
-                        : '${m ~/ 60} h${m % 60 == 0 ? '' : ' ${m % 60} min'}',
-                  ),
-                  selected: _minutes == m,
-                  onSelected: (_) => setState(() => _minutes = m),
+                  label: Text(roomMinutesLabel(m)),
+                  selected: !_custom && _minutes == m,
+                  onSelected: (_) => setState(() {
+                    _custom = false;
+                    _minutes = m;
+                  }),
                 ),
+              ChoiceChip(
+                key: const Key('room-minutes-custom'),
+                label: const Text('Custom'),
+                selected: _custom,
+                onSelected: (_) => setState(() => _custom = true),
+              ),
             ],
           ),
+          if (_custom) ...[
+            Text(
+              roomMinutesLabel(_minutes),
+              key: const Key('room-custom-label'),
+              style: text.titleMedium,
+            ),
+            Slider(
+              key: const Key('room-custom-slider'),
+              value: _minutes.toDouble(),
+              min: 15,
+              max: 900,
+              divisions: 59,
+              label: roomMinutesLabel(_minutes),
+              semanticFormatterCallback: (v) => roomMinutesLabel(v.round()),
+              onChanged: (v) => setState(() => _minutes = v.round()),
+            ),
+          ],
           const SizedBox(height: HmSpace.lg),
           HmPrimaryButton(
             key: const Key('room-create'),

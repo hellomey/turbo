@@ -10,7 +10,7 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**closeRoom**](RoomsApi.md#closeroom) | **POST** /v1/rooms/{roomId}/close | End the room for everyone. The person who started it only.
-[**createRoom**](RoomsApi.md#createroom) | **POST** /v1/rooms | Start a study room (2 to 6 people, 15 to 240 minutes). A squad room is for that squad; any other room gets an invite code.
+[**createRoom**](RoomsApi.md#createroom) | **POST** /v1/rooms | Start a study room (2 to 6 people, 15 minutes to 15 hours). A squad room is for that squad; any other room gets an invite code.
 [**deskCloseRoom**](RoomsApi.md#deskcloseroom) | **POST** /v1/desk/rooms/{roomId}/close | Close a study room from Desk (for example after a report). Audited. Role MODERATOR or ADMIN.
 [**getRoom**](RoomsApi.md#getroom) | **GET** /v1/rooms/{roomId} | The room I am in: people connected now, the shared timer and the ICE servers.
 [**joinRoom**](RoomsApi.md#joinroom) | **POST** /v1/rooms/join | Join a squad room by id (squad members only) or any room by its invite code. Leaves any other room.
@@ -74,7 +74,7 @@ Name | Type | Description  | Notes
 # **createRoom**
 > Room createRoom(idempotencyKey, createRoomBody)
 
-Start a study room (2 to 6 people, 15 to 240 minutes). A squad room is for that squad; any other room gets an invite code.
+Start a study room (2 to 6 people, 15 minutes to 15 hours). A squad room is for that squad; any other room gets an invite code.
 
 ### Example
 ```dart

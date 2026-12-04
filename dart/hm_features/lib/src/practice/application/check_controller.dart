@@ -10,7 +10,17 @@ import 'practice_providers.dart';
 /// Which check for which lamp (§5.1). [lessonStep] = show "I've finished the lesson" first (Lit, INT-002-S01).
 typedef CheckRequest = ({String topicId, CheckKind kind, bool lessonStep});
 
-enum CheckStage { lesson, loading, answering, sending, done, failed }
+enum CheckStage {
+  lesson,
+  loading,
+  answering,
+  sending,
+  done,
+  failed,
+
+  /// The topic has fewer than 3 usable questions: a calm state, not an error.
+  preparing,
+}
 
 @immutable
 class CheckState {
@@ -119,6 +129,18 @@ class CheckController extends Notifier<CheckState> {
       );
     } on HmApiException catch (e) {
       if (!ref.mounted) return;
+      if (e.code == 'CHECK_NOT_AVAILABLE' &&
+          e.details['reason'] == 'not_enough_questions') {
+        state = const CheckState(stage: CheckStage.preparing);
+        return;
+      }
+      if (e.code == 'CHECK_NOT_AVAILABLE') {
+        state = const CheckState(
+          stage: CheckStage.failed,
+          message: StudyCopy.checkNotOpenYet,
+        );
+        return;
+      }
       state = CheckState(
         stage: CheckStage.failed,
         message: e.isNetwork

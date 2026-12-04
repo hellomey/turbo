@@ -144,12 +144,7 @@ class RelightQueueBody extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            HmSpace.xl,
-            HmSpace.md,
-            HmSpace.xl,
-            HmSpace.xxl,
-          ),
+          padding: const EdgeInsets.fromLTRB(HmSpace.lg, HmSpace.md, HmSpace.lg, HmSpace.xl),
           children: [
             Text(
               'Lamps fade as memory fades. A short relight brings them back.',
@@ -225,12 +220,7 @@ class MistakesBody extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final drills = view.drills;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        HmSpace.xl,
-        HmSpace.md,
-        HmSpace.xl,
-        HmSpace.xxl,
-      ),
+      padding: const EdgeInsets.fromLTRB(HmSpace.lg, HmSpace.md, HmSpace.lg, HmSpace.xl),
       children: [
         // Warm light (BOLT-0117, design/ui/11).
         HmEnter(
