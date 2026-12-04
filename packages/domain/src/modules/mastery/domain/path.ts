@@ -1,6 +1,6 @@
 /**
- * The linear learning path (R22). Topics are ordered by subject, then level (basics first), then order. Inside one
- * subject a topic opens only when every earlier topic is Lit. Pure: callers pass the Lit set.
+ * The linear learning path (R22). Topics are ordered by subject, then level (basics first), then order. Since R29 nothing is locked:
+ * any topic opens at any time and progress is kept. Pure: callers pass the Lit set.
  */
 export interface PathTopic {
   id: string;
@@ -36,23 +36,15 @@ export function pathOrder(a: PathTopic, b: PathTopic): number {
   );
 }
 
+/** Every topic is open (founder, R29): a learner may start anywhere. Lit topics are done, the rest are current. */
 export function learningPathOf(topics: readonly PathTopic[], lit: ReadonlySet<string>): { items: PathItem[] } {
-  const sorted = [...topics].sort(pathOrder);
-  const blocker = new Map<string, { topicId: string; name: string } | null>(); // per subject: first unlit topic so far
-  const items: PathItem[] = [];
-  for (const t of sorted) {
-    const first = blocker.get(t.subjectCode) ?? null;
-    const isLit = lit.has(t.id);
-    let status: PathStatus;
-    let blockedBy: PathItem["blockedBy"] = null;
-    if (isLit) status = "done";
-    else if (first === null) status = "current";
-    else {
-      status = "locked";
-      blockedBy = first;
-    }
-    if (!isLit && first === null) blocker.set(t.subjectCode, { topicId: t.id, name: t.name });
-    items.push({ topicId: t.id, name: t.name, subjectCode: t.subjectCode, subjectName: t.subjectName, status, blockedBy });
-  }
+  const items: PathItem[] = [...topics].sort(pathOrder).map((t) => ({
+    topicId: t.id,
+    name: t.name,
+    subjectCode: t.subjectCode,
+    subjectName: t.subjectName,
+    status: lit.has(t.id) ? "done" : "current",
+    blockedBy: null,
+  }));
   return { items };
 }

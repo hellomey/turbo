@@ -164,7 +164,7 @@ export function createLearnerFactsReader(prisma: PrismaClient): LearnerFactsRead
              WHERE a."userId" = ${userId}::uuid AND a.correct AND q.difficulty >= 4 LIMIT 1) h) AS hard,
           EXISTS (SELECT 1 FROM "FocusSession" WHERE "userId" = ${userId}::uuid) AS focus,
           EXISTS (SELECT 1 FROM "MockAttempt" WHERE "userId" = ${userId}::uuid AND status = 'submitted') AS mock,
-          EXISTS (SELECT 1 FROM "PracticeSession" WHERE "userId" = ${userId}::uuid) AS practice,
+          EXISTS (SELECT 1 FROM "PracticeAnswer" WHERE "userId" = ${userId}::uuid) AS practice,
           EXISTS (SELECT 1 FROM "Post" WHERE "authorId" = ${userId}::uuid) AS feed,
           EXISTS (SELECT 1 FROM "StudyTask" WHERE "userId" = ${userId}::uuid) AS planner,
           (EXISTS (SELECT 1 FROM "StudyLog" WHERE "userId" = ${userId}::uuid AND "istDay" = ${today})
