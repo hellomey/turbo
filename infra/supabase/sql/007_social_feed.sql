@@ -105,6 +105,24 @@ CREATE TABLE IF NOT EXISTS "PostView" (
     CONSTRAINT "PostView_pkey" PRIMARY KEY ("postId","viewerId","day")
 );
 
+CREATE TABLE IF NOT EXISTS "UserSocial" (
+    "userId" UUID NOT NULL,
+    "bio" TEXT NOT NULL DEFAULT '',
+    "isPrivate" BOOLEAN NOT NULL DEFAULT false,
+    "allowDmFromAnyone" BOOLEAN NOT NULL DEFAULT false,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "UserSocial_pkey" PRIMARY KEY ("userId")
+);
+
+CREATE TABLE IF NOT EXISTS "FollowRequest" (
+    "requesterId" UUID NOT NULL,
+    "targetId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "FollowRequest_pkey" PRIMARY KEY ("requesterId","targetId")
+);
+
 CREATE TABLE IF NOT EXISTS "ModerationCase" (
     "id" UUID NOT NULL,
     "targetKind" TEXT NOT NULL,
@@ -217,6 +235,41 @@ CREATE TABLE IF NOT EXISTS "SquadNudge" (
     CONSTRAINT "SquadNudge_pkey" PRIMARY KEY ("id")
 );
 
+CREATE TABLE IF NOT EXISTS "DirectChat" (
+    "id" UUID NOT NULL,
+    "userLow" UUID NOT NULL,
+    "userHigh" UUID NOT NULL,
+    "disappearSeconds" INTEGER NOT NULL DEFAULT 604800,
+    "lastMessageAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "DirectChat_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE IF NOT EXISTS "DirectChatMember" (
+    "chatId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "mutedAt" TIMESTAMP(3),
+    "clearedAt" TIMESTAMP(3),
+    "lastReadAt" TIMESTAMP(3),
+
+    CONSTRAINT "DirectChatMember_pkey" PRIMARY KEY ("chatId","userId")
+);
+
+CREATE TABLE IF NOT EXISTS "DirectMessage" (
+    "id" UUID NOT NULL,
+    "chatId" UUID NOT NULL,
+    "senderId" UUID NOT NULL,
+    "ciphertext" BYTEA NOT NULL,
+    "nonce" BYTEA NOT NULL,
+    "keyVersion" INTEGER NOT NULL DEFAULT 1,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "expiresAt" TIMESTAMP(3),
+    "hiddenAt" TIMESTAMP(3),
+
+    CONSTRAINT "DirectMessage_pkey" PRIMARY KEY ("id")
+);
+
 CREATE TABLE IF NOT EXISTS "Ticket" (
     "id" UUID NOT NULL,
     "number" SERIAL NOT NULL,
@@ -274,6 +327,7 @@ CREATE INDEX IF NOT EXISTS "PostUpload_userId_createdAt_idx" ON "PostUpload"("us
 CREATE UNIQUE INDEX IF NOT EXISTS "PostImage_path_key" ON "PostImage"("path");
 CREATE INDEX IF NOT EXISTS "PostImage_postId_position_idx" ON "PostImage"("postId", "position");
 CREATE INDEX IF NOT EXISTS "PostView_viewerId_idx" ON "PostView"("viewerId");
+CREATE INDEX IF NOT EXISTS "FollowRequest_targetId_createdAt_idx" ON "FollowRequest"("targetId", "createdAt");
 CREATE INDEX IF NOT EXISTS "ModerationCase_status_autoFlagged_createdAt_idx" ON "ModerationCase"("status", "autoFlagged", "createdAt");
 CREATE INDEX IF NOT EXISTS "ModerationCase_targetUserId_idx" ON "ModerationCase"("targetUserId");
 CREATE UNIQUE INDEX IF NOT EXISTS "ModerationCase_targetKind_targetId_key" ON "ModerationCase"("targetKind", "targetId");
@@ -287,6 +341,11 @@ CREATE INDEX IF NOT EXISTS "SquadMember_userId_idx" ON "SquadMember"("userId");
 CREATE INDEX IF NOT EXISTS "ChatMessage_squadId_createdAt_idx" ON "ChatMessage"("squadId", "createdAt");
 CREATE INDEX IF NOT EXISTS "SquadNudge_toUserId_seenAt_idx" ON "SquadNudge"("toUserId", "seenAt");
 CREATE INDEX IF NOT EXISTS "SquadNudge_fromUserId_toUserId_createdAt_idx" ON "SquadNudge"("fromUserId", "toUserId", "createdAt");
+CREATE INDEX IF NOT EXISTS "DirectChat_userHigh_idx" ON "DirectChat"("userHigh");
+CREATE UNIQUE INDEX IF NOT EXISTS "DirectChat_userLow_userHigh_key" ON "DirectChat"("userLow", "userHigh");
+CREATE INDEX IF NOT EXISTS "DirectChatMember_userId_idx" ON "DirectChatMember"("userId");
+CREATE INDEX IF NOT EXISTS "DirectMessage_chatId_createdAt_idx" ON "DirectMessage"("chatId", "createdAt");
+CREATE INDEX IF NOT EXISTS "DirectMessage_expiresAt_idx" ON "DirectMessage"("expiresAt");
 CREATE UNIQUE INDEX IF NOT EXISTS "Ticket_number_key" ON "Ticket"("number");
 CREATE INDEX IF NOT EXISTS "Ticket_status_updatedAt_idx" ON "Ticket"("status", "updatedAt");
 CREATE INDEX IF NOT EXISTS "Ticket_assigneeId_status_idx" ON "Ticket"("assigneeId", "status");
@@ -310,6 +369,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '007_social_feed' AS file, 20 AS expected_tables,
-  20 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['Post', 'PostComment', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'SquadNudge', 'Ticket', 'TicketMessage', 'SavedReply']::text[]) AS t;
+SELECT '007_social_feed' AS file, 25 AS expected_tables,
+  25 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['Post', 'PostComment', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply']::text[]) AS t;

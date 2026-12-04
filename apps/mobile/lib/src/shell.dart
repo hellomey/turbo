@@ -200,6 +200,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     onMock: () => context.push('/exam-hall'),
     onGroup: () => context.push('/squad'),
     onRoom: () => context.push('/rooms'),
+    onPapers: () => context.push('/papers'),
+    onCurrentAffairs: () => context.push('/current-affairs'),
   );
 
   /// Landing on a tab: bars come back, and opening Alerts clears its badge.
@@ -263,7 +265,13 @@ class _AppShellState extends ConsumerState<AppShell> {
               ),
             ),
             Expanded(
-              child: HideChromeOnScroll(enabled: onToday, child: shell),
+              child: Stack(
+                children: [
+                  HideChromeOnScroll(enabled: onToday, child: shell),
+                  if (onToday)
+                    StudyTimerShortcut(onPressed: () => context.push('/focus')),
+                ],
+              ),
             ),
           ],
         ),

@@ -216,3 +216,44 @@ class ChromeSlot extends StatelessWidget {
     );
   }
 }
+
+/// A small "Study timer" button over the Today list. It follows the bars: gone while the learner scrolls down,
+/// back on scroll up. Still (no slide) under reduce motion, Calm or Lite mode.
+class StudyTimerShortcut extends ConsumerWidget {
+  const StudyTimerShortcut({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final visible = ref.watch(chromeVisibleProvider);
+    final still = HmModes.reduceMotion(context);
+    final d = still ? Duration.zero : ChromeSlot.duration;
+    return Positioned(
+      right: HmSpace.lg,
+      bottom: HmSpace.lg,
+      child: IgnorePointer(
+        ignoring: !visible,
+        child: AnimatedSlide(
+          duration: d,
+          curve: Curves.easeOutCubic,
+          offset: visible ? Offset.zero : const Offset(0, 2),
+          child: AnimatedOpacity(
+            duration: d,
+            opacity: visible ? 1 : 0,
+            child: ExcludeSemantics(
+              excluding: !visible,
+              child: FloatingActionButton.extended(
+                key: const Key('study-timer-shortcut'),
+                heroTag: 'study-timer-shortcut',
+                onPressed: onPressed,
+                icon: const Icon(Icons.timer_outlined),
+                label: const Text('Study timer'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

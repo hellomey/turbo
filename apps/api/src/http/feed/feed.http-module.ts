@@ -1,7 +1,7 @@
 import { Global, Logger, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import type { ExamsApi } from "@heymey/domain/modules/exams";
-import { createFeedModule, type Person } from "@heymey/domain/modules/feed";
+import { createFeedModule, suggestPeople, type Person } from "@heymey/domain/modules/feed";
 import type { EconomyProgressionApi } from "@heymey/domain/modules/economy";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
 import type { NotificationsApi } from "@heymey/domain/modules/notifications";
@@ -61,6 +61,7 @@ const log = new Logger("feed");
               const u = await users.getById(userId);
               return !!u && isMinorOn(u.minorUntil, istDayKey(clock.now()));
             },
+            suggest: (_viewerId, trackCode, excluding, limit) => suggestPeople(prisma, trackCode, excluding, limit),
           },
           hooks: {
             // A new follower: inbox row + push for them, and a re-check of their follower trophies.
@@ -71,6 +72,25 @@ const log = new Logger("feed");
                 await economy.evaluateTrophies(followeeId);
               } catch (e) {
                 log.warn(`new follower side effects failed error=${e instanceof Error ? e.name : "unknown"}`);
+              }
+            },
+            // A follow request to a private account: inbox row for the owner (no push).
+            onFollowRequested: async (requesterId, targetId) => {
+              try {
+                const requester = await users.getById(requesterId);
+                await notifications.notifyFollowRequest({ requesterId, ownerId: targetId, requesterName: requester?.nickname?.trim() || "A learner" });
+              } catch (e) {
+                log.warn(`follow request notice failed error=${e instanceof Error ? e.name : "unknown"}`);
+              }
+            },
+            // The owner accepted: they are a follower now (trophies re-check) and the requester is told in their inbox.
+            onFollowAccepted: async (ownerId, requesterId) => {
+              try {
+                const owner = await users.getById(ownerId);
+                await notifications.notifyFollowAccepted({ ownerId, requesterId, ownerName: owner?.nickname?.trim() || "A learner" });
+                await economy.evaluateTrophies(ownerId);
+              } catch (e) {
+                log.warn(`follow accepted side effects failed error=${e instanceof Error ? e.name : "unknown"}`);
               }
             },
             onPosted: async (userId) => {

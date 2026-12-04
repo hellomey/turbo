@@ -161,6 +161,7 @@ class JobResultJobEnum {
   static const analyticsRollup = JobResultJobEnum._(r'analytics-rollup');
   static const engagementRefresh = JobResultJobEnum._(r'engagement-refresh');
   static const buildMocks = JobResultJobEnum._(r'build-mocks');
+  static const purgeDirectMessages = JobResultJobEnum._(r'purge-direct-messages');
 
   /// List of all possible values in this [enum][JobResultJobEnum].
   static const values = <JobResultJobEnum>[
@@ -177,6 +178,7 @@ class JobResultJobEnum {
     analyticsRollup,
     engagementRefresh,
     buildMocks,
+    purgeDirectMessages,
   ];
 
   static JobResultJobEnum? fromJson(dynamic value) => JobResultJobEnumTypeTransformer().decode(value);
@@ -228,6 +230,7 @@ class JobResultJobEnumTypeTransformer {
         case r'analytics-rollup': return JobResultJobEnum.analyticsRollup;
         case r'engagement-refresh': return JobResultJobEnum.engagementRefresh;
         case r'build-mocks': return JobResultJobEnum.buildMocks;
+        case r'purge-direct-messages': return JobResultJobEnum.purgeDirectMessages;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

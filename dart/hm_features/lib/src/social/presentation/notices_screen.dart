@@ -7,6 +7,7 @@ import '../../feed/domain/feed_models.dart' show ago;
 import '../../feed/presentation/feed_screens.dart' show PublicProfileScreen;
 import '../application/notices_controller.dart';
 import '../domain/social_models.dart';
+import 'follow_requests_screen.dart';
 
 /// The in-app inbox (r22): who followed you. Opening it marks everything read; unread rows keep a dot for this
 /// visit. Tapping a row opens that person's profile.
@@ -44,19 +45,26 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
           hasMore: s.hasMore,
           loadingMore: s.loadingMore,
           onLoadMore: () => ref.read(noticesProvider.notifier).loadMore(),
-          onOpen: (n) {
-            final actor = n.actorId;
-            if (actor == null) return;
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => PublicProfileScreen(userId: actor),
-              ),
-            );
-          },
+          onOpen: (n) => openNotice(context, n),
         ),
       ),
     );
   }
+}
+
+/// Where a tap on an activity row goes: the requests screen for a follow request, otherwise the person's profile.
+void openNotice(BuildContext context, NoticeView n) {
+  if (n.kind == 'follow_request') {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const FollowRequestsScreen()),
+    );
+    return;
+  }
+  final actor = n.actorId;
+  if (actor == null) return;
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => PublicProfileScreen(userId: actor)),
+  );
 }
 
 /// Layout only, for tests and goldens.
@@ -124,7 +132,12 @@ class NoticesBody extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: HmSpace.md),
               child: Row(
                 children: [
-                  Icon(Icons.person_add_alt_1_rounded, color: p.primaryText),
+                  Icon(
+                    n.kind == 'follow_request'
+                        ? Icons.how_to_reg_outlined
+                        : Icons.person_add_alt_1_rounded,
+                    color: p.primaryText,
+                  ),
                   const SizedBox(width: HmSpace.md),
                   Expanded(
                     child: Column(

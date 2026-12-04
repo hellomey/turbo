@@ -159,7 +159,7 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
     final blocker = ref.watch(focusBlockerProvider);
     final s = today.value;
     final todaySec = _int(s?['todaySeconds']);
-    final goal = _int(s?['goalMinutes']) == 0 ? 120 : _int(s?['goalMinutes']);
+    final goal = _int(s?['goalMinutes']) == 0 ? 600 : _int(s?['goalMinutes']);
     final exams = [
       for (final e in (s?['exams'] as List? ?? const []))
         if (e is Map && e['daysLeft'] is int && (e['daysLeft'] as int) >= 0) e,

@@ -225,6 +225,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const SQUAD_MESSAGE_BLOCKED = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_MESSAGE_BLOCKED');
   static const SQUAD_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_RESTRICTED');
   static const NUDGE_TOO_SOON = ErrorEnvelopeErrorCodeEnum._(r'NUDGE_TOO_SOON');
+  static const DM_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'DM_NOT_ALLOWED');
   static const FOCUS_NOT_RUNNING = ErrorEnvelopeErrorCodeEnum._(r'FOCUS_NOT_RUNNING');
   static const CASE_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'CASE_NOT_FOUND');
   static const CASE_ALREADY_DECIDED = ErrorEnvelopeErrorCodeEnum._(r'CASE_ALREADY_DECIDED');
@@ -415,6 +416,7 @@ class ErrorEnvelopeErrorCodeEnum {
     SQUAD_MESSAGE_BLOCKED,
     SQUAD_RESTRICTED,
     NUDGE_TOO_SOON,
+    DM_NOT_ALLOWED,
     FOCUS_NOT_RUNNING,
     CASE_NOT_FOUND,
     CASE_ALREADY_DECIDED,
@@ -640,6 +642,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'SQUAD_MESSAGE_BLOCKED': return ErrorEnvelopeErrorCodeEnum.SQUAD_MESSAGE_BLOCKED;
         case r'SQUAD_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.SQUAD_RESTRICTED;
         case r'NUDGE_TOO_SOON': return ErrorEnvelopeErrorCodeEnum.NUDGE_TOO_SOON;
+        case r'DM_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.DM_NOT_ALLOWED;
         case r'FOCUS_NOT_RUNNING': return ErrorEnvelopeErrorCodeEnum.FOCUS_NOT_RUNNING;
         case r'CASE_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.CASE_NOT_FOUND;
         case r'CASE_ALREADY_DECIDED': return ErrorEnvelopeErrorCodeEnum.CASE_ALREADY_DECIDED;

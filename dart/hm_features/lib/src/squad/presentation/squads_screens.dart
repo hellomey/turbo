@@ -1,5 +1,6 @@
 // Squads (BOLT-0133): find a squad near you or for your exam, join, chat, see who is studying, nudge, rank.
 import 'dart:async';
+import 'dart:math' as math;
 
 import '../../common/feedback.dart';
 import '../../tracks/application/tracks_provider.dart';
@@ -199,10 +200,11 @@ class _SquadsHomeState extends ConsumerState<SquadsHome> {
       body: RefreshIndicator(
         onRefresh: () async => _refresh(),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            HmSpace.lg,
+          // Centred column on tablet and web; full width on a phone.
+          padding: EdgeInsets.fromLTRB(
+            math.max(HmSpace.lg, (MediaQuery.sizeOf(context).width - 720) / 2),
             HmSpace.md,
-            HmSpace.lg,
+            math.max(HmSpace.lg, (MediaQuery.sizeOf(context).width - 720) / 2),
             96,
           ),
           children: [
@@ -239,10 +241,21 @@ class _SquadsHomeState extends ConsumerState<SquadsHome> {
                   child: const Text('Got it'),
                 ),
               ),
-            const HmMeySays(
-              text:
-                  'Study together. Squads see who is studying now, cheer each other on, and climb the weekly board.',
-              pose: HmPic.meySquad,
+            HmEnter(
+              child: HmBentoHero(
+                key: const Key('squads-hero'),
+                eyebrow: 'Squads',
+                title: mineList.isEmpty
+                    ? 'Study better together'
+                    : 'Your squads, ${mineList.length} of 3',
+                message:
+                    'See who is studying now, cheer each other on, and climb the weekly board.',
+                pic: HmPic.meySquad,
+                picSize: 112,
+                actionLabel: mineList.length < 3 ? 'Start a squad' : null,
+                actionIcon: Icons.group_add_rounded,
+                onAction: mineList.length < 3 ? _create : null,
+              ),
             ),
             const SizedBox(height: HmSpace.lg),
             HmSectionTitle(
@@ -259,9 +272,10 @@ class _SquadsHomeState extends ConsumerState<SquadsHome> {
                 onRetry: () => ref.invalidate(mySquadsProvider),
               ),
               data: (list) => list.isEmpty
-                  ? Text(
-                      'You are not in a squad yet. Join one below or start your own.',
-                      style: text.bodyLarge?.copyWith(color: p.textMuted),
+                  ? const HmEmptyView(
+                      key: Key('squads-mine-empty'),
+                      title: 'No squad yet',
+                      message: 'Join one below or start your own.',
                     )
                   : Column(
                       children: [
@@ -485,11 +499,20 @@ class _SquadCard extends StatelessWidget {
               ),
             ),
             if (action != null)
-              Text(
-                action!,
-                style: text.labelLarge?.copyWith(
-                  color: p.primary,
-                  fontWeight: FontWeight.w900,
+              Container(
+                constraints: const BoxConstraints(minHeight: 40),
+                padding: const EdgeInsets.symmetric(horizontal: HmSpace.md),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: p.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(HmRadius.pill),
+                ),
+                child: Text(
+                  action!,
+                  style: text.labelLarge?.copyWith(
+                    color: p.primaryText,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
           ],

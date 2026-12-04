@@ -76,7 +76,7 @@ export class PrismaFocusStore implements FocusStore {
 
   async goal(userId: string) {
     const r = await this.prisma.focusSettings.findUnique({ where: { userId }, select: { dailyGoalMinutes: true } });
-    return r?.dailyGoalMinutes ?? 120;
+    return r?.dailyGoalMinutes ?? 600;
   }
 
   async setGoal(userId: string, minutes: number) {

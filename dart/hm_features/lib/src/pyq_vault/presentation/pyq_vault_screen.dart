@@ -182,6 +182,16 @@ class PyqVaultBody extends StatelessWidget {
         const SizedBox(height: 16),
         if (loadingPage) const HmLoadingView(label: 'Loading questions'),
         if (pageError != null) Text(pageError!),
+        if (page != null &&
+            !loadingPage &&
+            pageError == null &&
+            page!.items.isEmpty)
+          const HmEmptyView(
+            key: Key('pyq-empty'),
+            title: 'No questions here yet',
+            message:
+                'Questions appear after our team checks each one against the official paper. Try another year or subject, or open the full papers from Question papers.',
+          ),
         for (final item in page?.items ?? const <PyqItemView>[])
           ListTile(
             minTileHeight: 48,

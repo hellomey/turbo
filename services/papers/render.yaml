@@ -34,3 +34,10 @@ services:
         sync: false
       - key: PAPERS_SERVICE_SECRET
         sync: false
+      # AI clean-up of parsed questions (app/cleanup.py). Without these the model step is skipped. Token budget: Setting ai.daily_token_budget.
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: AI_MODEL_PRIMARY
+        sync: false
+      - key: AI_MODEL_FALLBACKS
+        sync: false

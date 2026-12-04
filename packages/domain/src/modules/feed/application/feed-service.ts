@@ -152,6 +152,34 @@ export interface FeedStore {
   followPage(kind: "followers" | "following", userId: string, before: Cursor | null, limit: number): Promise<{ otherId: string; createdAt: Date }[]>;
 }
 
+/** Account privacy and bio (r29). A person with no row is public, has no bio and takes messages only from people they follow back. */
+export interface SocialSettings {
+  bio: string;
+  isPrivate: boolean;
+  allowDmFromAnyone: boolean;
+}
+
+export const SOCIAL_DEFAULTS: SocialSettings = { bio: "", isPrivate: false, allowDmFromAnyone: false };
+export const BIO_MAX = 160;
+
+export interface SocialStore {
+  /** Settings of these people; people without a row are left out (use SOCIAL_DEFAULTS). */
+  settingsOf(ids: string[]): Promise<Map<string, SocialSettings>>;
+  save(userId: string, patch: Partial<SocialSettings>, at: Date): Promise<SocialSettings>;
+  /** True when the request is new. */
+  addRequest(requesterId: string, targetId: string): Promise<boolean>;
+  removeRequest(requesterId: string, targetId: string): Promise<boolean>;
+  /** Which of these people have a pending request from the requester? */
+  requestedAmong(requesterId: string, ids: string[]): Promise<Set<string>>;
+  /** Pending requests to targetId, newest first. otherId is the requester. */
+  requestPage(targetId: string, before: Cursor | null, limit: number): Promise<{ otherId: string; createdAt: Date }[]>;
+  requestCount(targetId: string): Promise<number>;
+  /** Account erasure: settings, requests sent and received. */
+  forgetUser(userId: string): Promise<void>;
+}
+
+export type FollowState = "none" | "following" | "requested";
+
 export interface Person {
   id: string;
   displayName: string;
@@ -167,10 +195,16 @@ export interface FeedDeps {
     trackOf(userId: string): Promise<string | null>;
     /** True for an approved under-18 account. Such people are never followable or listed (CLAUDE.md rule 3). */
     isMinor?(userId: string): Promise<boolean>;
+    /** Real, adult, undeleted accounts (same exam first), never anyone in `excluding`. Used for "Suggested accounts". */
+    suggest?(viewerId: string, trackCode: string | null, excluding: string[], limit: number): Promise<Person[]>;
   };
+  /** Privacy, bio and follow requests (r29). Without it every account is public and a follow is always immediate. */
+  social?: SocialStore;
   /** Side effects other modules care about. They must not throw; a failure here never fails the learner's action. */
   hooks?: {
     onFollowed?(followerId: string, followeeId: string): Promise<void>;
+    onFollowRequested?(requesterId: string, targetId: string): Promise<void>;
+    onFollowAccepted?(ownerId: string, requesterId: string): Promise<void>;
     onPosted?(userId: string): Promise<void>;
   };
   moderation: {
@@ -256,6 +290,7 @@ async function present(d: FeedDeps, viewer: string, rows: PostRow[]) {
     d.store.repostedBy(viewer, ids),
     d.moderation.actionedTargets("post", ids),
   ]);
+  const hidden = await hiddenAuthors(d, viewer, all.map((r) => r.authorId));
   const urls = d.images && imageRows.length ? await d.images.signRead(imageRows.map((i) => i.path), IMAGE_READ_TTL_S) : new Map<string, string>();
   const imagesOf = new Map<string, { url: string; width: number; height: number }[]>();
   for (const i of [...imageRows].sort((a, b) => a.position - b.position)) {
@@ -290,10 +325,10 @@ async function present(d: FeedDeps, viewer: string, rows: PostRow[]) {
   };
   const byId = new Map(originals.map((o) => [o.id, o]));
   return rows
-    .filter((r) => !actioned.has(r.id) && people.has(r.authorId))
+    .filter((r) => !actioned.has(r.id) && people.has(r.authorId) && !hidden.has(r.authorId))
     .map((r) => {
       const orig = r.repostOfId ? byId.get(r.repostOfId) : undefined;
-      return { ...one(r), repostOf: orig && !orig.hiddenAt && !actioned.has(orig.id) ? one(orig) : null };
+      return { ...one(r), repostOf: orig && !orig.hiddenAt && !actioned.has(orig.id) && !hidden.has(orig.authorId) ? one(orig) : null };
     })
     .filter((p) => p.kind !== "repost" || p.repostOf !== null);
 }
@@ -433,11 +468,30 @@ async function postSnapshot(d: FeedDeps, p: PostRow): Promise<string> {
   return `${p.body || "(photo post, no caption)"}\n[${imgs.length} image${imgs.length === 1 ? "" : "s"}: ${list}]`;
 }
 
-async function visible(d: FeedDeps, postId: string) {
+/**
+ * The post, or POST_NOT_FOUND when it is hidden, actioned, or (with a viewer) belongs to a private account the viewer
+ * has not been accepted by. A private account's posts do not exist for anyone else.
+ */
+async function visible(d: FeedDeps, postId: string, viewer?: string) {
   const p = await d.store.get(postId);
   if (!p || p.hiddenAt) throw new DomainError("POST_NOT_FOUND");
   if ((await d.moderation.actionedTargets("post", [p.id])).has(p.id)) throw new DomainError("POST_NOT_FOUND");
+  if (viewer && (await hiddenAuthors(d, viewer, [p.authorId])).has(p.authorId)) throw new DomainError("POST_NOT_FOUND");
   return p;
+}
+
+/** Of these authors, the private ones the viewer may not see (not the viewer, not accepted followers). */
+async function hiddenAuthors(d: FeedDeps, viewer: string, authorIds: string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  if (!d.social) return out;
+  const others = [...new Set(authorIds)].filter((a) => a !== viewer);
+  if (!others.length) return out;
+  const settings = await d.social.settingsOf(others);
+  const privates = others.filter((a) => settings.get(a)?.isPrivate);
+  if (!privates.length) return out;
+  const following = await d.store.followingAmong(viewer, privates);
+  for (const a of privates) if (!following.has(a)) out.add(a);
+  return out;
 }
 
 export async function getPost(d: FeedDeps, viewer: string, postId: string) {
@@ -459,7 +513,7 @@ export async function setLike(d: FeedDeps, userId: string, postId: string, on: b
 
 export async function setReaction(d: FeedDeps, userId: string, postId: string, type: ReactionType | null) {
   if (type !== null && !(REACTION_TYPES as readonly string[]).includes(type)) throw new DomainError("VALIDATION_FAILED", { field: "type" });
-  await visible(d, postId);
+  await visible(d, postId, userId);
   if (type) await assertNotSuspended(d, userId);
   await d.store.react(postId, userId, type);
   return getPost(d, userId, postId);
@@ -485,7 +539,7 @@ export async function recordViews(d: FeedDeps, viewerId: string, postIds: readon
 }
 
 export async function setSave(d: FeedDeps, userId: string, postId: string, on: boolean) {
-  await visible(d, postId);
+  await visible(d, postId, userId);
   if (on) await d.store.save(postId, userId);
   else await d.store.unsave(postId, userId);
   return getPost(d, userId, postId);
@@ -493,9 +547,9 @@ export async function setSave(d: FeedDeps, userId: string, postId: string, on: b
 
 /** Reposting a repost shares the original. One repost per person per post. */
 export async function repost(d: FeedDeps, userId: string, postId: string) {
-  const target = await visible(d, postId);
+  const target = await visible(d, postId, userId);
   const originalId = target.repostOfId ?? target.id;
-  const original = await visible(d, originalId);
+  const original = await visible(d, originalId, userId);
   if ((await d.store.repostedBy(userId, [original.id])).has(original.id)) return getPost(d, userId, original.id);
   await assertCanPost(d, userId);
   const row = await d.store.create({
@@ -518,7 +572,7 @@ export async function saved(d: FeedDeps, userId: string, q: { cursor?: string | 
 }
 
 export async function comments(d: FeedDeps, viewer: string, postId: string, q: { cursor?: string | null; limit: number }) {
-  await visible(d, postId);
+  await visible(d, postId, viewer);
   const rows = await d.store.comments(postId, decodeCursor(q.cursor), q.limit + 1);
   const page = rows.slice(0, q.limit);
   const [people, actioned] = await Promise.all([
@@ -544,7 +598,7 @@ export async function comments(d: FeedDeps, viewer: string, postId: string, q: {
 }
 
 export async function addComment(d: FeedDeps, userId: string, postId: string, body: string) {
-  await visible(d, postId);
+  await visible(d, postId, userId);
   check(body, await d.settings.int("feed.comment_max_length", MAX_COMMENT));
   await assertCanPost(d, userId);
   const c = await d.store.addComment({ postId, authorId: userId, body: body.trim(), createdAt: d.now() });
@@ -579,7 +633,7 @@ export async function report(
   let snapshot: string;
   let author: string;
   if (target.kind === "post") {
-    const p = await visible(d, target.id);
+    const p = await visible(d, target.id, userId);
     snapshot = await postSnapshot(d, p);
     author = p.authorId;
   } else {
@@ -623,8 +677,16 @@ export async function setFollow(d: FeedDeps, userId: string, targetId: string, o
   if (on && (await isMinor(d, targetId))) throw new DomainError("USER_NOT_FOUND");
   if (on) await assertNotSuspended(d, userId);
   if (on) {
-    if (await d.store.follow(userId, targetId)) await notify(() => d.hooks?.onFollowed?.(userId, targetId));
-  } else await d.store.unfollow(userId, targetId);
+    const settings = d.social ? (await d.social.settingsOf([targetId])).get(targetId) : undefined;
+    if (d.social && settings?.isPrivate && !(await d.store.isFollowing(userId, targetId))) {
+      // A private account decides: the follow waits as a request until the owner accepts.
+      if (await d.social.addRequest(userId, targetId)) await notify(() => d.hooks?.onFollowRequested?.(userId, targetId));
+    } else if (await d.store.follow(userId, targetId)) await notify(() => d.hooks?.onFollowed?.(userId, targetId));
+  } else {
+    await d.store.unfollow(userId, targetId);
+    // "Requested" is also how a request is taken back.
+    await d.social?.removeRequest(userId, targetId);
+  }
   return profile(d, userId, targetId);
 }
 
@@ -667,12 +729,19 @@ export async function profile(d: FeedDeps, viewer: string, userId: string) {
   const people = await d.people.people([userId]);
   const p = people.get(userId);
   if (!p) throw new DomainError("USER_NOT_FOUND");
-  const [counts, following, track, posts] = await Promise.all([
+  const [counts, following, track, settings, requested, followsMe, minor] = await Promise.all([
     d.store.followCounts(userId),
     viewer === userId ? Promise.resolve(false) : d.store.isFollowing(viewer, userId),
     d.people.trackOf(userId),
-    d.store.page({ authors: [userId], track: null, before: null, limit: 20 }),
+    d.social ? d.social.settingsOf([userId]) : Promise.resolve(new Map<string, SocialSettings>()),
+    d.social && viewer !== userId ? d.social.requestedAmong(viewer, [userId]) : Promise.resolve(new Set<string>()),
+    viewer === userId ? Promise.resolve(false) : d.store.isFollowing(userId, viewer),
+    viewer === userId ? Promise.resolve(false) : isMinor(d, userId),
   ]);
+  const social = settings.get(userId) ?? SOCIAL_DEFAULTS;
+  const postsHidden = social.isPrivate && viewer !== userId && !following;
+  const posts = postsHidden ? [] : await d.store.page({ authors: [userId], track: null, before: null, limit: 20 });
+  const followState: FollowState = following ? "following" : requested.has(userId) ? "requested" : "none";
   return {
     id: p.id,
     displayName: p.displayName,
@@ -683,9 +752,115 @@ export async function profile(d: FeedDeps, viewer: string, userId: string) {
     following: counts.following,
     posts: counts.posts,
     followedByMe: following,
+    followState,
+    bio: social.bio,
+    isPrivate: social.isPrivate,
+    // Messages: people who follow each other, or someone who takes messages from anyone. Never to or from an under-18.
+    canMessage: viewer !== userId && !minor && ((following && followsMe) || social.allowDmFromAnyone),
+    postsHidden,
     isMe: viewer === userId,
     recentPosts: await present(d, viewer, posts),
   };
+}
+
+/** My own switches: bio, private account, who may message me. */
+export async function mySocial(d: FeedDeps, userId: string): Promise<SocialSettings> {
+  return (await d.social?.settingsOf([userId]))?.get(userId) ?? SOCIAL_DEFAULTS;
+}
+
+export async function saveSocial(d: FeedDeps, userId: string, patch: Partial<SocialSettings>): Promise<SocialSettings> {
+  if (!d.social) throw new DomainError("FEATURE_PAUSED");
+  if (patch.bio !== undefined) {
+    const bio = patch.bio.trim();
+    if (bio.length > BIO_MAX) throw new DomainError("VALIDATION_FAILED", { field: "bio", reason: `Keep it under ${BIO_MAX} characters.` });
+    const problem = bio ? textProblem(bio, BIO_MAX) : null;
+    if (problem) throw new DomainError("VALIDATION_FAILED", { field: "bio", reason: problem });
+    patch = { ...patch, bio };
+  }
+  return d.social.save(userId, patch, d.now());
+}
+
+/** People waiting for me to accept their follow, newest first. Deleted and under-18 accounts are left out. */
+export async function listFollowRequests(d: FeedDeps, owner: string, q: { cursor?: string | null | undefined; limit: number }) {
+  if (!d.social) return { items: [], nextCursor: null as string | null };
+  const rows = await d.social.requestPage(owner, decodeCursor(q.cursor), q.limit + 1);
+  const page = rows.slice(0, q.limit);
+  const people = await d.people.people(page.map((r) => r.otherId));
+  const items = [];
+  for (const r of page) {
+    const p = people.get(r.otherId);
+    if (!p || (await isMinor(d, r.otherId))) continue;
+    items.push({
+      id: p.id,
+      displayName: p.displayName,
+      avatarId: p.avatarId,
+      avatarKey: p.avatarKey ?? null,
+      trackCode: await d.people.trackOf(p.id),
+      followedByMe: false,
+      followState: "none" as FollowState,
+      isMe: false,
+    });
+  }
+  const last = page.at(-1);
+  return { items, nextCursor: rows.length > q.limit && last ? encodeCursor({ at: last.createdAt, id: last.otherId }) : null };
+}
+
+export const followRequestCount = async (d: FeedDeps, owner: string) => (d.social ? d.social.requestCount(owner) : 0);
+
+/** Accept makes them my follower; reject just removes the request. A request that is already gone is NOT_FOUND. */
+export async function answerFollowRequest(d: FeedDeps, owner: string, requesterId: string, accept: boolean) {
+  if (!d.social) throw new DomainError("NOT_FOUND");
+  const was = await d.social.removeRequest(requesterId, owner);
+  if (!was) throw new DomainError("NOT_FOUND");
+  if (!accept) return { accepted: false };
+  const people = await d.people.people([requesterId]);
+  if (!people.has(requesterId) || (await isMinor(d, requesterId))) return { accepted: false };
+  await d.store.follow(requesterId, owner);
+  await notify(() => d.hooks?.onFollowAccepted?.(owner, requesterId));
+  return { accepted: true };
+}
+
+const SUGGESTED_LIMIT = 12;
+
+/**
+ * "Suggested accounts": real adult accounts, same exam first, never me, never people I follow, never anyone under 18.
+ * Nothing is made up: with no one to suggest the list is empty and the app says so.
+ */
+export async function suggested(d: FeedDeps, viewer: string) {
+  if (!d.people.suggest) return { items: [], nextCursor: null as string | null };
+  const [following, track] = await Promise.all([d.store.following(viewer), d.people.trackOf(viewer)]);
+  const candidates = await d.people.suggest(viewer, track, [viewer, ...following], SUGGESTED_LIMIT * 2);
+  const ids = candidates.map((p) => p.id);
+  const asked = d.social && ids.length ? await d.social.requestedAmong(viewer, ids) : new Set<string>();
+  const items = [];
+  for (const p of candidates) {
+    if (items.length >= SUGGESTED_LIMIT) break;
+    if (p.id === viewer || following.includes(p.id) || (await isMinor(d, p.id))) continue;
+    items.push({
+      id: p.id,
+      displayName: p.displayName,
+      avatarId: p.avatarId,
+      avatarKey: p.avatarKey ?? null,
+      trackCode: await d.people.trackOf(p.id),
+      followedByMe: false,
+      followState: (asked.has(p.id) ? "requested" : "none") as FollowState,
+      isMe: false,
+    });
+  }
+  // Same exam first, then everyone else, each group in the order the directory gave.
+  const same = (t: string | null) => (t !== null && t === track ? 1 : 0);
+  items.sort((a, b) => same(b.trackCode) - same(a.trackCode));
+  return { items, nextCursor: null as string | null };
+}
+
+/** How two people are connected, for the messages module. */
+export async function relation(d: FeedDeps, a: string, b: string) {
+  const [aFollowsB, bFollowsA] = await Promise.all([d.store.isFollowing(a, b), d.store.isFollowing(b, a)]);
+  return { mutual: aFollowsB && bFollowsA, aFollowsB, bFollowsA };
+}
+
+export async function allowsMessagesFromAnyone(d: FeedDeps, userId: string) {
+  return (await mySocial(d, userId)).allowDmFromAnyone;
 }
 
 export const SEARCH_LIMIT = 20;
@@ -706,11 +881,19 @@ export async function search(d: FeedDeps, viewer: string, q: string, type: "all"
       ? Promise.resolve([])
       : d.store.searchPosts(term, SEARCH_LIMIT, new Date(d.now().getTime() - SEARCH_POSTS_DAYS * 86_400_000)),
   ]);
+  const shown = found.filter((p) => p.id !== viewer).slice(0, SEARCH_LIMIT);
+  const [mineSet, askedSet] = await Promise.all([
+    shown.length ? d.store.followingAmong(viewer, shown.map((p) => p.id)) : Promise.resolve(new Set<string>()),
+    d.social && shown.length ? d.social.requestedAmong(viewer, shown.map((p) => p.id)) : Promise.resolve(new Set<string>()),
+  ]);
   return {
-    people: found
-      .filter((p) => p.id !== viewer)
-      .slice(0, SEARCH_LIMIT)
-      .map((p) => ({ id: p.id, displayName: p.displayName, avatarId: p.avatarId, avatarKey: p.avatarKey ?? null })),
+    people: shown.map((p) => ({
+      id: p.id,
+      displayName: p.displayName,
+      avatarId: p.avatarId,
+      avatarKey: p.avatarKey ?? null,
+      followState: (mineSet.has(p.id) ? "following" : askedSet.has(p.id) ? "requested" : "none") as FollowState,
+    })),
     posts: await present(d, viewer, posts.filter((r) => !r.hiddenAt && r.kind !== "repost").slice(0, SEARCH_LIMIT)),
   };
 }
@@ -873,6 +1056,7 @@ export async function sweepUploads(d: FeedDeps, limit: number) {
 /** Deletion flow: the person's posts disappear and their photos are deleted from storage. */
 export async function forgetUser(d: FeedDeps, userId: string) {
   const paths = await d.store.forgetUser(userId, d.now());
+  await d.social?.forgetUser(userId);
   if (paths.length && d.images) await d.images.remove(paths);
   return { imagesRemoved: paths.length };
 }

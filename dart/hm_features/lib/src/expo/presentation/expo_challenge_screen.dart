@@ -129,7 +129,8 @@ class _ExpoChallengeScreenState extends ConsumerState<ExpoChallengeScreen> {
   Widget _phaseView(ExpoState state, ExpoController c) => switch (state.phase) {
     ExpoPhase.loading => const HmLoadingView(label: 'Getting questions'),
     ExpoPhase.error => HmErrorView(
-      message: state.error ?? 'Something went wrong.',
+      message:
+          state.error ?? 'That did not work this time. Try again in a moment.',
       onRetry: c.start,
     ),
     ExpoPhase.question => _QuestionView(

@@ -570,6 +570,24 @@ class ApiClient {
           return DeskUnplacedPaper.fromJson(value);
         case 'DeskUnread':
           return DeskUnread.fromJson(value);
+        case 'DirectChatInbox':
+          return DirectChatInbox.fromJson(value);
+        case 'DirectChatItem':
+          return DirectChatItem.fromJson(value);
+        case 'DirectChatItemLast':
+          return DirectChatItemLast.fromJson(value);
+        case 'DirectChatSettings':
+          return DirectChatSettings.fromJson(value);
+        case 'DirectChatSettingsBody':
+          return DirectChatSettingsBody.fromJson(value);
+        case 'DirectChatSummary':
+          return DirectChatSummary.fromJson(value);
+        case 'DirectMessageView':
+          return DirectMessageView.fromJson(value);
+        case 'DirectMessages':
+          return DirectMessages.fromJson(value);
+        case 'DirectMessagesPerson':
+          return DirectMessagesPerson.fromJson(value);
         case 'DistractingApp':
           return DistractingApp.fromJson(value);
         case 'DistractingAppList':
@@ -722,6 +740,14 @@ class ApiClient {
           return FocusStatsExamsInner.fromJson(value);
         case 'FocusStatsSubjectsInner':
           return FocusStatsSubjectsInner.fromJson(value);
+        case 'FollowRequestAnswer':
+          return FollowRequestAnswer.fromJson(value);
+        case 'FollowRequestAnswerBody':
+          return FollowRequestAnswerBody.fromJson(value);
+        case 'FollowRequestCount':
+          return FollowRequestCount.fromJson(value);
+        case 'FollowState':
+          return FollowStateTypeTransformer().decode(value);
         case 'GameRules':
           return GameRules.fromJson(value);
         case 'GameRulesDailySpin':
@@ -1030,6 +1056,8 @@ class ApiClient {
           return OnboardInstitutionBodySeatPlan.fromJson(value);
         case 'OnboardInstitutionResult':
           return OnboardInstitutionResult.fromJson(value);
+        case 'OpenDirectChatBody':
+          return OpenDirectChatBody.fromJson(value);
         case 'OpenTicketBody':
           return OpenTicketBody.fromJson(value);
         case 'OpsSummary':
@@ -1188,6 +1216,8 @@ class ApiClient {
           return PutAnalyticsConsentBody.fromJson(value);
         case 'PutPlanBody':
           return PutPlanBody.fromJson(value);
+        case 'PutSocialSettingsBody':
+          return PutSocialSettingsBody.fromJson(value);
         case 'PyqFacets':
           return PyqFacets.fromJson(value);
         case 'PyqFacetsSubjectsInner':
@@ -1378,6 +1408,8 @@ class ApiClient {
           return SavedReplies.fromJson(value);
         case 'SavedReply':
           return SavedReply.fromJson(value);
+        case 'SearchPerson':
+          return SearchPerson.fromJson(value);
         case 'SearchResult':
           return SearchResult.fromJson(value);
         case 'SeasonChallenge':
@@ -1398,6 +1430,8 @@ class ApiClient {
           return SectionResult.fromJson(value);
         case 'SelfRefundResult':
           return SelfRefundResult.fromJson(value);
+        case 'SendDirectMessageBody':
+          return SendDirectMessageBody.fromJson(value);
         case 'SendSignalBody':
           return SendSignalBody.fromJson(value);
         case 'SentAlert':
@@ -1438,6 +1472,8 @@ class ApiClient {
           return SiteChangeAck.fromJson(value);
         case 'SiteChangeWebhookBody':
           return SiteChangeWebhookBody.fromJson(value);
+        case 'SocialSettings':
+          return SocialSettings.fromJson(value);
         case 'SparksLedger':
           return SparksLedger.fromJson(value);
         case 'SparksLedgerEntry':

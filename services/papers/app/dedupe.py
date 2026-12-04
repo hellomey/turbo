@@ -10,6 +10,8 @@ from __future__ import annotations
 import hashlib
 import re
 
+from .cleanup import content_key
+
 NEAR_THRESHOLD = 0.75
 _WS = re.compile(r"[^\w]+", re.U)
 
@@ -45,8 +47,8 @@ class DupIndex:
         self._inv: dict[str, set[str]] = {}
 
     def add(self, qid: str, stem: str, options: dict[str, str]) -> None:
-        h = stem_hash(stem, options)
-        self._hash.setdefault(h, qid)
+        self._hash.setdefault(stem_hash(stem, options), qid)
+        self._hash.setdefault(content_key(stem, options), qid)
         sh = shingles(stem + " " + " ".join(options.values()))
         self._sh[qid] = sh
         for s in sh:
@@ -54,8 +56,7 @@ class DupIndex:
 
     def find(self, stem: str, options: dict[str, str], skip: str | None = None) -> tuple[str, float] | None:
         """(id of an earlier copy, similarity 0-1) or None."""
-        h = stem_hash(stem, options)
-        hit = self._hash.get(h)
+        hit = self._hash.get(stem_hash(stem, options)) or self._hash.get(content_key(stem, options))
         if hit and hit != skip:
             return hit, 1.0
         sh = shingles(stem + " " + " ".join(options.values()))

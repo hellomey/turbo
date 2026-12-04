@@ -10,13 +10,13 @@ void main() {
     expect(signInFailureMessage(202, null, 'x'), contains('No passkey'));
     expect(
       signInFailureMessage(302, 'RP ID cannot be validated.', 'x'),
-      contains('not verified'),
+      contains('coming soon'),
     );
     expect(
       signInFailureMessage(302, 'No create options available.', 'x'),
       contains('PIN, pattern or fingerprint'),
     );
-    expect(signInFailureMessage(204, 'boom', 'Failed.'), 'Failed. (code 204)');
+    expect(signInFailureMessage(204, 'boom', 'Failed.'), 'Failed.');
   });
 
   for (final missing in [true, false]) {

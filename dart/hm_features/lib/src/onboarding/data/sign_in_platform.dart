@@ -27,6 +27,10 @@ abstract interface class SignInPlatform {
 /// Passkeys need Android 11 (API 30) or newer; on Android 10 and lower they are hidden.
 const minPasskeyAndroidSdk = 30;
 
+/// Shown instead of an error when this phone or browser cannot do passkeys (yet).
+const passkeysComingSoon =
+    'Passkeys are coming soon on this device. Use your password for now.';
+
 /// The plain-English reason a passkey or Google sheet failed. [details] is the platform's own text.
 String signInFailureMessage(int code, String? details, String fallback) {
   final d = (details ?? '').toLowerCase();
@@ -42,17 +46,18 @@ String signInFailureMessage(int code, String? details, String fallback) {
   if (d.contains('rp id') ||
       d.contains('cannot be validated') ||
       d.contains('securityerror')) {
-    return 'This copy of the app is not verified for passkeys yet. Use your email and password.';
+    return passkeysComingSoon;
   }
-  if (d.contains('screen lock') ||
-      d.contains('no create options') ||
-      d.contains('provider')) {
+  if (d.contains('reauth')) {
+    return 'Google needs to confirm this account again. Pick another Google account, or open your phone Settings, Google, and sign in again, then try once more.';
+  }
+  if (d.contains('screen lock') || d.contains('no create options')) {
     return 'Set a screen lock (PIN, pattern or fingerprint) and turn on Google Password Manager, then try again.';
   }
   if (code == 202) {
     return 'No passkey for HeyMey is saved on this phone. Sign in with your password, then add one in Settings.';
   }
-  return '$fallback (code $code)';
+  return fallback;
 }
 
 /// A sign-in sheet failed for a reason other than the learner closing it. [message] is safe to show.
@@ -116,6 +121,10 @@ class CredentialManagerSignIn implements SignInPlatform {
       return await run();
     } on CredentialException catch (e) {
       if (_cancelled.contains(e.code)) return null;
+      // Raw platform text goes to the logs only, so a failure can be traced without showing it to the learner.
+      debugPrint(
+        'sign-in sheet failed: code=${e.code} message=${e.message} details=${e.details}',
+      );
       throw SignInPlatformException(
         signInFailureMessage(e.code, '${e.message} ${e.details}', failure),
       );
@@ -123,10 +132,9 @@ class CredentialManagerSignIn implements SignInPlatform {
       // The plugin or Android failed outside its own error codes. Show what it said, so it can be fixed, and
       // let the next try initialise again.
       _ready = null;
-      final text = '$e';
-      throw SignInPlatformException(
-        '$failure (${text.length > 160 ? text.substring(0, 160) : text})',
-      );
+      // The platform's own text goes to the logs, not to the learner.
+      debugPrint('sign-in sheet failed: ${e.runtimeType}');
+      throw SignInPlatformException(failure);
     }
   }
 
@@ -173,6 +181,16 @@ Map<String, dynamic> _withTypes(Map<String, dynamic> options) {
   for (final key in const ['excludeCredentials', 'allowCredentials']) {
     final fixed = typed(out[key]);
     if (fixed != null) out[key] = fixed;
+  }
+  // Google's FIDO service throws "Attachment null not supported" when the field is missing from the creation
+  // options. Passkeys here live on the phone, so say so.
+  final selection = out['authenticatorSelection'];
+  if (selection is Map) {
+    final sel = selection.cast<String, dynamic>();
+    out['authenticatorSelection'] = {
+      ...sel,
+      'authenticatorAttachment': sel['authenticatorAttachment'] ?? 'platform',
+    };
   }
   final user = out['user'];
   if (user is Map) {

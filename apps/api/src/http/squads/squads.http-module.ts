@@ -1,14 +1,18 @@
-import { Module } from "@nestjs/common";
+import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import type { AuditApi } from "@heymey/domain/modules/audit";
 import { createCalendarFeedModule, createDistractingAppsModule, createFocusModule, createRoomsModule } from "@heymey/domain/modules/focus";
 import type { ExamAlertsApi } from "@heymey/domain/modules/exams";
 import type { ModerationApi } from "@heymey/domain/modules/moderation";
 import { createBadges, type NotificationsApi } from "@heymey/domain/modules/notifications";
-import type { Clock } from "@heymey/domain/shared";
-import { createSquadsModule, type SquadsApi } from "@heymey/domain/modules/squads";
+import { DomainError, istDayKey, type Clock } from "@heymey/domain/shared";
+import { createChatCipher, createDirectMessagesModule, createSquadsModule, type ChatCipher, type DirectMessagesApi, type SquadsApi } from "@heymey/domain/modules/squads";
+import type { FeedApi } from "@heymey/domain/modules/feed";
+import { isMinorOn } from "@heymey/domain/modules/users";
+import type { ApiEnv } from "../../platform/env.js";
 import type { UsersApi } from "@heymey/domain/modules/users";
-import { AUDIT_API, BADGES_API, CALENDAR_FEED_API, CLOCK, DISTRACTING_APPS_API, EXAM_ALERTS_API, FOCUS_API, MODERATION_API, NOTIFICATIONS_API, PRISMA, ROOMS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
+import { AUDIT_API, BADGES_API, CALENDAR_FEED_API, CLOCK, DIRECT_MESSAGES_API, DISTRACTING_APPS_API, ENV, EXAM_ALERTS_API, FEED_API, FOCUS_API, MODERATION_API, NOTIFICATIONS_API, PRISMA, ROOMS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
+import { DirectMessagesController } from "./direct-messages.controller.js";
 import { BadgesController } from "./badges.controller.js";
 import { RankingsController } from "./rankings.controller.js";
 import { FocusAppsController } from "./focus-apps.controller.js";
@@ -29,14 +33,51 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
  * Squads (BOLT-0133), Study Timer (BOLT-0134), Rankings (Phase 4), and cam study rooms and the calendar feed
  * (ADR 0016). Squads and rooms file reports and check limits through moderation; rooms ask squads who is a member.
  */
+@Global()
 @Module({
-  controllers: [SquadsController, RankingsController, RoomsController, FocusAppsController, BadgesController],
+  controllers: [SquadsController, DirectMessagesController, RankingsController, RoomsController, FocusAppsController, BadgesController],
   providers: [
     {
       provide: SQUADS_API,
       inject: [PRISMA, MODERATION_API, USERS_API],
       useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi) =>
         createSquadsModule({ prisma, moderation, names: { displayNames: displayNames(users) } }),
+    },
+    {
+      // r29 one-to-one messages. Who may message whom comes from the feed (follows and the "allow anyone" switch); the key
+      // comes from CHAT_ENCRYPTION_KEY. Without the key messages are paused: nothing is stored or shown.
+      provide: DIRECT_MESSAGES_API,
+      inject: [PRISMA, MODERATION_API, USERS_API, FEED_API, ENV, CLOCK],
+      useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, feed: FeedApi, env: ApiEnv, clock: Clock) => {
+        const paused = (): never => {
+          throw new DomainError("FEATURE_PAUSED");
+        };
+        const cipher: ChatCipher = env.CHAT_ENCRYPTION_KEY
+          ? createChatCipher(env.CHAT_ENCRYPTION_KEY)
+          : { keyVersion: 1, encrypt: paused, decrypt: paused };
+        return createDirectMessagesModule({
+          prisma,
+          cipher,
+          moderation,
+          now: () => clock.now(),
+          people: {
+            people: async (ids) => {
+              const out = new Map<string, { id: string; displayName: string; avatarId: number | null; avatarKey: string | null }>();
+              const rows = await Promise.all(ids.map((id) => users.getById(id)));
+              for (const u of rows) {
+                if (u && !u.deletedAt) out.set(u.id, { id: u.id, displayName: u.nickname?.trim() || "Learner", avatarId: u.avatarId, avatarKey: u.avatarKey ?? null });
+              }
+              return out;
+            },
+            isMinor: async (userId) => {
+              const u = await users.getById(userId);
+              return !!u && isMinorOn(u.minorUntil, istDayKey(clock.now()));
+            },
+            mutualFollow: async (a, b) => (await feed.relation(a, b)).mutual,
+            allowsMessagesFromAnyone: (userId) => feed.allowsMessagesFromAnyone(userId),
+          },
+        });
+      },
     },
     { provide: FOCUS_API, inject: [PRISMA], useFactory: (prisma: PrismaClient) => createFocusModule({ prisma }) },
     {
@@ -53,14 +94,16 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
     {
       // App shell badges (release 2.1): Exam Alerts from exams, chats and nudges from squads, "seen" marks in notifications.
       provide: BADGES_API,
-      inject: [PRISMA, CLOCK, EXAM_ALERTS_API, SQUADS_API, NOTIFICATIONS_API],
-      useFactory: (prisma: PrismaClient, clock: Clock, alerts: ExamAlertsApi, squads: SquadsApi, notifications: NotificationsApi) =>
+      inject: [PRISMA, CLOCK, EXAM_ALERTS_API, SQUADS_API, NOTIFICATIONS_API, DIRECT_MESSAGES_API],
+      useFactory: (prisma: PrismaClient, clock: Clock, alerts: ExamAlertsApi, squads: SquadsApi, notifications: NotificationsApi, direct: DirectMessagesApi) =>
         createBadges({
           prisma,
           clock,
           recentAlerts: async (userId, limit) =>
             (await alerts.myAlerts(userId, { limit })).items.map((a) => ({ publishedAt: new Date(a.publishedAt) })),
-          chatsUnread: async (userId) => (await squads.chats(userId)).totalUnread,
+          // Squad chats plus one-to-one chats. A paused or failing direct-message list never hides the squad count.
+          chatsUnread: async (userId) =>
+            (await squads.chats(userId)).totalUnread + (await direct.chats(userId).then((r) => r.totalUnread, () => 0)),
           notificationsUnseen: async (userId) => (await squads.myNudges(userId)).length + (await notifications.unreadNotices(userId)),
         }),
     },
@@ -71,5 +114,7 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
       useFactory: (prisma: PrismaClient, audit: AuditApi) => createDistractingAppsModule({ prisma, audit }),
     },
   ],
+  // Global so the jobs module can purge expired messages and erase a person's chats.
+  exports: [DIRECT_MESSAGES_API],
 })
 export class SquadsHttpModule {}

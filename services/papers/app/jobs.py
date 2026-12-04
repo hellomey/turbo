@@ -22,13 +22,14 @@ from urllib.parse import urlparse
 
 import requests
 
-from . import autocheck, bilingual, descriptive
+from . import autocheck, bilingual, cleanup, descriptive
 from . import ocr as ocrmod
 from .adapters import discover_source
 from .assign import UNPLACED
 from .assign import suggest as suggest_exam
 from .crawler import PaperLink, PoliteSession, describe
 from .dedupe import DupIndex, stem_hash
+from .llm import OpenRouterClient
 from .mapping import METHOD, TopicMapper
 from .questions import (
     REVIEW_BELOW,
@@ -524,6 +525,26 @@ def _best_key(store: Store, paper: dict) -> tuple[dict | None, str]:
     return None, "ambiguous_key"
 
 
+def cleanup_drafts(env: Env, metas: list[dict], exam: str | None = None) -> None:
+    """Tidy pending drafts (markup, headers, numbering) and soft-reject garbage. The model step runs only when
+    OPENROUTER_API_KEY and AI_MODEL_PRIMARY are set, and only for borderline items; a person still approves everything."""
+    todo = [m for m in metas if m["status"] == "pending" and (m.get("kind") or "single_choice") == "single_choice"]
+    if not todo:
+        return
+    client = OpenRouterClient(ledger=env.store)
+    use = client if client.configured else None
+    outcomes, st = cleanup.process([cleanup.Item(m["stem"], list(m["options"] or [])) for m in todo], use, env.store if use else None)
+    for m, o in zip(todo, outcomes, strict=True):
+        if o.decision == "reject":
+            env.store.reject_draft(str(m["id"]), f"auto-cleanup: {o.reason}")
+            env.store.log_automation("cleanup_rejected", str(m["id"]), exam, f"Rejected by the clean-up step ({o.reason}).", {})
+            m["status"] = "rejected"
+        elif o.stem != m["stem"] or o.options != list(m["options"] or []):
+            env.store.update_draft_text(str(m["id"]), o.stem, o.options)
+            m["stem"], m["options"] = o.stem, o.options
+    env.log(f"cleanup: {st}")
+
+
 def run_map(env: Env, job: Job) -> None:
     f = env.store.file(job.ref)
     if f is None:
@@ -537,6 +558,7 @@ def run_map(env: Env, job: Job) -> None:
     if not metas:
         env.store.update_file(job.ref, status="mapped")
         return
+    cleanup_drafts(env, metas, f["examCode"])
     rows = {r["questionNo"]: r for r in env.store.draft_rows(f["sourceUrl"])}
     flags = set(f["flags"] or [])
     answers: dict[str, str] = {}

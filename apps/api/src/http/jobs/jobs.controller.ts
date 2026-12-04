@@ -8,6 +8,7 @@ import type { ExamHallApi } from "@heymey/domain/modules/exam-hall";
 import type { ExamAlertsApi } from "@heymey/domain/modules/exams";
 import type { FeedApi } from "@heymey/domain/modules/feed";
 import type { UsersApi } from "@heymey/domain/modules/users";
+import type { DirectMessagesApi } from "@heymey/domain/modules/squads";
 import type { NotificationsApi } from "@heymey/domain/modules/notifications";
 import type { ReadinessApi } from "@heymey/domain/modules/readiness";
 import type { ReferralsApi } from "@heymey/domain/modules/referrals";
@@ -26,6 +27,7 @@ import {
   AUTH_API,
   BILLING_API,
   CLOCK,
+  DIRECT_MESSAGES_API,
   ENV,
   EXAM_ALERTS_API,
   EXAM_HALL_API,
@@ -59,6 +61,8 @@ const UPLOADS_PER_CALL = 200;
 const NUDGES_PER_CALL = 1_000;
 /** Profiles recomputed per engagement-refresh call. */
 const PROFILES_PER_CALL = 500;
+/** Expired direct messages deleted per purge call. */
+const DIRECT_MESSAGES_PER_CALL = 2_000;
 /** Raw analytics rows deleted per table per cleanup call. */
 const ANALYTICS_PURGE_ROWS = 5_000;
 
@@ -94,6 +98,7 @@ export class JobsController {
     @Inject(ENGAGEMENT_API) private readonly engagement: EngagementApi,
     @Inject(ANALYTICS_API) private readonly analytics: AnalyticsApi,
     @Inject(EXAM_HALL_API) private readonly hall: ExamHallApi,
+    @Inject(DIRECT_MESSAGES_API) private readonly direct: DirectMessagesApi,
   ) {}
 
   @Post("v1/internal/jobs/:name")
@@ -159,6 +164,11 @@ export class JobsController {
         const { done, ...counts } = await this.hall.buildMocks({ budgetMs: BUDGET_MS });
         return { done, counts };
       }
+      case "purge-direct-messages": {
+        // Reads already hide expired messages; this only frees the space. One bounded chunk per call, safe to repeat.
+        const r = await this.direct.purgeExpired(DIRECT_MESSAGES_PER_CALL);
+        return { done: r.done, counts: { purged: r.purged } };
+      }
       case "analytics-rollup": {
         const r = await this.analytics.rollup();
         return { done: true, counts: r };
@@ -181,7 +191,8 @@ export class JobsController {
           feed: this.feed,
           institutions: this.institutions,
           billing: this.billing,
-          engagement: { forgetUser: (id) => forgetEngagement(this.engagement, this.analytics, id) },
+          // Their one-to-one chats go with the rest of their personal data (the count is added to engagementRows).
+          engagement: { forgetUser: async (id) => (await forgetEngagement(this.engagement, this.analytics, id)) + (await this.direct.forgetUser(id)) },
           outOfTime: () => this.clock.now().getTime() - started >= BUDGET_MS,
         });
       case "institutions-sweep": {

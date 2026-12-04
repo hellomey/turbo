@@ -316,7 +316,10 @@ export async function createOrder(
   user: { userId: string; email: string | null; isGuest: boolean },
   productId: string,
 ) {
-  if (!d.gateway.configured) throw new DomainError("PAYMENTS_NOT_SET_UP");
+  if (!d.gateway.configured) {
+    console.error("razorpay not configured: set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the API environment");
+    throw new DomainError("PAYMENTS_NOT_SET_UP");
+  }
   // BILLING_LIVE is the founder's switch: live keys never take real money while it is off.
   if (!d.live && isLiveKey(d.gateway.keyId)) throw new DomainError("PAYMENTS_NOT_SET_UP");
   if (user.isGuest || !user.email) throw new DomainError("GUEST_CANNOT_PAY");

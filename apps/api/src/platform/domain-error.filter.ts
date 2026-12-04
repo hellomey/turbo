@@ -132,6 +132,7 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   SQUAD_MESSAGE_BLOCKED: 422,
   SQUAD_RESTRICTED: 403,
   NUDGE_TOO_SOON: 429,
+  DM_NOT_ALLOWED: 403,
   FOCUS_NOT_RUNNING: 409,
   // ADR 0016 cam study rooms, calendar feed
   ROOM_NOT_FOUND: 404,

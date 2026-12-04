@@ -22,6 +22,11 @@ class PublicProfile {
     required this.following,
     required this.posts,
     required this.followedByMe,
+    required this.followState,
+    required this.bio,
+    required this.isPrivate,
+    required this.canMessage,
+    required this.postsHidden,
     required this.isMe,
     this.recentPosts = const [],
   });
@@ -44,6 +49,16 @@ class PublicProfile {
 
   bool followedByMe;
 
+  FollowState followState;
+
+  String bio;
+
+  bool isPrivate;
+
+  bool canMessage;
+
+  bool postsHidden;
+
   bool isMe;
 
   List<FeedPost> recentPosts;
@@ -59,6 +74,11 @@ class PublicProfile {
     other.following == following &&
     other.posts == posts &&
     other.followedByMe == followedByMe &&
+    other.followState == followState &&
+    other.bio == bio &&
+    other.isPrivate == isPrivate &&
+    other.canMessage == canMessage &&
+    other.postsHidden == postsHidden &&
     other.isMe == isMe &&
     _deepEquality.equals(other.recentPosts, recentPosts);
 
@@ -74,11 +94,16 @@ class PublicProfile {
     (following.hashCode) +
     (posts.hashCode) +
     (followedByMe.hashCode) +
+    (followState.hashCode) +
+    (bio.hashCode) +
+    (isPrivate.hashCode) +
+    (canMessage.hashCode) +
+    (postsHidden.hashCode) +
     (isMe.hashCode) +
     (recentPosts.hashCode);
 
   @override
-  String toString() => 'PublicProfile[id=$id, displayName=$displayName, avatarId=$avatarId, avatarKey=$avatarKey, trackCode=$trackCode, followers=$followers, following=$following, posts=$posts, followedByMe=$followedByMe, isMe=$isMe, recentPosts=$recentPosts]';
+  String toString() => 'PublicProfile[id=$id, displayName=$displayName, avatarId=$avatarId, avatarKey=$avatarKey, trackCode=$trackCode, followers=$followers, following=$following, posts=$posts, followedByMe=$followedByMe, followState=$followState, bio=$bio, isPrivate=$isPrivate, canMessage=$canMessage, postsHidden=$postsHidden, isMe=$isMe, recentPosts=$recentPosts]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -103,6 +128,11 @@ class PublicProfile {
       json[r'following'] = this.following;
       json[r'posts'] = this.posts;
       json[r'followedByMe'] = this.followedByMe;
+      json[r'followState'] = this.followState;
+      json[r'bio'] = this.bio;
+      json[r'isPrivate'] = this.isPrivate;
+      json[r'canMessage'] = this.canMessage;
+      json[r'postsHidden'] = this.postsHidden;
       json[r'isMe'] = this.isMe;
       json[r'recentPosts'] = this.recentPosts;
     return json;
@@ -129,6 +159,11 @@ class PublicProfile {
         assert(json[r'following'] != null, 'Required key "PublicProfile[following]" has a null value in JSON.');
         assert(json[r'posts'] != null, 'Required key "PublicProfile[posts]" has a null value in JSON.');
         assert(json[r'followedByMe'] != null, 'Required key "PublicProfile[followedByMe]" has a null value in JSON.');
+        assert(json[r'followState'] != null, 'Required key "PublicProfile[followState]" has a null value in JSON.');
+        assert(json[r'bio'] != null, 'Required key "PublicProfile[bio]" has a null value in JSON.');
+        assert(json[r'isPrivate'] != null, 'Required key "PublicProfile[isPrivate]" has a null value in JSON.');
+        assert(json[r'canMessage'] != null, 'Required key "PublicProfile[canMessage]" has a null value in JSON.');
+        assert(json[r'postsHidden'] != null, 'Required key "PublicProfile[postsHidden]" has a null value in JSON.');
         assert(json[r'isMe'] != null, 'Required key "PublicProfile[isMe]" has a null value in JSON.');
         assert(json[r'recentPosts'] != null, 'Required key "PublicProfile[recentPosts]" has a null value in JSON.');
         return true;
@@ -144,6 +179,11 @@ class PublicProfile {
         following: mapValueOfType<int>(json, r'following')!,
         posts: mapValueOfType<int>(json, r'posts')!,
         followedByMe: mapValueOfType<bool>(json, r'followedByMe')!,
+        followState: FollowState.fromJson(json[r'followState'])!,
+        bio: mapValueOfType<String>(json, r'bio')!,
+        isPrivate: mapValueOfType<bool>(json, r'isPrivate')!,
+        canMessage: mapValueOfType<bool>(json, r'canMessage')!,
+        postsHidden: mapValueOfType<bool>(json, r'postsHidden')!,
         isMe: mapValueOfType<bool>(json, r'isMe')!,
         recentPosts: FeedPost.listFromJson(json[r'recentPosts']),
       );
@@ -201,6 +241,11 @@ class PublicProfile {
     'following',
     'posts',
     'followedByMe',
+    'followState',
+    'bio',
+    'isPrivate',
+    'canMessage',
+    'postsHidden',
     'isMe',
     'recentPosts',
   };

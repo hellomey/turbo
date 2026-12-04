@@ -8,6 +8,8 @@ import '../../alerts/domain/alert_models.dart';
 import '../../common/feedback.dart';
 import '../../engage/application/analytics.dart';
 import '../../engage/presentation/engage_settings.dart';
+import '../../social/application/direct_providers.dart';
+import '../../social/presentation/follow_requests_screen.dart';
 import '../application/profile_controller.dart';
 import '../application/settings_controller.dart';
 import 'passkeys_sheet.dart';
@@ -190,6 +192,7 @@ class _SettingsList extends ConsumerWidget {
                                   .set(on),
                             ),
                     ),
+                    if (!user.isMinor) _SocialPrivacy(save: _save),
                     _AnalyticsSwitch(isMinor: user.isMinor, save: _save),
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: HmSpace.md),
@@ -497,6 +500,82 @@ class _Switch extends StatelessWidget {
       activeThumbColor: Colors.white,
       value: value,
       onChanged: onChanged,
+    );
+  }
+}
+
+/// Private account, who may message me, and the follow requests waiting for me (r29). Both switches start off.
+class _SocialPrivacy extends ConsumerWidget {
+  const _SocialPrivacy({required this.save});
+
+  final Future<void> Function(BuildContext, Future<void> Function()) save;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final social = ref.watch(mySocialProvider);
+    final requests = ref.watch(followRequestCountProvider).value ?? 0;
+    return social.when(
+      loading: () => const ListTile(
+        key: Key('settings-social-loading'),
+        title: Text('Account privacy'),
+        subtitle: Text('Loading your options'),
+      ),
+      error: (e, _) => ListTile(
+        key: const Key('settings-social-error'),
+        leading: const Icon(Icons.error_outline_rounded),
+        title: const Text('Account privacy did not load'),
+        subtitle: Text(failureOf(e).message),
+        trailing: TextButton(
+          onPressed: () => ref.invalidate(mySocialProvider),
+          child: const Text('Try again'),
+        ),
+      ),
+      data: (s) => Column(
+        children: [
+          _Switch(
+            tileKey: const Key('settings-private-account'),
+            label: 'Private account',
+            help: s.isPrivate
+                ? 'Only people you accept can follow you and see your posts.'
+                : 'Anyone can follow you and see your posts. Turn this on to approve each follower.',
+            value: s.isPrivate,
+            onChanged: (on) => save(
+              context,
+              () => ref.read(mySocialProvider.notifier).setPrivate(on),
+            ),
+          ),
+          _Switch(
+            tileKey: const Key('settings-dm-anyone'),
+            label: 'Anyone can message me',
+            help: s.allowDmFromAnyone
+                ? 'Any learner can start a chat with you.'
+                : 'Only people you follow, who also follow you, can message you.',
+            value: s.allowDmFromAnyone,
+            onChanged: (on) => save(
+              context,
+              () => ref.read(mySocialProvider.notifier).setAllowDm(on),
+            ),
+          ),
+          _Row(
+            key: const Key('settings-follow-requests'),
+            icon: Icons.person_add_alt_1_rounded,
+            label: 'Follow requests',
+            value: requests == 0
+                ? 'None waiting'
+                : (requests == 1
+                      ? '1 person is waiting'
+                      : '$requests people are waiting'),
+            onTap: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const FollowRequestsScreen(),
+                ),
+              );
+              ref.invalidate(followRequestCountProvider);
+            },
+          ),
+        ],
+      ),
     );
   }
 }

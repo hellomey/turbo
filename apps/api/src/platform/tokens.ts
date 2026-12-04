@@ -29,6 +29,7 @@ export const PAPER_HOSTS = Symbol("PAPER_HOSTS"); // r22: allowlist from the Pap
 export const SUPPORT_API = Symbol("SUPPORT_API"); // BOLT-0128
 export const MODERATION_API = Symbol("MODERATION_API"); // BOLT-0129
 export const SQUADS_API = Symbol("SQUADS_API"); // BOLT-0133
+export const DIRECT_MESSAGES_API = Symbol("DIRECT_MESSAGES_API"); // r29 one-to-one messages
 export const FOCUS_API = Symbol("FOCUS_API"); // BOLT-0134
 export const ROOMS_API = Symbol("ROOMS_API"); // ADR 0016 cam study rooms
 export const CALENDAR_FEED_API = Symbol("CALENDAR_FEED_API"); // ADR 0016 calendar subscription feed

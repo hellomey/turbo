@@ -311,6 +311,40 @@ export async function markNoticesRead(d: NotificationsDeps, userId: string) {
 }
 
 /**
+ * Someone asked to follow a private account (r29): one inbox row for the owner that opens the requests screen. No push:
+ * the owner sees it in Alerts, and a request is not worth waking a phone. One row per pair.
+ */
+export async function notifyFollowRequest(d: NotificationsDeps, a: { requesterId: string; ownerId: string; requesterName: string }) {
+  const name = a.requesterName.trim().slice(0, NAME_MAX) || "A learner";
+  const created = await inbox(d).create({
+    userId: a.ownerId,
+    kind: "follow_request",
+    actorId: a.requesterId,
+    title: "Follow request",
+    body: `${name} asked to follow you.`,
+    route: "/follow-requests",
+    dedupeKey: `follow_request:${a.requesterId}:${a.ownerId}`,
+    createdAt: d.clock.now(),
+  });
+  return { notice: !!created };
+}
+
+/** The owner of a private account accepted: tell the person who asked. Inbox only, once per pair. */
+export async function notifyFollowAccepted(d: NotificationsDeps, a: { ownerId: string; requesterId: string; ownerName: string }) {
+  const name = a.ownerName.trim().slice(0, NAME_MAX) || "A learner";
+  const created = await inbox(d).create({
+    userId: a.requesterId,
+    kind: "follow_accepted",
+    actorId: a.ownerId,
+    title: "Follow request accepted",
+    body: `${name} accepted your follow request.`,
+    dedupeKey: `follow_accepted:${a.ownerId}:${a.requesterId}`,
+    createdAt: d.clock.now(),
+  });
+  return { notice: !!created };
+}
+
+/**
  * Someone followed userId: one inbox row and one push (through the send log, so settings, quiet hours and the daily
  * budget apply). The dedupe key is the pair, so follow, unfollow, follow again tells the person once.
  */
