@@ -1,7 +1,7 @@
 # R29 official syllabus files (`r29-*.yaml`)
 
 Built by `node scripts/content/build-syllabus-r29.mjs` from `scripts/content/syllabus-r29/`. Edit the data modules, never
-the YAML or `infra/supabase/sql/035_r29_official_syllabus.sql`. `--check` fails when the generated files are stale.
+the YAML or `infra/supabase/sql/040_r29_official_syllabus.sql`. `--check` fails when the generated files are stale.
 
 ## What one subject is
 
