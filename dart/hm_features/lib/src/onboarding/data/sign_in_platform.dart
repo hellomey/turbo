@@ -182,6 +182,16 @@ Map<String, dynamic> _withTypes(Map<String, dynamic> options) {
     final fixed = typed(out[key]);
     if (fixed != null) out[key] = fixed;
   }
+  // Google's FIDO service throws "Attachment null not supported" when the field is missing from the creation
+  // options. Passkeys here live on the phone, so say so.
+  final selection = out['authenticatorSelection'];
+  if (selection is Map) {
+    final sel = selection.cast<String, dynamic>();
+    out['authenticatorSelection'] = {
+      ...sel,
+      'authenticatorAttachment': sel['authenticatorAttachment'] ?? 'platform',
+    };
+  }
   final user = out['user'];
   if (user is Map) {
     final u = user.cast<String, dynamic>();
