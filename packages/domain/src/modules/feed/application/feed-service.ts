@@ -208,6 +208,8 @@ export interface FeedDeps {
     onFollowRequested?(requesterId: string, targetId: string): Promise<void>;
     onFollowAccepted?(ownerId: string, requesterId: string): Promise<void>;
     onPosted?(userId: string): Promise<void>;
+    /** Someone reacted to, commented on or reposted a post of someone else. `ref` makes the notice idempotent. */
+    onPostActivity?(a: { kind: "reaction" | "comment" | "repost"; actorId: string; ownerId: string; postId: string; ref: string }): Promise<void>;
   };
   moderation: {
     activeRestrictions(userId: string): Promise<{ kind: string }[]>;
@@ -515,9 +517,10 @@ export async function setLike(d: FeedDeps, userId: string, postId: string, on: b
 
 export async function setReaction(d: FeedDeps, userId: string, postId: string, type: ReactionType | null) {
   if (type !== null && !(REACTION_TYPES as readonly string[]).includes(type)) throw new DomainError("VALIDATION_FAILED", { field: "type" });
-  await visible(d, postId, userId);
+  const target = await visible(d, postId, userId);
   if (type) await assertNotSuspended(d, userId);
   await d.store.react(postId, userId, type);
+  if (type && target.authorId !== userId) await notify(() => d.hooks?.onPostActivity?.({ kind: "reaction", actorId: userId, ownerId: target.authorId, postId, ref: userId }));
   return getPost(d, userId, postId);
 }
 
@@ -563,6 +566,7 @@ export async function repost(d: FeedDeps, userId: string, postId: string) {
     repostOfId: original.id,
     createdAt: d.now(),
   });
+  if (original.authorId !== userId) await notify(() => d.hooks?.onPostActivity?.({ kind: "repost", actorId: userId, ownerId: original.authorId, postId: original.id, ref: userId }));
   return (await present(d, userId, [row]))[0];
 }
 
@@ -609,10 +613,11 @@ export async function comments(d: FeedDeps, viewer: string, postId: string, q: {
 }
 
 export async function addComment(d: FeedDeps, userId: string, postId: string, body: string) {
-  await visible(d, postId, userId);
+  const commentTarget = await visible(d, postId, userId);
   check(body, await d.settings.int("feed.comment_max_length", MAX_COMMENT));
   await assertCanPost(d, userId);
   const c = await d.store.addComment({ postId, authorId: userId, body: body.trim(), createdAt: d.now() });
+  if (commentTarget.authorId !== userId) await notify(() => d.hooks?.onPostActivity?.({ kind: "comment", actorId: userId, ownerId: commentTarget.authorId, postId, ref: c.id }));
   const people = await d.people.people([userId]);
   const a = people.get(userId);
   return {

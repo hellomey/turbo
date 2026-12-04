@@ -13,6 +13,7 @@ class FollowStateButton extends StatelessWidget {
     required this.onPressed,
     this.busy = false,
     this.name,
+    this.text,
   });
 
   final FollowState state;
@@ -22,6 +23,9 @@ class FollowStateButton extends StatelessWidget {
   /// Read aloud with the label ("Follow Kavi").
   final String? name;
 
+  /// Replaces the default label ("Follow back" instead of "Follow").
+  final String? text;
+
   static String label(FollowState s) => switch (s) {
     FollowState.none => 'Follow',
     FollowState.requested => 'Requested',
@@ -30,7 +34,7 @@ class FollowStateButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = label(state);
+    final text = this.text ?? label(state);
     final tap = busy ? null : onPressed;
     final child = busy
         ? const SizedBox(

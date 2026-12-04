@@ -63,6 +63,8 @@ class NoticeView {
     required this.createdAt,
     required this.read,
     this.actorId,
+    this.route,
+    this.count = 1,
   });
 
   factory NoticeView.fromJson(Map<String, dynamic> j) => NoticeView(
@@ -73,6 +75,21 @@ class NoticeView {
     body: j['body'] as String,
     createdAt: DateTime.parse(j['createdAt'] as String),
     read: j['read'] == true,
+    route: j['route'] as String?,
+    count: (j['count'] as num?)?.toInt() ?? 1,
+  );
+
+  /// This row, marked read.
+  NoticeView asRead() => NoticeView(
+    id: id,
+    kind: kind,
+    actorId: actorId,
+    title: title,
+    body: body,
+    createdAt: createdAt,
+    read: true,
+    route: route,
+    count: count,
   );
 
   final String id;
@@ -82,6 +99,12 @@ class NoticeView {
   final String body;
   final DateTime createdAt;
   final bool read;
+
+  /// App route opened on tap, such as `/post/<id>`.
+  final String? route;
+
+  /// How many people this row stands for ("Asha and 4 others").
+  final int count;
 }
 
 @immutable

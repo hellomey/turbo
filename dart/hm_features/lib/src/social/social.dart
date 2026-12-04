@@ -8,6 +8,7 @@ export 'application/notices_controller.dart';
 export 'domain/social_models.dart';
 export 'presentation/follow_counts.dart';
 export 'presentation/follow_list_screen.dart';
+export 'presentation/notice_tile.dart';
 export 'presentation/notices_screen.dart';
 export 'application/direct_providers.dart';
 export 'domain/direct_models.dart';

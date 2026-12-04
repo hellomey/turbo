@@ -5704,7 +5704,10 @@
               "nudge",
               "milestone",
               "follow_request",
-              "follow_accepted"
+              "follow_accepted",
+              "post_reaction",
+              "post_comment",
+              "post_repost"
             ]
           },
           "actorId": {
@@ -5732,6 +5735,10 @@
               "string",
               "null"
             ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
           }
         },
         "required": [
@@ -5742,7 +5749,8 @@
           "body",
           "createdAt",
           "read",
-          "route"
+          "route",
+          "count"
         ]
       },
       "NoticesRead": {

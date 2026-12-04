@@ -93,6 +93,14 @@ const log = new Logger("feed");
                 log.warn(`follow accepted side effects failed error=${e instanceof Error ? e.name : "unknown"}`);
               }
             },
+            onPostActivity: async (a) => {
+              try {
+                const actor = await users.getById(a.actorId);
+                await notifications.notifyPostActivity({ ...a, actorName: actor?.nickname?.trim() || "A learner" });
+              } catch (e) {
+                log.warn(`post activity notice failed error=${e instanceof Error ? e.name : "unknown"}`);
+              }
+            },
             onPosted: async (userId) => {
               try {
                 await economy.evaluateTrophies(userId);
