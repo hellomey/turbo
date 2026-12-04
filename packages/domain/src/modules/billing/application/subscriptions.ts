@@ -1,6 +1,6 @@
 import { logGatewayFailure } from "./gateway-log.js";
 import { DomainError } from "../../../shared/errors.js";
-import { isRecurring, planPeriodOf, type ProductDef } from "../domain/catalogue.js";
+import { effectivePricePaise, isRecurring, planPeriodOf, type ProductDef } from "../domain/catalogue.js";
 import {
   ENDED,
   LIVE,
@@ -42,16 +42,21 @@ function need(d: BillingDeps): { subs: SubscriptionStore; gw: SubscriptionGatewa
 const SYSTEM = { userId: null, role: "SYSTEM" } as const;
 
 /**
- * The product's Razorpay plan. RAZORPAY_PLAN_IDS (per environment) wins; otherwise the plan is created on first use and
- * stored as `<mode>:<planId>`, so a test-mode plan is never reused after the switch to live keys (plans do not cross
- * modes). An untagged legacy value counts as test. Two racing first calls may make two plans; either one works.
+ * The Razorpay plan for a product at one amount. A plan's amount can never change, so a promo price gets its own plan
+ * (created on first use) and the normal price keeps its plan. Plans are stored per `<mode>:<amountPaise>`, so a
+ * test-mode plan is never reused after the switch to live keys. RAZORPAY_PLAN_IDS pins one plan per product and is used
+ * only while the product has no list price set (it cannot say which amount it holds). The old single plan column still
+ * serves the stored price. Two racing first calls may make two plans; either one works.
  */
-async function planIdOf(d: BillingDeps, p: ProductDef): Promise<string> {
+async function planIdOf(d: BillingDeps, p: ProductDef, amountPaise: number): Promise<string> {
   const pinned = d.planIds?.[p.id];
-  if (pinned) return pinned;
+  if (pinned && p.listPricePaise == null) return pinned;
   const mode = isLiveKey(d.gateway.keyId) ? "live" : "test";
+  const key = `${mode}:${amountPaise}`;
+  const known = p.razorpayPlans?.[key];
+  if (known) return known;
   const stored = p.razorpayPlanId;
-  if (stored) {
+  if (stored && amountPaise === p.pricePaise) {
     const [m, id] = stored.includes(":") ? stored.split(":", 2) : ["test", stored];
     if (m === mode && id) return id;
   }
@@ -60,14 +65,14 @@ async function planIdOf(d: BillingDeps, p: ProductDef): Promise<string> {
   if (!period) throw new DomainError("VALIDATION_FAILED", { field: "productId", reason: "unsupported period" });
   let plan: { id: string };
   try {
-    plan = await gw.createPlan({ ...period, amountPaise: p.pricePaise, name: p.title, description: p.description.slice(0, 200) });
+    plan = await gw.createPlan({ ...period, amountPaise, name: p.title, description: p.description.slice(0, 200) });
   } catch (e) {
     logGatewayFailure("createPlan", e);
     throw new DomainError("PAYMENT_GATEWAY_ERROR");
   }
-  await subs.setPlanId(p.id, `${mode}:${plan.id}`);
+  await subs.setPlanFor(p.id, key, plan.id);
   d.catalogue.invalidate();
-  await d.audit.record({ actor: SYSTEM, action: "billing.plan_created", target: `product:${p.id}`, after: { razorpayPlanId: plan.id, mode, pricePaise: p.pricePaise } });
+  await d.audit.record({ actor: SYSTEM, action: "billing.plan_created", target: `product:${p.id}`, after: { razorpayPlanId: plan.id, mode, pricePaise: amountPaise } });
   return plan.id;
 }
 
@@ -79,6 +84,9 @@ export async function createSubscription(d: BillingDeps, user: { userId: string;
   if (user.isGuest || !user.email) throw new DomainError("GUEST_CANNOT_PAY");
   const product = (await d.catalogue.all()).find((p) => p.id === productId);
   if (!product?.active || !isRecurring(product.kind)) throw new DomainError("VALIDATION_FAILED", { field: "productId" });
+  // The price is read once, here, and fixed on the subscription row and its plan: later changes never touch this checkout,
+  // and the mandate renews at this amount.
+  const price = effectivePricePaise(product, d.clock.now());
   const period = planPeriodOf(product.days);
   if (!period) throw new DomainError("VALIDATION_FAILED", { field: "productId", reason: "unsupported period" });
   const all = await d.catalogue.all();
@@ -90,8 +98,8 @@ export async function createSubscription(d: BillingDeps, user: { userId: string;
   const mine = (await subs.subscriptionsOf(user.userId)).filter((s) => LIVE.includes(s.status) && kindOf(s.productId) === product.kind);
   if (mine.some((s) => s.status !== "created")) throw new DomainError("SUBSCRIPTION_EXISTS");
   const unpaid = mine.filter((s) => now.getTime() - s.createdAt.getTime() <= 3_600_000);
-  const reuse = unpaid.find((s) => s.productId === product.id && s.amountPaise === product.pricePaise);
-  if (reuse) return checkoutView(d, reuse, product, user.email);
+  const reuse = unpaid.find((s) => s.productId === product.id && s.amountPaise === price);
+  if (reuse) return checkoutView(d, reuse, product, user.email, price);
   for (const s of unpaid) {
     try {
       await gw.cancelSubscription(s.razorpaySubscriptionId, false);
@@ -102,7 +110,7 @@ export async function createSubscription(d: BillingDeps, user: { userId: string;
   }
   // The add-on extends Pro to more tracks; without Pro it would unlock nothing.
   if (product.kind === "track_addon" && (await entitlementOf(d, user.userId)) !== "pro") throw new DomainError("PRO_REQUIRED", { feature: "track_addon" });
-  const planId = await planIdOf(d, product);
+  const planId = await planIdOf(d, product, price);
   let sub: { id: string };
   try {
     sub = await gw.createSubscription({
@@ -120,28 +128,28 @@ export async function createSubscription(d: BillingDeps, user: { userId: string;
     productId: product.id,
     razorpaySubscriptionId: sub.id,
     status: "created",
-    amountPaise: product.pricePaise,
+    amountPaise: price,
     currentPeriodEnd: null,
     nextChargeAt: null,
     cancelAtCycleEnd: false,
     createdAt: now,
   });
-  await d.audit.record({ actor: { userId: user.userId, role: "USER" }, action: "billing.subscription_created", target: `subscription:${row.id}`, after: { productId: product.id, amountPaise: product.pricePaise } });
-  return checkoutView(d, row, product, user.email);
+  await d.audit.record({ actor: { userId: user.userId, role: "USER" }, action: "billing.subscription_created", target: `subscription:${row.id}`, after: { productId: product.id, amountPaise: price } });
+  return checkoutView(d, row, product, user.email, price);
 }
 
-function checkoutView(d: BillingDeps, row: SubscriptionRow, product: ProductDef, email: string) {
+function checkoutView(d: BillingDeps, row: SubscriptionRow, product: ProductDef, email: string, price: number) {
   return {
     id: row.id,
     subscriptionId: row.razorpaySubscriptionId,
     productId: product.id,
-    amountPaise: product.pricePaise,
+    amountPaise: price,
     currency: "INR" as const,
     keyId: d.gateway.keyId,
     name: "HeyMey",
     description: product.title,
     prefillEmail: email,
-    mandateTerms: mandateTerms(product),
+    mandateTerms: mandateTerms({ pricePaise: price, days: product.days }),
   };
 }
 
@@ -152,6 +160,7 @@ export function mandateTerms(p: Pick<ProductDef, "pricePaise" | "days">): string
   return (
     `You authorise HeyMey Technologies to charge Rs ${rupees} ${every} through UPI Autopay or your card until you stop it, ` +
     `for at most ${MAX_MONTHS / 12} years. Your bank or UPI app sends a pre-debit notice at least 24 hours before each charge. ` +
+    `The amount stays Rs ${rupees} for as long as this subscription runs, even if our prices change later. ` +
     `Stop auto-renew any time in Subscription; the time you have paid for stays.`
   );
 }

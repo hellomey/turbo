@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req, Res } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
-import { CreateOrderBody, CreateSubscriptionBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, UpdateProductBody, VerifyPaymentBody, VerifyPlayPurchaseBody, z } from "@heymey/contracts";
+import { CreateOrderBody, CreateSubscriptionBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, SetPromoBody, UpdateProductBody, VerifyPaymentBody, VerifyPlayPurchaseBody, z } from "@heymey/contracts";
 import type { BillingApi } from "@heymey/domain/modules/billing";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import { DomainError } from "@heymey/domain/shared";
@@ -158,7 +158,7 @@ export class BillingController {
     const auth = requireAuth(req);
     if (!["FINANCE", "ADMIN"].some((r) => auth.roles.includes(r as never))) throw new DomainError("FORBIDDEN");
     const r = await this.billing.deskProducts();
-    return { ...r, items: r.items.map((p) => ({ ...p, updatedAt: p.updatedAt ? p.updatedAt.toISOString() : null })) };
+    return { ...r, items: r.items.map((p) => ({ ...p, updatedAt: p.updatedAt ? p.updatedAt.toISOString() : null, promoEndsAt: p.promoEndsAt ? p.promoEndsAt.toISOString() : null })) };
   }
 
   @Post("v1/desk/billing/products/:productId")
@@ -168,6 +168,31 @@ export class BillingController {
     if (!auth.roles.includes("ADMIN")) throw new DomainError("FORBIDDEN");
     const b = parse(UpdateProductBody, body);
     const p = await this.billing.updateProduct({ ...actorOf(req), role: "ADMIN" }, parse(ProductCode, productId), b);
-    return { ...p, updatedAt: p.updatedAt ? p.updatedAt.toISOString() : null };
+    return { ...p, updatedAt: p.updatedAt ? p.updatedAt.toISOString() : null, promoEndsAt: p.promoEndsAt ? p.promoEndsAt.toISOString() : null };
+  }
+
+  @Post("v1/desk/billing/products/:productId/promo")
+  @HttpCode(200)
+  async setPromo(@Req() req: HmRequest, @Param("productId") productId: string, @Body() body: unknown) {
+    const auth = requireAuth(req);
+    if (!auth.roles.includes("ADMIN")) throw new DomainError("FORBIDDEN");
+    const b = parse(SetPromoBody, body);
+    const p = await this.billing.setPromo({ ...actorOf(req), role: "ADMIN" }, parse(ProductCode, productId), {
+      listPricePaise: b.listPricePaise,
+      pricePaise: b.pricePaise,
+      label: b.label ?? null,
+      endsAt: b.endsAt ? new Date(b.endsAt) : null,
+      confirm: b.confirm,
+    });
+    return { ...p, updatedAt: p.updatedAt ? p.updatedAt.toISOString() : null, promoEndsAt: p.promoEndsAt ? p.promoEndsAt.toISOString() : null };
+  }
+
+  @Post("v1/desk/billing/products/:productId/promo/end")
+  @HttpCode(200)
+  async endPromo(@Req() req: HmRequest, @Param("productId") productId: string) {
+    const auth = requireAuth(req);
+    if (!auth.roles.includes("ADMIN")) throw new DomainError("FORBIDDEN");
+    const p = await this.billing.endPromo({ ...actorOf(req), role: "ADMIN" }, parse(ProductCode, productId));
+    return { ...p, updatedAt: p.updatedAt ? p.updatedAt.toISOString() : null, promoEndsAt: null };
   }
 }
