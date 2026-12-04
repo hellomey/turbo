@@ -53,7 +53,7 @@ export interface AiGateway {
 
 /** Thrown when every model in the route failed or the budget is exhausted. Callers degrade gracefully (AI_BUSY). */
 export class AiUnavailableError extends Error {
-  constructor(readonly reason: "all_models_failed" | "budget_exhausted" | "user_limit") {
+  constructor(readonly reason: "all_models_failed" | "budget_exhausted" | "user_limit" | "not_configured") {
     super(reason);
     this.name = "AiUnavailableError";
   }
@@ -65,3 +65,6 @@ export function redact(text: string): string {
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]")
     .replace(/(?:\+91[\s-]?)?[6-9]\d{9}\b/g, "[phone]");
 }
+
+export * from "./clean-text.js";
+export * from "./openrouter.js";
