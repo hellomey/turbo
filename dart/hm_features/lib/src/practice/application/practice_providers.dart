@@ -4,6 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_data/hm_data.dart';
 
+import '../../plan/application/plan_controller.dart' show todayProvider;
+import '../../readiness/application/readiness_providers.dart'
+    show readinessProvider;
+import '../../study_map/application/study_providers.dart';
 import '../../exam_hall/application/exam_hall_controller.dart'
     show idempotencyKeyFactoryProvider;
 import '../data/practice_repository.dart';
@@ -86,3 +90,16 @@ final nextChecksProvider =
         return const {};
       }
     });
+
+/// After anything that can change a lamp, the readiness meter or today's plan (a check, a relight, a practice
+/// answer), reload what Today, the Study Map and the meter show so none of them is stale.
+void refreshAfterStudy(Ref ref) {
+  ref
+    ..invalidate(relightQueueProvider)
+    ..invalidate(mistakesProvider)
+    ..invalidate(studyMapProvider)
+    ..invalidate(nextChecksProvider)
+    ..invalidate(learningPathProvider)
+    ..invalidate(todayProvider)
+    ..invalidate(readinessProvider);
+}

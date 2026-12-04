@@ -204,6 +204,7 @@ class PracticeController extends Notifier<PracticeState> {
           usage: value.usage,
           outcomes: {...state.outcomes, q.id: outcome},
         );
+        refreshAfterStudy(ref);
       case LimitReached(:final showSheet):
         state = state.copyWith(
           busy: false,

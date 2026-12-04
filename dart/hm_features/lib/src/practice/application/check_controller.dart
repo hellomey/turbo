@@ -104,10 +104,7 @@ class CheckController extends Notifier<CheckState> {
       state = CheckState(stage: CheckStage.failed, message: saved.message);
       return;
     }
-    ref
-      ..invalidate(studyMapProvider)
-      ..invalidate(nextChecksProvider)
-      ..invalidate(learningPathProvider);
+    refreshAfterStudy(ref);
     await load();
   }
 
@@ -183,12 +180,8 @@ class CheckController extends Notifier<CheckState> {
     if (!ref.mounted) return;
     state = state.copyWith(stage: CheckStage.done, outcome: outcome);
     if (outcome is Graded<CheckResultView>) {
-      ref
-        ..invalidate(relightQueueProvider)
-        // The lamp may have lit: reload the map so Mey moves to the next topic.
-        ..invalidate(studyMapProvider)
-        ..invalidate(nextChecksProvider)
-        ..invalidate(learningPathProvider);
+      // The lamp may have lit: reload the map, Today and the meter so Mey moves to the next topic.
+      refreshAfterStudy(ref);
     }
   }
 }

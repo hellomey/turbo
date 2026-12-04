@@ -32,8 +32,19 @@ with a "Study" tooltip and keeps hide-on-scroll.
 Practice, Relight, Mistakes and PYQ lists use the same page padding (lg sides, xl bottom).
 
 ## Help images
-Only the private `help-images` bucket is in place (SQL 047). Upload tickets, the ticket-image table, the device
-compression and Desk display are not built yet.
+Up to 3 photos (jpeg, png, webp, 5 MB each) on a new Help request. The app resizes each photo and strips location and
+camera data, asks `POST /v1/support/images` for a signed upload URL (server-chosen path in the private `help-images`
+bucket), uploads, then sends the ids with the request. The server checks owner, size, type and use before claiming them
+(`TicketImage` table, SQL 048). Desk Support shows the photos with 15-minute signed links (tap to enlarge). Replies accept
+`imageIds` on the server; the in-app reply box has no picker yet.
+
+## Study screen
+Pomodoro break length (5, 10, 15, 20 min) is kept on the phone with the other timer choices and used by the timer.
+Privacy for hours boards stays in Settings, Privacy (the boards only list opted-in learners).
+
+## Fresh data after study
+`refreshAfterStudy` reloads the Study Map, learning path, relight queue, mistakes, Today and the readiness meter after a
+check, a lesson-complete and each graded practice answer.
 
 ## Goldens
 Changed: practice, relight, mistakes, pyq vault (padding). New states without goldens: check "preparing", Study room mode.

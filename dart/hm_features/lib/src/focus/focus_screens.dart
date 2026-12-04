@@ -339,7 +339,7 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
                 segments: const [
                   ButtonSegment(
                     value: 'pomodoro',
-                    label: Text('Pomodoro 25/5'),
+                    label: Text('Pomodoro'),
                     icon: Icon(Icons.local_fire_department_outlined),
                   ),
                   ButtonSegment(
@@ -352,6 +352,36 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
                 showSelectedIcon: false,
                 onSelectionChanged: (s) => setState(() => _mode = s.first),
               ),
+              if (_mode == 'pomodoro') ...[
+                const SizedBox(height: HmSpace.sm),
+                Text(
+                  '25 minutes of focus, then a break',
+                  style: text.bodySmall?.copyWith(color: p.textMuted),
+                ),
+                Wrap(
+                  spacing: HmSpace.sm,
+                  children: [
+                    for (final m in const [5, 10, 15, 20])
+                      ChoiceChip(
+                        key: Key('focus-break-$m'),
+                        label: Text('$m min break'),
+                        selected:
+                            (ref.watch(focusPrefsProvider).value ??
+                                    FocusPrefs.empty)
+                                .breakMinutes ==
+                            m,
+                        onSelected: (_) async {
+                          final cur =
+                              ref.read(focusPrefsProvider).value ??
+                              FocusPrefs.empty;
+                          await ref
+                              .read(focusPrefsProvider.notifier)
+                              .save(cur.copyWith(breakMinutes: m));
+                        },
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: HmSpace.md),
               Text(
                 'Focus time: ${hoursText(_minutes * 60)}',
@@ -496,6 +526,9 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
       mode: '${widget.session['mode']}',
       plannedMinutes: _int(widget.session['plannedMinutes']),
       startedAt: started,
+      breakMinutes:
+          ref.read(focusPrefsProvider).value?.breakMinutes ??
+          FocusPrefs.defaultBreakMinutes,
     );
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     _startBlocking();
