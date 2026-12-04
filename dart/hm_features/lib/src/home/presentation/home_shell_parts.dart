@@ -783,7 +783,7 @@ class _TodayFeedScrollState extends ConsumerState<TodayFeedScroll> {
           ),
           const SliverToBoxAdapter(child: SizedBox(height: HmSpace.sm)),
           FeedSliver(tab: _tab, onWrite: widget.onWritePost),
-          const SliverToBoxAdapter(child: SizedBox(height: HmSpace.xxl)),
+          const SliverToBoxAdapter(child: SizedBox(height: 96)),
         ],
       ),
     );

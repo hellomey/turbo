@@ -20,11 +20,9 @@ class ExpoHeroTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final p = context.hm;
     final steps = progress?.stepsDone ?? 0;
     final passed = progress?.challengeDone ?? false;
-    final subtitle = passed
-        ? 'Passed ${progress?.score ?? 0}/${progress?.total ?? 0}. Post about it to get your sticker code.'
-        : 'Pass, then post about it, to get your sticker code.';
     final cta = passed ? 'Post about it' : 'Start the challenge';
     return Semantics(
       button: true,
@@ -34,14 +32,18 @@ class ExpoHeroTile extends StatelessWidget {
           key: const Key('today-expo-hero'),
           color: context.tint(HmTint.mint),
           onTap: onOpen,
+          padding: const EdgeInsets.symmetric(
+            horizontal: HmSpace.md,
+            vertical: HmSpace.sm,
+          ),
           child: Row(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(HmRadius.md),
+                borderRadius: BorderRadius.circular(HmRadius.sm),
                 child: const HmPicture(
                   HmPic.expoStall,
-                  width: 104,
-                  height: 80,
+                  width: 56,
+                  height: 44,
                   fit: BoxFit.cover,
                 ),
               ),
@@ -51,37 +53,27 @@ class ExpoHeroTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Expo Challenge: 10 questions',
+                      'Expo Challenge',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: text.titleMedium?.copyWith(
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: HmSpace.xs),
-                    Text(subtitle, style: text.bodyMedium),
-                    const SizedBox(height: HmSpace.sm),
+                    const SizedBox(height: HmSpace.xxs),
                     _StepBars(done: steps),
-                    const SizedBox(height: HmSpace.sm),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          cta,
-                          style: text.labelLarge?.copyWith(
-                            color: context.hm.primaryText,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        const SizedBox(width: HmSpace.xs),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 18,
-                          color: context.hm.primaryText,
-                        ),
-                      ],
-                    ),
                   ],
                 ),
               ),
+              const SizedBox(width: HmSpace.sm),
+              Text(
+                passed ? 'Post' : 'Start',
+                style: text.labelLarge?.copyWith(
+                  color: p.primaryText,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: p.primaryText),
             ],
           ),
         ),
@@ -117,7 +109,14 @@ class _StepBars extends StatelessWidget {
           ),
         ],
         const SizedBox(width: HmSpace.sm),
-        Text('$done of 2 done', style: Theme.of(context).textTheme.labelMedium),
+        Flexible(
+          child: Text(
+            '$done of 2 done',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+        ),
       ],
     );
   }
