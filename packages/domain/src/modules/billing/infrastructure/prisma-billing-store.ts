@@ -34,7 +34,7 @@ export class PrismaBillingStore implements BillingStore {
 
   async products(): Promise<ProductDef[]> {
     const rows = await this.prisma.product.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }] });
-    return rows.map((p) => ({ ...p, kind: p.kind as ProductKind }));
+    return rows.map((p) => ({ ...p, kind: p.kind as ProductKind, razorpayPlans: (p.razorpayPlans as Record<string, string> | null) ?? {} }));
   }
 
   async updateProduct(id: string, patch: Omit<ProductPatch, "confirm">, by: string, at: Date) {

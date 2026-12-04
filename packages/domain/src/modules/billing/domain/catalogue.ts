@@ -22,6 +22,54 @@ export interface ProductDef {
   updatedAt: Date | null;
   /** Recurring products only: the Razorpay plan, created on first use and cleared when the price changes. */
   razorpayPlanId?: string | null;
+  /** Razorpay plans by `<mode>:<amountPaise>`: a promo price gets its own plan, the normal price keeps its plan. */
+  razorpayPlans?: Record<string, string> | null;
+  /** The real original price. A promo exists only while this is above `pricePaise` (and the end time, if any, is ahead). */
+  listPricePaise?: number | null;
+  promoLabel?: string | null;
+  promoEndsAt?: Date | null;
+}
+
+/** What the learner sees while a real promo runs. Every number comes from the two stored prices. */
+export interface PromoState {
+  listPricePaise: number;
+  pricePaise: number;
+  percentOff: number;
+  label: string | null;
+  endsAt: Date | null;
+}
+
+/** Whole percent off, rounded down so a discount is never overstated. */
+export const percentOffOf = (listPaise: number, pricePaise: number): number =>
+  listPaise > 0 && pricePaise < listPaise ? Math.floor(((listPaise - pricePaise) * 100) / listPaise) : 0;
+
+/**
+ * The promo running now, or null. Active only when a list price is set above the current price and the end time, if
+ * any, is still in the future (the end instant itself is already over).
+ */
+export function promoOf(p: Pick<ProductDef, "pricePaise" | "listPricePaise" | "promoLabel" | "promoEndsAt">, now: Date): PromoState | null {
+  const list = p.listPricePaise;
+  if (list == null || !(list > p.pricePaise)) return null;
+  if (p.promoEndsAt && !(p.promoEndsAt.getTime() > now.getTime())) return null;
+  const percentOff = percentOffOf(list, p.pricePaise);
+  if (percentOff < 1) return null;
+  return { listPricePaise: list, pricePaise: p.pricePaise, percentOff, label: p.promoLabel?.trim() || null, endsAt: p.promoEndsAt ?? null };
+}
+
+/**
+ * The price charged right now: the promo price while a promo runs, the list price once an expired promo is left behind,
+ * otherwise the stored price. The server reads this once when an order or subscription is created.
+ */
+export function effectivePricePaise(p: Pick<ProductDef, "pricePaise" | "listPricePaise" | "promoLabel" | "promoEndsAt">, now: Date): number {
+  if (promoOf(p, now)) return p.pricePaise;
+  const list = p.listPricePaise;
+  return list != null && list > p.pricePaise ? list : p.pricePaise;
+}
+
+/** Price per month for a plan of `days` days; null for a one-time product with no period. Rounded to the nearest paisa. */
+export function perMonthPaise(pricePaise: number, days: number | null): number | null {
+  const months = days === 30 ? 1 : days === 90 ? 3 : days === 365 ? 12 : null;
+  return months ? Math.round(pricePaise / months) : null;
 }
 
 /** Kinds sold as a Razorpay subscription (UPI Autopay or card mandate). Never sold as a one-time order. */
@@ -86,6 +134,21 @@ export interface ProductPatch {
   pricePaise?: number;
   badge?: string | null;
   active?: boolean;
+  listPricePaise?: number | null;
+  promoLabel?: string | null;
+  promoEndsAt?: Date | null;
   /** Must equal the product id when the price changes. */
   confirm?: string;
 }
+
+/** Desk promo editor input. `endsAt` null means no end time. */
+export interface PromoInput {
+  listPricePaise: number;
+  pricePaise: number;
+  label: string | null;
+  endsAt: Date | null;
+  /** The product id typed back. */
+  confirm?: string;
+}
+
+export const PROMO_LABEL_MAX = 30;

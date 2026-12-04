@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/desk_ui.dart';
+import 'promo_editor.dart';
 
 final deskProductsProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
   (ref) => ref.watch(hmApiProvider).deskProducts(),
@@ -50,9 +51,31 @@ class PlansCard extends ConsumerWidget {
                   subtitle: Text(
                     '${p['id']} · '
                     '${p['active'] == true ? 'on sale' : 'switched off'}'
-                    '${p['recurring'] == true ? ' · auto-renew · Razorpay plan: ${p['razorpayPlanId'] ?? 'created on first sale'}' : ''}',
+                    '${p['recurring'] == true ? ' · auto-renew · Razorpay plan: ${p['razorpayPlanId'] ?? 'created on first sale'}' : ''}'
+                    '${_promoLine(p)}',
                   ),
-                  trailing: Text(_rupees((p['pricePaise'] as num?) ?? 0)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _rupees(
+                          (p['effectivePricePaise'] as num?) ??
+                              (p['pricePaise'] as num?) ??
+                              0,
+                        ),
+                      ),
+                      if (isAdmin)
+                        IconButton(
+                          key: Key('promo-${p['id']}'),
+                          tooltip: 'Promo for ${p['id']}',
+                          icon: const Icon(Icons.sell_outlined),
+                          onPressed: () => showDialog<bool>(
+                            context: context,
+                            builder: (_) => PromoEditor(product: p),
+                          ).then((_) => ref.invalidate(deskProductsProvider)),
+                        ),
+                    ],
+                  ),
                   onTap: isAdmin
                       ? () => showDialog<void>(
                           context: context,
@@ -66,6 +89,19 @@ class PlansCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// "· promo 23% off until 9 Dec" while a promo runs, or "· promo ended, back at the original price" after it.
+String _promoLine(Map<String, dynamic> p) {
+  final list = (p['listPricePaise'] as num?)?.toInt();
+  if (list == null) return '';
+  if (p['promoActive'] == true) {
+    final price = (p['pricePaise'] as num).toInt();
+    final off = ((list - price) * 100) ~/ list;
+    final end = DateTime.tryParse('${p['promoEndsAt'] ?? ''}');
+    return ' · promo $off% off ${end == null ? 'with no end time' : 'until ${promoEndText(end)}'}';
+  }
+  return ' · promo ended, charging the original ${_rupees(list)}';
 }
 
 class _EditProduct extends ConsumerStatefulWidget {

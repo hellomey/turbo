@@ -132,6 +132,7 @@ export function harness(o: { settings?: Record<string, string>; ints?: Record<st
   const subRows: SubscriptionRow[] = [];
   const subs: SubscriptionStore = {
     setPlanId: async () => {},
+    setPlanFor: async () => {},
     createSubscription: async (r) => {
       const row = { ...r, id: `s${subRows.length + 1}`, updatedAt: r.createdAt };
       subRows.push(row);
